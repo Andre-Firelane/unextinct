@@ -1,7 +1,8 @@
-# Zeitreise-Spiel: Plan
+# Unextinct: Plan
 
 Stand: 1. Dezember 2026. Ergebnis eines Brainstormings, noch nichts gebaut.
-Arbeitstitel offen. Eigenes Projekt, getrennt von My Little Zoo und My Little Fairy House.
+**Name: „Unextinct“**, Untertitel *„A Time Rescue Adventure“* (festgelegt am 1. Dezember 2026). Achtung: Auf Steam gibt es seit 2025 ein Dino-Survival-Spiel namens „UNEXTINCTION“ (anderes Genre). Vor dem Start noch Domain und Marken prüfen.
+Eigenes Projekt, getrennt von My Little Zoo und My Little Fairy House.
 **Englisch zuerst:** Namen und Texte werden auf Englisch entworfen, Deutsch folgt als Übersetzung.
 
 ![Stil-Test: Mauritius-Insel mit Dodos und der Forscherin](stil-tests/scene.png)
