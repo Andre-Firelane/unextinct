@@ -1,0 +1,11 @@
+# Zwischendateien, die beim Rendern in stil-tests/ entstehen
+stil-tests/*-[24].svg
+stil-tests/*-[24].png
+stil-tests/*-meta.json
+stil-tests/wind-*
+stil-tests/radio-frames/
+stil-tests/radio.html
+stil-tests/prof.svg
+stil-tests/scene.svg
+stil-tests/sheet.svg
+stil-tests/fang-[0-9].png

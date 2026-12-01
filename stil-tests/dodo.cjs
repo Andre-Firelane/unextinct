@@ -1,0 +1,183 @@
+// Dodo schräg von vorn (Blick nach links): eine Pose-Funktion, dazu Laufen und Ruhe.
+const { C } = require('./chars.cjs');
+const { TAU, f, bump, footCycle, STILL, ik, bone } = require('./rig.cjs');
+
+const WALK = { A: 5.5, STANCE: 0.55, LIFT: 3.6, TILT: -28 };
+const DIR = [1, -0.5];                 // Fuß schiebt in der Standphase nach hinten
+const cycle = footCycle(WALK);
+const TRAVEL = (2 * WALK.A) / WALK.STANCE;
+
+const FOOT = 'M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z';
+function leg(c, hip, base, colLeg, colThigh) {
+  const ankle = [base[0] + DIR[0] * c.u, base[1] + DIR[1] * c.u - c.lift];
+  const knee = ik(hip, ankle, 6, 8.5, +1);
+  return bone(hip, knee, 7.5, 5.5, colThigh) +
+    `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="2.6" fill="${colLeg}"/>` +
+    bone(knee, ankle, 5, 4, colLeg) +
+    `<g transform="translate(${f(ankle[0])} ${f(ankle[1])}) rotate(${f(c.tilt)})"><path d="${FOOT}" fill="${colLeg}"/></g>`;
+}
+
+// Schnabel, optional geöffnet (Unterschnabel klappt um das Gelenk nach unten)
+const BEAK_FILL = `<rect x="-34" y="-58" width="30" height="20" fill="${C.beak}"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="${C.hook}"/>`;
+function beak(open) {
+  if (open < 0.5) return `<g clip-path="url(#dfBeak)">${BEAK_FILL}</g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="${C.ink}" stroke-width="0.9" stroke-linecap="round"/>`;
+  const a = -open * Math.PI / 180, hx = -8, hy = -45.5;
+  const tip = [hx - 17 * Math.cos(a), hy - 17 * Math.sin(a)];
+  return `<path d="M${hx} ${hy} L-25 -45.5 L${f(tip[0])} ${f(tip[1])} Z" fill="#7A3E36"/>
+      <g clip-path="url(#dfBeak)"><g clip-path="url(#beakUp)">${BEAK_FILL}</g></g>
+      <g transform="rotate(${f(-open)} ${hx} ${hy})"><g clip-path="url(#dfBeak)"><g clip-path="url(#beakLow)">${BEAK_FILL}</g></g></g>`;
+}
+
+// o: bob, roll, near/far (Fußzustand), head [x,y], headRot, tail, wing, blink, happy, beakOpen
+function pose(o) {
+  const eye = o.happy
+    ? `<path d="M-11.6 -50 Q-9 -53.4 -6.4 -50" fill="none" stroke="${C.ink}" stroke-width="1.2" stroke-linecap="round"/>`
+    : o.blink
+    ? `<path d="M-11.4 -50.6 Q-9 -49.2 -6.6 -50.6" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>`
+    : `<circle cx="-9" cy="-51" r="2.4" fill="${C.cream}"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="${C.ink}"/>`;
+  return `
+  <ellipse cx="0" cy="0" rx="${f(20 + o.bob)}" ry="6.4" fill="${C.ink}" opacity="0.16"/>
+  ${leg(o.far, [6, -15.5 + o.bob], [6.5, -3.5], C.ochreD, C.dodoD)}
+  ${leg(o.near, [-4, -15 + o.bob], [-4.5, -2.5], C.ochre, C.dodo)}
+  <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -8)">
+    <g transform="rotate(${f(o.tail)} 17 -27)">
+      <path d="M16 -30 C22 -40 30 -42 32 -38 C26 -38 22 -34 20 -28 Z" fill="${C.cream}"/>
+      <path d="M18 -25 C26 -32 34 -30 34 -26 C28 -27 24 -24 21 -21 Z" fill="${C.cream}"/>
+    </g>
+    <use href="#dfBody" fill="${C.dodo}"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="${C.dodoD}"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="${C.dodoL}"/>
+    </g>
+    <g transform="rotate(${f(o.wing)} 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="${C.wing}"/>
+    </g>
+    <g transform="translate(${f(o.head[0])} ${f(o.head[1])}) rotate(${f(o.headRot)} -4 -34)">
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="${C.dodo}"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="${C.dodoL}"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="${C.face}"/>
+      ${beak(o.beakOpen || 0)}
+      ${eye}
+    </g>
+  </g>`;
+}
+
+function walk(p) {
+  return pose({
+    bob: -1.1 * Math.abs(Math.sin(TAU * p + 0.4)),
+    roll: 3 * Math.sin(TAU * p),
+    near: cycle(p), far: cycle(p + 0.5),
+    head: [-1.3 * Math.cos(2 * TAU * p), 0], headRot: 0,
+    tail: 7 * Math.sin(TAU * p + 1.2),
+    wing: -6 * Math.abs(Math.sin(TAU * p + 0.6)),
+    blink: false,
+  });
+}
+
+// Ruhe: atmen, Kopf neugierig schief legen, zweimal zum Boden nicken, blinzeln, Büschel schütteln
+function idle(p) {
+  const breath = Math.sin(TAU * p);
+  const shake = bump(p, 0.88, 1.0);
+  return pose({
+    bob: -0.5 * (0.5 + 0.5 * breath),
+    roll: 0,
+    near: STILL, far: STILL,
+    head: [-0.6 * bump(p, 0.62, 0.84), 2.4 * (bump(p, 0.64, 0.73) + bump(p, 0.74, 0.83))],
+    headRot: -9 * bump(p, 0.3, 0.58),
+    tail: 2 * breath + 12 * shake * Math.sin(TAU * 3 * (p - 0.88) / 0.12),
+    wing: -1.5 * (0.5 + 0.5 * breath) - 7 * shake,
+    blink: p >= 0.15 && p < 0.19,
+  });
+}
+
+// Rufen (einmal, 24 Bilder): Kopf hoch, Schnabel auf und vibrierend, Körper streckt sich
+function call(p) {
+  const env = p < 0.25 ? Math.sin(Math.PI / 2 * p / 0.25) : p < 0.7 ? 1 : Math.cos(Math.PI / 2 * (p - 0.7) / 0.3);
+  return pose({
+    bob: -1.2 * env, roll: 0, near: STILL, far: STILL,
+    head: [0, 0], headRot: 15 * env,
+    beakOpen: 24 * env * (0.75 + 0.25 * Math.sin(TAU * p * 5)),
+    tail: 8 * env, wing: -5 * env, blink: false,
+  });
+}
+// Fang-Moment (einmal, 24 Bilder): großer und kleiner Freudensprung, Flügel flattern, Augen zugekniffen, Antwortruf
+function joy(p) {
+  const h = p < 0.5 ? 8 * Math.sin(Math.PI * p / 0.5) : (p > 0.55 && p < 0.9 ? 4 * Math.sin(Math.PI * (p - 0.55) / 0.35) : 0);
+  const air = { u: 0, lift: h * 0.5, tilt: -24 * h / 8 };
+  return pose({
+    bob: -h, roll: 0, near: air, far: air,
+    head: [0, 0], headRot: 10 * Math.sin(Math.PI * p),
+    beakOpen: 18 * bump(p, 0.1, 0.6),
+    tail: 16 * Math.sin(TAU * p * 3), wing: -26 * Math.abs(Math.sin(TAU * p * 3)),
+    blink: false, happy: p > 0.05 && p < 0.95,
+  });
+}
+
+// ---- Rückansicht: Blick nach oben rechts (weg vom Betrachter) ----
+const DIR_B = [-1, 0.5];               // Fuß schiebt in der Standphase nach hinten = zum Betrachter (unten links)
+const cycleB = footCycle({ ...WALK, TILT: 26 });
+// Fuß von hinten: Ferse zum Betrachter, Zehen zeigen nach oben rechts (weg)
+const FOOT_B = 'M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z';
+function legB(c, hip, base, colLeg, colThigh) {
+  const ankle = [base[0] + DIR_B[0] * c.u, base[1] + DIR_B[1] * c.u - c.lift];
+  const knee = ik(hip, ankle, 6, 8.5, -1);
+  return bone(hip, knee, 7.5, 5.5, colThigh) +
+    `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="2.6" fill="${colLeg}"/>` +
+    bone(knee, ankle, 5, 4, colLeg) +
+    `<g transform="translate(${f(ankle[0])} ${f(ankle[1])}) rotate(${f(c.tilt)})"><path d="${FOOT_B}" fill="${colLeg}"/></g>`;
+}
+// o: bob, roll, near/far, head [x,y], headRot, tail, wing
+function poseBack(o) {
+  return `
+  <ellipse cx="0" cy="0" rx="${f(20 + o.bob)}" ry="6.4" fill="${C.ink}" opacity="0.16"/>
+  ${legB(o.far, [6, -15 + o.bob], [6.5, -4], C.ochreD, C.dodoD)}
+  ${legB(o.near, [-5, -14 + o.bob], [-5.5, -2], C.ochre, C.dodo)}
+  <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -8)">
+    <g transform="translate(${f(o.head[0])} ${f(o.head[1])}) rotate(${f(o.headRot)} 9 -40)">
+      <path d="M14 -56 C19 -58 25 -56 27 -52 C28 -49 27 -47 25 -46 C24 -49 22 -50 19 -50 Z" fill="${C.beak}"/>
+      <path d="M24 -55 C27 -54 28 -51 27.5 -48 C27 -46.5 26 -46 25 -46 C25.5 -49 25 -52 24 -55 Z" fill="${C.hook}"/>
+      <path d="M3 -38 C1 -47 4 -57 11 -59 C18 -61 22 -55 21 -49 C20 -45 17 -42 16 -37 Z" fill="${C.dodo}"/>
+      <path d="M18.5 -54 C21 -54 22 -51 21 -48 C20 -47.5 19 -48 18.5 -50 Z" fill="${C.face}"/>
+      <path d="M4 -40 C2 -48 6 -56 11 -58 C7 -54 6 -47 8 -40 Z" fill="${C.dodoL}"/>
+    </g>
+    <use href="#dbBody" fill="${C.dodo}"/>
+    <g clip-path="url(#dbClip)">
+      <path d="M-24 -14 C-6 -5 14 -10 26 -28 L30 0 L-24 0 Z" fill="${C.dodoD}"/>
+      <path d="M-24 -40 C-16 -34 -16 -22 -10 -8 L-26 -8 Z" fill="${C.dodoL}"/>
+    </g>
+    <g transform="rotate(${f(o.wing)} 12 -35)">
+      <path d="M12 -36 C19 -36 23 -30 23 -22 L20 -24 L19 -20 L16 -23 L14 -19 L13 -24 C12 -28 11 -32 12 -36 Z" fill="${C.wing}"/>
+    </g>
+    <g transform="rotate(${f(o.tail)} -2 -26)">
+      <path d="M-4 -27 C-10 -37 -19 -40 -22 -36 C-15 -36 -11 -32 -8 -25 Z" fill="${C.creamD}"/>
+      <path d="M-1 -27 C1 -39 8 -44 12 -41 C6 -39 4 -34 3 -26 Z" fill="${C.creamD}"/>
+      <path d="M-3 -26 C-8 -38 -4 -48 1 -48 C-2 -42 -1 -35 1 -26 Z" fill="${C.cream}"/>
+    </g>
+  </g>`;
+}
+function walkBack(p) {
+  return poseBack({
+    bob: -1.1 * Math.abs(Math.sin(TAU * p + 0.4)),
+    roll: -3 * Math.sin(TAU * p),
+    near: cycleB(p), far: cycleB(p + 0.5),
+    head: [1.2 * Math.cos(2 * TAU * p), -0.6 * Math.cos(2 * TAU * p)], headRot: 0,
+    tail: 8 * Math.sin(TAU * p + 1.2),
+    wing: 5 * Math.abs(Math.sin(TAU * p + 0.6)),
+  });
+}
+function idleBack(p) {
+  const breath = Math.sin(TAU * p);
+  const shake = bump(p, 0.88, 1.0);
+  return poseBack({
+    bob: -0.5 * (0.5 + 0.5 * breath),
+    roll: 0,
+    near: STILL, far: STILL,
+    head: [1.2 * (bump(p, 0.64, 0.73) + bump(p, 0.74, 0.83)), 2 * (bump(p, 0.64, 0.73) + bump(p, 0.74, 0.83))],
+    headRot: 8 * bump(p, 0.3, 0.58),
+    tail: 2 * breath + 12 * shake * Math.sin(TAU * 3 * (p - 0.88) / 0.12),
+    wing: 1.5 * (0.5 + 0.5 * breath) + 6 * shake,
+  });
+}
+
+module.exports = { pose, walk, idle, call, joy, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, CELL: { CW: 90, CH: 80, FX: 45, FY: 70 } };

@@ -1,0 +1,241 @@
+// Forscherin schräg von vorn (Blick nach rechts unten): eine Pose-Funktion, dazu Laufen und Ruhe.
+const { C } = require('./chars.cjs');
+const { TAU, f, bump, footCycle, STILL, ik, bone } = require('./rig.cjs');
+
+const WALK = { A: 7.5, STANCE: 0.55, LIFT: 4, TILT: 16 };
+const DIR = [-1, -0.3];
+const cycle = footCycle(WALK);
+const TRAVEL = (2 * WALK.A) / WALK.STANCE;
+
+function leg(c, hip, base, skin, sock, sole) {
+  const ankle = [base[0] + DIR[0] * c.u, base[1] + DIR[1] * c.u - c.lift];
+  const knee = ik(hip, ankle, 11.8, 12, +1);
+  return bone(hip, knee, 5.2, 5, skin) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="2.5" fill="${skin}"/>` +
+    bone(knee, ankle, 5, 4.6, skin) +
+    `<g transform="translate(${f(ankle[0])} ${f(ankle[1])}) rotate(${f(c.tilt)})">` +
+    `<rect x="-3" y="-3" width="6" height="3.5" fill="${sock}"/>` +
+    `<path d="M-3.5 0 L3.5 0 L7.5 3.5 L7.5 8 L-3.5 8 Z" fill="${C.boot}"/>` +
+    `<path d="M-3.5 6.5 L7.5 6.5 L7.5 8 L-3.5 8 Z" fill="${sole}"/></g>`;
+}
+
+// Arm als ein Teil, schwingt räumlich in Laufrichtung; fwd -1 hinten ... +1 vorn
+const FWD = [0.62, 0.3];
+function arm(fwd, shoulder, sleeveCol, skin) {
+  const th = (24 * Math.PI / 180) * fwd, L = 19.5;
+  const dx = Math.sin(th) * FWD[0], dy = Math.cos(th) + Math.sin(th) * FWD[1];
+  const at = (k) => [shoulder[0] + dx * k, shoulder[1] + dy * k];
+  const hand = at(L);
+  return bone(at(4), hand, 5, 4.6, skin) +
+    `<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="2.5" fill="${skin}"/>` +
+    bone(at(-1), at(8.5), 6, 5.6, sleeveCol);
+}
+
+// o: bob, roll, near/far (Fußzustand), armNear/armFar, tail, ant, headRot, look, blink, glow
+function pose(o) {
+  const lx = o.look || 0;
+  const eyes = o.blink
+    ? `<path d="M3.4 -77.6 Q5 -76.4 6.6 -77.6 M9.5 -77.6 Q11 -76.4 12.5 -77.6" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>`
+    : `<ellipse cx="${f(5 + lx)}" cy="-78" rx="1.6" ry="2.1" fill="${C.ink}"/>
+    <ellipse cx="${f(11 + lx)}" cy="-78" rx="1.5" ry="2.1" fill="${C.ink}"/>
+    <path d="M${f(6.4 + lx)} -79.6 L${f(7.6 + lx)} -80.8 M${f(12.3 + lx)} -79.6 L${f(13.5 + lx)} -80.8" stroke="${C.ink}" stroke-width="0.9" stroke-linecap="round"/>`;
+  const glow = o.glow || 0;
+  return `
+  <ellipse cx="0" cy="0" rx="16" ry="5.1" fill="${C.ink}" opacity="0.16"/>
+  <g transform="translate(0 ${f(o.bob)})">
+    <g transform="rotate(${f(o.ant)} -15 -63)">
+      <path d="M-15 -63 L-31 -92" stroke="${C.ink}" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="-31.5" cy="-93" r="${f(4.2 + 1.6 * glow)}" fill="${C.lens}" opacity="${f(0.25 * glow)}"/>
+      <circle cx="-31.5" cy="-93" r="2.8" fill="${C.lens}"/>
+      <circle cx="-32.3" cy="-93.8" r="0.9" fill="${C.cream}"/>
+    </g>
+    <path d="M-19 -63 L-8 -66 L-8 -36 L-18 -38 Z" fill="${C.coralD}"/>
+    <path d="M-19 -63 L-8 -66 L-7 -62 L-17 -60 Z" fill="${C.coral}"/>
+  </g>
+  ${leg(o.far, [4.5, -31.5 + o.bob], [4.5, -9], C.skinD, C.creamD, C.creamD)}
+  ${leg(o.near, [-4.5, -29 + o.bob], [-4.5, -7], C.skin, C.cream, C.cream)}
+  <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
+    ${arm(o.armFar, [12.6, -61.5], C.tealD, C.skinD)}
+    <path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -28 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
+    <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="${C.shortsL}"/>
+    <path d="M-10 -63 L10 -63 L11 -37 L-11 -37 Z" fill="${C.teal}"/>
+    <path d="M-11 -63 L-2 -64 L-1 -36 L-11.5 -36 Z" fill="${C.ochre}"/>
+    <path d="M3 -64 L11 -63 L11.5 -36 L2.5 -36 Z" fill="${C.ochreD}"/>
+    <path d="M-9.5 -49 L-3 -49 L-3 -43 L-9.5 -43 Z" fill="${C.ochreD}"/>
+    <path d="M4.5 -49 L10 -49 L10 -43 L4.5 -43 Z" fill="#B07F2A"/>
+    <path d="M-9 -63.5 L-6 -63.8 L-5 -46 L-8 -46 Z" fill="${C.coralD}"/>
+    ${arm(o.armNear, [-12.8, -61.5], C.teal, C.skin)}
+    <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>
+    <g transform="rotate(${f(o.headRot)} 0 -67)">
+      <g transform="rotate(${f(o.tail)} -11 -90)">
+        <path d="M-9 -93 C-17 -96 -25 -91 -26 -82 C-27 -74 -24 -66 -19 -58 C-18.5 -62 -17.5 -66 -17 -70 C-16 -78 -14 -85 -8 -88 Z" fill="${C.hair}"/>
+        <path d="M-12 -88 C-16 -84 -18 -76 -19 -58 C-17 -64 -15.5 -72 -14 -78 C-13 -82 -11 -86 -8 -88 Z" fill="${C.hairD}"/>
+      </g>
+      <circle cx="1" cy="-80" r="14" fill="${C.skin}"/>
+      <path d="M-14 -78 L-15 -88 L-11 -94 L-4 -97 L4 -97 L11 -94 L15.5 -88 L16 -79 C12 -82 6 -85 0 -90 C-3 -87 -6 -85.5 -9 -85 L-10 -77 L-13 -74 Z" fill="${C.hair}"/>
+      <path d="M-14 -79 L-15 -88 L-11 -94 L-9 -86 L-10 -77 L-13 -75 Z" fill="${C.hairD}"/>
+      <ellipse cx="-9" cy="-78" rx="3" ry="4" fill="${C.skinD}"/>
+      <path d="M-15.5 -92.5 L-12.8 -93.5 L-11.2 -88.3 L-13.9 -87.4 Z" fill="${C.coral}"/>
+      <path d="M-14.5 -88 L15.5 -90" stroke="${C.ink}" stroke-width="2"/>
+      <circle cx="4.5" cy="-90.5" r="4.2" fill="${C.ink}"/>
+      <circle cx="4.5" cy="-90.5" r="2.8" fill="${C.lens}"/>
+      <ellipse cx="12" cy="-90.5" rx="3" ry="3.8" fill="${C.ink}"/>
+      <ellipse cx="12" cy="-90.5" rx="1.9" ry="2.6" fill="${C.lens}"/>
+      <circle cx="3.6" cy="-91.5" r="0.9" fill="${C.cream}"/>
+      ${eyes}
+      <path d="M3 -82.5 L7 -83 M9.5 -83 L12.5 -82.5" stroke="${C.hairD}" stroke-width="1" stroke-linecap="round"/>
+      <path d="M5.2 -71 Q7.6 -69 10 -71" fill="none" stroke="${C.ink}" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="2.5" cy="-73" r="2.2" fill="${C.coral}" opacity="0.45"/>
+    </g>
+  </g>`;
+}
+
+function walk(p) {
+  const swing = Math.cos(TAU * p);
+  return pose({
+    bob: 1.2 - 2.8 * (0.5 + 0.5 * Math.cos(2 * TAU * (p - 0.275))),   // hoch beim Durchschwingen, tief beim weiten Schritt
+    roll: 1.2 * Math.sin(TAU * p),
+    near: cycle(p), far: cycle(p + 0.5),
+    armNear: -swing, armFar: swing,
+    tail: 7 + 7 * Math.sin(2 * TAU * p - 1.6),
+    ant: 4 * Math.sin(2 * TAU * p - 1.0),
+    headRot: 0, look: 0, blink: false, glow: 0,
+  });
+}
+
+// Ruhe: atmen, Gewicht verlagern, Kopf neigen, blinzeln, kurz zur Seite schauen, Antenne leuchtet
+function idle(p) {
+  const breath = Math.sin(TAU * p);
+  return pose({
+    bob: -0.7 * (0.5 + 0.5 * breath),
+    roll: 0.9 * Math.sin(TAU * p + 1),
+    near: STILL, far: STILL,
+    armNear: 0.12 * breath, armFar: -0.12 * breath,
+    tail: 3 + 3 * Math.sin(TAU * p - 0.9),
+    ant: 2.5 * Math.sin(2 * TAU * p - 0.5),
+    headRot: 2 * Math.sin(TAU * p + 2) + 3 * bump(p, 0.5, 0.85),
+    look: 1.1 * bump(p, 0.5, 0.85),
+    blink: p >= 0.25 && p < 0.29,
+    glow: 0.5 + 0.5 * Math.sin(2 * TAU * p),
+  });
+}
+
+// Lauschen (Schleife): Kopf zum Tier geneigt, Blick hin, Antenne leuchtet kräftig
+function listen(p) {
+  const breath = Math.sin(TAU * p);
+  return pose({
+    bob: -0.6 * (0.5 + 0.5 * breath), roll: 0.6 * Math.sin(TAU * p + 1),
+    near: STILL, far: STILL,
+    armNear: 0.1 * breath, armFar: -0.1 * breath,
+    tail: 3 + 2 * Math.sin(TAU * p - 0.9), ant: 2 * Math.sin(2 * TAU * p),
+    headRot: 5 + 1.2 * Math.sin(TAU * p), look: 1.4, blink: p >= 0.6 && p < 0.64,
+    glow: 1.1 + 0.5 * Math.sin(2 * TAU * p),
+  });
+}
+// Ruf abspielen (einmal, 24 Bilder): Hand zum Tier ausstrecken, Antenne strahlt
+function reach(p) {
+  const e = p < 0.3 ? Math.sin(Math.PI / 2 * p / 0.3) : p < 0.75 ? 1 : Math.cos(Math.PI / 2 * (p - 0.75) / 0.25);
+  return pose({
+    bob: -0.4 * e, roll: 1.5 * e, near: STILL, far: STILL,
+    armNear: 0.4 * e, armFar: 2.6 * e,
+    tail: 4 + 3 * e, ant: 6 * e * Math.sin(TAU * p * 3),
+    headRot: 4 * e, look: 1.4, blink: false, glow: 0.6 + 1.2 * e,
+  });
+}
+
+// ---- Rückansicht: Blick nach oben links (weg vom Betrachter) ----
+const DIR_B = [1, 0.3];                // Fuß schiebt in der Standphase zum Betrachter (unten rechts)
+const cycleB = footCycle({ ...WALK, TILT: -12 });
+function legB(c, hip, base, skin, sock, sole) {
+  const ankle = [base[0] + DIR_B[0] * c.u, base[1] + DIR_B[1] * c.u - c.lift];
+  const knee = ik(hip, ankle, 11.8, 12, -1);
+  return bone(hip, knee, 5.2, 5, skin) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="2.5" fill="${skin}"/>` +
+    bone(knee, ankle, 5, 4.6, skin) +
+    `<g transform="translate(${f(ankle[0])} ${f(ankle[1])}) rotate(${f(c.tilt)})">` +
+    `<rect x="-3" y="-3" width="6" height="3.5" fill="${sock}"/>` +
+    `<path d="M-3.5 0 L3.5 0 L3.8 8 L-6 8 L-6 5 L-3.5 3 Z" fill="${C.boot}"/>` +
+    `<path d="M-6 6.5 L3.8 6.5 L3.8 8 L-6 8 Z" fill="${sole}"/></g>`;
+}
+// Arm von hinten: "vorn" ist jetzt oben links
+const FWD_B = [-0.62, -0.3];
+function armB(fwd, shoulder, sleeveCol, skin) {
+  const th = (24 * Math.PI / 180) * fwd, L = 19.5;
+  const dx = Math.sin(th) * FWD_B[0], dy = Math.cos(th) + Math.sin(th) * FWD_B[1];
+  const at = (k) => [shoulder[0] + dx * k, shoulder[1] + dy * k];
+  const hand = at(L);
+  return bone(at(4), hand, 5, 4.6, skin) +
+    `<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="2.5" fill="${skin}"/>` +
+    bone(at(-1), at(8.5), 6, 5.6, sleeveCol);
+}
+// o: bob, roll, near/far, armNear/armFar, tail, ant, headRot, glow
+function poseBack(o) {
+  const glow = o.glow || 0;
+  return `
+  <ellipse cx="0" cy="0" rx="16" ry="5.1" fill="${C.ink}" opacity="0.16"/>
+  ${legB(o.far, [4.5, -31.5 + o.bob], [4.5, -9], C.skinD, C.creamD, C.creamD)}
+  ${legB(o.near, [-4.5, -29 + o.bob], [-4.5, -7], C.skin, C.cream, C.cream)}
+  <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
+    ${armB(o.armFar, [12.6, -61.5], C.tealD, C.skinD)}
+    <path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -27 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
+    <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="${C.shortsL}"/>
+    <path d="M-11 -63 L0 -64 L0 -36 L-11.5 -36 Z" fill="${C.ochre}"/>
+    <path d="M0 -64 L11 -63 L11.5 -36 L0 -36 Z" fill="${C.ochreD}"/>
+    <path d="M-9.5 -61 L9.5 -61 L10 -39 L-10 -39 Z" fill="${C.coral}"/>
+    <path d="M2.5 -61 L9.5 -61 L10 -39 L2.5 -39 Z" fill="${C.coralD}"/>
+    <path d="M-9.5 -61 L9.5 -61 L9 -53 L-9 -53 Z" fill="${C.coralD}"/>
+    <path d="M-9.5 -61 L2.5 -61 L2.3 -54.5 L-9.1 -54.5 Z" fill="${C.coral}"/>
+    <rect x="-1.6" y="-56" width="3.2" height="3" fill="${C.cream}"/>
+    <path d="M-6.5 -48 L6.5 -48 L6.5 -42 L-6.5 -42 Z" fill="${C.coralD}"/>
+    <g transform="rotate(${f(o.ant)} 8.5 -61)">
+      <path d="M8.5 -61 L26 -90" stroke="${C.ink}" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="26.4" cy="-91" r="${f(4.2 + 1.6 * glow)}" fill="${C.lens}" opacity="${f(0.25 * glow)}"/>
+      <circle cx="26.4" cy="-91" r="2.8" fill="${C.lens}"/>
+      <circle cx="25.6" cy="-91.8" r="0.9" fill="${C.cream}"/>
+    </g>
+    ${armB(o.armNear, [-12.6, -61.5], C.teal, C.skin)}
+    <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>
+    <g transform="rotate(${f(o.headRot)} 0 -67)">
+      <circle cx="1" cy="-80" r="14" fill="${C.skin}"/>
+      <path d="M-12.16 -84.79 A14 14 0 1 1 8 -67.88 L3 -68 C-2 -69.5 -6 -72.5 -6.8 -78.5 C-7.3 -83 -9 -85.3 -12.16 -84.79 Z" fill="${C.hair}"/>
+      <path d="M7 -92.6 A14 14 0 0 1 8 -67.88 L6 -68.5 C11 -73 12 -86 7 -92.6 Z" fill="${C.hairD}"/>
+      <ellipse cx="-7.4" cy="-78" rx="2.9" ry="4" fill="${C.skin}"/>
+      <ellipse cx="-7" cy="-77.8" rx="1.3" ry="2.2" fill="${C.skinD}"/>
+      <path d="M-10.4 -88.2 Q2.5 -93 14.1 -84.6" fill="none" stroke="${C.ink}" stroke-width="2"/>
+      <g transform="rotate(34 -10.6 -88.4)">
+        <ellipse cx="-10.6" cy="-88.4" rx="1.5" ry="3.4" fill="${C.ink}"/>
+        <ellipse cx="-11.1" cy="-88.4" rx="0.7" ry="2.3" fill="${C.lens}"/>
+      </g>
+      <g transform="rotate(${f(o.tail)} 5.5 -87)">
+        <path d="M2.2 -87.5 C-1.5 -80 -2.5 -70 -0.5 -61 C0.5 -57 2 -54 3.5 -51 C5 -55 7.5 -58 8.5 -60 C10.5 -70 10.2 -80 9 -87.5 Z" fill="${C.hair}"/>
+        <path d="M6.2 -87.5 C7.6 -79 7.8 -68 6 -56.5 C7.5 -58 8 -59 8.5 -60 C10.5 -70 10.2 -80 9 -87.5 Z" fill="${C.hairD}"/>
+      </g>
+      <path d="M2.8 -90.5 L8.2 -90 L8 -86.4 L3 -86.8 Z" fill="${C.coral}"/>
+    </g>
+  </g>`;
+}
+function walkBack(p) {
+  const swing = Math.cos(TAU * p);
+  return poseBack({
+    bob: 1.2 - 2.8 * (0.5 + 0.5 * Math.cos(2 * TAU * (p - 0.275))),   // hoch beim Durchschwingen, tief beim weiten Schritt
+    roll: -1.2 * Math.sin(TAU * p),
+    near: cycleB(p), far: cycleB(p + 0.5),
+    armNear: -swing, armFar: swing,
+    tail: 5 * Math.sin(2 * TAU * p - 1.6),
+    ant: 4 * Math.sin(2 * TAU * p - 1.0),
+    headRot: 0, glow: 0,
+  });
+}
+function idleBack(p) {
+  const breath = Math.sin(TAU * p);
+  return poseBack({
+    bob: -0.7 * (0.5 + 0.5 * breath),
+    roll: 0.9 * Math.sin(TAU * p + 1),
+    near: STILL, far: STILL,
+    armNear: 0.12 * breath, armFar: -0.12 * breath,
+    tail: 3 * Math.sin(TAU * p - 0.9),
+    ant: 2.5 * Math.sin(2 * TAU * p - 0.5),
+    headRot: 2 * Math.sin(TAU * p + 2) - 3 * bump(p, 0.5, 0.85),
+    glow: 0.5 + 0.5 * Math.sin(2 * TAU * p),
+  });
+}
+
+module.exports = { pose, walk, idle, listen, reach, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, CELL: { CW: 90, CH: 120, FX: 50, FY: 110 } };
