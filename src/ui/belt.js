@@ -1,0 +1,64 @@
+// Werkzeuggürtel unten rechts: ein Knopf zeigt das Werkzeug in der Hand (am Anfang den leeren Gürtel). Q oder Antippen
+// klappt den Gürtel auf: alle Werkzeuge in einer Spalte darüber, noch nicht freigeschaltete ausgegraut mit Schloss.
+// Auswahl per Klick/Tipp oder Zahl 1–5; das gewählte noch einmal wählen legt es weg. Das Spiel läuft weiter.
+import { ICONS } from './icons.js';
+import { t } from '../text.js';
+
+export const TOOLS = ['food', 'cloth', 'lantern', 'soles', 'scanner'];
+
+export class Belt {
+  constructor(onChange, unlocked = ['food']) {
+    this.onChange = onChange;
+    this.held = null;
+    this.unlocked = new Set(unlocked);
+    this.isOpen = false;
+    const el = document.createElement('div');
+    el.className = 'belt';
+    el.innerHTML = `<div class="slots"></div>
+      <div class="btn"><div class="shadow"></div><div class="box"></div><div class="ico"></div><kbd>Q</kbd></div>`;
+    document.getElementById('ui').append(el);
+    this.el = el;
+    this.btn = el.querySelector('.btn');
+    this.btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); this.toggle(); });
+    this.slots = el.querySelector('.slots');
+    TOOLS.forEach((id, i) => {
+      const s = document.createElement('div');
+      s.className = 'slot';
+      s.dataset.id = id;
+      s.innerHTML = `<span class="name"></span><div class="sq"><div class="shadow"></div><div class="box"></div>
+        <div class="ico">${ICONS[id]}</div><div class="lock">${ICONS.lock}</div><kbd>${i + 1}</kbd></div>`;
+      s.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); this.pick(id); });
+      this.slots.append(s);
+    });
+    this.render();
+  }
+
+  render() {
+    this.btn.querySelector('.ico').innerHTML = ICONS[this.held || 'belt'];
+    this.el.classList.toggle('open', this.isOpen);
+    for (const s of this.slots.children) {
+      const id = s.dataset.id;
+      s.classList.toggle('locked', !this.unlocked.has(id));
+      s.classList.toggle('held', this.held === id);
+      s.querySelector('.name').textContent = this.unlocked.has(id) ? t(`tool_${id}`) : '?';
+    }
+  }
+
+  toggle() { this.isOpen = !this.isOpen; this.render(); }
+  close() { if (this.isOpen) { this.isOpen = false; this.render(); } }
+  pickIndex(i) { if (TOOLS[i]) this.pick(TOOLS[i]); }
+  pick(id) {
+    if (!this.unlocked.has(id)) { this.wobble(id); return; }
+    this.held = this.held === id ? null : id;
+    this.isOpen = false;
+    this.render();
+    this.onChange(this.held);
+  }
+  // gesperrtes Werkzeug angetippt: kurz wackeln
+  wobble(id) {
+    const s = [...this.slots.children].find((c) => c.dataset.id === id);
+    s.classList.remove('nope'); void s.offsetWidth; s.classList.add('nope');
+  }
+  hint(on) { this.el.classList.toggle('hint', on); }
+  destroy() { this.el.remove(); }
+}

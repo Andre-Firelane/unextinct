@@ -114,7 +114,9 @@ function joy(p) {
   });
 }
 
-// ---- Rückansicht: Blick nach oben rechts (weg vom Betrachter) ----
+// ---- Rückansicht: schräg von hinten, Blick nach oben rechts (weg vom Betrachter) ----
+// Körper von hinten (keine Bauchfläche), Fersen zum Betrachter, Kopf nach rechts oben weggedreht (nur Hinterkopf und
+// Schnabel), Schwanzbüschel hinten unten links, Flügel auf der nahen linken Seite.
 const DIR_B = [-1, 0.5];               // Fuß schiebt in der Standphase nach hinten = zum Betrachter (unten links)
 const cycleB = footCycle({ ...WALK, TILT: 26 });
 // Fuß von hinten: Ferse zum Betrachter, Zehen zeigen nach oben rechts (weg)
@@ -134,7 +136,7 @@ function poseBack(o) {
   ${legB(o.far, [6, -15 + o.bob], [6.5, -4], C.ochreD, C.dodoD)}
   ${legB(o.near, [-5, -14 + o.bob], [-5.5, -2], C.ochre, C.dodo)}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -8)">
-    <g transform="translate(${f(o.head[0])} ${f(o.head[1])}) rotate(${f(o.headRot)} 9 -40)">
+    <g transform="translate(${f(o.head[0] + 5)} ${f(o.head[1] + 1)}) rotate(${f(o.headRot + 8)} 9 -40)">
       <path d="M14 -56 C19 -58 25 -56 27 -52 C28 -49 27 -47 25 -46 C24 -49 22 -50 19 -50 Z" fill="${C.beak}"/>
       <path d="M24 -55 C27 -54 28 -51 27.5 -48 C27 -46.5 26 -46 25 -46 C25.5 -49 25 -52 24 -55 Z" fill="${C.hook}"/>
       <path d="M3 -38 C1 -47 4 -57 11 -59 C18 -61 22 -55 21 -49 C20 -45 17 -42 16 -37 Z" fill="${C.dodo}"/>
@@ -146,10 +148,11 @@ function poseBack(o) {
       <path d="M-24 -14 C-6 -5 14 -10 26 -28 L30 0 L-24 0 Z" fill="${C.dodoD}"/>
       <path d="M-24 -40 C-16 -34 -16 -22 -10 -8 L-26 -8 Z" fill="${C.dodoL}"/>
     </g>
-    <g transform="rotate(${f(o.wing)} 12 -35)">
-      <path d="M12 -36 C19 -36 23 -30 23 -22 L20 -24 L19 -20 L16 -23 L14 -19 L13 -24 C12 -28 11 -32 12 -36 Z" fill="${C.wing}"/>
+    <path d="M14 -40 C21 -36 23 -26 20 -14 C18 -20 16 -30 14 -40 Z" fill="${C.dodoD}"/>
+    <g transform="rotate(${f(-o.wing)} -13 -35)">
+      <path d="M-13 -36 C-20 -35 -23 -29 -22 -21 L-19.5 -23 L-18 -19 L-15.5 -22.5 L-13 -18.5 L-12.5 -24 C-12 -28 -12 -32 -13 -36 Z" fill="${C.wing}"/>
     </g>
-    <g transform="rotate(${f(o.tail)} -2 -26)">
+    <g transform="translate(-7 5) rotate(${f(o.tail - 28)} -2 -26)">
       <path d="M-4 -27 C-10 -37 -19 -40 -22 -36 C-15 -36 -11 -32 -8 -25 Z" fill="${C.creamD}"/>
       <path d="M-1 -27 C1 -39 8 -44 12 -41 C6 -39 4 -34 3 -26 Z" fill="${C.creamD}"/>
       <path d="M-3 -26 C-8 -38 -4 -48 1 -48 C-2 -42 -1 -35 1 -26 Z" fill="${C.cream}"/>

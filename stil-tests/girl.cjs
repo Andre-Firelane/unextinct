@@ -2,7 +2,8 @@
 const { C } = require('./chars.cjs');
 const { TAU, f, bump, footCycle, STILL, ik, bone } = require('./rig.cjs');
 
-const WALK = { A: 7.5, STANCE: 0.55, LIFT: 4, TILT: 16 };
+// Längere Schritte (A) = ruhigere Schrittfolge bei gleichem Tempo; Hüfte sinkt nur wenig, damit die Knie nicht einknicken
+const WALK = { A: 10.5, STANCE: 0.55, LIFT: 3.2, TILT: 16 };
 const DIR = [-1, -0.3];
 const cycle = footCycle(WALK);
 const TRAVEL = (2 * WALK.A) / WALK.STANCE;
@@ -18,6 +19,15 @@ function leg(c, hip, base, skin, sock, sole) {
     `<path d="M-3.5 6.5 L7.5 6.5 L7.5 8 L-3.5 8 Z" fill="${sole}"/></g>`;
 }
 
+// Position der vorderen Hand im zuletzt gezeichneten Bild (für Werkzeuge in der Hand, siehe tools/build-art.cjs).
+// null = die Hand ist nicht frei (beim Aufnehmen am Ohr).
+const HAND = { near: null };
+// Punkt aus dem Körper-Teil (bob, roll um 0/-30) in Figur-Koordinaten
+const bodyPt = (p, o) => {
+  const a = (o.roll || 0) * Math.PI / 180, x = p[0], y = p[1] + 30;
+  return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a) - 30 + o.bob];
+};
+
 // Arm als ein Teil, schwingt räumlich in Laufrichtung; fwd -1 hinten ... +1 vorn
 const FWD = [0.62, 0.3];
 function arm(fwd, shoulder, sleeveCol, skin) {
@@ -25,12 +35,28 @@ function arm(fwd, shoulder, sleeveCol, skin) {
   const dx = Math.sin(th) * FWD[0], dy = Math.cos(th) + Math.sin(th) * FWD[1];
   const at = (k) => [shoulder[0] + dx * k, shoulder[1] + dy * k];
   const hand = at(L);
+  arm.last = hand;
   return bone(at(4), hand, 5, 4.6, skin) +
     `<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="2.5" fill="${skin}"/>` +
     bone(at(-1), at(8.5), 6, 5.6, sleeveCol);
 }
 
-// o: bob, roll, near/far (Fußzustand), armNear/armFar, tail, ant, headRot, look, blink, glow
+// Vorderer Arm zum Ohr (Lauschen beim Aufnehmen): Ellbogen nach außen, gewölbte Hand hinter dem Ohr.
+// Wird nach dem Kopf gezeichnet, damit die Hand vor dem Kopfrand liegt; k = 0 (unten) … 1 (am Ohr)
+function earArm(k, shoulder, sleeveCol, skin) {
+  const down = [shoulder[0] - 1.5, shoulder[1] + 19];
+  const up = [-15.8, -80.5];
+  const hand = [down[0] + (up[0] - down[0]) * k, down[1] + (up[1] - down[1]) * k];
+  const elbow = ik(shoulder, hand, 10, 10.5, -1);
+  const sl = [shoulder[0] + (elbow[0] - shoulder[0]) * 0.8, shoulder[1] + (elbow[1] - shoulder[1]) * 0.8];
+  return bone(shoulder, elbow, 5, 4.8, skin) + `<circle cx="${f(elbow[0])}" cy="${f(elbow[1])}" r="2.4" fill="${skin}"/>` +
+    bone(elbow, hand, 4.8, 4.4, skin) + bone([shoulder[0], shoulder[1] - 1], sl, 6, 5.6, sleeveCol) +
+    `<g transform="translate(${f(hand[0])} ${f(hand[1])}) rotate(${f(-20 * k)}) scale(1.3)">` +
+    `<path d="M-1.5 -4.6 C2.8 -4.4 4.4 -1 4 2.6 C3 4.6 0.4 5 -1.5 4.4 C0.6 2.6 0.8 -2 -1.5 -4.6 Z" fill="${skin}"/>` +
+    `<path d="M-1.5 -4.6 C-3.2 -2 -3.2 2 -1.5 4.4 C0.6 2.6 0.8 -2 -1.5 -4.6 Z" fill="${C.skinD}"/></g>`;
+}
+
+// o: bob, roll, near/far (Fußzustand), armNear/armFar, tail, ant, headRot, look, blink, glow, ear (0..1: Hand am Ohr)
 function pose(o) {
   const lx = o.look || 0;
   const eyes = o.blink
@@ -63,7 +89,7 @@ function pose(o) {
     <path d="M-9.5 -49 L-3 -49 L-3 -43 L-9.5 -43 Z" fill="${C.ochreD}"/>
     <path d="M4.5 -49 L10 -49 L10 -43 L4.5 -43 Z" fill="#B07F2A"/>
     <path d="M-9 -63.5 L-6 -63.8 L-5 -46 L-8 -46 Z" fill="${C.coralD}"/>
-    ${arm(o.armNear, [-12.8, -61.5], C.teal, C.skin)}
+    ${o.ear ? '' : arm(o.armNear, [-12.8, -61.5], C.teal, C.skin)}${(HAND.near = o.ear ? null : bodyPt(arm.last, o)) ? '' : ''}
     <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <g transform="rotate(${f(o.tail)} -11 -90)">
@@ -86,17 +112,18 @@ function pose(o) {
       <path d="M5.2 -71 Q7.6 -69 10 -71" fill="none" stroke="${C.ink}" stroke-width="1" stroke-linecap="round"/>
       <circle cx="2.5" cy="-73" r="2.2" fill="${C.coral}" opacity="0.45"/>
     </g>
+    ${o.ear ? earArm(o.ear, [-12.8, -61.5], C.teal, C.skin) : ''}
   </g>`;
 }
 
 function walk(p) {
   const swing = Math.cos(TAU * p);
   return pose({
-    bob: 1.2 - 2.8 * (0.5 + 0.5 * Math.cos(2 * TAU * (p - 0.275))),   // hoch beim Durchschwingen, tief beim weiten Schritt
+    bob: -0.1 - 1.5 * (0.5 + 0.5 * Math.cos(2 * TAU * (p - 0.275))),   // hoch beim Durchschwingen, etwas tiefer beim weiten Schritt
     roll: 1.2 * Math.sin(TAU * p),
     near: cycle(p), far: cycle(p + 0.5),
     armNear: -swing, armFar: swing,
-    tail: 7 + 7 * Math.sin(2 * TAU * p - 1.6),
+    tail: 7 + 2.5 * Math.sin(2 * TAU * p - 1.6) + 4 * Math.sin(TAU * p - 2.2),
     ant: 4 * Math.sin(2 * TAU * p - 1.0),
     headRot: 0, look: 0, blink: false, glow: 0,
   });
@@ -131,6 +158,19 @@ function listen(p) {
     glow: 1.1 + 0.5 * Math.sin(2 * TAU * p),
   });
 }
+// Ruf aufnehmen (Schleife, 48 Bilder): Hand hinters Ohr, zum Tier gebeugt, leicht in den Knien,
+// Antenne zittert und leuchtet kräftig (empfängt), Pferdeschwanz wippt mit
+function record(p) {
+  const breath = Math.sin(TAU * p);
+  return pose({
+    bob: 1.6 + 0.5 * breath, roll: 4.5 + 0.8 * Math.sin(TAU * p * 2),
+    near: STILL, far: STILL,
+    armNear: 0, armFar: 0.35 + 0.1 * breath, ear: 1,
+    tail: 9 + 3 * Math.sin(TAU * p * 2 - 0.9), ant: -6 + 2.2 * Math.sin(TAU * p * 8),
+    headRot: 7 + 1.5 * Math.sin(TAU * p * 2), look: 1.6, blink: p >= 0.6 && p < 0.64,
+    glow: 1.6 + 0.6 * Math.sin(TAU * p * 4),
+  });
+}
 // Ruf abspielen (einmal, 24 Bilder): Hand zum Tier ausstrecken, Antenne strahlt
 function reach(p) {
   const e = p < 0.3 ? Math.sin(Math.PI / 2 * p / 0.3) : p < 0.75 ? 1 : Math.cos(Math.PI / 2 * (p - 0.75) / 0.25);
@@ -162,6 +202,7 @@ function armB(fwd, shoulder, sleeveCol, skin) {
   const dx = Math.sin(th) * FWD_B[0], dy = Math.cos(th) + Math.sin(th) * FWD_B[1];
   const at = (k) => [shoulder[0] + dx * k, shoulder[1] + dy * k];
   const hand = at(L);
+  armB.last = hand;
   return bone(at(4), hand, 5, 4.6, skin) +
     `<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="2.5" fill="${skin}"/>` +
     bone(at(-1), at(8.5), 6, 5.6, sleeveCol);
@@ -191,7 +232,7 @@ function poseBack(o) {
       <circle cx="26.4" cy="-91" r="2.8" fill="${C.lens}"/>
       <circle cx="25.6" cy="-91.8" r="0.9" fill="${C.cream}"/>
     </g>
-    ${armB(o.armNear, [-12.6, -61.5], C.teal, C.skin)}
+    ${armB(o.armNear, [-12.6, -61.5], C.teal, C.skin)}${(HAND.near = bodyPt(armB.last, o)) ? '' : ''}
     <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <circle cx="1" cy="-80" r="14" fill="${C.skin}"/>
@@ -215,11 +256,11 @@ function poseBack(o) {
 function walkBack(p) {
   const swing = Math.cos(TAU * p);
   return poseBack({
-    bob: 1.2 - 2.8 * (0.5 + 0.5 * Math.cos(2 * TAU * (p - 0.275))),   // hoch beim Durchschwingen, tief beim weiten Schritt
+    bob: -0.1 - 1.5 * (0.5 + 0.5 * Math.cos(2 * TAU * (p - 0.275))),   // hoch beim Durchschwingen, etwas tiefer beim weiten Schritt
     roll: -1.2 * Math.sin(TAU * p),
     near: cycleB(p), far: cycleB(p + 0.5),
     armNear: -swing, armFar: swing,
-    tail: 5 * Math.sin(2 * TAU * p - 1.6),
+    tail: 2 * Math.sin(2 * TAU * p - 1.6) + 3.5 * Math.sin(TAU * p - 2.2),
     ant: 4 * Math.sin(2 * TAU * p - 1.0),
     headRot: 0, glow: 0,
   });
@@ -238,4 +279,4 @@ function idleBack(p) {
   });
 }
 
-module.exports = { pose, walk, idle, listen, reach, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, CELL: { CW: 90, CH: 120, FX: 50, FY: 110 } };
+module.exports = { HAND, pose, walk, idle, listen, record, reach, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, CELL: { CW: 90, CH: 120, FX: 50, FY: 110 } };

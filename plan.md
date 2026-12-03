@@ -249,6 +249,47 @@ Nebenbei lernen Kinder, dass auch Menschen Tiere ausgerottet haben. Das ist sanf
 
 ---
 
+## 6b. Biome und Kartentypen (Stand 3. Dezember 2026)
+
+Wie im Zoo (Bambuswald mit Hochebene, Eiswelt mit Tundra) hat jedes Biom mehrere **Kartentypen** und **Wetter**. Es gibt Tiere, die auf fast jeder Karte vorkommen (Generalisten, damit jede Lichtung etwas Vertrautes hat), und Spezialisten, die nur auf einem Kartentyp oder bei bestimmtem Wetter zu finden sind. Bei der Wahl zwischen zwei Lichtungen sieht man Kartentyp und Wetter.
+
+**Biom „Inseln im Indischen Ozean“** (Maskarenen: Mauritius, Réunion, Rodrigues, dazu Madagaskar). Die Maskarenen hatten verwandte Tierwelten (jede Insel eigene Riesenschildkröten, Papageien, Rallen, Tauben), deshalb sind Überschneidungen glaubwürdig. Säugetiere (außer Fledermäusen) kommen aus Madagaskar; sie starben vor etwa 500–1000 Jahren aus, für eine Zeitreise kein Problem.
+
+| Kartentyp | Vorbild | Besonderheit |
+|---|---|---|
+| Traumstrand & Lagune | Mauritius | weißer Sand, Korallen, flache Lagune, Palmen |
+| Ebenholzwald | Mauritius | dichte Bäume, Schatten, Wege und Lichtungen |
+| Vulkan | Réunion (Piton de la Fournaise) | schwarze Lava, Asche, dampfende Spalten, Terrassen (Höhenstufe) |
+| Fluss & Mangrove | Mauritius, Réunion, Madagaskar | Binnengewässer mit dem Kanu, kleine Inseln, Schilf |
+| Hochgras & Kalkplateau | Rodrigues, Madagaskar | weite Graslandschaft, Felsplateaus, Höhlen |
+
+Hohes Gras ist ein Gelände-Merkmal auf mehreren Kartentypen (viel auf dem Plateau, wenig im Wald).
+**Wetter/Tageszeit:** Sonne (Echsen sonnen sich), Regen (Schnecken, Frösche; Vögel verstecken sich), Nebel (Wald, Vulkan; scheue Tiere näher), Nacht (Flughunde, Eulen, Erdferkel).
+
+| Art | Strand | Wald | Vulkan | Fluss | Hochgras | Bedingung |
+|---|---|---|---|---|---|---|
+| Riesenschildkröte | ✓ | ✓ | ✓ | | ✓ | – |
+| Dodo | ✓ | ✓ | | | ✓ | – |
+| Zwergflusspferd (Madagaskar) | ✓ | | | ✓ | | – |
+| Riesenlemur (Madagaskar) | | ✓ | | ✓ | | – |
+| Madagaskar-Erdferkel | | | | | ✓ | nachts |
+| Kleiner Flughund | ✓ | ✓ | | ✓ | | nachts |
+| Riesenskink | | | ✓ | | ✓ | nur bei Sonne |
+| Breitschnabelpapagei | | ✓ | | ✓ | | – |
+| Blautaube | | ✓ | ✓ | | | – |
+| Réunion-Ibis | | | ✓ | ✓ | ✓ | – |
+| Réunion-Purpurhuhn | | | | ✓ | | – |
+| Maskarenen-Eule | | ✓ | | | ✓ | nachts |
+
+Werkzeuge quer darüber: Futter (Schildkröte, Taube, Flughund, Flusspferd), Tuch (Papagei, Purpurhuhn), Traumlicht (Flughund, Eule, Erdferkel), Spurenscanner (Skink, Erdferkel), Leise-Sohlen (Ibis, Lemur).
+Andere große Insel-Säugetiere (Karibische Mönchsrobbe, Falklandwolf, Beutelwolf) passen eher in eigene Biome („Karibik“, „Kühle Inseln“).
+
+**Reihenfolge:** zuerst der Vulkan als zweiter Kartentyp (schwarze Lava, Höhenstufe, erstes Wetter, Riesenskink als Spezialist bei Sonne, Schildkröte als Generalist).
+
+**Stand Vulkan (3. Dezember 2026):** Kartentyp gebaut (`maps/volcano.cjs`, `?map=volcano`): schwarzer Sandstrand, Aschefelder, erkaltete Lavaströme (Basalt) strahlenförmig vom Kegel, Farnwiesen; Vulkankegel als Plateau mit glühendem Lavasee im Krater (nicht begehbar), eine Terrasse; Lavabrocken, Farne, abgestorbene Bäume, dampfende Fumarolen, wenige Palmen. Zwei Schildkröten (eine auf der Terrasse). Plätze für drei Riesenskinke sind schon angelegt. Alle großen Karten entstehen aus dem gemeinsamen Baukasten `maps/island.cjs` (Form, Farben, Plateaus, Lava, Objekte je Kartentyp).
+**Riesenskink und Wetter (3. Dezember 2026):** Wetter „wechselhaft“ auf dem Vulkan: Sonne ist der Normalzustand (der bisherige Look), ab und zu ziehen Wolken auf (Bild kühler und gedämpfter, Wolkenschatten wandern); die Karte beginnt bewölkt. Riesenskink (`stil-tests/skink.cjs`, schräg von oben in der Bodenebene gezeichnet, dadurch Vorder- und Rückansicht im gleichen Winkel): wohnt in einer Felsspalte, kommt bei Sonne auf seinen Sonnenfelsen, ist erst wachsam (Vorderkörper hoch, züngelt), döst nach ein paar Sekunden (flach, Beine seitlich, Augen zu). Dösend lässt er sich aufnehmen und fangen; wachsam flitzt er zurück ins Loch, wenn man zu nah kommt. Leise-Sohlen (auf dem Vulkan freigeschaltet): er flieht nicht und ist schon wachsam fangbar; die Schildkröte zieht sich erst später zurück. Bei Wolken kriecht er zurück. Funk: beim ersten Sonnenmoment, beim ersten Aufscheuchen (mit Hinweis auf die Sohlen, der Gürtel pulsiert), beim ersten Fang.
+Offen: der Kegel ist wegen der einen Höhenstufe flach (eine zweite Stufe würde ihn deutlich mehr wie einen Vulkan wirken lassen).
+
 ## 7. Die Zuflucht (Gegenwart)
 
 - Großes Tal, in dem das Luftschiff ankert. Man kann sich darin frei bewegen wie im Park des Zoos.
@@ -355,4 +396,42 @@ Nebenbei lernen Kinder, dass auch Menschen Tiere ausgerottet haben. Das ist sanf
 2. **Den Professor gestalten**, nach denselben Regeln wie die Forscherin
 3. **Das Luftschiff zeichnen**, mit Außenansicht und Lichtungen zwischen den Wolken
 4. **Eiszeit-Szene mit Mammut**, um zu prüfen, ob zwei Epochen wie ein einziges Spiel wirken
-5. Danach: eigenes Repo, Zoo-Code als Grundlage, erste spielbare Lichtung
+5. ~~Erste spielbare Lichtung~~ gebaut am 2. Dezember 2026 (Vite + Phaser, eigener Code statt Zoo-Kopie, siehe 13)
+
+---
+
+## 13. Stand des Spiels
+
+**Erste spielbare Lichtung (Mauritius)**, `npm run dev` → http://localhost:5176
+- Aufzug fährt mit Helena herunter, Funk von Prof. EZ („Two dodos, right next to you!“)
+- Laufen mit WASD/Pfeilen oder Tippen/Halten; Tippen auf einen Dodo läuft neben ihn
+- Figuren und Tiere im Spiel auf 80 % (`CS` in ClearingScene.js), Raster und Umgebung unverändert
+- **Aufnahme-Ritual nur bewusst:** nahe beim Dodo pulsiert ein leerer Aufnahme-Ring, gestartet wird mit der Aktionstaste (E/Leertaste) oder durch Antippen des Dodos (Dodo ruft dreimal, Ring füllt sich, blaue Note), dann Ruf abspielen → Freudensprung, Klangband, er folgt als Schlange. Weglaufen bricht ab, der Fortschritt bleibt.
+- **Ab dem zweiten Dodo genügt Dagegenlaufen** (Aktionstaste und Antippen gehen auch). Fängt man ihn nicht bald, kommt ein kurzer Funk-Tipp.
+- **Aktions-Hinweis unten rechts** (Taste E, auf Touch-Geräten der Knopf selbst) erscheint nur, wenn bei einem Tier gerade etwas geht. Der Ruf-Rekorder ist kein Werkzeug in der Hand, er steckt im Rucksack und ist immer dabei, seine Aktionen sind Kontext-Aktionen.
+- **Vorschlag für später (Gadgets):** Gadgets sind die Ausrüstung in der Hand (wechselbar wie die Werkzeuge im Zoo) und lösen die Hürde einer Art. Es bleibt eine Aktionstaste; sie tut, was beim nächsten Tier gerade passt (schlafende Schildkröte + Traumlicht → „Wecken“, wache Schildkröte → „Ruf aufnehmen“, ohne Tier + Futterwerfer → „Futter werfen“). Bei mehreren Arten nennt die Karte die Art („Dodo-Ruf aufnehmen“).
+- **Riesenschildkröte + Werkzeuggürtel** (3. Dezember 2026): Die Schildkröte ruht im Palmenschatten und zieht sich zurück, wenn man zu nah kommt. Prof. EZ erklärt beim ersten Treffen den Gürtel (Q bzw. antippen), der Knopf pulsiert, bis der Futterbeutel genommen ist. Mit dem Futterbeutel legt E eine Frucht hin (höchstens 3). Sie riecht sie, kommt heraus, stapft hin und frisst; solange sie frisst, lässt sie sich aufnehmen und fangen. Mehrere Früchte frisst sie nacheinander (Spur). Ohne Werkzeug: etwa 15 s still in ihrer Nähe stehen, dann grast sie von selbst. Gefangen folgt sie langsam, auf der Plattform steht sie hinten links.
+- **Werkzeuge = Prinzipien mit Schnittmengen**, möglichst keine Werkzeuge für nur ein Tier: Futterbeutel (Schildkröte, Flughund, Blautaube, Papageien; später Bison, Mammut, Seekuh, Moa), Locktuch/Lockfarben (Rotralle, Schildkröte; später Papageien, Sittiche, gefiederte Dinos), Traumlicht (Flughund; später Riesenfaultier, Höhlenbär, Beutelwolf), Leise-Sohlen (Rotralle; später Riesenhirsch, Moa, Quagga), Spurenscanner (Rotralle; später Beutelwolf, Löwenjunge, Nester).
+- **Keine Gürtel-Begrenzung:** Alle freigeschalteten Werkzeuge sind immer dabei (neue gibt es in der Werkstatt). Jedes Tier hat zusätzlich einen Weg mit Geduld ohne Werkzeug; das Werkzeug ist die Abkürzung, kein Schlüssel. Niemand bleibt stecken. Die Roguelite-Wahl bleibt bei Lichtung, Belohnung, Laderaum und Modulen.
+- **E tut, was passt:** Bereites Tier in der Nähe → Ruf-Rekorder (aufnehmen/abspielen, immer dabei); sonst das Werkzeug in der Hand. Falsches Werkzeug wird nie bestraft (kleine Reaktion, später).
+- **Große Insel** (3. Dezember 2026, `maps/mauritius.cjs`): 58×58 Kacheln, rund 1300 Landkacheln (Zoo-Größe), aus Code mit festem Zufall: unregelmäßige Küste mit Buchten und Halbinsel, Strand und Wiesen im Wechsel, rund 60 Palmen (4 Arten, versetzte Windphase), Buschgruppen, Steine am Ufer, Dodo-Nester, Grasbüschel. Plattform am Nordrand, 3 Dodos (ein Paar und ein einzelner) und 2 Schildkröten im Palmenschatten. Boden in Stücken zu 1024 Weltpixeln (Tablet-Speicher). Standardkarte; die kleine Insel ist `?map=tutorial` und wird später das Tutorial.
+- **Höhenstufe** (`maps/terrain.cjs`): eine niedrige Stufe (16 Weltpixel). Zwei Plateaus im Inneren mit Klippenwänden wie an der Küste, etwas hellerer Oberfläche und Schattenlinie an der hinteren Kante. Rampen sind glatte Schrägen, 2–4 Kacheln breit, nur auf der sichtbaren Südseite. Hinauf und hinunter nur über Rampen (auch für Tiere und die Wegsuche, mit Abstand zu Kanten). Eine Schildkröte lebt auf einem Plateau, der einzelne Dodo auf dem anderen; die Schildkröte riecht nur Futter auf ihrer Höhe.
+- **Leben auf der Karte:** Flachwasser-Saum am Ufer schwingt in Wellen (kantig wie die Kacheln, unter dem Land gezeichnet), Blumen (Trochetia rot, dazu weiß und gelb), Schmetterlinge an den Blumen, Mückenschwärme an Büschen, ab und zu ein Möwenzug mit Schatten am Boden.
+- **Werkzeug in der Hand:** Helena trägt den gewählten Futterbeutel in der vorderen Hand (Hand-Position je Bild aus dem Bau); beim Aufnehmen ist er weg.
+- **HUD oben links:** Tierarten der Karte mit Bild und „gerettet / vorhanden“.
+- **Wegsuche beim Antippen:** Helena läuft um Büsche, Palmen, Steine und die Reling herum (über die Rampe).
+- **Plattform** am Nordrand jeder Karte (Seile gehen übers Wasser), Reling ringsum, Rampe als Tor zur Insel.
+- Offen: Wie startet das Ritual bei Tieren, die mit Gadgets oder von Hand gefangen werden, und bei schnelleren Tieren? Erst lösen, wenn wir an eine Grenze stoßen.
+- Funk beim ersten Dodo, Hinweis, wenn beide folgen; wer zu früh auf die Plattform geht, hört „One dodo is still down there“
+- Alle auf der Plattform, kurz still stehen → Aufzug fährt hoch, Funk, Tafel „Clearing complete“ mit „Play again“
+- Dodos wandern um ihren Platz und schauen neugierig zu Helena; Palmen wiegen sich im Wind
+- Texte Englisch und Deutsch (nach Browser, `?lang=de`)
+
+**Technik**
+- `tools/build-art.cjs` baut alle Bildbögen als SVG aus den Skripten in `stil-tests/` (`public/art/`, nicht im Git, läuft vor `dev` und `build` automatisch). Phaser rastert sie beim Laden in passender Auflösung.
+- `stil-tests/scene.cjs` liefert jetzt auch die Insel fürs Spiel (Boden, Objekte mit Art und Werten). Ändert man die Insel dort, ändert sie sich im Spiel.
+- `src/scenes/ClearingScene.js`: ganze Lichtung (Laufen, Kanten blockieren, Hindernisse, Aufnehmen, Fangen, Schlange, Aufzug, Effekte)
+- `src/ui/radio.js`: Funkfenster als HTML über dem Spiel, Porträt als Bildbogen (sprechen, ruhig, blinzeln)
+- `tools/screenshot.cjs`: Test-Bilder auf Port 5186, auch ganze Abläufe (siehe CLAUDE.md)
+
+**Noch offen für diese Lichtung:** Töne (Dodo-Ruf, Rekorder, Funk-Knistern), Rauch am Horizont, Blick von der Reling danach, Steuerungs-Hinweis für neue Spieler, schärfere Darstellung auf Handys mit hoher Pixeldichte, Schrift Barlow einbinden

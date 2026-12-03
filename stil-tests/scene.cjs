@@ -74,7 +74,8 @@ for (let tx = 0; tx < N; tx++) for (let ty = 0; ty < N; ty++) {
 const { DEFS, shadow, dodoFront, dodoBack, girl } = require('./chars.cjs');
 
 // Wind: WIND=0..1 ist die Phase im Windzyklus (nicht gesetzt = kein Wind). ph versetzt jede Palme.
-const WIND = process.env.WIND === undefined ? null : Number(process.env.WIND);
+// Im Spiel wird palm() mit eigenem wind-Wert aufgerufen (Bildstreifen pro Palme).
+const WIND_ENV = process.env.WIND === undefined ? null : Number(process.env.WIND);
 const FRONDS = [
   ['M0 0 C-20 -12 -46 -8 -60 10 C-38 2 -20 2 0 4 Z', null],
   ['M0 0 C-10 -26 -32 -34 -48 -32 C-28 -22 -14 -12 -2 4 Z', null],
@@ -83,7 +84,7 @@ const FRONDS = [
   ['M0 0 C14 8 22 26 20 42 C12 26 6 14 -2 4 Z', 'mid'],
   ['M0 0 C-12 10 -18 26 -14 40 C-8 26 -4 14 2 4 Z', 'mid'],
 ];
-const palm = (h = 150, lean0 = 18, ph = 0) => {
+const palm = (h = 150, lean0 = 18, ph = 0, WIND = WIND_ENV) => {
   const w = WIND === null ? null : (t) => Math.sin(Math.PI * 2 * (WIND + ph) - t);
   const lean = lean0 + (w ? 2.2 * w(0) : 0);           // Stamm biegt sich etwas mit
   const crown = w ? 2.5 * w(0.3) : 0;                   // Krone neigt sich
@@ -128,27 +129,28 @@ const nest = () => `
 
 // ---- Objekte platzieren ----
 const objs = [];
-const put = (x, y, svg, flip = false) => objs.push({ x, y, svg, flip });
-put(-60, 150, palm(115, 20, 0));
-put(200, 185, palm(105, -14, 0.35));
-put(-235, 215, palm(95, 12, 0.6));
-put(-195, 248, bush(1));
-put(235, 262, bush(0.85));
-put(-20, 132, bush(0.9));
-put(-160, 340, rock(1));
-put(262, 318, rock(0.8));
-put(140, 238, nest());
-if (!process.env.NO_D1) put(-30, 255, dodoFront());
-put(75, 205, dodoBack());
-if (!process.env.NO_WALKER) put(105, 292, dodoFront(), true);
-if (!process.env.NO_GIRL) put(-125, 288, girl());
+// kind + args beschreiben das Objekt fürs Spiel (tools/build-art.cjs), svg ist die fertige Zeichnung.
+const put = (x, y, svg, flip = false, kind = null, args = []) => objs.push({ x, y, svg, flip, kind, args });
+put(-60, 150, palm(115, 20, 0), false, 'palm', [115, 20, 0]);
+put(182, 206, palm(105, -14, 0.35), false, 'palm', [105, -14, 0.35]);   // stand vorher bei 200/185 im Wasser
+put(-235, 215, palm(95, 12, 0.6), false, 'palm', [95, 12, 0.6]);
+put(-195, 248, bush(1), false, 'bush', [1]);
+put(235, 262, bush(0.85), false, 'bush', [0.85]);
+put(-20, 132, bush(0.9), false, 'bush', [0.9]);
+put(-160, 340, rock(1), false, 'rock', [1]);
+put(262, 318, rock(0.8), false, 'rock', [0.8]);
+put(140, 238, nest(), false, 'nest');
+if (!process.env.NO_D1) put(-30, 255, dodoFront(), false, 'dodo');
+put(75, 205, dodoBack(), false, 'dodo');
+if (!process.env.NO_WALKER) put(105, 292, dodoFront(), true, 'dodo');
+if (!process.env.NO_GIRL) put(-125, 288, girl(), false, 'girl');
 for (let i = 0; i < 40; i++) {
   const tx = 1 + Math.floor(rnd() * (N - 2)), ty = 1 + Math.floor(rnd() * (N - 2));
   if (!land(tx, ty)) continue;
   const { x, y } = iso(tx, ty);
   const ox = (rnd() - 0.5) * 30, oy = (rnd() - 0.5) * 12;
-  if (grassy(tx, ty)) put(x + ox, y + oy, tuft());
-  else if (rnd() < 0.3 && (!land(tx + 1, ty) || !land(tx, ty + 1))) put(x + ox, y + oy, shell());
+  if (grassy(tx, ty)) put(x + ox, y + oy, tuft(), false, 'tuft');
+  else rnd();   // früher Muscheln am Ufer (entfernt); der Zufallswert wird trotzdem gezogen, damit alles andere gleich bleibt
 }
 objs.sort((a, b) => a.y - b.y);
 const objSvg = objs.map(o => `<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})${o.flip ? ' scale(-1 1)' : ''}">${o.svg}</g>`).join('\n');
@@ -164,5 +166,10 @@ ${foam}
 ${landTiles}
 ${objSvg}
 </svg>`;
-fs.writeFileSync(path.join(__dirname, 'scene.svg'), svg);
-console.log('ok', objs.length);
+if (require.main === module) {
+  fs.writeFileSync(path.join(__dirname, 'scene.svg'), svg);
+  console.log('ok', objs.length);
+}
+// Für das Spiel: Boden (Wasser, Schaum, Land) und die Objekte einzeln
+module.exports = { C, N, TW, TH, iso, land, grassy, diamond, objs, palm, bush, rock, tuft, shell, nest,
+  ground: { tiles, waves, foam, landTiles } };

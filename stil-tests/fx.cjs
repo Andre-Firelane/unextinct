@@ -41,13 +41,15 @@ function noteOf(col, double) {
   };
 }
 // Fortschrittsring beim Aufnehmen (0..1 über die Bilder)
-function progress(p) {
+function progressOf(col) { return (p) => progressRing(p, col); }
+function progress(p) { return progressRing(p, SOUND_BLUE); }
+function progressRing(p, dotCol) {
   const r = 7, a0 = -Math.PI / 2, a1 = a0 + TAU * Math.min(p, 0.999);
   const large = p > 0.5 ? 1 : 0;
   const x1 = r * Math.cos(a1), y1 = r * Math.sin(a1);
   const arc = p > 0.01 ? `<path d="M0 ${-r} A${r} ${r} 0 ${large} 1 ${f(x1)} ${f(y1)}" fill="none" stroke="${SOUND_TEAL}" stroke-width="3" stroke-linecap="round"/>` : '';
   return `<circle cx="0" cy="0" r="${r}" fill="none" stroke="${C.cream}" stroke-width="3.6" opacity="0.95"/>${arc}
-    <circle cx="0" cy="0" r="2.2" fill="${SOUND_BLUE}"/>`;
+    <circle cx="0" cy="0" r="2.2" fill="${dotCol}"/>`;
 }
 
 // ---- Aufzug: Holzplattform an vier Seilen. Ursprung = Mitte der Plattform-Oberseite ----
@@ -55,15 +57,25 @@ const W = 66, H = 33, T = 6, RAIL = 13, ROPE_TOP = -420;
 const WOOD = '#C99256', WOOD_L = '#DDAA6C', WOOD_D = '#A06A36', WOOD_DD = '#8A5A2E', ROPE = '#E3D6BC';
 const pt = { b: [0, -H], r: [W, 0], f: [0, H], l: [-W, 0] };
 const rope = (c) => `<path d="M${c[0]} ${c[1] - RAIL} L${f(c[0] * 0.55)} ${ROPE_TOP}" stroke="${ROPE}" stroke-width="1.6"/>`;
-const post = (c, col) => `<rect x="${c[0] - 1.6}" y="${c[1] - RAIL}" width="3.2" height="${RAIL}" fill="${col}"/>`;
+const post = (c, col = WOOD_D) => `<rect x="${f(c[0] - 1.6)}" y="${f(c[1] - RAIL - 1)}" width="3.2" height="${RAIL + 1}" fill="${col}"/>`;
+const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+// Reling: zwei Holme (oben, halbe Höhe) entlang einer Punktfolge
+const rails = (...pts) => {
+  const d = (h) => 'M' + pts.map((q) => `${f(q[0])} ${f(q[1] - h)}`).join(' L');
+  return `<path d="${d(RAIL)}" fill="none" stroke="${WOOD_D}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<path d="${d(RAIL * 0.5)}" fill="none" stroke="${WOOD_D}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+};
+// Tor mit Rampe vorn links (zur Insel hin): Lücke in der Reling zwischen GATE[0] und GATE[1]
+const GATE = [lerp2(pt.l, pt.f, 0.3), lerp2(pt.l, pt.f, 0.75)];
+const OUT = [-26, 13];                 // nach außen (vorn links), so weit reicht die Rampe auf den Boden
 function liftBack() {
   let planks = '';
   for (let i = 1; i < 6; i++) {
     const t = i / 6;
-    const a = [pt.l[0] + (pt.b[0] - pt.l[0]) * t, pt.l[1] + (pt.b[1] - pt.l[1]) * t];
-    const b = [pt.f[0] + (pt.r[0] - pt.f[0]) * t, pt.f[1] + (pt.r[1] - pt.f[1]) * t];
+    const a = lerp2(pt.l, pt.b, t), b = lerp2(pt.f, pt.r, t);
     planks += `<path d="M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])}" stroke="${WOOD_D}" stroke-width="0.9" opacity="0.55"/>`;
   }
+  const mid = (a, b) => lerp2(a, b, 0.5);
   return `
   ${rope(pt.b)}${rope(pt.l)}${rope(pt.r)}
   <path d="M${pt.r[0]} 0 L0 ${H} L0 ${H + T} L${pt.r[0]} ${T} Z" fill="${WOOD_DD}"/>
@@ -71,31 +83,73 @@ function liftBack() {
   <path d="M0 ${-H} L${W} 0 L0 ${H} L${-W} 0 Z" fill="${WOOD}"/>
   <path d="M0 ${-H} L${W} 0 L${W * 0.86} 0.9 L0 ${-H + 1.6} L${-W * 0.86} 0.9 L${-W} 0 Z" fill="${WOOD_L}"/>
   ${planks}
-  ${post(pt.l, WOOD_D)}${post(pt.b, WOOD_DD)}${post(pt.r, WOOD_DD)}
-  <path d="M${pt.l[0]} ${-RAIL} L0 ${-H - RAIL} L${W} ${-RAIL}" fill="none" stroke="${WOOD_D}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  ${post(pt.l)}${post(mid(pt.l, pt.b))}${post(pt.b, WOOD_DD)}${post(mid(pt.b, pt.r), WOOD_DD)}${post(pt.r, WOOD_DD)}
+  ${rails(pt.l, pt.b, pt.r)}`;
 }
 function liftFront() {
+  const mid = lerp2(pt.f, pt.r, 0.5);
   return `
   ${rope(pt.f)}
-  ${post(pt.f, WOOD_D)}
-  <path d="M${pt.l[0]} ${-RAIL} L0 ${H - RAIL} L${W} ${-RAIL}" fill="none" stroke="${WOOD_D}" stroke-width="2.4" stroke-linejoin="round"/>
-  <path d="M${pt.l[0]} ${-RAIL * 0.5} L0 ${H - RAIL * 0.5} L${W} ${-RAIL * 0.5}" fill="none" stroke="${WOOD_D}" stroke-width="1.4" opacity="0.8"/>`;
+  ${post(GATE[0])}${post(GATE[1])}${post(pt.f)}${post(mid, WOOD_DD)}
+  ${rails(pt.l, GATE[0])}${rails(GATE[1], pt.f, pt.r)}`;
+}
+// Rampe: p = 0 hochgeklappt (Tor zu) … 1 auf dem Boden (Tor offen). Scharnier an der Plattformkante.
+function liftRamp(p) {
+  const k = Math.min(1, p * 12 / 11);
+  const a = k * Math.PI / 2;
+  const tip = [OUT[0] * Math.sin(a), -RAIL * Math.cos(a) + (OUT[1] + T) * Math.sin(a)];
+  const [g1, g2] = GATE;
+  const q1 = [g1[0] + tip[0], g1[1] + tip[1]], q2 = [g2[0] + tip[0], g2[1] + tip[1]];
+  let lines = '';
+  for (let i = 1; i < 4; i++) {
+    const t = i / 4, u = lerp2(g1, q1, t), v = lerp2(g2, q2, t);
+    lines += `<path d="M${f(u[0])} ${f(u[1])} L${f(v[0])} ${f(v[1])}" stroke="${WOOD_D}" stroke-width="0.9" opacity="0.6"/>`;
+  }
+  const face = k < 0.5 ? WOOD_D : WOOD;            // hochgeklappt sieht man die Unterseite
+  return `<path d="M${f(g1[0])} ${f(g1[1])} L${f(g2[0])} ${f(g2[1])} L${f(q2[0])} ${f(q2[1])} L${f(q1[0])} ${f(q1[1])} Z" fill="${face}"/>
+    <path d="M${f(g2[0])} ${f(g2[1])} L${f(q2[0])} ${f(q2[1])} L${f(q2[0])} ${f(q2[1] + 2)} L${f(g2[0])} ${f(g2[1] + 2)} Z" fill="${WOOD_DD}"/>
+    ${lines}`;
 }
 function liftShadow() {
   return `<path d="M0 ${-H} L${W} 0 L0 ${H} L${-W} 0 Z" fill="${C.ink}" opacity="0.18"/>`;
 }
 
+// Frucht am Boden (Ursprung = Bodenpunkt): 0 ganz, 1 und 2 angefressen, 3 nur noch der Stiel mit Blatt
+const FRUIT = '#E9876D', FRUIT_L = '#F2A285', FRUIT_D = '#C96B53', LEAF = '#4E9A7E';
+function fruit(p) {
+  const k = Math.round(p * 4);
+  const sh = `<ellipse cx="0" cy="0" rx="${7 - k}" ry="2.4" fill="${C.ink}" opacity="0.16"/>`;
+  if (k >= 3) return sh + `<path d="M-1 -1 L1 -1 L0.6 -4 Z" fill="${C.ink}" opacity="0.5"/><path d="M0.5 -3 C3 -5 5 -4 6 -2 C4 -2 2 -2 0.5 -3 Z" fill="${LEAF}"/>`;
+  const bite = k === 0 ? '' : k === 1
+    ? `<path d="M2 -12 C6 -11 7 -7 6 -4 C3 -6 1 -9 2 -12 Z" fill="#F7EEDC"/>`
+    : `<path d="M-2 -12 C6 -12 8 -6 5 -2 C1 -4 -3 -8 -2 -12 Z" fill="#F7EEDC"/>`;
+  return sh + `<path d="M-6 -6 C-6 -10 -3 -12 0 -12 C4 -12 6.5 -9 6.5 -6 C6.5 -2 3.5 0 0 0 C-3.5 0 -6 -2 -6 -6 Z" fill="${FRUIT}"/>
+    <path d="M-6 -6 C-6 -10 -3 -12 0 -12 C-2 -10 -3 -7 -2.5 -3 C-4.5 -3.5 -6 -4.5 -6 -6 Z" fill="${FRUIT_L}"/>
+    <path d="M6.5 -6 C6.5 -2 3.5 0 0 0 C3 -2 4.5 -4 4.5 -8 C5.8 -7.8 6.5 -7 6.5 -6 Z" fill="${FRUIT_D}"/>
+    ${bite}
+    <path d="M0 -12 L0.8 -15" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M0.6 -14 C3 -17 6 -16 7 -14 C4.5 -13.4 2.5 -13.4 0.6 -14 Z" fill="${LEAF}"/>`;
+}
+
+// Farbe jeder Art für Rufbögen, Note „Ruf gespeichert“ und den Punkt im Aufnahme-Ring
+const SOUND_TORT = '#7A6448';
+const SOUND_SKINK = '#6B6A2E';
 const fx = {
   arcsBlue: arcsOf(SOUND_BLUE), arcsTeal: arcsOf(SOUND_TEAL), rings,
   noteBlue: noteOf(SOUND_BLUE, false), noteTeal: noteOf(SOUND_TEAL, true),
-  progress, liftBack, liftFront, liftShadow,
+  progress, liftBack, liftFront, liftShadow, liftRamp, fruit,
+  arcsTort: arcsOf(SOUND_TORT), noteTort: noteOf(SOUND_TORT, false), progressTort: progressOf(SOUND_TORT),
+  arcsSkink: arcsOf(SOUND_SKINK), noteSkink: noteOf(SOUND_SKINK, false), progressSkink: progressOf(SOUND_SKINK),
 };
 const CELLS = {
   arcsBlue: { CW: 60, CH: 40, FX: 52, FY: 20 }, arcsTeal: { CW: 60, CH: 40, FX: 52, FY: 20 },
   rings: { CW: 56, CH: 36, FX: 28, FY: 18 },
   noteBlue: { CW: 34, CH: 50, FX: 17, FY: 32 }, noteTeal: { CW: 34, CH: 50, FX: 17, FY: 32 },
-  progress: { CW: 24, CH: 24, FX: 12, FY: 12 },
+  progress: { CW: 24, CH: 24, FX: 12, FY: 12 }, progressTort: { CW: 24, CH: 24, FX: 12, FY: 12 },
+  arcsTort: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteTort: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  fruit: { CW: 20, CH: 20, FX: 10, FY: 17 },
+  progressSkink: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsSkink: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteSkink: { CW: 34, CH: 50, FX: 17, FY: 32 },
   liftBack: { CW: 150, CH: 480, FX: 75, FY: 445 }, liftFront: { CW: 150, CH: 480, FX: 75, FY: 445 },
-  liftShadow: { CW: 150, CH: 72, FX: 75, FY: 36 },
+  liftShadow: { CW: 150, CH: 72, FX: 75, FY: 36 }, liftRamp: { CW: 160, CH: 110, FX: 85, FY: 50 },
 };
 module.exports = { ...fx, CELLS, CELL: CELLS.rings };

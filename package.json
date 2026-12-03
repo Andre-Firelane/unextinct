@@ -1,0 +1,20 @@
+{
+  "name": "unextinct",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "art": "node tools/build-art.cjs",
+    "predev": "node tools/build-art.cjs",
+    "dev": "vite --port 5176 --strictPort",
+    "prebuild": "node tools/build-art.cjs",
+    "build": "vite build",
+    "preview": "vite preview --port 5176"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
