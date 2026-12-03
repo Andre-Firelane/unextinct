@@ -15,3 +15,6 @@ node_modules/
 dist/
 public/art/
 tools/shots/
+
+# Python-Zwischendateien
+__pycache__/

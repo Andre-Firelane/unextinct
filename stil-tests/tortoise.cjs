@@ -11,7 +11,9 @@ const T = {
 const WALK = { A: 4.2, STANCE: 0.62, LIFT: 2.4, TILT: 0 };
 const DIR = [1, -0.5];                 // Fuß schiebt in der Standphase nach hinten (oben rechts), wie beim Dodo
 const cycle = footCycle(WALK);
-const TRAVEL = (2 * WALK.A) / WALK.STANCE;
+// Größe: 10 % kleiner als zuerst (Andre, 3. Dezember 2026: neben dem Zwergflusspferd, das größer sein soll)
+const SIZE = 0.9;
+const TRAVEL = (2 * WALK.A) / WALK.STANCE * SIZE;
 
 // Stummelbein (Säule mit Krallen). top = Ansatz unter dem Panzer, base = Fußpunkt im Stand
 function leg(c, top, base, col, colD, hide, dir = DIR) {
@@ -102,7 +104,7 @@ function pose(o) {
   const h = o.hide || 0;
   const hd = o.head || { x: 0, y: 0, rot: 0 };
   const hx = hd.x + 22 * h, hy = hd.y + 3 * h, hs = 1.2 * (1 - 0.25 * h);
-  return `
+  return `<g transform="scale(${SIZE})">
   <ellipse cx="0" cy="0" rx="${f(38 - 2 * h)}" ry="10" fill="${C.ink}" opacity="0.16"/>
   <g transform="rotate(${f(o.roll || 0)} 0 -10)">
     ${leg(o.farFront, [-12, -14 + o.bob], [-12, -4], T.skinD, T.rim, h)}
@@ -111,7 +113,7 @@ function pose(o) {
     ${leg(o.nearFront, [-22, -11 + o.bob], [-22, 0], T.skin, T.skinD, h)}
     <g transform="translate(${f(-26 + hx)} ${f(-14 + hy + o.bob)}) rotate(${f(hd.rot)} 4 0) scale(${f(hs)})">${head({ open: o.open, eye: o.eye })}</g>
     ${shell(o.bob + 3 * h)}
-  </g>`;
+  </g></g>`;
 }
 
 function legsWalk(p) { return { nearFront: cycle(p), farBack: cycle(p), farFront: cycle(p + 0.5), nearBack: cycle(p + 0.5) }; }
@@ -170,7 +172,7 @@ function joy(p) {
 const DIR_B = [-1, 0.5];
 function poseBack(o) {
   const hd = o.head || { x: 0, y: 0, rot: 0 };
-  return `
+  return `<g transform="scale(${SIZE})">
   <ellipse cx="0" cy="0" rx="38" ry="10" fill="${C.ink}" opacity="0.16"/>
   <g transform="rotate(${f(o.roll || 0)} 0 -10)">
     <g transform="translate(${f(19 + hd.x)} ${f(-27 + hd.y + o.bob)}) rotate(${f(hd.rot - 16)}) scale(-0.88 0.88)">${head({ eye: 'none' })}</g>
@@ -180,7 +182,7 @@ function poseBack(o) {
     ${leg(o.nearFront, [16, -11 + o.bob], [17, 1], T.skin, T.skinD, 0, DIR_B)}
     ${shell(o.bob)}
     <path d="M-29 ${f(-9 + o.bob)} L-35 ${f(-4 + o.bob)} L-27 ${f(-6 + o.bob)} Z" fill="${T.skinD}"/>
-  </g>`;
+  </g></g>`;
 }
 function walkBack(p) {
   const c = footCycle({ ...WALK, TILT: 0 });
@@ -195,5 +197,5 @@ function idleBack(p) {
   return poseBack({ bob: -0.3 * (0.5 + 0.5 * br), roll: 0, ...still(), head: { x: 0.8 * br, y: -0.4 * br, rot: 5 * bump(p, 0.4, 0.7) } });
 }
 
-module.exports = { pose, walk, idle, hide, eat, call, joy, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, T,
+module.exports = { SIZE, pose, walk, idle, hide, eat, call, joy, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, T,
   CELL: { CW: 130, CH: 72, FX: 70, FY: 62 } };

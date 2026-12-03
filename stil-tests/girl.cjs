@@ -14,9 +14,44 @@ function leg(c, hip, base, skin, sock, sole) {
   return bone(hip, knee, 5.2, 5, skin) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="2.5" fill="${skin}"/>` +
     bone(knee, ankle, 5, 4.6, skin) +
     `<g transform="translate(${f(ankle[0])} ${f(ankle[1])}) rotate(${f(c.tilt)})">` +
-    `<rect x="-3" y="-3" width="6" height="3.5" fill="${sock}"/>` +
-    `<path d="M-3.5 0 L3.5 0 L7.5 3.5 L7.5 8 L-3.5 8 Z" fill="${C.boot}"/>` +
-    `<path d="M-3.5 6.5 L7.5 6.5 L7.5 8 L-3.5 8 Z" fill="${sole}"/></g>`;
+    `<rect x="-3" y="-3" width="6" height="3.5" fill="${sock}"/>` + shoe(false, sole === C.cream) + '</g>';
+}
+
+// Schuhe: Stiefel (normal) oder Leise-Sohlen (weiche Filzschuhe mit dicker Polstersohle; das Werkzeug soll man an ihr sehen).
+// Die Leise-Sohlen zeigen ihren Zustand per Farbe (blau bereit, grün aktiv, rot lädt): sie liegen deshalb als eigene, im
+// Spiel eingefärbte Ebene über der Figur (Bögen girl-shoes-*, siehe tools/build-art.cjs und shoeLayer unten).
+// SHOES.kind: 'boot' (normal), 'tint' (Leise-Sohlen in Grautönen zum Einfärben), 'mask' (Schuhe weiß, für die Maske)
+const SHOES = { kind: 'boot' };
+const SHOE_TONES = {
+  tint: { felt: ['#C8C8C8', '#A6A6A6'], cuff: ['#959595', '#7E7E7E'], pad: ['#FFFFFF', '#DCDCDC'] },
+  mask: { felt: ['white', 'white'], cuff: ['white', 'white'], pad: ['white', 'white'] },
+};
+function shoe(back, near) {
+  const m = back ? -1 : 1, x = (v) => f(v * m);
+  const T = SHOE_TONES[SHOES.kind];
+  if (!T) {
+    const sole = near ? C.cream : C.creamD;
+    return back
+      ? `<path d="M-3.5 0 L3.5 0 L3.8 8 L-6 8 L-6 5 L-3.5 3 Z" fill="${C.boot}"/><path d="M-6 6.5 L3.8 6.5 L3.8 8 L-6 8 Z" fill="${sole}"/>`
+      : `<path d="M-3.5 0 L3.5 0 L7.5 3.5 L7.5 8 L-3.5 8 Z" fill="${C.boot}"/><path d="M-3.5 6.5 L7.5 6.5 L7.5 8 L-3.5 8 Z" fill="${sole}"/>`;
+  }
+  const i = near ? 0 : 1, felt = T.felt[i], cuff = T.cuff[i], pad = T.pad[i];
+  // runde, weiche Form: Kappe vorn gewölbt, Polstersohle ragt etwas über und ist dicker als der Stiefel (deckt ihn ganz ab)
+  return `<path d="M${x(-3.9)} -0.5 L${x(3.2)} -0.5 C${x(6.5)} 0.8 ${x(8.4)} 3 ${x(8.4)} 6 L${x(-3.9)} 6 Z" fill="${felt}"/>` +
+    `<path d="M${x(-4)} -1.2 L${x(3.4)} -1.2 L${x(3.4)} 1 L${x(-4)} 1 Z" fill="${cuff}"/>` +
+    `<path d="M${x(-4.4)} 5.6 L${x(8.8)} 5.6 C${x(9.8)} 7.6 ${x(9)} 9.6 ${x(7)} 9.6 L${x(-3)} 9.6 C${x(-4.6)} 9.6 ${x(-5.2)} 7.6 ${x(-4.4)} 5.6 Z" fill="${pad}"/>` +
+    `<path d="M${x(-1.5)} 7.6 L${x(0.5)} 7.6 M${x(2.5)} 7.6 L${x(4.5)} 7.6" stroke="${felt}" stroke-width="0.9" stroke-linecap="round"/>`;
+}
+// Schuh-Ebene eines Bildes: die Figur mit grauen Leise-Sohlen, maskiert auf die sichtbaren Schuhteile (die Maske ist dieselbe
+// Figur, alles schwarz außer den weißen Schuhen; so verdeckt das nahe Bein weiterhin den hinteren Schuh). id: eindeutig je Bild
+function shoeLayer(draw, id) {
+  const was = SHOES.kind;
+  SHOES.kind = 'mask';
+  const mask = draw().replace(/#[0-9A-Fa-f]{3,8}(?=")/g, '#000');
+  SHOES.kind = 'tint';
+  const fig = draw();
+  SHOES.kind = was;
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-200" y="-200" width="400" height="400">${mask}</mask><g mask="url(#${id})">${fig}</g>`;
 }
 
 // Position der vorderen Hand im zuletzt gezeichneten Bild (für Werkzeuge in der Hand, siehe tools/build-art.cjs).
@@ -191,9 +226,7 @@ function legB(c, hip, base, skin, sock, sole) {
   return bone(hip, knee, 5.2, 5, skin) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="2.5" fill="${skin}"/>` +
     bone(knee, ankle, 5, 4.6, skin) +
     `<g transform="translate(${f(ankle[0])} ${f(ankle[1])}) rotate(${f(c.tilt)})">` +
-    `<rect x="-3" y="-3" width="6" height="3.5" fill="${sock}"/>` +
-    `<path d="M-3.5 0 L3.5 0 L3.8 8 L-6 8 L-6 5 L-3.5 3 Z" fill="${C.boot}"/>` +
-    `<path d="M-6 6.5 L3.8 6.5 L3.8 8 L-6 8 Z" fill="${sole}"/></g>`;
+    `<rect x="-3" y="-3" width="6" height="3.5" fill="${sock}"/>` + shoe(true, sole === C.cream) + '</g>';
 }
 // Arm von hinten: "vorn" ist jetzt oben links
 const FWD_B = [-0.62, -0.3];
@@ -279,4 +312,4 @@ function idleBack(p) {
   });
 }
 
-module.exports = { HAND, pose, walk, idle, listen, record, reach, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, CELL: { CW: 90, CH: 120, FX: 50, FY: 110 } };
+module.exports = { SHOES, shoeLayer, HAND, pose, walk, idle, listen, record, reach, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, CELL: { CW: 90, CH: 120, FX: 50, FY: 110 } };

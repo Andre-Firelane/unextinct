@@ -114,6 +114,17 @@ function joy(p) {
   });
 }
 
+// Fressen (Schleife, 24 Bilder): pickt zweimal schnell nach der Frucht vor ihm (Kopf runter, Schnabel kurz auf), Schwanz wippt
+function eat(p) {
+  const pk = Math.max(bump(p, 0.05, 0.4), bump(p, 0.5, 0.85));
+  return pose({
+    bob: 0.6 * pk, roll: 4 * pk, near: STILL, far: STILL,
+    head: [-3 * pk, 11 * pk], headRot: -34 * pk,
+    beakOpen: 12 * bump(p, 0.12, 0.3) + 12 * bump(p, 0.57, 0.75),
+    tail: 5 * Math.sin(TAU * p * 2), wing: -2, blink: false,
+  });
+}
+
 // ---- Rückansicht: schräg von hinten, Blick nach oben rechts (weg vom Betrachter) ----
 // Körper von hinten (keine Bauchfläche), Fersen zum Betrachter, Kopf nach rechts oben weggedreht (nur Hinterkopf und
 // Schnabel), Schwanzbüschel hinten unten links, Flügel auf der nahen linken Seite.
@@ -183,4 +194,4 @@ function idleBack(p) {
   });
 }
 
-module.exports = { pose, walk, idle, call, joy, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, CELL: { CW: 90, CH: 80, FX: 45, FY: 70 } };
+module.exports = { pose, walk, idle, call, joy, eat, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, CELL: { CW: 90, CH: 80, FX: 45, FY: 70 } };

@@ -5,7 +5,7 @@ Eigenes Projekt, nie mit My Little Zoo oder My Little Fairy House mischen. Plan 
 ## Starten
 - `npm run dev` → http://localhost:5176 (baut vorher die Grafiken, `npm run art` allein geht auch)
 - Grafiken entstehen nur aus Code: Figuren und Übungsinsel in `stil-tests/*.cjs`, große Insel in `maps/mauritius.cjs`; `tools/build-art.cjs` macht daraus `public/art/` (nicht im Git)
-- Karten: große Strand-Insel ist Standard, Vulkan mit `?map=volcano`, die kleine Übungsinsel mit `?map=tutorial` (Einstellungen je Karte in `src/maps.js`; Inseln aus dem Baukasten `maps/island.cjs`)
+- Karten: große Strand-Insel ist Standard, Vulkan mit `?map=volcano`, Hochgras-Savanne (Rodrigues) mit `?map=grassland`, Ebenholzwald mit `?map=forest`, die kleine Übungsinsel mit `?map=tutorial` (Einstellungen je Karte in `src/maps.js`; Inseln aus dem Baukasten `maps/island.cjs`)
 
 ## Testen: Bilder direkt aus dem Spiel
 ```

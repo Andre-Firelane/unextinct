@@ -12,6 +12,7 @@ export class Belt {
     this.held = null;
     this.unlocked = new Set(unlocked);
     this.isOpen = false;
+    this.variant = {};                  // Symbol je Werkzeug nach Zustand (z. B. Leise-Sohlen: soles / solesOn / solesWait)
     const el = document.createElement('div');
     el.className = 'belt';
     el.innerHTML = `<div class="slots"></div>
@@ -26,7 +27,7 @@ export class Belt {
       s.className = 'slot';
       s.dataset.id = id;
       s.innerHTML = `<span class="name"></span><div class="sq"><div class="shadow"></div><div class="box"></div>
-        <div class="ico">${ICONS[id]}</div><div class="lock">${ICONS.lock}</div><kbd>${i + 1}</kbd></div>`;
+        <div class="ico"></div><div class="lock">${ICONS.lock}</div><kbd>${i + 1}</kbd></div>`;
       s.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); this.pick(id); });
       this.slots.append(s);
     });
@@ -34,14 +35,23 @@ export class Belt {
   }
 
   render() {
-    this.btn.querySelector('.ico').innerHTML = ICONS[this.held || 'belt'];
+    const ico = (id) => ICONS[this.variant[id] || id];
+    this.btn.querySelector('.ico').innerHTML = ico(this.held || 'belt');
     this.el.classList.toggle('open', this.isOpen);
     for (const s of this.slots.children) {
       const id = s.dataset.id;
       s.classList.toggle('locked', !this.unlocked.has(id));
       s.classList.toggle('held', this.held === id);
+      s.querySelector('.ico').innerHTML = ico(id);
       s.querySelector('.name').textContent = this.unlocked.has(id) ? t(`tool_${id}`) : '?';
     }
+  }
+
+  // Symbol eines Werkzeugs wechseln (nur bei Änderung neu zeichnen)
+  setVariant(id, icon) {
+    if ((this.variant[id] || id) === icon) return;
+    this.variant[id] = icon;
+    this.render();
   }
 
   toggle() { this.isOpen = !this.isOpen; this.render(); }

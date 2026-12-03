@@ -1,5 +1,5 @@
 // Baukasten für Inselkarten (alle Kartentypen des Bioms „Inseln im Indischen Ozean“).
-// Gemeinsam: Landform mit Buchten (zusammenhängend, ohne Seen), Abstand zur Küste, Plateaus mit Rampen (eine niedrige
+// Gemeinsam: Landform mit Buchten (zusammenhängend; Seen nur als Lagune vom Kartentyp), Abstand zur Küste, Plateaus mit Rampen (eine niedrige
 // Stufe), Bodenteile für Bildstücke, Plattform am Nordrand, Platzvergabe für Objekte und Tiere.
 // Je Kartentyp (cfg): Größe und Form, Farben je Kachel, Plateaus (und Lava), was wo steht (populate).
 // Erzeugt mit festem Zufall: gleiche Einstellungen ergeben immer dieselbe Insel.
@@ -147,6 +147,45 @@ function buildIsland(cfg) {
   }
   Object.assign(ctx, { isHigh, isLava, plateaus });
 
+  // ---- Lagune / Teich: Wasser im Land (vom Kartentyp: [cx, cy, r] oder nichts) ----
+  // Eigener Zufall. Die Kacheln werden zu Wasser (kein Land mehr): Flachwasser, Uferwellen und Uferkanten zeichnen sich
+  // damit von selbst, begehbar ist es nicht. Der Abstand zur Küste (cd) bleibt wie vorher, damit Farben und Plätze bleiben.
+  const lagoonD = new Array(N * N).fill(99);
+  let lagoon = null;
+  if (cfg.lagoon) {
+    let s3 = cfg.seed * 11 + 5;
+    const r3 = () => ((s3 = (s3 * 16807) % 2147483647) / 2147483647);
+    const nearHigh = (tx, ty) => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (isHigh(tx + a, ty + b) || rampAt(tx + a, ty + b)) return true; return false; };
+    const spot = cfg.lagoon({ ...ctx, rnd: r3, nearHigh });
+    if (spot) {
+      const [cx, cy, r] = spot, tiles = [];
+      const R = Math.ceil(r) + 2;
+      for (let tx = cx - R; tx <= cx + R; tx++) for (let ty = cy - R; ty <= cy + R; ty++) {
+        if (!isLand(tx, ty) || cd(tx, ty) < 3 || nearHigh(tx, ty)) continue;
+        if (Math.hypot(tx - cx, (ty - cy) * 1.15) + (nz.small(tx * 2.1, ty * 2.1) - 0.5) * 1.6 < r) tiles.push([tx, ty]);
+      }
+      for (const [tx, ty] of tiles) land[idx(tx, ty)] = 0;
+      // einzelne Landkacheln, die fast ganz von Wasser umgeben sind, werden auch Wasser (keine Inselchen)
+      for (const [tx, ty] of tiles) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const x = tx + a, y = ty + b;
+        if (isLand(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([u, v]) => !isLand(x + u, y + v)).length >= 3) { land[idx(x, y)] = 0; tiles.push([x, y]); }
+      }
+      const q = tiles.map(([tx, ty]) => { lagoonD[idx(tx, ty)] = 0; return [tx, ty]; });
+      while (q.length) {
+        const [x, y] = q.shift();
+        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+          const nx = x + a, ny = y + b;
+          if (nx < 0 || ny < 0 || nx >= N || ny >= N || lagoonD[idx(nx, ny)] <= lagoonD[idx(x, y)] + 1 || lagoonD[idx(x, y)] >= 8) continue;
+          lagoonD[idx(nx, ny)] = lagoonD[idx(x, y)] + 1; q.push([nx, ny]);
+        }
+      }
+      const m = tiles.reduce((acc, [tx, ty]) => { const p = iso(tx, ty); return { x: acc.x + p.x / tiles.length, y: acc.y + p.y / tiles.length }; }, { x: 0, y: 0 });
+      lagoon = { cx, cy, r, tiles, x: Math.round(m.x), y: Math.round(m.y) };
+    }
+  }
+  const ld = (tx, ty) => (tx < 0 || ty < 0 || tx >= N || ty >= N ? 99 : lagoonD[idx(tx, ty)]);   // Abstand zur Lagune in Kacheln
+  Object.assign(ctx, { ld, lagoon });
+
   // ---- Boden ----
   const P = cfg.palette;
   const pieces = [];
@@ -213,6 +252,35 @@ function buildIsland(cfg) {
     if (!fitsLift(lift.x, lift.y)) lift.y -= 24;
   }
 
+  // ---- Hohes Gras: Flecken aus Kacheln (vom Kartentyp: Mittelpunkte und Größen), nur unten, nicht an der Plattform ----
+  // Eigener Zufall, damit Karten ohne hohes Gras (oder mit wenig) ihre bisherigen Plätze für Tiere und Objekte behalten.
+  const tall = new Array(N * N).fill(0);
+  const isTall = (tx, ty) => tx >= 0 && ty >= 0 && tx < N && ty < N && tall[idx(tx, ty)] > 0;
+  const patches = [];
+  if (cfg.tallGrass) {
+    let s2 = cfg.seed * 7 + 13;
+    const r2 = () => ((s2 = (s2 * 16807) % 2147483647) / 2147483647);
+    const ng = (() => {                                      // eigenes Rauschen für die Fleckränder
+      const G = N + 3, g = []; for (let i = 0; i < G * G; i++) g.push(r2());
+      return (x, y) => { const i = Math.floor(x / 2.5) + 1, j = Math.floor(y / 2.5) + 1; return g[Math.max(0, Math.min(G * G - 1, j * G + i))]; };
+    })();
+    const ok = (tx, ty) => isLand(tx, ty) && !isHigh(tx, ty) && !rampAt(tx, ty) && cd(tx, ty) >= 2 && !isLava(tx, ty)
+      && Math.hypot(iso(tx, ty).x - lift.x, iso(tx, ty).y - lift.y) > 230;
+    for (const [cx, cy, r] of cfg.tallGrass({ ...ctx, rnd: r2, lift, isHigh, ok })) {
+      const id = patches.length + 1, tiles = [];
+      const R = Math.ceil(r) + 2;
+      for (let tx = cx - R; tx <= cx + R; tx++) for (let ty = cy - R; ty <= cy + R; ty++) {
+        if (!ok(tx, ty) || isTall(tx, ty)) continue;
+        if (Math.hypot(tx - cx, ty - cy) + (ng(tx, ty) - 0.5) * 2.2 < r) { tall[idx(tx, ty)] = id; tiles.push([tx, ty]); }
+      }
+      if (tiles.length < 3) { for (const [a, b] of tiles) tall[idx(a, b)] = 0; continue; }
+      const m = tiles.reduce((a, [tx, ty]) => { const p = iso(tx, ty); return { x: a.x + p.x / tiles.length, y: a.y + p.y / tiles.length }; }, { x: 0, y: 0 });
+      patches.push({ id, x: Math.round(m.x), y: Math.round(m.y), tiles });
+    }
+    // Ids lückenlos (verworfene Flecken)
+    patches.forEach((p, i) => { p.id = i + 1; for (const [a, b] of p.tiles) tall[idx(a, b)] = p.id; });
+  }
+
   // ---- Objekte und Tierplätze (vom Kartentyp) ----
   const props = [], taken = [];
   const free = (x, y, r) => taken.every((t) => Math.hypot(t.x - x, (t.y - y) * 2) > t.r + r);
@@ -237,6 +305,7 @@ function buildIsland(cfg) {
   };
   const put = (kind, p, extra = {}) => {
     const [tx, ty] = tileOf(p.x, p.y);
+    if ((kind === 'tuft' || kind === 'flowers') && isTall(tx, ty)) return;     // verschwänden im hohen Gras
     props.push({ kind, x: Math.round(p.x), y: Math.round(p.y), ...(isHigh(tx, ty) ? { high: 1 } : {}), ...extra });
   };
   const plateauSpot = (pl) => {
@@ -247,8 +316,107 @@ function buildIsland(cfg) {
     return iso(tx, ty);
   };
   const spots = {};
-  const api = { ...ctx, rnd, randomLand, put, free, occupy, onLandXY, tileOf, plateauSpot, spots, lift, rampAt };
+  // Waldstück (Ebenholz-Hain) für Karten, die sonst kein Wald sind: ein Lemur-Baum mit zwei niedrigen Plätzen (Stumpf,
+  // Stamm, junger Baum), ein paar Ebenholzbäume drumherum und ein Ring aus Laub (knackt). Gibt den Lemur-Platz zurück.
+  const leafTiles = [];
+  const grove = (pred, avoid = [], clear = 120) => {
+    const { EBONY, SEAT } = require('../stil-tests/forest.cjs');
+    const LOW = ['stump', 'log', 'sapling'];
+    spots.lemur = spots.lemur || [];
+    const flat = (q) => { const [tx, ty] = tileOf(q.x, q.y); return onLandXY(q.x, q.y) && !isHigh(tx, ty) && !isTall(tx, ty) && cd(tx, ty) >= 3; };
+    for (let n = 0; n < 3000; n++) {
+      const p = randomLand(pred);
+      if (!p || Math.hypot(p.x - lift.x, p.y - lift.y) < 420 || !free(p.x, p.y, clear) || avoid.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 260)) continue;
+      const seats = [], a0 = rnd() * Math.PI * 2;
+      for (let k = 0; k < 2; k++) for (let m = 0; m < 12; m++) {
+        const a = a0 + k * Math.PI + (rnd() - 0.5) * 1.2, d = 110 + rnd() * 40;
+        const q = { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d * 0.5 };
+        if (!flat(q) || !free(q.x, q.y, 34)) continue;
+        seats.push({ ...q, kind: LOW[(spots.lemur.length + k) % 3] }); break;
+      }
+      if (seats.length < 2) continue;
+      put('ebony', p, { frame: 0, flip: rnd() < 0.5 }); occupy(p.x, p.y, 40);
+      for (const q of seats) { put(q.kind, q, { flip: q.kind === 'log' ? false : rnd() < 0.5 }); occupy(q.x, q.y, q.kind === 'log' ? 44 : 28); }
+      // ein paar Ebenholzbäume drumherum (nicht zwischen Baum und Plätzen)
+      for (let m = 0, k = 0; m < 40 && k < 5; m++) {
+        const a = rnd() * Math.PI * 2, d = 70 + rnd() * 90;
+        const q = { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d * 0.5 };
+        if (!flat(q) || !free(q.x, q.y, 30)) continue;
+        put('ebony', q, { frame: Math.floor(rnd() * 3), flip: rnd() < 0.5 }); occupy(q.x, q.y, 30); k++;
+      }
+      const [cx, cy] = tileOf(p.x, p.y);
+      for (let tx = cx - 5; tx <= cx + 5; tx++) for (let ty = cy - 5; ty <= cy + 5; ty++) {
+        const q = iso(tx, ty), d = Math.hypot(q.x - p.x, (q.y - p.y) * 2);
+        if (d > 40 && d < 150 && rnd() < 0.85) leafTiles.push([tx, ty]);
+      }
+      const spot = { x: p.x, y: p.y, trunkY: EBONY[0].h, seats: seats.map((q) => ({ x: Math.round(q.x), y: Math.round(q.y), kind: q.kind, h: SEAT[q.kind] })) };
+      spots.lemur.push(spot);
+      return spot;
+    }
+    return null;
+  };
+  const api = { ...ctx, rnd, randomLand, put, free, occupy, onLandXY, tileOf, plateauSpot, spots, lift, rampAt, isTall, patches, grove };
   cfg.populate(api);
+
+  // Hohes Gras: dunklerer Grund unter jedem Fleck (aus der Ferne lesbar) und ein Büschel je Kachel (eigener Zufall)
+  // Kein hohes Gras unter Tierplätzen und großen Objekten (Büsche, Palmen, Felsen): dort wieder frei
+  for (const pt of patches) {
+    pt.tiles = pt.tiles.filter(([tx, ty]) => {
+      const q = iso(tx, ty);
+      const hit = taken.some((t) => t.r >= 14 && Math.hypot(t.x - q.x, (t.y - q.y) * 2) < t.r + 14);
+      if (hit) tall[idx(tx, ty)] = 0;
+      return !hit;
+    });
+  }
+  if (patches.length) {
+    let s3 = cfg.seed * 3 + 5;
+    const r3 = () => ((s3 = (s3 * 16807) % 2147483647) / 2147483647);
+    for (const pt of patches) for (const [tx, ty] of pt.tiles) {
+      const { x, y } = iso(tx, ty);
+      add(`<polygon points="${diamond(x, y)}" fill="${P.tallTop}" stroke="${P.tallTop}" stroke-width="0.8" stroke-linejoin="round"/>`, x - 33, y - 17, x + 33, y + 17);
+      props.push({ kind: 'tallgrass', x: Math.round(x + (r3() - 0.5) * 10), y: Math.round(y + (r3() - 0.5) * 4), frame: Math.floor(r3() * 4),
+        flip: r3() < 0.5, patch: pt.id });
+    }
+  }
+
+  // Geröll (laut beim Drüberlaufen, siehe Spiel): Kacheln, die der Kartentyp nach dem Verteilen der Tierplätze wählt.
+  // Wird über den Boden gelegt: dunklerer Grund mit vielen kantigen Steinchen
+  // Werte: 1 Geröll (Steinchen), 2 Laub (Blätter und Zweige); beides knackt im Spiel
+  const scree = new Array(N * N).fill(0);
+  const LEAF = { base: P.leafBase || P.scree || '#5E6A45', L: P.screeL || '#C8964F', M: P.screeM || '#A8733A', D: P.screeD || '#7A5432', twig: P.twig || '#5A3F2B' };
+  const groundTiles = [...(cfg.scree ? cfg.scree(api).map((t) => [...t, P.screeLeaves ? 2 : 1]) : []), ...leafTiles.map((t) => [...t, 2])];
+  {
+    for (const [tx, ty, kind] of groundTiles) {
+      if (!isLand(tx, ty) || isHigh(tx, ty) || isLava(tx, ty) || rampAt(tx, ty) || isTall(tx, ty) || scree[idx(tx, ty)]) continue;
+      scree[idx(tx, ty)] = kind;
+      const { x, y } = iso(tx, ty);
+      const base = kind === 2 ? LEAF.base : P.scree;
+      let svg = `<polygon points="${diamond(x, y)}" fill="${base}" stroke="${base}" stroke-width="0.8" stroke-linejoin="round"/>`;
+      // Laub: statt Steinchen viele kleine, schräge Blätter und ein paar Zweige
+      if (kind === 2) {
+        for (let i = 0; i < 22; i++) {
+          const u = rnd() * 2 - 1, v = rnd() * 2 - 1;
+          if (Math.abs(u) + Math.abs(v) > 0.9) continue;
+          const px = x + u * 32, py = y + v * 16, r = 2.2 + rnd() * 1.8, a = rnd() * 180, col = [LEAF.L, LEAF.D, LEAF.M][Math.floor(rnd() * 3)];
+          svg += `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * 0.45).toFixed(1)}" transform="rotate(${a.toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})" fill="${col}"/>`;
+        }
+        if (rnd() < 0.6) {
+          const px = x + (rnd() - 0.5) * 30, py = y + (rnd() - 0.5) * 12, l = 7 + rnd() * 5, a = (rnd() - 0.5) * 0.8;
+          svg += `<path d="M${(px - l).toFixed(1)} ${(py - l * a).toFixed(1)} L${(px + l).toFixed(1)} ${(py + l * a).toFixed(1)} M${px.toFixed(1)} ${py.toFixed(1)} l3 -3" stroke="${LEAF.twig}" stroke-width="1.3" stroke-linecap="round"/>`;
+        }
+        add(svg, x - 33, y - 17, x + 33, y + 17);
+        continue;
+      }
+      for (let i = 0; i < 14; i++) {
+        const u = rnd() * 2 - 1, v = rnd() * 2 - 1;
+        if (Math.abs(u) + Math.abs(v) > 0.86) continue;
+        const px = x + u * 32, py = y + v * 16, r = 1.6 + rnd() * 2.4, col = rnd() < 0.55 ? P.screeL : P.screeD;
+        const q = (a, b) => `${(px + a * r).toFixed(1)} ${(py + b * r).toFixed(1)}`;
+        svg += `<path d="M${q(-1, 0)} L${q(-0.3, -0.8)} L${q(1, -0.3)} L${q(0.6, 0.5)} L${q(-0.4, 0.6)} Z" fill="${col}"/>`;
+      }
+      add(svg, x - 33, y - 17, x + 33, y + 17);
+    }
+  }
 
   // Begrenzung des Bodens
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
@@ -259,7 +427,7 @@ function buildIsland(cfg) {
   const bounds = { x: Math.floor(minX - 260), y: Math.floor(minY - 240), w: 0, h: 0 };
   bounds.w = Math.ceil(maxX + 260) - bounds.x; bounds.h = Math.ceil(maxY + 240) - bounds.y;
 
-  return { N, land, height, lava, E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
+  return { lagoon: lagoon && { x: lagoon.x, y: lagoon.y, tiles: lagoon.tiles.length }, N, land, height, lava, scree, tall, patches: patches.map((p) => ({ id: p.id, x: p.x, y: p.y, n: p.tiles.length })), tallColor: cfg.tallColor || 'green', E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
     landCount: land.filter(Boolean).length, plateaus: plateaus.map((p) => p.tiles.length) };
 }
 

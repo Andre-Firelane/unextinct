@@ -1,4 +1,6 @@
-// Karten: welche Insel, wo die Plattform steht, welche Tiere wo leben. Die Inseln selbst entstehen beim Bau der Grafiken
+// Karten: welche Insel, wo die Plattform steht, welche Tiere wo leben.
+// ZUM TESTEN (Andre, 3. Dezember 2026): jede Art auf jeder Karte, auf der sie wohnen kann (Tabelle „Wer lebt wo“ in plan.md).
+// Später würfelt ein Durchlauf Arten und Anzahl aus (wie die Expeditionen im Zoo-Spiel); die Karten sind nur Träger. Die Inseln selbst entstehen beim Bau der Grafiken
 // (tools/build-art.cjs: Übungsinsel aus stil-tests/scene.cjs, große Insel aus maps/mauritius.cjs).
 // Auswahl über die Adresse: ?map=tutorial (kleine Übungsinsel), sonst die große Insel.
 
@@ -16,9 +18,14 @@ export const MAPS = {
   // große Insel in Zoo-Größe: Plattform und Tierplätze kommen aus der erzeugten Karte
   mauritius: {
     intro: 'introBig',
+    monkeys: true,                     // Makaken in den Palmen bei den Schildkröten (Störenfriede, klauen Futter)
+    bats: 2,                           // Flughund-Paare in Palmen (je Paar ist einer zu fangen)
     animals: (spots) => [
       ...spots.dodo.slice(0, 3).map((p, i) => ({ sp: 'dodo', x: p.x, y: p.y, mirror: i % 2 === 0 })),
       ...spots.tortoise.slice(0, 2).map((p, i) => ({ sp: 'tortoise', x: p.x, y: p.y, mirror: i === 0 })),
+      ...(spots.lemur || []).slice(0, 1).map((p) => ({ sp: 'lemur', x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats })),
+      ...(spots.rail || []).slice(0, 2).map((p, i) => ({ sp: 'rail', x: p.x, y: p.y, patch: p.patch, mirror: i === 1 })),
+      ...(spots.hippo || []).slice(0, 1).map((p) => ({ sp: 'hippo', x: p.x, y: p.y, meadow: p.meadow })),
     ],
   },
 };
@@ -27,11 +34,38 @@ export const MAPS = {
 // Wetter „wechselhaft“: meist Sonne, ab und zu ziehen Wolken auf (beginnt bewölkt). Skinke sonnen sich nur bei Sonne.
 MAPS.volcano = {
   intro: 'introVolcano',
-  tools: ['food', 'soles'],
+  bats: 1,                           // ein Flughund-Paar in den wenigen Küstenpalmen
   weather: 'changeable',
   animals: (spots) => [
     ...spots.tortoise.slice(0, 2).map((p, i) => ({ sp: 'tortoise', x: p.x, y: p.y, mirror: i === 0 })),
     ...spots.skink.slice(0, 3).map((p, i) => ({ sp: 'skink', x: p.x, y: p.y, rock: { x: p.rx, y: p.ry }, mirror: i % 2 === 1 })),
+  ],
+};
+
+// Hochgras & Kalkplateau (Rodrigues): weite Savanne mit vielen Flecken hohen Grases, Kalkplateaus, Höhlen.
+// Zwei Schildkröten, zwei Dodos, zwei Rotrallen (Spezialist im hohen Gras, je in einem großen Fleck) und ein Flughund-Paar\n// in den Küstenpalmen (Generalist: überall, wo Palmen stehen; der Krach der Ralle lässt es umziehen).
+MAPS.grassland = {
+  intro: 'introGrassland',
+  bats: 1,
+  animals: (spots) => [
+    ...spots.dodo.slice(0, 2).map((p, i) => ({ sp: 'dodo', x: p.x, y: p.y, mirror: i % 2 === 0 })),
+    ...spots.tortoise.slice(0, 2).map((p, i) => ({ sp: 'tortoise', x: p.x, y: p.y, mirror: i === 0 })),
+    ...spots.rail.slice(0, 2).map((p, i) => ({ sp: 'rail', x: p.x, y: p.y, patch: p.patch, mirror: i === 1 })),
+    ...(spots.lemur || []).slice(0, 1).map((p) => ({ sp: 'lemur', x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats })),
+    ...(spots.skink || []).slice(0, 3).map((p, i) => ({ sp: 'skink', x: p.x, y: p.y, rock: { x: p.rx, y: p.ry }, mirror: i % 2 === 1 })),
+  ],
+};
+
+// Ebenholzwald (Mauritius): dichter Wald mit Lichtungen. Zwei Dodos, zwei Schildkröten (eine auf dem Hügel), Flughunde in
+// den Küstenpalmen. Zwei Riesenlemuren, je in einem großen Baum mit zwei niedrigen Plätzen und Laub rundherum.
+MAPS.forest = {
+  intro: 'introForest',
+  monkeys: true,                     // Makaken in Palmen bei den Schildkröten (falls welche nah genug stehen)
+  bats: 1,
+  animals: (spots) => [
+    ...spots.dodo.slice(0, 2).map((p, i) => ({ sp: 'dodo', x: p.x, y: p.y, mirror: i % 2 === 0 })),
+    ...spots.tortoise.slice(0, 2).map((p, i) => ({ sp: 'tortoise', x: p.x, y: p.y, mirror: i === 0 })),
+    ...spots.lemur.slice(0, 2).map((p, i) => ({ sp: 'lemur', x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats, mirror: i === 1 })),
   ],
 };
 

@@ -48,6 +48,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #3A968F; tou
   background: #2C3A44; transform: rotate(-3deg); }
 body.touch .action kbd { display: none; }
 body.touch .action { height: 66px; }
+.action .bar { position: absolute; left: 10px; right: 12px; bottom: 5px; height: 6px; background: #E3D6BC; transform: rotate(-1.2deg); display: none; }
+.action .bar i { display: block; height: 100%; width: 0; background: #D9573F; }
+.action .bar[data-kind="run"] i { background: #4FAE5E; }
+.action.has-bar .bar { display: block; }
+.action.show.has-bar { opacity: 1; }
+.action.has-bar .in { padding-bottom: 6px; }
 @keyframes action-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @media (max-height: 500px) { .action { right: 14px; bottom: 14px; transform-origin: 100% 100%; } .action, .action.show.active { zoom: .8; } }
 
@@ -84,10 +90,31 @@ body.touch .belt kbd { display: none; }
 .roster { position: absolute; left: 20px; top: 18px; pointer-events: none; }
 .roster .shadow { position: absolute; left: 7px; top: 7px; right: -6px; bottom: -7px; background: #2E7C74; transform: rotate(1.4deg); }
 .roster .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(-1.2deg); }
-.roster .rows { position: relative; display: flex; gap: 14px; padding: 6px 14px 6px 8px; transform: rotate(-1.2deg); }
+.roster .rows { position: relative; display: grid; grid-template-columns: repeat(2, auto); gap: 2px 14px; padding: 6px 14px 6px 8px; transform: rotate(-1.2deg); }   /* zwei Spalten: bleibt links vom Funkfenster */
 .roster .row { display: flex; align-items: center; gap: 6px; color: #2C3A44; font-weight: 700; font-size: 20px; }
-.roster .row img { height: 34px; }
+.roster .row img { width: 46px; height: 36px; object-fit: contain; }   /* alle Tiere gleich groß, Umriss passt in die Box */
 .roster .row.full .n { color: #2E7C74; }
 .roster .row.pop .n { animation: roster-pop .5s ease-out; }
 @keyframes roster-pop { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
 @media (max-height: 500px) { .roster { left: 12px; top: 10px; zoom: .8; } }
+
+/* Hinweise am Bildschirmrand (src/ui/edgeMarkers.js): runder Knopf mit Symbol, Pfeil zum Ziel */
+.edge-markers { position: absolute; inset: 0; pointer-events: none; }
+.edge-marker { position: absolute; width: 0; height: 0; opacity: 0; transition: opacity .25s; }
+.edge-marker.show { opacity: .8; }
+.edge-marker .disc, .edge-marker .disc::before { position: absolute; left: -25px; top: -25px; width: 50px; height: 50px; border-radius: 50%; }
+.edge-marker .disc { background: #FBF3E4; box-shadow: 0 3px 10px rgba(44, 58, 68, .28); }
+.edge-marker .disc::before { content: ''; left: 0; top: 0; border: 3px solid #2E7C74; box-sizing: border-box; }
+.edge-marker .ico { position: absolute; left: -17px; top: -18px; width: 34px; height: 34px; }
+.edge-marker .ico svg { width: 34px; height: 34px; display: block; }
+.edge-marker .pointer { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.edge-marker .pointer::after { content: ''; position: absolute; left: 27px; top: -9px;
+  border: 9px solid transparent; border-left: 14px solid #2C3A44; border-right: 0;
+  filter: drop-shadow(0 0 1.5px #FBF3E4) drop-shadow(0 0 1px #FBF3E4); }
+/* alle Tiere gefangen: grün und sanft pulsierend, damit man den Rückweg sofort findet */
+.edge-marker.ready.show { opacity: 1; }
+.edge-marker.ready .disc { background: #E3F4E5; animation: edge-pulse 1.2s ease-in-out infinite; }
+.edge-marker.ready .disc::before { border-color: #4FAE5E; }
+.edge-marker.ready .pointer::after { border-left-color: #3A8A48; }
+.edge-marker.ready .ico { animation: edge-pulse 1.2s ease-in-out infinite; }
+@keyframes edge-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }

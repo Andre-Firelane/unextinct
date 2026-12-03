@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { viewZoom } from '../view.js';
 import { radio } from '../ui/radio.js';
-import { setAction, removeAction } from '../ui/actionHint.js';
+import { setAction, setActionBar, removeAction } from '../ui/actionHint.js';
 import { Belt } from '../ui/belt.js';
 import { t } from '../text.js';
 import { Roster } from '../ui/roster.js';
+import { EdgeMarkers } from '../ui/edgeMarkers.js';
 import { MAPS, MAP_ID } from '../maps.js';
 
 // Lichtung auf Mauritius (Karte aus src/maps.js: kleine Übungsinsel oder große Insel). Aufzug fährt herunter. Ruf aufnehmen,
@@ -29,7 +30,8 @@ function setMap(cfg, md) {
   GATE = [{ x: LIFT.x - 66 + 66 * 0.3, y: LIFT.y + 33 * 0.3 }, { x: LIFT.x - 66 + 66 * 0.75, y: LIFT.y + 33 * 0.75 }];
   // Plätze auf der Plattform (relativ zur Mitte): Schildkröten hinten, Dodos vorn
   const at = (dx, dy) => ({ x: LIFT.x + dx, y: LIFT.y + dy });
-  LIFT_SPOTS = { tortoise: [at(-20, -11), at(12, -19)], dodo: [at(34, 13), at(28, -9), at(4, 14)], skink: [at(30, 10), at(36, -8), at(2, 16)] };
+  LIFT_SPOTS = { tortoise: [at(-20, -11), at(12, -19)], dodo: [at(34, 13), at(28, -9), at(4, 14)], skink: [at(30, 10), at(36, -8), at(2, 16)],
+    flyingfox: [at(-36, 6), at(-4, -21)], rail: [at(8, 2), at(-14, 12)], lemur: [at(-32, 0), at(-6, 4)], hippo: [at(-8, -4)] };
   ANIMALS = typeof cfg.animals === 'function' ? cfg.animals(md.spots) : cfg.animals;
 }
 const RAMP_T = 0.5;                     // so lange klappt die Rampe auf bzw. zu
@@ -45,30 +47,77 @@ const MAX_FRUIT = 3;                    // so viele Früchte liegen höchstens g
 // Werte je Art (in Zeichen-Einheiten, im Spiel mal CS). head: Kopf vorn/hinten (für Klangband und Ruf-Punkte),
 // arcs/note/ring: wo Rufbögen, Noten und der Aufnahme-Ring sitzen; size: Länge in der Schlange
 const SPECIES = {
+  flyingfox: {
+    near: 80, touch: 40, tapR: 30, tapH: 16, size: 50, follow: SPEED * 1.3,
+    head: { front: [-16, -16], back: [0, -14] }, arcs: [36, -16], note: [-6, -48], ring: [-6, -48],
+    arcsKey: 'fx-arcsBat', noteKey: 'fx-noteBat', ringKey: 'fx-progressBat', stream: 0xA8743E,
+  },
   dodo: {
     near: 74, touch: 30, tapR: 30, tapH: 24, size: 54, follow: SPEED * 1.3,
     head: { front: [-10, -52], back: [11, -54] }, arcs: [30, -50], note: [4, -74], ring: [2, -74],
     arcsKey: 'fx-arcsBlue', noteKey: 'fx-noteBlue', ringKey: 'fx-progress', stream: 0x4C5D72,
   },
   tortoise: {
-    near: 92, touch: 46, tapR: 40, tapH: 26, size: 74, follow: SPEED * 1.3, block: 22, maxCadence: 2.2,
-    head: { front: [-54, -28], back: [38, -28] }, arcs: [60, -30], note: [-6, -70], ring: [-6, -70],
+    near: 92, touch: 42, tapR: 36, tapH: 24, size: 67, follow: SPEED * 1.3, block: 20, maxCadence: 2.2,   // Figur 0,9 (tortoise.cjs SIZE)
+    head: { front: [-49, -25], back: [34, -25] }, arcs: [54, -27], note: [-5, -63], ring: [-5, -63],
     arcsKey: 'fx-arcsTort', noteKey: 'fx-noteTort', ringKey: 'fx-progressTort', stream: 0x7A6448,
   },
   skink: {
     near: 80, touch: 46, tapR: 34, tapH: 10, size: 64, follow: SPEED * 1.3, maxCadence: 2.6,
     head: { front: [-26, -14], back: [26, -16] }, arcs: [44, -16], note: [-10, -44], ring: [-10, -44],
-    arcsKey: 'fx-arcsSkink', noteKey: 'fx-noteSkink', ringKey: 'fx-progressSkink', stream: 0x6B6A2E,
+    arcsKey: 'fx-arcsSkink', noteKey: 'fx-noteSkink', ringKey: 'fx-progressSkink', stream: 0x8B6238,
+  },
+  rail: {
+    near: 70, touch: 30, tapR: 26, tapH: 20, size: 46, follow: SPEED * 1.3, maxCadence: 3,   // sonst trippelt und nickt sie hektisch
+    head: { front: [-18, -29], back: [18, -29] }, arcs: [44, -28], note: [0, -50], ring: [0, -50],
+    arcsKey: 'fx-arcsRail', noteKey: 'fx-noteRail', ringKey: 'fx-progressRail', stream: 0xB5523B,
+  },
+  lemur: {
+    near: 80, touch: 36, tapR: 26, tapH: 40, size: 46, follow: SPEED * 1.3,
+    head: { front: [-9, -51], back: [9, -51] }, arcs: [32, -51], note: [0, -86], ring: [-2, -86],
+    arcsKey: 'fx-arcsLemur', noteKey: 'fx-noteLemur', ringKey: 'fx-progressLemur', stream: 0xD98A2B,
+  },
+  hippo: {
+    near: 90, touch: 52, tapR: 46, tapH: 40, size: 96, follow: SPEED * 1.15, block: 30, maxCadence: 1.8,
+    head: { front: [-50, -48], back: [22, -56] }, arcs: [64, -46], note: [-4, -84], ring: [-4, -84],
+    arcsKey: 'fx-arcsHippo', noteKey: 'fx-noteHippo', ringKey: 'fx-progressHippo', stream: 0xB5707E,
   },
 };
+// Zwergflusspferd: treibt in der Lagune (float), schwimmt zum Ufer, stapft immer denselben Weg zur Weide (hohes Gras),
+// grast, stapft zurück, schwimmt in die Mitte. Kurzsichtig: es sieht nur Bewegung und nur nah (HIP_SEE). Steht Helena still
+// auf seinem Weg, stößt es gegen sie und schnuppert (sniff, bereit). Bewegt sie sich in seiner Nähe, erschrickt es, rennt zum
+// Wasser und taucht platschend ab (Krach), HIP_UNDER Sekunden unter Wasser. Wo es durchs hohe Gras läuft, drückt es eine
+// Schneise (FLAT_T Sekunden platt); auf seiner eigenen Runde trampelt es dabei hörbar (Krach alle HIP_TRAMPLE Sekunden),
+// in der Schlange leise. Eine flüchtende Ralle bleibt an einer frischen Schneise verwirrt stehen (RAIL_CONF, bereit).
+const HIP_FLOAT = [6, 11], HIP_SWIM = 24, HIP_WALK = 26, HIP_RUN = 100, HIP_GRAZE = 11, HIP_SEE = 88, HIP_BUMP = 50,
+  HIP_LANE = 26, HIP_SNIFF = 8, HIP_UNDER = 10, HIP_TRAMPLE = 3, HIP_PASS = 5, HIP_INTRO = 230, FLAT_T = 20, RAIL_CONF = 7;
+// Riesenlemur: klammert hoch am Stamm seines Baums (up), dort ist er nicht zu holen, normale Schritte stören ihn nicht.
+// Krach in Hörweite (Laub, Ralle, Flughund-Zank …) holt ihn herunter: klettert hinab (down) und tanzt zu dem niedrigen
+// Platz (Stumpf, Stamm, junger Baum), der vom Krach weg liegt (dance). Dort sitzt er geduckt und wachsam (seat) und ist
+// bereit; er hört jetzt aber auch Schritte: wer sich ohne Leise-Sohlen nähert (LEM_HEAR) oder weiteren Krach macht,
+// schickt ihn zurück (back → climb → up). Nach LEM_SEAT Sekunden klettert er von selbst wieder hinauf.
+// Wurde er zurückgescheucht, bleibt er nach dem Hinaufklettern LEM_SHY Sekunden oben, auch bei Krach (sonst pendelt er nur).
+const LEM_UP = 26, LEM_CLIMB = 26, LEM_DANCE = 64, LEM_SEAT = 10, LEM_SHY = 6, LEM_HEAR = 90, LEM_SEE = 180, LEM_CLIMB_STEP = 7;
+// Rotralle: sitzt geduckt in einem Fleck hohen Grases (Haube und Schnabel schauen heraus, ab und zu raschelt es).
+// Kommt man nah, flitzt sie weg: zu einem Fleck oder im Zickzack über 2 Flecken, immer weiter weg von Helena; jeder Sprint ist Krach (scheucht
+// Schildkröte und Skink auf). Fangbar, wenn sie nach RAIL_PUFF Sprints außer Puste ist (hechelt eine Weile) oder keinen
+// freien Fluchtweg hat: Ziele zu nah an Helena, zu weit, über eine Stufe oder ein folgendes Tier steht im Weg (die
+// Schlange als Sperrriegel, die Schildkröte als großer).
+const RAIL_FLEE = 92, RAIL_JUMP = 300, RAIL_MIN = 110, RAIL_LEGS = [1, 2], RAIL_RUN = 175, RAIL_PUFF = 2, RAIL_PANT = 8, RAIL_RECHECK = 0.4;
 // Riesenskink: wohnt in einer Felsspalte, sonnt sich bei Sonne auf dem Felsen daneben
 const SK_OUT = [1, 3.5];                // so viele Sekunden nach Sonnenbeginn kommt er heraus
 const SK_WARM = 6;                      // so lange ist er wachsam, dann döst er
 const SK_FLEE = 92;                     // so nah, und ein wachsamer Skink flitzt zurück ins Loch (ohne Leise-Sohlen)
 const SK_CRAWL = 26;                    // Tempo beim Herauskriechen
+// Leise-Sohlen: in der Hand halten genügt nicht, man tritt bewusst leise auf (Aktionstaste), dann wirken sie kurz;
+// danach müssen sie sich erst wieder aufladen (sonst trüge man sie einfach immer)
+const QUIET_T = 5, QUIET_CD = 15;
+// Farben der Leise-Sohlen je Zustand (Faktor auf die grauen Schuhe; passen zu Symbol und Ladebalken, siehe icons.js)
+const SOLE_TINT = { ready: 0x65B7FF, on: 0x65DF78, wait: 0xFF6F51 };
 const ROCK_TOP = 6;                     // Höhe der Felsoberseite
 // Wetter „wechselhaft“: Sonne ist der Normalzustand, ab und zu ziehen Wolken auf
 const CLOUDY = [22, 32], SUNNY = [38, 55], FIRST_CLOUD = 16, FADE_W = 2.2;
+const SUN_BURST = 3.4;                  // so lange sind die Lichtstrahlen zu sehen, wenn die Sonne durchbricht
 // Schildkröte
 const SHY = 72;                         // so nah, und sie zieht sich zurück …
 const SHY_WALK = 46;                    // … auf dem Weg zum Futter erst bei diesem Abstand
@@ -76,9 +125,40 @@ const CALM = 2.4;                       // so lange Abstand, bis sie wieder hera
 const SMELL = 140;                      // so weit riecht sie Futter
 const T_WALK = 16;                      // ihr Tempo zum Futter
 const EAT = 7;                          // so lange frisst sie an einer Frucht
+// Dodos sind gefräßig: Futter in der Nähe holen sich wilde Dodos (auch das für die Schildkröte). Folgende Dodos lassen
+// Futter in Ruhe (sonst fräßen sie einem das Futter für die anderen Tiere weg)
+const DODO_SMELL = 125, DODO_WALK = 40, DODO_EAT = 2.6;
+// Neugierig: rennt eine Rotralle in Sichtweite los, watscheln wilde Dodos hinterher, bleiben vor dem Gras stehen und
+// wundern sich (Fragezeichen), dann bleiben sie dort
+const DODO_SEE = 230, DODO_STOP = 48, DODO_CURIOUS = 44, DODO_WONDER = 3.2;
+// Makaken (Störenfriede, nicht zu fangen): sitzen in Palmen nahe einer Schildkröte und ziehen zwischen einer nahen und einer
+// fernen Palme hin und her. Futter in der Nähe ihrer Palme klauen sie. Ablenken: eine Frucht woanders hinlegen (dann fressen
+// sie erst diese, oben im Baum); oder abpassen, wann sie weiterziehen: vorher werden sie unruhig (Ansage). In der nahen
+// Palme bleiben sie nur kurz, in der fernen lange: so wechseln sie oft, und das Zeitfenster zum Füttern ist großzügig
+// Geröll (Vulkan): jeder Schritt darauf knirscht, außer die Leise-Sohlen wirken (grün). Tiere in Hörweite schrecken auf:
+// ein wachsamer Skink flitzt ins Loch und bleibt eine Weile drin, ein dösender wird wachsam; die Schildkröte zieht sich
+// zurück und bleibt länger im Panzer (Ring um ihr „!“ zeigt, wie lange). Frisst sie, stört es sie nicht.
+const NOISE_R = 190, NOISE_STEP = 24, SK_SCARED = 12, T_SCARED = 8, ALERT_T = 1.6;
+const M_SIT_NEAR = [8, 12], M_SIT_FAR = [25, 30], M_RESTLESS = 2.6, M_CLIMB = 1.3, M_RUN = 78, M_STEAL = 230, M_EAT = 6;
+// Platz-Makak: an etwa jedem dritten Lemur (nur auf Karten mit Makaken) hockt ein Makak auf einem der niedrigen Plätze.
+// Solange er dort ist (oder auf dem Rückweg), kommt der Lemur bei Krach nicht herunter: er klettert ein Stück hinab, sieht
+// den Affen, schimpft („!“) und klettert zurück. Der Makak sitzt M_SEAT_STAY Sekunden, wird unruhig (Ansage) und zieht zu
+// einem Platz weiter weg (M_AWAY_D); nach M_AWAY Sekunden kommt er wieder. Eine Frucht bis M_STEAL um seinen Platz lockt ihn
+// sofort weg: er schnappt sie und frisst sie dort drüben (die Wartezeit beginnt danach).
+const M_SEAT_CHANCE = 1 / 3, M_SEAT_STAY = [20, 30], M_AWAY = [35, 50], M_AWAY_D = [380, 520], M_SEAT_NEAR = 170;
 const PATIENCE = 15;                    // so lange still in ihrer Nähe stehen (ohne Werkzeug), dann grast sie
 const PATIENCE_R = 180;                 // „in ihrer Nähe“
 const GRAZE = 9;
+// Kleiner Flughund: hängt zu zweit kopfüber in einer Palme und schläft. Eine Frucht in Riechweite (BAT_SMELL um die Palme)
+// weckt den ersten: er flattert herunter und frisst, jetzt ist er fangbar. Vom Schmatzen wacht bald der zweite auf, ein
+// Futterneider: er fliegt los, um dem ersten die Frucht zu klauen. Früchte, die schon liegen, lassen ihn kalt; wirft man
+// aber, während er fliegt, eine frische Frucht, schwenkt er um und frisst seine eigene. Kommt er beim ersten an, zanken
+// beide (Krach, scheucht alles in der Nähe) und fliegen zurück. Fängt man einen, fliegt der andere davon (keine zweite
+// Runde). Der erste ist erst fangbar, wenn der zweite abgelenkt ist (frisst seine eigene oder ist satt): ohne
+// Ablenken kein Flughund, auch wenn der Ruf schon gespeichert ist. Beide eines Paares haben dieselbe Variante (Farbe, Form, Seltenheit), sonst verpasste man eine.
+const BAT_MOVE = [180, 480];            // aufgeschreckt: so weit (mindestens, möglichst höchstens) zieht ein Paar um
+const BAT_SMELL = 200, BAT_WAKE = 0.9, BAT_FLY = 120, BAT_EAT = 12, BAT_ENVY = 0.6, BAT_ENVY_T = 3.4, BAT_QUARREL = 1.8,
+  BAT_SCARED = 8, BAT_FULL = 20, BAT_FRESH_R = 230, BAT_FOLLOW_H = 30;
 
 const easeIn = (x) => Math.pow(x, 2.2);
 const easeOut = (x) => 1 - Math.pow(1 - x, 2.2);
@@ -127,6 +207,9 @@ export class ClearingScene extends Phaser.Scene {
 
     // Objekte
     this.palms = [];
+    this.trees = [];                    // große Bäume (Krone wird durchsichtig, wenn jemand dahinter steht)
+    this.grassAt = new Map();           // Kachel → Büschel hohen Grases
+    this.grassImgs = [];
     for (const p of isl.props) {
       // keine Grasbüschel auf der Plattform oder der Rampe davor
       if (p.kind === 'tuft' && (this.inLift(p, 1.15) || Math.hypot(p.x - (GATE[0].x + GATE[1].x) / 2 + 13, (p.y - (GATE[0].y + GATE[1].y) / 2 - 6) * 2) < 40)) continue;
@@ -136,7 +219,17 @@ export class ClearingScene extends Phaser.Scene {
       img.setDepth(p.y);
       if (p.high) img.setY(p.y - this.E).setDepth(p.y + 34);    // auf dem Plateau
       if (p.kind === 'palm') { img.phase = Math.floor((p.phase || 0) * 24); this.palms.push(img); }
+      if (p.kind === 'ebony') { img.base = { x: p.x, y: p.y }; this.trees.push(img); }
       if (p.block) this.blocks.push({ x: p.x + p.block.x, y: p.y + p.block.y, r: p.block.r });
+      // hohes Gras: Büschel nach Kachel gemerkt (Rascheln, wenn jemand hindurchläuft; leichter Wind)
+      if (p.kind === 'tallgrass') {
+        img.rT = 0; img.ph = (p.x * 0.013 + p.y * 0.021) % (Math.PI * 2);
+        const k = this.tileIdx(p.x, p.y);
+        img.tk = k; img.fk = 1; img.sx0 = img.scaleX; img.sy0 = img.scaleY;
+        if (!this.grassAt.has(k)) this.grassAt.set(k, []);
+        this.grassAt.get(k).push(img);
+        this.grassImgs.push(img);
+      }
     }
 
     // Aufzug: Boden + hintere Seile (unter den Figuren), Geländer vorn (über den Figuren)
@@ -154,10 +247,30 @@ export class ClearingScene extends Phaser.Scene {
     this.animals = ANIMALS.map((a, i) => ({
       i, sp: a.sp, S: SPECIES[a.sp], x: a.x, y: a.y, home: { x: a.x, y: a.y }, state: 'wild', back: false, mirror: !!a.mirror,
       walkAcc: 0, wander: null, nextWander: 2 + 2.5 * i, trail: [{ x: a.x, y: a.y }],
-      mode: a.sp === 'skink' ? 'hidden' : 'rest', hideT: 0, calmT: 0, eatT: 0, fruit: null, patience: 0,
-      rock: a.rock || null, seen: a.sp === 'skink' ? 0 : 1, lift: 0,
+      mode: a.sp === 'skink' ? 'hidden' : a.sp === 'rail' ? 'hide' : a.sp === 'lemur' ? 'up' : a.sp === 'hippo' ? 'float' : 'rest', hideT: 0, calmT: 0, eatT: 0, fruit: null, patience: 0,
+      sprints: 0, rustleT: 1 + i * 0.7,
+      rock: a.rock || null, seen: a.sp === 'skink' ? 0 : 1, lift: a.sp === 'lemur' ? LEM_UP : 0,
+      tree: a.tree || null, seats: a.seats || null, meadow: a.meadow || null, floatFor: 4,
       img: this.sprite(`${a.sp}-idle`, 0, a.x, a.y).setScale(CS / this.RES),
     }));
+    // Flecken hohen Grases: Kachelmitten je Fleck (für die Fluchtziele der Rotralle)
+    this.patchTiles = new Map();
+    if (isl.tall) for (let tx = 0; tx < this.N; tx++) for (let ty = 0; ty < this.N; ty++) {
+      const id = isl.tall[tx * this.N + ty];
+      if (!id) continue;
+      if (!this.patchTiles.has(id)) this.patchTiles.set(id, []);
+      this.patchTiles.get(id).push({ x: (tx - ty) * 32, y: (tx + ty) * 16 + 16 });
+    }
+    // Rallen sitzen anfangs auf der Kachel ihres Flecks, die der Fleckmitte am nächsten ist
+    for (const a of this.animals) {
+      if (a.sp !== 'rail') continue;
+      const tiles = this.patchTiles.get(this.tallAt(a.x, a.y)) || [...this.patchTiles.values()].flat();
+      const p = tiles.reduce((b, q) => (dist(q, a) < dist(b, a) ? q : b), tiles[0]);
+      if (p) { a.x = p.x; a.y = p.y; a.home = { ...p }; a.trail = [{ ...p }]; }
+    }
+    // Zwergflusspferd: Weg Lagunenmitte → Wasserrand → Ufer → Weide (gerade Linie von der Weide zur Mitte)
+    for (const a of this.animals) if (a.sp === 'hippo' && a.meadow) a.route = this.hippoRoute(a.home, a.meadow);
+    this.flat = new Map();              // platt getretenes hohes Gras: Kachel → bis wann
     this.followers = [];                // vorn = direkt hinter ihr
     this.recorded = {};                 // Ruf der Art schon aufgenommen?
     this.recProgress = {};
@@ -169,8 +282,12 @@ export class ClearingScene extends Phaser.Scene {
     this.onLiftStill = 0;
     this.fruits = [];
     this.told = {};                     // welche Funksprüche schon kamen
+    this.quietT = 0; this.quietCd = 0;  // Leise-Sohlen: Restzeit leise / Restzeit Aufladen
 
     this.setupLife();
+    this.setupMonkeys();
+    this.setupSeatMonkeys();
+    this.setupBats();
 
     // Effekte: jedes Bild neu aus einem Vorrat von Bildern
     this.fxPool = [];
@@ -187,15 +304,19 @@ export class ClearingScene extends Phaser.Scene {
     this.scale.on('resize', onResize);
 
     // Werkzeuggürtel
-    this.belt = new Belt((held) => this.onTool(held), MAPS[MAP_ID].tools || ['food']);
+    this.belt = new Belt((held) => this.onTool(held), MAPS[MAP_ID].tools || ['food', 'soles']);   // alle Werkzeuge auf jeder Karte
     // Wetter: Sonne ist normal; „wechselhaft“ = ab und zu Wolken (beginnt bewölkt, damit man den ersten Sonnenmoment sieht)
     this.weather = MAPS[MAP_ID].weather === 'changeable' ? { sun: false, t: 0, next: FIRST_CLOUD, k: 1 } : { sun: true, k: 0 };
-    this.cloudVeil = this.add.rectangle(0, 0, 10, 10, 0x55606A).setScrollFactor(0).setOrigin(0).setDepth(1.05e5).setAlpha(0);
+    this.cloudVeil = this.add.rectangle(0, 0, 10, 10, 0x55606A).setOrigin(0).setDepth(1.05e5).setAlpha(0);
     this.cloudShade = this.add.graphics().setDepth(-9e4);
+    this.sunRays = this.add.graphics().setDepth(1.06e5).setBlendMode(Phaser.BlendModes.ADD);   // Durchbruch der Sonne
+    this.heat = this.add.graphics();                                                             // Flimmern über Sonnenfelsen
     // HUD oben links: Tierarten dieser Karte mit „gerettet / vorhanden“
     this.totals = {};
-    for (const a of this.animals) this.totals[a.sp] = (this.totals[a.sp] || 0) + 1;
+    for (const a of this.animals) if (!a.extra) this.totals[a.sp] = (this.totals[a.sp] || 0) + 1;   // je Flughund-Paar einer
     this.roster = new Roster(this.totals);
+    // Hinweise am Bildschirmrand (heute: die Plattform, damit man sie am Ende nicht sucht)
+    this.edgeMarkers = new EdgeMarkers();
 
     // Steuerung: Tasten (WASD/Pfeile, E/Leertaste, Q, 1–5) oder tippen/halten zum Hinlaufen
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,Q,ESC,ONE,TWO,THREE,FOUR,FIVE');
@@ -212,6 +333,7 @@ export class ClearingScene extends Phaser.Scene {
       removeAction();
       this.belt.destroy();
       this.roster.destroy();
+      this.edgeMarkers.destroy();
     });
     window.__state = this;
   }
@@ -274,6 +396,54 @@ export class ClearingScene extends Phaser.Scene {
     if (!this.isl.lava) return false;
     const a = (y - 16) / 16, b = x / 32, tx = Math.round((a + b) / 2), ty = Math.round((a - b) / 2);
     return tx >= 0 && ty >= 0 && tx < this.N && ty < this.N && this.isl.lava[tx * this.N + ty] === 1;
+  }
+  tileIdx(x, y) {
+    const a = (y - 16) / 16, b = x / 32;
+    return Math.round((a + b) / 2) * this.N + Math.round((a - b) / 2);
+  }
+  // hohes Gras (Nummer des Flecks, 0 = keins)
+  tallAt(x, y) {
+    if (!this.isl.tall) return 0;
+    const a = (y - 16) / 16, b = x / 32, tx = Math.round((a + b) / 2), ty = Math.round((a - b) / 2);
+    return tx >= 0 && ty >= 0 && tx < this.N && ty < this.N ? this.isl.tall[tx * this.N + ty] : 0;
+  }
+  // Büschel um x/y rascheln lassen (Halme zittern kurz)
+  rustle(x, y, r = 34) {
+    const [ba, bb] = [(y - 16) / 16, x / 32], tx = Math.round((ba + bb) / 2), ty = Math.round((ba - bb) / 2);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      for (const img of this.grassAt.get((tx + i) * this.N + ty + j) || []) {
+        if (Math.hypot(img.x - x, (img.y - y) * 2) < r) img.rT = 0.7;
+      }
+    }
+  }
+  // Wind wiegt die Büschel im Bild leicht; wer durchs Gras läuft, lässt es rascheln
+  updateGrass(dt) {
+    if (!this.grassImgs.length) return;
+    for (const m of [this.girl, ...this.animals]) {
+      const moved = m.gx === undefined ? 0 : Math.hypot(m.x - m.gx, m.y - m.gy);
+      m.gx = m.x; m.gy = m.y;
+      if (moved > 0.3 && !m.lift && this.tallAt(m.x, m.y)) this.rustle(m.x, m.y);
+      if (moved > 0.3 && m.sp === 'hippo' && !this.inWater(m) && this.tallAt(m.x, m.y)) this.flatten(m);
+    }
+    const v = this.cameras.main.worldView, t = this.time_;
+    for (const img of this.grassImgs) {
+      if (img.x < v.x - 40 || img.x > v.right + 40 || img.y < v.y - 10 || img.y > v.bottom + 70) continue;
+      // platt getreten (Schneise): schnell flach, richtet sich langsam wieder auf
+      const want = (this.flat.get(img.tk) || 0) > t ? 0.3 : 1;
+      if (img.fk !== want) {
+        img.fk = want < img.fk ? Math.max(want, img.fk - dt * 5) : Math.min(want, img.fk + dt * 0.6);
+        img.setScale(img.sx0 * (1 + 0.25 * (1 - img.fk)), img.sy0 * img.fk);
+      }
+      let a = 0.028 * Math.sin(t * 1.3 + img.ph);
+      if (img.rT > 0) { img.rT = Math.max(0, img.rT - dt); a += 0.13 * Math.sin(t * 31 + img.ph) * (img.rT / 0.7); }
+      img.setRotation(a);
+    }
+  }
+  onScree(x, y) {
+    if (!this.isl.scree) return false;
+    const a = (y - 16) / 16, b = x / 32, tx = Math.round((a + b) / 2), ty = Math.round((a - b) / 2);
+    // 0 = nichts, 1 = Geröll, 2 = Laub
+    return tx >= 0 && ty >= 0 && tx < this.N && ty < this.N && !this.elev(x, y) ? this.isl.scree[tx * this.N + ty] : 0;
   }
   walkable(x, y, pad = 7, who = null) {
     // Lava: mit etwas Abstand, sonst steht sie optisch mit den Füßen im Lavasee
@@ -495,11 +665,24 @@ export class ClearingScene extends Phaser.Scene {
   // ---------- Werkzeuge ----------
   onTool(held) {
     if (held === 'soles') this.belt.hint(false);
+    else if (this.quietT > 0) { this.quietT = 0; this.quietCd = QUIET_CD; }   // Sohlen weggelegt: vorbei, laden
     if (held === 'food' && !this.told.foodHint && this.told.tortoise) {
       this.told.foodHint = true;
       this.belt.hint(false);
       radio(t('foodHint'));
     }
+  }
+
+  // leise auftreten: Sohlen wirken QUIET_T Sekunden, dann laden sie QUIET_CD Sekunden
+  isQuiet() { return this.quietT > 0; }
+  solesState() { return this.quietT > 0 ? 'on' : this.quietCd > 0 ? 'wait' : 'ready'; }
+  stepQuiet() {
+    if (this.quietT > 0 || this.quietCd > 0) return;
+    this.quietT = QUIET_T;
+  }
+  updateQuiet(dt) {
+    if (this.quietT > 0) { this.quietT -= dt; if (this.quietT <= 0) { this.quietT = 0; this.quietCd = QUIET_CD; } }
+    else if (this.quietCd > 0) this.quietCd = Math.max(0, this.quietCd - dt);
   }
 
   // Frucht vor die Füße legen (in Blickrichtung); höchstens MAX_FRUIT liegen, sonst verschwindet die älteste
@@ -538,6 +721,7 @@ export class ClearingScene extends Phaser.Scene {
       if (this.ramp <= 0) { this.phase = 'rise'; this.phaseT = 0; }
     } else if (this.phase === 'play') {
       this.updateKeys();
+      this.updateQuiet(dt);
       this.updateGirl(dt);
       this.updateSeq(dt);
       this.checkLift(dt);
@@ -546,16 +730,28 @@ export class ClearingScene extends Phaser.Scene {
       this.liftH = LIFT_TOP * easeIn(p);
       if (p >= 1 && this.phase === 'rise') {
         this.phase = 'done';
-        radio(t('aboard', this.animals.length), () => this.showDone());
+        radio(t('aboard', this.followers.length), () => this.showDone());
       }
     }
     if (this.phase !== 'play') { this.idleGirl(dt); this.belt.close(); }
     this.belt.el.style.display = this.phase === 'play' ? '' : 'none';
     this.updateWeather(dt);
     this.updateAnimals(dt);
+    this.updateGrass(dt);
     this.draw(dt);
     this.drawLife(dt);
     this.updateActionCard();
+    this.updateEdgeMarkers();
+  }
+
+  // Randpfeil zur Plattform, solange man spielt; grün und pulsierend, sobald alle Tiere folgen
+  updateEdgeMarkers() {
+    if (this.phase !== 'play') { this.edgeMarkers.hideAll(); return; }
+    const all = this.followers.length >= this.needed();
+    const targets = [{ id: 'lift', x: LIFT.x, y: LIFT.y, icon: 'lift', state: all ? 'ready' : 'calm' }];
+    const avoid = [this.roster.el, this.belt.btn, document.querySelector('.action.show'),
+      document.querySelector('.radio'), document.querySelector('.radio .face')];   // Prof. EZs Bild ragt links über den Funk hinaus
+    this.edgeMarkers.update(this.cameras.main, targets, avoid);
   }
 
   updateKeys() {
@@ -573,8 +769,19 @@ export class ClearingScene extends Phaser.Scene {
       const a = this.readyNear;
       if (a) st = { label: this.recorded[a.sp] ? 'actPlay' : 'actRecord', active: true, icon: 'recorder' };
       else if (this.belt.held === 'food') st = { label: 'actFood', active: true, icon: 'food' };
+      else if (this.belt.held === 'soles') {
+        const q = this.solesState();
+        st = q === 'on' ? { label: 'actQuietOn', active: false, icon: 'solesOn' }
+          : q === 'wait' ? { label: 'actQuietWait', active: false, icon: 'solesWait' }
+          : { label: 'actQuiet', active: true, icon: 'soles' };
+      }
     }
     setAction(st, () => { this.actionQueued = true; });
+    // Ladebalken an „Leise auftreten“: läuft leer, solange sie schleicht, füllt sich beim Aufladen
+    this.belt.setVariant('soles', { ready: 'soles', on: 'solesOn', wait: 'solesWait' }[this.solesState()]);
+    const soles = st && st.icon.startsWith('soles');
+    setActionBar(!soles ? null : this.quietT > 0 ? this.quietT / QUIET_T : this.quietCd > 0 ? 1 - this.quietCd / QUIET_CD : null,
+      this.quietT > 0 ? 'run' : 'charge');
   }
 
   updateGirl(dt) {
@@ -596,6 +803,13 @@ export class ClearingScene extends Phaser.Scene {
       } else this.blockedT = 0;
     }
     if (moved > 0.05) {
+      // auf Geröll knirscht jeder Schritt (der erste gleich), außer die Leise-Sohlen wirken
+      const ground = this.onScree(g.x, g.y);
+      if (ground && !this.isQuiet()) {
+        this.groundKind = ground;
+        g.crunch = (g.crunch ?? NOISE_STEP) + moved;
+        if (g.crunch >= NOISE_STEP) { g.crunch = 0; this.makeNoise(g.x, g.y); }
+      } else g.crunch = NOISE_STEP;
       g.back = dir.y < -0.05 ? true : dir.y > 0.05 ? false : g.back;
       if (Math.abs(dir.x) > 0.05) g.mirror = g.back ? dir.x > 0 : dir.x < 0;
       g.anim = g.back ? 'walkBack' : 'walk';
@@ -623,7 +837,15 @@ export class ClearingScene extends Phaser.Scene {
   isReady(a) {
     if (a.state !== 'wild') return false;
     if (a.sp === 'tortoise') return (a.mode === 'eat' || a.mode === 'graze') && a.hideT < 0.05;
-    if (a.sp === 'skink') return a.mode === 'doze' || (a.mode === 'alert' && this.belt.held === 'soles');
+    if (a.sp === 'skink') return a.mode === 'doze' || (a.mode === 'alert' && this.isQuiet());
+    if (a.sp === 'rail') return a.mode === 'pant' || a.mode === 'cornered' || a.mode === 'confused';
+    if (a.sp === 'hippo') return a.mode === 'sniff';
+    if (a.sp === 'lemur') return a.mode === 'seat' && a.modeT > 0.3;
+    if (a.sp === 'flyingfox') {
+      // erst fangbar, wenn der andere ihm das Futter nicht mehr neidet (frisst seine eigene, ist satt oder fort)
+      const p = a.pair;
+      return a.mode === 'eat' && !a.leaves && (p.leaves || p.state !== 'wild' || p.mode === 'eat' || (p.mode === 'sleep' && p.scaredT > BAT_SCARED));
+    }
     return true;
   }
 
@@ -641,6 +863,7 @@ export class ClearingScene extends Phaser.Scene {
       if (touched) a = touched;                                   // Ruf schon aufgenommen: dagegenlaufen genügt
       else if (near && (action || arrived)) a = near;             // sonst bewusst: Aktionstaste oder antippen
       else if (action && this.belt.held === 'food') this.dropFruit();
+      else if (action && this.belt.held === 'soles') this.stepQuiet();
       this.readyNear = near;
       this.nearHint = near && !this.recorded[near.sp] && !a ? near : null;
       if (!a) return;
@@ -681,6 +904,13 @@ export class ClearingScene extends Phaser.Scene {
 
   caught(a) {
     const g = this.girl;
+    if (a.sp === 'flyingfox' && a.pair && a.pair.state === 'wild') {
+      // der andere erschrickt und fliegt davon, weit weg von hier
+      const p = a.pair, sx = p.x < g.x ? -1 : 1;
+      this.batRelease(p);
+      p.leaves = true; p.alertT = ALERT_T;
+      this.batFlyTo(p, { x: p.x + sx * 460, y: p.y - 200, lift: p.lift + 200 }, 'gone', 3.6, 30);
+    }
     a.state = 'follow';
     a.trail = [{ x: a.x, y: a.y }];
     a.hideT = 0; a.seen = 1; a.lift = 0;
@@ -694,10 +924,13 @@ export class ClearingScene extends Phaser.Scene {
     // Lob beim ersten Tier einer Art; gibt es noch weitere, sagt Prof. EZ gleich dazu, dass jetzt Dagegenlaufen genügt
     const more = this.animals.some((x) => x.sp === a.sp && x.state === 'wild');
     const nSame = this.followers.filter((x) => x.sp === a.sp).length;
-    const first = { dodo: 'firstDodo', tortoise: 'firstTortoise', skink: 'firstSkink' }[a.sp];
+    const first = { dodo: 'firstDodo', tortoise: 'firstTortoise', skink: 'firstSkink', flyingfox: 'firstFlyingfox', rail: 'firstRail', lemur: 'firstLemur', hippo: 'firstHippo' }[a.sp];
     if (nSame === 1) radio(t(first + (more ? 'More' : '')));
-    if (this.followers.length === this.animals.length) radio(t('allCaught'), null, () => playing() && !this.inLift(this.girl));
+    if (this.followers.length === this.needed()) radio(t('allCaught'), null, () => playing() && !this.inLift(this.girl));
   }
+
+  // so viele Tiere müssen mit (vom Flughund-Paar fliegt einer davon)
+  needed() { return this.animals.filter((a) => !a.leaves).length; }
 
   liftSpot(a) {
     const same = this.followers.filter((x) => x.sp === a.sp);
@@ -710,10 +943,10 @@ export class ClearingScene extends Phaser.Scene {
     if (!on) { this.onLiftStill = 0; if (!this.inLift(g)) this.hintGiven = false; return; }
     this.onLiftStill += dt;
     if (!this.leftLift) return;
-    if (this.followers.length < this.animals.length) {
+    if (this.followers.length < this.needed()) {
       if (this.onLiftStill > 0.9 && !this.hintGiven) {
         this.hintGiven = true;
-        radio(t('oneMore'), null, () => this.phase === 'play' && this.followers.length < this.animals.length);
+        radio(t('oneMore'), null, () => this.phase === 'play' && this.followers.length < this.needed());
       }
       return;
     }
@@ -768,20 +1001,556 @@ export class ClearingScene extends Phaser.Scene {
       const last = a.trail[a.trail.length - 1];
       if (dist(a, last) > 0.5) { a.trail.push({ x: a.x, y: a.y }); if (a.trail.length > 600) a.trail.shift(); }
       lead = a.trail; leadSize = a.S.size;
+      if (a.sp === 'flyingfox') a.lift += (BAT_FOLLOW_H + 3 * Math.sin(this.time_ * 3 + a.i) - a.lift) * Math.min(1, dt * 3);   // fliegt über der Schlange
     });
     for (const a of this.animals) {
+      if (a.bubbleT > 0) a.bubbleT -= dt;
+      if (a.alertT > 0) a.alertT -= dt;
+      if (a.scaredT > 0) a.scaredT -= dt;
+      if (a.peckT > 0) a.peckT -= dt;
       if (a.joyT !== undefined && a.joyT < 2) a.joyT += dt;    // Freude, Noten und Klangband laufen nach dem Fang weiter
       if (a.callT !== undefined) { a.callT += dt; if (a.callT * FPS >= 24) a.callT = undefined; }
       if (a.state !== 'wild') continue;
       if (a.sp === 'tortoise') this.updateTortoise(a, dt);
       else if (a.sp === 'skink') this.updateSkink(a, dt);
+      else if (a.sp === 'flyingfox') this.updateBat(a, dt);
+      else if (a.sp === 'rail') this.updateRail(a, dt);
+      else if (a.sp === 'lemur') this.updateLemur(a, dt);
+      else if (a.sp === 'hippo') this.updateHippo(a, dt);
       else this.updateDodo(a, dt);
+    }
+    this.updateMonkeys(dt);
+  }
+
+  // ---------- Krach ----------
+  // Knirschen: sichtbarer Krach an den Füßen (Steinchen, Striche, Ring bis zur Hörweite), Tiere in Hörweite schrecken auf
+  makeNoise(x, y, why = 'ground') {
+    this.noises = [{ x, y, t: 0 }];   // immer nur die Kritzel des letzten Schritts
+    let scared = false;
+    for (const a of this.animals) {
+      if (a.state !== 'wild' || dist(a, { x, y }) > NOISE_R) continue;
+      if (this.scare(a, x, y, why)) scared = true;
+    }
+    if (scared && why === 'ground' && !this.told.noise && this.phase === 'play') {
+      this.told.noise = true;
+      this.time.delayedCall(600, () => radio(t(this.groundKind === 2 ? 'noisyLeaves' : 'noisyGround')));
+    }
+  }
+  // Tier aufschrecken (Krach); true, wenn es reagiert hat
+  scare(a, x, y, why = 'ground') {
+    if (a.sp === 'hippo') return false;
+    if (a.sp === 'lemur') {
+      if (a.mode === 'up') {
+        if (a.shyT > 0) return false;
+        if (this.lemurBlocked(a)) { a.mode = 'refuse'; a.modeT = 0; a.alertT = ALERT_T; return true; }
+        this.lemurDown(a, { x, y }); return true;
+      }
+      if (a.mode === 'seat' || a.mode === 'dance') { this.lemurBack(a); return true; }
+      return false;
+    }
+    if (a.sp === 'flyingfox') return (a.mode === 'sleep' || a.mode === 'wake') && this.batMove(a);
+    if (a.sp === 'rail') {
+      // Ralle: nur das Trampeln und Platschen des Flusspferds scheucht sie (Helena verscheucht sie durch Nähe)
+      if (a.mode !== 'hide' || (why !== 'hippo' && why !== 'splash')) return false;
+      const to = this.railEscape(a, { x, y });
+      if (to) { this.railSprint(a, to); return true; }
+      return false;
+    }
+    if (a.sp === 'skink') {
+      if (a.mode === 'doze') { a.mode = 'alert'; a.modeT = 0; a.alertT = ALERT_T; return true; }
+      if (a.mode === 'alert' || a.mode === 'out') { a.mode = 'flee'; a.modeT = 0; a.scaredT = SK_SCARED; a.alertT = ALERT_T; return true; }
+      return false;
+    }
+    if (a.sp === 'tortoise') {
+      if (a.mode === 'eat' || a.mode === 'graze') return false;
+      if (a.fruit) { a.fruit.eater = null; a.fruit = null; }
+      a.mode = 'hidden'; a.calmT = 0; a.patience = 0; a.scaredT = T_SCARED; a.alertT = ALERT_T;
+      return true;
+    }
+    return false;
+  }
+  // Knirschen sichtbar: kleine Zickzack-Kritzel links und rechts der Füße, die nur leicht pulsieren
+  drawNoise(dt) {
+    if (!this.noiseG) this.noiseG = this.add.graphics();
+    const g = this.noiseG;
+    g.clear();
+    g.setDepth(this.depthOf(this.girl) + 0.03);
+    const T = 0.55;
+    this.noises = (this.noises || []).filter((n) => (n.t += dt) < T);
+    for (const n of this.noises) {
+      const k = n.t / T, pulse = 1 + 0.12 * Math.sin(n.t * Math.PI * 2 / 0.25);
+      g.lineStyle(3, 0xFFF7EA, k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85);
+      for (const f of [0.03, 0.16, 0.29, 0.71, 0.84, 0.97]) {
+        const ang = -Math.PI * f, r1 = 20 * pulse, r2 = r1 + 11 * pulse;
+        const cx = Math.cos(ang), cy = Math.sin(ang) * 0.75, px = -cy, py = cx;
+        g.beginPath();
+        for (let j = 0; j <= 3; j++) {
+          const r = r1 + (r2 - r1) * j / 3, z = j % 2 ? 2.6 : -2.6;
+          const X = n.x + cx * r + px * z, Y = n.y - 2 + cy * r + py * z;
+          if (j === 0) g.moveTo(X, Y); else g.lineTo(X, Y);
+        }
+        g.strokePath();
+      }
+    }
+  }
+
+  // ---------- Flughunde ----------
+  // je Paar eine Palme (nicht die der Makaken, gern in deren Nähe, weit weg vom Aufzug und von anderen Tieren)
+  setupBats() {
+    const n = MAPS[MAP_ID].bats || 0;
+    if (!n) return;
+    const mTrees = this.monkeys.flatMap((m) => m.trees);
+    const palms = this.isl.props.filter((p) => p.kind === 'palm' && p.crown && !p.high)
+      .map((p) => ({ x: p.x, y: p.y, crown: p.crown }))
+      .filter((p) => !mTrees.some((q) => q.x === p.x && q.y === p.y) && this.walkable(p.x, p.y + 20, 4) && dist(p, LIFT) > 260
+        && !this.animals.some((a) => dist(a.home, p) < 130));
+    this.batPalms = palms.slice();                 // Ausweichpalmen, wenn ein Paar aufgeschreckt wird
+    const monkeyD = (p) => Math.min(1e9, ...mTrees.map((q) => dist(q, p)));
+    palms.sort((a, b) => Math.abs(monkeyD(a) - 260) - Math.abs(monkeyD(b) - 260));
+    // mit Rallen auf der Karte: lieber eine Palme in Hörweite einer Ralle (ihr Sprint-Krach lässt das Paar umziehen)
+    const rails = this.animals.filter((a) => a.sp === 'rail');
+    if (rails.length) {
+      const railD = (p) => Math.min(...rails.map((r) => dist(r.home, p)));
+      palms.sort((a, b) => Math.abs(railD(a) - 170) - Math.abs(railD(b) - 170));
+    }
+    const chosen = [];
+    for (const p of palms) if (chosen.length < n && chosen.every((q) => dist(q, p) > 450)) chosen.push(p);
+    for (const tr of chosen) {
+      const pair = [[-12, 0], [12, 3]].map(([dx, dy], k) => {
+        const gx = tr.x + tr.crown.x + 2 + dx, gy = tr.y + 4 + k;           // Bodenpunkt unter dem Hängeplatz
+        const hy = tr.y + 2 + tr.crown.y + 8 + dy;                           // Füße an den Palmwedeln
+        const a = { i: this.animals.length, sp: 'flyingfox', S: SPECIES.flyingfox, x: gx, y: gy, home: { x: gx, y: gy },
+          state: 'wild', back: false, mirror: k === 1, hangMirror: k === 1, walkAcc: 0, trail: [{ x: gx, y: gy }],
+          mode: 'sleep', t: 0, hideT: 0, calmT: 0, eatT: 0, fruit: null, seen: 1, lift: gy - hy, hangLift: gy - hy, palm: tr,
+          extra: k === 1, img: this.sprite('flyingfox-sleep', 0, gx, gy).setScale(CS / this.RES) };
+        a.bubbleAt = () => {
+          const hang = a.mode === 'sleep' || a.mode === 'wake';
+          return { x: a.x + (a.mirror ? 6 : -12) * CS, y: a.y - a.lift + (hang ? 36 : -14) * CS };
+        };
+        this.animals.push(a);
+        return a;
+      });
+      pair[0].pair = pair[1]; pair[1].pair = pair[0];
+    }
+  }
+  batFood(a) {
+    return this.fruits.filter((f) => !f.bat && !f.eater && !this.beingEaten(f) && dist(f, a.palm) < BAT_SMELL)
+      .sort((p, q) => dist(p, a.palm) - dist(q, a.palm))[0] || null;
+  }
+  batSpot(a, f) { const s = a.x < f.x ? -1 : 1; return { x: f.x + s * 14 * CS, y: f.y - 1, lift: 0 }; }
+  batRelease(a) { if (a.fruit && a.fruit.bat === a) a.fruit.bat = null; a.fruit = null; }
+  batFlyTo(a, to, then, T, arc) {
+    const from = { x: a.x, y: a.y, lift: a.lift };
+    const d = Math.hypot(to.x - from.x, to.y - from.y - (to.lift - from.lift));
+    a.flight = { from, to, t: 0, T: T || Math.max(0.8, d / BAT_FLY), arc: arc ?? Math.min(50, 10 + d * 0.15), then };
+    a.mode = 'fly'; a.t = 0;
+  }
+  batHome(a) { this.batFlyTo(a, { x: a.home.x, y: a.home.y, lift: a.hangLift }, 'hang'); }
+  // Krach (Ralle, Zank, Geröll): ein schlafendes Paar schreckt auf und zieht gemeinsam in eine andere Palme
+  // (nicht weit, damit man es wiederfindet; nicht in die eines anderen Paares)
+  batMove(a) {
+    const pair = [a, a.pair].filter((b) => b && b.state === 'wild' && !b.leaves);
+    // nur, wenn beide (die noch da sind) in der Palme hängen: frisst einer gerade, bleibt das Paar, wo es ist
+    if (!pair.length || !this.batPalms || pair.some((b) => b.mode !== 'sleep' && b.mode !== 'wake')) return false;
+    const taken = this.animals.filter((b) => b.sp === 'flyingfox' && b.palm).map((b) => b.palm);
+    const free = this.batPalms.filter((p) => !taken.includes(p) && dist(p, a.palm) > BAT_MOVE[0]);
+    if (!free.length) return false;
+    const near = free.filter((p) => dist(p, a.palm) < BAT_MOVE[1]);
+    const tr = (near.length ? near : free).sort((p, q) => dist(p, a.palm) - dist(q, a.palm))[0];
+    for (const b of pair) {
+      const k = b.hangMirror ? 1 : 0, [dx, dy] = [[-12, 0], [12, 3]][k];
+      const gx = tr.x + tr.crown.x + 2 + dx, gy = tr.y + 4 + k, hy = tr.y + 2 + tr.crown.y + 8 + dy;
+      this.batRelease(b);
+      b.palm = tr; b.home = { x: gx, y: gy }; b.hangLift = gy - hy; b.alertT = ALERT_T; b.scaredT = 4; b.envyT = 0;
+      this.batFlyTo(b, { x: gx, y: gy, lift: b.hangLift }, 'hang', undefined, 60);
+    }
+    if (!this.told.batsMoved && this.phase === 'play') { this.told.batsMoved = true; this.time.delayedCall(700, () => radio(t('batsMoved'))); }
+    return true;
+  }
+  updateBat(a, dt) {
+    const p = a.pair, busy = this.seq && this.seq.a === a;
+    const pEats = p.state === 'wild' && !p.leaves && p.mode === 'eat';
+    a.t += dt;
+    if (a.mode === 'sleep') {
+      if (this.phase !== 'play' || a.scaredT > 0 || a.leaves) return;
+      if (!this.told.bats && dist(this.girl, a.palm) < 230) { this.told.bats = true; radio(t('batIntro')); }
+      if (pEats) {
+        // vom Schmatzen wach: Futterneid
+        a.envyT = (a.envyT || 0) + dt;
+        if (a.envyT > BAT_ENVY) { a.mode = 'wake'; a.t = 0; a.role = 'envy'; a.alertT = ALERT_T; a.envyT = 0; }
+        return;
+      }
+      a.envyT = 0;
+      if (p.state === 'wild' && !p.leaves && p.mode !== 'sleep') return;      // der andere ist schon unterwegs
+      const f = this.batFood(a);
+      if (f) { a.mode = 'wake'; a.t = 0; a.role = 'first'; a.fruit = f; f.bat = a; a.bubbleT = 1.4; }
+    } else if (a.mode === 'wake') {
+      if (a.role === 'first' && (!a.fruit || !this.fruits.includes(a.fruit))) { this.batRelease(a); a.mode = 'sleep'; return; }
+      if (a.role === 'envy' && !pEats) { a.mode = 'sleep'; return; }
+      if (a.t > BAT_WAKE) {
+        if (a.role === 'first') this.batFlyTo(a, this.batSpot(a, a.fruit), 'eat');
+        else {
+          a.launch = this.time_;
+          this.batFlyTo(a, { x: p.x + (p.mirror ? -20 : 20) * CS, y: p.y - 1, lift: 0 }, 'quarrel', BAT_ENVY_T, 70);
+        }
+      }
+    } else if (a.mode === 'fly') {
+      const F = a.flight;
+      F.t += dt;
+      if (!a.leaves && F.then === 'eat' && (!a.fruit || !this.fruits.includes(a.fruit) || a.fruit.bat !== a)) { this.batRelease(a); this.batHome(a); return; }
+      if (!a.leaves && F.then === 'quarrel') {
+        // frisch geworfene Frucht in der Nähe: lieber die eigene
+        const fresh = this.fruits.filter((f) => f.born > a.launch && !f.bat && !this.beingEaten(f) && dist(f, a) < BAT_FRESH_R)
+          .sort((q, r) => dist(q, a) - dist(r, a))[0];
+        if (fresh) { a.fruit = fresh; fresh.bat = a; a.bubbleT = 1.2; this.batFlyTo(a, this.batSpot(a, fresh), 'eat'); return; }
+      }
+      const k = Math.min(1, F.t / F.T), e = k * k * (3 - 2 * k);
+      const nx = F.from.x + (F.to.x - F.from.x) * e, ny = F.from.y + (F.to.y - F.from.y) * e;
+      const lift = F.from.lift + (F.to.lift - F.from.lift) * e + F.arc * Math.sin(Math.PI * k);
+      const dx = nx - a.x, dyS = (ny - lift) - (a.y - a.lift);
+      if (Math.abs(dx) > 0.05) a.mirror = dx > 0;
+      if (Math.abs(dx) + Math.abs(dyS) > 0.05) a.back = dyS < -Math.abs(dx) * 0.8;
+      a.x = nx; a.y = ny; a.lift = lift;
+      if (k >= 1) this.batArrive(a);
+    } else if (a.mode === 'eat') {
+      const f = a.fruit;
+      if (!f || !this.fruits.includes(f)) { a.fruit = null; this.batHome(a); return; }
+      if (!busy) a.eatT += dt;
+      f.bites = Math.min(3, Math.floor(a.eatT / BAT_EAT * 3.4));
+      if (a.eatT >= BAT_EAT) { this.removeFruit(f); a.fruit = null; a.scaredT = BAT_FULL; this.batHome(a); }   // satt: schläft eine Weile
+    } else if (a.mode === 'quarrel') {
+      if (a.t > BAT_QUARREL) { this.batRelease(a); a.scaredT = BAT_SCARED; this.batHome(a); }
+    }
+  }
+  batArrive(a) {
+    const F = a.flight, p = a.pair;
+    a.back = false;
+    if (F.then === 'eat') { a.mode = 'eat'; a.eatT = 0; a.lift = 0; a.t = 0; a.mirror = a.fruit.x > a.x; }
+    else if (F.then === 'quarrel') {
+      if (p.state === 'wild' && !p.leaves && p.mode === 'eat') {
+        // Zank: Gekreische scheucht alles in der Nähe auf, beide fliegen zurück
+        for (const b of [a, p]) { b.mode = 'quarrel'; b.t = 0; b.alertT = ALERT_T; b.lift = 0; }
+        a.mirror = p.x > a.x; p.mirror = a.x > p.x;
+        this.makeNoise((a.x + p.x) / 2, (a.y + p.y) / 2, 'bats');
+        if (!this.told.batQuarrel && this.phase === 'play') { this.told.batQuarrel = true; this.time.delayedCall(900, () => radio(t('batQuarrel'))); }
+      } else this.batHome(a);
+    } else if (F.then === 'hang') { a.mode = 'sleep'; a.t = 0; a.mirror = a.hangMirror; a.lift = a.hangLift; }
+    else if (F.then === 'gone') { a.state = 'gone'; a.mode = 'gone'; a.img.setVisible(false); }
+  }
+  // Schatten unter fliegenden Flughunden
+  drawBatShade() {
+    if (!this.batShade) this.batShade = this.add.graphics().setDepth(-7e4);
+    const g = this.batShade;
+    g.clear();
+    for (const a of this.animals) {
+      if (a.sp !== 'flyingfox' || a.state === 'gone' || !(a.mode === 'fly' || a.state === 'follow') || a.lift < 3) continue;
+      const k = Math.max(0.3, 1 - a.lift / 260);
+      g.fillStyle(0x000000, 0.16 * k).fillEllipse(a.x, a.y, 24 * CS * k, 8 * CS * k);
+    }
+  }
+
+  // ---------- Makaken ----------
+  // Je Schildkröte (falls die Karte Makaken hat) ein Makak mit zwei Palmen: einer nahen (bis 210 vom Schildkrötenplatz) und
+  // einer fernen (370–600 entfernt: von dort sieht er das Futter bei der Schildkröte nicht, M_STEAL)
+  setupMonkeys() {
+    this.monkeys = [];
+    if (!MAPS[MAP_ID].monkeys) return;
+    const palms = this.isl.props.filter((p) => p.kind === 'palm' && p.crown)
+      .map((p) => ({ x: p.x, y: p.y - (p.high ? this.E : 0), crown: p.crown }));
+    const used = new Set();
+    // ohne Palme bei einer Schildkröte (z. B. im Wald, Palmen nur an der Küste): ersatzweise bei den Dodos (fressen auch Futter)
+    const eaters = (sp) => this.animals.filter((a) => a.sp === sp);
+    const hosts = eaters('tortoise').filter((tt) => palms.some((p) => dist(p, tt.home) < 210));
+    for (const tt of hosts.length ? hosts : eaters('dodo').slice(0, 1)) {
+      const byD = (q) => palms.filter((p) => !used.has(p)).map((p) => ({ p, d: dist(p, q) })).sort((a, b) => a.d - b.d);
+      const near = byD(tt.home).find((e) => e.d < 210 && this.walkable(e.p.x, e.p.y + 14, 4));
+      if (!near) continue;
+      const far = byD(near.p).find((e) => { const d = dist(e.p, tt.home); return d > 370 && d < 600 && this.walkable(e.p.x, e.p.y + 14, 4); });
+      if (!far) continue;
+      used.add(near.p); used.add(far.p);
+      const m = { trees: [near.p, far.p], at: 0, mode: 'tree', t: 0, sit: 0, x: near.p.x, y: near.p.y + 14,
+        h: 1, frame: 0, walkAcc: 0, mirror: Math.random() < 0.5, fruit: null, goal: null, bubbleT: 0,
+        img: this.sprite('macaque-sit', 0, near.p.x, near.p.y).setScale(CS / this.RES) };
+      m.sit = this.monkeySit(m);
+      m.bubbleAt = () => ({ x: m.drawX + (m.mirror ? 6 : -6) * CS, y: m.drawY - 34 * CS });
+      this.monkeys.push(m);
+    }
+  }
+  monkeySit(m) { const r = m.at === 0 ? M_SIT_NEAR : M_SIT_FAR; return r[0] + Math.random() * (r[1] - r[0]); }
+  // Futter, das ein Makak von seiner Palme aus sieht (nicht schon in Arbeit bei einem anderen Tier)
+  monkeyFood(m) {
+    const tr = m.trees[m.at];
+    return this.fruits.filter((f) => !f.monkey && !this.beingEaten(f) && dist(f, tr) < M_STEAL)
+      .sort((p, q) => dist(p, tr) - dist(q, tr))[0] || null;
+  }
+  updateMonkeys(dt) {
+    for (const m of this.monkeys) {
+      if (m.lemur) { this.updateSeatMonkey(m, dt); continue; }
+      m.t += dt;
+      if (m.bubbleT > 0) m.bubbleT -= dt;
+      const tr = m.trees[m.at], base = { x: tr.x, y: tr.y + 14 };
+      // oben im Baum: sitzen, unruhig werden, oder Futter entdecken
+      if ((m.mode === 'tree' || m.mode === 'restless') && this.phase === 'play') {
+        const f = this.monkeyFood(m);
+        if (f) { m.goal = f; f.monkey = m; m.mode = 'down'; m.t = 0; m.bubbleT = 1.4; m.mirror = f.x > tr.x; continue; }
+      }
+      if (m.mode === 'tree') {
+        if (m.t > m.sit) { m.mode = 'restless'; m.t = 0; m.mirror = m.trees[1 - m.at].x > tr.x; }
+      } else if (m.mode === 'restless') {
+        if (m.t > M_RESTLESS) { m.mode = 'down'; m.t = 0; m.goal = 'move'; }
+      } else if (m.mode === 'down' || m.mode === 'up') {
+        // am Stamm: h 1 = oben in der Krone, 0 = unten
+        const k = Math.min(1, m.t / M_CLIMB);
+        m.h = m.mode === 'down' ? 1 - k : k;
+        m.frame += dt * FPS * 1.4;
+        if (k >= 1) {
+          m.t = 0;
+          if (m.mode === 'up') { m.mode = m.fruit ? 'eat' : 'tree'; m.sit = m.fruit ? M_EAT : this.monkeySit(m); }
+          else { m.mode = 'run'; m.x = base.x; m.y = base.y; }
+        }
+      } else if (m.mode === 'run') {
+        // Ziel: Frucht holen, mit ihr zurück zur Palme, oder zur anderen Palme ziehen
+        let tgt;
+        if (m.goal === 'move') tgt = { x: m.trees[1 - m.at].x, y: m.trees[1 - m.at].y + 14 };
+        else if (m.goal && m.goal !== 'home') {
+          const f = m.goal;
+          if (!this.fruits.includes(f) || this.beingEaten(f)) { if (f.monkey === m) f.monkey = null; m.goal = 'home'; continue; }
+          tgt = f;
+        } else tgt = base;
+        const d = dist(m, tgt), v = Math.min(d, M_RUN * dt);
+        if (d > 0.5) {
+          m.x += (tgt.x - m.x) / d * v; m.y += (tgt.y - m.y) / d * v;
+          if (Math.abs(tgt.x - m.x) > 1) m.mirror = tgt.x > m.x;
+          m.walkAcc += v / (this.art.figs.macaque.TRAVEL * CS / 12);
+        } else if (m.goal === 'move') { m.at = 1 - m.at; m.goal = null; m.mode = 'up'; m.t = 0; }
+        else if (m.goal === 'home' || !m.goal) { m.goal = null; m.mode = 'up'; m.t = 0; }
+        else {
+          // Frucht schnappen: sie ist weg (eine Schildkröte auf dem Weg dorthin gibt auf)
+          const f = m.goal;
+          if (f.eater) { f.eater.fruit = null; f.eater = null; }
+          if (f.dodo) { f.dodo.fruit = null; f.dodo = null; }
+          if (f.bat) { f.bat.fruit = null; f.bat = null; }
+          this.removeFruit(f);
+          m.fruit = true; m.goal = 'home';
+          this.fruitStolen('monkey');
+        }
+      } else if (m.mode === 'eat') {
+        m.frame += dt * FPS;
+        if (m.t > m.sit) { m.fruit = null; m.mode = 'tree'; m.t = 0; m.sit = this.monkeySit(m) * 0.6; }
+      } else m.frame += dt * FPS;
+    }
+  }
+  // ---------- Platz-Makak (blockiert einen Lemur) ----------
+  setupSeatMonkeys() {
+    if (!MAPS[MAP_ID].monkeys) return;
+    const force = new URLSearchParams(location.search).has('seatmonkey');     // zum Testen: an jedem Lemur
+    for (const l of this.animals) {
+      if (l.sp !== 'lemur' || !l.seats || !l.seats.length || !(force || Math.random() < M_SEAT_CHANCE)) continue;
+      const seat = l.seats[Math.floor(Math.random() * l.seats.length)];
+      const away = this.seatMonkeyAway(seat, l.tree);
+      if (!away) continue;
+      const m = { lemur: l, seat, away, trees: [], mode: 'seat', t: 0, sit: this.rnd(M_SEAT_STAY), x: seat.x, y: seat.y,
+        walkAcc: 0, frame: 0, mirror: l.tree.x > seat.x, fruit: null, goal: null, bubbleT: 0,
+        img: this.sprite('macaque-sit', 0, seat.x, seat.y).setScale(CS / this.RES) };
+      m.bubbleAt = () => ({ x: m.drawX + (m.mirror ? 6 : -6) * CS, y: m.drawY - 34 * CS });
+      l.seatMonkey = m;
+      this.monkeys.push(m);
+    }
+  }
+  rnd(r) { return r[0] + Math.random() * (r[1] - r[0]); }
+  // Platz weiter weg, zu dem der Makak ausweicht: begehbar, gerader Weg frei, weg vom Lemurbaum
+  seatMonkeyAway(seat, tree) {
+    let best = null;
+    for (let n = 0; n < 60; n++) {
+      const ang = Math.random() * Math.PI * 2, d = this.rnd(M_AWAY_D);
+      const p = { x: Math.round(seat.x + Math.cos(ang) * d), y: Math.round(seat.y + Math.sin(ang) * d * 0.5) };
+      if (!this.walkable(p.x, p.y, 6) || this.inLift(p, 1.3)) continue;
+      let ok = true;
+      const k = Math.ceil(dist(seat, p) / 16);
+      for (let i = 1; i < k && ok; i++) ok = this.walkable(seat.x + (p.x - seat.x) * i / k, seat.y + (p.y - seat.y) * i / k, 2);
+      if (!ok) continue;
+      const sc = dist(p, tree);
+      if (!best || sc > best.sc) best = { ...p, sc };
+    }
+    return best && { x: best.x, y: best.y };
+  }
+  // hält der Makak den Lemur gerade unten fern? (auf dem Platz, unruhig dort oder schon auf dem Rückweg in der Nähe)
+  lemurBlocked(l) {
+    const m = l.seatMonkey;
+    if (!m) return false;
+    return m.mode === 'seat' || m.mode === 'restless' || (m.mode === 'run' && m.goal === 'seat' && dist(m, m.seat) < M_SEAT_NEAR);
+  }
+  lemurUp(l) { return l.state !== 'wild' || l.mode === 'up' || l.mode === 'refuse'; }
+  lemurRefused(l) {
+    if (this.told.lemurBlocked || this.phase !== 'play') return;
+    this.told.lemurBlocked = true;
+    radio(t('lemurBlocked'), null, () => this.lemurBlocked(l));
+  }
+  updateSeatMonkey(m, dt) {
+    m.t += dt;
+    if (m.bubbleT > 0) m.bubbleT -= dt;
+    const playing = this.phase === 'play';
+    // auf dem Platz: Futter in der Nähe lockt ihn sofort weg
+    if ((m.mode === 'seat' || m.mode === 'restless') && playing) {
+      const f = this.fruits.filter((q) => !q.monkey && !this.beingEaten(q) && dist(q, m.seat) < M_STEAL)
+        .sort((p, q) => dist(p, m.seat) - dist(q, m.seat))[0];
+      if (f) { m.goal = f; f.monkey = m; m.mode = 'run'; m.t = 0; m.bubbleT = 1.4; return; }
+    }
+    if (m.mode === 'seat') {
+      m.frame += dt * FPS;
+      if (m.t > m.sit) { m.mode = 'restless'; m.t = 0; m.mirror = m.away.x > m.x; }
+    } else if (m.mode === 'restless') {
+      if (m.t > M_RESTLESS) { m.mode = 'run'; m.t = 0; m.goal = 'away'; }
+    } else if (m.mode === 'run') {
+      let tgt;
+      // ist der Lemur gerade unten, kehrt er um und wartet weiter (sonst säßen beide auf einem Platz)
+      if (m.goal === 'seat' && !this.lemurUp(m.lemur)) { m.goal = 'away'; return; }
+      if (m.goal === 'away') tgt = m.away;
+      else if (m.goal === 'seat') tgt = m.seat;
+      else {
+        const f = m.goal;
+        if (!this.fruits.includes(f) || this.beingEaten(f)) { if (f.monkey === m) f.monkey = null; m.goal = 'away'; return; }
+        tgt = f;
+      }
+      const d = dist(m, tgt), v = Math.min(d, M_RUN * dt);
+      if (d > 0.5) {
+        m.x += (tgt.x - m.x) / d * v; m.y += (tgt.y - m.y) / d * v;
+        if (Math.abs(tgt.x - m.x) > 1) m.mirror = tgt.x > m.x;
+        m.walkAcc += v / (this.art.figs.macaque.TRAVEL * CS / 12);
+      } else if (m.goal === 'away') {
+        m.goal = null; m.t = 0;
+        if (m.fruit) { m.mode = 'eat'; m.sit = M_EAT; } else { m.mode = 'wait'; m.sit = this.rnd(M_AWAY); }
+      } else if (m.goal === 'seat') {
+        m.goal = null; m.mode = 'seat'; m.t = 0; m.sit = this.rnd(M_SEAT_STAY); m.mirror = m.lemur.tree.x > m.x;
+      } else {
+        // Frucht schnappen und damit zu seinem anderen Platz
+        const f = m.goal;
+        if (f.eater) { f.eater.fruit = null; f.eater = null; }
+        if (f.dodo) { f.dodo.fruit = null; f.dodo = null; }
+        if (f.bat) { f.bat.fruit = null; f.bat = null; }
+        this.removeFruit(f);
+        m.fruit = true; m.goal = 'away';
+      }
+    } else if (m.mode === 'eat') {
+      m.frame += dt * FPS;
+      if (m.t > m.sit) { m.fruit = null; m.mode = 'wait'; m.t = 0; m.sit = this.rnd(M_AWAY); }
+    } else if (m.mode === 'wait') {
+      m.frame += dt * FPS;
+      if (m.t > m.sit && this.lemurUp(m.lemur)) { m.mode = 'run'; m.t = 0; m.goal = 'seat'; }
+    }
+  }
+  drawSeatMonkey(m) {
+    const fr = Math.floor(this.time_ * FPS), onSeat = m.mode === 'seat' || m.mode === 'restless';
+    let key, frame;
+    if (m.mode === 'run') { key = m.fruit ? 'macaque-runFruit' : 'macaque-run'; frame = m.walkAcc; }
+    else if (m.mode === 'restless') { key = 'macaque-restless'; frame = fr; }
+    else if (m.mode === 'eat') { key = 'macaque-eat'; frame = fr; }
+    else { key = 'macaque-sit'; frame = fr + 13 * this.monkeys.indexOf(m); }
+    const x = m.x, y = m.y - (onSeat ? m.seat.h : 0);
+    m.drawX = x; m.drawY = y;
+    this.show(m.img, key, frame, m.mirror);
+    this.at(m.img, x, y).setDepth(this.depthOf(m) + (onSeat ? 0.6 : 0));
+  }
+
+  // „!“ über aufgeschreckten Tieren; bei der Schildkröte im Panzer dazu ein Ring, der abläuft, bis sie wieder herauskommt
+  drawAlerts() {
+    if (!this.alertRing) this.alertRing = this.add.graphics().setDepth(9.2e4);
+    const g = this.alertRing;
+    g.clear();
+    for (const a of this.animals) {
+      if (a.state !== 'wild') continue;
+      const shell = a.sp === 'tortoise' && a.mode === 'hidden';
+      if (!(a.alertT > 0) && !shell) continue;
+      const hanging = a.sp === 'flyingfox' && (a.mode === 'sleep' || a.mode === 'wake');
+      const [nx, ny] = a.sp === 'hippo' ? [-12, -82] : a.sp === 'lemur' ? [-5, -88] : a.sp === 'tortoise' ? [-4, -58] : a.sp === 'flyingfox' ? (hanging ? [0, -12] : a.mode === 'fly' ? [-4, -34] : [-6, -44]) : [-8, -34];
+      const x = a.x + (a.mirror ? -nx : nx) * CS, y = a.y + ny * CS - this.elev(a.x, a.y) - (a.lift || 0);
+      const pop = a.alertT > 0 ? Math.min(1, (ALERT_T - a.alertT) / 0.12) : 1;
+      this.fx('fx-alert', 0, x, y - 3 * (1 - pop), false, pop, 9.1e4);
+      if (shell) {
+        // wie lange noch? Schreckzeit nach Krach, sonst die Ruhe, die sie mit Abstand zu dir braucht
+        const left = a.scaredT > 0 ? a.scaredT / T_SCARED : 1 - Math.min(1, (a.calmT || 0) / (a.calmNeed || CALM));
+        const r = 13 * CS;
+        g.lineStyle(3, 0x2C3A44, 0.35).strokeCircle(x, y, r);
+        g.lineStyle(3, 0xFFF7EA, 0.95).beginPath();
+        g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + left * Math.PI * 2, false);
+        g.strokePath();
+      }
+    }
+  }
+  drawMonkeys() {
+    for (const m of this.monkeys) {
+      if (m.lemur) { this.drawSeatMonkey(m); continue; }
+      const tr = m.trees[m.at], fr = Math.floor(this.time_ * FPS);
+      let key, frame, x, y, depth;
+      if (m.mode === 'run') {
+        key = m.fruit ? 'macaque-runFruit' : 'macaque-run'; frame = m.walkAcc;
+        x = m.x; y = m.y; depth = this.depthOf(m);
+      } else {
+        // in der Krone oder am Stamm (der Stamm biegt sich zur Krone hin)
+        const k = m.h;
+        x = tr.x + tr.crown.x * Math.pow(k, 1.6) + 2; y = tr.y + 2 + (tr.crown.y + 6) * k;
+        depth = tr.y + 0.5;
+        if (m.mode === 'down' || m.mode === 'up') { key = m.fruit ? 'macaque-climbFruit' : 'macaque-climb'; frame = m.frame; }
+        else if (m.mode === 'restless') { key = 'macaque-restless'; frame = fr; }
+        else if (m.mode === 'eat') { key = 'macaque-eat'; frame = fr; }
+        else { key = 'macaque-sit'; frame = fr + 13 * this.monkeys.indexOf(m); }
+      }
+      m.drawX = x; m.drawY = y;
+      this.show(m.img, key, frame, m.mirror);
+      this.at(m.img, x, y).setDepth(depth);
+    }
+  }
+
+  // wird die Frucht gerade gefressen (dann lässt jeder andere sie liegen)?
+  beingEaten(f) { return (f.eater && f.eater.mode === 'eat') || (f.dodo && f.dodo.mode === 'eat') || (f.bat && (f.bat.mode === 'eat' || f.bat.mode === 'quarrel')); }
+  // Futter wurde von einem Störenfried gefressen: beim ersten Mal je Art ein Satz von Prof. EZ
+  fruitStolen(kind) {
+    if (this.told['stolen_' + kind] || this.phase !== 'play') return;
+    this.told['stolen_' + kind] = true;
+    this.time.delayedCall(700, () => radio(t(kind === 'dodo' ? 'dodoAte' : 'monkeyStole')));
+  }
+
+  // Dodo: wandert um seinen Platz; riecht er Futter, läuft er hin (Futterblase) und pickt es auf
+  dodoFood(d) {
+    const de = this.elev(d.x, d.y);
+    return this.fruits.filter((f) => !f.dodo && !this.beingEaten(f) && dist(f, d) < DODO_SMELL && Math.abs(this.elev(f.x, f.y) - de) < 4)
+      .sort((p, q) => dist(p, d) - dist(q, d))[0] || null;
+  }
+  updateDodoFood(d, dt) {
+    const f = d.fruit;
+    const drop = () => { if (f && f.dodo === d) f.dodo = null; d.fruit = null; d.mode = 'rest'; d.stuckT = 0; };
+    if (!f || !this.fruits.includes(f) || (f.eater && f.eater.mode === 'eat')) { drop(); return; }
+    if (d.mode === 'goto') {
+      if (!d.spot) d.spot = { x: f.x + (d.x < f.x ? -1 : 1) * 24 * CS, y: f.y - 1 };
+      const v = this.step(d, d.spot, DODO_WALK * dt);
+      if (v > 0) { d.moving = true; this.walkFrames(d, v, dt); d.stuckT = 0; }
+      else if ((d.stuckT = (d.stuckT || 0) + dt) > 1 && dist(d, d.spot) > 0.5) drop();
+      if (dist(d, d.spot) < 0.5) { d.mode = 'eat'; d.eatT = 0; d.back = false; d.mirror = f.x > d.x; d.moving = false; }
+    } else {
+      d.eatT += dt;
+      f.bites = Math.min(3, Math.floor(d.eatT / DODO_EAT * 3.4));
+      if (d.eatT >= DODO_EAT) {
+        if (f.eater) { f.eater.fruit = null; f.eater = null; }
+        if (f.bat) { f.bat.fruit = null; f.bat = null; }
+        this.removeFruit(f);
+        drop();
+        this.fruitStolen('dodo');
+      }
     }
   }
 
   updateDodo(d, dt) {
     const g = this.girl;
     const busy = this.seq && this.seq.a === d;
+    d.moving = false;
+    if (!busy && (d.mode === 'goto' || d.mode === 'eat')) { this.updateDodoFood(d, dt); return; }
+    if (!busy && this.phase === 'play') {
+      const f = this.dodoFood(d);
+      if (f) { d.mode = 'goto'; d.fruit = f; f.dodo = d; d.spot = null; d.wander = null; d.bubbleT = 1.6; d.bubbleKey = null; return; }
+    }
+    // neugierig: watschelt einer rennenden Ralle hinterher, bleibt vor dem Gras stehen und wundert sich
+    if (!busy && (d.mode === 'curious' || d.mode === 'wonder')) { this.updateDodoCurious(d, dt); return; }
+    if (!busy && d.mode === 'goose') { this.updateDodoGoose(d, dt); return; }
     // Wandern um den eigenen Platz, solange er nicht gerade aufgenommen/gerufen wird
     if (!busy && !d.wander) {
       d.nextWander -= dt;
@@ -795,11 +1564,49 @@ export class ClearingScene extends Phaser.Scene {
       }
     }
     if (busy) d.wander = null;
-    d.moving = false;
     if (d.wander) {
       const v = this.step(d, d.wander, 32 * dt);
       if (v > 0) { d.moving = true; this.walkFrames(d, v, dt); } else d.wander = null;
     } else if (busy || dist(g, d) < 150) this.faceTo(d, g, busy);    // neugierig: schaut zu ihr
+  }
+
+  // Rennt eine Ralle los, werden Dodos in Sichtweite neugierig: Ziel ist ein Platz kurz vor ihrem Landepunkt
+  dodosCurious(rail, to) {
+    const spots = [];
+    for (const d of this.animals) {
+      if (d.sp !== 'dodo' || d.state !== 'wild' || (this.seq && this.seq.a === d)) continue;
+      if (d.mode === 'goto' || d.mode === 'eat' || dist(d, rail) > DODO_SEE) continue;
+      // vor dem Gras stehen bleiben: auf der Linie vom Dodo zum Landepunkt, etwas davor, seitlich versetzt und mit
+      // Abstand zu den anderen Neugierigen (sonst stehen sie übereinander)
+      const l = dist(d, to) || 1;
+      let p = null;
+      for (let n = 0; n < 12 && !p; n++) {
+        const back = Math.min(l * 0.8, DODO_STOP + Math.random() * 24), side = (Math.random() - 0.5) * 90;
+        const q = { x: to.x + (d.x - to.x) / l * back - (d.y - to.y) / l * side, y: to.y + (d.y - to.y) / l * back + (d.x - to.x) / l * side * 0.5 };
+        if (spots.every((s) => Math.hypot(s.x - q.x, (s.y - q.y) * 2) > 46) || n === 11) p = q;
+      }
+      spots.push(p);
+      d.mode = 'curious'; d.curTo = p; d.curRail = rail; d.wander = null; d.modeT = 0;
+      d.curDelay = 0.2 + Math.random() * 0.5;                 // nicht alle gleichzeitig
+    }
+  }
+  updateDodoCurious(d, dt) {
+    d.modeT = (d.modeT || 0) + dt;
+    if (d.mode === 'curious') {
+      if (d.modeT < d.curDelay) { this.faceTo(d, d.curRail); return; }
+      const v = this.step(d, d.curTo, DODO_CURIOUS * dt);
+      if (v > 0) { d.moving = true; this.walkFrames(d, v, dt); }
+      // angekommen (oder kommt nicht weiter, z. B. Stufe): staunen
+      if (v === 0 || dist(d, d.curTo) < 1 || d.modeT > 8) {
+        d.mode = 'wonder'; d.modeT = 0; d.bubbleT = 2.2; d.bubbleKey = 'fx-bubbleWonder';
+      }
+    } else {
+      this.faceTo(d, d.curRail);
+      if (d.modeT > DODO_WONDER) {
+        // bleibt hier: neuer Platz, um den er wandert
+        d.mode = 'rest'; d.home = { x: d.x, y: d.y }; d.nextWander = 2 + Math.random() * 3; d.bubbleKey = null;
+      }
+    }
   }
 
   // ---------- Wetter ----------
@@ -811,6 +1618,7 @@ export class ClearingScene extends Phaser.Scene {
       w.t += dt;
       if (w.t >= w.next) {
         w.sun = !w.sun; w.t = 0;
+        if (w.sun) w.burst = 0;            // Sonne bricht durch: Lichtstrahlen und warmer Schimmer (drawSun)
         const r = w.sun ? SUNNY : CLOUDY;
         w.next = r[0] + Math.random() * (r[1] - r[0]);
         if (w.sun && !this.told.sun && this.phase === 'play' && this.animals.some((a) => a.sp === 'skink' && a.state === 'wild')) {
@@ -820,16 +1628,66 @@ export class ClearingScene extends Phaser.Scene {
       }
     }
     w.k += Math.sign((w.sun ? 0 : 1) - w.k) * Math.min(Math.abs((w.sun ? 0 : 1) - w.k), dt / FADE_W);
-    const cam = this.cameras.main;
-    this.cloudVeil.setSize(cam.width / cam.zoom + 20, cam.height / cam.zoom + 20).setPosition(-10, -10).setAlpha(0.2 * w.k);
-    // Wolkenschatten: große, weiche Flecken wandern langsam über die Karte
-    const g = this.cloudShade; g.clear();
-    if (w.k > 0.01) {
-      const v = cam.worldView, t = this.time_;
-      for (let i = 0; i < 6; i++) {
-        const x = v.x + ((i * 397 + t * 18) % (v.width + 600)) - 300, y = v.y + ((i * 211) % (v.height + 200)) - 100;
-        g.fillStyle(0x2C3A44, 0.1 * w.k).fillEllipse(x, y, 320, 150).fillEllipse(x + 110, y + 30, 220, 110);
+    // Schleier über genau dem sichtbaren Ausschnitt (in Weltkoordinaten, so stimmt er bei jedem Zoom)
+    const v = this.cameras.main.worldView;
+    this.cloudVeil.setSize(v.width + 40, v.height + 40).setPosition(v.x - 20, v.y - 20).setAlpha(0.2 * w.k);
+    // Wolkenschatten: große, weiche Flecken, fest auf der Karte verteilt (einmal gezeichnet). Beim Wetterwechsel ziehen sie
+    // mit dem Wind nach rechts: kommen von links herein, ziehen nach rechts ab (sonst stehen sie still)
+    if (!this.cloudDrawn) this.drawCloudShade();
+    this.cloudShade.setAlpha(w.k).setVisible(w.k > 0.01).setX((w.sun ? 1 : -1) * (1 - w.k) * 260);
+    this.drawSun(dt);
+  }
+
+  // Sonne: beim Durchbruch fallen warme Lichtstrahlen schräg von oben links (wie das Licht der Bilder) über die Karte, das
+  // Bild wird kurz golden. Solange die Sonne scheint, flimmert warme Luft über den Sonnenfelsen der Skinke.
+  drawSun(dt) {
+    const w = this.weather, r = this.sunRays, h = this.heat, t = this.time_;
+    r.clear(); h.clear();
+    if (w.burst !== undefined && w.burst !== null) {
+      w.burst += dt;
+      const B = SUN_BURST, e = Math.min(1, w.burst / 0.7) * Math.min(1, (B - w.burst) / 1.8);
+      if (w.burst >= B) w.burst = null;
+      else if (e > 0) {
+        const v = this.cameras.main.worldView, o = { x: v.x - v.width * 0.2, y: v.y - v.height * 0.45 };
+        const L = Math.hypot(v.width, v.height) * 1.8;
+        r.fillStyle(0xFFD36B, 0.1 * e).fillRect(v.x, v.y, v.width, v.height);
+        // Strahlen: schmale Keile vom Sonnenpunkt nach rechts unten, jeder mit eigener Breite, sie wandern ganz leicht
+        const RAYS = [[0.46, 0.035, 0.9], [0.58, 0.05, 1], [0.7, 0.03, 0.8], [0.8, 0.045, 0.95], [0.93, 0.03, 0.7], [1.05, 0.04, 0.85]];
+        RAYS.forEach(([a0, wd, k], i) => {
+          const a = a0 + 0.025 * Math.sin(t * 0.8 + i * 1.7), sp = wd * (0.85 + 0.15 * Math.sin(t * 1.3 + i));
+          const p1 = { x: o.x + Math.cos(a - sp) * L, y: o.y + Math.sin(a - sp) * L }, p2 = { x: o.x + Math.cos(a + sp) * L, y: o.y + Math.sin(a + sp) * L };
+          r.fillStyle(0xFFF1C4, 0.16 * k * e).fillTriangle(o.x, o.y, p1.x, p1.y, p2.x, p2.y);
+        });
       }
+    }
+    // Hitzeflimmern über den Sonnenfelsen (nur bei Sonne, wird mit den Wolken schwächer)
+    const sunK = 1 - w.k;
+    if (sunK < 0.02) return;
+    const rocks = new Set(this.animals.filter((a) => a.sp === 'skink' && a.rock).map((a) => a.rock));
+    h.setDepth(1.04e5);
+    for (const rk of rocks) {
+      const top = rk.y - ROCK_TOP - this.elev(rk.x, rk.y);
+      for (let j = 0; j < 3; j++) {
+        const q = (t * 0.55 + j / 3) % 1, x0 = rk.x + (j - 1) * 10, y0 = top - 6 - q * 24;
+        h.lineStyle(1.6, 0xFFF4D6, Math.sin(Math.PI * q) * 0.7 * sunK);
+        h.beginPath();
+        for (let s = 0; s <= 6; s++) {
+          const yy = y0 - s * 2.2, xx = x0 + Math.sin(s * 1.1 + t * 5 + j * 2) * 2.2;
+          if (s === 0) h.moveTo(xx, yy); else h.lineTo(xx, yy);
+        }
+        h.strokePath();
+      }
+    }
+  }
+  drawCloudShade() {
+    this.cloudDrawn = true;
+    const g = this.cloudShade, b = this.art.maps[MAP_ID].bounds;
+    // feste Verteilung (gleiches Bild bei jedem Besuch): etwa ein Fleck je 700 × 450 Weltpixel, leicht versetzt
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let y = b.y; y < b.y + b.h; y += 450) for (let x = b.x; x < b.x + b.w; x += 700) {
+      const cx = x + rnd() * 700, cy = y + rnd() * 450, s = 0.8 + rnd() * 0.5;
+      g.fillStyle(0x2C3A44, 0.1).fillEllipse(cx, cy, 320 * s, 150 * s).fillEllipse(cx + 110 * s, cy + 30 * s, 220 * s, 110 * s);
     }
   }
 
@@ -850,15 +1708,15 @@ export class ClearingScene extends Phaser.Scene {
     const onRock = () => Math.max(0, 1 - dist(a, rock) / 18);
     if (a.mode === 'hidden') {
       a.seen = Math.max(0, a.seen - dt / 0.3);
-      if (sun) { a.waitOut = a.waitOut ?? SK_OUT[0] + Math.random() * (SK_OUT[1] - SK_OUT[0]); if (a.modeT > a.waitOut) { set('out'); a.waitOut = null; } }
+      if (sun && !(a.scaredT > 0)) { a.waitOut = a.waitOut ?? SK_OUT[0] + Math.random() * (SK_OUT[1] - SK_OUT[0]); if (a.modeT > a.waitOut) { set('out'); a.waitOut = null; } }
     } else if (a.mode === 'out') {
       a.seen = Math.min(1, a.seen + dt / 0.4);
       if (crawlTo(rock, SK_CRAWL)) { set('alert'); a.back = false; a.mirror = Math.random() < 0.5; }
     } else if (a.mode === 'alert' || a.mode === 'doze') {
       if (!busy && a.mode === 'alert' && a.modeT > SK_WARM) set('doze');
       const fleeR = SK_FLEE * CS;
-      if (!busy && a.mode === 'alert' && this.belt.held !== 'soles' && dist(g, a) < fleeR) {
-        set('flee');
+      if (!busy && a.mode === 'alert' && !this.isQuiet() && dist(g, a) < fleeR) {
+        set('flee'); a.alertT = ALERT_T;
         if (!this.told.skinkFled) {
           this.told.skinkFled = true;
           radio(t('skinkFled'), null, () => this.belt.held !== 'soles');
@@ -874,6 +1732,330 @@ export class ClearingScene extends Phaser.Scene {
     if (busy) { a.seen = 1; this.faceTo(a, g, true); }
   }
 
+  // ---------- Rotralle ----------
+  // hide (geduckt im Gras) · sprint (flitzt zu einem anderen Fleck) · pant (außer Puste, fangbar) · cornered (kein
+  // Fluchtweg, fangbar, bis sich einer auftut oder Helena weggeht)
+  updateRail(a, dt) {
+    const g = this.girl, busy = this.seq && this.seq.a === a;
+    const dG = dist(g, a), fleeR = RAIL_FLEE * (this.isQuiet() ? 0.55 : 1);
+    const playing = this.phase === 'play';
+    a.moving = false;
+    a.modeT = (a.modeT || 0) + dt;
+    const set = (m) => { a.mode = m; a.modeT = 0; };
+    if (a.mode === 'hide') {
+      // ab und zu raschelt es um sie herum (so findet man sie)
+      if ((a.rustleT -= dt) <= 0) { this.rustle(a.x, a.y, 30); a.rustleT = 2 + Math.random() * 3; }
+      if (playing && dG < fleeR) {
+        const to = this.railEscape(a);
+        if (to) this.railSprint(a, to);
+        else { set('cornered'); a.alertT = ALERT_T; this.railTell('railCornered'); }
+      }
+    } else if (a.mode === 'sprint') {
+      const v = this.step(a, a.to, RAIL_RUN * dt);
+      if (v > 0) { a.moving = true; a.walkAcc += v / (this.art.figs.rail.RUN_TRAVEL * CS / 12); }
+      // frische Schneise (Flusspferd): traut sich nicht hinüber, bleibt verwirrt stehen und ist bereit
+      if (this.isFlat(a.x, a.y) && this.tileIdx(a.x, a.y) !== a.sprintFrom) {
+        set('confused'); a.confT = 0; a.home = { x: a.x, y: a.y }; a.bubbleT = 2.2; a.bubbleKey = 'fx-bubbleWonder';
+        this.faceTo(a, g, true); this.railTell('railConfused');
+        return;
+      }
+      // Zwischenziel erreicht: ohne anzuhalten weiter zum nächsten Fleck (rascheln im Vorbeilaufen)
+      if (dist(a, a.to) < 1 && a.path && a.path.length) { this.rustle(a.x, a.y, 36); a.to = a.path.shift(); }
+      else if (v === 0 || dist(a, a.to) < 1) {
+        a.sprints++;
+        a.home = { x: a.x, y: a.y };
+        this.rustle(a.x, a.y, 36);
+        if (a.sprints >= RAIL_PUFF) { set('pant'); a.pantT = 0; this.railTell('railTired'); }
+        else set('hide');
+        this.faceTo(a, g, true);
+      }
+    } else if (a.mode === 'pant') {
+      if (!busy) a.pantT += dt;
+      if (dG < 160) this.faceTo(a, g, true);
+      if (a.pantT > RAIL_PANT) { set('hide'); a.sprints = 0; }
+    } else if (a.mode === 'confused') {
+      if (!busy) a.confT += dt;
+      if (dG < 200) this.faceTo(a, g, true);
+      if (a.confT > RAIL_CONF) { set('hide'); a.sprints = 0; }
+    } else if (a.mode === 'cornered') {
+      this.faceTo(a, g, true);
+      if (busy) return;
+      if (dG > fleeR * 1.8) { set('hide'); return; }
+      if (a.modeT > RAIL_RECHECK) {
+        a.modeT = 0;
+        const to = this.railEscape(a);
+        if (to) this.railSprint(a, to);
+      }
+    }
+  }
+  railSprint(a, path) {
+    a.mode = 'sprint'; a.modeT = 0; a.path = path.slice(1); a.to = path[0]; a.sprintFrom = this.tileIdx(a.x, a.y);
+    this.rustle(a.x, a.y, 40);
+    this.makeNoise(a.x, a.y, 'rail');
+    this.dodosCurious(a, path[path.length - 1]);
+    if (!this.told.railFled) { this.told.railFled = true; this.time.delayedCall(500, () => radio(t('railFled'))); }
+  }
+  // Funkspruch einmal je Meldung, nur solange er noch stimmt
+  railTell(key) {
+    if (this.told[key] || this.phase !== 'play') return;
+    this.told[key] = true;
+    const mode = key === 'railTired' ? 'pant' : key === 'railConfused' ? 'confused' : 'cornered';
+    radio(t(key), null, () => this.animals.some((r) => r.sp === 'rail' && r.mode === mode && r.state === 'wild'));
+  }
+  // Fluchtweg: 1–2 Teilstrecken im Zickzack über andere Flecken, jede endet weiter weg von Helena. Liste der Ziele,
+  // null = kein Fluchtweg (schon die erste Strecke ist versperrt)
+  railEscape(a, threat = null) {
+    const first = this.railLeg(a, a, [this.tallAt(a.x, a.y)], null, threat);
+    if (!first) return null;
+    const path = [first], used = [this.tallAt(a.x, a.y), this.tallAt(first.x, first.y)];
+    const legs = RAIL_LEGS[0] + Math.floor(Math.random() * (RAIL_LEGS[1] - RAIL_LEGS[0] + 1));
+    while (path.length < legs) {
+      const from = path[path.length - 1], next = this.railLeg(a, from, used, path.length > 1 ? path[path.length - 2] : a, threat);
+      if (!next) break;
+      path.push(next); used.push(this.tallAt(next.x, next.y));
+    }
+    return path;
+  }
+  // eine Teilstrecke ab from: Kachel eines noch nicht besuchten Flecks in Reichweite, weiter weg von Helena als from,
+  // auf derselben Höhe, Weg frei von Helena und folgenden Tieren; nicht zurück Richtung prev (Zickzack ja, Kehrtwende nein)
+  railLeg(a, from, used, prev = null, threat = null) {
+    const g = threat || this.girl, ae = this.elev(a.x, a.y), dG = dist(from, g);
+    const blockers = [{ x: this.girl.x, y: this.girl.y, r: 26 }, ...this.followers.map((f) => ({ x: f.x, y: f.y, r: f.S.size * CS * 0.5 + 12 }))];
+    const segD = (p, q, b) => {
+      const dx = q.x - p.x, dy = q.y - p.y, l2 = dx * dx + dy * dy || 1;
+      const k = Math.max(0, Math.min(1, ((b.x - p.x) * dx + (b.y - p.y) * dy) / l2));
+      return Math.hypot(p.x + dx * k - b.x, (p.y + dy * k - b.y) * 1.6);
+    };
+    const cands = [];
+    const back = prev && prev !== from ? { x: from.x - prev.x, y: from.y - prev.y } : null;
+    for (const [id, tiles] of this.patchTiles) {
+      if (used.includes(id)) continue;
+      let best = null;
+      for (const q of tiles) {
+        const d = dist(q, from), dq = dist(q, g);
+        if (d > RAIL_JUMP || d < RAIL_MIN || dq < dG + 40 || dq < 130) continue;
+        if (back && (q.x - from.x) * back.x + (q.y - from.y) * back.y < 0) continue;
+        // lieber weit weg von Helena, etwas Zufall, damit sie nicht immer dieselbe Strecke nimmt
+        const sc = -0.4 * d - dq + Math.random() * 60;
+        if (!best || sc < best.sc) best = { x: q.x, y: q.y, sc };
+      }
+      if (best) cands.push(best);
+    }
+    cands.sort((p, q) => p.sc - q.sc);
+    for (const c of cands) {
+      if (blockers.some((b) => segD(from, c, b) < b.r)) continue;
+      let ok = true;
+      const n = Math.ceil(dist(from, c) / 14);
+      for (let i = 1; i <= n && ok; i++) {
+        const x = from.x + (c.x - from.x) * i / n, y = from.y + (c.y - from.y) * i / n;
+        ok = this.walkable(x, y, 3) && Math.abs(this.elev(x, y) - ae) < 4;
+      }
+      if (ok) return { x: c.x, y: c.y };
+    }
+    return null;
+  }
+
+  // ---------- Zwergflusspferd ----------
+  hippoRoute(c, m) {
+    const landOK = (p) => this.onLand(p.x, p.y) && this.onLand(p.x - 12, p.y) && this.onLand(p.x + 12, p.y) && this.onLand(p.x, p.y - 6) && this.onLand(p.x, p.y + 6);
+    const l = dist(m, c), ux = (c.x - m.x) / l, uy = (c.y - m.y) / l;
+    let e = null, w = null;
+    for (let d = 0; d < l; d += 3) {
+      const p = { x: m.x + ux * d, y: m.y + uy * d };
+      if (landOK(p)) { e = p; continue; }
+      if (e && !this.onLand(p.x, p.y)) { w = { x: p.x + ux * 12, y: p.y + uy * 12 }; break; }
+    }
+    if (!e || !w) return null;
+    return { c: { x: c.x, y: c.y }, w, e, m: { x: m.x, y: m.y } };
+  }
+  inWater(a) { return a.sp === 'hippo' && a.state === 'wild' && ['float', 'swimOut', 'swimIn', 'dive', 'under'].includes(a.mode); }
+  isFlat(x, y) { return (this.flat.get(this.tileIdx(x, y)) || 0) > this.time_; }
+  // hohes Gras unter einem Flusspferd platt drücken (die Kachel und die Nachbarn, die es mit dem breiten Körper streift)
+  flatten(a) {
+    const [ba, bb] = [(a.y - 16) / 16, a.x / 32], tx = Math.round((ba + bb) / 2), ty = Math.round((ba - bb) / 2);
+    let fresh = false;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const x = tx + i, y = ty + j;
+      if (x < 0 || y < 0 || x >= this.N || y >= this.N || !this.isl.tall[x * this.N + y]) continue;
+      const c = { x: (x - y) * 32, y: (x + y) * 16 + 16 };
+      if (Math.hypot(c.x - a.x, (c.y - a.y) * 2) > 44) continue;
+      const k = x * this.N + y;
+      if (!((this.flat.get(k) || 0) > this.time_)) fresh = true;
+      this.flat.set(k, this.time_ + FLAT_T);
+    }
+    return fresh;
+  }
+  // float (treibt) · swimOut (zum Ufer) · toMeadow (stapft zur Weide) · graze · home (stapft zurück) · swimIn (zur Mitte)
+  // sniff (stößt gegen Helena, bereit) · startle (erschrickt) · flee (rennt zum Wasser) · dive (platscht hinein) · under
+  updateHippo(a, dt) {
+    const g = this.girl, busy = this.seq && this.seq.a === a, playing = this.phase === 'play', R = a.route;
+    a.moving = false;
+    a.modeT = (a.modeT || 0) + dt;
+    if (a.passT > 0) a.passT -= dt;
+    if (!R) return;
+    const dG = dist(g, a);
+    const set = (m) => { a.mode = m; a.modeT = 0; };
+    const swimTo = (p) => { if (this.step(a, p, HIP_SWIM * dt) > 0) a.moving = true; return dist(a, p) < 1.5; };
+    const follow = (v) => {
+      if (!a.path || !a.path.length) return true;
+      const st = this.step(a, a.path[0], v * dt);
+      if (st > 0) { a.moving = true; this.walkFrames(a, st, dt); }
+      if (dist(a, a.path[0]) < 1.5) a.path.shift();
+      return !a.path.length;
+    };
+    const onLandMode = ['toMeadow', 'graze', 'home', 'sniff'].includes(a.mode);
+    if (playing && !this.told.hippo && dG < HIP_INTRO && a.seen > 0.5) { this.told.hippo = true; radio(t('hippoIntro'), null, () => a.state === 'wild'); }
+    // sieht nur Bewegung, und nur nah: erschrickt, rennt zum Wasser
+    if (playing && !busy && onLandMode && g.still < 0.15 && dG < HIP_SEE) {
+      set('startle'); a.alertT = ALERT_T; a.bubbleT = 0; this.faceTo(a, g, true);
+      if (!this.told.hippoFled) { this.told.hippoFled = true; this.time.delayedCall(900, () => radio(t('hippoFled'), null, () => a.state === 'wild')); }
+      return;
+    }
+    // läuft es auf Helena zu, die still steht: stößt an und schnuppert
+    if (playing && (a.mode === 'toMeadow' || a.mode === 'home') && !(a.passT > 0) && a.path && a.path.length && g.still > 0.3 && dG < HIP_BUMP) {
+      const to = a.path[0], l = dist(a, to) || 1, ux = (to.x - a.x) / l, uy = (to.y - a.y) / l;
+      const ahead = (g.x - a.x) * ux + (g.y - a.y) * uy, side = Math.abs(-(g.x - a.x) * uy + (g.y - a.y) * ux);
+      if (ahead > 0 && side < HIP_LANE) {
+        a.resume = a.mode; set('sniff'); a.sniffT = 0; this.faceTo(a, g, true);
+        a.bubbleT = 2.2; a.bubbleKey = 'fx-bubbleWonder';
+        if (!this.told.hippoSniff) { this.told.hippoSniff = true; radio(t('hippoSniff'), null, () => a.mode === 'sniff' && a.state === 'wild'); }
+        return;
+      }
+    }
+    if (a.mode === 'float') {
+      a.seen = 1;
+      if (a.modeT > a.floatFor && playing) set('swimOut');
+    } else if (a.mode === 'swimOut') {
+      if (swimTo(R.w)) {
+        set('toMeadow'); a.path = [R.e, R.m]; a.trail = [{ x: a.x, y: a.y }]; a.trampleT = 1;
+        this.dodosGoose(a);
+      }
+    } else if (a.mode === 'toMeadow' || a.mode === 'home') {
+      const done = follow(HIP_WALK);
+      // auf der eigenen Runde trampelt es hörbar durchs hohe Gras
+      if (a.moving && this.tallAt(a.x, a.y) && (a.trampleT -= dt) <= 0) { a.trampleT = HIP_TRAMPLE; this.makeNoise(a.x, a.y, 'hippo'); }
+      if (done) {
+        if (a.mode === 'toMeadow') { set('graze'); }
+        else set('swimIn');
+      }
+    } else if (a.mode === 'graze') {
+      if (!busy && a.modeT > HIP_GRAZE) { set('home'); a.path = [R.e, R.w]; a.trampleT = 1; this.dodosGoose(a); }
+    } else if (a.mode === 'sniff') {
+      if (!busy) a.sniffT += dt;
+      this.faceTo(a, g, true);
+      if (a.sniffT > HIP_SNIFF) { set(a.resume || 'home'); a.passT = HIP_PASS; }
+    } else if (a.mode === 'swimIn') {
+      if (swimTo(R.c)) { set('float'); a.floatFor = HIP_FLOAT[0] + Math.random() * (HIP_FLOAT[1] - HIP_FLOAT[0]); }
+    } else if (a.mode === 'startle') {
+      if (a.modeT > 0.5) { set('flee'); a.path = dist(a, R.e) < 40 ? [R.w] : [R.e, R.w]; }
+    } else if (a.mode === 'flee') {
+      if (follow(HIP_RUN)) { set('dive'); this.makeNoise(a.x, a.y, 'splash'); }
+    } else if (a.mode === 'dive') {
+      if (a.modeT > 0.8) { set('under'); a.seen = 0; }
+    } else if (a.mode === 'under') {
+      if (a.modeT > HIP_UNDER) { a.x = R.c.x; a.y = R.c.y; a.seen = 1; set('float'); a.floatFor = HIP_FLOAT[0]; }
+    }
+    // Spur an Land (für Dodos im Gänsemarsch)
+    if (a.moving && !this.inWater(a)) { const last = a.trail[a.trail.length - 1]; if (dist(a, last) > 0.5) { a.trail.push({ x: a.x, y: a.y }); if (a.trail.length > 600) a.trail.shift(); } }
+    if (busy) this.faceTo(a, g, true);
+  }
+  // Dodos in Sichtweite laufen dem Flusspferd im Gänsemarsch hinterher (wie Entenküken)
+  dodosGoose(h) {
+    let k = 0;
+    for (const d of this.animals) {
+      if (d.sp !== 'dodo' || d.state !== 'wild' || (this.seq && this.seq.a === d)) continue;
+      if (d.mode !== 'rest' || dist(d, h) > DODO_SEE) continue;
+      d.mode = 'goose'; d.goose = h; d.gooseK = k++; d.wander = null; d.modeT = 0;
+    }
+  }
+  updateDodoGoose(d, dt) {
+    const h = d.goose;
+    d.modeT = (d.modeT || 0) + dt;
+    if (h.state !== 'wild' || !['toMeadow', 'home', 'flee', 'sniff'].includes(h.mode)) {
+      d.mode = 'wonder'; d.modeT = 0; d.curRail = h; d.bubbleT = 2.2; d.bubbleKey = 'fx-bubbleWonder';
+      return;
+    }
+    const gap = (h.S.size + d.S.size) / 2 * CS + d.gooseK * d.S.size * CS * 0.95;
+    const tgt = this.trailPoint(h.trail, gap);
+    const v = this.step(d, tgt, (h.mode === 'flee' ? 90 : 40) * dt);
+    if (v > 0) { d.moving = true; this.walkFrames(d, v, dt); } else this.faceTo(d, h);
+  }
+
+  // ---------- Riesenlemur ----------
+  // up (am Stamm) · down (klettert hinab) · dance (tanzt zum niedrigen Platz) · seat (sitzt geduckt, bereit) ·
+  // back (tanzt zurück zum Baum) · climb (klettert hinauf)
+  updateLemur(a, dt) {
+    const g = this.girl, busy = this.seq && this.seq.a === a, playing = this.phase === 'play';
+    const dG = dist(g, a);
+    a.moving = false;
+    a.modeT = (a.modeT || 0) + dt;
+    const set = (m) => { a.mode = m; a.modeT = 0; };
+    const trunk = { x: a.tree.x, y: a.tree.y + 2 };
+    const danceTo = (p) => {
+      const v = this.step(a, p, LEM_DANCE * dt);
+      if (v > 0) { a.moving = true; this.walkFrames(a, v, dt); }
+      return dist(a, p) < 1.5 || v === 0;
+    };
+    if (a.mode === 'up') {
+      a.lift = LEM_UP;
+      if (a.shyT > 0) a.shyT -= dt;
+      if (playing && !this.told.lemur && dG < LEM_SEE) { this.told.lemur = true; radio(t('lemurIntro'), null, () => a.mode === 'up'); }
+    } else if (a.mode === 'down') {
+      a.lift = Math.max(0, a.lift - LEM_CLIMB * dt);
+      a.walkAcc += LEM_CLIMB * dt / (LEM_CLIMB_STEP / 12);
+      if (a.lift <= 0) set('dance');
+    } else if (a.mode === 'dance') {
+      // auf den Platz: im letzten Stück hüpft er hinauf
+      const s = a.seat, d = dist(a, s);
+      a.lift = s.h * Math.max(0, 1 - d / 26);
+      if (danceTo(s)) {
+        a.lift = s.h; set('seat'); a.seatT = 0; this.faceTo(a, g, true);
+        if (!this.told.lemurDown && playing) { this.told.lemurDown = true; radio(t('lemurDown'), null, () => a.mode === 'seat'); }
+      }
+    } else if (a.mode === 'seat') {
+      a.lift = a.seat.h;
+      if (!busy) a.seatT += dt;
+      if (dG < 200) this.faceTo(a, g, true);
+      // hört Schritte: wer sich ohne Leise-Sohlen bewegt und nah ist, schickt ihn zurück
+      const walking = g.still < 0.15;
+      if (!busy && !this.isQuiet() && walking && dG < LEM_HEAR * CS * 1.25) {
+        this.lemurBack(a);
+        if (!this.told.lemurFled && playing) {
+          this.told.lemurFled = true;
+          radio(t('lemurFled'), null, () => this.belt.held !== 'soles');
+          if (this.belt.held !== 'soles') this.belt.hint(true);
+        }
+      } else if (!busy && a.seatT > LEM_SEAT) this.lemurBack(a, true);
+    } else if (a.mode === 'back') {
+      const s = a.seat, d = s ? dist(a, s) : 99;
+      a.lift = s ? s.h * Math.max(0, 1 - d / 26) : 0;
+      if (danceTo(trunk)) { a.lift = 0; set('climb'); a.back = false; a.mirror = a.home.mirror; }
+    } else if (a.mode === 'refuse') {
+      // ein Stück hinunter, Affe auf dem Platz entdeckt: schimpfen und wieder hinauf
+      if (a.modeT < 0.5) { a.lift = Math.max(LEM_UP * 0.55, a.lift - LEM_CLIMB * dt); a.walkAcc += LEM_CLIMB * dt / (LEM_CLIMB_STEP / 12); }
+      else if (a.modeT < 1.9) { if (a.modeT - dt < 0.5) { a.alertT = ALERT_T; this.lemurRefused(a); } }
+      else set('climb');
+    } else if (a.mode === 'climb') {
+      a.lift = Math.min(LEM_UP, a.lift + LEM_CLIMB * 1.3 * dt);
+      a.walkAcc += LEM_CLIMB * 1.3 * dt / (LEM_CLIMB_STEP / 12);
+      if (a.lift >= LEM_UP) { set('up'); if (a.shy) { a.shy = false; a.shyT = LEM_SHY; } }
+    }
+    if (busy) this.faceTo(a, g, true);
+  }
+  // Krach bei (x, y): hinunter und zum niedrigen Platz, der am weitesten vom Krach weg liegt
+  lemurDown(a, from) {
+    a.seat = a.seats.slice().sort((p, q) => dist(q, from) - dist(p, from))[0];
+    a.mode = 'down'; a.modeT = 0; a.alertT = ALERT_T; a.walkAcc = 0;
+    a.home.mirror = a.mirror;
+  }
+  // zurück auf den Baum (aufgeschreckt mit „!“, oder in Ruhe, wenn er lange genug unten saß)
+  lemurBack(a, calm = false) {
+    if (!calm) a.shy = true;            // aufgescheucht: oben erst eine Weile Ruhe (LEM_SHY)
+    if (a.mode === 'dance') { a.mode = 'back'; a.modeT = 0; a.alertT = ALERT_T; return; }
+    a.mode = 'back'; a.modeT = 0;
+    if (!calm) a.alertT = ALERT_T;
+  }
+
   // Schildkröte: rest (ruht, schaut) · hidden (im Panzer) · goto (stapft zum Futter) · eat (frisst) · graze (grast)
   updateTortoise(a, dt) {
     const g = this.girl;
@@ -881,7 +2063,7 @@ export class ClearingScene extends Phaser.Scene {
     const busy = this.seq && this.seq.a === a;
     // nur Futter auf ihrer Höhe (vom Plateau kommt sie nur über eine Rampe hinunter, und dorthin führt keine gerade Linie)
     const ae = this.elev(a.x, a.y);
-    const smell = () => this.fruits.filter((f) => !f.eater && dist(f, a) < SMELL && Math.abs(this.elev(f.x, f.y) - ae) < 4)
+    const smell = () => this.fruits.filter((f) => !f.eater && !f.bat && dist(f, a) < SMELL && Math.abs(this.elev(f.x, f.y) - ae) < 4)
       .sort((p, q) => dist(p, a) - dist(q, a))[0] || null;
     a.moving = false;
     // erst ganz herauskommen und kurz innehalten, dann losstapfen
@@ -892,8 +2074,8 @@ export class ClearingScene extends Phaser.Scene {
       this.told.tortoise = true;
       if (this.belt.held !== 'food') { radio(t('tortoiseIntro'), null, () => this.belt.held !== 'food'); this.belt.hint(true); }
     }
-    const hide = () => { a.mode = 'hidden'; a.calmT = 0; a.patience = 0; };
-    const shy = this.belt.held === 'soles' ? SHY * 0.55 : SHY;              // Leise-Sohlen: scheue Tiere fliehen später
+    const hide = () => { a.mode = 'hidden'; a.calmT = 0; a.patience = 0; a.alertT = ALERT_T; };
+    const shy = this.isQuiet() ? SHY * 0.55 : SHY;                        // leise aufgetreten: scheue Tiere fliehen später
     if (a.mode === 'rest') {
       if (dG < shy) hide();
       else {
@@ -908,14 +2090,15 @@ export class ClearingScene extends Phaser.Scene {
       }
     } else if (a.mode === 'hidden') {
       a.calmT = dG > SHY + 12 ? a.calmT + dt : 0;
-      if (a.calmT > (smell() ? CALM * 0.5 : CALM)) a.mode = 'rest';
+      a.calmNeed = smell() ? CALM * 0.5 : CALM;
+      if (a.calmT > a.calmNeed && !(a.scaredT > 0)) a.mode = 'rest';
     } else if (a.mode === 'goto') {
       const f = a.fruit;
       if (!f || !this.fruits.includes(f)) { a.fruit = null; a.mode = 'rest'; }
-      else if (dG < (this.belt.held === 'soles' ? SHY_WALK * 0.55 : SHY_WALK)) { f.eater = null; a.fruit = null; hide(); }
+      else if (dG < (this.isQuiet() ? SHY_WALK * 0.55 : SHY_WALK)) { f.eater = null; a.fruit = null; hide(); }
       else {
         // Platz neben der Frucht (der Kopf soll an der Frucht sein), einmal festgelegt: von links kommend steht sie links
-        if (!a.spot) a.spot = { x: f.x + (a.x < f.x ? -1 : 1) * 30 * CS, y: f.y - 2 };
+        if (!a.spot) a.spot = { x: f.x + (a.x < f.x ? -1 : 1) * 27 * CS, y: f.y - 2 };
         if (!canWalk) this.faceTo(a, f);
         else {
           const v = this.step(a, a.spot, T_WALK * dt);
@@ -957,7 +2140,48 @@ export class ClearingScene extends Phaser.Scene {
     const sp = a.sp;
     if (a.state === 'joy') return [`${sp}-joy`, Math.min(23, a.joyT * FPS)];
     if (a.callT !== undefined) return [`${sp}-call`, a.callT * FPS];
+    if (sp === 'flyingfox') {
+      const fr = this.time_ * FPS + 13 * a.i;
+      if (a.mode === 'fly' && a.state === 'wild') return [a.back ? 'flyingfox-flyBack' : 'flyingfox-fly', fr * 1.3];
+      if (a.state === 'follow') {
+        // hinterher: kurz flattern, dann lange gleiten (sonst ist das Geflatter in der Schlange zu unruhig)
+        const c = (this.time_ + a.i * 0.7) % 2.6, back = a.back ? 'Back' : '';
+        return c < 0.5 ? [`flyingfox-fly${back}`, c * FPS * 1.2] : [`flyingfox-glide${back}`, fr];
+      }
+      if (a.mode === 'sleep') return ['flyingfox-sleep', fr];
+      if (a.mode === 'wake') return ['flyingfox-sniff', fr];
+      if (a.mode === 'eat') return ['flyingfox-eat', fr];
+      if (a.mode === 'quarrel') return ['flyingfox-quarrel', fr];
+      return ['flyingfox-rest', fr];
+    }
+    if (sp === 'dodo' && a.peckT > 0) return ['dodo-eat', (0.6 - a.peckT) * FPS];
+    if (sp === 'dodo' && a.state === 'wild' && a.mode === 'eat') return ['dodo-eat', this.time_ * FPS + 7 * a.i];
     if (sp === 'skink' && a.state === 'wild' && a.mode === 'doze') return ['skink-doze', this.time_ * FPS + 11 * a.i];
+    if (sp === 'rail' && a.state === 'wild') {
+      if (a.mode === 'sprint') return [a.back ? 'rail-runBack' : 'rail-run', a.walkAcc];
+      if (a.mode === 'hide') return ['rail-hide', this.time_ * FPS + 37 * a.i];
+      if (a.mode === 'pant') return ['rail-pant', this.time_ * FPS * 1.2];
+    }
+    if (sp === 'lemur') {
+      if (a.state === 'wild') {
+        if (a.mode === 'up') return ['lemur-cling', this.time_ * FPS + 19 * a.i];
+        if (a.mode === 'down') return ['lemur-climb', 11 - (Math.floor(a.walkAcc) % 12)];   // rückwärts: hinunter
+        if (a.mode === 'refuse') return a.modeT < 0.5 ? ['lemur-climb', 11 - (Math.floor(a.walkAcc) % 12)] : ['lemur-cling', this.time_ * FPS * 2];
+        if (a.mode === 'climb') return ['lemur-climb', a.walkAcc];
+        if (a.mode === 'seat') return ['lemur-wary', this.time_ * FPS + 7 * a.i];
+      }
+      if (a.moving) return [a.back ? 'lemur-walkBack' : 'lemur-walk', a.walkAcc];
+    }
+    if (sp === 'hippo' && a.state === 'wild') {
+      const fr = this.time_ * FPS + 11 * a.i;
+      if (a.mode === 'float' || a.mode === 'under') return ['hippo-float', fr];
+      if (a.mode === 'swimOut' || a.mode === 'swimIn') return ['hippo-swim', fr];
+      if (a.mode === 'dive') return ['hippo-dive', Math.min(11, a.modeT * 15)];
+      if (a.mode === 'graze') return ['hippo-graze', fr];
+      if (a.mode === 'sniff') return ['hippo-sniff', fr];
+      if (a.mode === 'startle') return ['hippo-startle', Math.min(11, a.modeT * FPS)];
+      if (a.mode === 'flee') return [a.back ? 'hippo-runBack' : 'hippo-run', a.walkAcc];
+    }
     if (sp === 'tortoise' && a.state === 'wild') {
       if (a.hideT > 0.01) return ['tortoise-hide', Math.round(a.hideT * 11)];
       if (a.mode === 'eat' || a.mode === 'graze') return ['tortoise-eat', this.time_ * FPS];
@@ -976,6 +2200,17 @@ export class ClearingScene extends Phaser.Scene {
     const wf = Math.floor(this.time_ * 8) % 24;
     for (const p of this.palms) p.setFrame((wf + p.phase) % 24);
 
+    // Baumkronen vor Helena oder einem Tier in ihrer Nähe werden durchsichtig (sonst verschwindet man im dichten Wald)
+    if (this.trees.length) {
+      const pts = [g, ...this.animals.filter((a) => a.state !== 'gone' && a.seen > 0.01 && dist(a, g) < 420)];
+      for (const tr of this.trees) {
+        const b = tr.base;
+        if (Math.abs(b.x - g.x) > 700 || Math.abs(b.y - g.y) > 500) { if (tr.alpha !== 1) tr.setAlpha(1); continue; }
+        const hid = pts.some((p) => p.y < b.y - 3 && p.y > b.y - 170 && Math.abs(p.x - b.x) < 56);
+        tr.setAlpha(tr.alpha + ((hid ? 0.35 : 1) - tr.alpha) * Math.min(1, dt * 6));
+      }
+    }
+
     // Aufzug
     this.liftShadow.setAlpha(Math.max(0, 1 + H / 330));
     this.liftBack.setY(LIFT.y + H);
@@ -988,15 +2223,16 @@ export class ClearingScene extends Phaser.Scene {
       const age = this.time_ - f.born;
       const hop = age < 0.3 ? -8 * Math.sin(Math.PI * age / 0.3) : 0;
       const fe = this.elev(f.x, f.y);
-      f.img.setFrame(f.bites).setPosition(f.x, f.y - fe + hop).setDepth(fe > 0 ? f.y + 33 * fe / this.E : f.y - 1);
+      f.img.setVisible(!(f.bat && (f.bat.mode === 'eat' || f.bat.mode === 'quarrel'))).setFrame(f.bites).setPosition(f.x, f.y - fe + hop).setDepth(fe > 0 ? f.y + 33 * fe / this.E : f.y - 1);
     }
 
     // Forscherin
-    this.show(g.img, `girl-${g.anim}`, g.frame, g.mirror);
+    const girlKey = `girl-${g.anim}`;
+    this.show(g.img, girlKey, g.frame, g.mirror);
     this.at(g.img, g.x, g.y + off(g)).setDepth(this.depthOf(g));
     // Werkzeug in der vorderen Hand (Hand-Position je Bild aus dem Bau; null = Hand nicht frei)
     if (!this.carry) this.carry = this.add.image(0, 0, 'fx-carry-food', 0).setScale(CS / this.RES);
-    const sh = this.S[`girl-${g.anim}`], hand = this.belt.held === 'food' && sh.hands && sh.hands[((Math.floor(g.frame) % sh.N) + sh.N) % sh.N];
+    const sh = this.S[girlKey], hand = this.belt.held === 'food' && sh.hands && sh.hands[((Math.floor(g.frame) % sh.N) + sh.N) % sh.N];
     this.carry.setVisible(!!hand && this.phase !== 'done');
     if (hand) {
       const m = this.S['fx-carry-food'];
@@ -1004,12 +2240,34 @@ export class ClearingScene extends Phaser.Scene {
         .setPosition(g.x + (g.mirror ? -hand[0] : hand[0]) * CS, g.y + off(g) + hand[1] * CS).setDepth(this.depthOf(g) + 0.01);
     }
 
+    // Leise-Sohlen: eigene Ebene über ihr, eingefärbt nach Zustand (blau bereit, grün aktiv = leise, rot lädt)
+    if (!this.shoes) this.shoes = this.add.image(0, 0, 'girl-shoes-idle', 0).setScale(CS / this.RES);
+    const wearSoles = this.belt.held === 'soles' && this.phase !== 'done';
+    this.shoes.setVisible(wearSoles);
+    if (wearSoles) {
+      this.show(this.shoes, `girl-shoes-${g.anim}`, g.frame, g.mirror);
+      this.at(this.shoes, g.x, g.y + off(g)).setDepth(this.depthOf(g) + 0.005).setTint(SOLE_TINT[this.solesState()]);
+    }
+
     // Tiere
     for (const a of this.animals) {
       const [key, fr] = this.animalFrame(a);
       a.key = key;
       this.show(a.img, key, fr, a.mirror);
-      this.at(a.img, a.x, a.y + off(a) - a.lift).setDepth(this.depthOf(a) + (a.lift ? 0.6 : 0)).setVisible(a.seen > 0.01).setAlpha(Math.min(1, a.seen));
+      // Ralle im Gras (geduckt, hechelnd, eingekesselt): hinter dem Büschel ihrer Kachel, nur Haube und Schnabel schauen heraus
+      const inGrass = a.sp === 'rail' && a.state === 'wild' && a.mode !== 'sprint' && this.tallAt(a.x, a.y) ? -6 : 0;
+      this.at(a.img, a.x, a.y + off(a) - a.lift).setDepth(this.depthOf(a) + inGrass + (a.lift ? 0.6 : 0)).setVisible(a.seen > 0.01 && a.state !== 'gone').setAlpha(Math.min(1, a.seen));
+    }
+    this.drawMonkeys();
+    this.drawBatShade();
+    this.drawNoise(dt);
+    this.drawAlerts();
+    // Futterblase über dem Kopf: zeigt, warum ein Tier losläuft (Dodo, Makak)
+    for (const a of [...this.animals, ...(this.monkeys || [])]) {
+      if (!(a.bubbleT > 0)) continue;
+      const h = a.bubbleAt ? a.bubbleAt() : this.headOf(a, a.back);
+      const pop = Math.min(1, a.bubbleT / 0.3);
+      this.fx(a.bubbleKey || 'fx-bubbleFood', 0, h.x + 3 * CS, h.y + (a.bubbleAt ? 0 : off(a)) - 8 * CS, false, pop);
     }
 
     // Effekte
@@ -1042,13 +2300,13 @@ export class ClearingScene extends Phaser.Scene {
     // Hinweis: nah genug zum Aufnehmen → leerer Aufnahme-Ring pulsiert über dem Tier
     if (!s && this.nearHint && this.phase === 'play') {
       const a = this.nearHint, S = a.S;
-      this.fx(S.ringKey, Math.floor((this.recProgress[a.sp] || 0) * 24), a.x + S.ring[0] * CS * (a.mirror ? 1 : -1), a.y + off(a) + S.ring[1] * CS,
+      this.fx(S.ringKey, Math.floor((this.recProgress[a.sp] || 0) * 24), a.x + S.ring[0] * CS * (a.mirror ? 1 : -1), a.y + off(a) - (a.lift || 0) + S.ring[1] * CS,
         false, 0.55 + 0.45 * Math.sin(this.time_ * 5));
     }
     if (s && s.type === 'record' || (s && s.type === 'note' && s.t * FPS < 8)) {
       const a = s.a, S = a.S;
       const al = s.type === 'note' ? 1 - s.t * FPS / 8 : 1;
-      this.fx(S.ringKey, Math.floor((this.recProgress[a.sp] || 0) * 24), a.x + S.ring[0] * CS * (a.mirror ? 1 : -1), a.y + off(a) + S.ring[1] * CS, false, al);
+      this.fx(S.ringKey, Math.floor((this.recProgress[a.sp] || 0) * 24), a.x + S.ring[0] * CS * (a.mirror ? 1 : -1), a.y + off(a) - (a.lift || 0) + S.ring[1] * CS, false, al);
     }
     if (s && s.type === 'note' && s.t * FPS < 24) this.fx(s.a.S.noteKey, s.t * FPS, ant.x, ant.y - 14 * CS);
     if (s && s.type === 'catch') {

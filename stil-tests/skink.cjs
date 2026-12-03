@@ -1,129 +1,163 @@
-// Riesenskink (Réunion/Mauritius), schräg von oben gesehen: Echsen liest man am besten von oben. Der Körper wird in
-// eigenen Koordinaten entlang der Laufrichtung gebaut (x = vorn, y = links) und dann in die Bodenebene der Iso-Ansicht
-// gelegt, genau wie die Kacheln. Vorder- und Rückansicht sind dieselbe Echse, nur in die andere Richtung gedreht.
-// Vorn = Blick nach unten links (wie Dodo und Schildkröte), hinten = nach oben rechts.
+// Riesenskink, Entwurf B (gewählt am 3. Dezember 2026): kompakt und freundlich, großer Kopf mit großen Augen, warmes Bronze
+// mit Sprenkeln. Seitlich gesehen wie Dodo und Schildkröte: vorn = Blick nach links (unten links), hinten = nach rechts oben,
+// dann sieht man mehr Rücken, keinen Bauch und kein Gesicht. Fußpunkt (0,0) unter dem Bauch.
+// Eine Pose-Funktion für alles, darunter die Bewegungen fürs Spiel; skink-ansichten.cjs zeigt die Standbilder.
+// (Der erste Skink, schräg von oben in der Bodenebene gezeichnet, steckt in der Git-Geschichte.)
 const { C } = require('./chars.cjs');
-const { TAU, f, bump } = require('./rig.cjs');
+const { TAU, f, bump, footCycle } = require('./rig.cjs');
 
-const K = {
-  body: '#8A7B4C', bodyL: '#A6966A', side: '#6B5E39', belly: '#C9B98A', band: '#5C5131', head: '#94845A',
-  leg: '#7A6C42', legD: '#5E5233', eye: C.ink, tongue: '#D9573F', mouth: '#7A3E36',
-};
-// Bodenebene: eigene Einheit 1 = 1 Weltpixel entlang der Kachelachsen (Iso: x-Achse (−32,16), y-Achse (32,16) je Kachel)
-const U = 1 / Math.hypot(32, 16);
-const FRONT = [-32 * U, 16 * U, -32 * U, -16 * U];        // vorn: Kopf nach unten links; links = nach oben links
-const BACK = [32 * U, -16 * U, 32 * U, 16 * U];           // hinten: Kopf nach oben rechts
-const S = 1.15;                                           // Größe (eigene Einheiten → Welt)
-const P = (m, x, y, z = 0) => [(m[0] * x + m[2] * y) * S, (m[1] * x + m[3] * y) * S - z];
+const K = { back: '#B08452', backL: '#CBA06A', flank: '#8B6238', belly: '#EAD7AE', dot: '#6E4C2B', speck: '#E3C08A',
+  legN: '#9E7446', legD: '#7A5532', toe: '#5C3F24', mouth: '#5C3A28', tongue: '#D9573F' };
+
 const poly = (pts, col) => `<path d="M${pts.map((p) => `${f(p[0])} ${f(p[1])}`).join(' L')} Z" fill="${col}"/>`;
+const range = (a, b, st) => { const r = []; for (let x = a; x <= b + 1e-9; x += st) r.push(x); return r; };
+const side = (xs, top, bot) => [...xs.map((x) => [x, top(x)]), ...xs.slice().reverse().map((x) => [x, bot(x)])];
+const lerp = (pts) => (x) => {
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+  }
+  return pts[pts.length - 1][1];
+};
+const seg = (a, b, wa, wb, c) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+  return poly([[a[0] + nx * wa, a[1] + ny * wa], [b[0] + nx * wb, b[1] + ny * wb], [b[0] - nx * wb, b[1] - ny * wb], [a[0] - nx * wa, a[1] - ny * wa]], c);
+};
 
-// Wirbelsäule von der Schwanzspitze (x −40) bis zur Schnauze (x 26); Breite je Stelle
-// kräftig: breiter Rumpf, dicker Kopf mit runder Schnauze, dicker Schwanzansatz (Riesenskink, keine zierliche Eidechse)
-const WIDTH = (x) => x > 19 ? 6.6 * Math.sqrt(Math.max(0, (27 - x) / 8)) + 0.8
-  : x > 13 ? 6.4 : x > -10 ? 9 + 1.4 * Math.sin(Math.PI * (x + 10) / 23) : Math.max(1, 9 * ((x + 40) / 30) ** 0.8);
-const XS = []; for (let x = -40; x <= 27; x += 1.5) XS.push(x);
-
-// o: wave (Schlängeln), ph, h (Höhe des Körpers, vorn/hinten), legs (Fußzustände), head (seitliche Kopfdrehung),
-// eye ('open'|'closed'|'happy'), mouth (0..1), tongue (0..1), splay (Beine seitlich gestreckt, Dösen), breath, tail
-function lizard(m, o) {
-  const off = (x) => o.wave * Math.sin(TAU * (x / 46) - o.ph) * Math.min(1, (x + 44) / 30) + (x > 14 ? o.head * (x - 14) / 12 : 0)
-    + (x < -20 ? o.tail * ((-20 - x) / 20) ** 1.5 : 0);
-  const hAt = (x) => (x < -12 ? o.hB * Math.max(0.15, (x + 40) / 28) : o.hB) + (o.hF - o.hB) * Math.max(0, Math.min(1, (x + 10) / 30));
-  const w = (x) => WIDTH(x) * (1 + (x > -10 && x < 12 ? 0.05 * o.breath : 0));
-  const L = XS.map((x) => [x, off(x) + w(x)]), R = XS.map((x) => [x, off(x) - w(x)]).reverse();
-  const outline = [...L, ...R];
-  let s = '';
-  // Schatten auf dem Boden
-  s += poly(outline.map(([x, y]) => P(m, x, y * 1.25)), `${C.ink}`).replace('fill=', 'opacity="0.16" fill=');
-  // Beine: Ansatz an der Körperseite, Fuß auf dem Boden (Ellenbogen nach außen)
-  const legs = [[12, 1, o.legs[0]], [12, -1, o.legs[1]], [-9, 1, o.legs[2]], [-9, -1, o.legs[3]]];
-  for (const [lx, side, c] of legs) {
-    const sx = lx + c.u * 0.3, base = off(lx);
-    const hip = [sx, base + side * (w(lx) - 1)];
-    const reach = 6 + 5 * o.splay;
-    const foot = [lx + c.u + (o.splay ? -2 : 0), base + side * (w(lx) + reach)];
-    const knee = [lx + c.u * 0.5 + 1.5, base + side * (w(lx) + reach * 0.55)];
-    const zH = hAt(lx), zK = zH * 0.7 + c.lift, zF = c.lift;
-    const col = side > 0 ? K.legD : K.leg;
-    const segs = [[hip, zH, knee, zK], [knee, zK, foot, zF]];
-    for (const [a, za, b, zb] of segs) {
-      const A = P(m, a[0], a[1], za), B = P(m, b[0], b[1], zb), dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1;
-      const nx = -dy / l * 2.2, ny = dx / l * 2.2;
-      s += poly([[A[0] + nx, A[1] + ny], [B[0] + nx * 0.8, B[1] + ny * 0.8], [B[0] - nx * 0.8, B[1] - ny * 0.8], [A[0] - nx, A[1] - ny]], col);
-    }
-    const F = P(m, foot[0], foot[1], zF);
-    s += `<circle cx="${f(F[0])}" cy="${f(F[1])}" r="2.4" fill="${col}"/>`;
-  }
-  // Körperseite (Dicke) und Rücken
-  // Flanke: dieselbe Form tiefer (knapp über dem Boden) in der Seitenfarbe, darüber der Rücken: gibt Volumen
-  s += poly(outline.map(([x, y]) => P(m, x, y, hAt(x) * 0.12)), K.belly);
-  s += poly(outline.map(([x, y]) => P(m, x, y, hAt(x) * 0.3)), K.side);
-  s += poly(outline.map(([x, y]) => P(m, x, y, hAt(x) * 0.7)), K.side);
-  s += poly(outline.map(([x, y]) => P(m, x, y, hAt(x))), K.body);
-  // heller Rückenstreifen (Licht von oben links) und dunkle Querbänder
-  const mid = XS.filter((x) => x > -30 && x < 18);
-  s += poly([...mid.map((x) => P(m, x, off(x) + w(x) * 0.55, hAt(x))), ...mid.slice().reverse().map((x) => P(m, x, off(x) + w(x) * 0.1, hAt(x)))], K.bodyL);
-  for (const bx of [-24, -14, -4, 6]) {
-    const a = bx, b = bx + 3;
-    s += poly([P(m, a, off(a) + w(a) * 0.95, hAt(a)), P(m, b, off(b) + w(b) * 0.95, hAt(b)), P(m, b, off(b) - w(b) * 0.95, hAt(b)), P(m, a, off(a) - w(a) * 0.95, hAt(a))], K.band);
-  }
-  // Kopf: etwas heller, Augen an beiden Seiten, Maul und Zunge vorn
-  const hx = 20, ho = off(hx), hz = hAt(hx);
-  const eyeAt = (side) => P(m, 20.5, ho + side * 4.4, hz + 0.6);
-  const eye = (side) => {
-    const [ex, ey] = eyeAt(side);
-    if (o.eye === 'closed') return `<path d="M${f(ex - 1.6)} ${f(ey)} L${f(ex + 1.6)} ${f(ey)}" stroke="${K.eye}" stroke-width="0.9" stroke-linecap="round"/>`;
-    if (o.eye === 'happy') return `<path d="M${f(ex - 1.6)} ${f(ey + 0.6)} Q${f(ex)} ${f(ey - 1.2)} ${f(ex + 1.6)} ${f(ey + 0.6)}" fill="none" stroke="${K.eye}" stroke-width="0.9" stroke-linecap="round"/>`;
-    return `<circle cx="${f(ex)}" cy="${f(ey)}" r="1.3" fill="${K.eye}"/><circle cx="${f(ex - 0.4)}" cy="${f(ey - 0.4)}" r="0.4" fill="${C.cream}"/>`;
-  };
-  const tipX = 26 + o.head * 0.5;
-  if (o.tongue > 0.05) {
-    const t0 = P(m, tipX, off(26), hz), t1 = P(m, tipX + 6 * o.tongue, off(26) + 1, hz - 0.5), t2 = P(m, tipX + 6 * o.tongue, off(26) - 1, hz - 0.5);
-    s += `<path d="M${f(t0[0])} ${f(t0[1])} L${f(t1[0])} ${f(t1[1])} M${f(t0[0])} ${f(t0[1])} L${f(t2[0])} ${f(t2[1])}" stroke="${K.tongue}" stroke-width="0.9" stroke-linecap="round"/>`;
-  }
-  if (o.mouth > 0.05) {
-    const a = P(m, 18, ho + 2.6, hz), b = P(m, tipX + 0.5, off(26), hz + 1.5 * o.mouth), c = P(m, 18, ho - 2.6, hz);
-    s += poly([a, b, c], K.mouth);
-  }
-  s += eye(1) + eye(-1);
-  return s;
+// Bein: Oberarm zum Ellbogen/Knie, Unterarm zum Fuß, drei Zehen. Vorderbein: Ellbogen nach hinten, Zehen nach vorn (links);
+// Hinterbein: Knie nach vorn, Zehen nach hinten. splay (Dösen): Bein liegt flach zur Seite, Fuß weiter weg vom Körper
+function leg(hip, foot, col, colD, w, hind, splay = 0) {
+  const [fx, fy] = foot, d = hind ? -1 : 1, k = w / 3.6;
+  const knee = [hip[0] + d * 3.2 * k * (1 - 0.4 * splay), hip[1] + (fy - hip[1]) * (0.45 + 0.3 * splay)];
+  const t = hind ? 1 : -1;
+  const toes = [[t * 5.2, -0.2], [t * 4.4, -1.6], [t * 3.4, 1]].map(([tx, ty]) =>
+    `<path d="M${f(fx)} ${f(fy)} L${f(fx + tx * k)} ${f(fy + ty * k)}" stroke="${K.toe}" stroke-width="${f(1.1 * k)}" stroke-linecap="round"/>`).join('');
+  return seg(hip, knee, w * 0.62, w * 0.48, col) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="${f(w * 0.48)}" fill="${col}"/>` +
+    seg(knee, foot, w * 0.45, w * 0.36, colD) + toes + `<circle cx="${f(fx)}" cy="${f(fy)}" r="${f(w * 0.42)}" fill="${colD}"/>`;
 }
 
+// Grundform (Seitenansicht, Kopf links): Rückenlinie und Bauchlinie
+const TOP = [[-32, -11], [-30, -15], [-25, -19.5], [-18, -20], [-13, -17], [-6, -15.5], [6, -14], [14, -10.5], [22, -6.5], [34, -2.6]];
+const BOT = [[-32, -9.5], [-28, -7.2], [-20, -6.8], [-14, -6], [-6, -3.4], [6, -2.8], [16, -2], [34, -1.4]];
+const DOTS = [[-6, 3, 1.3], [1, 2.2, 1.5], [8, 3.2, 1.2], [14, 2, 1.1], [20, 1.8, 0.9], [-2, 5.5, 0.9], [5, 6, 1], [12, 5, 0.8]];
 const STAND = { u: 0, lift: 0 };
-// Kriechen: diagonale Beinpaare, Körper schlängelt, Schwanz schwingt nach
-function crawl(p) {
-  const leg = (q) => { q = ((q % 1) + 1) % 1; return q < 0.6 ? { u: 5 - 10 * q / 0.6, lift: 0 } : { u: -5 + 10 * (q - 0.6) / 0.4, lift: 1.6 * Math.sin(Math.PI * (q - 0.6) / 0.4) }; };
-  return { wave: 3.2, ph: TAU * p, hF: 10, hB: 8, legs: [leg(p), leg(p + 0.5), leg(p + 0.5), leg(p)], head: -1.2 * Math.sin(TAU * p), eye: 'open', mouth: 0, tongue: 0, splay: 0, breath: 0, tail: 2 * Math.sin(TAU * p - 1) };
+
+// o: rise (Vorderkörper hoch, 0..1), low (Körper flach am Boden, 0..1; Dösen), head (Kopf neigen, Grad, + = hoch),
+// eye ('open'|'closed'|'happy'), mouth (0..1), tongue (0..1), tail (Schwanzspitze hoch/runter), breath,
+// legs: { nf, nb, ff, fb } Fußzustände {u, lift} (n = nah, f = fern, f/b = Vorder-/Hinterbein)
+// back = Rückansicht (gespiegelt, mehr Rücken, kein Bauch, kein Gesicht)
+function pose(o = {}, back = false) {
+  const rise = o.rise || 0, low = o.low || 0, br = o.breath || 0, legs = o.legs || {};
+  // Vorderkörper hebt sich (vor x = -6 immer mehr), beim Dösen sinkt alles auf den Boden; der Schwanz kann sich heben
+  const lift = (x) => (x < -6 ? rise * 7 * Math.min(1, (-6 - x) / 14) : 0) - low * (x < 16 ? 2.2 : 1) * Math.min(1, (34 - x) / 18);
+  const tailUp = (x) => (x > 18 ? (o.tail || 0) * ((x - 18) / 16) ** 1.6 : 0);
+  const top = (x) => lerp(TOP)(x) - lift(x) - tailUp(x) - (x > -12 && x < 12 ? 0.5 * br : 0);
+  const bot = (x) => Math.min(-0.6, lerp(BOT)(x) - lift(x) * 0.85 - tailUp(x) + low * 1.6 * Math.min(1, (34 - x) / 18));
+  const mid = (x) => top(x) + (bot(x) - top(x)) * (back ? 0.66 : 0.48);
+  const hip = (x, dy) => [x, bot(x) - dy];
+  // Kopf als eigene Drehung um den Hals (x -14)
+  const headRot = o.head || 0;
+  const xs = range(-32, 34, 1);
+  const bodyXs = xs.filter((x) => x >= -14), headXs = range(-32, -13, 1);
+  const legW = (n) => (n ? 3.6 : 3.4);
+  const ff = legs.ff || STAND, fb = legs.fb || STAND, nf = legs.nf || STAND, nb = legs.nb || STAND;
+  const spl = low;
+  const footY = (c, near) => (near ? 0.5 : -0.5) - c.lift + (near ? spl * 1.2 : -spl * 1.4);
+  const bob = o.bob || 0;
+  const shadow = `<ellipse cx="1" cy="0" rx="${f(34 + 2 * low - bob * 0.6)}" ry="${f(5 - bob * 0.08)}" fill="${C.ink}" opacity="0.18"/>`;
+  let s = '';
+  // ferne Beine
+  s += leg(hip(-12, 2), [-15 + ff.u - spl * 2, footY(ff, false)], K.legD, K.legD, 3.4, false, spl);
+  s += leg(hip(13, 1), [17 + fb.u + spl * 2, footY(fb, false)], K.legD, K.legD, 3.2, true, spl);
+  // Körper
+  const body = (topF, botF, col, xs2 = xs) => poly(side(xs2, topF, botF), col);
+  const rot = (svg) => headRot ? `<g transform="rotate(${f(headRot)} -14 ${f((top(-14) + bot(-14)) / 2)})">${svg}</g>` : svg;
+  // Rumpf und Schwanz
+  s += body(top, bot, K.flank, bodyXs);
+  if (!back) s += body((x) => mid(x) + 0.8, bot, K.belly, range(-14, 30, 1));
+  s += body(top, mid, K.back, bodyXs);
+  s += body(top, (x) => top(x) + (mid(x) - top(x)) * (back ? 0.55 : 0.4), K.backL, range(-14, 24, 1));
+  for (const [x, dy, r] of DOTS) {
+    const y = top(x) + dy * (back ? 1.25 : 1);
+    s += `<circle cx="${x}" cy="${f(y)}" r="${r}" fill="${K.dot}"/><circle cx="${x - 0.4}" cy="${f(y - 0.4)}" r="${f(r * 0.4)}" fill="${K.speck}"/>`;
+  }
+  // Kopf
+  let h = body(top, bot, K.flank, headXs);
+  if (!back) h += body((x) => mid(x) + 0.8, bot, K.belly, range(-30, -13, 1));
+  h += body(top, mid, K.back, headXs) + body(top, (x) => top(x) + (mid(x) - top(x)) * (back ? 0.55 : 0.4), K.backL, range(-28, -13, 1));
+  if (back) {
+    // von hinten: Augen als kleine Buckel oben am Kopf, ein Fleck im Nacken
+    h += `<circle cx="-23" cy="${f(top(-23) + 1.6)}" r="1.5" fill="${C.ink}"/><circle cx="-17" cy="${f(top(-17) + 2.4)}" r="1.1" fill="${K.dot}"/>`;
+  } else {
+    const ey = -15.2 - lift(-24.5);
+    const m = o.mouth || 0, mouthY = -10.4 - lift(-27);
+    if (m > 0.05) h += poly([[-31.6, mouthY + 0.2], [-22.5, mouthY - 0.6], [-31, mouthY + 2.6 * m]], K.mouth);
+    else h += `<path d="M-31.6 ${f(mouthY + 0.2)} Q-27 ${f(mouthY + 1.4)} -22.5 ${f(mouthY - 0.6)}" fill="none" stroke="${K.mouth}" stroke-width="0.9" stroke-linecap="round"/>`;
+    if ((o.tongue || 0) > 0.05) {
+      const tx = -31.6 - 6 * o.tongue, ty = mouthY + 0.6;
+      h += `<path d="M-31.4 ${f(mouthY + 0.4)} L${f(tx)} ${f(ty)} M${f(tx)} ${f(ty)} L${f(tx - 1.6)} ${f(ty - 1)} M${f(tx)} ${f(ty)} L${f(tx - 1.6)} ${f(ty + 1)}" fill="none" stroke="${K.tongue}" stroke-width="0.9" stroke-linecap="round"/>`;
+    }
+    const e = o.eye || 'open';
+    if (e === 'closed') h += `<path d="M-26.8 ${f(ey + 0.4)} Q-24.5 ${f(ey + 1.6)} -22.2 ${f(ey + 0.4)}" fill="none" stroke="${C.ink}" stroke-width="1" stroke-linecap="round"/>`;
+    else if (e === 'happy') h += `<path d="M-26.8 ${f(ey + 0.8)} Q-24.5 ${f(ey - 1.6)} -22.2 ${f(ey + 0.8)}" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>`;
+    else h += `<circle cx="-24.5" cy="${f(ey)}" r="2.4" fill="${C.ink}"/><circle cx="-25.3" cy="${f(ey - 0.8)}" r="0.85" fill="${C.cream}"/>`;
+    h += `<circle cx="-30.2" cy="${f(-12.8 - lift(-30))}" r="0.55" fill="${C.ink}"/>`;
+  }
+  s += rot(h);
+  // nahe Beine
+  s += leg(hip(-15, 2), [-18 + nf.u - spl * 2.5, footY(nf, true)], K.legN, K.legD, 3.6, false, spl);
+  s += leg(hip(12, 1), [15 + nb.u + spl * 2.5, footY(nb, true)], K.legN, K.legD, 3.4, true, spl);
+  s = shadow + (bob ? `<g transform="translate(0 ${f(-bob)})">${s}</g>` : s);
+  return back ? `<g transform="scale(-1 1)">${s}</g>` : s;
 }
-// Wachsam (Schleife, 48): Vorderkörper hoch, Kopf dreht sich, Zunge züngelt zweimal
+
+
+// ---------- Bewegungen ----------
+// Kriechen: diagonale Beinpaare (nah vorn + fern hinten, dann die anderen), Körper wiegt leicht, Kopf nickt, Schwanz schwingt
+const WALK = { A: 3.6, STANCE: 0.6, LIFT: 2.2, TILT: 0 };
+const cycle = footCycle(WALK);
+const TRAVEL = (2 * WALK.A) / WALK.STANCE;
+const crawl = (p) => ({
+  bob: 0.5 * Math.abs(Math.sin(TAU * p)), rise: 0.12 + 0.06 * Math.sin(TAU * p * 2), head: 1.5 * Math.sin(TAU * p * 2),
+  tail: 1.2 * Math.sin(TAU * p - 1), legs: { nf: cycle(p), fb: cycle(p), ff: cycle(p + 0.5), nb: cycle(p + 0.5) },
+});
+// Wachsam (Schleife, 48): Vorderkörper oben; zwei Liegestütze (wie echte Echsen beim Imponieren), dann züngelt er
+// dreimal schnell, schaut hoch und wieder herunter, blinzelt; die Schwanzspitze zuckt
 function alert(p) {
-  const look = 3 * Math.sin(TAU * p) * bump(p, 0.1, 0.9);
-  return { wave: 1.2, ph: 1, hF: 17, hB: 8, legs: [STAND, STAND, STAND, STAND], head: look, eye: p > 0.62 && p < 0.66 ? 'closed' : 'open', mouth: 0,
-    tongue: bump(p, 0.3, 0.38) + bump(p, 0.75, 0.83), splay: 0, breath: Math.sin(TAU * p * 2), tail: 1.5 * Math.sin(TAU * p) };
+  const push = bump(p, 0.04, 0.16) + bump(p, 0.18, 0.3);
+  const flick = Math.max(bump(p, 0.4, 0.45), bump(p, 0.47, 0.52), bump(p, 0.54, 0.59));
+  const look = 7 * bump(p, 0.64, 0.88) - 3 * bump(p, 0.9, 1);
+  return {
+    rise: 0.75 + 0.35 * push, head: 3 + look - 3 * push, tongue: flick, mouth: 0,
+    eye: p > 0.92 && p < 0.95 ? 'closed' : 'open', breath: Math.sin(TAU * p * 3),
+    tail: 1.6 * bump(p, 0.32, 0.4) - 1.2 * bump(p, 0.7, 0.78) + 0.8,
+  };
 }
-// Dösen (Schleife, 48): flach, Beine seitlich gestreckt, Augen zu, langsam atmen
+// Dösen (Schleife, 48): flach, Augen zu, atmet langsam, Kopf sinkt ein wenig und hebt sich wieder
 function doze(p) {
-  return { wave: 2, ph: 0.6, hF: 6, hB: 5, legs: [STAND, STAND, STAND, STAND], head: 0.8 * Math.sin(TAU * p), eye: 'closed', mouth: 0,
-    tongue: 0, splay: 1, breath: Math.sin(TAU * p), tail: 0.8 * Math.sin(TAU * p + 1) };
+  const br = Math.sin(TAU * p);
+  return { low: 1, head: -3 + 0.8 * br, eye: 'closed', breath: br, tail: 0.3 * Math.sin(TAU * p + 1) };
 }
-// Rufen (einmal, 24): Kopf hoch, Maul auf (ein leises Zischen)
+// Rufen (einmal, 24): Kopf hoch, Maul auf, ein leises Zischen (Maul flattert)
 function callA(p) {
   const e = p < 0.25 ? Math.sin(Math.PI / 2 * p / 0.25) : p < 0.7 ? 1 : Math.cos(Math.PI / 2 * (p - 0.7) / 0.3);
-  return { wave: 1, ph: 1, hF: 10 + 8 * e, hB: 8, legs: [STAND, STAND, STAND, STAND], head: 0, eye: 'open', mouth: e * (0.7 + 0.3 * Math.sin(TAU * p * 4)), tongue: 0, splay: 0, breath: 0, tail: 0 };
+  return { rise: 0.3 + 0.7 * e, head: 10 * e, mouth: e * (0.7 + 0.3 * Math.sin(TAU * p * 4)), eye: 'open', tail: 1.5 * e };
 }
-// Freude beim Fang (einmal, 24): Schwanz wedelt, kleiner Hüpfer, Augen zugekniffen
+// Freude beim Fang (einmal, 24): zwei kleine Hüpfer, Schwanz wippt, Augen zugekniffen
 function joyA(p) {
-  const hop = Math.abs(Math.sin(TAU * p * 2)) * 3;
-  return { wave: 2.4, ph: TAU * p * 3, hF: 10 + hop, hB: 8 + hop * 0.6, legs: [STAND, STAND, STAND, STAND], head: 1.5 * Math.sin(TAU * p * 2), eye: p > 0.05 && p < 0.95 ? 'happy' : 'open',
-    mouth: 0.5 * bump(p, 0.1, 0.6), tongue: 0, splay: 0, breath: 0, tail: 6 * Math.sin(TAU * p * 4) };
+  const hop = Math.abs(Math.sin(TAU * p * 2)) * 3.2;
+  const tuck = { u: 0, lift: -hop * 0.35 };
+  return { bob: hop, rise: 0.4 + 0.1 * hop, head: 4 * Math.sin(TAU * p * 2), eye: p > 0.05 && p < 0.95 ? 'happy' : 'open',
+    mouth: 0.45 * bump(p, 0.1, 0.6), tail: 3 * Math.sin(TAU * p * 4), legs: { nf: tuck, nb: tuck, ff: tuck, fb: tuck } };
 }
+const front = (fn) => (p) => pose(fn(p));
+const back = (fn) => (p) => pose(fn(p), true);
 
-const front = (fn) => (p) => lizard(FRONT, fn(p));
-const back = (fn) => (p) => lizard(BACK, fn(p));
-// Laufweg pro Bewegungszyklus (Füße 10 Einheiten in der Standphase 60 %): 10 / 0.6 × Größe
-const TRAVEL = (10 / 0.6) * S;
 module.exports = {
+  pose, K, TRAVEL,
   walk: front(crawl), idle: front(alert), doze: front(doze), call: front(callA), joy: front(joyA),
-  walkBack: back(crawl), idleBack: back(alert), TRAVEL,
-  CELL: { CW: 100, CH: 70, FX: 50, FY: 42 },
+  walkBack: back(crawl), idleBack: back(alert),
+  icon: () => pose({}),
+  CELL: { CW: 100, CH: 60, FX: 52, FY: 46 },
 };

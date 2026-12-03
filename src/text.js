@@ -13,21 +13,133 @@ const T = {
     en: ['Welcome to Mauritius, Helena!', 'Three dodos and two giant tortoises live here. Find them all!'],
     de: ['Willkommen auf Mauritius, Helena!', 'Hier leben drei Dodos und zwei Riesenschildkröten. Finde sie alle!'],
   },
+  introGrassland: {
+    en: ['Rodrigues, Helena! Tall grass as far as the eye can see.', 'Dodos, tortoises, flying foxes and two red rails live here. Watch the grass!'],
+    de: ['Rodrigues, Helena! Hohes Gras, so weit das Auge reicht.', 'Hier leben Dodos, Schildkröten, Flughunde und zwei Rotrallen. Achte aufs Gras!'],
+  },
   introVolcano: {
     en: ['Réunion, Helena! A real volcano!', 'Giant tortoises and giant skinks live here. Keep away from the lava!'],
     de: ['Réunion, Helena! Ein echter Vulkan!', 'Hier leben Riesenschildkröten und Riesenskinke. Halt Abstand von der Lava!'],
+  },
+  introForest: {
+    en: ['An ebony forest, Helena. Dark and quiet.', 'Dodos, tortoises and two giant lemurs live here. Look up into the trees!'],
+    de: ['Ein Ebenholzwald, Helena. Dunkel und still.', 'Hier leben Dodos, Schildkröten und zwei Riesenlemuren. Schau hoch in die Bäume!'],
+  },
+  noisyLeaves: {
+    en: ['Crunch! Dry leaves.', 'Animals hear you from far away on them. Go around, or use your quiet soles.'],
+    de: ['Knack! Trockenes Laub.', 'Darauf hören dich die Tiere von Weitem. Geh außen herum oder nimm die Leise-Sohlen.'],
+  },
+  noisyGround: {
+    en: ['Shh! The scree crunches.', 'Animals hear you from far away on it. Go around, or use your quiet soles.'],
+    de: ['Psst! Das Geröll knirscht.', 'Darauf hören dich die Tiere von Weitem. Geh außen herum oder nimm die Leise-Sohlen.'],
+  },
+  batIntro: {
+    en: ['Two flying foxes are asleep up in that palm.', 'Fruit wakes them. But while one envies the other, neither sits still.'],
+    de: ['Da oben in der Palme schlafen zwei Flughunde.', 'Früchte wecken sie. Aber solange einer dem anderen das Futter neidet, hält keiner still.'],
+  },
+  batQuarrel: {
+    en: ['Food envy! Now both are gone.', 'When the second one takes off, throw it its own fruit. Then you can catch them.'],
+    de: ['Futterneid! Jetzt sind beide weg.', 'Wenn der zweite losfliegt, wirf ihm eine eigene Frucht hin. Dann kannst du sie fangen.'],
+  },
+  firstFlyingfox: {
+    en: ['A small flying fox! Wonderful!', 'The other one flew off to find a new palm.'],
+    de: ['Ein Kleiner Flughund! Wunderbar!', 'Der andere ist davongeflogen, zu einer neuen Palme.'],
+  },
+  firstFlyingfoxMore: {
+    en: ['A small flying fox! Wonderful!', 'The other one flew off. Its call is recorded now.'],
+    de: ['Ein Kleiner Flughund! Wunderbar!', 'Der andere ist davongeflogen. Sein Ruf ist jetzt gespeichert.'],
+  },
+  dodoAte: {
+    en: ['Hey, the dodo ate it!', 'Dodos gobble up any fruit nearby. Better bring them along first.'],
+    de: ['He, der Dodo hat es gefressen!', 'Dodos fressen jedes Futter in der Nähe. Hol sie besser zuerst.'],
+  },
+  monkeyStole: {
+    en: ['Those cheeky monkeys!', 'Distract them with fruit, or wait until they move on. Then feed her and step back.'],
+    de: ['Diese frechen Affen!', 'Lenk sie mit Futter ab oder warte, bis sie weiterziehen. Dann füttern und zurückgehen.'],
   },
   sunOut: {
     en: ['The sun is out! Watch the warm rocks.', 'Skinks love to bask. Once they doze off, you can walk up.'],
     de: ['Die Sonne kommt raus! Achte auf die warmen Felsen.', 'Skinke sonnen sich gern. Wenn sie dösen, kannst du hin.'],
   },
   skinkFled: {
-    en: ['Oops, too quick! Skinks are shy while they warm up.', 'Wait until it dozes, or put on your quiet soles (Q).'],
-    de: ['Hoppla, zu schnell! Skinke sind scheu, solange sie sich aufwärmen.', 'Warte, bis er döst, oder zieh die Leise-Sohlen an (Q).'],
+    en: ['Oops, too quick! Skinks are shy while they warm up.', 'Wait until it dozes, or take your quiet soles (Q) and step softly (E).'],
+    de: ['Hoppla, zu schnell! Skinke sind scheu, solange sie sich aufwärmen.', 'Warte, bis er döst, oder nimm die Leise-Sohlen (Q) und tritt leise auf (E).'],
   },
   skinkFledTouch: {
-    en: ['Oops, too quick! Skinks are shy while they warm up.', 'Wait until it dozes, or put on your quiet soles.'],
-    de: ['Hoppla, zu schnell! Skinke sind scheu, solange sie sich aufwärmen.', 'Warte, bis er döst, oder zieh die Leise-Sohlen an.'],
+    en: ['Oops, too quick! Skinks are shy while they warm up.', 'Wait until it dozes, or take your quiet soles and step softly.'],
+    de: ['Hoppla, zu schnell! Skinke sind scheu, solange sie sich aufwärmen.', 'Warte, bis er döst, oder nimm die Leise-Sohlen und tritt leise auf.'],
+  },
+  railFled: {
+    en: ['A red rail! Quick little thing.', 'It dashes from tuft to tuft. Chase it until it runs out of breath, or block its way.'],
+    de: ['Eine Rotralle! Flinkes kleines Ding.', 'Sie flitzt von Grasfleck zu Grasfleck. Jag sie, bis sie außer Puste ist, oder versperr ihr den Weg.'],
+  },
+  batsMoved: {
+    en: ['That racket woke the flying foxes!', 'They moved to another palm. Watch where they land.'],
+    de: ['Der Krach hat die Flughunde geweckt!', 'Sie sind in eine andere Palme gezogen. Schau, wo sie landen.'],
+  },
+  railTired: {
+    en: ['It\'s out of breath!', 'Now\'s your chance. Quick!'],
+    de: ['Sie ist außer Puste!', 'Das ist deine Chance. Schnell!'],
+  },
+  railCornered: {
+    en: ['Nowhere left to run!', 'Your animals are blocking its way. Now!'],
+    de: ['Kein Fluchtweg mehr!', 'Deine Tiere versperren ihr den Weg. Jetzt!'],
+  },
+  lemurIntro: {
+    en: ['A giant lemur! Way up in that ebony tree.', "Up there, it's out of reach."],
+    de: ['Ein Riesenlemur! Ganz oben in dem Ebenholzbaum.', 'Da oben kommst du nicht an ihn heran.'],
+  },
+  lemurDown: {
+    en: ['The noise scared it down!', 'Down there it listens to every step. Sneak up with your quiet soles before it climbs back.'],
+    de: ['Der Krach hat ihn heruntergescheucht!', 'Unten hört er jeden Schritt. Schleich dich mit den Leise-Sohlen an, bevor er wieder hinaufklettert.'],
+  },
+  lemurFled: {
+    en: ['Too loud! Back up the tree.', "Take your quiet soles (Q) and step softly (E) once it's down."],
+    de: ['Zu laut! Wieder oben im Baum.', 'Nimm die Leise-Sohlen (Q) und tritt leise auf (E), wenn er unten ist.'],
+  },
+  lemurBlocked: {
+    en: ['A monkey is sitting in its spot!', "The lemur won't come down while it's there. Lure the monkey away with fruit, or wait until it leaves."],
+    de: ['Da sitzt ein Affe auf seinem Platz!', 'Solange er dort ist, kommt der Lemur nicht herunter. Lock den Affen mit Futter weg oder warte, bis er geht.'],
+  },
+  firstLemur: {
+    en: ['Got it! A giant lemur!', 'Lemurs this big lived on Madagascar a thousand years ago.'],
+    de: ['Geschafft! Ein Riesenlemur!', 'So große Lemuren lebten vor tausend Jahren auf Madagaskar.'],
+  },
+  firstLemurMore: {
+    en: ['Got it! A giant lemur!', 'Its call is recorded. Next time, just walk up while it sits low.'],
+    de: ['Geschafft! Ein Riesenlemur!', 'Sein Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn er unten sitzt.'],
+  },
+  hippoIntro: {
+    en: ['A pygmy hippo! Water, meadow, water: it always walks the same round.', "It hardly sees a thing, only movement. Stand still in its way and wait."],
+    de: ['Ein Zwergflusspferd! Wasser, Weide, Wasser: Es läuft immer dieselbe Runde.', 'Es sieht kaum etwas, nur Bewegung. Stell dich still in seinen Weg und warte.'],
+  },
+  hippoSniff: {
+    en: ['It bumped into you and is sniffing!', "Don't move. Now you can record it."],
+    de: ['Es ist gegen dich gestoßen und schnuppert!', 'Nicht bewegen. Jetzt kannst du es aufnehmen.'],
+  },
+  hippoFled: {
+    en: ['It saw you move! Splash, back into the water.', 'Stand still before it gets close. It comes out again soon.'],
+    de: ['Es hat dich gesehen! Platsch, zurück ins Wasser.', 'Bleib stehen, bevor es nah ist. Es kommt bald wieder heraus.'],
+  },
+  railConfused: {
+    en: ['The rail stopped at the trampled path!', "It doesn't dare to cross. Quick, now!"],
+    de: ['Die Ralle ist an der Schneise stehen geblieben!', 'Sie traut sich nicht hinüber. Schnell, jetzt!'],
+  },
+  firstHippo: {
+    en: ['Got it! A pygmy hippo!', 'Dwarf hippos lived on Madagascar until about a thousand years ago.'],
+    de: ['Geschafft! Ein Zwergflusspferd!', 'Zwergflusspferde lebten bis vor etwa tausend Jahren auf Madagaskar.'],
+  },
+  firstHippoMore: {
+    en: ['Got it! A pygmy hippo!', 'Its call is recorded. Next time, just stand in its way.'],
+    de: ['Geschafft! Ein Zwergflusspferd!', 'Sein Ruf ist gespeichert. Beim nächsten stell dich einfach in seinen Weg.'],
+  },
+  firstRail: {
+    en: ['Got it! A red rail!', 'Hardly anyone ever saw one. Sailors said they were impossible to catch.'],
+    de: ['Geschafft! Eine Rotralle!', 'Kaum jemand hat je eine gesehen. Seefahrer sagten, man könne sie nicht fangen.'],
+  },
+  firstRailMore: {
+    en: ['Got it! A red rail!', 'Its call is recorded. Next time, just walk up once it\'s tired.'],
+    de: ['Geschafft! Eine Rotralle!', 'Ihr Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn sie müde ist.'],
   },
   firstSkink: {
     en: ['Wonderful! A giant skink!', 'They nap in the sun and hide when clouds come.'],
@@ -80,9 +192,16 @@ const T = {
   name_dodo: { en: 'Dodo', de: 'Dodo' },
   name_tortoise: { en: 'Giant tortoise', de: 'Riesenschildkröte' },
   name_skink: { en: 'Giant skink', de: 'Riesenskink' },
+  name_flyingfox: { en: 'Small flying fox', de: 'Kleiner Flughund' },
+  name_rail: { en: 'Red rail', de: 'Rotralle' },
+  name_lemur: { en: 'Giant lemur', de: 'Riesenlemur' },
+  name_hippo: { en: 'Pygmy hippo', de: 'Zwergflusspferd' },
   actRecord: { en: 'Record call', de: 'Ruf aufnehmen' },
   actPlay: { en: 'Play call', de: 'Ruf abspielen' },
   actFood: { en: 'Put down fruit', de: 'Futter hinlegen' },
+  actQuiet: { en: 'Step softly', de: 'Leise auftreten' },
+  actQuietOn: { en: 'Sneaking…', de: 'Schleichen…' },
+  actQuietWait: { en: 'Soles recharging', de: 'Sohlen laden' },
   tool_food: { en: 'Food bag', de: 'Futterbeutel' },
   tool_cloth: { en: 'Lure cloth', de: 'Locktuch' },
   tool_lantern: { en: 'Dream lantern', de: 'Traumlicht' },

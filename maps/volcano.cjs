@@ -11,7 +11,7 @@ const LAVA = 7;
 
 module.exports = buildIsland({
   N: 60, seed: 2024, radius: 21.5, lobes: 0.9,
-  palette: { tops: TOPS, lavaTop: LAVA, cliffL: '#5E5752', cliffR: '#4A4441', foam: '#C8E3DC', surf: '#9CC9BF', shallow: '#4FA59D', deep: '#3A968F' },
+  palette: { tops: TOPS, lavaTop: LAVA, scree: '#6C655F', screeL: '#A69D93', screeD: '#3F3A37', cliffL: '#5E5752', cliffR: '#4A4441', foam: '#C8E3DC', surf: '#9CC9BF', shallow: '#4FA59D', deep: '#3A968F', tallTop: '#5C8C62' },
   grassy: ({ cd, nz, c0 }, tx, ty) => cd(tx, ty) >= 3 && Math.hypot(tx - c0, ty - c0) > 10 && nz.grass(tx, ty) > 0.62,
   color: ({ cd, nz, c0, grassy }, tx, ty) => {
     const alt = nz.alt(tx * 1.7, ty * 1.3) > 0.68 ? 1 : 0;
@@ -33,8 +33,41 @@ module.exports = buildIsland({
     }
     return out;
   },
+  // ein paar kleine Flecken hohen Grases in den Farnwiesen (eigener Zufall: alle anderen Plätze bleiben)
+  tallGrass: ({ N, rnd, ok, grassy }) => {
+    const out = [];
+    for (let n = 0; n < 3000 && out.length < 3; n++) {
+      const tx = 4 + Math.floor(rnd() * (N - 8)), ty = 4 + Math.floor(rnd() * (N - 8));
+      if (!ok(tx, ty) || !grassy(tx, ty) || out.some((c) => Math.hypot(c[0] - tx, c[1] - ty) < 10)) continue;
+      out.push([tx, ty, 1.7 + rnd() * 1]);
+    }
+    return out;
+  },
   // Lavasee im Krater des Kegels
   lava: ({ c0 }, pl, tx, ty) => pl.r > 6 && Math.hypot(tx - pl.cx, ty - pl.cy) < 2.4,
+  // Geröll: ein Bogen um jeden Sonnenfelsen und um die Schildkröte in der Farnwiese, jeweils auf der Seite zum Aufzug hin
+  // (der direkte Weg knirscht, außen herum geht es leise), dazu ein paar Flecken in den Aschefeldern
+  scree: ({ spots, lift, tileOf, iso, rnd, N, cd, grassy }) => {
+    const out = [];
+    const ring = (p, r0, r1, span) => {
+      const [cx, cy] = tileOf(p.x, p.y), toLift = Math.atan2(lift.y - p.y, lift.x - p.x);
+      for (let tx = cx - 6; tx <= cx + 6; tx++) for (let ty = cy - 6; ty <= cy + 6; ty++) {
+        const q = iso(tx, ty), dx = q.x - p.x, dy = (q.y - p.y) * 2, d = Math.hypot(dx, dy);
+        let da = Math.abs(Math.atan2(q.y - p.y, q.x - p.x) - toLift); if (da > Math.PI) da = 2 * Math.PI - da;
+        if (d > r0 && d < r1 && da < span / 2 && rnd() < 0.9) out.push([tx, ty]);
+      }
+    };
+    for (const s of spots.skink) ring({ x: (s.x + s.rx) / 2, y: (s.y + s.ry) / 2 }, 62, 150, 3.9);
+    for (const t of spots.tortoise) ring(t, 75, 150, 2.6);
+    for (let n = 0, k = 0; n < 400 && k < 6; n++) {
+      const tx = 3 + Math.floor(rnd() * (N - 6)), ty = 3 + Math.floor(rnd() * (N - 6));
+      const q = iso(tx, ty);
+      if (cd(tx, ty) < 4 || grassy(tx, ty) || Math.hypot(q.x - lift.x, q.y - lift.y) < 260) continue;
+      k++;
+      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (Math.hypot(a, b) < 1.6 + rnd()) out.push([tx + a, ty + b]);
+    }
+    return out;
+  },
   populate: ({ rnd, randomLand, put, free, occupy, onLandXY, cd, grassy, plateauSpot, plateaus, spots, lift, c0, isHigh, isLava, tileOf }) => {
     spots.tortoise = []; spots.skink = [];
     const farFrom = (p, list, d) => list.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > d);

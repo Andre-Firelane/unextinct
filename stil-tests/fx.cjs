@@ -133,22 +133,62 @@ function fruit(p) {
 
 // Farbe jeder Art für Rufbögen, Note „Ruf gespeichert“ und den Punkt im Aufnahme-Ring
 const SOUND_TORT = '#7A6448';
-const SOUND_SKINK = '#6B6A2E';
+const SOUND_SKINK = '#8B6238';
+const SOUND_BAT = '#A8743E';
+const SOUND_RAIL = '#B5523B';
+const SOUND_LEMUR = '#D98A2B';
+const SOUND_HIPPO = '#B5707E';
 const fx = {
   arcsBlue: arcsOf(SOUND_BLUE), arcsTeal: arcsOf(SOUND_TEAL), rings,
   noteBlue: noteOf(SOUND_BLUE, false), noteTeal: noteOf(SOUND_TEAL, true),
   progress, liftBack, liftFront, liftShadow, liftRamp, fruit,
   arcsTort: arcsOf(SOUND_TORT), noteTort: noteOf(SOUND_TORT, false), progressTort: progressOf(SOUND_TORT),
   arcsSkink: arcsOf(SOUND_SKINK), noteSkink: noteOf(SOUND_SKINK, false), progressSkink: progressOf(SOUND_SKINK),
+  arcsBat: arcsOf(SOUND_BAT), noteBat: noteOf(SOUND_BAT, false), progressBat: progressOf(SOUND_BAT),
+  arcsRail: arcsOf(SOUND_RAIL), noteRail: noteOf(SOUND_RAIL, false), progressRail: progressOf(SOUND_RAIL),
+  arcsLemur: arcsOf(SOUND_LEMUR), noteLemur: noteOf(SOUND_LEMUR, false), progressLemur: progressOf(SOUND_LEMUR),
+  arcsHippo: arcsOf(SOUND_HIPPO), noteHippo: noteOf(SOUND_HIPPO, false), progressHippo: progressOf(SOUND_HIPPO),
 };
+// Futterblase über einem Tier, das Futter entdeckt hat (Dodo, Makak): helle Sprechblase mit Frucht, Spitze unten links
+function bubbleFood() {
+  return `<path d="M3 -8 L-1 -1 L9 -8 Z" fill="#2E7C74" opacity="0.55" transform="translate(2 2)"/>
+    <path d="M2 -9 L16 -31 L30 -30 L33 -14 L22 -8 L9 -8 Z" fill="#2E7C74" opacity="0.55" transform="translate(2 2)"/>
+    <path d="M3 -9 L0 0 L10 -8 Z" fill="#FBF3E4"/>
+    <path d="M2 -10 L4 -27 L16 -32 L30 -30 L33 -15 L22 -8 L9 -8 Z" fill="#FBF3E4"/>
+    <g transform="translate(18 -13) scale(0.95)">${fruit(0).replace(/<ellipse[^>]*\/>/, '')}</g>`;
+}
+fx.bubbleFood = bubbleFood;
+// Staunblase (Dodo wundert sich über die Ralle): dieselbe Blase mit einem kantigen Fragezeichen
+function bubbleWonder() {
+  return `<path d="M3 -8 L-1 -1 L9 -8 Z" fill="#2E7C74" opacity="0.55" transform="translate(2 2)"/>
+    <path d="M2 -9 L16 -31 L30 -30 L33 -14 L22 -8 L9 -8 Z" fill="#2E7C74" opacity="0.55" transform="translate(2 2)"/>
+    <path d="M3 -9 L0 0 L10 -8 Z" fill="#FBF3E4"/>
+    <path d="M2 -10 L4 -27 L16 -32 L30 -30 L33 -15 L22 -8 L9 -8 Z" fill="#FBF3E4"/>
+    <path d="M13 -24 L16 -28 L22 -28 L25 -25 L24.5 -21 L20.5 -18.5 L20 -16 L16.6 -16 L16.8 -19.8 L20.8 -22.4 L21 -24.4 L17.4 -24.6 L16 -22.6 Z" fill="#4C5D72"/>
+    <path d="M16.6 -14.4 L20 -14.4 L19.6 -11.2 L16.4 -11.2 Z" fill="#4C5D72"/>`;
+}
+fx.bubbleWonder = bubbleWonder;
+// „!“ über einem aufgeschreckten Tier: rote Plakette mit weißem Ausrufezeichen (Mitte = Ursprung)
+function alert() {
+  return `<path d="M-8.5 -6 L-3 -10.5 L6 -9.5 L10 -2 L7.5 7 L-1 10.5 L-8.5 6.5 L-10.5 -1 Z" fill="#9E3A28" transform="translate(1.2 1.6)"/>
+    <path d="M-8.5 -6 L-3 -10.5 L6 -9.5 L10 -2 L7.5 7 L-1 10.5 L-8.5 6.5 L-10.5 -1 Z" fill="#D9573F"/>
+    <path d="M-8.5 -6 L-3 -10.5 L6 -9.5 L2 -6.5 L-5 -4 Z" fill="#E9876D"/>
+    <path d="M-1.6 -6.8 L2.2 -6.8 L1.2 2.2 L-0.8 2.2 Z" fill="#FFF7EA"/><circle cx="0.2" cy="5.4" r="1.8" fill="#FFF7EA"/>`;
+}
+fx.alert = alert;
+
 const CELLS = {
   arcsBlue: { CW: 60, CH: 40, FX: 52, FY: 20 }, arcsTeal: { CW: 60, CH: 40, FX: 52, FY: 20 },
   rings: { CW: 56, CH: 36, FX: 28, FY: 18 },
   noteBlue: { CW: 34, CH: 50, FX: 17, FY: 32 }, noteTeal: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progress: { CW: 24, CH: 24, FX: 12, FY: 12 }, progressTort: { CW: 24, CH: 24, FX: 12, FY: 12 },
   arcsTort: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteTort: { CW: 34, CH: 50, FX: 17, FY: 32 },
-  fruit: { CW: 20, CH: 20, FX: 10, FY: 17 },
+  fruit: { CW: 20, CH: 20, FX: 10, FY: 17 }, bubbleFood: { CW: 40, CH: 38, FX: 4, FY: 35 }, bubbleWonder: { CW: 40, CH: 38, FX: 4, FY: 35 }, alert: { CW: 26, CH: 26, FX: 13, FY: 13 },
   progressSkink: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsSkink: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteSkink: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  progressBat: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsBat: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteBat: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  progressRail: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsRail: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteRail: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  progressLemur: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsLemur: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteLemur: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  progressHippo: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsHippo: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteHippo: { CW: 34, CH: 50, FX: 17, FY: 32 },
   liftBack: { CW: 150, CH: 480, FX: 75, FY: 445 }, liftFront: { CW: 150, CH: 480, FX: 75, FY: 445 },
   liftShadow: { CW: 150, CH: 72, FX: 75, FY: 36 }, liftRamp: { CW: 160, CH: 110, FX: 85, FY: 50 },
 };
