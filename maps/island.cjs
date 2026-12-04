@@ -381,14 +381,14 @@ function buildIsland(cfg) {
     }
     return out;
   };
-  const grove =(pred, avoid = [], clear = 120) => {
+  const grove = (pred, avoid = [], clear = 120, minLift = 420, minAvoid = 260) => {
     const { EBONY, SEAT } = require('../stil-tests/forest.cjs');
     const LOW = ['stump', 'log', 'sapling'];
     spots.lemur = spots.lemur || [];
     const flat = (q) => { const [tx, ty] = tileOf(q.x, q.y); return onLandXY(q.x, q.y) && !isHigh(tx, ty) && !isTall(tx, ty) && cd(tx, ty) >= 3 && rd(tx, ty) >= 1; };
     for (let n = 0; n < 3000; n++) {
       const p = randomLand(pred);
-      if (!p || Math.hypot(p.x - lift.x, p.y - lift.y) < 420 || !free(p.x, p.y, clear) || avoid.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 260)) continue;
+      if (!p || Math.hypot(p.x - lift.x, p.y - lift.y) < minLift || !free(p.x, p.y, clear) || avoid.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < minAvoid)) continue;
       const seats = [], a0 = rnd() * Math.PI * 2;
       for (let k = 0; k < 2; k++) for (let m = 0; m < 12; m++) {
         const a = a0 + k * Math.PI + (rnd() - 0.5) * 1.2, d = 110 + rnd() * 40;
@@ -415,6 +415,33 @@ function buildIsland(cfg) {
   };
   const api = { ...ctx, props, rnd, randomLand, put, free, occupy, onLandXY, tileOf, plateauSpot, spots, lift, rampAt, isTall, patches, grove, leafRing };
   cfg.populate(api);
+
+  // Vorrat an Tierplätzen auffüllen (cfg.extraSpots = { dodo: 6, tortoise: 5 }): der Durchlauf wählt daraus zufällig aus.
+  // Eigener Zufall und erst nach allem anderen, damit die Karte selbst gleich bleibt. Dodos kommen paarweise (Grüppchen):
+  // ein neuer Platz neben dem letzten, wenn der noch allein ist, sonst weit weg von allen anderen Dodos.
+  if (cfg.extraSpots) {
+    let s6 = cfg.seed * 19 + 11;
+    const r6 = () => ((s6 = (s6 * 16807) % 2147483647) / 2147483647);
+    const all = () => Object.values(spots).filter(Array.isArray).flat();
+    const far = (p, list, d) => list.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > d);
+    for (const [sp, want] of Object.entries(cfg.extraSpots)) {
+      spots[sp] = spots[sp] || [];
+      const own = spots[sp];
+      for (let n = 0; n < 8000 && own.length < want; n++) {
+        const tx = 2 + Math.floor(r6() * (N - 4)), ty = 2 + Math.floor(r6() * (N - 4));
+        if (!isLand(tx, ty) || isHigh(tx, ty) || isTall(tx, ty) || isLava(tx, ty) || cd(tx, ty) < 3 || rd(tx, ty) < 2) continue;
+        const q = iso(tx, ty), p = { x: Math.round(q.x + (r6() - 0.5) * 20), y: Math.round(q.y + (r6() - 0.5) * 10) };
+        if (!onLandXY(p.x, p.y) || Math.hypot(p.x - lift.x, p.y - lift.y) < 220 || !free(p.x, p.y, sp === 'tortoise' ? 70 : 50)) continue;
+        if (!far(p, all().filter((o) => !own.includes(o)), 140)) continue;
+        if (sp === 'dodo') {
+          const last = own[own.length - 1];
+          if (own.length % 2) { const d = Math.hypot(p.x - last.x, p.y - last.y); if (d < 80 || d > 200) continue; }
+          else if (!far(p, own, 260)) continue;
+        } else if (!far(p, own, 240)) continue;
+        own.push(p); occupy(p.x, p.y, sp === 'tortoise' ? 80 : 60);
+      }
+    }
+  }
 
   // Hohes Gras: dunklerer Grund unter jedem Fleck (aus der Ferne lesbar) und ein Büschel je Kachel (eigener Zufall)
   // Kein hohes Gras unter Tierplätzen und großen Objekten (Büsche, Palmen, Felsen): dort wieder frei

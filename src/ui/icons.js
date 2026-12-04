@@ -56,5 +56,39 @@ export const ICONS = {
     <path d="M16 22 L7 24 L9 29 L16 26 Z" fill="#C96B53"/>
     <circle cx="20" cy="18" r="5.6" fill="#F7EEDC"/><circle cx="20" cy="18" r="3.8" fill="#2C3A44"/>
     <path d="M20 18 L17.6 15.6" stroke="#E8B84E" stroke-width="1.6" stroke-linecap="round"/>`),
+  // Boni aus der Versorgungskapsel (src/supply.js)
+  // Flinke Schuhe: Stiefel mit Tempostrichen
+  bonusSwift: svg(`<path d="M3 15 L11 15 M1 21 L10 21 M4 27 L11 27" stroke="#8FD3CC" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M16 7 L26 7 L26 18 C32 19 36 23 36.5 29 L15 29 Z" fill="#E9876D"/><path d="M15 4 L27 4 L27 9 L15 9 Z" fill="#C96B53"/>
+    <path d="M13 28 L38 28 C39.5 31 38.5 35 35 35 L15.5 35 C12.5 35 11.8 31 13 28 Z" fill="#2C3A44"/>
+    <path d="M26 18 L22 21 M27.5 21.5 L23.5 24.5" stroke="#F7EEDC" stroke-width="1.8" stroke-linecap="round"/>`),
+  // Echo: Note, dahinter zwei schwächere Echos
+  bonusEcho: svg(`<path d="M9 12 Q4 20 9 28 M5 9 Q-1 20 5 31" fill="none" stroke="#8FD3CC" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+    <path d="M31 12 Q36 20 31 28 M35 9 Q41 20 35 31" fill="none" stroke="#8FD3CC" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+    <path d="M20 8 L27 6 L27 11 L20 13 Z" fill="#2E7C74"/><path d="M20 8 L20 26" stroke="#2E7C74" stroke-width="2.6"/>
+    <ellipse cx="17" cy="27" rx="5" ry="4" fill="#3E9E9A" transform="rotate(-20 17 27)"/>`),
+  // Ruhepuls: Herz mit ruhiger Pulslinie
+  bonusCalm: svg(`<path d="M20 34 L6 20 C2 15 4 7 11 7 C15 7 18 9.5 20 13 C22 9.5 25 7 29 7 C36 7 38 15 34 20 Z" fill="#E9876D"/>
+    <path d="M20 34 L6 20 C2 15 4 7 11 7 C9 10 8.5 15 12 19 L22 32 Z" fill="#F2A285"/>
+    <path d="M5 21 L14 21 L17 16 L21 25 L24 21 L35 21" fill="none" stroke="#FFF7EA" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`),
+  // Versorgungskapsel am Fallschirm (Hinweis am Bildschirmrand)
+  drop: svg(`<path d="M4 15 C6 6 13 2 20 2 C27 2 34 6 36 15 Z" fill="#E9876D"/><path d="M20 2 C24 4 26 9 26 15 L14 15 C14 9 16 4 20 2 Z" fill="#FBF3E4"/>
+    <path d="M5 15 L15 27 M35 15 L25 27 M14 15 L17 27 M26 15 L23 27" stroke="#7E8B95" stroke-width="1.2"/>
+    <path d="M13 27 L27 27 L27 37 L13 37 Z" fill="#FBF3E4"/><path d="M20 27 L27 27 L27 37 L20 37 Z" fill="#E3D6BC"/>
+    <path d="M13 30.5 L27 30.5 L27 33 L13 33 Z" fill="#3E9E9A"/><circle cx="20" cy="26" r="1.8" fill="#E8B84E"/>`),
+  // Wetter auf den Karten der Lichtungswahl
+  sun: svg(`<path d="M20 3 L22 9 L18 9 Z M20 37 L22 31 L18 31 Z M3 20 L9 18 L9 22 Z M37 20 L31 18 L31 22 Z M8 8 L13.5 11 L11 13.5 Z
+    M32 32 L26.5 29 L29 26.5 Z M32 8 L29 13.5 L26.5 11 Z M8 32 L11 26.5 L13.5 29 Z" fill="#E8B84E"/>
+    <circle cx="20" cy="20" r="8.5" fill="#E8B84E"/><path d="M20 11.5 A8.5 8.5 0 0 0 20 28.5 Z" fill="#F2CC6E"/>`),
+  changeable: svg(`<path d="M15 3 L16.6 7.5 L13.4 7.5 Z M3 15 L7.5 13.4 L7.5 16.6 Z M6.5 6.5 L10.6 8.8 L8.8 10.6 Z M23.5 6.5 L21.2 10.6 L19.4 8.8 Z" fill="#E8B84E"/>
+    <circle cx="15" cy="15" r="6.5" fill="#E8B84E"/>
+    <path d="M10 33 C5 33 4 26 9.5 25 C10 19 18 17 21 22 C24 17.5 33 19 32 25.5 C37 26 37 33 32 33 Z" fill="#FBF3E4" stroke="#7E8B95" stroke-width="1.6"/>`),
+  rain: svg(`<path d="M9 24 C3 24 3 16 9 15.5 C9.5 8.5 19 6 22 12 C25 7 35 9 33.5 16.5 C38.5 17 38 24 33 24 Z" fill="#9AAAB4"/>
+    <path d="M9 24 C3 24 3 16 9 15.5 C11 19 30 20 33 24 Z" fill="#7E8B95"/>
+    <path d="M12 28 L10 34 M20 28 L18 36 M28 28 L26 34" stroke="#3E9E9A" stroke-width="2.4" stroke-linecap="round"/>`),
+  fog: svg(`<path d="M5 12 L29 12 M10 19 L36 19 M4 26 L28 26 M12 33 L34 33" stroke="#9AAAB4" stroke-width="3.6" stroke-linecap="round"/>`),
+  // Würfel (neu würfeln)
+  die: `<svg viewBox="0 0 24 24" width="24" height="24"><rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="#FBF3E4" stroke="#2C3A44" stroke-width="2.2"/>
+    <circle cx="8" cy="8" r="1.9" fill="#2C3A44"/><circle cx="16" cy="16" r="1.9" fill="#2C3A44"/><circle cx="12" cy="12" r="1.9" fill="#2C3A44"/></svg>`,
   lock: `<svg viewBox="0 0 20 20" width="18" height="18"><path d="M6 9 L6 6 A4 4 0 0 1 14 6 L14 9" fill="none" stroke="#2C3A44" stroke-width="2"/><rect x="4" y="9" width="12" height="9" fill="#2C3A44"/></svg>`,
 };

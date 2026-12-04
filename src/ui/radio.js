@@ -27,10 +27,13 @@ function setText(div, txt, n) {
   const h = document.createElement('span'); h.className = 'hid'; h.textContent = txt.slice(n); div.append(h);
 }
 
+let curEl = null;
 function show(lines, onDone) {
   const el = build();
+  curEl = el;
   ui.append(el);
-  const [L1, L2] = lines;
+  // eine Zeile geht auch (L2 leer), mehr als zwei kommen in die zweite Zeile
+  const L1 = lines[0] || '', L2 = lines.slice(1).join(' ');
   const l1 = el.querySelector('.l1'), l2 = el.querySelector('.l2'), face = el.querySelector('.f');
   const next = el.querySelector('.next'), w2 = el.querySelector('.w2');
   const CPS = 34;                                       // Zeichen pro Sekunde
@@ -63,7 +66,7 @@ function show(lines, onDone) {
     if (st.out) {
       const o = Math.min(1, (now - st.out) / 320);
       y = 26 - 220 * o * o;
-      if (o >= 1) { el.remove(); onDone(); return; }
+      if (o >= 1) { el.remove(); if (curEl === el) onDone(); return; }
     }
     el.style.transform = `translateX(-50%) translateY(${(y - 26) * k}px) scale(${k}) rotate(${wob.toFixed(2)}deg)`;
     el.style.top = `${26 * k}px`;
@@ -89,3 +92,10 @@ export function radio(lines, done, valid) {
   pump();
 }
 export const radioBusy = () => !!cur || queue.length > 0;
+
+// Lichtung zu Ende: laufende und wartende Meldungen weg (sie gehören zur alten Lichtung)
+export function clearRadio() {
+  queue.length = 0;
+  if (curEl) curEl.remove();
+  curEl = null; cur = null;
+}

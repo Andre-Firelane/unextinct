@@ -87,5 +87,78 @@ MAPS.river = {
   ],
 };
 
-const q = new URLSearchParams(location.search).get('map');
-export const MAP_ID = MAPS[q] ? q : 'mauritius';
+// ---------- Durchlauf (plan.md 4) ----------
+// Welche Arten auf welcher Karte leben können und wie viele höchstens (so viele Plätze hat die Karte; Flughunde je Paar,
+// Papageien: ein Schwarm, davon 2 zu fangen). Der Durchlauf würfelt daraus je Lichtung 2 Arten mit zusammen 4–6 Tieren.
+export const HABITAT = {
+  mauritius: { dodo: 3, tortoise: 3, rail: 3, lemur: 1, hippo: 1, flyingfox: 2 },
+  forest: { dodo: 3, tortoise: 3, lemur: 3, flyingfox: 1, parrot: 2 },
+  volcano: { tortoise: 3, skink: 3, flyingfox: 1, parrot: 2 },
+  grassland: { dodo: 3, tortoise: 3, rail: 3, skink: 3, lemur: 1, flyingfox: 1 },
+  river: { dodo: 3, rail: 3, hippo: 1, lemur: 1, parrot: 2, flyingfox: 1 },
+};
+
+// Tiere aus den Plätzen der Karte, je Art so viele wie in counts (Flughunde und Papageien kommen über bats/parrots)
+const PLACE = {
+  dodo: (p, i) => ({ x: p.x, y: p.y, mirror: i % 2 === 0 }),
+  tortoise: (p, i) => ({ x: p.x, y: p.y, mirror: i === 0 }),
+  skink: (p, i) => ({ x: p.x, y: p.y, rock: { x: p.rx, y: p.ry }, mirror: i % 2 === 1 }),
+  rail: (p, i) => ({ x: p.x, y: p.y, patch: p.patch, mirror: i === 1 }),
+  lemur: (p, i) => ({ x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats, mirror: i === 1 }),
+  hippo: (p) => ({ x: p.x, y: p.y, meadow: p.meadow }),
+};
+// mix: im Durchlauf zufällig aus dem Vorrat der Karte wählen (sonst die ersten, wie auf den Testkarten).
+// Die erste Art bekommt einen zufälligen Platz und die nächsten dazu (Dodos bleiben ein Grüppchen); jede weitere Art
+// wohnt bevorzugt in der Nähe der schon gewählten Tiere, damit sich die Arten begegnen (Wechselwirkungen).
+const NEAR = 420;
+export function placeAnimals(spots, counts, mix = false) {
+  const out = [];
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  for (const [sp, n] of Object.entries(counts)) {
+    if (!PLACE[sp]) continue;
+    let list = (spots[sp] || []).slice();
+    if (mix && list.length > n) {
+      if (!out.length) {
+        const start = list[Math.floor(Math.random() * list.length)];
+        list.sort((a, b) => d(a, start) - d(b, start));
+      } else {
+        const near = (p) => Math.min(...out.map((q) => d(p, q)));
+        const score = new Map(list.map((p) => [p, (near(p) < NEAR ? 0 : 1000) + Math.random() * 300 + near(p) * 0.3]));
+        const first = list.reduce((b, p) => (score.get(p) < score.get(b) ? p : b), list[0]);
+        list.sort((a, b) => d(a, first) - d(b, first));
+      }
+    }
+    list.slice(0, n).forEach((p, i) => out.push({ sp, ...PLACE[sp](p, i) }));
+  }
+  return out;
+}
+
+// Einstellungen einer Lichtung im Durchlauf: Karte wie in MAPS, aber Tiere, Flughunde, Papageien und Wetter aus der Karte der Wahl
+export function clearingConfig(card) {
+  const base = MAPS[card.map];
+  return {
+    ...base,
+    counts: card.counts,
+    bats: card.counts.flyingfox || 0,
+    parrots: card.counts.parrot ? 1 : 0,
+    weather: card.weather,
+    animals: (spots) => placeAnimals(spots, card.counts, true),
+  };
+}
+
+// ?map=… spielt eine einzelne Lichtung mit allen Arten der Karte (zum Testen, wie bisher); ohne startet ein Durchlauf
+// ?map=grassland-2 spielt eine bestimmte Insel des Typs (jeder Typ hat mehrere: grassland, grassland-2, …)
+const q = new URLSearchParams(location.search).get('map') || '';
+const qType = q.replace(/-\d+$/, '');
+export const TEST_MAP = MAPS[qType] ? qType : null;
+export const TEST_ISLE = TEST_MAP ? q : null;
+
+// Insel für eine Lichtung: eine des Kartentyps, die genug Plätze für die Tiere der Karte hat; Inseln, die im Durchlauf
+// schon dran waren, kommen erst wieder, wenn keine andere passt
+export function pickIsle(maps, card, used = []) {
+  const fits = (id) => Object.entries(card.counts).every(([sp, n]) => !PLACE[sp] || ((maps[id].spots || {})[sp] || []).length >= n);
+  const all = Object.keys(maps).filter((id) => (maps[id].type || id) === card.map);
+  const ok = all.filter(fits), fresh = ok.filter((id) => !used.includes(id));
+  const list = fresh.length ? fresh : ok.length ? ok : all;
+  return list[Math.floor(Math.random() * list.length)];
+}

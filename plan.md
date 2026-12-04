@@ -101,6 +101,34 @@ Zuflucht (Gegenwart)  →  Expedition (Vergangenheit)  →  zurück in die Zuflu
 3. Ganz am Ende gibt es eine **letzte Lichtung ohne Wahl** mit großer Belohnung (garantiert ein seltenes Tier oder ein Ei). Wer der Spur gefolgt ist, trifft dort einen **Endling** (siehe 4.8).
 4. Rückfahrt in die Gegenwart. Verlieren kann man nicht, man rettet höchstens weniger.
 
+**Im Spiel (4. Dezember 2026, erste Fassung, mit Andre):** Ohne `?map=` startet ein Durchlauf aus **4 Lichtungen**, noch ohne Endling, ohne Arche zwischen den Lichtungen und ohne Laderaum (kein Zuteilen auf Plätze).
+- **Vor jeder Lichtung** (auch der ersten) eine **türkise Tafel mit 2 Karten**: Antippen oder 1/2, neu würfeln mit R oder Knopf (dieselben 2 Würfel wie in der Kapsel). Oben 4 Rauten als Fortschritt, unten die bisher geretteten Tiere (selten/episch mit Stern).
+- **Jede Karte zeigt alles:** Belohnung oben, darunter Kartentyp, Wetter und beide Arten mit Anzahl.
+- **Jede Lichtung hat 2 Arten mit zusammen 4–6 Tieren** (Andre; ersetzt die 3–4 Arten aus 6c). Höchstzahlen je Karte und Art in `HABITAT` (`src/maps.js`); Flughunde zählen je Paar, Papageien als ein Schwarm mit 2 zu fangen.
+- **Belohnungen** (die 2 Karten haben immer verschiedene):
+  - **Garantiert (Wunsch-Art):** eine Art mit ihrer vollen Zahl, z. B. „3 Riesenlemuren“.
+  - **Seltenes Tier:** eine Art hat garantiert ein seltenes Tier, in 20 % der Fälle ein episches (nicht beim Papagei, weil einer des Schwarms davonfliegt). Welche Variante, sieht man erst auf der Lichtung; Prof. EZ kündigt es bei der Begrüßung an.
+  - **Versorgungskapsel:** nur noch mit dieser Karte, höchstens 2 je Durchlauf.
+- Die Begrüßung von Prof. EZ nimmt die erste Zeile der Karte und zählt dann die Tiere dieser Lichtung auf.
+- Kartentypen wiederholen sich nicht direkt hintereinander, und die 2 Karten einer Wahl liegen möglichst auf verschiedenen Kartentypen. Das Wetter wird je Karte aus den Wettern des Kartentyps gewürfelt.
+- **Früher zurück (Andre):** Steht Helena auf der Plattform und es fehlen noch Tiere, fragt eine Tafel „Wirklich zurückkehren? Du hast noch nicht alle Tiere gefangen.“ (Weiter suchen / Hochfahren, Esc/Enter). Mit Ja fährt sie mit den Tieren hoch, die ihr folgen. Die Frage kommt einmal je Betreten der Plattform (`src/ui/confirm.js`).
+- Ist der Aufzug oben, geht es sofort weiter zur Wahl der nächsten Lichtung (keine Tafel „Lichtung geschafft“, kein Funk mehr; Andre). Wartende Funksprüche der alten Lichtung fallen weg.
+- Nach der 4. Lichtung kommt die Tafel „Expedition geschafft“ mit allen geretteten Tieren, dann „Neue Expedition“ (Boni und Würfel zurückgesetzt).
+- Damit 3 + 3 möglich ist, haben die Karten zusätzliche Plätze für Dodos und Schildkröten (`extraSpots`, eigener Zufall nach dem Verteilen; die übrige Karte bleibt gleich). Auf der Plattform ist Platz für 3 Schildkröten und 3 Rallen.
+- Code: `src/expedition.js` (Durchlauf, Karten würfeln), `src/ui/routePanel.js` (Tafeln), `clearingConfig` in `src/maps.js`, `init`/`nextRoute`/`introText` in `ClearingScene.js`.
+- Noch offen: die Arche zwischen den Lichtungen (Blick hinunter), Bedrohung und Rauch, die letzte Lichtung mit großer Belohnung und Endling, Laderaum, Qualität auf dem Schild, Überraschungen (4.4), Tageszeit.
+
+**Kleinere Karten (4. Dezember 2026, Probe Hochgras):** Mit 4–6 Tieren waren die Karten zu groß und zu leer: viel Laufen, kaum Wechselwirkungen. Mehr Tiere sind keine Lösung (wiederholt sich, zu viele Tiere für die Zuflucht). Deshalb:
+- **Etwa halbe Fläche:** Hochgras jetzt 40 statt 60 Kacheln (rund 680 statt 1300 Landkacheln), 3 kleine Plateaus, 3 Grasfelder, 1 Höhle, weniger Deko.
+- **Plateaus haben einen Zweck (Andre):** Auf jedem kleinen Plateau wohnt oben ein Riesenskink (Spalte im warmen Kalk, Sonnenfelsen daneben). Schildkröten leben im Hochgras nur noch unten. Man muss also über die Rampe hinauf, und auf der kleinen Fläche ist Anschleichen wichtiger.
+- **Vorrat an Plätzen statt fester Plätze:** Die Karte legt mehr mögliche Plätze an, als je gebraucht werden (Hochgras: 6 Dodos in 3 Grüppchen, 5 Schildkröten, 5 Rallen, 3 Skinke oben auf den Plateaus, 1 Lemur). Der Durchlauf wählt zufällig daraus (`placeAnimals` in `src/maps.js`): die erste Art an einem zufälligen Platz und die nächsten dazu, die zweite Art bevorzugt in der Nähe (unter 420), damit sich die Arten begegnen.
+- **Alle Kartentypen klein, je 4 Inseln (4. Dezember 2026, Andre: „Mapgröße passt“):** Strand, Wald, Vulkan und Hochgras 40×40 Kacheln, Fluss 42×42 (rund 610–780 Landkacheln). Jede Kartendatei ist eine Bauanleitung mit Startwert (`make(seed)`, `SEEDS` in `maps/*.cjs`); `tools/build-art.cjs` baut je Typ 4 Inseln (`grassland`, `grassland-2` … `-4`). Die Startwerte sind so gewählt, dass die Größe passt und jede Insel einen vollen Vorrat hat. Beim Betreten nimmt die Lichtung eine Insel ihres Typs, die genug Plätze für die Tiere der Karte hat und im Durchlauf noch nicht dran war (`pickIsle` in `src/maps.js`). Testen: `?map=river-3`.
+- **Vorräte je Typ:** Strand 6 Dodos, 3–5 Schildkröten (eine auf dem kleinen Plateau), 2–3 Rallen, Lemur-Hain, Lagune mit Flusspferd. Wald 6 Dodos (3 Paare), 5 Schildkröten, 3 Lemur-Bäume. Vulkan 3–5 Schildkröten, 5 Skinke, 3 Papageienbäume. Hochgras wie oben. Fluss 5–6 Dodos, 3 Rallen, Flusspferd, Lemur-Hain. Allgemein auffüllen: `extraSpots` im Baukasten (Dodos paarweise).
+- Am Fluss sind die Rampen schmal (2 Kacheln), damit auf dem kleinen Plateau eine Wand für die Quelle bleibt.
+- Plateau- und Rampen-Kacheln gibt es je Kartentyp nur einmal als Bildbogen (nicht je Insel).
+- **Offen (Andre):** Weil die Tiere jetzt nah beieinander sind, findet man sie schnell; das entwertet den Robo-Papagei (Rundflug mit Pfeilen). Vorerst so lassen, weiter testen.
+- Testen: `?maps=grassland` bietet im Durchlauf nur diese Karte an, `?map=grassland` spielt sie einzeln.
+
 ### 4.2 Die Bedrohung rückt nur ZWISCHEN den Lichtungen vor
 - **Während einer Lichtung bewegt sie sich nicht.** Es gibt keinen Zeitdruck, man kann in Ruhe beobachten, Rufe aufnehmen und Tiere führen.
 - Rauch am Horizont zeigt, dass sie da ist.
@@ -109,13 +137,15 @@ Zuflucht (Gegenwart)  →  Expedition (Vergangenheit)  →  zurück in die Zuflu
 
 ### 4.3 Was man vor der Wahl sieht
 Über jeder Lichtung hängt ein Schild:
-- **Art der Belohnung** als Symbol: Tiere, seltenes Tier, Ei, neuer Ruf, Gadget-Modul, Zeitenergie, Baumaterial für die Zuflucht
+- **Art der Belohnung** als Symbol: Tiere, seltenes Tier, Ei, neuer Ruf, **Supply Drop** (siehe 4.6), Zeitenergie, Baumaterial für die Zuflucht
 - **Qualität** über Farbe oder Rahmen: normal, gut, selten
 - **Tiere als Umrisse**, wie im Weltenmenü des Zoos
 
-Damit die Wahl knifflig ist, bieten die beiden Lichtungen **verschiedene Arten** von Belohnung, nicht einfach mehr oder weniger. Beispiele: drei Dodos *oder* ein Modul für den Ruf-Rekorder; ein seltenes Tier *oder* ein Ei.
+Damit die Wahl knifflig ist, bieten die beiden Lichtungen **verschiedene Arten** von Belohnung, nicht einfach mehr oder weniger. Beispiele: drei Dodos *oder* ein Supply Drop; ein seltenes Tier *oder* ein Ei.
 
 Der Durchlauf macht die Wahl zusätzlich interessant: Wer schon Leise-Sohlen hat, für den ist die Lichtung mit scheuen Tieren mehr wert. Ist der Aufzug fast voll, wird Energie attraktiver als weitere Tiere.
+
+**Neu würfeln:** Gefallen einem beide Lichtungen nicht, kann man sie neu würfeln. Das geht höchstens 2× pro Durchlauf, zusammen mit dem Neuwürfeln in der Kapsel (siehe 4.6).
 
 ### 4.3b Laderaum: Platz für die ganze Expedition
 - Die Arche hat einen **Laderaum mit festen Plätzen** (Start z. B. 6). Wer einmal oben ist, bleibt bis zur Rückkehr, niemand wird wieder abgegeben.
@@ -136,10 +166,38 @@ Der Durchlauf macht die Wahl zusätzlich interessant: Wer schon Leise-Sohlen hat
 - **Kein Tier kommt zu Schaden.** Man sieht von oben, wie die Tiere ins Dickicht oder ins Wasser fliehen. Dort sind sie nicht mehr erreichbar.
 - Verloren ist nur die Chance in diesem Durchlauf, nie ein Tier.
 
-### 4.6 Gadget-Module (Boni)
-- Unterwegs wählt man Module für die Gadgets, wieder mit der Auswahl **„1 aus 3“** (wie Kisten und Glücksbringer im Zoo).
-- Beispiele: Ruf-Rekorder mit doppelter Reichweite, zwei Rufe gleichzeitig, Tiere laufen schneller hinterher, seltener Ruf lockt seltene Varianten an, ein Laderaum-Platz mehr
-- **Am Ende des Durchlaufs ist das Modul weg, das Gadget bleibt.** Dauerhafte Verbesserungen gibt es nur in der Werkstatt in der Gegenwart.
+### 4.6 Supply Drops und Boni
+Stand 4. Dezember 2026, entschieden mit Andre.
+
+**Zwei getrennte Pools** (im Zoo waren Camp-Karten und Kisten etwas doppelt):
+- **An der Reling (Schild der Lichtung):** Tierarten, garantiert seltene Tiere, Ei, Endling-Spur und als eigene Belohnung **„Supply Drop“**.
+- **In der Kapsel:** nur **Boni**, die **bis zum Ende des Durchlaufs** halten. Später kommen Materialien, Pflanzen und Baupläne dazu.
+- Etwa **höchstens 2 Supply Drops pro Durchlauf**.
+- **Am Ende des Durchlaufs sind die Boni weg, die Gadgets bleiben.** Dauerhafte Verbesserungen gibt es nur in der Werkstatt in der Gegenwart.
+
+**Ablauf:** In der Kapsel wählt man **1 aus 3**. Prof. EZ wirft sie von der Arche ab, sie landet an einem kleinen Fallschirm mit Rauchfahne auf der Lichtung (gleich nach dem Ankommen, „Supply drop incoming!“; Andre, 4. Dezember 2026). Man läuft hin, und sie öffnet sich.
+
+**Die Boni (entschieden):**
+
+| Bonus | Wirkung |
+|---|---|
+| **Flinke Schuhe** | Helena läuft schneller |
+| **Echo** | ein abgespielter Ruf holt auch ein zweites Tier derselben Art in der Nähe (stark, eher selten) |
+| **Werkzeug-Boost** (je Werkzeug eine eigene Karte) | das Werkzeug wirkt länger und ist schneller wieder bereit (z. B. Leise-Sohlen) bzw. wirkt stärker (Futterbeutel: Duft reicht weiter, mehr Früchte) |
+| **Begleiter-Boost** | Fähigkeit des Begleiters hält länger, kürzer aufladen |
+| **Köder** | auf jeder folgenden Lichtung ein Tier mehr |
+| **Ruhepuls** | aufgeschreckte Tiere beruhigen sich schneller |
+| **Frachtnetz** | +1 Laderaum-Platz |
+| **Solarsegel** | jedes gerettete Tier bringt gleich etwas Zeitenergie |
+
+**Regeln:**
+- **Nur Boni, die im Durchlauf nützen (entschieden):** Werkzeug-Boost nur für freigeschaltete Werkzeuge, Begleiter-Boost nur für den gewählten Begleiter.
+- **Doppelt = Stufe II (entschieden):** Bekommt man einen Bonus, den man schon hat, wird er stärker statt verschwendet. Weil es nur etwa 2 Kapseln pro Durchlauf gibt, wäre das reiner Zufall. Deshalb (entschieden): **Ab der zweiten Kapsel ist eine der 3 Karten immer die Stufe II eines Bonus, den man schon hat.** Die Wahl lautet also jedes Mal: ausbauen oder etwas Neues nehmen.
+- **Neu würfeln (entschieden):** kostet nichts, aber **höchstens 2× pro Durchlauf**, gemeinsam für die Lichtungs-Wahl an der Reling und die Karten in der Kapsel. Die übrigen Würfe sieht man an der Reling und in der Kapsel (z. B. 2 kleine Würfel).
+- Vorschlag: Die Qualität auf dem Schild (normal, gut, selten) gilt auch für die Kapsel, z. B. „selten“ = 4 Karten statt 3.
+- Optional später: Werkstatt-Upgrade, das einen dritten Supply Drop pro Durchlauf möglich macht.
+
+**Im Spiel (4. Dezember 2026, testweise):** Im Durchlauf kommt die Kapsel nur mit der Kapsel-Karte (siehe 4.1); auf den Testkarten (`?map=`) hat weiterhin jede Karte eine. 2,5 s nach dem Ankommen kommt der Funk (nach der Begrüßung), dann fällt sie (5 s, Fallschirm, weiße Rauchfahne, Schatten am Boden) an eine erreichbare Stelle (zum Testen nah vor der Plattform). Gelandet steigt Signalrauch auf, dazu gibt es einen Hinweis am Bildschirmrand. Dagegenlaufen öffnet sie: Der Deckel springt ab, das Spiel steht still, die Tafel zeigt 1 aus 3 (Antippen oder 1–3, Neuwürfeln mit R oder Knopf, 2 Würfel). Die gewählten Boni stehen unter der Tierliste. Drin sind die 6 Boni, die schon etwas bewirken: Flinke Schuhe, Echo, Futterbeutel-Boost, Leise-Sohlen-Boost, Papagei-Boost, Ruhepuls. Köder, Frachtnetz und Solarsegel fehlen noch, weil es dafür noch keinen Durchlauf, keinen Laderaum und keine Zeitenergie gibt. Solange es keinen Durchlauf gibt, gilt die offene Seite als Durchlauf: „Nochmal spielen“ behält Boni und Würfel, Neuladen fängt neu an. Code: `src/supply.js` (Daten, Regeln), `src/supplyDrop.js` (Kapsel), `src/ui/supplyPanel.js` (Tafel, Leiste).
 - Optional: tägliche Expedition mit festem Seed
 
 ### 4.7 Bedrohungen je Epoche
@@ -248,7 +306,7 @@ Stand 3. Dezember 2026. Entschieden: kleine Roboter-Begleiter mit viel Persönli
 - Reagiert auf alles: Freude bei jedem Fang, Aufregung bei einem Hinweis (ist als Erster dort), Angst vor großen Tieren, Langeweile, wenn lange nichts passiert, schläft ein, wenn Helena still steht.
 - Ein bisschen kaputt (aus Schrott gebaut): eine lockere Schraube, ab und zu ein Wackelkontakt.
 - **Folgt nicht frei hinterher (entschieden, Andre, 4. Dezember 2026):** Mit mehreren folgenden Tieren wird es sonst zu unruhig. Er ist nie in der Schlange. **Verhalten (entschieden): Mischung.** Er sitzt phasenweise auf Helenas Schulter und schwirrt zwischendurch ein Stück um sie herum. Ausgestaltung (Vorschlag), damit es ruhig bleibt: Schwirren nur in einem kleinen Kreis um Helena (etwa eine Körperlänge), langsam schwebend am Propeller, nie hinter ihr über der Schlange; Phasen: meist Schulter (z. B. 15–25 s), dann ein kurzer Ausflug (4–8 s), dann zurück; je mehr Tiere folgen, desto seltener und kürzer die Ausflüge, beim Fangen, beim Ruf-Aufnehmen und beim Laufen mit vielen Tieren bleibt er sitzen; Rundflug (F) startet immer von der Schulter und endet dort; Reaktionen (Bildblasen, Freude) zeigt er auf der Schulter; steht Helena lange still, schwirrt er öfter (Langeweile) und döst irgendwann auf der Schulter. Frühere Skizze mit drei Möglichkeiten: `stil-tests/robo-parrot-verhalten.png` (Rucksack, Sitzwarte, Aufzug). Der Hund braucht noch eine eigene Lösung.
-- Aussehen: 4 Entwürfe in `stil-tests/robo-parrot-varianten.png` (A Blechdose, B Schrottvogel, C Mini-Heli, D Kofferradio). **Entschieden (4. Dezember 2026): C (Mini-Heli mit Propeller, schwebt ruhig) mit dem Drehknopf-Auge von D, ganz kleine Flügel (flatternde Flügel wären zu unruhig), Solarpaneel auf dem Körper statt daneben.** Gewählt: **E4** = zweifarbig, Kopf türkis mit Drehknopf-Auge, Körper creme mit Gürtel in Koralle, Solarpaneel flach auf dem Rücken, Stummelflügel darunter (E5, also E2 mit E4-Augen, wurde verworfen). Bild `stil-tests/robo-parrot-varianten-E5-E4.png`. **Bewegungen gezeichnet (4. Dezember 2026, noch nicht im Spiel):** sitzen (Propeller dreht langsam wie ein Windrad), schweben, abheben/landen, plappern, Freude, dösen, Umschauen beim Rundflug, dazu sitzen und schweben von hinten (`stil-tests/robo-parrot.cjs`, Vorschau `robo-papagei-*-gross.gif`, Szenen `robo-papagei-schulter-szene.gif` und `robo-papagei-laufen-szene.gif`, alles mit `stil-tests/robo-parrot-anim.sh`). Helenas Figur liefert je Bild den Schulterpunkt (`girl.HAND.shoulder`), damit er beim Laufen mitwippt. **Im Spiel (4. Dezember 2026, `src/robo.js`, Knopf `src/ui/companion.js`):** sitzt auf der Schulter (auch beim Hinunterfahren), Ausflüge alle 15–25 s für 4–8 s auf einer flachen Ellipse um Helena (mit mehr folgenden Tieren seltener und kürzer, ab 3 Tieren beim Laufen gar nicht, nie bei Aufnehmen/Vorspielen/Fangen), steht sie still: öfter, nach 35 s döst er; nach jedem Fang Freude und er plappert den Ruf nach (Note der Art); 3,5 s nach dem ersten Fang fliegt er einmal von selbst den Rundflug, erst danach erscheint der Knopf (F, über dem Gürtel, Ladering 30 s); Rundflug: steigt über Helena, kreist, Pfeile mit Tierbild zu allen Tieren, die noch nicht folgen. Noch offen: Töne (Piepser, blechernes Nachplappern), Bildblasen, Angst vor großen Tieren, Stufen und Module.
+- Aussehen: 4 Entwürfe in `stil-tests/robo-parrot-varianten.png` (A Blechdose, B Schrottvogel, C Mini-Heli, D Kofferradio). **Entschieden (4. Dezember 2026): C (Mini-Heli mit Propeller, schwebt ruhig) mit dem Drehknopf-Auge von D, ganz kleine Flügel (flatternde Flügel wären zu unruhig), Solarpaneel auf dem Körper statt daneben.** Gewählt: **E4** = zweifarbig, Kopf türkis mit Drehknopf-Auge, Körper creme mit Gürtel in Koralle, Solarpaneel flach auf dem Rücken, Stummelflügel darunter (E5, also E2 mit E4-Augen, wurde verworfen). Bild `stil-tests/robo-parrot-varianten-E5-E4.png`. **Bewegungen gezeichnet (4. Dezember 2026, noch nicht im Spiel):** sitzen (Propeller dreht langsam wie ein Windrad), schweben, abheben/landen, plappern, Freude, dösen, Umschauen beim Rundflug, dazu sitzen und schweben von hinten (`stil-tests/robo-parrot.cjs`, Vorschau `robo-papagei-*-gross.gif`, Szenen `robo-papagei-schulter-szene.gif` und `robo-papagei-laufen-szene.gif`, alles mit `stil-tests/robo-parrot-anim.sh`). Helenas Figur liefert je Bild den Schulterpunkt (`girl.HAND.shoulder`), damit er beim Laufen mitwippt. **Im Spiel (4. Dezember 2026, `src/robo.js`, Knopf `src/ui/companion.js`):** sitzt auf der Schulter (auch beim Hinunterfahren), Ausflüge alle 15–25 s für 4–8 s auf einer flachen Ellipse um Helena (mit mehr folgenden Tieren seltener und kürzer, ab 3 Tieren beim Laufen gar nicht, nie bei Aufnehmen/Vorspielen/Fangen), steht sie still: öfter, nach 35 s döst er; nach jedem Fang Freude und er plappert den Ruf nach (Note der Art); 3,Knopf F (über dem Gürtel, Ladering 30 s) von Anfang an (Andre, 4. Dezember 2026); nur im Tutorial (Übungsinsel): hat man ihn bis zum ersten Fang nie losgeschickt, fliegt er 3,5 s danach einmal von selbst; Rundflug: steigt über Helena, kreist, Pfeile mit Tierbild zu allen Tieren, die noch nicht folgen. Noch offen: Töne (Piepser, blechernes Nachplappern), Bildblasen, Angst vor großen Tieren, Stufen und Module.
 
 **In der ersten Minute (Andre: das Coole muss sofort da sein, ohne zu überfordern):**
 Grundsatz: **Alles Coole ist von Anfang an zu sehen, aber es gibt immer nur eine neue Sache zu tun.** Jeder neue Knopf erscheint erst in dem Moment, in dem man ihn braucht (wie schon der Gürtel bei der Schildkröte).
@@ -761,7 +819,7 @@ Offen: Nacht. Das Kanu kommt später (hat noch keine Funktion).
 - Hochgras: 2 Dodos, 2 Schildkröten, 1 Flughund-Paar, 2 Rallen, 1 Lemur (Waldstück), 2 Skinke am Fuß der Kalkplateaus (Spalte und Sonnenplatte aus hellem Kalk; ohne Wetter liegt er immer draußen, „warm auch ohne Sonne“ kommt mit dem Wetter-Durchgang).
 - Offen: Die Begrüßungen von Prof. EZ zählen noch feste Arten auf; mit der Würfel-Verteilung müssen sie allgemein werden oder aus der Tierliste entstehen.
 
-Pro Lichtung werden aus dieser Liste 3–4 Arten ausgewürfelt. Der Flughund ist der Generalist. Jede Karte hat mindestens zwei Arten, die man auch woanders trifft.
+~~Pro Lichtung werden aus dieser Liste 3–4 Arten ausgewürfelt.~~ Geändert am 4. Dezember 2026: 2 Arten mit zusammen 4–6 Tieren (siehe 4.1). Der Flughund ist der Generalist. Jede Karte hat mindestens zwei Arten, die man auch woanders trifft.
 
 ### Wechselwirkungen zwischen den Arten
 
@@ -889,7 +947,7 @@ Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
 - Ausgewachsen sind sie Deko und liefern besseres Futter für den Futterbeutel.
 - Beispiele: Dodobaum (Tambalacoque; keimt erst, wenn Dodos in der Zuflucht leben, nach der alten Geschichte, dass die Samen durch einen Dodo müssen), Ginkgo und Wollemie (lebende Fossilien), Baumfarne, Palmfarne.
 
-**Kisten als Versorgungsabwurf (entschieden):** Statt Kisten wie im Zoo wirft Prof. EZ von der Arche eine **Versorgungskapsel** ab (Supply Drop). Darin ist die Wahl „1 aus 3“ für Module (4.6), denn das sind Science-Fiction-Boni, keine Piratenschätze. Vorschlag: Sie landet an einem kleinen Fallschirm, mit Rauchfahne, irgendwo auf der Lichtung; manchmal mitten im Spiel („Supply drop incoming!“). Höchstens eine pro Lichtung, das Schild zeigt sie.
+**Kisten als Versorgungsabwurf (entschieden):** Statt Kisten wie im Zoo wirft Prof. EZ von der Arche eine **Versorgungskapsel** ab (Supply Drop). Darin ist die Wahl „1 aus 3“ für Boni, denn das sind Science-Fiction-Boni, keine Piratenschätze. Man bekommt sie als Belohnung einer Lichtung (Symbol auf dem Schild), höchstens eine pro Lichtung, etwa 2 pro Durchlauf. Inhalt und Regeln siehe 4.6.
 
 **Verworfen:** Fossilien, aus denen ein Skelett wird. Das passt nicht, denn hier holt man die Tiere lebend.
 

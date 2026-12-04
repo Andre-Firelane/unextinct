@@ -263,14 +263,95 @@ const T = {
   doneTitle: { en: 'Clearing complete', de: 'Lichtung geschafft' },
   // „3 dodos and 2 giant tortoises rescued“ aus den Anzahlen je Art
   doneLine: {
-    en: (c) => `${list(c, { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
-      flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'],
-      parrot: ['broad-billed parrot', 'broad-billed parrots'] }, 'and')} rescued`,
-    de: (c) => `${list(c, { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
-      flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'],
-      parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'] }, 'und')} gerettet`,
+    en: (c) => `${list(c, PLURAL.en, 'and')} rescued`,
+    de: (c) => `${list(c, PLURAL.de, 'und')} gerettet`,
   },
   again: { en: 'Play again', de: 'Nochmal spielen' },
+  // Supply Drop (src/supply.js)
+  dropIncoming: {
+    en: ['Supply drop incoming!', 'I’m sending you something useful. Follow the smoke!'],
+    de: ['Achtung, Versorgungskapsel!', 'Ich schicke dir etwas Nützliches. Folge dem Rauch!'],
+  },
+  dropTitle: { en: 'Supply drop', de: 'Versorgungskapsel' },
+  dropPick: { en: 'Pick one. It lasts the whole expedition.', de: 'Nimm eins. Es hält die ganze Expedition.' },
+  dropPickTouch: { en: 'Tap one. It lasts the whole expedition.', de: 'Tipp eins an. Es hält die ganze Expedition.' },
+  reroll: { en: 'Reroll', de: 'Neu würfeln' },
+  levelUp: { en: 'Level II', de: 'Stufe II' },
+  // ---------- Durchlauf (src/expedition.js, src/ui/routePanel.js) ----------
+  routeTitle: { en: (i, n) => `Clearing ${i} of ${n}`, de: (i, n) => `Lichtung ${i} von ${n}` },
+  routePick: { en: 'Pick a clearing. The other one is lost.', de: 'Wähl eine Lichtung. Die andere geht verloren.' },
+  routePickTouch: { en: 'Tap a clearing. The other one is lost.', de: 'Tipp eine Lichtung an. Die andere geht verloren.' },
+  routeSaved: { en: 'Rescued', de: 'Gerettet' },
+  map_mauritius: { en: 'Beach & Lagoon', de: 'Traumstrand' },
+  map_forest: { en: 'Ebony Forest', de: 'Ebenholzwald' },
+  map_volcano: { en: 'Volcano', de: 'Vulkan' },
+  map_grassland: { en: 'Tall Grass', de: 'Hochgras' },
+  map_river: { en: 'River & Mangrove', de: 'Fluss & Mangrove' },
+  weather_sun: { en: 'Sunny', de: 'Sonne' },
+  weather_changeable: { en: 'Sun & clouds', de: 'Wechselhaft' },
+  weather_rain: { en: 'Rain', de: 'Regen' },
+  weather_fog: { en: 'Fog', de: 'Nebel' },
+  rewardAnimals: { en: 'Guaranteed', de: 'Garantiert' },
+  rewardRare: { en: 'Rare animal', de: 'Seltenes Tier' },
+  rewardEpic: { en: 'Epic animal', de: 'Episches Tier' },
+  rewardDrop: { en: 'Supply drop', de: 'Versorgungskapsel' },
+  rewardDropText: { en: 'Pick 1 of 3 boni', de: '1 aus 3 Boni' },
+  count: { en: (sp, n) => `${n} ${PLURAL.en[sp][n === 1 ? 0 : 1]}`, de: (sp, n) => `${n} ${PLURAL.de[sp][n === 1 ? 0 : 1]}` },
+  // Begrüßung im Durchlauf: erste Zeile der Karte, dann die Tiere dieser Lichtung
+  introRun: {
+    en: (first, c) => [first, `${list(c, PLURAL.en, 'and')} live here. Find them all!`],
+    de: (first, c) => [first, `Hier leben ${list(c, PLURAL.de, 'und')}. Finde sie alle!`],
+  },
+  introRunRare: {
+    en: (tier) => (tier === 'epic' ? 'And my scanner shows something VERY rare!' : 'And my scanner shows something rare!'),
+    de: (tier) => (tier === 'epic' ? 'Und mein Scanner zeigt etwas SEHR Seltenes!' : 'Und mein Scanner zeigt etwas Seltenes!'),
+  },
+  leaveTitle: { en: 'Head back up?', de: 'Wirklich zurückkehren?' },
+  leaveText: { en: 'You haven’t caught all the animals yet.', de: 'Du hast noch nicht alle Tiere gefangen.' },
+  leaveYes: { en: 'Go up', de: 'Hochfahren' },
+  leaveNo: { en: 'Keep looking', de: 'Weiter suchen' },
+  nextClearing: { en: 'Next clearing', de: 'Nächste Lichtung' },
+  runDoneTitle: { en: 'Expedition complete', de: 'Expedition geschafft' },
+  runDoneLine: { en: (n) => `${n} animals rescued`, de: (n) => `${n} Tiere gerettet` },
+  newRun: { en: 'New expedition', de: 'Neue Expedition' },
+  bonus_swift: { en: 'Swift Shoes', de: 'Flinke Schuhe' },
+  bonus_echo: { en: 'Echo', de: 'Echo' },
+  bonus_food: { en: 'Food Bag Boost', de: 'Futterbeutel-Boost' },
+  bonus_soles: { en: 'Quiet Soles Boost', de: 'Leise-Sohlen-Boost' },
+  bonus_robo: { en: 'Parrot Boost', de: 'Papagei-Boost' },
+  bonus_calm: { en: 'Calm Pulse', de: 'Ruhepuls' },
+  bonusText_swift: {
+    en: (v, lv) => (lv > 1 ? 'You walk even faster.' : 'You walk faster.'),
+    de: (v, lv) => (lv > 1 ? 'Du läufst noch schneller.' : 'Du läufst schneller.'),
+  },
+  bonusText_echo: {
+    en: (n) => (n > 1 ? 'Each rescue lures 2 more of its kind nearby.' : 'Each rescue lures 1 more of its kind nearby.'),
+    de: (n) => (n > 1 ? 'Jede Rettung lockt 2 weitere ihrer Art in der Nähe an.' : 'Jede Rettung lockt 1 weiteres ihrer Art in der Nähe an.'),
+  },
+  bonusText_food: {
+    en: (v) => `Fruit smells further. Up to ${v.fruit} at once.`,
+    de: (v) => `Früchte duften weiter. Bis zu ${v.fruit} gleichzeitig.`,
+  },
+  bonusText_soles: {
+    en: (v) => `Sneak for ${v.on} s, ready again after ${v.cd} s.`,
+    de: (v) => `${v.on} s leise, nach ${v.cd} s wieder bereit.`,
+  },
+  bonusText_robo: {
+    en: (v) => `Arrows for ${v.round} s, recharged in ${v.charge} s.`,
+    de: (v) => `Pfeile ${v.round} s lang, nach ${v.charge} s wieder geladen.`,
+  },
+  bonusText_calm: {
+    en: (v, lv) => (lv > 1 ? 'Startled animals calm down much faster.' : 'Startled animals calm down faster.'),
+    de: (v, lv) => (lv > 1 ? 'Erschreckte Tiere beruhigen sich viel schneller.' : 'Erschreckte Tiere beruhigen sich schneller.'),
+  },
+};
+const PLURAL = {
+  en: { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
+    flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'],
+    parrot: ['broad-billed parrot', 'broad-billed parrots'] },
+  de: { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
+    flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'],
+    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'] },
 };
 function list(counts, names, and) {
   const parts = Object.entries(counts).map(([sp, n]) => `${n} ${names[sp][n === 1 ? 0 : 1]}`);

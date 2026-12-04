@@ -186,7 +186,7 @@ const BLOCK = {
   ebony: () => ({ x: 0, y: 0, r: 10 }), sapling: () => ({ x: 0, y: 0, r: 5 }), stump: () => ({ x: 0, y: -2, r: 15 }), log: () => ({ x: 0, y: -2, r: 18 }),
   mangrove: () => ({ x: 0, y: -2, r: 16 }), spring: () => ({ x: 0, y: -4, r: 22 }),
 };
-function addBigMap(id, M) {
+function addBigMap(id, M, type = id) {
   const B = M.bounds, CH = 1024, chunks = [], P = M.palette, T = P.tops.length;
   for (let y = B.y; y < B.y + B.h; y += CH) for (let x = B.x; x < B.x + B.w; x += CH) {
     const w = Math.min(CH, B.x + B.w - x), h = Math.min(CH, B.y + B.h - y);
@@ -200,9 +200,10 @@ function addBigMap(id, M) {
     chunks.push({ key, x: X, y: Y, w: Wd, h: Hd });
   }
   // Höhenstufe: Plateau-Kachel = Bild col*16 + left*8 + right*4 + bx*2 + by; Rampe = dir*(2T) + col*2 + side
-  const tileHigh = `tile-high-${id}`, tileRamp = `tile-ramp-${id}`;
-  sheet(tileHigh, T * 16, terrain.CELL, (p, i) => terrain.highTile(P, i >> 4, (i >> 3) & 1, (i >> 2) & 1, (i >> 1) & 1, i & 1));
-  sheet(tileRamp, 4 * T, terrain.CELL, (p, i) => terrain.ramp(P, Math.floor(i / (2 * T)) ? 'y' : 'x', Math.floor(i / 2) % T, i & 1));
+  // Plateau- und Rampen-Kacheln hängen nur von den Farben ab: ein Bogen je Kartentyp, nicht je Insel
+  const tileHigh = `tile-high-${type}`, tileRamp = `tile-ramp-${type}`;
+  if (id === type) sheet(tileHigh, T * 16, terrain.CELL, (p, i) => terrain.highTile(P, i >> 4, (i >> 3) & 1, (i >> 2) & 1, (i >> 1) & 1, i & 1));
+  if (id === type) sheet(tileRamp, 4 * T, terrain.CELL, (p, i) => terrain.ramp(P, Math.floor(i / (2 * T)) ? 'y' : 'x', Math.floor(i / 2) % T, i & 1));
   const high = M.highTiles.map((q) => ({ x: q.x, y: q.y, f: q.col * 16 + q.left * 8 + q.right * 4 + q.bx * 2 + q.by, ...(q.col === P.lavaTop ? { lava: 1 } : {}) }));
   const ramps = M.rampTiles.map((q) => ({ tx: q.tx, ty: q.ty, x: q.x, y: q.y, dir: q.dir, f: (q.dir === 'y' ? 2 * T : 0) + q.col * 2 + q.side }));
   const props = M.props.map((q) => ({
@@ -213,14 +214,13 @@ function addBigMap(id, M) {
     // Palmen: Kronenpunkt relativ zum Fuß (dort sitzen die Makaken; der Stamm biegt sich dorthin)
     ...(q.kind === 'palm' ? { crown: { x: (q.flip ? -1 : 1) * PALM_V[q.variant][1] * (q.scale || 1), y: -PALM_V[q.variant][0] * (q.scale || 1) } } : {}),
   }));
-  meta.maps[id] = { N: M.N, land: M.land, height: M.height, lava: M.lava, scree: M.scree, tall: M.tall, patches: M.patches, E: M.E, high, ramps, tileHigh, tileRamp,
+  meta.maps[id] = { type, N: M.N, land: M.land, height: M.height, lava: M.lava, scree: M.scree, tall: M.tall, patches: M.patches, E: M.E, high, ramps, tileHigh, tileRamp,
     shallow: P.shallow, deep: P.deep, ...(P.screeLeaves ? { leaves: 1 } : {}), bounds: B, chunks, props, lift: M.lift, spots: M.spots, ...(M.flow ? { flow: M.flow } : {}) };
 }
-addBigMap('mauritius', big);
-addBigMap('volcano', volcano);
-addBigMap('grassland', grassland);
-addBigMap('forest', forest);
-addBigMap('river', riverMap);
+// je Kartentyp mehrere Inseln (eine je Startwert): grassland, grassland-2, … (die Lichtung nimmt eine davon)
+for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap]]) {
+  mod.SEEDS.forEach((seed, i) => addBigMap(i ? `${type}-${i + 1}` : type, i ? mod.make(seed) : mod, type));
+}
 
 // ---- Leben auf der Karte: Blumen (3 Arten), Schmetterlinge (3 Farben × 6 Bilder), Seevogel (8 Bilder) ----
 sheet('prop-flowers', 3, amb.CELLS.flowers, (p, i) => amb.flowers(p, i));

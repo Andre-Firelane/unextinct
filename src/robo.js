@@ -4,6 +4,8 @@
 // Danach lädt er sich über das Solarpaneel wieder auf. Er fängt nie ein Tier und erschreckt keins.
 // Bilder: stil-tests/robo-parrot.cjs (Variante E4), Sitzplatz je Bild aus dem Bau (art.json: girl-*.shoulders).
 
+import { bonus } from './supply.js';
+
 const SCALE = 0.62;                 // Größe im Verhältnis zu Helena
 const TRIP_EVERY = [15, 25];        // so lange sitzt er, dann ein Ausflug …
 const TRIP_LEN = [4, 8];            // … von so vielen Sekunden
@@ -16,6 +18,9 @@ const CHARGE_T = 30;                // so lange lädt das Solarpaneel nach einem
 const DEMO_AFTER = 3.5;             // erste Vorführung: so lange nach dem ersten Fang fliegt er von selbst
 
 const rnd = ([a, b]) => a + Math.random() * (b - a);
+// Papagei-Boost aus der Versorgungskapsel: Pfeile länger, schneller geladen
+const roundT = () => bonus('robo')?.round ?? ROUND.T;
+const chargeT = () => bonus('robo')?.charge ?? CHARGE_T;
 
 export class Robo {
   constructor(scene, CS, FPS) {
@@ -32,7 +37,9 @@ export class Robo {
     this.charge = 1;                 // 1 = Rundflug bereit
     this.roundT = 0;
     this.demo = null;                // Sekunden bis zur Vorführung nach dem ersten Fang
-    this.unlocked = false;           // Knopf erst nach der Vorführung (zeigen statt erklären)
+    this.unlocked = true;            // Knopf von Anfang an (Andre, 4. Dezember 2026)
+    this.used = false;               // schon einmal losgeschickt? Dann keine Vorführung mehr
+    this.tutorial = false;           // nur im Tutorial führt er den Rundflug nach dem ersten Fang einmal von selbst vor
   }
 
   // Schulterpunkt im aktuellen Bild von Helena (Welt-Pixel, ohne Höhenversatz der Plattform)
@@ -50,6 +57,7 @@ export class Robo {
   use() {
     if (this.charge < 1 || this.goal === 'round') return false;
     this.charge = 0;
+    this.used = true;
     this.startRound();
     return true;
   }
@@ -63,7 +71,7 @@ export class Robo {
   // ein Tier wurde gefangen: Freude, dann plappert er den Ruf blechern nach
   caught(sp) {
     if (this.state === 'sit') this.once = { list: ['joy', 'chatter'], sp, i: 0 };
-    if (this.demo === null && !this.unlocked) this.demo = DEMO_AFTER;
+    if (this.tutorial && this.demo === null && !this.used) { this.demo = DEMO_AFTER; this.used = true; }
   }
 
   takeOff(goal) {
@@ -73,11 +81,11 @@ export class Robo {
   update(dt) {
     const s = this.s, g = s.girl, play = s.phase === 'play';
     const n = s.followers.length;
-    if (this.goal !== 'round' && this.charge < 1) this.charge = Math.min(1, this.charge + dt / CHARGE_T);
-    // Vorführung: nach dem ersten Fang fliegt er einmal von selbst, erst danach gibt es den Knopf
+    if (this.goal !== 'round' && this.charge < 1) this.charge = Math.min(1, this.charge + dt / chargeT());
+    // Vorführung (nur Tutorial): nach dem ersten Fang fliegt er einmal von selbst, falls man ihn noch nie losgeschickt hat
     if (this.demo !== null && play && !s.seq) {
       this.demo -= dt;
-      if (this.demo <= 0) { this.demo = null; this.unlocked = true; this.charge = 0; this.startRound(); this.showButton = true; }
+      if (this.demo <= 0) { this.demo = null; if (this.charge >= 1) { this.charge = 0; this.startRound(); } }
     }
     // Ausflüge: nur beim Spielen, nicht während eines Ablaufs (aufnehmen, vorspielen, fangen)
     const calm = !play || s.seq;
@@ -99,7 +107,7 @@ export class Robo {
     }
     if (this.goal === 'round') {
       this.roundT += dt;
-      if (this.roundT > ROUND.T + 1.2 || !play) this.goal = 'back';
+      if (this.roundT > roundT() + 1.2 || !play) this.goal = 'back';
     }
 
     // Bewegung
@@ -179,8 +187,10 @@ export class Robo {
 
   // Ziele für die Pfeile am Bildrand während des Rundflugs: alle Tiere, die noch nicht folgen, mit ihrem Bild
   targets() {
-    if (!this.scanning || this.roundT < 1 || this.roundT > ROUND.T + 1) return [];
+    if (!this.scanning || this.roundT < 1 || this.roundT > roundT() + 1) return [];
+    const groups = new Set();      // Flughund-Paar (eine Palme) und Papageienschwarm: nur ein Pfeil je Gruppe
     return this.s.animals.filter((a) => a.state === 'wild' && !a.leaves)
+      .filter((a) => { const g = a.palm || a.flock; return !g || (!groups.has(g) && groups.add(g)); })
       .map((a) => ({ id: `robo-${a.i}`, x: a.x, y: a.y - 20, img: `art/icon-${a.sp}.svg`, state: 'calm' }));
   }
 

@@ -2,7 +2,7 @@
 // Hinüber kommt man über zwei natürliche Brücken (umgestürzte Stämme, flache Felsplatten) oder oben um die Quelle herum. Am Ufer Schilf (hohes Gras, Versteck der
 // Ralle), an der Mündung Mangroven, ein breites Becken (Wohnung des Zwergflusspferds) mit Trampelpfad zu seiner Schilfweide,
 // Schlammsuhlen, ein Saum aus Ebenholzbäumen am Ufer (Papageien, Lemur). Das Kanu kommt erst später.
-// Tiere: 2 Dodos, 1 Zwergflusspferd, 2 Rotrallen (im Schilf), 1 Riesenlemur (Waldstück), Papageien, Flughunde, Makaken.
+// Klein (42×42 Kacheln, seit 4. Dezember 2026; etwas größer als die anderen, der Fluss braucht Platz). Tierplätze als Vorrat.
 const { buildIsland, iso } = require('./island.cjs');
 const { C } = require('../stil-tests/chars.cjs');
 
@@ -10,8 +10,13 @@ const PALMS = 4;
 // Farben: 0/1 Sand, 2/3 Wiese, 4 Uferboden (dunkler, feucht), 5 Schlamm (Suhle), 6 Trampelpfad, 7 Fels (Plateau)
 const TOPS = ['#E6D6AC', '#DFCFA4', '#7FB283', '#79AC7E', '#6C9A6E', '#8A7356', '#B9A783', '#8F9A7E'];
 
-module.exports = buildIsland({
-  N: 60, seed: 2207, radius: 22, lobes: 0.6, rampReach: 9,
+// Startwerte: je einer eine Insel dieses Typs (tools/build-art.cjs baut alle, die Lichtung nimmt eine davon)
+const SEEDS = [3318, 7853, 4321, 6666];
+
+const make = (seed) => buildIsland({
+  N: 42, seed, radius: 15.5, lobes: 0.6, rampReach: 7,
+  rampWidths: [2, 2],                // schmale Rampen: auf dem kleinen Plateau bleibt Wand für die Quelle
+  extraSpots: { dodo: 6 },
   palette: { tops: TOPS, cliffL: '#A79070', cliffR: '#8C7759', foam: C.foam, surf: '#A5D7CB', shallow: C.shallow, deep: C.deep,
     tallTop: '#4F7D62', leafBase: '#6F8A57' },
   tallColor: 'reed',
@@ -29,7 +34,7 @@ module.exports = buildIsland({
   plateauCenters: ({ N, rnd, cd, c0 }) => {
     for (let n = 0; n < 6000; n++) {
       const tx = 4 + Math.floor(rnd() * (N - 8)), ty = 4 + Math.floor(rnd() * (N - 8));
-      if (cd(tx, ty) >= 7 && tx + ty < 2 * c0 - 12 && Math.abs(tx - ty) > 6) return [[tx, ty, 4.2]];
+      if (cd(tx, ty) >= 5 && tx + ty < 2 * c0 - 8 && Math.abs(tx - ty) > 4) return [[tx, ty, 3.4]];
     }
     return [];
   },
@@ -43,7 +48,7 @@ module.exports = buildIsland({
     let goal = null, best = -1;
     for (let tx = 0; tx < N; tx++) for (let ty = 0; ty < N; ty++) {
       // Ziel ist eine Meerkachel direkt an der Küste: der Lauf endet, sobald er Wasser erreicht
-      if (cd(tx, ty) !== 0 || ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => cd(tx + a, ty + b) === 1) || tx + ty < 2 * c0 + 8) continue;
+      if (cd(tx, ty) !== 0 || ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => cd(tx + a, ty + b) === 1) || tx + ty < 2 * c0 + 5) continue;
       if (Math.sign(tx - ty) === Math.sign(pl.cx - pl.cy) && Math.abs(tx - ty) > 4) continue;
       const d = Math.hypot(tx - pl.cx, ty - pl.cy);
       if (d > best) { best = d; goal = [tx, ty]; }
@@ -53,10 +58,11 @@ module.exports = buildIsland({
     // möglichst in Richtung Mündung. Der Fluss beginnt direkt vor der Wand und läuft erst ein Stück gerade weg.
     const gx = goal[0] - pl.cx, gy = goal[1] - pl.cy, gl = Math.hypot(gx, gy);
     const nearRamp = (tx, ty) => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (rampAt(tx + a, ty + b)) return true; return false; };
+    const besideRamp = (tx, ty) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (rampAt(tx + a, ty + b)) return true; return false; };
     let src = null, sBest = -1e9;
     for (const [hx, hy] of pl.tiles) for (const [dx, dy] of [[1, 0], [0, 1]]) {
       const lx = hx + dx, ly = hy + dy;
-      if (!isHigh(hx, hy) || isHigh(lx, ly) || !isLand(lx, ly) || cd(lx, ly) < 2 || nearRamp(lx, ly)) continue;
+      if (!isHigh(hx, hy) || isHigh(lx, ly) || !isLand(lx, ly) || cd(lx, ly) < 2 || besideRamp(lx, ly)) continue;
       // die Wand soll breit genug sein: die Nachbarn entlang der Wand sind auch Plateau
       const along = dx ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]];
       if (!along.some(([a, b]) => isHigh(hx + a, hy + b) && !isHigh(lx + a, ly + b))) continue;
@@ -85,7 +91,7 @@ module.exports = buildIsland({
       let w = 1.15 + k * 0.5;                                        // wird zur Mündung hin breiter
       if (i < 10) w = 0.75 + 0.4 * (i / 10);                          // an der Quelle schmal (so breit wie der Spalt)
       const dp = Math.abs(i - poolAt);
-      if (dp < 14) w = Math.max(w, 1.15 + 1.6 * Math.cos((dp / 14) * Math.PI / 2));   // Becken
+      if (dp < 11) w = Math.max(w, 1.15 + 1.5 * Math.cos((dp / 11) * Math.PI / 2));   // Becken
       return w;
     };
     const tiles = new Set();
@@ -135,9 +141,9 @@ module.exports = buildIsland({
   tallGrass: ({ N, rnd, ok, rd, river }) => {
     const out = [];
     if (river && river.meadow) out.push([river.meadow[0], river.meadow[1], 2.4]);
-    for (let n = 0; n < 4000 && out.length < 7; n++) {
+    for (let n = 0; n < 4000 && out.length < 5; n++) {
       const tx = 4 + Math.floor(rnd() * (N - 8)), ty = 4 + Math.floor(rnd() * (N - 8));
-      if (!ok(tx, ty) || rd(tx, ty) < 2 || rd(tx, ty) > 4 || out.some((c) => Math.hypot(c[0] - tx, c[1] - ty) < 8)) continue;
+      if (!ok(tx, ty) || rd(tx, ty) < 2 || rd(tx, ty) > 4 || out.some((c) => Math.hypot(c[0] - tx, c[1] - ty) < 7)) continue;
       if (river && onPath(river, tx, ty, 2)) continue;
       out.push([tx, ty, 1.9 + rnd() * 0.9]);
     }
@@ -166,34 +172,34 @@ module.exports = buildIsland({
     }
     // Rotrallen im Schilf (die größten Flecken, nicht die Weide, weit auseinander)
     const hippoPatch = spots.hippo[0] && spots.hippo[0].meadow && spots.hippo[0].meadow.patch;
-    for (const p of patches.filter((q) => q.id !== hippoPatch && q.tiles.length >= 6 && dLift(q) > 300).sort((a, b) => b.tiles.length - a.tiles.length))
-      if (spots.rail.length < 2 && spots.rail.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 400)) spots.rail.push({ x: p.x, y: p.y, patch: p.id });
+    for (const p of patches.filter((q) => q.id !== hippoPatch && q.tiles.length >= 5 && dLift(q) > 220).sort((a, b) => b.tiles.length - a.tiles.length))
+      if (spots.rail.length < 3 && spots.rail.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 260)) spots.rail.push({ x: p.x, y: p.y, patch: p.id });
     // zwei Dodos zusammen auf der Wiese, nicht zu weit vom Aufzug
     for (let n = 0; n < 4000 && spots.dodo.length < 2; n++) {
       const p = randomLand((tx, ty) => cd(tx, ty) >= 3 && dry(tx, ty));
-      if (!p || dLift(p) < 300 || dLift(p) > 800 || !free(p.x, p.y, 70) || !farFrom(p, spots.rail, 220)) continue;
+      if (!p || dLift(p) < 200 || dLift(p) > 560 || !free(p.x, p.y, 70) || !farFrom(p, spots.rail, 150)) continue;
       if (spots.dodo.length === 1 && (Math.hypot(p.x - spots.dodo[0].x, p.y - spots.dodo[0].y) > 200 || !farFrom(p, spots.dodo, 90))) continue;
       spots.dodo.push(p); occupy(p.x, p.y, 70);
     }
     // Waldstück mit Lemur am Ufer, abseits der anderen Tiere
-    grove((tx, ty) => cd(tx, ty) >= 5 && dry(tx, ty) && rd(tx, ty) <= 6, [...spots.dodo, ...spots.rail, ...spots.hippo], 90);
+    grove((tx, ty) => cd(tx, ty) >= 4 && dry(tx, ty) && rd(tx, ty) <= 6, [...spots.dodo, ...spots.rail, ...spots.hippo], 80, 260, 170);
     // Mangroven an der Mündung (Küste nah am Fluss)
     for (let n = 0; n < 400; n++) {
       const p = randomLand((tx, ty) => cd(tx, ty) <= 2 && rd(tx, ty) <= 4 && !isCrossing(tx, ty));
       if (p && free(p.x, p.y, 34) && onLandXY(p.x, p.y)) { put('mangrove', p, { frame: rnd() < 0.5 ? 0 : 1, flip: rnd() < 0.5 }); occupy(p.x, p.y, 34); }
     }
     // Ebenholzbäume als Saum am Ufer (Papageien, Schatten), ein paar im Inneren
-    for (let n = 0; n < 140; n++) {
+    for (let n = 0; n < 65; n++) {
       const p = randomLand((tx, ty) => cd(tx, ty) >= 3 && dry(tx, ty) && rd(tx, ty) >= 3 && (rd(tx, ty) <= 6 || rnd() < 0.1));
       if (p && flat(p) && free(p.x, p.y, 44)) { put('ebony', p, { frame: Math.floor(rnd() * 3), flip: rnd() < 0.5 }); occupy(p.x, p.y, 34); }
     }
     // Palmen an der Küste (Flughunde) und eine bei den Dodos (Makaken)
-    for (let n = 0; n < 50; n++) {
+    for (let n = 0; n < 24; n++) {
       const p = randomLand((tx, ty) => cd(tx, ty) >= 1 && cd(tx, ty) <= 4 && rd(tx, ty) >= 3);
       if (p && free(p.x, p.y, 30) && onLandXY(p.x, p.y)) { put('palm', p, { variant: Math.floor(rnd() * PALMS), phase: rnd(), flip: rnd() < 0.5 }); occupy(p.x, p.y, 34); }
     }
     // Büsche, Farne und Steine am Ufer
-    for (let g = 0; g < 18; g++) {
+    for (let g = 0; g < 8; g++) {
       const c = randomLand((tx, ty) => cd(tx, ty) >= 3 && dry(tx, ty));
       if (!c) continue;
       for (let i = 0, k = 2 + Math.floor(rnd() * 2); i < k; i++) {
@@ -201,17 +207,17 @@ module.exports = buildIsland({
         if (flat(p) && free(p.x, p.y, 26 * s)) { put('bush', p, { scale: +s.toFixed(2), flip: rnd() < 0.5 }); occupy(p.x, p.y, 26 * s); }
       }
     }
-    for (let n = 0; n < 70; n++) {
+    for (let n = 0; n < 32; n++) {
       const p = randomLand((tx, ty) => rd(tx, ty) >= 1 && rd(tx, ty) <= 3 && !isCrossing(tx, ty) && !isTall(tx, ty));
       if (p && flat(p) && free(p.x, p.y, 16)) { put('fern', p, { frame: rnd() < 0.4 ? 1 : 0, flip: rnd() < 0.5 }); occupy(p.x, p.y, 16); }
     }
-    for (let n = 0; n < 30; n++) {
+    for (let n = 0; n < 14; n++) {
       const p = randomLand((tx, ty) => (rd(tx, ty) === 1 || isHigh(tx, ty) || cd(tx, ty) === 1) && !isCrossing(tx, ty));
       const s = 0.6 + rnd() * 0.4;
       if (p && free(p.x, p.y, 20 * s)) { put('rock', p, { scale: +s.toFixed(2), flip: rnd() < 0.5 }); occupy(p.x, p.y, 20 * s); }
     }
     // Blumen und Grasbüschel auf der Wiese
-    for (let g = 0; g < 18; g++) {
+    for (let g = 0; g < 8; g++) {
       const c = randomLand((tx, ty) => cd(tx, ty) >= 3 && dry(tx, ty));
       if (!c) continue;
       const v = rnd() < 0.5 ? 0 : rnd() < 0.5 ? 1 : 2, k = 1 + Math.floor(rnd() * 3);
@@ -220,7 +226,7 @@ module.exports = buildIsland({
         if (flat(p) && free(p.x, p.y, 14)) { put('flowers', p, { variant: v, flip: rnd() < 0.5 }); occupy(p.x, p.y, 14); }
       }
     }
-    for (let n = 0; n < 300; n++) {
+    for (let n = 0; n < 130; n++) {
       const p = randomLand((tx, ty) => cd(tx, ty) >= 2 && !isCrossing(tx, ty));
       if (p && free(p.x, p.y, 4)) put('tuft', p);
     }
@@ -236,6 +242,9 @@ module.exports = buildIsland({
     void plateaus;
   },
 });
+module.exports = make(SEEDS[0]);
+module.exports.make = make;
+module.exports.SEEDS = SEEDS;
 
 // Trampelpfad vom Becken zur Weide: Kacheln auf der Linie, nur an Land (und nicht in der Weide selbst)
 function pathTiles(river) {
