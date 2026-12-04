@@ -35,6 +35,7 @@ export const MAPS = {
 MAPS.volcano = {
   intro: 'introVolcano',
   bats: 1,                           // ein Flughund-Paar in den wenigen Küstenpalmen
+  parrots: 1,                        // Papageienschwarm in großen abgestorbenen Bäumen auf der Asche (Plätze aus der Karte)
   weather: 'changeable',
   animals: (spots) => [
     ...spots.tortoise.slice(0, 2).map((p, i) => ({ sp: 'tortoise', x: p.x, y: p.y, mirror: i === 0 })),
@@ -62,10 +63,27 @@ MAPS.forest = {
   intro: 'introForest',
   monkeys: true,                     // Makaken in Palmen bei den Schildkröten (falls welche nah genug stehen)
   bats: 1,
+  parrots: 1,                        // Papageienschwarm (3 Vögel, 2 zu fangen) in einem Ebenholzbaum, dazu 2 Ausweichbäume
   animals: (spots) => [
     ...spots.dodo.slice(0, 2).map((p, i) => ({ sp: 'dodo', x: p.x, y: p.y, mirror: i % 2 === 0 })),
     ...spots.tortoise.slice(0, 2).map((p, i) => ({ sp: 'tortoise', x: p.x, y: p.y, mirror: i === 0 })),
     ...spots.lemur.slice(0, 2).map((p, i) => ({ sp: 'lemur', x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats, mirror: i === 1 })),
+  ],
+};
+
+// Fluss & Mangrove (Mauritius): ein Fluss teilt die Insel, zwei Furten, Schilf am Ufer, Mangroven an der Mündung.
+// Zwei Dodos, ein Zwergflusspferd im Becken (grast in seiner Schilfweide), zwei Rotrallen im Schilf, ein Lemur im
+// Waldstück am Ufer, Papageien im Ebenholz-Saum, Flughunde in den Küstenpalmen, Makaken (Palme bei den Dodos).
+MAPS.river = {
+  intro: 'introRiver',
+  monkeys: true,
+  bats: 1,
+  parrots: 1,
+  animals: (spots) => [
+    ...spots.dodo.slice(0, 2).map((p, i) => ({ sp: 'dodo', x: p.x, y: p.y, mirror: i % 2 === 0 })),
+    ...(spots.hippo || []).slice(0, 1).map((p) => ({ sp: 'hippo', x: p.x, y: p.y, meadow: p.meadow })),
+    ...(spots.rail || []).slice(0, 2).map((p, i) => ({ sp: 'rail', x: p.x, y: p.y, patch: p.patch, mirror: i === 1 })),
+    ...(spots.lemur || []).slice(0, 1).map((p) => ({ sp: 'lemur', x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats })),
   ],
 };
 

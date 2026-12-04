@@ -7,6 +7,7 @@
 //   --eval "js"      im Spiel ausführen (window.__state = Lichtungs-Szene), mehrfach möglich, in Reihenfolge mit --key;
 //                    ein zurückgegebenes Promise wird abgewartet (z. B. bis ein Dodo folgt)
 //   --map tutorial   Karte (Standard: große Insel)
+//   --weather rain   Wetter erzwingen (rain, sun, changeable; nur wo die Karte es kennt, src/weather.js)
 //   --wait 1500      Millisekunden vor dem Bild
 //   --shots 3        mehrere Bilder im Abstand von --every ms (Dateien -1, -2, …)
 //   --until "js"     statt --wait warten, bis der Ausdruck wahr ist (höchstens 30 s)
@@ -43,6 +44,8 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--until') { opt.until = v; i++; }
   else if (a === '--lang') { opt.lang = v; i++; }
   else if (a === '--map') { opt.map = v; i++; }
+  else if (a === '--weather') { opt.weather = v; i++; }
+  else if (a === '--params') { opt.params = v; i++; }   // weitere URL-Parameter, z. B. variant=E1
 }
 const SIZES = { pc: [1280, 720, false], phone: [844, 390, true], tablet: [1280, 800, true] };
 const [W, H, touch] = SIZES[opt.size] || [...opt.size.split('x').map(Number), false];
@@ -65,7 +68,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   page.on('console', (m) => { if (m.type() === 'error' || m.text().startsWith('[shot]')) console.log('[console]', m.text()); });
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
   try {
-    await page.goto(`http://localhost:${opt.port}/?lang=${opt.lang}${opt.map ? `&map=${opt.map}` : ''}`);
+    await page.goto(`http://localhost:${opt.port}/?lang=${opt.lang}${opt.map ? `&map=${opt.map}` : ''}${opt.weather ? `&weather=${opt.weather}` : ''}${opt.params ? `&${opt.params}` : ''}`);
     await page.waitForFunction(() => window.__state && window.__state.phase === 'play', null, { timeout: 30000 });
     for (const s of opt.steps) {
       if (s.eval) { const r = await page.evaluate(s.eval); if (r !== undefined) console.log('[eval]', JSON.stringify(r)); continue; }

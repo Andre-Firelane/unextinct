@@ -48,5 +48,13 @@ export const ICONS = {
     <path d="M9.5 22.8 L24.5 30.3 M15.5 19.8 L30.5 27.3" stroke="#A06A36" stroke-width="0.9" opacity="0.6"/>
     <path d="M5 21 L20 28.5 L35 21" fill="none" stroke="#8A5A2E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M5 21 L5 25 M20 28.5 L20 32.5 M35 21 L35 25 M12.5 24.8 L12.5 28.8 M27.5 24.8 L27.5 28.8" stroke="#8A5A2E" stroke-width="1.8"/>`),
+  // Robo-Papagei (Begleiter): türkiser Kopf mit Drehknopf-Auge, Hakenschnabel, Propeller
+  robo: svg(`<path d="M20 4 L20 10" stroke="#7E8B95" stroke-width="2"/><path d="M20 5 L6 3.4 L6 6.2 Z M20 5 L34 6.6 L34 3.8 Z" fill="#E9876D"/>
+    <circle cx="20" cy="5" r="1.8" fill="#2C3A44"/>
+    <circle cx="22" cy="21" r="11" fill="#3E9E9A"/><path d="M33 21 A11 11 0 0 1 20 31.8 C25 28 27 22 26 11 A11 11 0 0 1 33 21 Z" fill="#2E7C74"/>
+    <path d="M13 13 C7 13 3 17 3 22 C3 25 4 27.5 6 28.5 C6 25 8 22.5 12 22 L16 22 L16 14 Z" fill="#E9876D"/>
+    <path d="M16 22 L7 24 L9 29 L16 26 Z" fill="#C96B53"/>
+    <circle cx="20" cy="18" r="5.6" fill="#F7EEDC"/><circle cx="20" cy="18" r="3.8" fill="#2C3A44"/>
+    <path d="M20 18 L17.6 15.6" stroke="#E8B84E" stroke-width="1.6" stroke-linecap="round"/>`),
   lock: `<svg viewBox="0 0 20 20" width="18" height="18"><path d="M6 9 L6 6 A4 4 0 0 1 14 6 L14 9" fill="none" stroke="#2C3A44" stroke-width="2"/><rect x="4" y="9" width="12" height="9" fill="#2C3A44"/></svg>`,
 };

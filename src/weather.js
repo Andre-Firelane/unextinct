@@ -1,0 +1,270 @@
+// Wetter je Lichtung. Später würfelt der Durchlauf das Wetter aus (Schild vor der Wahl, plan.md „Tageszeit und Wetter“);
+// bis dahin gilt die Voreinstellung der Karte, zum Testen erzwingt ?weather=rain|fog|sun|changeable eins.
+// Grundregel: Regen = Tiere hören schlechter, Nebel = Tiere sehen schlechter.
+// Regen: Regenschleier, dunkleres Bild, Tropfen mit Spritzern, Ringe auf dem Wasser, Pfützen, die langsam entstehen.
+// Spielwirkung für alle: Krach reicht nur halb so weit (RAIN_NOISE, in makeNoise).
+// Nebel: um Helena herum klar, weiter weg dichter Nebel (Tiere dort nur als graue Umrisse), Nebelbänke ziehen langsam.
+// Hinweise (Noten, „!“, Ringe) liegen über dem Nebel. Spielwirkung: Tiere sehen Helena später (FOG_SEE).
+
+// welches Wetter auf welcher Karte vorkommen kann (Nacht kommt später dazu)
+export const WEATHERS = {
+  tutorial: ['sun'],
+  mauritius: ['sun', 'rain'],                 // Strand
+  forest: ['changeable', 'rain', 'fog'],
+  volcano: ['changeable', 'fog'],             // kein Regen auf dem Vulkan
+  grassland: ['sun', 'changeable', 'rain'],
+  river: ['sun', 'rain', 'fog'],              // laut Plan Regen, Nebel, Nacht; Sonne als Voreinstellung zum Testen
+};
+export const RAIN_NOISE = 0.5;                // so weit reicht Krach im Regen
+export const FOG_SEE = 0.7;                   // so weit sehen Tiere im Nebel (Fluchtradien)
+
+export function pickWeather(mapId, def) {
+  const q = new URLSearchParams(location.search).get('weather');
+  const ok = WEATHERS[mapId] || ['sun'];
+  if (q && ok.includes(q)) return q;
+  if (q) console.warn(`Wetter „${q}“ gibt es auf ${mapId} nicht (${ok.join(', ')})`);
+  return def || 'sun';
+}
+
+const DROPS_PER_PX = 1 / 1700;                // Tropfen je Quadratpixel des sichtbaren Ausschnitts
+const FALL = 560;                             // Fallgeschwindigkeit (Welt-Pixel pro Sekunde)
+const DRIFT = 0.22;                           // Wind von links: so weit nach rechts je Pixel Fall
+const PUDDLE_GROW = 28;                       // so lange, bis die Pfützen voll sind
+const PUDDLE_GRID = 230;                      // etwa eine Pfütze je Feld dieser Größe
+
+export class Rain {
+  constructor(scene) {
+    this.s = scene;
+    this.t = 0;
+    // kühler, dunkler Schleier (zusätzlich zum Wolkenschleier)
+    this.veil = scene.add.rectangle(0, 0, 10, 10, 0x22364A).setOrigin(0).setDepth(1.05e5 + 1).setAlpha(0.16);
+    this.puddleG = scene.add.graphics().setDepth(-8.9e4);       // am Boden, unter allen Figuren
+    this.ringG = scene.add.graphics().setDepth(-8.8e4);         // Ringe in Pfützen und auf dem Land-Spritzern
+    this.waterG = scene.add.graphics().setDepth(-1.05e5);       // Ringe auf dem Meer (unter dem Boden, wie die Wellen)
+    this.dropG = scene.add.graphics().setDepth(1.07e5);         // fallende Tropfen über allem
+    this.drops = [];
+    this.splashes = [];
+    this.puddles = this.makePuddles();
+  }
+
+  // Pfützen: feste Plätze auf ebenem, begehbarem Boden (nicht im hohen Gras, nicht an der Plattform), gleich bei jedem Besuch
+  makePuddles() {
+    const s = this.s, b = s.isl.bounds;
+    const out = [];
+    if (!b) return out;
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let y = b.y; y < b.y + b.h; y += PUDDLE_GRID) for (let x = b.x; x < b.x + b.w; x += PUDDLE_GRID) {
+      // bis zu 6 Versuche je Feld, bis eine Stelle passt
+      let px, py, ok = false;
+      const size = 0.7 + rnd() * 0.7, ph = rnd();
+      for (let k = 0; k < 6 && !ok; k++) {
+        px = x + rnd() * PUDDLE_GRID; py = y + rnd() * PUDDLE_GRID;
+        ok = s.walkable(px, py, 10) && !s.elev(px, py) && !s.tallAt(px, py) && !s.inLift({ x: px, y: py }, 1.6)
+          && s.walkable(px - 20 * size, py, 2) && s.walkable(px + 20 * size, py, 2)
+          && !s.tallAt(px - 20 * size, py) && !s.tallAt(px + 20 * size, py) && !s.tallAt(px, py + 12);
+      }
+      if (!ok) continue;
+      // Umriss: kantiges Vieleck, flach wie der Boden (Höhe halb so groß wie die Breite)
+      const n = 7, pts = [];
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + ph, r = 22 * size * (0.75 + 0.35 * rnd());
+        pts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r * 0.5 });
+      }
+      out.push({ x: px, y: py, size, pts, ph: ph * 10, delay: rnd() * 0.5 });
+    }
+    return out;
+  }
+
+  // wie voll eine Pfütze gerade ist (0 … 1)
+  fill(p) { return Math.max(0, Math.min(1, (this.t / PUDDLE_GROW - p.delay) / (1 - p.delay * 0.6))); }
+  // nächste volle Pfütze (für Tiere, die zu Pfützen wandern)
+  nearestPuddle(p, maxD = 1e9) {
+    let best = null, bd = maxD;
+    for (const q of this.puddles) {
+      const d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d < bd && this.fill(q) > 0.6) { bd = d; best = q; }
+    }
+    return best;
+  }
+  inPuddle(x, y) {
+    for (const q of this.puddles) {
+      const k = this.fill(q);
+      if (k > 0.2 && Math.hypot(x - q.x, (y - q.y) * 2) < 20 * q.size * k) return q;
+    }
+    return null;
+  }
+
+  update(dt) {
+    const s = this.s, v = s.cameras.main.worldView;
+    this.t += dt;
+    this.veil.setSize(v.width + 40, v.height + 40).setPosition(v.x - 20, v.y - 20);
+    this.drawPuddles(v);
+    this.updateDrops(dt, v);
+    this.drawSplashes(dt, v);
+  }
+
+  drawPuddles(v) {
+    const g = this.puddleG;
+    g.clear();
+    for (const p of this.puddles) {
+      if (p.x < v.x - 60 || p.x > v.right + 60 || p.y < v.y - 40 || p.y > v.bottom + 40) continue;
+      const k = this.fill(p);
+      if (k <= 0.02) continue;
+      const pts = p.pts.map((q) => ({ x: p.x + q.x * k, y: p.y + q.y * k }));
+      g.fillStyle(0x4A6B7C, 0.62).fillPoints(pts, true);
+      // heller Himmelsschimmer oben links (Licht der Bilder kommt von oben links)
+      const hi = p.pts.map((q) => ({ x: p.x + (q.x * 0.62 - 3 * p.size) * k, y: p.y + (q.y * 0.55 - 1.5 * p.size) * k }));
+      g.fillStyle(0x9DB8C4, 0.28).fillPoints(hi.slice(3), true);
+      // nasser Rand
+      g.lineStyle(1.4, 0x22323A, 0.35).strokePoints(pts, true);
+      // ab und zu fällt ein Tropfen hinein (Ring)
+      if (k > 0.4 && Math.random() < 0.05) {
+        const a = Math.random() * Math.PI * 2, r = Math.random() * 14 * p.size * k;
+        this.splashes.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r * 0.5, t: 0, kind: 'ring', big: 0.7 });
+      }
+    }
+  }
+
+  updateDrops(dt, v) {
+    const s = this.s, g = this.dropG;
+    const want = Math.round(v.width * v.height * DROPS_PER_PX);
+    // Tropfen gehören zum Ausschnitt: Bodenpunkt relativ zum Ausschnitt, fallen aus der Höhe h
+    while (this.drops.length < want) this.drops.push(this.newDrop(true));
+    if (this.drops.length > want) this.drops.length = want;
+    g.clear();
+    g.lineStyle(1.3, 0xDDEBF4, 0.55);
+    for (const d of this.drops) {
+      d.h -= FALL * dt * d.v;
+      const gx = v.x + d.u * v.width, gy = v.y + d.w * (v.height + 60);
+      if (d.h <= 0) {
+        // Aufprall: auf dem Wasser ein Ring, in einer Pfütze ein Ring, an Land ein kleiner Spritzer
+        if (Math.random() < 0.55) {
+          const land = s.onLand(gx, gy);
+          const kind = !land ? 'sea' : this.inPuddle(gx, gy) ? 'ring' : 'splash';
+          this.splashes.push({ x: gx, y: gy - s.elev(gx, gy), t: 0, kind, big: 0.8 + Math.random() * 0.4 });
+        }
+        Object.assign(d, this.newDrop(false));
+        continue;
+      }
+      // Wind von links: der Tropfen kommt von oben links und fällt nach unten rechts, der Strich zieht hinter ihm her
+      const L = 13 * d.v, x = gx - d.h * DRIFT, y = gy - d.h;
+      if (y < v.y - 30 || y > v.bottom + 20) continue;
+      g.lineBetween(x - L * DRIFT, y - L, x, y);
+    }
+  }
+  newDrop(anyH) {
+    const v = 0.85 + Math.random() * 0.3;
+    return { u: Math.random() * 1.1 - 0.1, w: Math.random(), h: anyH ? Math.random() * 420 : 260 + Math.random() * 200, v };
+  }
+
+  drawSplashes(dt, v) {
+    const r = this.ringG, w = this.waterG;
+    r.clear(); w.clear();
+    this.splashes = this.splashes.filter((p) => (p.t += dt) < (p.kind === 'splash' ? 0.22 : 0.7));
+    for (const p of this.splashes) {
+      if (p.x < v.x - 20 || p.x > v.right + 20 || p.y < v.y - 20 || p.y > v.bottom + 20) continue;
+      if (p.kind === 'splash') {
+        // kleine Krone: zwei kurze Striche nach außen oben
+        const k = p.t / 0.22, a = 1 - k, l = 2 + 3 * k;
+        r.lineStyle(1.2, 0xE4EFF5, 0.6 * a);
+        r.lineBetween(p.x - 1.5, p.y, p.x - 1.5 - l, p.y - l * 0.9);
+        r.lineBetween(p.x + 1.5, p.y, p.x + 1.5 + l, p.y - l * 0.9);
+      } else {
+        // Ring, der wächst und verblasst (flach wie der Boden)
+        const k = p.t / 0.7, rad = (2 + 9 * k) * p.big;
+        const g = p.kind === 'sea' ? w : r;
+        g.lineStyle(1.2, 0xD6E8F0, 0.55 * (1 - k)).strokeEllipse(p.x, p.y, rad * 2, rad);
+      }
+    }
+  }
+
+  destroy() {
+    for (const o of [this.veil, this.puddleG, this.ringG, this.waterG, this.dropG]) o.destroy();
+  }
+}
+
+// ---------- Nebel ----------
+const FOG_CLEAR = 95;                        // so weit um Helena ist es fast klar …
+const FOG_FULL = 245;                         // … ab hier ganz dicht
+const FOG_MAX = 0.88;
+const FOG_FLAT = 0.78;                        // Loch flacher als hoch (Schrägansicht)                         // Deckkraft des dichten Nebels (Tiere dahinter sind noch als Umrisse zu ahnen)
+const FOG_COL = 0xCBD5D6, FOG_RGB = '203,213,214';
+const BANK_GRID = 420;                        // etwa eine Nebelbank je Feld dieser Größe
+const BANK_DRIFT = 9;                         // so schnell ziehen die Bänke nach rechts (Welt-Pixel pro Sekunde)
+
+export class Fog {
+  constructor(scene) {
+    this.s = scene;
+    this.t = 0;
+    const tx = scene.textures;
+    // Loch im Nebel: weicher Kreis, innen fast klar, außen dicht (einmal gezeichnet)
+    if (!tx.exists('fog-hole')) {
+      const N = 512, c = tx.createCanvas('fog-hole', N, N), x = c.getContext();
+      const r0 = FOG_CLEAR / FOG_FULL * N / 2;
+      const gr = x.createRadialGradient(N / 2, N / 2, r0 * 0.4, N / 2, N / 2, N / 2);
+      gr.addColorStop(0, `rgba(${FOG_RGB},0.1)`);
+      gr.addColorStop(r0 / (N / 2), `rgba(${FOG_RGB},0.18)`);
+      gr.addColorStop(1, `rgba(${FOG_RGB},1)`);
+      x.fillStyle = `rgba(${FOG_RGB},1)`; x.fillRect(0, 0, N, N);
+      x.clearRect(0, 0, N, N); x.fillStyle = gr; x.fillRect(0, 0, N, N);
+      c.refresh();
+    }
+    // Nebelbank: weicher, flacher Fleck
+    if (!tx.exists('fog-bank')) {
+      const N = 256, c = tx.createCanvas('fog-bank', N, N), x = c.getContext();
+      const gr = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+      gr.addColorStop(0, 'rgba(240,244,244,0.9)'); gr.addColorStop(0.55, 'rgba(240,244,244,0.45)'); gr.addColorStop(1, 'rgba(240,244,244,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, N, N);
+      c.refresh();
+    }
+    const D = 8.5e4;                            // über allen Figuren, unter Hinweisen (9e4) und Funk
+    this.hole = scene.add.image(0, 0, 'fog-hole').setDepth(D + 1).setAlpha(FOG_MAX);
+    this.rim = scene.add.graphics().setDepth(D + 1);                      // dichter Nebel außerhalb des Lochs
+    this.bankImgs = [];
+    const b = scene.isl.bounds;
+    let seed = 23;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    this.banks = [];
+    for (let y = b.y; y < b.y + b.h; y += BANK_GRID * 0.6) for (let x = b.x; x < b.x + b.w; x += BANK_GRID) {
+      this.banks.push({ x: x + rnd() * BANK_GRID, y: y + rnd() * BANK_GRID * 0.6, s: 0.9 + rnd() * 0.9, a: 0.25 + rnd() * 0.25, ph: rnd() * 6 });
+    }
+    this.bounds = b;
+    this.bankD = D;
+  }
+
+  update(dt) {
+    const s = this.s, v = s.cameras.main.worldView, g = s.girl;
+    this.t += dt;
+    // Loch folgt Helena (Mitte etwas über den Füßen)
+    const cx = g.x, cy = g.y - 20, R = FOG_FULL, RY = FOG_FULL * FOG_FLAT;
+    this.hole.setPosition(cx, cy).setDisplaySize(R * 2, RY * 2);
+    const r = this.rim;
+    r.clear().fillStyle(FOG_COL, FOG_MAX);
+    const L = cx - R, T = cy - RY, Rr = cx + R, B = cy + RY, pad = 40;
+    if (L > v.x - pad) r.fillRect(v.x - pad, v.y - pad, L - v.x + pad, v.height + pad * 2);
+    if (Rr < v.right + pad) r.fillRect(Rr, v.y - pad, v.right + pad - Rr, v.height + pad * 2);
+    const x0 = Math.max(L, v.x - pad), x1 = Math.min(Rr, v.right + pad);
+    if (T > v.y - pad) r.fillRect(x0, v.y - pad, x1 - x0, T - v.y + pad);
+    if (B < v.bottom + pad) r.fillRect(x0, B, x1 - x0, v.bottom + pad - B);
+    // Nebelbänke ziehen langsam nach rechts (am Kartenrand wieder von links), nur die sichtbaren bekommen ein Bild
+    const bd = this.bounds;
+    let n = 0;
+    for (const k of this.banks) {
+      k.x += BANK_DRIFT * dt * (0.7 + 0.3 * k.s);
+      if (k.x > bd.x + bd.w + 200) k.x = bd.x - 200;
+      const w = 300 * k.s, h = 110 * k.s;
+      if (k.x + w / 2 < v.x || k.x - w / 2 > v.right || k.y + h / 2 < v.y || k.y - h / 2 > v.bottom) continue;
+      let img = this.bankImgs[n];
+      if (!img) { img = s.add.image(0, 0, 'fog-bank').setDepth(this.bankD); this.bankImgs.push(img); }
+      n++;
+      img.setVisible(true).setPosition(k.x, k.y + 6 * Math.sin(this.t * 0.3 + k.ph)).setDisplaySize(w, h)
+        .setAlpha(k.a * (0.8 + 0.2 * Math.sin(this.t * 0.4 + k.ph)));
+    }
+    for (let i = n; i < this.bankImgs.length; i++) this.bankImgs[i].setVisible(false);
+  }
+
+  destroy() {
+    for (const o of [this.hole, this.rim, ...this.bankImgs]) o.destroy();
+  }
+}

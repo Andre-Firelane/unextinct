@@ -133,6 +133,26 @@ module.exports = buildIsland({
       const p = randomLand((tx, ty) => grassy(tx, ty) || (cd(tx, ty) >= 3 && rnd() < 0.1));
       if (p && free(p.x, p.y, 4)) put('tuft', p);
     }
+    // Papageienschwarm (am Schluss, damit alle anderen Plätze bleiben): drei große abgestorbene Bäume auf der Asche. Der
+    // Schwarmbaum steht 250–400 von einem Skink (der Alarm reicht bis dorthin), zwei Ausweichbäume 250–450 weiter
+    spots.parrot = [];
+    const ash = (tx, ty) => cd(tx, ty) >= 5 && !grassy(tx, ty) && !isHigh(tx, ty) && !isLava(tx, ty);   // nicht am Kartenrand
+    const dSkink = (p) => Math.min(1e9, ...spots.skink.map((s) => Math.hypot(s.x - p.x, s.y - p.y)));
+    const bigSnag = (p) => { const s = { x: p.x, y: p.y, scale: 1.8, flip: rnd() < 0.5 }; put('snag', s, { scale: s.scale, flip: s.flip }); occupy(p.x, p.y, 40); spots.parrot.push(s); };
+    for (let n = 0; n < 4000 && !spots.parrot.length; n++) {
+      const p = randomLand((tx, ty) => ash(tx, ty) && cd(tx, ty) >= 7);
+      if (!p || Math.hypot(p.x - lift.x, p.y - lift.y) < 380 || dSkink(p) < 250 || dSkink(p) > 400 || !free(p.x, p.y, 50) || !farFrom(p, spots.tortoise, 230)) continue;
+      const alts = [];
+      for (let m = 0; m < 600 && alts.length < 2; m++) {
+        const q = randomLand(ash);
+        if (!q) continue;
+        const d = Math.hypot(q.x - p.x, q.y - p.y);
+        if (d < 250 || d > 450 || !free(q.x, q.y, 50) || !farFrom(q, alts, 200) || dSkink(q) < 200 || Math.hypot(q.x - lift.x, q.y - lift.y) < 300) continue;
+        alts.push(q);
+      }
+      if (alts.length < 2) continue;
+      for (const q of [p, ...alts]) bigSnag(q);
+    }
   },
 });
 module.exports.PALMS = PALMS;

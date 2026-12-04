@@ -138,6 +138,7 @@ const SOUND_BAT = '#A8743E';
 const SOUND_RAIL = '#B5523B';
 const SOUND_LEMUR = '#D98A2B';
 const SOUND_HIPPO = '#B5707E';
+const SOUND_PARROT = '#8E5BA6';   // Breitschnabelpapagei (lila: grau-blau und rot sind schon vergeben)
 const fx = {
   arcsBlue: arcsOf(SOUND_BLUE), arcsTeal: arcsOf(SOUND_TEAL), rings,
   noteBlue: noteOf(SOUND_BLUE, false), noteTeal: noteOf(SOUND_TEAL, true),
@@ -148,6 +149,7 @@ const fx = {
   arcsRail: arcsOf(SOUND_RAIL), noteRail: noteOf(SOUND_RAIL, false), progressRail: progressOf(SOUND_RAIL),
   arcsLemur: arcsOf(SOUND_LEMUR), noteLemur: noteOf(SOUND_LEMUR, false), progressLemur: progressOf(SOUND_LEMUR),
   arcsHippo: arcsOf(SOUND_HIPPO), noteHippo: noteOf(SOUND_HIPPO, false), progressHippo: progressOf(SOUND_HIPPO),
+  arcsParrot: arcsOf(SOUND_PARROT), noteParrot: noteOf(SOUND_PARROT, false), progressParrot: progressOf(SOUND_PARROT),
 };
 // Futterblase über einem Tier, das Futter entdeckt hat (Dodo, Makak): helle Sprechblase mit Frucht, Spitze unten links
 function bubbleFood() {
@@ -189,6 +191,7 @@ const CELLS = {
   progressRail: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsRail: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteRail: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressLemur: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsLemur: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteLemur: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressHippo: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsHippo: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteHippo: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  progressParrot: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsParrot: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteParrot: { CW: 34, CH: 50, FX: 17, FY: 32 },
   liftBack: { CW: 150, CH: 480, FX: 75, FY: 445 }, liftFront: { CW: 150, CH: 480, FX: 75, FY: 445 },
   liftShadow: { CW: 150, CH: 72, FX: 75, FY: 36 }, liftRamp: { CW: 160, CH: 110, FX: 85, FY: 50 },
 };

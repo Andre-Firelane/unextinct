@@ -86,6 +86,24 @@ body.touch .belt kbd { display: none; }
 @keyframes nope { 0%, 100% { transform: none; } 25% { transform: translateX(-5px) rotate(-3deg); } 75% { transform: translateX(5px) rotate(3deg); } }
 @media (max-height: 500px) { .belt { right: 14px; bottom: 14px; zoom: .8; } .action { right: 84px; } .belt .slots { gap: 8px; } }
 
+/* Knopf des Begleiters (Robo-Papagei) über dem Gürtel; Ring = Ladung des Solarpaneels; bei offenem Gürtel weg */
+.companion { position: absolute; right: 22px; bottom: 106px; width: 64px; height: 64px; pointer-events: auto; cursor: pointer; }
+.companion .ring { position: absolute; inset: -7px; border-radius: 50%; --p: 100%;
+  background: conic-gradient(#E8B84E var(--p), rgba(44, 58, 68, .18) 0); }
+.companion .shadow { position: absolute; left: 7px; top: 7px; right: -6px; bottom: -7px; background: #2E7C74; transform: rotate(2deg); }
+.companion .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(-2deg); }
+.companion .ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.companion .ico svg { width: 46px; height: 46px; }
+.companion kbd { position: absolute; left: -8px; top: -8px; font: inherit; font-weight: 700; font-size: 15px; padding: 0 6px 1px; color: #FFF7EA;
+  background: #2C3A44; transform: rotate(-4deg); }
+body.touch .companion kbd { display: none; }
+.companion:not(.ready) .ico { opacity: .45; }
+.companion.ready .ring { background: #4FAE5E; }
+.companion.busy .ring { background: #8FD3CC; }
+.companion.nope { animation: nope .35s; }
+.belt.open ~ .companion, body.belt-open .companion { display: none; }
+@media (max-height: 500px) { .companion { right: 14px; bottom: 96px; zoom: .8; } }
+
 /* HUD oben links: Tierarten der Karte mit „gerettet / vorhanden“ */
 .roster { position: absolute; left: 20px; top: 18px; pointer-events: none; }
 .roster .shadow { position: absolute; left: 7px; top: 7px; right: -6px; bottom: -7px; background: #2E7C74; transform: rotate(1.4deg); }
@@ -107,6 +125,7 @@ body.touch .belt kbd { display: none; }
 .edge-marker .disc::before { content: ''; left: 0; top: 0; border: 3px solid #2E7C74; box-sizing: border-box; }
 .edge-marker .ico { position: absolute; left: -17px; top: -18px; width: 34px; height: 34px; }
 .edge-marker .ico svg { width: 34px; height: 34px; display: block; }
+.edge-marker .ico img { width: 34px; height: 34px; display: block; object-fit: contain; }
 .edge-marker .pointer { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .edge-marker .pointer::after { content: ''; position: absolute; left: 27px; top: -9px;
   border: 9px solid transparent; border-left: 14px solid #2C3A44; border-right: 0;

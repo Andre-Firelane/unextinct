@@ -27,7 +27,7 @@ function leg(c, top, base, col, colD, hide, dir = DIR) {
 
 // Kopf mit Hals, Ursprung am Halsansatz unter dem Panzer. o.open: Maul (0..1), o.eye: 'open'|'blink'|'happy'
 function head(o) {
-  const op = o.open || 0;
+  const op = o.open || 0, T = sk();
   const eye = o.eye === 'none' ? '' : o.eye === 'happy'
     ? `<path d="M-23.6 -10.6 Q-21.6 -13 -19.6 -10.6" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>`
     : o.eye === 'blink'
@@ -54,10 +54,33 @@ function head(o) {
 // über dem Hals leicht aufgebogen, unten läuft ein Rand aus kleinen Randplatten mit gezackter Kante.
 const DOME = 'M-37 -10 L-38 -20 L-34 -33 L-25 -45 L-11 -53 L5 -55 L20 -51 L31 -42 L37 -29 L39 -16 L33 -8 L-30 -7 Z';
 const RIM = 'M-37 -10 L-38 -20 L-33 -17.5 L-24 -14.5 L-10 -13.5 L6 -13.5 L20 -14.5 L31 -16.5 L39 -19 L39 -16 L33 -8 L-30 -7 Z';
-const TONES = {
-  lit: ['#AE9873', '#C2AC85'], mid: ['#917D5D', '#A48F6C'], dark: ['#71604A', '#806E55'],
+// Aussehen (Varianten, siehe tortoise-varianten.cjs). Leer = normale Schildkröte.
+// tones {lit, mid, dark: [Platte, Kern]}, seam (Fugen), rim [vorn, Mitte, hinten], hl (Glanz oben links), skin {skin, skinL, skinD};
+// rays: Strahlen auf jeder Platte (Farbe); moss: Moosflecken; flowers: Blümchen im Moos; saddle: Sattelrücken (vorn hochgebogen,
+// langer Hals)
+const LOOK = {};
+const setLook = (look = {}) => { for (const k of Object.keys(LOOK)) delete LOOK[k]; Object.assign(LOOK, look); };
+const BASE = {
+  tones: { lit: ['#AE9873', '#C2AC85'], mid: ['#917D5D', '#A48F6C'], dark: ['#71604A', '#806E55'] },
+  seam: '#594B38', rim: ['#7C6A50', '#6B5B44', '#5E503B'], hl: '#D2BE97',
 };
-const SEAM = '#594B38';
+const look = () => ({ ...BASE, ...LOOK });
+// Varianten im Spiel (plan.md 5.9, gewählt 4. Dezember 2026, Entwürfe in tortoise-varianten.cjs). Wie beim Dodo.
+const DARK_SKIN = { skin: '#857E74', skinL: '#9B9488', skinD: '#6A645B', rim: '#4E473F' };
+const RARE = {
+  S1: { tier: 'rare', name: { en: 'dark tortoise', de: 'dunkle Schildkröte' }, say: { en: 'a dark tortoise', de: 'eine dunkle Schildkröte' },
+    look: { tones: { lit: ['#5E5850', '#6E675E'], mid: ['#4B463F', '#58524A'], dark: ['#38342F', '#423D37'] }, seam: '#24211E',
+      rim: ['#4A443D', '#3E3A34', '#332F2A'], hl: '#8E8678', skin: DARK_SKIN } },
+  S3: { tier: 'rare', name: { en: 'mossy tortoise', de: 'Moos-Schildkröte' }, say: { en: 'a mossy tortoise', de: 'eine Moos-Schildkröte' },
+    look: { moss: true } },
+  E3: { tier: 'epic', size: 1.25, name: { en: 'ancient giant', de: 'uralte Riesin' }, say: { en: 'an ancient giant', de: 'eine uralte Riesin' },
+    look: { moss: true, flowers: true, tones: { lit: ['#A9A08C', '#BAB29E'], mid: ['#8E8672', '#9F9783'], dark: ['#716A5A', '#7F7867'] },
+      seam: '#575142', rim: ['#7E776A', '#6E685B', '#5F594E'], hl: '#D8D2C0', skin: DARK_SKIN } },
+  E4: { tier: 'epic', name: { en: 'amber tortoise', de: 'Bernstein-Schildkröte' }, say: { en: 'an amber tortoise', de: 'eine Bernstein-Schildkröte' },
+    look: { tones: { lit: ['#D49A44', '#EBBC6C'], mid: ['#B77F32', '#CE9B4E'], dark: ['#8E5E24', '#A47232'] }, seam: '#5A3A18',
+      rim: ['#A86E2A', '#935E22', '#7C4E1C'], hl: '#F6D58E' } },
+};
+const sk = () => ({ ...T, ...(LOOK.skin || {}) });
 const hexPts = (cx, cy, rx, ry, k) => {
   const pts = [];
   for (let i = 0; i < 6; i++) {
@@ -73,44 +96,81 @@ const PLATES = [
   [-24, -22.5, 7.8, 5.4], [-8, -24.5, 8.2, 5.6], [8, -24.5, 8.2, 5.6], [23, -23, 7.8, 5.4], [36, -22, 5.6, 5],
 ];
 const tone = (x, y) => (x > 16 ? 'dark' : x < -6 && y < -26 ? 'lit' : x < -18 ? 'lit' : 'mid');
-let SHELL_SVG = '';
-for (const [x, y, rx, ry] of PLATES) {
-  const [base, core] = TONES[tone(x, y)];
-  SHELL_SVG += `<path d="${hexPts(x, y, rx, ry, 0.9)}" fill="${base}"/><path d="${hexPts(x - 0.6, y - 0.5, rx, ry, 0.5)}" fill="${core}"/>`;
+function platesSvg(L) {
+  let out = '';
+  for (const [x, y, rx, ry] of PLATES) {
+    const [base, core] = L.tones[tone(x, y)];
+    out += `<path d="${hexPts(x, y, rx, ry, 0.9)}" fill="${base}"/>`;
+    if (L.rays) {
+      // Strahlen: vom Kern zu den Ecken der Platte (wie bei der Strahlenschildkröte)
+      for (let i = 0; i < 6; i++) {
+        const a = Math.PI / 6 + i * Math.PI / 3;
+        out += `<path d="M${f(x - 0.6)} ${f(y - 0.5)} L${f(x + Math.cos(a) * rx * 0.72)} ${f(y + Math.sin(a) * ry * 0.72)}" stroke="${L.rays}" stroke-width="1" stroke-linecap="round"/>`;
+      }
+      out += `<path d="${hexPts(x - 0.6, y - 0.5, rx, ry, 0.38)}" fill="${L.rays}"/>`;
+    } else out += `<path d="${hexPts(x - 0.6, y - 0.5, rx, ry, 0.5)}" fill="${core}"/>`;
+  }
+  return out;
 }
 // Randplatten mit gezackter Unterkante (jede Platte unten leicht spitz)
-let RIM_SVG = '';
 const RX = [-37, -30, -23, -16, -9, -2, 5, 12, 19, 26, 33, 39];
-for (let i = 0; i + 1 < RX.length; i++) {
-  const a = RX[i], b = RX[i + 1], m = (a + b) / 2;
-  const topA = -17.5 + (a + 37) * 0.0, yTop = (x) => (x < -33 ? -19 + (x + 37) * 0.4 : -15.5 + Math.abs(x - 0) * 0.04 + (x > 20 ? (x - 20) * 0.16 : 0));
-  const yBot = (x) => -7.5 - (x > 30 ? (x - 30) * 0.15 : 0) - (x < -30 ? (-30 - x) * 0.35 : 0);
-  const col = m > 16 ? '#5E503B' : m < -20 ? '#7C6A50' : '#6B5B44';
-  RIM_SVG += `<path d="M${f(a + 0.5)} ${f(yTop(a) + 0.6)} L${f(b - 0.5)} ${f(yTop(b) + 0.6)} L${f(b - 0.6)} ${f(yBot(b) - 0.8)} L${f(m)} ${f(yBot(m) + 0.6)} L${f(a + 0.6)} ${f(yBot(a) - 0.8)} Z" fill="${col}"/>`;
+function rimSvg(L) {
+  let out = '';
+  for (let i = 0; i + 1 < RX.length; i++) {
+    const a = RX[i], b = RX[i + 1], m = (a + b) / 2;
+    const yTop = (x) => (x < -33 ? -19 + (x + 37) * 0.4 : -15.5 + Math.abs(x - 0) * 0.04 + (x > 20 ? (x - 20) * 0.16 : 0));
+    const yBot = (x) => -7.5 - (x > 30 ? (x - 30) * 0.15 : 0) - (x < -30 ? (-30 - x) * 0.35 : 0);
+    const col = m > 16 ? L.rim[2] : m < -20 ? L.rim[0] : L.rim[1];
+    out += `<path d="M${f(a + 0.5)} ${f(yTop(a) + 0.6)} L${f(b - 0.5)} ${f(yTop(b) + 0.6)} L${f(b - 0.6)} ${f(yBot(b) - 0.8)} L${f(m)} ${f(yBot(m) + 0.6)} L${f(a + 0.6)} ${f(yBot(a) - 0.8)} Z" fill="${col}"/>`;
+  }
+  return out;
 }
-function shell(bob) {
-  return `<g transform="translate(0 ${f(bob)})">
-    <path d="${DOME}" fill="${SEAM}"/>
-    <clipPath id="tsDome"><path d="${DOME}"/></clipPath>
-    <g clip-path="url(#tsDome)">${SHELL_SVG}</g>
-    <path d="${RIM}" fill="${SEAM}"/>
-    ${RIM_SVG}
-    <path d="M-38 -20 L-34 -33 L-25 -45 L-11 -53 L5 -55 L-8 -52 L-22 -44 L-31 -32 L-35.5 -20 Z" fill="#D2BE97" opacity="0.55"/>
-  </g>`;
+// Moos oben auf dem Panzer (feste Flecken), optional mit Blümchen
+const MOSS = [[-8, -51, 7, 2.6], [8, -52.5, 9, 2.6], [-20, -45.5, 5, 2.2], [22, -46, 6, 2.4], [2, -47, 4, 1.8]];
+function mossSvg(L) {
+  let out = '';
+  for (const [x, y, rx, ry] of MOSS) out += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#6E8B3D"/><ellipse cx="${x - 1}" cy="${y - 0.8}" rx="${f(rx * 0.6)}" ry="${f(ry * 0.5)}" fill="#8DAA4F"/>`;
+  if (L.flowers) for (const [x, y, c] of [[-6, -53.5, '#F2E6A0'], [10, -55, '#FFFFFF'], [21, -48, '#F2E6A0'], [-19, -47.5, '#FFFFFF']])
+    out += `<path d="M${x} ${y + 2} L${x} ${y}" stroke="#5C7A32" stroke-width="0.7"/><circle cx="${x}" cy="${y}" r="1.3" fill="${c}"/><circle cx="${x}" cy="${y}" r="0.5" fill="#E8B84E"/>`;
+  return out;
+}
+// Sattelrücken: vorn über dem Hals ist der Panzer hochgebogen (Bogen ausgeschnitten, dunkler Rand am Bogen).
+// side: -1 vorn links (Vorderansicht), +1 rechts (Rückansicht, der Kopf schaut nach rechts weg)
+const SADDLE = (side) => ({ cx: side * 35, cy: -6, rx: 15, ry: 17 });
+function shell(bob, side = -1) {
+  const L = look();
+  const id = `tsDome${side > 0 ? 'B' : ''}`;
+  let body = `<path d="${DOME}" fill="${L.seam}"/>
+    <clipPath id="${id}"><path d="${DOME}"/></clipPath>
+    <g clip-path="url(#${id})">${platesSvg(L)}</g>
+    <path d="${RIM}" fill="${L.seam}"/>
+    ${rimSvg(L)}
+    <path d="M-38 -20 L-34 -33 L-25 -45 L-11 -53 L5 -55 L-8 -52 L-22 -44 L-31 -32 L-35.5 -20 Z" fill="${L.hl}" opacity="0.55"/>
+    ${L.moss ? mossSvg(L) : ''}`;
+  if (L.saddle) {
+    const a = SADDLE(side), sid = `tsSad${side > 0 ? 'B' : ''}`;
+    // alles außer dem Bogen behalten (evenodd), am Bogen ein dunkler Randstreifen
+    body = `<clipPath id="${sid}"><path clip-rule="evenodd" d="M-60 -80 L60 -80 L60 10 L-60 10 Z M${a.cx - a.rx} ${a.cy} A${a.rx} ${a.ry} 0 1 0 ${a.cx + a.rx} ${a.cy} A${a.rx} ${a.ry} 0 1 0 ${a.cx - a.rx} ${a.cy} Z"/></clipPath>
+      <g clip-path="url(#${sid})">${body}
+        <g clip-path="url(#${id})"><ellipse cx="${a.cx}" cy="${a.cy}" rx="${a.rx + 1.6}" ry="${a.ry + 1.6}" fill="none" stroke="${L.rim[0]}" stroke-width="3.2"/></g>
+      </g>`;
+  }
+  return `<g transform="translate(0 ${f(bob)})">${body}</g>`;
 }
 
 // o: bob, roll, near/far (Fußzustände vorn/hinten), head {x,y,rot}, open, eye, hide (0 draußen … 1 ganz drin)
 function pose(o) {
   const h = o.hide || 0;
   const hd = o.head || { x: 0, y: 0, rot: 0 };
-  const hx = hd.x + 22 * h, hy = hd.y + 3 * h, hs = 1.2 * (1 - 0.25 * h);
+  const S = sk(), sad = LOOK.saddle ? 1 : 0;
+  const hx = hd.x + 22 * h - 4 * sad, hy = hd.y + 3 * h - 8 * sad, hs = 1.2 * (1 - 0.25 * h);
   return `<g transform="scale(${SIZE})">
   <ellipse cx="0" cy="0" rx="${f(38 - 2 * h)}" ry="10" fill="${C.ink}" opacity="0.16"/>
   <g transform="rotate(${f(o.roll || 0)} 0 -10)">
-    ${leg(o.farFront, [-12, -14 + o.bob], [-12, -4], T.skinD, T.rim, h)}
-    ${leg(o.farBack, [24, -15 + o.bob], [24, -5], T.skinD, T.rim, h)}
-    ${leg(o.nearBack, [14, -12 + o.bob], [14, 1], T.skin, T.skinD, h)}
-    ${leg(o.nearFront, [-22, -11 + o.bob], [-22, 0], T.skin, T.skinD, h)}
+    ${leg(o.farFront, [-12, -14 + o.bob], [-12, -4], S.skinD, S.rim, h)}
+    ${leg(o.farBack, [24, -15 + o.bob], [24, -5], S.skinD, S.rim, h)}
+    ${leg(o.nearBack, [14, -12 + o.bob], [14, 1], S.skin, S.skinD, h)}
+    ${leg(o.nearFront, [-22, -11 + o.bob], [-22, 0], S.skin, S.skinD, h)}
     <g transform="translate(${f(-26 + hx)} ${f(-14 + hy + o.bob)}) rotate(${f(hd.rot)} 4 0) scale(${f(hs)})">${head({ open: o.open, eye: o.eye })}</g>
     ${shell(o.bob + 3 * h)}
   </g></g>`;
@@ -171,17 +231,17 @@ function joy(p) {
 // ---- Rückansicht: Blick nach oben rechts (weg vom Betrachter) ----
 const DIR_B = [-1, 0.5];
 function poseBack(o) {
-  const hd = o.head || { x: 0, y: 0, rot: 0 };
+  const hd = o.head || { x: 0, y: 0, rot: 0 }, S = sk(), sad = LOOK.saddle ? 1 : 0;
   return `<g transform="scale(${SIZE})">
   <ellipse cx="0" cy="0" rx="38" ry="10" fill="${C.ink}" opacity="0.16"/>
   <g transform="rotate(${f(o.roll || 0)} 0 -10)">
-    <g transform="translate(${f(19 + hd.x)} ${f(-27 + hd.y + o.bob)}) rotate(${f(hd.rot - 16)}) scale(-0.88 0.88)">${head({ eye: 'none' })}</g>
-    ${leg(o.farFront, [-14, -15 + o.bob], [-16, -6], T.skinD, T.rim, 0, DIR_B)}
-    ${leg(o.farBack, [22, -15 + o.bob], [22, -6], T.skinD, T.rim, 0, DIR_B)}
-    ${leg(o.nearBack, [-18, -11 + o.bob], [-18, 0], T.skin, T.skinD, 0, DIR_B)}
-    ${leg(o.nearFront, [16, -11 + o.bob], [17, 1], T.skin, T.skinD, 0, DIR_B)}
-    ${shell(o.bob)}
-    <path d="M-29 ${f(-9 + o.bob)} L-35 ${f(-4 + o.bob)} L-27 ${f(-6 + o.bob)} Z" fill="${T.skinD}"/>
+    <g transform="translate(${f(19 + hd.x + 4 * sad)} ${f(-27 + hd.y + o.bob - 6 * sad)}) rotate(${f(hd.rot - 16)}) scale(-0.88 0.88)">${head({ eye: 'none' })}</g>
+    ${leg(o.farFront, [-14, -15 + o.bob], [-16, -6], S.skinD, S.rim, 0, DIR_B)}
+    ${leg(o.farBack, [22, -15 + o.bob], [22, -6], S.skinD, S.rim, 0, DIR_B)}
+    ${leg(o.nearBack, [-18, -11 + o.bob], [-18, 0], S.skin, S.skinD, 0, DIR_B)}
+    ${leg(o.nearFront, [16, -11 + o.bob], [17, 1], S.skin, S.skinD, 0, DIR_B)}
+    ${shell(o.bob, 1)}
+    <path d="M-29 ${f(-9 + o.bob)} L-35 ${f(-4 + o.bob)} L-27 ${f(-6 + o.bob)} Z" fill="${S.skinD}"/>
   </g></g>`;
 }
 function walkBack(p) {
@@ -197,5 +257,5 @@ function idleBack(p) {
   return poseBack({ bob: -0.3 * (0.5 + 0.5 * br), roll: 0, ...still(), head: { x: 0.8 * br, y: -0.4 * br, rot: 5 * bump(p, 0.4, 0.7) } });
 }
 
-module.exports = { SIZE, pose, walk, idle, hide, eat, call, joy, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, T,
+module.exports = { LOOK, RARE, setLook, SIZE, pose, walk, idle, hide, eat, call, joy, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, T,
   CELL: { CW: 130, CH: 72, FX: 70, FY: 62 } };

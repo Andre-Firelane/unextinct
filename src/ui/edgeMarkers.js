@@ -1,6 +1,6 @@
 // Hinweise am Bildschirmrand (wie die Fallen-Hinweise im Zoo): ein runder Knopf in Richtung jedes Ziels, das gerade nicht
 // im Bild ist, genau auf der Linie von der Bildmitte zum Ziel, mit einem Pfeil dorthin. Im Bild verschwindet er.
-// Allgemeine Zielliste { id, x, y, icon, state }: heute die Plattform, später Rundflug des Robo-Papageis und Spürhund.
+// Allgemeine Zielliste { id, x, y, icon | img, state }: die Plattform und beim Rundflug des Robo-Papageis die Tiere; später der Spürhund.
 // Feste Anzeigen (Tierliste, Funk, Gürtel, Aktionskarte) werden als Rechtecke übergeben; der Hinweis rutscht daneben.
 import { ICONS } from './icons.js';
 
@@ -38,7 +38,9 @@ export class EdgeMarkers {
         this.box.append(el);
         this.els.set(t.id, el);
       }
-      if (el.iconKey !== t.icon) { el.iconKey = t.icon; el.querySelector('.ico').innerHTML = ICONS[t.icon] || ''; }
+      // icon: Name aus ICONS oder img: Bild (z. B. art/icon-dodo.svg, Rundflug des Robo-Papageis)
+      const key = t.img || t.icon;
+      if (el.iconKey !== key) { el.iconKey = key; el.querySelector('.ico').innerHTML = t.img ? `<img src="${t.img}" alt="">` : ICONS[t.icon] || ''; }
       el.classList.toggle('ready', t.state === 'ready');
       el.style.zoom = k === 1 ? '' : k;
 

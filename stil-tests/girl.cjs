@@ -56,7 +56,7 @@ function shoeLayer(draw, id) {
 
 // Position der vorderen Hand im zuletzt gezeichneten Bild (für Werkzeuge in der Hand, siehe tools/build-art.cjs).
 // null = die Hand ist nicht frei (beim Aufnehmen am Ohr).
-const HAND = { near: null };
+const HAND = { near: null, shoulder: null };
 // Punkt aus dem Körper-Teil (bob, roll um 0/-30) in Figur-Koordinaten
 const bodyPt = (p, o) => {
   const a = (o.roll || 0) * Math.PI / 180, x = p[0], y = p[1] + 30;
@@ -100,6 +100,7 @@ function pose(o) {
     <ellipse cx="${f(11 + lx)}" cy="-78" rx="1.5" ry="2.1" fill="${C.ink}"/>
     <path d="M${f(6.4 + lx)} -79.6 L${f(7.6 + lx)} -80.8 M${f(12.3 + lx)} -79.6 L${f(13.5 + lx)} -80.8" stroke="${C.ink}" stroke-width="0.9" stroke-linecap="round"/>`;
   const glow = o.glow || 0;
+  HAND.shoulder = bodyPt([-12, -63.5], o);          // Sitzplatz des Robo-Papageis (linke Schulter, siehe robo-parrot.cjs)
   return `
   <ellipse cx="0" cy="0" rx="16" ry="5.1" fill="${C.ink}" opacity="0.16"/>
   <g transform="translate(0 ${f(o.bob)})">
@@ -243,6 +244,7 @@ function armB(fwd, shoulder, sleeveCol, skin) {
 // o: bob, roll, near/far, armNear/armFar, tail, ant, headRot, glow
 function poseBack(o) {
   const glow = o.glow || 0;
+  HAND.shoulder = bodyPt([-12, -63.5], o);          // Sitzplatz des Robo-Papageis (linke Schulter)
   return `
   <ellipse cx="0" cy="0" rx="16" ry="5.1" fill="${C.ink}" opacity="0.16"/>
   ${legB(o.far, [4.5, -31.5 + o.bob], [4.5, -9], C.skinD, C.creamD, C.creamD)}

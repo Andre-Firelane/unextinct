@@ -21,7 +21,24 @@ const VARIANTS = {
 };
 const VARIANT = { id: 'C' };   // gewählt 3. Dezember 2026: knuffig, rosagrau
 const SIZE = { v: 1 };   // Größe ×1 (Andre, 3. Dezember 2026; die Schildkröte ist dafür 10 % kleiner)
-const V = () => VARIANTS[VARIANT.id];
+// Aussehen seltener Varianten (siehe hippo-varianten-selten.cjs): überschreibt Werte der gewählten Gestalt C (Farben, len,
+// high, head, leg, mud, angular). Dazu Formteile: earK (Ohrgröße), tusks (Hauer), whiskers (Schnurrhaare), tailTuft (Pinsel am
+// Schwanz, Farbe), patches (helle Flecken, Farbe), sweat (roter Schweiß in Tropfen, Farbe)
+const LOOK = {};
+const setLook = (look = {}) => { for (const k of Object.keys(LOOK)) delete LOOK[k]; Object.assign(LOOK, look); };
+const V = () => ({ ...VARIANTS[VARIANT.id], ...LOOK });
+// Varianten im Spiel (plan.md 5.9, gewählt 4. Dezember 2026, Entwürfe in hippo-varianten-selten.cjs). Wie beim Dodo.
+const SLATE = { body: '#5E6670', bodyD: '#4A515A', bodyL: '#76808A', belly: '#C99A92', cheek: '#D9A39A', snout: '#6A727C' };
+const RARE = {
+  S1: { tier: 'rare', name: { en: 'slate hippo', de: 'Schiefer-Flusspferd' }, say: { en: 'a slate hippo', de: 'ein Schiefer-Flusspferd' },
+    look: { ...SLATE, whiskers: true, len: 1.04 } },
+  S2: { tier: 'rare', name: { en: 'muddy hippo', de: 'Schlamm-Flusspferd' }, say: { en: 'a muddy hippo', de: 'ein Schlamm-Flusspferd' },
+    look: { body: '#7C6A5C', bodyD: '#64544A', bodyL: '#93806F', belly: '#B8957E', cheek: '#C99C86', snout: '#86746A', mud: '#5A4636' } },
+  E1: { tier: 'epic', name: { en: 'pink hippo', de: 'rosa Flusspferd' }, say: { en: 'a pink hippo', de: 'ein rosa Flusspferd' },
+    look: { body: '#D99A9A', bodyD: '#C08080', bodyL: '#EDB4B2', belly: '#F6D0C8', cheek: '#F08C8C', snout: '#E0A8A8', sweat: '#D8483A' } },
+  E2: { tier: 'epic', name: { en: 'piebald hippo', de: 'geschecktes Flusspferd' }, say: { en: 'a piebald hippo', de: 'ein geschecktes Flusspferd' },
+    look: { ...SLATE, patches: '#F2E2DC' } },
+};
 
 // Kopf, Ursprung am Hals (rechts hinten am Kopf); Blick nach links. o: rot, eye ('open'|'closed'), mouth (0..1)
 function head(o = {}) {
@@ -29,7 +46,7 @@ function head(o = {}) {
   let s = '';
   // Ohren (klein, rund) und Augenhöcker oben, Nasenhöcker vorn oben: das, was im Wasser herausschaut
   const er = -18 + (o.ear || 0);   // Ohr: + nach hinten angelegt, − aufgestellt
-  s += `<g transform="rotate(${f(er)} -5 -21)"><ellipse cx="-5" cy="-25" rx="3.2" ry="4.6" fill="${v.bodyD}"/><ellipse cx="-5" cy="-24.5" rx="1.6" ry="2.6" fill="${v.cheek}"/></g>`;
+  s += `<g transform="rotate(${f(er)} -5 -21)${v.earK ? ` translate(-5 -21) scale(${v.earK}) translate(5 21)` : ''}"><ellipse cx="-5" cy="-25" rx="3.2" ry="4.6" fill="${v.bodyD}"/><ellipse cx="-5" cy="-24.5" rx="1.6" ry="2.6" fill="${v.cheek}"/></g>`;
   // Schädel und breite Schnauze
   s += v.angular
     ? `<path d="M2 -6 L0 -20 L-8 -24 L-20 -23 L-34 -19 L-38 -12 L-37 -3 L-30 2 L-14 3 L-2 2 Z" fill="${v.body}"/>`
@@ -40,6 +57,8 @@ function head(o = {}) {
   s += `<ellipse cx="-27" cy="-6" rx="7" ry="4.6" fill="${v.cheek}" opacity="0.75"/>`;                                 // Wange
   s += `<path d="M-38 -5 C-34 -3 -26 -2 -18 -2" fill="none" stroke="${v.bodyD}" stroke-width="1.3" stroke-linecap="round"/>`;   // Maul
   if (m > 0.05) s += `<path d="M-38 -5 C-30 ${f(-1 + 7 * m)} -22 ${f(1 + 6 * m)} -16 -2 C-24 -2 -32 -3 -38 -5 Z" fill="#B5626A"/><path d="M-34 -4 L-33 ${f(-1 + 3 * m)} L-31 -3.6 Z" fill="${v.nail}"/>`;
+  if (v.tusks) s += `<path d="M-35.5 -4.2 L-34.6 -9.6 L-33 -4 Z M-29.5 -3.4 L-28.8 -8 L-27.4 -3.2 Z" fill="${v.nail}"/>`;
+  if (v.whiskers) s += `<path d="M-37 -10 l-3.4 -1 M-36.6 -8.4 l-3.6 0.2 M-36 -6.8 l-3.2 1.2 M-31 -10.6 l-1 -3 M-28.6 -10 l0 -3.2" fill="none" stroke="${v.bodyD}" stroke-width="0.7" stroke-linecap="round"/>`;
   // Nasenhöcker mit Nasenlöchern
   const fl = 1 + 0.6 * (o.flare || 0);   // Schnuppern: Nasenlöcher weiten sich
   s += `<ellipse cx="-33" cy="-18.5" rx="5.2" ry="3.6" fill="${v.snout}"/><ellipse cx="-35" cy="-19.5" rx="${f(1.3 * fl)}" ry="${f(0.9 * fl)}" fill="${C.ink}"/><ellipse cx="-31.5" cy="-19.8" rx="${f(1.1 * fl)}" ry="${f(0.8 * fl)}" fill="${C.ink}"/>`;
@@ -97,8 +116,12 @@ function pose(o = {}) {
   r += `<path d="M${bx(30)} ${by(36)} C${bx(42)} ${by(30)} ${bx(44)} ${by(14)} ${bx(38)} ${by(4)} C${bx(40)} ${by(16)} ${bx(38)} ${by(28)} ${bx(30)} ${by(36)} Z" fill="${v.bodyD}"/>`;
   // Schwänzchen (wedelt)
   const ta = (o.tail || 0) * Math.PI / 180, tx = +bx(42), ty = +by(30), ex = tx + 8 * Math.cos(-0.25 + ta), ey = ty + 8 * Math.sin(-0.25 + ta) + 6;
-  r += `<path d="M${f(tx)} ${f(ty)} Q${f(tx + 7)} ${f(ty - 1)} ${f(ex)} ${f(ey)}" fill="none" stroke="${v.bodyD}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${f(ex)}" cy="${f(ey)}" r="1.8" fill="${v.bodyD}"/>`;
+  r += `<path d="M${f(tx)} ${f(ty)} Q${f(tx + 7)} ${f(ty - 1)} ${f(ex)} ${f(ey)}" fill="none" stroke="${v.bodyD}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${f(ex)}" cy="${f(ey)}" r="${v.tailTuft ? 3.4 : 1.8}" fill="${v.tailTuft || v.bodyD}"/>` +
+    (v.tailTuft ? `<path d="M${f(ex)} ${f(ey)} l1.5 4.5 M${f(ex)} ${f(ey)} l-1.6 4.2 M${f(ex)} ${f(ey)} l3.6 2.6" stroke="${v.tailTuft}" stroke-width="1.2" stroke-linecap="round"/>` : '');
   const blob = (x, y, rr) => `<path d="M${f(x - rr)} ${f(y)} q${f(rr * 0.3)} ${f(-rr * 0.9)} ${f(rr)} ${f(-rr * 0.7)} q${f(rr * 0.8)} ${f(-rr * 0.2)} ${f(rr)} ${f(rr * 0.6)} q${f(-rr * 0.2)} ${f(rr * 0.8)} ${f(-rr)} ${f(rr * 0.7)} q${f(-rr * 0.8)} ${f(-rr * 0.1)} ${f(-rr)} ${f(-rr * 0.6)} Z" fill="${v.mud}" opacity="0.75"/>`;
+  const spot = (x, y, rx, ry, col) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${col}"/>`;
+  if (v.patches) r += spot(+bx(-14), +by(28), 9, 6, v.patches) + spot(+bx(14), +by(20), 11, 8, v.patches) + spot(+bx(32), +by(30), 5, 4, v.patches) + spot(+bx(-2), +by(12), 5, 3.4, v.patches);
+  if (v.sweat) for (const [x, y] of [[-20, 34], [-6, 38], [8, 39], [22, 36], [-12, 26], [14, 30], [30, 24]]) r += spot(+bx(x), +by(y), 1.3, 1.8, v.sweat) + spot(+bx(x) - 0.4, +by(y) - 0.6, 0.45, 0.6, '#FFFFFF');
   if (v.mud) r += blob(+bx(-18), +by(5), 4) + blob(+bx(-8), +by(9), 2.4) + blob(+bx(22), +by(6), 3.4) + blob(+bx(30), +by(14), 2);
   if (!o.back) r += headSvg;
   s += `<g transform="rotate(${f(o.lean || 0)} 0 ${f(y0 - 18)})">${r}</g>`;
@@ -222,7 +245,7 @@ const ANIM = {
   float: W(floatO), swim: W(swimO), dive: W(diveO),
 };
 
-module.exports = { VARIANTS, VARIANT, SIZE, TRAVEL, head, pose, water, ...ANIM,
+module.exports = { VARIANTS, VARIANT, LOOK, RARE, setLook, SIZE, TRAVEL, head, pose, water, ...ANIM,
   icon: () => { VARIANT.id = 'C'; return pose({ shadow: false }); },
   // Zellen nach gemessenen Umrissen aller Bilder (Kopf beim Rufen und Erschrecken oben, Kopf beim Grasen vorn) mit etwas Rand
   CELLS: { float: { CW: 130, CH: 70, FX: 66, FY: 50 }, swim: { CW: 130, CH: 70, FX: 66, FY: 50 }, dive: { CW: 130, CH: 70, FX: 66, FY: 50 } },

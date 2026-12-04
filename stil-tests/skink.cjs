@@ -9,6 +9,27 @@ const { TAU, f, bump, footCycle } = require('./rig.cjs');
 const K = { back: '#B08452', backL: '#CBA06A', flank: '#8B6238', belly: '#EAD7AE', dot: '#6E4C2B', speck: '#E3C08A',
   legN: '#9E7446', legD: '#7A5532', toe: '#5C3F24', mouth: '#5C3A28', tongue: '#D9573F' };
 
+// Aussehen (Varianten, siehe skink-varianten.cjs). Leer = normaler Skink. colors überschreiben K; head/tail: eigene
+// Farben für Kopf bzw. Schwanz {back, backL, flank}; bands: dunkle Querbänder (Farbe); stripes: helle Längsstreifen (Farbe);
+// dots: false = ohne Tupfen
+const LOOK = {};
+const setLook = (look = {}) => { for (const k of Object.keys(LOOK)) delete LOOK[k]; Object.assign(LOOK, look); };
+let KK = K;   // Farben der gerade gezeichneten Pose
+// Varianten im Spiel (plan.md 5.9, gewählt 4. Dezember 2026, Entwürfe in skink-varianten-selten.cjs). Wie beim Dodo.
+const RARE = {
+  S1: { tier: 'rare', name: { en: 'olive skink', de: 'Oliv-Skink' }, say: { en: 'an olive skink', de: 'ein Oliv-Skink' },
+    look: { colors: { back: '#8A8A4E', backL: '#A3A262', flank: '#6A6B3A', dot: '#4E4F2A', speck: '#C9C58A', legN: '#7E7E46', legD: '#5F6034', toe: '#45462A' } } },
+  S2: { tier: 'rare', name: { en: 'banded skink', de: 'gebänderter Skink' }, say: { en: 'a banded skink', de: 'ein gebänderter Skink' },
+    look: { bands: '#5E3F22', dots: false } },
+  // Rotkopf: dunkler Körper und leuchtender Kopf, damit der Kopf klar heraussticht (Andre: Kontrast stärker)
+  E2: { tier: 'epic', name: { en: 'red-headed skink', de: 'Rotkopf-Skink' }, say: { en: 'a red-headed skink', de: 'ein Rotkopf-Skink' },
+    look: { colors: { back: '#6E5038', backL: '#84624A', flank: '#523A28', dot: '#3A2818', speck: '#C8A47A', legN: '#664A34', legD: '#4E3828', toe: '#33241A' },
+      head: { back: '#F2662A', backL: '#FF8C4A', flank: '#C94E1C', belly: '#FFD2A8', dot: '#8A3A16' } } },
+  E4: { tier: 'epic', name: { en: 'striped skink', de: 'Streifen-Skink' }, say: { en: 'a striped skink', de: 'ein Streifen-Skink' },
+    look: { stripes: '#F0E0B0', dots: false, colors: { back: '#4A3A2C', backL: '#5C4A3A', flank: '#3A2E24', legN: '#4A3A2C', legD: '#3A2E24', toe: '#2A211A' },
+      tail: { back: '#3F7FC8', backL: '#64A0E0', flank: '#2F62A0' } } },
+};
+
 const poly = (pts, col) => `<path d="M${pts.map((p) => `${f(p[0])} ${f(p[1])}`).join(' L')} Z" fill="${col}"/>`;
 const range = (a, b, st) => { const r = []; for (let x = a; x <= b + 1e-9; x += st) r.push(x); return r; };
 const side = (xs, top, bot) => [...xs.map((x) => [x, top(x)]), ...xs.slice().reverse().map((x) => [x, bot(x)])];
@@ -32,7 +53,7 @@ function leg(hip, foot, col, colD, w, hind, splay = 0) {
   const knee = [hip[0] + d * 3.2 * k * (1 - 0.4 * splay), hip[1] + (fy - hip[1]) * (0.45 + 0.3 * splay)];
   const t = hind ? 1 : -1;
   const toes = [[t * 5.2, -0.2], [t * 4.4, -1.6], [t * 3.4, 1]].map(([tx, ty]) =>
-    `<path d="M${f(fx)} ${f(fy)} L${f(fx + tx * k)} ${f(fy + ty * k)}" stroke="${K.toe}" stroke-width="${f(1.1 * k)}" stroke-linecap="round"/>`).join('');
+    `<path d="M${f(fx)} ${f(fy)} L${f(fx + tx * k)} ${f(fy + ty * k)}" stroke="${KK.toe}" stroke-width="${f(1.1 * k)}" stroke-linecap="round"/>`).join('');
   return seg(hip, knee, w * 0.62, w * 0.48, col) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="${f(w * 0.48)}" fill="${col}"/>` +
     seg(knee, foot, w * 0.45, w * 0.36, colD) + toes + `<circle cx="${f(fx)}" cy="${f(fy)}" r="${f(w * 0.42)}" fill="${colD}"/>`;
 }
@@ -48,6 +69,8 @@ const STAND = { u: 0, lift: 0 };
 // legs: { nf, nb, ff, fb } Fußzustände {u, lift} (n = nah, f = fern, f/b = Vorder-/Hinterbein)
 // back = Rückansicht (gespiegelt, mehr Rücken, kein Bauch, kein Gesicht)
 function pose(o = {}, back = false) {
+  KK = { ...K, ...(LOOK.colors || {}) };
+  const HC = { ...KK, ...(LOOK.head || {}) }, TC = { ...KK, ...(LOOK.tail || {}) };
   const rise = o.rise || 0, low = o.low || 0, br = o.breath || 0, legs = o.legs || {};
   // Vorderkörper hebt sich (vor x = -6 immer mehr), beim Dösen sinkt alles auf den Boden; der Schwanz kann sich heben
   const lift = (x) => (x < -6 ? rise * 7 * Math.min(1, (-6 - x) / 14) : 0) - low * (x < 16 ? 2.2 : 1) * Math.min(1, (34 - x) / 18);
@@ -68,35 +91,48 @@ function pose(o = {}, back = false) {
   const shadow = `<ellipse cx="1" cy="0" rx="${f(34 + 2 * low - bob * 0.6)}" ry="${f(5 - bob * 0.08)}" fill="${C.ink}" opacity="0.18"/>`;
   let s = '';
   // ferne Beine
-  s += leg(hip(-12, 2), [-15 + ff.u - spl * 2, footY(ff, false)], K.legD, K.legD, 3.4, false, spl);
-  s += leg(hip(13, 1), [17 + fb.u + spl * 2, footY(fb, false)], K.legD, K.legD, 3.2, true, spl);
+  s += leg(hip(-12, 2), [-15 + ff.u - spl * 2, footY(ff, false)], KK.legD, KK.legD, 3.4, false, spl);
+  s += leg(hip(13, 1), [17 + fb.u + spl * 2, footY(fb, false)], KK.legD, KK.legD, 3.2, true, spl);
   // Körper
   const body = (topF, botF, col, xs2 = xs) => poly(side(xs2, topF, botF), col);
   const rot = (svg) => headRot ? `<g transform="rotate(${f(headRot)} -14 ${f((top(-14) + bot(-14)) / 2)})">${svg}</g>` : svg;
   // Rumpf und Schwanz
-  s += body(top, bot, K.flank, bodyXs);
-  if (!back) s += body((x) => mid(x) + 0.8, bot, K.belly, range(-14, 30, 1));
-  s += body(top, mid, K.back, bodyXs);
-  s += body(top, (x) => top(x) + (mid(x) - top(x)) * (back ? 0.55 : 0.4), K.backL, range(-14, 24, 1));
-  for (const [x, dy, r] of DOTS) {
+  s += body(top, bot, KK.flank, bodyXs);
+  if (!back) s += body((x) => mid(x) + 0.8, bot, KK.belly, range(-14, 30, 1));
+  s += body(top, mid, KK.back, bodyXs);
+  s += body(top, (x) => top(x) + (mid(x) - top(x)) * (back ? 0.55 : 0.4), KK.backL, range(-14, 24, 1));
+  if (LOOK.tail) {
+    // Schwanz in eigener Farbe (ab der Hüfte nach hinten)
+    const tx = range(17, 34, 1);
+    s += body(top, bot, TC.flank, tx) + body(top, mid, TC.back, tx) + body(top, (x) => top(x) + (mid(x) - top(x)) * (back ? 0.55 : 0.4), TC.backL, range(17, 24, 1));
+  }
+  if (LOOK.bands) for (const bx of [-10, -2, 6, 14, 22]) {
+    const w = bx > 18 ? 2.4 : 3.2;
+    s += poly([[bx - w / 2, top(bx - w / 2) + 0.2], [bx + w / 2, top(bx + w / 2) + 0.2], [bx + w / 2 + 0.8, mid(bx + w / 2)], [bx - w / 2 + 0.8, mid(bx - w / 2)]], LOOK.bands);
+  }
+  if (LOOK.stripes) for (const k of back ? [0.3, 0.75] : [0.28, 0.7]) {
+    const pts = range(-13, LOOK.tail ? 18 : 32, 1).map((x) => `${x} ${f(top(x) + (mid(x) - top(x)) * k)}`);
+    s += `<path d="M${pts.join(' L')}" fill="none" stroke="${LOOK.stripes}" stroke-width="1.1" stroke-linecap="round"/>`;
+  }
+  if (LOOK.dots !== false) for (const [x, dy, r] of DOTS) {
     const y = top(x) + dy * (back ? 1.25 : 1);
-    s += `<circle cx="${x}" cy="${f(y)}" r="${r}" fill="${K.dot}"/><circle cx="${x - 0.4}" cy="${f(y - 0.4)}" r="${f(r * 0.4)}" fill="${K.speck}"/>`;
+    s += `<circle cx="${x}" cy="${f(y)}" r="${r}" fill="${KK.dot}"/><circle cx="${x - 0.4}" cy="${f(y - 0.4)}" r="${f(r * 0.4)}" fill="${KK.speck}"/>`;
   }
   // Kopf
-  let h = body(top, bot, K.flank, headXs);
-  if (!back) h += body((x) => mid(x) + 0.8, bot, K.belly, range(-30, -13, 1));
-  h += body(top, mid, K.back, headXs) + body(top, (x) => top(x) + (mid(x) - top(x)) * (back ? 0.55 : 0.4), K.backL, range(-28, -13, 1));
+  let h = body(top, bot, HC.flank, headXs);
+  if (!back) h += body((x) => mid(x) + 0.8, bot, HC.belly, range(-30, -13, 1));
+  h += body(top, mid, HC.back, headXs) + body(top, (x) => top(x) + (mid(x) - top(x)) * (back ? 0.55 : 0.4), HC.backL, range(-28, -13, 1));
   if (back) {
     // von hinten: Augen als kleine Buckel oben am Kopf, ein Fleck im Nacken
-    h += `<circle cx="-23" cy="${f(top(-23) + 1.6)}" r="1.5" fill="${C.ink}"/><circle cx="-17" cy="${f(top(-17) + 2.4)}" r="1.1" fill="${K.dot}"/>`;
+    h += `<circle cx="-23" cy="${f(top(-23) + 1.6)}" r="1.5" fill="${C.ink}"/><circle cx="-17" cy="${f(top(-17) + 2.4)}" r="1.1" fill="${HC.dot}"/>`;
   } else {
     const ey = -15.2 - lift(-24.5);
     const m = o.mouth || 0, mouthY = -10.4 - lift(-27);
-    if (m > 0.05) h += poly([[-31.6, mouthY + 0.2], [-22.5, mouthY - 0.6], [-31, mouthY + 2.6 * m]], K.mouth);
-    else h += `<path d="M-31.6 ${f(mouthY + 0.2)} Q-27 ${f(mouthY + 1.4)} -22.5 ${f(mouthY - 0.6)}" fill="none" stroke="${K.mouth}" stroke-width="0.9" stroke-linecap="round"/>`;
+    if (m > 0.05) h += poly([[-31.6, mouthY + 0.2], [-22.5, mouthY - 0.6], [-31, mouthY + 2.6 * m]], KK.mouth);
+    else h += `<path d="M-31.6 ${f(mouthY + 0.2)} Q-27 ${f(mouthY + 1.4)} -22.5 ${f(mouthY - 0.6)}" fill="none" stroke="${KK.mouth}" stroke-width="0.9" stroke-linecap="round"/>`;
     if ((o.tongue || 0) > 0.05) {
       const tx = -31.6 - 6 * o.tongue, ty = mouthY + 0.6;
-      h += `<path d="M-31.4 ${f(mouthY + 0.4)} L${f(tx)} ${f(ty)} M${f(tx)} ${f(ty)} L${f(tx - 1.6)} ${f(ty - 1)} M${f(tx)} ${f(ty)} L${f(tx - 1.6)} ${f(ty + 1)}" fill="none" stroke="${K.tongue}" stroke-width="0.9" stroke-linecap="round"/>`;
+      h += `<path d="M-31.4 ${f(mouthY + 0.4)} L${f(tx)} ${f(ty)} M${f(tx)} ${f(ty)} L${f(tx - 1.6)} ${f(ty - 1)} M${f(tx)} ${f(ty)} L${f(tx - 1.6)} ${f(ty + 1)}" fill="none" stroke="${KK.tongue}" stroke-width="0.9" stroke-linecap="round"/>`;
     }
     const e = o.eye || 'open';
     if (e === 'closed') h += `<path d="M-26.8 ${f(ey + 0.4)} Q-24.5 ${f(ey + 1.6)} -22.2 ${f(ey + 0.4)}" fill="none" stroke="${C.ink}" stroke-width="1" stroke-linecap="round"/>`;
@@ -106,8 +142,8 @@ function pose(o = {}, back = false) {
   }
   s += rot(h);
   // nahe Beine
-  s += leg(hip(-15, 2), [-18 + nf.u - spl * 2.5, footY(nf, true)], K.legN, K.legD, 3.6, false, spl);
-  s += leg(hip(12, 1), [15 + nb.u + spl * 2.5, footY(nb, true)], K.legN, K.legD, 3.4, true, spl);
+  s += leg(hip(-15, 2), [-18 + nf.u - spl * 2.5, footY(nf, true)], KK.legN, KK.legD, 3.6, false, spl);
+  s += leg(hip(12, 1), [15 + nb.u + spl * 2.5, footY(nb, true)], KK.legN, KK.legD, 3.4, true, spl);
   s = shadow + (bob ? `<g transform="translate(0 ${f(-bob)})">${s}</g>` : s);
   return back ? `<g transform="scale(-1 1)">${s}</g>` : s;
 }
@@ -155,7 +191,7 @@ const front = (fn) => (p) => pose(fn(p));
 const back = (fn) => (p) => pose(fn(p), true);
 
 module.exports = {
-  pose, K, TRAVEL,
+  LOOK, RARE, setLook, pose, K, TRAVEL,
   walk: front(crawl), idle: front(alert), doze: front(doze), call: front(callA), joy: front(joyA),
   walkBack: back(crawl), idleBack: back(alert),
   icon: () => pose({}),

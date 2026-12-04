@@ -25,7 +25,24 @@ const VARIANTS = {
 };
 const VARIANT = { id: 'C' };   // gewählt 3. Dezember 2026: Katta-Riese, ohne Mundlinie
 const SIZE = 0.9;   // Riesenlemur: groß für einen Lemur, aber deutlich kleiner als die Forscherin
-const V = () => VARIANTS[VARIANT.id];
+// Aussehen seltener Varianten (siehe lemur-varianten-selten.cjs): überschreibt Werte der gewählten Gestalt C
+// (Farben, ear, ruff, cap, mask, ring, snoutL, head, eye, tail, bulk); dazu tuftK (Größe der Ohrpinsel), tuftC (ihre Farbe)
+const LOOK = {};
+const setLook = (look = {}) => { for (const k of Object.keys(LOOK)) delete LOOK[k]; Object.assign(LOOK, look); };
+const V = () => ({ ...VARIANTS[VARIANT.id], ...LOOK });
+// Varianten im Spiel (plan.md 5.9, gewählt 4. Dezember 2026, Entwürfe in lemur-varianten-selten.cjs). Wie beim Dodo.
+const RARE = {
+  S1: { tier: 'rare', name: { en: 'collared lemur', de: 'Halskrausen-Lemur' }, say: { en: 'a collared lemur', de: 'ein Halskrausen-Lemur' },
+    look: { ruff: '#F2EEE6', fur: '#A8977F', furD: '#887862', furL: '#C2B29A', limbC: '#9A8A72', limbD: '#7A6C58', headC: '#9A8A72' } },
+  S2: { tier: 'rare', name: { en: 'tufted lemur', de: 'Pinselohr-Lemur' }, say: { en: 'a tufted lemur', de: 'ein Pinselohr-Lemur' },
+    look: { ear: 'tuft', tuftK: 1.6, tuftC: '#5E4232', fur: '#A0785A', furD: '#7E5C44', furL: '#BC9476', limbC: '#8E6A50', limbD: '#6E503C', headC: '#8E6A50' } },
+  E1: { tier: 'epic', name: { en: 'blue-eyed lemur', de: 'Blauaugen-Lemur' }, say: { en: 'a blue-eyed lemur', de: 'ein Blauaugen-Lemur' },
+    look: { ear: 'tuft', ruff: null, fur: '#3A3634', furD: '#2A2624', furL: '#4E4A46', belly: '#5A5450', limbC: '#33302E', limbD: '#24211F',
+      headC: '#33302E', face: '#3A3634', snout: '#2A2624', mask: null, iris: '#5AA8E0', tailC: '#3A3634', tailD: '#2A2624', ring: false } },
+  E3: { tier: 'epic', name: { en: 'golden lemur', de: 'Gold-Lemur' }, say: { en: 'a golden lemur', de: 'ein Gold-Lemur' },
+    look: { cap: '#E8862E', fur: '#D9A04A', furD: '#B47E34', furL: '#ECBE6E', belly: '#F4DCA8', limbC: '#C88E3C', limbD: '#A0702A', headC: '#C88E3C',
+      face: '#F4DCA8', snout: '#E8C890', mask: '#6A4A2A', tailC: '#F4DCA8', tailD: '#8A5A24' } },
+};
 
 // Kopf, Ursprung am Hals; Blick nach links. o: rot, eye ('open'|'closed'|'happy'), mouth (0..1)
 function head(o) {
@@ -41,7 +58,7 @@ function head(o) {
   }
   if (v.ear === 'round') s += `<circle cx="4" cy="-18.5" r="3.6" fill="${v.furD}"/><circle cx="3.6" cy="-18.3" r="2" fill="${v.face}"/>`;
   if (v.ear === 'pointy') s += `<path d="M1.5 -16 L5 -23.5 L8 -15 Z" fill="${v.furD}"/><path d="M3 -16.5 L5 -21 L6.6 -16 Z" fill="${v.face}"/>`;
-  if (v.ear === 'tuft') s += `<path d="M0 -15 L2 -24 L4.5 -19.5 L6.5 -24.5 L8.5 -14 Z" fill="${v.ruff || v.furL}"/>`;
+  if (v.ear === 'tuft') s += `<path transform="translate(4 -15) scale(${v.tuftK || 1}) translate(-4 15)" d="M0 -15 L2 -24 L4.5 -19.5 L6.5 -24.5 L8.5 -14 Z" fill="${v.tuftC || v.ruff || v.furL}"/>`;
   s += `<circle cx="0" cy="-11" r="9" fill="${v.headC}"/>`;                                           // Schädel
   // Rückansicht: nur Hinterkopf mit Ohren, vorn schaut ein Stück Schnauze heraus
   if (o.back) return `<g transform="rotate(${f(o.rot || 0)}) scale(${f(v.head * 1.3)})">${s.replace(`<circle cx="0" cy="-11" r="9" fill="${v.headC}"/>`, `<path d="M-6 -12 L-${f(7 + sl)} -9.6 L-${f(6 + sl)} -7 L-4 -5 Z" fill="${v.face}"/><circle cx="0" cy="-11" r="9" fill="${v.headC}"/>`)}<path d="M-3 -4 C0 -3 4 -4 6 -7" fill="none" stroke="${v.furD}" stroke-width="1.2" stroke-linecap="round"/></g>`;
@@ -222,7 +239,7 @@ const ANIM = {
 // Zellen nach gemessenen Umrissen aller Bilder (Schwanz unten, Kopf beim Tanzen/Freuen oben) mit etwas Rand
 const CELLS = { cling: { CW: 90, CH: 136, FX: 40, FY: 88 }, climb: { CW: 90, CH: 136, FX: 40, FY: 88 } };
 
-module.exports = { VARIANTS, VARIANT, SIZE, TRAVEL, head, pose, sitP, clingP, danceP, ...ANIM, CELLS,
+module.exports = { VARIANTS, VARIANT, LOOK, RARE, setLook, SIZE, TRAVEL, head, pose, sitP, clingP, danceP, ...ANIM, CELLS,
   // HUD-Bild: sitzend, der geringelte Schwanz steht hoch (das Erkennungszeichen, darf nicht fehlen)
   icon: () => { VARIANT.id = 'C'; return pose({ ...idleO(0.05), tailA: -20, tailCurl: -14, head: { rot: 6 } }); },
   CELL: { CW: 116, CH: 148, FX: 58, FY: 110 } };

@@ -1,0 +1,524 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 760" width="1680" height="760"><defs>
+  <path id="dfBody" d="M-16 -26 C-17 -40 -4 -46 8 -44 C20 -42 26 -32 24 -22 C22 -12 12 -7 2 -7 C-8 -7 -15 -14 -16 -26 Z"/>
+  <clipPath id="dfClip"><use href="#dfBody"/></clipPath>
+  <clipPath id="dfBeak"><path d="M-6 -55 C-15 -57 -24 -55 -28 -51 C-31 -48 -30 -43 -27 -42 C-26 -44 -25 -45 -23 -45 C-17 -42 -11 -42 -6 -44 Z"/></clipPath>
+  <path id="dbBody" d="M-21 -23 C-22 -36 -11 -45 2 -45 C16 -45 24 -35 22 -23 C21 -13 12 -7 0 -7 C-12 -7 -21 -13 -21 -23 Z"/>
+  <clipPath id="dbClip"><use href="#dbBody"/></clipPath>
+  <clipPath id="beakUp"><rect x="-40" y="-70" width="40" height="24.5"/></clipPath>
+  <clipPath id="beakLow"><rect x="-40" y="-45.5" width="40" height="20"/></clipPath></defs><g transform="translate(0 0)">
+    <rect width="560" height="380" fill="#E9D6A8"/><rect y="300" width="560" height="80" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#7D8FA3"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">häufig</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">N</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">Normal</text>
+    <g transform="translate(150 330) scale(2.9)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.19 -13.26 L7.92 -9.43 L12.04 -13.08 L8.81 -18.24 Z" fill="#5F7187"/><circle cx="9.98" cy="-11.26" r="2.6" fill="#C89436"/><path d="M7.69 -12.28 L4.67 -4.32 L8.33 -2.68 L12.26 -10.23 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.18 -13.26 L-3.15 -8.70 L1.51 -11.62 L-0.82 -17.24 Z" fill="#7D8FA3"/><circle cx="-0.82" cy="-10.16" r="2.6" fill="#E8B84E"/><path d="M-3.07 -11.24 L-6.30 -3.37 L-2.70 -1.63 L1.43 -9.08 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="rotate(0.00 17 -27)">
+      <path d="M16 -30 C22 -40 30 -42 32 -38 C26 -38 22 -34 20 -28 Z" fill="#F7EEDC"/>
+      <path d="M18 -25 C26 -32 34 -30 34 -26 C28 -27 24 -24 21 -21 Z" fill="#F7EEDC"/></g>
+    <use href="#dfBody" fill="#7D8FA3"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#5F7187"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#9AAABA"/>
+      
+    </g>
+    <g transform="rotate(-0.75 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#4C5D72"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(0.00 -4 -34)">
+      
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#7D8FA3"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#9AAABA"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#DCD3C0"/>
+      <g clip-path="url(#dfBeak)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g>
+    <g transform="translate(400 330) scale(2.9)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.37 -17.92 L-0.20 -12.99 L3.66 -9.08 L8.63 -12.58 Z" fill="#5F7187"/><circle cx="1.73" cy="-11.04" r="2.6" fill="#C89436"/><path d="M-0.34 -9.63 L4.84 -2.88 L8.16 -5.12 L3.80 -12.44 Z" fill="#C89436"/><g transform="translate(6.50 -4.00) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#C89436"/></g>
+  <path d="M-7.81 -16.74 L-11.04 -11.58 L-6.92 -7.93 L-2.19 -11.76 Z" fill="#7D8FA3"/><circle cx="-8.98" cy="-9.76" r="2.6" fill="#E8B84E"/><path d="M-11.26 -8.73 L-7.33 -1.18 L-3.67 -2.82 L-6.69 -10.78 Z" fill="#E8B84E"/><g transform="translate(-5.50 -2.00) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="translate(5.00 1.00) rotate(8.00 9 -40)">
+      
+      <path d="M14 -56 C19 -58 25 -56 27 -52 C28 -49 27 -47 25 -46 C24 -49 22 -50 19 -50 Z" fill="#E9D58E"/>
+      <path d="M24 -55 C27 -54 28 -51 27.5 -48 C27 -46.5 26 -46 25 -46 C25.5 -49 25 -52 24 -55 Z" fill="#C98A48"/>
+      <path d="M3 -38 C1 -47 4 -57 11 -59 C18 -61 22 -55 21 -49 C20 -45 17 -42 16 -37 Z" fill="#7D8FA3"/>
+      <path d="M18.5 -54 C21 -54 22 -51 21 -48 C20 -47.5 19 -48 18.5 -50 Z" fill="#DCD3C0"/>
+      <path d="M4 -40 C2 -48 6 -56 11 -58 C7 -54 6 -47 8 -40 Z" fill="#9AAABA"/>
+    </g>
+    <use href="#dbBody" fill="#7D8FA3"/>
+    <g clip-path="url(#dbClip)">
+      <path d="M-24 -14 C-6 -5 14 -10 26 -28 L30 0 L-24 0 Z" fill="#5F7187"/>
+      <path d="M-24 -40 C-16 -34 -16 -22 -10 -8 L-26 -8 Z" fill="#9AAABA"/>
+      
+    </g>
+    <path d="M14 -40 C21 -36 23 -26 20 -14 C18 -20 16 -30 14 -40 Z" fill="#5F7187"/>
+    <g transform="rotate(-0.75 -13 -35)">
+      <path d="M-13 -36 C-20 -35 -23 -29 -22 -21 L-19.5 -23 L-18 -19 L-15.5 -22.5 L-13 -18.5 L-12.5 -24 C-12 -28 -12 -32 -13 -36 Z" fill="#4C5D72"/>
+    </g>
+    <g transform="translate(-7 5) rotate(-28.00 -2 -26)">
+      <path d="M-4 -27 C-10 -37 -19 -40 -22 -36 C-15 -36 -11 -32 -8 -25 Z" fill="#E3D6BC"/>
+      <path d="M-1 -27 C1 -39 8 -44 12 -41 C6 -39 4 -34 3 -26 Z" fill="#E3D6BC"/>
+      <path d="M-3 -26 C-8 -38 -4 -48 1 -48 C-2 -42 -1 -35 1 -26 Z" fill="#F7EEDC"/></g>
+  </g></g>
+    <text x="130" y="370" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">vorn</text><text x="390" y="370" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="380" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(560 0)">
+    <rect width="560" height="380" fill="#E9D6A8"/><rect y="300" width="560" height="80" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#3E8ED0"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">selten</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">S1</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">brauner Dodo</text>
+    <g transform="translate(150 330) scale(2.9)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.19 -13.26 L7.92 -9.43 L12.04 -13.08 L8.81 -18.24 Z" fill="#6F5D4C"/><circle cx="9.98" cy="-11.26" r="2.6" fill="#C89436"/><path d="M7.69 -12.28 L4.67 -4.32 L8.33 -2.68 L12.26 -10.23 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.18 -13.26 L-3.15 -8.70 L1.51 -11.62 L-0.82 -17.24 Z" fill="#8F7B67"/><circle cx="-0.82" cy="-10.16" r="2.6" fill="#E8B84E"/><path d="M-3.07 -11.24 L-6.30 -3.37 L-2.70 -1.63 L1.43 -9.08 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="rotate(0.00 17 -27)">
+      <path d="M16 -30 C22 -40 30 -42 32 -38 C26 -38 22 -34 20 -28 Z" fill="#DDB880"/>
+      <path d="M18 -25 C26 -32 34 -30 34 -26 C28 -27 24 -24 21 -21 Z" fill="#DDB880"/></g>
+    <use href="#dfBody" fill="#8F7B67"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#6F5D4C"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#A99581"/>
+      
+    </g>
+    <g transform="rotate(-0.75 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#5D4C3D"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(0.00 -4 -34)">
+      
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#8F7B67"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#A99581"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#DCD3C0"/>
+      <g clip-path="url(#dfBeak)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g>
+    <g transform="translate(400 330) scale(2.9)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.37 -17.92 L-0.20 -12.99 L3.66 -9.08 L8.63 -12.58 Z" fill="#6F5D4C"/><circle cx="1.73" cy="-11.04" r="2.6" fill="#C89436"/><path d="M-0.34 -9.63 L4.84 -2.88 L8.16 -5.12 L3.80 -12.44 Z" fill="#C89436"/><g transform="translate(6.50 -4.00) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#C89436"/></g>
+  <path d="M-7.81 -16.74 L-11.04 -11.58 L-6.92 -7.93 L-2.19 -11.76 Z" fill="#8F7B67"/><circle cx="-8.98" cy="-9.76" r="2.6" fill="#E8B84E"/><path d="M-11.26 -8.73 L-7.33 -1.18 L-3.67 -2.82 L-6.69 -10.78 Z" fill="#E8B84E"/><g transform="translate(-5.50 -2.00) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="translate(5.00 1.00) rotate(8.00 9 -40)">
+      
+      <path d="M14 -56 C19 -58 25 -56 27 -52 C28 -49 27 -47 25 -46 C24 -49 22 -50 19 -50 Z" fill="#E9D58E"/>
+      <path d="M24 -55 C27 -54 28 -51 27.5 -48 C27 -46.5 26 -46 25 -46 C25.5 -49 25 -52 24 -55 Z" fill="#C98A48"/>
+      <path d="M3 -38 C1 -47 4 -57 11 -59 C18 -61 22 -55 21 -49 C20 -45 17 -42 16 -37 Z" fill="#8F7B67"/>
+      <path d="M18.5 -54 C21 -54 22 -51 21 -48 C20 -47.5 19 -48 18.5 -50 Z" fill="#DCD3C0"/>
+      <path d="M4 -40 C2 -48 6 -56 11 -58 C7 -54 6 -47 8 -40 Z" fill="#A99581"/>
+    </g>
+    <use href="#dbBody" fill="#8F7B67"/>
+    <g clip-path="url(#dbClip)">
+      <path d="M-24 -14 C-6 -5 14 -10 26 -28 L30 0 L-24 0 Z" fill="#6F5D4C"/>
+      <path d="M-24 -40 C-16 -34 -16 -22 -10 -8 L-26 -8 Z" fill="#A99581"/>
+      
+    </g>
+    <path d="M14 -40 C21 -36 23 -26 20 -14 C18 -20 16 -30 14 -40 Z" fill="#6F5D4C"/>
+    <g transform="rotate(-0.75 -13 -35)">
+      <path d="M-13 -36 C-20 -35 -23 -29 -22 -21 L-19.5 -23 L-18 -19 L-15.5 -22.5 L-13 -18.5 L-12.5 -24 C-12 -28 -12 -32 -13 -36 Z" fill="#5D4C3D"/>
+    </g>
+    <g transform="translate(-7 5) rotate(-28.00 -2 -26)">
+      <path d="M-4 -27 C-10 -37 -19 -40 -22 -36 C-15 -36 -11 -32 -8 -25 Z" fill="#B9935E"/>
+      <path d="M-1 -27 C1 -39 8 -44 12 -41 C6 -39 4 -34 3 -26 Z" fill="#B9935E"/>
+      <path d="M-3 -26 C-8 -38 -4 -48 1 -48 C-2 -42 -1 -35 1 -26 Z" fill="#DDB880"/></g>
+  </g></g>
+    <text x="130" y="370" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">vorn</text><text x="390" y="370" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="380" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(1120 0)">
+    <rect width="560" height="380" fill="#E9D6A8"/><rect y="300" width="560" height="80" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#3E8ED0"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">selten</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">S2</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">gesprenkelter Dodo</text>
+    <g transform="translate(150 330) scale(2.9)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.19 -13.26 L7.92 -9.43 L12.04 -13.08 L8.81 -18.24 Z" fill="#5F7187"/><circle cx="9.98" cy="-11.26" r="2.6" fill="#C89436"/><path d="M7.69 -12.28 L4.67 -4.32 L8.33 -2.68 L12.26 -10.23 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.18 -13.26 L-3.15 -8.70 L1.51 -11.62 L-0.82 -17.24 Z" fill="#7D8FA3"/><circle cx="-0.82" cy="-10.16" r="2.6" fill="#E8B84E"/><path d="M-3.07 -11.24 L-6.30 -3.37 L-2.70 -1.63 L1.43 -9.08 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="rotate(0.00 17 -27)">
+      <path d="M16 -30 C22 -40 30 -42 32 -38 C26 -38 22 -34 20 -28 Z" fill="#F7EEDC"/>
+      <path d="M18 -25 C26 -32 34 -30 34 -26 C28 -27 24 -24 21 -21 Z" fill="#F7EEDC"/></g>
+    <use href="#dfBody" fill="#7D8FA3"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#5F7187"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#9AAABA"/>
+      <ellipse cx="-10" cy="-34" rx="2.16" ry="1.76" fill="#DCE5EC"/><ellipse cx="-6" cy="-29" rx="1.76" ry="1.43" fill="#DCE5EC"/><ellipse cx="-12" cy="-24" rx="1.89" ry="1.54" fill="#DCE5EC"/><ellipse cx="-3" cy="-36" rx="1.62" ry="1.32" fill="#DCE5EC"/><ellipse cx="2" cy="-31" rx="2.03" ry="1.65" fill="#DCE5EC"/><ellipse cx="8" cy="-37" rx="1.76" ry="1.43" fill="#DCE5EC"/><ellipse cx="12" cy="-31" rx="1.89" ry="1.54" fill="#DCE5EC"/><ellipse cx="5" cy="-24" rx="1.62" ry="1.32" fill="#DCE5EC"/><ellipse cx="-7" cy="-18" rx="1.76" ry="1.43" fill="#DCE5EC"/><ellipse cx="15" cy="-24" rx="1.49" ry="1.21" fill="#DCE5EC"/><ellipse cx="0" cy="-19" rx="1.62" ry="1.32" fill="#DCE5EC"/><ellipse cx="-14" cy="-30" rx="1.49" ry="1.21" fill="#DCE5EC"/>
+    </g>
+    <g transform="rotate(-0.75 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#4C5D72"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(0.00 -4 -34)">
+      
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#7D8FA3"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#9AAABA"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#DCD3C0"/>
+      <g clip-path="url(#dfBeak)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g>
+    <g transform="translate(400 330) scale(2.9)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.37 -17.92 L-0.20 -12.99 L3.66 -9.08 L8.63 -12.58 Z" fill="#5F7187"/><circle cx="1.73" cy="-11.04" r="2.6" fill="#C89436"/><path d="M-0.34 -9.63 L4.84 -2.88 L8.16 -5.12 L3.80 -12.44 Z" fill="#C89436"/><g transform="translate(6.50 -4.00) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#C89436"/></g>
+  <path d="M-7.81 -16.74 L-11.04 -11.58 L-6.92 -7.93 L-2.19 -11.76 Z" fill="#7D8FA3"/><circle cx="-8.98" cy="-9.76" r="2.6" fill="#E8B84E"/><path d="M-11.26 -8.73 L-7.33 -1.18 L-3.67 -2.82 L-6.69 -10.78 Z" fill="#E8B84E"/><g transform="translate(-5.50 -2.00) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="translate(5.00 1.00) rotate(8.00 9 -40)">
+      
+      <path d="M14 -56 C19 -58 25 -56 27 -52 C28 -49 27 -47 25 -46 C24 -49 22 -50 19 -50 Z" fill="#E9D58E"/>
+      <path d="M24 -55 C27 -54 28 -51 27.5 -48 C27 -46.5 26 -46 25 -46 C25.5 -49 25 -52 24 -55 Z" fill="#C98A48"/>
+      <path d="M3 -38 C1 -47 4 -57 11 -59 C18 -61 22 -55 21 -49 C20 -45 17 -42 16 -37 Z" fill="#7D8FA3"/>
+      <path d="M18.5 -54 C21 -54 22 -51 21 -48 C20 -47.5 19 -48 18.5 -50 Z" fill="#DCD3C0"/>
+      <path d="M4 -40 C2 -48 6 -56 11 -58 C7 -54 6 -47 8 -40 Z" fill="#9AAABA"/>
+    </g>
+    <use href="#dbBody" fill="#7D8FA3"/>
+    <g clip-path="url(#dbClip)">
+      <path d="M-24 -14 C-6 -5 14 -10 26 -28 L30 0 L-24 0 Z" fill="#5F7187"/>
+      <path d="M-24 -40 C-16 -34 -16 -22 -10 -8 L-26 -8 Z" fill="#9AAABA"/>
+      <ellipse cx="-14" cy="-34" rx="2.16" ry="1.76" fill="#DCE5EC"/><ellipse cx="-8" cy="-38" rx="1.76" ry="1.43" fill="#DCE5EC"/><ellipse cx="-2" cy="-33" rx="2.03" ry="1.65" fill="#DCE5EC"/><ellipse cx="5" cy="-39" rx="1.76" ry="1.43" fill="#DCE5EC"/><ellipse cx="10" cy="-31" rx="1.89" ry="1.54" fill="#DCE5EC"/><ellipse cx="-10" cy="-25" rx="1.89" ry="1.54" fill="#DCE5EC"/><ellipse cx="2" cy="-24" rx="1.76" ry="1.43" fill="#DCE5EC"/><ellipse cx="15" cy="-24" rx="1.62" ry="1.32" fill="#DCE5EC"/><ellipse cx="-17" cy="-22" rx="1.62" ry="1.32" fill="#DCE5EC"/><ellipse cx="-4" cy="-17" rx="1.62" ry="1.32" fill="#DCE5EC"/><ellipse cx="8" cy="-18" rx="1.76" ry="1.43" fill="#DCE5EC"/><ellipse cx="17" cy="-35" rx="1.49" ry="1.21" fill="#DCE5EC"/>
+    </g>
+    <path d="M14 -40 C21 -36 23 -26 20 -14 C18 -20 16 -30 14 -40 Z" fill="#5F7187"/>
+    <g transform="rotate(-0.75 -13 -35)">
+      <path d="M-13 -36 C-20 -35 -23 -29 -22 -21 L-19.5 -23 L-18 -19 L-15.5 -22.5 L-13 -18.5 L-12.5 -24 C-12 -28 -12 -32 -13 -36 Z" fill="#4C5D72"/>
+    </g>
+    <g transform="translate(-7 5) rotate(-28.00 -2 -26)">
+      <path d="M-4 -27 C-10 -37 -19 -40 -22 -36 C-15 -36 -11 -32 -8 -25 Z" fill="#E3D6BC"/>
+      <path d="M-1 -27 C1 -39 8 -44 12 -41 C6 -39 4 -34 3 -26 Z" fill="#E3D6BC"/>
+      <path d="M-3 -26 C-8 -38 -4 -48 1 -48 C-2 -42 -1 -35 1 -26 Z" fill="#F7EEDC"/></g>
+  </g></g>
+    <text x="130" y="370" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">vorn</text><text x="390" y="370" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="380" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(0 380)">
+    <rect width="560" height="380" fill="#E9D6A8"/><rect y="300" width="560" height="80" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#9B59C6"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">episch</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">E1</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">weißer Dodo</text>
+    <g transform="translate(150 330) scale(2.9)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.19 -13.26 L7.92 -9.43 L12.04 -13.08 L8.81 -18.24 Z" fill="#C8C1B3"/><circle cx="9.98" cy="-11.26" r="2.6" fill="#C89436"/><path d="M7.69 -12.28 L4.67 -4.32 L8.33 -2.68 L12.26 -10.23 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.18 -13.26 L-3.15 -8.70 L1.51 -11.62 L-0.82 -17.24 Z" fill="#E6E2D8"/><circle cx="-0.82" cy="-10.16" r="2.6" fill="#E8B84E"/><path d="M-3.07 -11.24 L-6.30 -3.37 L-2.70 -1.63 L1.43 -9.08 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="rotate(0.00 17 -27)">
+      <path d="M15 -32 C18 -46 28 -52 33 -49 C26 -46 22 -40 19 -30 Z" fill="#E4DDCE"/>
+      <path d="M16 -30 C22 -42 34 -46 38 -41 C30 -40 24 -35 20 -28 Z" fill="#FFFFFF"/>
+      <path d="M18 -26 C27 -34 39 -33 40 -28 C32 -29 26 -26 21 -22 Z" fill="#FFFFFF"/>
+      <path d="M18 -23 C26 -26 35 -22 34 -18 C28 -21 24 -21 20 -19 Z" fill="#E4DDCE"/></g>
+    <use href="#dfBody" fill="#E6E2D8"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#C8C1B3"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#F6F3EC"/>
+      
+    </g>
+    <g transform="rotate(-0.75 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#B9B2A4"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(0.00 -4 -34)">
+      <path d="M-2.09 -54.97 Q4.20 -58.90 8.00 -58.00 Q7.70 -52.60 0.09 -51.03 Z" fill="#DDD6C7"/><path d="M-9.48 -56.28 Q-8.43 -61.39 -6.00 -65.00 Q-0.47 -60.51 -4.52 -55.72 Z" fill="#DDD6C7"/><path d="M-6.33 -57.46 Q-2.98 -62.73 1.00 -64.00 Q4.48 -58.07 -1.67 -54.54 Z" fill="#FFFFFF"/>
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#E6E2D8"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#F6F3EC"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#F3E7D3"/>
+      <g clip-path="url(#dfBeak)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g>
+    <g transform="translate(400 330) scale(2.9)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.37 -17.92 L-0.20 -12.99 L3.66 -9.08 L8.63 -12.58 Z" fill="#C8C1B3"/><circle cx="1.73" cy="-11.04" r="2.6" fill="#C89436"/><path d="M-0.34 -9.63 L4.84 -2.88 L8.16 -5.12 L3.80 -12.44 Z" fill="#C89436"/><g transform="translate(6.50 -4.00) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#C89436"/></g>
+  <path d="M-7.81 -16.74 L-11.04 -11.58 L-6.92 -7.93 L-2.19 -11.76 Z" fill="#E6E2D8"/><circle cx="-8.98" cy="-9.76" r="2.6" fill="#E8B84E"/><path d="M-11.26 -8.73 L-7.33 -1.18 L-3.67 -2.82 L-6.69 -10.78 Z" fill="#E8B84E"/><g transform="translate(-5.50 -2.00) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="translate(5.00 1.00) rotate(8.00 9 -40)">
+      <path d="M4.91 -52.03 Q-2.70 -53.60 -3.00 -59.00 Q0.80 -59.90 7.09 -55.97 Z" fill="#DDD6C7"/><path d="M9.52 -57.72 Q5.47 -62.51 11.00 -67.00 Q13.43 -63.39 14.48 -58.28 Z" fill="#DDD6C7"/><path d="M6.67 -55.54 Q0.52 -59.07 4.00 -65.00 Q7.98 -63.73 11.33 -58.46 Z" fill="#FFFFFF"/>
+      <path d="M14 -56 C19 -58 25 -56 27 -52 C28 -49 27 -47 25 -46 C24 -49 22 -50 19 -50 Z" fill="#E9D58E"/>
+      <path d="M24 -55 C27 -54 28 -51 27.5 -48 C27 -46.5 26 -46 25 -46 C25.5 -49 25 -52 24 -55 Z" fill="#C98A48"/>
+      <path d="M3 -38 C1 -47 4 -57 11 -59 C18 -61 22 -55 21 -49 C20 -45 17 -42 16 -37 Z" fill="#E6E2D8"/>
+      <path d="M18.5 -54 C21 -54 22 -51 21 -48 C20 -47.5 19 -48 18.5 -50 Z" fill="#F3E7D3"/>
+      <path d="M4 -40 C2 -48 6 -56 11 -58 C7 -54 6 -47 8 -40 Z" fill="#F6F3EC"/>
+    </g>
+    <use href="#dbBody" fill="#E6E2D8"/>
+    <g clip-path="url(#dbClip)">
+      <path d="M-24 -14 C-6 -5 14 -10 26 -28 L30 0 L-24 0 Z" fill="#C8C1B3"/>
+      <path d="M-24 -40 C-16 -34 -16 -22 -10 -8 L-26 -8 Z" fill="#F6F3EC"/>
+      
+    </g>
+    <path d="M14 -40 C21 -36 23 -26 20 -14 C18 -20 16 -30 14 -40 Z" fill="#C8C1B3"/>
+    <g transform="rotate(-0.75 -13 -35)">
+      <path d="M-13 -36 C-20 -35 -23 -29 -22 -21 L-19.5 -23 L-18 -19 L-15.5 -22.5 L-13 -18.5 L-12.5 -24 C-12 -28 -12 -32 -13 -36 Z" fill="#B9B2A4"/>
+    </g>
+    <g transform="translate(-7 5) rotate(-28.00 -2 -26)"><g transform="translate(-2 -26) scale(1.15) translate(2 26)">
+      <path d="M-5 -26 C-12 -31 -19 -32 -21 -28 C-15 -29 -11 -27 -8 -24 Z" fill="#E4DDCE"/>
+      <path d="M0 -27 C4 -35 10 -38 12 -35 C8 -34 5 -31 3 -25 Z" fill="#FFFFFF"/>
+      
+      <path d="M-4 -27 C-10 -37 -19 -40 -22 -36 C-15 -36 -11 -32 -8 -25 Z" fill="#E4DDCE"/>
+      <path d="M-1 -27 C1 -39 8 -44 12 -41 C6 -39 4 -34 3 -26 Z" fill="#E4DDCE"/>
+      <path d="M-3 -26 C-8 -38 -4 -48 1 -48 C-2 -42 -1 -35 1 -26 Z" fill="#FFFFFF"/></g></g>
+  </g></g>
+    <text x="130" y="370" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">vorn</text><text x="390" y="370" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="380" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(560 380)">
+    <rect width="560" height="380" fill="#E9D6A8"/><rect y="300" width="560" height="80" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#9B59C6"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">episch</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">E4</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">Königs-Dodo, 1,15-mal so groß</text>
+    <g transform="translate(150 330) scale(3.3349999999999995)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.19 -13.26 L7.92 -9.43 L12.04 -13.08 L8.81 -18.24 Z" fill="#2C333C"/><circle cx="9.98" cy="-11.26" r="2.6" fill="#C89436"/><path d="M7.69 -12.28 L4.67 -4.32 L8.33 -2.68 L12.26 -10.23 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.18 -13.26 L-3.15 -8.70 L1.51 -11.62 L-0.82 -17.24 Z" fill="#3E4650"/><circle cx="-0.82" cy="-10.16" r="2.6" fill="#E8B84E"/><path d="M-3.07 -11.24 L-6.30 -3.37 L-2.70 -1.63 L1.43 -9.08 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="rotate(0.00 17 -27)">
+      <path d="M15 -32 C18 -46 28 -52 33 -49 C26 -46 22 -40 19 -30 Z" fill="#DDD8CE"/>
+      <path d="M16 -30 C22 -42 34 -46 38 -41 C30 -40 24 -35 20 -28 Z" fill="#FFFFFF"/>
+      <path d="M18 -26 C27 -34 39 -33 40 -28 C32 -29 26 -26 21 -22 Z" fill="#FFFFFF"/>
+      <path d="M18 -23 C26 -26 35 -22 34 -18 C28 -21 24 -21 20 -19 Z" fill="#DDD8CE"/></g>
+    <use href="#dfBody" fill="#3E4650"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#2C333C"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#56606B"/>
+      
+    </g>
+    <g transform="rotate(-0.75 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#262C34"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(0.00 -4 -34)">
+      <path d="M-2.09 -54.97 Q7.68 -60.27 12.50 -60.50 Q11.17 -53.98 0.09 -51.03 Z" fill="#D6D0C4"/><path d="M-9.48 -56.28 Q-7.15 -63.87 -5.50 -69.50 Q0.80 -62.98 -4.52 -55.72 Z" fill="#D6D0C4"/><path d="M-6.33 -57.46 Q-0.61 -64.93 3.50 -68.00 Q6.86 -60.27 -1.67 -54.54 Z" fill="#FFFFFF"/>
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#3E4650"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#56606B"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#D4CBB8"/>
+      <g clip-path="url(#dfBeak)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g>
+    <g transform="translate(400 330) scale(3.3349999999999995)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.37 -17.92 L-0.20 -12.99 L3.66 -9.08 L8.63 -12.58 Z" fill="#2C333C"/><circle cx="1.73" cy="-11.04" r="2.6" fill="#C89436"/><path d="M-0.34 -9.63 L4.84 -2.88 L8.16 -5.12 L3.80 -12.44 Z" fill="#C89436"/><g transform="translate(6.50 -4.00) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#C89436"/></g>
+  <path d="M-7.81 -16.74 L-11.04 -11.58 L-6.92 -7.93 L-2.19 -11.76 Z" fill="#3E4650"/><circle cx="-8.98" cy="-9.76" r="2.6" fill="#E8B84E"/><path d="M-11.26 -8.73 L-7.33 -1.18 L-3.67 -2.82 L-6.69 -10.78 Z" fill="#E8B84E"/><g transform="translate(-5.50 -2.00) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="translate(5.00 1.00) rotate(8.00 9 -40)">
+      <path d="M4.91 -52.03 Q-6.17 -54.98 -7.50 -61.50 Q-2.68 -61.27 7.09 -55.97 Z" fill="#D6D0C4"/><path d="M9.52 -57.72 Q4.20 -64.98 10.50 -71.50 Q12.15 -65.87 14.48 -58.28 Z" fill="#D6D0C4"/><path d="M6.67 -55.54 Q-1.86 -61.27 1.50 -69.00 Q5.61 -65.93 11.33 -58.46 Z" fill="#FFFFFF"/>
+      <path d="M14 -56 C19 -58 25 -56 27 -52 C28 -49 27 -47 25 -46 C24 -49 22 -50 19 -50 Z" fill="#E9D58E"/>
+      <path d="M24 -55 C27 -54 28 -51 27.5 -48 C27 -46.5 26 -46 25 -46 C25.5 -49 25 -52 24 -55 Z" fill="#C98A48"/>
+      <path d="M3 -38 C1 -47 4 -57 11 -59 C18 -61 22 -55 21 -49 C20 -45 17 -42 16 -37 Z" fill="#3E4650"/>
+      <path d="M18.5 -54 C21 -54 22 -51 21 -48 C20 -47.5 19 -48 18.5 -50 Z" fill="#D4CBB8"/>
+      <path d="M4 -40 C2 -48 6 -56 11 -58 C7 -54 6 -47 8 -40 Z" fill="#56606B"/>
+    </g>
+    <use href="#dbBody" fill="#3E4650"/>
+    <g clip-path="url(#dbClip)">
+      <path d="M-24 -14 C-6 -5 14 -10 26 -28 L30 0 L-24 0 Z" fill="#2C333C"/>
+      <path d="M-24 -40 C-16 -34 -16 -22 -10 -8 L-26 -8 Z" fill="#56606B"/>
+      
+    </g>
+    <path d="M14 -40 C21 -36 23 -26 20 -14 C18 -20 16 -30 14 -40 Z" fill="#2C333C"/>
+    <g transform="rotate(-0.75 -13 -35)">
+      <path d="M-13 -36 C-20 -35 -23 -29 -22 -21 L-19.5 -23 L-18 -19 L-15.5 -22.5 L-13 -18.5 L-12.5 -24 C-12 -28 -12 -32 -13 -36 Z" fill="#262C34"/>
+    </g>
+    <g transform="translate(-7 5) rotate(-28.00 -2 -26)"><g transform="translate(-2 -26) scale(1.15) translate(2 26)">
+      <path d="M-5 -26 C-12 -31 -19 -32 -21 -28 C-15 -29 -11 -27 -8 -24 Z" fill="#DDD8CE"/>
+      <path d="M0 -27 C4 -35 10 -38 12 -35 C8 -34 5 -31 3 -25 Z" fill="#FFFFFF"/>
+      
+      <path d="M-4 -27 C-10 -37 -19 -40 -22 -36 C-15 -36 -11 -32 -8 -25 Z" fill="#DDD8CE"/>
+      <path d="M-1 -27 C1 -39 8 -44 12 -41 C6 -39 4 -34 3 -26 Z" fill="#DDD8CE"/>
+      <path d="M-3 -26 C-8 -38 -4 -48 1 -48 C-2 -42 -1 -35 1 -26 Z" fill="#FFFFFF"/></g></g>
+  </g></g>
+    <text x="130" y="370" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">vorn</text><text x="390" y="370" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="380" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(1120 380)">
+    <rect width="560" height="380" fill="#E9D6A8"/><rect y="300" width="560" height="80" fill="#7DB37E"/>
+    
+  <text x="16" y="34" font-family="Trebuchet MS, Arial" font-size="18" font-weight="bold" fill="#2C3A44">Alle zusammen (1,4-fach Spielgröße)</text>
+  <g transform="translate(70 340) scale(1.4)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.19 -13.26 L7.92 -9.43 L12.04 -13.08 L8.81 -18.24 Z" fill="#5F7187"/><circle cx="9.98" cy="-11.26" r="2.6" fill="#C89436"/><path d="M7.69 -12.28 L4.67 -4.32 L8.33 -2.68 L12.26 -10.23 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.18 -13.26 L-3.15 -8.70 L1.51 -11.62 L-0.82 -17.24 Z" fill="#7D8FA3"/><circle cx="-0.82" cy="-10.16" r="2.6" fill="#E8B84E"/><path d="M-3.07 -11.24 L-6.30 -3.37 L-2.70 -1.63 L1.43 -9.08 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="rotate(0.00 17 -27)">
+      <path d="M16 -30 C22 -40 30 -42 32 -38 C26 -38 22 -34 20 -28 Z" fill="#F7EEDC"/>
+      <path d="M18 -25 C26 -32 34 -30 34 -26 C28 -27 24 -24 21 -21 Z" fill="#F7EEDC"/></g>
+    <use href="#dfBody" fill="#7D8FA3"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#5F7187"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#9AAABA"/>
+      
+    </g>
+    <g transform="rotate(-0.75 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#4C5D72"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(0.00 -4 -34)">
+      
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#7D8FA3"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#9AAABA"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#DCD3C0"/>
+      <g clip-path="url(#dfBeak)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g>
+    <text x="60" y="368" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">N</text><g transform="translate(152 340) scale(1.4)">
+  <ellipse cx="0" cy="0" rx="18.99" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M4.64 -19.51 L-0.59 -16.39 L1.41 -11.27 L7.36 -12.52 Z" fill="#6F5D4C"/><circle cx="0.41" cy="-13.83" r="2.6" fill="#C89436"/><path d="M-1.57 -12.31 L4.00 -5.87 L7.17 -8.31 L2.39 -15.35 Z" fill="#C89436"/><g transform="translate(5.59 -7.09) rotate(25.61)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#C89436"/></g>
+  <path d="M-8.10 -17.12 L-10.65 -11.60 L-6.10 -8.51 L-1.90 -12.90 Z" fill="#8F7B67"/><circle cx="-8.37" cy="-10.05" r="2.6" fill="#E8B84E"/><path d="M-10.67 -9.06 L-6.84 -1.46 L-3.16 -3.04 L-6.08 -11.04 Z" fill="#E8B84E"/><g transform="translate(-5.00 -2.25) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -1.01) rotate(-3.00 0 -8)">
+    <g transform="translate(3.80 1.60) rotate(8.00 9 -40)">
+      
+      <path d="M14 -56 C19 -58 25 -56 27 -52 C28 -49 27 -47 25 -46 C24 -49 22 -50 19 -50 Z" fill="#E9D58E"/>
+      <path d="M24 -55 C27 -54 28 -51 27.5 -48 C27 -46.5 26 -46 25 -46 C25.5 -49 25 -52 24 -55 Z" fill="#C98A48"/>
+      <path d="M3 -38 C1 -47 4 -57 11 -59 C18 -61 22 -55 21 -49 C20 -45 17 -42 16 -37 Z" fill="#8F7B67"/>
+      <path d="M18.5 -54 C21 -54 22 -51 21 -48 C20 -47.5 19 -48 18.5 -50 Z" fill="#DCD3C0"/>
+      <path d="M4 -40 C2 -48 6 -56 11 -58 C7 -54 6 -47 8 -40 Z" fill="#A99581"/>
+    </g>
+    <use href="#dbBody" fill="#8F7B67"/>
+    <g clip-path="url(#dbClip)">
+      <path d="M-24 -14 C-6 -5 14 -10 26 -28 L30 0 L-24 0 Z" fill="#6F5D4C"/>
+      <path d="M-24 -40 C-16 -34 -16 -22 -10 -8 L-26 -8 Z" fill="#A99581"/>
+      
+    </g>
+    <path d="M14 -40 C21 -36 23 -26 20 -14 C18 -20 16 -30 14 -40 Z" fill="#6F5D4C"/>
+    <g transform="rotate(-4.13 -13 -35)">
+      <path d="M-13 -36 C-20 -35 -23 -29 -22 -21 L-19.5 -23 L-18 -19 L-15.5 -22.5 L-13 -18.5 L-12.5 -24 C-12 -28 -12 -32 -13 -36 Z" fill="#5D4C3D"/>
+    </g>
+    <g transform="translate(-7 5) rotate(-25.10 -2 -26)">
+      <path d="M-4 -27 C-10 -37 -19 -40 -22 -36 C-15 -36 -11 -32 -8 -25 Z" fill="#B9935E"/>
+      <path d="M-1 -27 C1 -39 8 -44 12 -41 C6 -39 4 -34 3 -26 Z" fill="#B9935E"/>
+      <path d="M-3 -26 C-8 -38 -4 -48 1 -48 C-2 -42 -1 -35 1 -26 Z" fill="#DDB880"/></g>
+  </g></g>
+    <text x="142" y="368" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">S1</text><g transform="translate(234 340) scale(1.4)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.19 -13.26 L7.92 -9.43 L12.04 -13.08 L8.81 -18.24 Z" fill="#5F7187"/><circle cx="9.98" cy="-11.26" r="2.6" fill="#C89436"/><path d="M7.69 -12.28 L4.67 -4.32 L8.33 -2.68 L12.26 -10.23 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.18 -13.26 L-3.15 -8.70 L1.51 -11.62 L-0.82 -17.24 Z" fill="#7D8FA3"/><circle cx="-0.82" cy="-10.16" r="2.6" fill="#E8B84E"/><path d="M-3.07 -11.24 L-6.30 -3.37 L-2.70 -1.63 L1.43 -9.08 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="rotate(0.00 17 -27)">
+      <path d="M16 -30 C22 -40 30 -42 32 -38 C26 -38 22 -34 20 -28 Z" fill="#F7EEDC"/>
+      <path d="M18 -25 C26 -32 34 -30 34 -26 C28 -27 24 -24 21 -21 Z" fill="#F7EEDC"/></g>
+    <use href="#dfBody" fill="#7D8FA3"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#5F7187"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#9AAABA"/>
+      <ellipse cx="-10" cy="-34" rx="2.16" ry="1.76" fill="#DCE5EC"/><ellipse cx="-6" cy="-29" rx="1.76" ry="1.43" fill="#DCE5EC"/><ellipse cx="-12" cy="-24" rx="1.89" ry="1.54" fill="#DCE5EC"/><ellipse cx="-3" cy="-36" rx="1.62" ry="1.32" fill="#DCE5EC"/><ellipse cx="2" cy="-31" rx="2.03" ry="1.65" fill="#DCE5EC"/><ellipse cx="8" cy="-37" rx="1.76" ry="1.43" fill="#DCE5EC"/><ellipse cx="12" cy="-31" rx="1.89" ry="1.54" fill="#DCE5EC"/><ellipse cx="5" cy="-24" rx="1.62" ry="1.32" fill="#DCE5EC"/><ellipse cx="-7" cy="-18" rx="1.76" ry="1.43" fill="#DCE5EC"/><ellipse cx="15" cy="-24" rx="1.49" ry="1.21" fill="#DCE5EC"/><ellipse cx="0" cy="-19" rx="1.62" ry="1.32" fill="#DCE5EC"/><ellipse cx="-14" cy="-30" rx="1.49" ry="1.21" fill="#DCE5EC"/>
+    </g>
+    <g transform="rotate(-0.75 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#4C5D72"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(0.00 -4 -34)">
+      
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#7D8FA3"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#9AAABA"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#DCD3C0"/>
+      <g clip-path="url(#dfBeak)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g>
+    <text x="224" y="368" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">S2</text><g transform="translate(316 340) scale(1.4)">
+  <ellipse cx="0" cy="0" rx="18.99" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M4.64 -19.51 L-0.59 -16.39 L1.41 -11.27 L7.36 -12.52 Z" fill="#C8C1B3"/><circle cx="0.41" cy="-13.83" r="2.6" fill="#C89436"/><path d="M-1.57 -12.31 L4.00 -5.87 L7.17 -8.31 L2.39 -15.35 Z" fill="#C89436"/><g transform="translate(5.59 -7.09) rotate(25.61)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#C89436"/></g>
+  <path d="M-8.10 -17.12 L-10.65 -11.60 L-6.10 -8.51 L-1.90 -12.90 Z" fill="#E6E2D8"/><circle cx="-8.37" cy="-10.05" r="2.6" fill="#E8B84E"/><path d="M-10.67 -9.06 L-6.84 -1.46 L-3.16 -3.04 L-6.08 -11.04 Z" fill="#E8B84E"/><g transform="translate(-5.00 -2.25) rotate(0.00)"><path d="M-2.5 0 L2 -0.8 L6.5 -3 L7.5 -1.8 L4 1.2 L-1 2.4 L-3.5 1.6 Z M-1 1.4 L-4.8 3.2 L-0.6 2.8 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -1.01) rotate(-3.00 0 -8)">
+    <g transform="translate(3.80 1.60) rotate(8.00 9 -40)">
+      <path d="M4.91 -52.03 Q-2.70 -53.60 -3.00 -59.00 Q0.80 -59.90 7.09 -55.97 Z" fill="#DDD6C7"/><path d="M9.52 -57.72 Q5.47 -62.51 11.00 -67.00 Q13.43 -63.39 14.48 -58.28 Z" fill="#DDD6C7"/><path d="M6.67 -55.54 Q0.52 -59.07 4.00 -65.00 Q7.98 -63.73 11.33 -58.46 Z" fill="#FFFFFF"/>
+      <path d="M14 -56 C19 -58 25 -56 27 -52 C28 -49 27 -47 25 -46 C24 -49 22 -50 19 -50 Z" fill="#E9D58E"/>
+      <path d="M24 -55 C27 -54 28 -51 27.5 -48 C27 -46.5 26 -46 25 -46 C25.5 -49 25 -52 24 -55 Z" fill="#C98A48"/>
+      <path d="M3 -38 C1 -47 4 -57 11 -59 C18 -61 22 -55 21 -49 C20 -45 17 -42 16 -37 Z" fill="#E6E2D8"/>
+      <path d="M18.5 -54 C21 -54 22 -51 21 -48 C20 -47.5 19 -48 18.5 -50 Z" fill="#F3E7D3"/>
+      <path d="M4 -40 C2 -48 6 -56 11 -58 C7 -54 6 -47 8 -40 Z" fill="#F6F3EC"/>
+    </g>
+    <use href="#dbBody" fill="#E6E2D8"/>
+    <g clip-path="url(#dbClip)">
+      <path d="M-24 -14 C-6 -5 14 -10 26 -28 L30 0 L-24 0 Z" fill="#C8C1B3"/>
+      <path d="M-24 -40 C-16 -34 -16 -22 -10 -8 L-26 -8 Z" fill="#F6F3EC"/>
+      
+    </g>
+    <path d="M14 -40 C21 -36 23 -26 20 -14 C18 -20 16 -30 14 -40 Z" fill="#C8C1B3"/>
+    <g transform="rotate(-4.13 -13 -35)">
+      <path d="M-13 -36 C-20 -35 -23 -29 -22 -21 L-19.5 -23 L-18 -19 L-15.5 -22.5 L-13 -18.5 L-12.5 -24 C-12 -28 -12 -32 -13 -36 Z" fill="#B9B2A4"/>
+    </g>
+    <g transform="translate(-7 5) rotate(-25.10 -2 -26)"><g transform="translate(-2 -26) scale(1.15) translate(2 26)">
+      <path d="M-5 -26 C-12 -31 -19 -32 -21 -28 C-15 -29 -11 -27 -8 -24 Z" fill="#E4DDCE"/>
+      <path d="M0 -27 C4 -35 10 -38 12 -35 C8 -34 5 -31 3 -25 Z" fill="#FFFFFF"/>
+      
+      <path d="M-4 -27 C-10 -37 -19 -40 -22 -36 C-15 -36 -11 -32 -8 -25 Z" fill="#E4DDCE"/>
+      <path d="M-1 -27 C1 -39 8 -44 12 -41 C6 -39 4 -34 3 -26 Z" fill="#E4DDCE"/>
+      <path d="M-3 -26 C-8 -38 -4 -48 1 -48 C-2 -42 -1 -35 1 -26 Z" fill="#FFFFFF"/></g></g>
+  </g></g>
+    <text x="306" y="368" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">E1</text><g transform="translate(398 340) scale(1.6099999999999999)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.19 -13.26 L7.92 -9.43 L12.04 -13.08 L8.81 -18.24 Z" fill="#2C333C"/><circle cx="9.98" cy="-11.26" r="2.6" fill="#C89436"/><path d="M7.69 -12.28 L4.67 -4.32 L8.33 -2.68 L12.26 -10.23 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.18 -13.26 L-3.15 -8.70 L1.51 -11.62 L-0.82 -17.24 Z" fill="#3E4650"/><circle cx="-0.82" cy="-10.16" r="2.6" fill="#E8B84E"/><path d="M-3.07 -11.24 L-6.30 -3.37 L-2.70 -1.63 L1.43 -9.08 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="rotate(0.00 17 -27)">
+      <path d="M15 -32 C18 -46 28 -52 33 -49 C26 -46 22 -40 19 -30 Z" fill="#DDD8CE"/>
+      <path d="M16 -30 C22 -42 34 -46 38 -41 C30 -40 24 -35 20 -28 Z" fill="#FFFFFF"/>
+      <path d="M18 -26 C27 -34 39 -33 40 -28 C32 -29 26 -26 21 -22 Z" fill="#FFFFFF"/>
+      <path d="M18 -23 C26 -26 35 -22 34 -18 C28 -21 24 -21 20 -19 Z" fill="#DDD8CE"/></g>
+    <use href="#dfBody" fill="#3E4650"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#2C333C"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#56606B"/>
+      
+    </g>
+    <g transform="rotate(-0.75 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#262C34"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(0.00 -4 -34)">
+      <path d="M-2.09 -54.97 Q7.68 -60.27 12.50 -60.50 Q11.17 -53.98 0.09 -51.03 Z" fill="#D6D0C4"/><path d="M-9.48 -56.28 Q-7.15 -63.87 -5.50 -69.50 Q0.80 -62.98 -4.52 -55.72 Z" fill="#D6D0C4"/><path d="M-6.33 -57.46 Q-0.61 -64.93 3.50 -68.00 Q6.86 -60.27 -1.67 -54.54 Z" fill="#FFFFFF"/>
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#3E4650"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#56606B"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#D4CBB8"/>
+      <g clip-path="url(#dfBeak)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g>
+    <text x="388" y="368" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">E4</text><g transform="translate(500 340) scale(1.26)">
+  <ellipse cx="0" cy="0" rx="16" ry="5.1" fill="#2C3A44" opacity="0.16"/>
+  <g transform="translate(0 -0.35)">
+    <g transform="rotate(-1.20 -15 -63)">
+      <path d="M-15 -63 L-31 -92" stroke="#2C3A44" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="-31.5" cy="-93" r="5.00" fill="#8FD3CC" opacity="0.13"/>
+      <circle cx="-31.5" cy="-93" r="2.8" fill="#8FD3CC"/>
+      <circle cx="-32.3" cy="-93.8" r="0.9" fill="#F7EEDC"/>
+    </g>
+    <path d="M-19 -63 L-8 -66 L-8 -36 L-18 -38 Z" fill="#C96B53"/>
+    <path d="M-19 -63 L-8 -66 L-7 -62 L-17 -60 Z" fill="#E9876D"/>
+  </g>
+  <path d="M2.01 -31.12 L5.43 -19.82 L10.23 -21.23 L6.99 -32.58 Z" fill="#DDA77F"/><circle cx="7.83" cy="-20.53" r="2.5" fill="#DDA77F"/><path d="M5.43 -21.22 L2.29 -9.64 L6.71 -8.36 L10.23 -19.84 Z" fill="#DDA77F"/><g transform="translate(4.50 -9.00) rotate(0.00)"><rect x="-3" y="-3" width="6" height="3.5" fill="#E3D6BC"/><path d="M-3.5 0 L3.5 0 L7.5 3.5 L7.5 8 L-3.5 8 Z" fill="#4A3A30"/><path d="M-3.5 6.5 L7.5 6.5 L7.5 8 L-3.5 8 Z" fill="#E3D6BC"/></g>
+  <path d="M-6.94 -28.45 L-2.76 -17.41 L1.94 -19.15 L-2.06 -30.25 Z" fill="#F0C29E"/><circle cx="-0.41" cy="-18.28" r="2.5" fill="#F0C29E"/><path d="M-2.76 -19.13 L-6.66 -7.78 L-2.34 -6.22 L1.94 -17.43 Z" fill="#F0C29E"/><g transform="translate(-4.50 -7.00) rotate(0.00)"><rect x="-3" y="-3" width="6" height="3.5" fill="#F7EEDC"/><path d="M-3.5 0 L3.5 0 L7.5 3.5 L7.5 8 L-3.5 8 Z" fill="#4A3A30"/><path d="M-3.5 6.5 L7.5 6.5 L7.5 8 L-3.5 8 Z" fill="#F7EEDC"/></g>
+  <g transform="translate(0 -0.35) rotate(0.76 0 -30)">
+    <path d="M10.10 -57.50 L10.30 -42.00 L14.90 -42.00 L15.10 -57.50 Z" fill="#DDA77F"/><circle cx="12.60" cy="-42.00" r="2.5" fill="#DDA77F"/><path d="M9.60 -62.50 L9.80 -53.00 L15.40 -53.00 L15.60 -62.50 Z" fill="#2E7C74"/>
+    <path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -28 L-1 -22 L-10 -22 Z" fill="#3B4F63"/>
+    <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="#4E6378"/>
+    <path d="M-10 -63 L10 -63 L11 -37 L-11 -37 Z" fill="#3E9E9A"/>
+    <path d="M-11 -63 L-2 -64 L-1 -36 L-11.5 -36 Z" fill="#E8B84E"/>
+    <path d="M3 -64 L11 -63 L11.5 -36 L2.5 -36 Z" fill="#C89436"/>
+    <path d="M-9.5 -49 L-3 -49 L-3 -43 L-9.5 -43 Z" fill="#C89436"/>
+    <path d="M4.5 -49 L10 -49 L10 -43 L4.5 -43 Z" fill="#B07F2A"/>
+    <path d="M-9 -63.5 L-6 -63.8 L-5 -46 L-8 -46 Z" fill="#C96B53"/>
+    <path d="M-15.30 -57.50 L-15.10 -42.00 L-10.50 -42.00 L-10.30 -57.50 Z" fill="#F0C29E"/><circle cx="-12.80" cy="-42.00" r="2.5" fill="#F0C29E"/><path d="M-15.80 -62.50 L-15.60 -53.00 L-10.00 -53.00 L-9.80 -62.50 Z" fill="#3E9E9A"/>
+    <rect x="-3" y="-69" width="6" height="7" fill="#DDA77F"/>
+    <g transform="rotate(1.82 0 -67)">
+      <g transform="rotate(0.65 -11 -90)">
+        <path d="M-9 -93 C-17 -96 -25 -91 -26 -82 C-27 -74 -24 -66 -19 -58 C-18.5 -62 -17.5 -66 -17 -70 C-16 -78 -14 -85 -8 -88 Z" fill="#6B4A32"/>
+        <path d="M-12 -88 C-16 -84 -18 -76 -19 -58 C-17 -64 -15.5 -72 -14 -78 C-13 -82 -11 -86 -8 -88 Z" fill="#553A26"/>
+      </g>
+      <circle cx="1" cy="-80" r="14" fill="#F0C29E"/>
+      <path d="M-14 -78 L-15 -88 L-11 -94 L-4 -97 L4 -97 L11 -94 L15.5 -88 L16 -79 C12 -82 6 -85 0 -90 C-3 -87 -6 -85.5 -9 -85 L-10 -77 L-13 -74 Z" fill="#6B4A32"/>
+      <path d="M-14 -79 L-15 -88 L-11 -94 L-9 -86 L-10 -77 L-13 -75 Z" fill="#553A26"/>
+      <ellipse cx="-9" cy="-78" rx="3" ry="4" fill="#DDA77F"/>
+      <path d="M-15.5 -92.5 L-12.8 -93.5 L-11.2 -88.3 L-13.9 -87.4 Z" fill="#E9876D"/>
+      <path d="M-14.5 -88 L15.5 -90" stroke="#2C3A44" stroke-width="2"/>
+      <circle cx="4.5" cy="-90.5" r="4.2" fill="#2C3A44"/>
+      <circle cx="4.5" cy="-90.5" r="2.8" fill="#8FD3CC"/>
+      <ellipse cx="12" cy="-90.5" rx="3" ry="3.8" fill="#2C3A44"/>
+      <ellipse cx="12" cy="-90.5" rx="1.9" ry="2.6" fill="#8FD3CC"/>
+      <circle cx="3.6" cy="-91.5" r="0.9" fill="#F7EEDC"/>
+      <ellipse cx="5.00" cy="-78" rx="1.6" ry="2.1" fill="#2C3A44"/>
+    <ellipse cx="11.00" cy="-78" rx="1.5" ry="2.1" fill="#2C3A44"/>
+    <path d="M6.40 -79.6 L7.60 -80.8 M12.30 -79.6 L13.50 -80.8" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <path d="M3 -82.5 L7 -83 M9.5 -83 L12.5 -82.5" stroke="#553A26" stroke-width="1" stroke-linecap="round"/>
+      <path d="M5.2 -71 Q7.6 -69 10 -71" fill="none" stroke="#2C3A44" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="2.5" cy="-73" r="2.2" fill="#E9876D" opacity="0.45"/>
+    </g>
+    
+  </g></g><rect width="560" height="380" fill="none" stroke="#2C3A44" stroke-width="2"/></g></svg>

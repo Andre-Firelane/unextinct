@@ -138,16 +138,10 @@ module.exports = buildIsland({
     };
     if (t0) { const near = ring(t0, 120, 190); if (near) ring(t0, 420, 540); }
   },
-  // Laub: ein Ring um jeden Lemur-Baum (dort holt man ihn mit Krach herunter), dazu Flecken unter den Bäumen
-  scree: ({ spots, lift, tileOf, iso, rnd, N, cd, grassy, isHigh }) => {
+  // Laub: Bögen um jeden Lemur-Baum mit leisen Lücken (dort holt man ihn mit Krach herunter), dazu Flecken unter den Bäumen
+  scree: ({ spots, lift, iso, rnd, N, cd, grassy, isHigh, leafRing }) => {
     const out = [];
-    for (const l of spots.lemur) {
-      const [cx, cy] = tileOf(l.x, l.y);
-      for (let tx = cx - 5; tx <= cx + 5; tx++) for (let ty = cy - 5; ty <= cy + 5; ty++) {
-        const q = iso(tx, ty), d = Math.hypot(q.x - l.x, (q.y - l.y) * 2);
-        if (d > 40 && d < 150 && rnd() < 0.85) out.push([tx, ty]);
-      }
-    }
+    for (const l of spots.lemur) out.push(...leafRing(l));
     for (let n = 0, k = 0; n < 600 && k < 10; n++) {
       const tx = 3 + Math.floor(rnd() * (N - 6)), ty = 3 + Math.floor(rnd() * (N - 6));
       const q = iso(tx, ty);

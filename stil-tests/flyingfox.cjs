@@ -20,7 +20,27 @@ const VARIANTS = {
     face: '#5A4232', faceL: '#745A46', skin: '#1E1816', head: 1.08, eye: 1.6, snout: 1.05, ear: 1.1, wingS: 1.15 },
 };
 const VARIANT = { id: 'A' }   // gewählt: A (3. Dezember 2026);
-const V = () => VARIANTS[VARIANT.id];
+// Aussehen seltener Varianten (siehe flyingfox-varianten-selten.cjs): überschreibt Werte der gewählten Gestalt A
+// (Farben, head, eye, snout, ear, wingS). Dazu Formteile: mane (buschige Mähne statt Kragen), tufts (helle Büschel an den
+// Ohren, Farbe), crown (Kappe oben auf dem Kopf, Farbe)
+const LOOK = {};
+const setLook = (look = {}) => { for (const k of Object.keys(LOOK)) delete LOOK[k]; Object.assign(LOOK, look); };
+const V = () => ({ ...VARIANTS[VARIANT.id], ...LOOK });
+// Varianten im Spiel (plan.md 5.9, gewählt 4. Dezember 2026, Entwürfe in flyingfox-varianten-selten.cjs). Wie beim Dodo;
+// beide eines Paares bekommen dieselbe (ClearingScene).
+const RARE = {
+  S2: { tier: 'rare', name: { en: 'long-eared flying fox', de: 'Langohr-Flughund' }, say: { en: 'a long-eared flying fox', de: 'ein Langohr-Flughund' },
+    look: { ear: 1.7, snout: 1.25, fur: '#6A5E52', face: '#7E6C5C', faceL: '#9A8876', mantle: '#D8BC80', mantleL: '#E8D3A2' } },
+  S4: { tier: 'rare', name: { en: 'red flying fox', de: 'Rotfuchs-Flughund' }, say: { en: 'a red flying fox', de: 'ein Rotfuchs-Flughund' },
+    look: { ear: 1.3, wing: '#6E3A28', wingL: '#8E5240', wingD: '#52281C', fur: '#7A4028', mantle: '#D8783A', mantleL: '#EE9A55',
+      face: '#9A5A3A', faceL: '#B4744E' } },
+  E3: { tier: 'epic', name: { en: 'pale flying fox', de: 'heller Flughund' }, say: { en: 'a pale flying fox', de: 'ein heller Flughund' },
+    look: { eye: 1.7, wing: '#C8B49A', wingL: '#DCCAB2', wingD: '#AE9A80', fur: '#E8DCC8', mantle: '#F4EADA', mantleL: '#FFFFFF',
+      face: '#E2D2BA', faceL: '#F0E4D0', skin: '#B87A70' } },
+  E4: { tier: 'epic', size: 1.3, name: { en: 'giant flying fox', de: 'Riesen-Flughund' }, say: { en: 'a giant flying fox', de: 'ein Riesen-Flughund' },
+    look: { mane: true, wingS: 1.15, wing: '#2E2724', wingL: '#463B36', wingD: '#201B19', fur: '#3E3028', mantle: '#D9772F', mantleL: '#EE9A55',
+      face: '#5A4232', faceL: '#745A46', skin: '#1E1816' } },
+};
 
 // Kopf, Ursprung am Hals, Blick nach links. o: eye ('open'|'closed'), mouth (0..1)
 function head(o = {}) {
@@ -31,12 +51,15 @@ function head(o = {}) {
   g += ear(3.2, v.wingD) + ear(0.8, v.wing);
   g += `<path d="M${f(-0.6)} -10.2 L${f(1.1)} ${f(-10.5 - 4 * v.ear)} L${f(2.2)} -9.8 Z" fill="${v.faceL}" opacity="0.55"/>`;
   g += `<ellipse cx="0.5" cy="-6" rx="6" ry="5.4" fill="${v.face}"/>`;                                     // Schädel
+  if (v.crown) g += `<path d="M-3.6 -9.6 C-2 -12.4 4.4 -12.4 6.4 -7.6 C4.8 -9.2 1.6 -10 -0.6 -9.2 C-1.6 -9 -2.6 -9.2 -3.6 -9.6 Z" fill="${v.crown}"/>`;
+  if (v.tufts) g += `<ellipse cx="4.6" cy="-8.4" rx="1.5" ry="1.9" fill="${v.tufts}"/><ellipse cx="2" cy="-9.6" rx="1.3" ry="1.6" fill="${v.tufts}"/>`;
   g += `<path d="M-4 -9 C${f(-8 * s)} -9.6 ${f(-11.5 * s)} -7.4 ${f(-12.4 * s)} -5.4 C${f(-12.8 * s)} -3.8 ${f(-10.6 * s)} -2.4 -4.5 -2.4 Z" fill="${v.face}"/>`; // Schnauze
   g += `<path d="M-4 -9 C${f(-8 * s)} -9.6 ${f(-11.5 * s)} -7.4 ${f(-12.4 * s)} -5.4 C${f(-9 * s)} -7 -6 -7.6 -3 -7.4 Z" fill="${v.faceL}"/>`;
   g += `<ellipse cx="${f(-12.1 * s)}" cy="-5.3" rx="1.1" ry="0.9" fill="${v.skin}"/>`;                    // Nase
   if ((o.mouth || 0) > 0.05) g += `<path d="M${f(-11.6 * s)} -3.6 L-6 -3 L${f(-9.5 * s)} ${f(-2 + 2 * o.mouth)} Z" fill="#6E3A34"/>`;
   else g += `<path d="M${f(-11.4 * s)} -3.6 Q${f(-8.5 * s)} -2.6 -5.5 -3.1" fill="none" stroke="${v.skin}" stroke-width="0.6" stroke-linecap="round"/>`;
-  // Kragen (Mantel) um den Hals
+  // Kragen (Mantel) um den Hals; Mähne: größer und zottig
+  if (v.mane) g += `<path d="M-6.5 -3 L-8 0 L-5.5 0.8 L-6 3.6 L-2.6 3 L-1.6 5.6 L1.2 4 L3.4 6 L4.8 3.4 L7.6 4.4 L7.6 1.4 L10 0.2 L8 -2.4 L9.2 -5.2 L6 -5 C3 -2.4 -1.5 -2 -6.5 -3 Z" fill="${v.mantle}"/>`;
   g += `<path d="M-5 -2.5 C-5.5 1 -1 3.2 4 2.2 C7 1.6 7.5 -2 6 -4.5 C3 -2 -1 -1.6 -5 -2.5 Z" fill="${v.mantle}"/>`;
   g += `<path d="M-3 -1.2 L-1.6 1.2 M0.5 -1 L1.5 1.8 M3.5 -1.6 L4.4 1" stroke="${v.mantleL}" stroke-width="0.8" stroke-linecap="round"/>`;
   const ex = -4.2, ey = -7, r = v.eye;
@@ -46,9 +69,11 @@ function head(o = {}) {
 }
 
 // Hängend, in die Flügel gewickelt (Kopf unten, umgedreht). o: eye, sway (Grad), breath (0..1), open (0..1: Flügel
-// auseinander, Bauch und Kragen zu sehen), sniff (0..1: Kopf hebt sich, Nase zuckt)
+// auseinander, Bauch und Kragen zu sehen), sniff (0..1: Kopf hebt sich, Nase zuckt), wrap (0..1: Regen, eng gewickelt,
+// ein Flügel liegt wie eine Kapuze über dem Kopf, nur Schnauze und Auge schauen heraus, Tropfen auf den Flügeln), drip (0..1)
 function hang(o = {}) {
-  const v = V(), w = v.wingS, b = o.breath || 0, L = 1 + 0.03 * b, op = o.open || 0;
+  const wr = o.wrap || 0;
+  const v = V(), w = v.wingS * (1 - 0.2 * wr), b = o.breath || 0, L = 1 + 0.03 * b, op = o.open || 0;
   let g = '';
   for (const x of [-1.6, 1.8]) g += `<path d="M${x} 6 L${x} 1 Q${x} -0.8 ${f(x - 1.6)} -0.4" fill="none" stroke="${v.skin}" stroke-width="1.1" stroke-linecap="round"/>`;
   const W = (x) => f(x * w), Y = (y) => f(y * L);
@@ -72,6 +97,21 @@ function hang(o = {}) {
   // Kopf unten, umgedreht; beim Schnuppern hebt er ihn nach vorn
   const sn = o.sniff || 0;
   g += `<g transform="translate(${f(-1.5 * sn)} ${Y(29)}) rotate(${f(-35 * sn)}) scale(1 -1)">${head({ eye: o.eye || 'closed', mouth: o.mouth })}</g>`;
+  if (wr > 0.01) {
+    // Kapuze: der vordere Flügel ist um den Kopf geschlagen (Hinterkopf und Ohren verdeckt), die Daumenkralle hält ihn
+    g += `<path d="M${W(8.6)} ${Y(19)} C${W(9.6)} ${Y(30)} ${f(8)} ${Y(42)} ${f(3)} ${Y(45)} C${f(0)} ${Y(46.5)} ${f(-2.6)} ${Y(44)} ${f(-2.4)} ${Y(40)} C${f(-2.2)} ${Y(35)} ${f(-1.4)} ${Y(31)} ${f(1)} ${Y(29)} C${W(3)} ${Y(26)} ${W(4)} ${Y(22)} ${W(3.4)} ${Y(18)} Z" fill="${v.wing}"/>`;
+    g += `<path d="M${W(6.6)} ${Y(22)} C${W(7)} ${Y(32)} ${f(5.4)} ${Y(40)} ${f(1.6)} ${Y(43)}" fill="none" stroke="${v.wingL}" stroke-width="0.8" stroke-linecap="round"/>`;
+    g += `<path d="M${f(-2.4)} ${Y(40)} q-1.7 0.3 -1.6 -1.6" fill="none" stroke="${v.skin}" stroke-width="0.9" stroke-linecap="round"/>`;
+    // Tropfen auf den Flügeln (hell glänzend) und einer, der von der Flügelspitze fällt
+    for (const [x, y] of [[-5.5, 12], [4.2, 9], [-2, 21], [6.2, 27]]) {
+      g += `<ellipse cx="${W(x)}" cy="${Y(y)}" rx="0.9" ry="1.2" fill="#BFE0EE" opacity="${f(0.85 * wr)}"/>`;
+    }
+    const dp = o.drip ?? -1;
+    if (dp >= 0) {
+      const dy = dp < 0.5 ? 0 : (dp - 0.5) * 2, sz = dp < 0.5 ? dp * 2 : 1;
+      g += `<ellipse cx="${W(-9.6)}" cy="${f(26 * L + 1.4 + 22 * dy * dy)}" rx="${f(0.8 * sz)}" ry="${f(1.2 * sz)}" fill="#BFE0EE" opacity="${f(wr * (1 - dy))}"/>`;
+    }
+  }
   return `<g transform="rotate(${f(o.sway || 0)})">${g}</g>`;
 }
 
@@ -160,6 +200,8 @@ const sc = (svg) => `<g transform="scale(${SIZE})">${svg}</g>`;
 const ANIM = {
   // schläft kopfüber: atmet, pendelt ganz leicht
   sleep: (p) => sc(hang({ eye: 'closed', breath: (1 - Math.cos(p * TAU)) / 2, sway: 2 * Math.sin(p * TAU) })),
+  // Regen: eng in die Flügel gewickelt, Kapuze über dem Kopf, pendelt kaum, ein Tropfen fällt von der Flügelspitze
+  sleepRain: (p) => sc(hang({ eye: 'closed', wrap: 1, drip: p, breath: 0.5 * (1 - Math.cos(p * TAU)) / 2, sway: 0.8 * Math.sin(p * TAU) })),
   // wach, Flügel auf, schnuppert (Kopf hebt und senkt sich, blinzelt)
   sniff: (p) => sc(hang({ eye: p > 0.9 ? 'closed' : 'open', open: 1, sniff: 0.7 + 0.3 * Math.sin(p * TAU * 2), sway: 3 * Math.sin(p * TAU) })),
   // Flügelschlag seitlich (Ursprung Körpermitte, Höhe setzt das Spiel)
@@ -181,12 +223,12 @@ const ANIM = {
   rest: (p) => sc(ground({ fruit: false, eye: p > 0.92 ? 'closed' : 'open', head: 8 + 2 * Math.sin(p * TAU) })),
 };
 const CELLS = {
-  sleep: { CW: 48, CH: 72, FX: 24, FY: 6 }, sniff: { CW: 56, CH: 72, FX: 28, FY: 6 },
+  sleep: { CW: 48, CH: 72, FX: 24, FY: 6 }, sleepRain: { CW: 48, CH: 72, FX: 24, FY: 6 }, sniff: { CW: 56, CH: 72, FX: 28, FY: 6 },
   fly: { CW: 110, CH: 130, FX: 50, FY: 66 }, flyFruit: { CW: 110, CH: 130, FX: 50, FY: 66 },
   flyBack: { CW: 120, CH: 96, FX: 60, FY: 48 }, glide: { CW: 110, CH: 130, FX: 50, FY: 66 }, glideBack: { CW: 120, CH: 96, FX: 60, FY: 48 },
   eat: { CW: 56, CH: 46, FX: 30, FY: 40 }, quarrel: { CW: 70, CH: 70, FX: 34, FY: 56 },
   call: { CW: 56, CH: 46, FX: 30, FY: 40 }, joy: { CW: 70, CH: 70, FX: 34, FY: 56 }, rest: { CW: 56, CH: 46, FX: 30, FY: 40 },
 };
 const TRAVEL = 20;
-module.exports = { VARIANTS, VARIANT, SIZE, TRAVEL, head, hang, fly, ground, flyBack, fruit, ...ANIM, CELLS, CELL: CELLS.eat,
+module.exports = { VARIANTS, VARIANT, LOOK, RARE, setLook, SIZE, TRAVEL, head, hang, fly, ground, flyBack, fruit, ...ANIM, CELLS, CELL: CELLS.eat,
   idle: ANIM.rest, icon: () => sc(hang({ breath: 0.3 })) };   // HUD-Bild: hängt kopfüber (Andre)

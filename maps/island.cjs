@@ -186,6 +186,45 @@ function buildIsland(cfg) {
   const ld = (tx, ty) => (tx < 0 || ty < 0 || tx >= N || ty >= N ? 99 : lagoonD[idx(tx, ty)]);   // Abstand zur Lagune in Kacheln
   Object.assign(ctx, { ld, lagoon });
 
+  // ---- Fluss: ein Band aus Wasser vom Kartentyp (Kacheln, Brücken, Becken). Wie die Lagune wird es zu Wasser (nicht
+  // begehbar, Ufer und Flachwasser zeichnen sich von selbst). Die Kacheln unter den natürlichen Brücken sind begehbar
+  // (Land), im Bild aber durchsichtig: darunter zeichnet das Spiel Wasser und Strömung, darüber liegen Stämme oder Felsplatten.
+  // Eigener Zufall. Der Abstand zur Küste (cd) bleibt, wie er war: Strand und Palmen bleiben am Meer.
+  const riverD = new Array(N * N).fill(99);
+  const crossT = new Array(N * N).fill(0);
+  let river = null;
+  if (cfg.river) {
+    let s4 = cfg.seed * 13 + 7;
+    const r4 = () => ((s4 = (s4 * 16807) % 2147483647) / 2147483647);
+    const nearHigh = (tx, ty) => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (isHigh(tx + a, ty + b) || rampAt(tx + a, ty + b)) return true; return false; };
+    const res = cfg.river({ ...ctx, rnd: r4, nearHigh, rampAt });
+    if (res) {
+      const tiles = res.tiles.filter(([tx, ty]) => isLand(tx, ty));
+      for (const [tx, ty] of tiles) land[idx(tx, ty)] = 0;
+      // einzelne Landkacheln, die fast ganz von Wasser umgeben sind, werden auch Wasser (keine Inselchen)
+      for (const [tx, ty] of tiles.slice()) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const x = tx + a, y = ty + b;
+        if (isLand(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([u, v]) => !isLand(x + u, y + v)).length >= 3) { land[idx(x, y)] = 0; tiles.push([x, y]); }
+      }
+      const crossTiles = res.crossings.flatMap((c) => c.tiles);
+      for (const [tx, ty] of crossTiles) { land[idx(tx, ty)] = 1; crossT[idx(tx, ty)] = 1; }
+      const q = [...tiles, ...crossTiles].map(([tx, ty]) => { riverD[idx(tx, ty)] = 0; return [tx, ty]; });
+      while (q.length) {
+        const [x, y] = q.shift();
+        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+          const nx = x + a, ny = y + b;
+          if (nx < 0 || ny < 0 || nx >= N || ny >= N || riverD[idx(nx, ny)] <= riverD[idx(x, y)] + 1 || riverD[idx(x, y)] >= 10) continue;
+          riverD[idx(nx, ny)] = riverD[idx(x, y)] + 1; q.push([nx, ny]);
+        }
+      }
+      const pc = iso(res.pool[0], res.pool[1]);
+      river = { tiles, source: res.source, crossings: res.crossings, crossTiles, path: res.path, widths: res.widths, pool: { tx: res.pool[0], ty: res.pool[1], x: pc.x, y: pc.y }, meadow: res.meadow };
+    }
+  }
+  const rd = (tx, ty) => (tx < 0 || ty < 0 || tx >= N || ty >= N ? 99 : riverD[idx(tx, ty)]);   // Abstand zum Fluss in Kacheln (Brücke = 0)
+  const isCrossing = (tx, ty) => tx >= 0 && ty >= 0 && tx < N && ty < N && crossT[idx(tx, ty)] === 1;
+  Object.assign(ctx, { rd, river, isCrossing });
+
   // ---- Boden ----
   const P = cfg.palette;
   const pieces = [];
@@ -212,12 +251,23 @@ function buildIsland(cfg) {
     const ty = s - tx;
     if (ty < 0 || ty >= N || !isLand(tx, ty)) continue;
     const { x, y } = iso(tx, ty);
+    if (isCrossing(tx, ty)) continue;                    // unter der Brücke: Wasser (zeichnet das Spiel)
     let svg = '';
-    if (!isLand(tx + 1, ty)) svg += `<polygon points="${x + 32},${y} ${x},${y + 16} ${x},${y + 26} ${x + 32},${y + 10}" fill="${P.cliffR}"/>`;
-    if (!isLand(tx, ty + 1)) svg += `<polygon points="${x - 32},${y} ${x},${y + 16} ${x},${y + 26} ${x - 32},${y + 10}" fill="${P.cliffL}"/>`;
+    const wet = (a, b) => !isLand(a, b) || isCrossing(a, b);   // Uferkante auch zur Brücke hin
+    if (wet(tx + 1, ty)) svg += `<polygon points="${x + 32},${y} ${x},${y + 16} ${x},${y + 26} ${x + 32},${y + 10}" fill="${P.cliffR}"/>`;
+    if (wet(tx, ty + 1)) svg += `<polygon points="${x - 32},${y} ${x},${y + 16} ${x},${y + 26} ${x - 32},${y + 10}" fill="${P.cliffL}"/>`;
     const col = P.tops[colOf(tx, ty)];
     svg += `<polygon points="${diamond(x, y)}" fill="${col}" stroke="${col}" stroke-width="0.8" stroke-linejoin="round"/>`;
     add(svg, x - 33, y - 17, x + 33, y + 27);
+  }
+  // Natürliche Brücken (über dem Wasser, unter allen Figuren): umgestürzte Stämme oder flache Felsplatten
+  if (river) {
+    let s5 = cfg.seed * 17 + 3;
+    const r5 = () => ((s5 = (s5 * 16807) % 2147483647) / 2147483647);
+    for (const c of river.crossings) {
+      if (c.kind === 'log') { const { svg, box } = logBridge(c, P, r5); add(svg, ...box); }
+      else for (const [tx, ty] of c.tiles) { const { svg, box } = stoneSlab(iso(tx, ty), P, r5); add(svg, ...box); }
+    }
   }
   // Plateau-Kacheln und Rampen (im Spiel als sortierte Bildteile)
   const highTiles = [], rampTiles = [];
@@ -319,11 +369,23 @@ function buildIsland(cfg) {
   // Waldstück (Ebenholz-Hain) für Karten, die sonst kein Wald sind: ein Lemur-Baum mit zwei niedrigen Plätzen (Stumpf,
   // Stamm, junger Baum), ein paar Ebenholzbäume drumherum und ein Ring aus Laub (knackt). Gibt den Lemur-Platz zurück.
   const leafTiles = [];
-  const grove = (pred, avoid = [], clear = 120) => {
+  // Laub um einen Lemur-Baum: kein geschlossener Ring, sondern 3 Bögen (je etwa 50–80°) mit leisen Lücken dazwischen
+  const leafRing = (p) => {
+    const out = [], a0 = rnd() * Math.PI * 2;
+    const arcs = [0, 1, 2].map((i) => ({ c: a0 + i * Math.PI * 2 / 3 + (rnd() - 0.5) * 0.6, w: 0.45 + rnd() * 0.25 }));
+    const inArc = (ang) => arcs.some(({ c, w }) => Math.abs(Math.atan2(Math.sin(ang - c), Math.cos(ang - c))) < w);
+    const [cx, cy] = tileOf(p.x, p.y);
+    for (let tx = cx - 5; tx <= cx + 5; tx++) for (let ty = cy - 5; ty <= cy + 5; ty++) {
+      const q = iso(tx, ty), dx = q.x - p.x, dy = (q.y - p.y) * 2, d = Math.hypot(dx, dy);
+      if (d > 40 && d < 150 && inArc(Math.atan2(dy, dx)) && rnd() < 0.85) out.push([tx, ty]);
+    }
+    return out;
+  };
+  const grove =(pred, avoid = [], clear = 120) => {
     const { EBONY, SEAT } = require('../stil-tests/forest.cjs');
     const LOW = ['stump', 'log', 'sapling'];
     spots.lemur = spots.lemur || [];
-    const flat = (q) => { const [tx, ty] = tileOf(q.x, q.y); return onLandXY(q.x, q.y) && !isHigh(tx, ty) && !isTall(tx, ty) && cd(tx, ty) >= 3; };
+    const flat = (q) => { const [tx, ty] = tileOf(q.x, q.y); return onLandXY(q.x, q.y) && !isHigh(tx, ty) && !isTall(tx, ty) && cd(tx, ty) >= 3 && rd(tx, ty) >= 1; };
     for (let n = 0; n < 3000; n++) {
       const p = randomLand(pred);
       if (!p || Math.hypot(p.x - lift.x, p.y - lift.y) < 420 || !free(p.x, p.y, clear) || avoid.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 260)) continue;
@@ -344,18 +406,14 @@ function buildIsland(cfg) {
         if (!flat(q) || !free(q.x, q.y, 30)) continue;
         put('ebony', q, { frame: Math.floor(rnd() * 3), flip: rnd() < 0.5 }); occupy(q.x, q.y, 30); k++;
       }
-      const [cx, cy] = tileOf(p.x, p.y);
-      for (let tx = cx - 5; tx <= cx + 5; tx++) for (let ty = cy - 5; ty <= cy + 5; ty++) {
-        const q = iso(tx, ty), d = Math.hypot(q.x - p.x, (q.y - p.y) * 2);
-        if (d > 40 && d < 150 && rnd() < 0.85) leafTiles.push([tx, ty]);
-      }
+      leafTiles.push(...leafRing(p));
       const spot = { x: p.x, y: p.y, trunkY: EBONY[0].h, seats: seats.map((q) => ({ x: Math.round(q.x), y: Math.round(q.y), kind: q.kind, h: SEAT[q.kind] })) };
       spots.lemur.push(spot);
       return spot;
     }
     return null;
   };
-  const api = { ...ctx, rnd, randomLand, put, free, occupy, onLandXY, tileOf, plateauSpot, spots, lift, rampAt, isTall, patches, grove };
+  const api = { ...ctx, props, rnd, randomLand, put, free, occupy, onLandXY, tileOf, plateauSpot, spots, lift, rampAt, isTall, patches, grove, leafRing };
   cfg.populate(api);
 
   // Hohes Gras: dunklerer Grund unter jedem Fleck (aus der Ferne lesbar) und ein Büschel je Kachel (eigener Zufall)
@@ -418,6 +476,25 @@ function buildIsland(cfg) {
     }
   }
 
+  // Strömung für das Spiel: je Flusskachel (auch unter den Brücken) Richtung (Weltpixel), Weg ab der Quelle und Tempo
+  let flow = null;
+  if (river) {
+    const W = (tx, ty) => ({ x: (tx - ty) * TW / 2, y: (tx + ty) * TH / 2 });
+    const arc = [0];
+    for (let i = 1; i < river.path.length; i++) {
+      const a = W(...river.path[i - 1]), b = W(...river.path[i]);
+      arc.push(arc[i - 1] + Math.hypot(b.x - a.x, b.y - a.y));
+    }
+    flow = [...river.tiles.map((t) => [...t, 0]), ...river.crossTiles.map((t) => [...t, 1])].map(([tx, ty, u]) => {
+      let bi = 0, bd = 1e9;
+      river.path.forEach(([px, py], i) => { const d = (px - tx) ** 2 + (py - ty) ** 2; if (d < bd) { bd = d; bi = i; } });
+      const L = river.path.length, a = river.path[Math.max(0, bi - 2)], b = river.path[Math.min(L - 1, bi + 2)];
+      const d = W(b[0] - a[0], b[1] - a[1]), l = Math.hypot(d.x, d.y) || 1;
+      const { x, y } = iso(tx, ty);
+      return { x, y, fx: +(d.x / l).toFixed(3), fy: +(d.y / l).toFixed(3), s: Math.round(arc[bi]), v: +(1.6 / river.widths[bi]).toFixed(2), ...(u ? { u: 1 } : {}) };
+    });
+  }
+
   // Begrenzung des Bodens
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
   for (let tx = 0; tx < N; tx++) for (let ty = 0; ty < N; ty++) if (isLand(tx, ty)) {
@@ -427,8 +504,62 @@ function buildIsland(cfg) {
   const bounds = { x: Math.floor(minX - 260), y: Math.floor(minY - 240), w: 0, h: 0 };
   bounds.w = Math.ceil(maxX + 260) - bounds.x; bounds.h = Math.ceil(maxY + 240) - bounds.y;
 
-  return { lagoon: lagoon && { x: lagoon.x, y: lagoon.y, tiles: lagoon.tiles.length }, N, land, height, lava, scree, tall, patches: patches.map((p) => ({ id: p.id, x: p.x, y: p.y, n: p.tiles.length })), tallColor: cfg.tallColor || 'green', E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
+  return { lagoon: lagoon && { x: lagoon.x, y: lagoon.y, tiles: lagoon.tiles.length }, flow, N, land, height, lava, scree, tall, patches: patches.map((p) => ({ id: p.id, x: p.x, y: p.y, n: p.tiles.length })), tallColor: cfg.tallColor || 'green', E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
     landCount: land.filter(Boolean).length, plateaus: plateaus.map((p) => p.tiles.length) };
+}
+
+// Brücke aus zwei umgestürzten Stämmen von Ufer zu Ufer (Enden c.a, c.b in Kachelkoordinaten), nebeneinander quer zur Strömung
+function logBridge(c, P, rnd) {
+  const A = iso(...c.a), B = iso(...c.b);
+  const F = { x: (c.flow[0] - c.flow[1]) * 32, y: (c.flow[0] + c.flow[1]) * 16 };       // eine Kachel in Flussrichtung (Welt)
+  const fl = Math.hypot(F.x, F.y) || 1;
+  const off = 15 / fl;                                                                    // Abstand der beiden Stämme
+  let ux = B.x - A.x, uy = B.y - A.y; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+  let nx = -uy, ny = ux; if (ny > 0) { nx = -nx; ny = -ny; }                              // Quer zum Stamm, nach oben
+  const f = (n) => n.toFixed(1), pt = (p) => `${f(p.x)},${f(p.y)}`;
+  const BARK = { D: '#4E3B2C', M: '#6B5039', L: '#8A6A4A', cut: '#C9A77A', ring: '#A8865C', moss: '#6E8F4E' };
+  const logs = [-1, 1].map((k) => ({ dx: F.x * off * k, dy: F.y * off * k + 10, r: 9 + rnd() * 1.5, k })).sort((a, b) => a.dy - b.dy);
+  let svg = '', x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const L of logs) {
+    const a = { x: A.x + L.dx, y: A.y + L.dy - 4 }, b = { x: B.x + L.dx, y: B.y + L.dy - 4 }, r = L.r;
+    const o = (p, s) => ({ x: p.x + nx * r * s, y: p.y + ny * r * s });
+    svg += `<ellipse cx="${f((a.x + b.x) / 2)}" cy="${f((a.y + b.y) / 2 + 7)}" rx="${f(ul / 2 + 4)}" ry="5" transform="rotate(${f(Math.atan2(uy, ux) * 180 / Math.PI)} ${f((a.x + b.x) / 2)} ${f((a.y + b.y) / 2 + 7)})" fill="#1F3B3A" opacity="0.18"/>`;
+    // Enden: nur das vordere (zum Betrachter, weiter unten im Bild) zeigt die helle Schnittfläche; hinten endet die Rinde rund
+    const [back, front] = a.y < b.y ? [a, b] : [b, a];
+    const cap = (p, fill, extra = '') => `<ellipse cx="${f(p.x)}" cy="${f(p.y)}" rx="${f(r * 0.55)}" ry="${f(r)}" transform="rotate(${f(Math.atan2(ny, nx) * 180 / Math.PI + 90)} ${f(p.x)} ${f(p.y)})" fill="${fill}"${extra}/>`;
+    svg += cap(back, BARK.D);
+    svg += `<polygon points="${pt(o(a, 1))} ${pt(o(b, 1))} ${pt(o(b, -1))} ${pt(o(a, -1))}" fill="${BARK.M}"/>`;
+    svg += `<polygon points="${pt(o(a, 1))} ${pt(o(b, 1))} ${pt(o(b, 0.25))} ${pt(o(a, 0.25))}" fill="${BARK.L}"/>`;
+    svg += `<polygon points="${pt(o(a, -0.55))} ${pt(o(b, -0.55))} ${pt(o(b, -1))} ${pt(o(a, -1))}" fill="${BARK.D}"/>`;
+    // Rindenrisse und Moos
+    for (let i = 0; i < 5; i++) {
+      const t = 0.12 + rnd() * 0.76, p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, l = 6 + rnd() * 8;
+      svg += `<path d="M${pt(o(p, 0.1 + rnd() * 0.5))} l${f(ux * l)} ${f(uy * l)}" stroke="${BARK.D}" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>`;
+    }
+    const mt = 0.3 + rnd() * 0.4, mp = { x: a.x + (b.x - a.x) * mt, y: a.y + (b.y - a.y) * mt };
+    svg += `<polygon points="${pt(o(mp, 1.05))} ${pt(o({ x: mp.x + ux * 22, y: mp.y + uy * 22 }, 1.05))} ${pt(o({ x: mp.x + ux * 16, y: mp.y + uy * 16 }, 0.4))} ${pt(o({ x: mp.x + ux * 4, y: mp.y + uy * 4 }, 0.5))}" fill="${BARK.moss}"/>`;
+    // Aststummel
+    const st = 0.35 + rnd() * 0.3, sp = o({ x: a.x + (b.x - a.x) * st, y: a.y + (b.y - a.y) * st }, 0.7);
+    svg += `<path d="M${pt(sp)} l${f(-6 * L.k + ux * 3)} -9 l4 1 Z" fill="${BARK.D}"/>`;
+    // Schnittflächen an beiden Enden
+    svg += cap(front, BARK.cut, ` stroke="${BARK.ring}" stroke-width="1"`);
+    for (const p of [a, b]) { x0 = Math.min(x0, p.x - 20); x1 = Math.max(x1, p.x + 20); y0 = Math.min(y0, p.y - 20); y1 = Math.max(y1, p.y + 20); }
+  }
+  return { svg, box: [x0, y0, x1, y1] };
+}
+// Flache Felsplatte auf einer Kachel unter der Brücke: kantig, oben hell, seitlich dunkel, knapp über dem Wasser
+function stoneSlab(c, P, rnd) {
+  const f = (n) => n.toFixed(1), k = 7, pts = [];
+  for (let i = 0; i < k; i++) {
+    const a = (i / k) * Math.PI * 2 + rnd() * 0.4, w = 0.8 + rnd() * 0.22;
+    pts.push({ x: c.x + Math.cos(a) * 30 * w, y: c.y + 6 + Math.sin(a) * 15 * w });
+  }
+  const P2 = (dy) => pts.map((p) => `${f(p.x)},${f(p.y + dy)}`).join(' ');
+  let svg = `<polygon points="${P2(5)}" fill="#1F3B3A" opacity="0.18"/>`;
+  svg += `<polygon points="${P2(3)}" fill="#7E7A6C"/>`;
+  svg += `<polygon points="${P2(0)}" fill="#B5AE9A"/>`;
+  svg += `<polygon points="${pts.slice(3).concat(pts[0]).map((p) => `${f(p.x + (c.x - p.x) * 0.35)},${f(p.y + (c.y + 6 - p.y) * 0.35)}`).join(' ')}" fill="#CFC8B3"/>`;
+  return { svg, box: [c.x - 36, c.y - 14, c.x + 36, c.y + 28] };
 }
 
 module.exports = { buildIsland, iso, E };

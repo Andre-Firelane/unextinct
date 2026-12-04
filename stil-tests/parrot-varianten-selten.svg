@@ -1,0 +1,1349 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1040" width="1680" height="1040"><defs>
+  <path id="dfBody" d="M-16 -26 C-17 -40 -4 -46 8 -44 C20 -42 26 -32 24 -22 C22 -12 12 -7 2 -7 C-8 -7 -15 -14 -16 -26 Z"/>
+  <clipPath id="dfClip"><use href="#dfBody"/></clipPath>
+  <clipPath id="dfBeak"><path d="M-6 -55 C-15 -57 -24 -55 -28 -51 C-31 -48 -30 -43 -27 -42 C-26 -44 -25 -45 -23 -45 C-17 -42 -11 -42 -6 -44 Z"/></clipPath>
+  <path id="dbBody" d="M-21 -23 C-22 -36 -11 -45 2 -45 C16 -45 24 -35 22 -23 C21 -13 12 -7 0 -7 C-12 -7 -21 -13 -21 -23 Z"/>
+  <clipPath id="dbClip"><use href="#dbBody"/></clipPath>
+  <clipPath id="beakUp"><rect x="-40" y="-70" width="40" height="24.5"/></clipPath>
+  <clipPath id="beakLow"><rect x="-40" y="-45.5" width="40" height="20"/></clipPath></defs><g transform="translate(0 0)">
+    <rect width="560" height="260" fill="#E9D6A8"/><rect y="190" width="560" height="70" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#7D8FA3"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">häufig</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">N</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">Normal</text>
+    <path d="M30 190 L250 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(90 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#556880"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#6F8299"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#556880"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#4B5E74"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#556880"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#556880"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#556880"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(200 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -15.20)">
+    
+    <g transform="rotate(-0.00 6.00 -7.20)">
+    <path d="M3.00 -8.20 L10.00 -9.20 L18.05 12.60 L13.05 13.75 Z" fill="#556880"/>
+    <path d="M6.00 -8.80 L10.00 -9.20 L18.05 12.60 L16.45 13.06 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -31.20 C-10.00 -29.20 -11.00 -15.20 -5.00 -6.20 C-2.00 -2.20 6.00 -2.20 9.00 -7.20
+    C13.00 -13.20 12.00 -26.20 6.00 -31.20 C3.00 -33.70 0.00 -33.20 -2.00 -31.20 Z" fill="#6F8299"/>
+    <path d="M-3.00 -28.20 C-9.60 -25.20 -10.00 -14.20 -5.00 -6.20 C-2.00 -3.20 2.00 -2.80 4.00 -3.80 C-1.00 -10.20 -3.00 -19.20 -3.00 -28.20 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -7.20 C6.00 -2.60 -2.00 -2.20 -5.00 -6.20 C-1.00 -4.20 5.00 -4.80 9.00 -7.20 Z" fill="#556880"/>
+    <path d="M-4.60 -6.20 L-1.40 -6.20 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -6.20 L4.00 -6.20 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-6.00 2.00 -26.20)"><path d="M0.00 -28.20 C8.00 -31.20 13.00 -23.20 12.60 -14.20 L15.00 -2.20 L10.60 -5.20 L9.60 -2.60 L6.60 -7.20 C3.00 -12.20 0.60 -20.20 0.00 -28.20 Z" fill="#4B5E74"/>
+    <path d="M7.00 -16.20 L12.40 -13.80 M6.00 -11.20 L12.60 -8.20" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -34.20) rotate(-24.00)">
+    <path d="M-5.57 -6.81 L-7.66 -20.52 L-0.45 -8.67 Z" fill="#556880"/><path d="M-3.31 -6.86 L-1.88 -19.31 L2.10 -7.42 Z" fill="#556880"/><path d="M-0.89 -6.92 L3.32 -17.31 L4.50 -6.16 Z" fill="#556880"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(-12.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(340 150) scale(1.6800000000000002)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(-30.00 0 -16.00)">
+    <g transform="translate(3.00 -2) rotate(2.75 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#3D4E62"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="rotate(28.00 6.00 -8.00)">
+    <path d="M3.00 -9.00 L10.00 -10.00 L18.05 11.80 L13.05 12.95 Z" fill="#556880"/>
+    <path d="M6.00 -9.60 L10.00 -10.00 L18.05 11.80 L16.45 12.26 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -32.00 C-10.00 -30.00 -11.00 -16.00 -5.00 -7.00 C-2.00 -3.00 6.00 -3.00 9.00 -8.00
+    C13.00 -14.00 12.00 -27.00 6.00 -32.00 C3.00 -34.50 0.00 -34.00 -2.00 -32.00 Z" fill="#6F8299"/>
+    <path d="M-3.00 -29.00 C-9.60 -26.00 -10.00 -15.00 -5.00 -7.00 C-2.00 -4.00 2.00 -3.60 4.00 -4.60 C-1.00 -11.00 -3.00 -20.00 -3.00 -29.00 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -8.00 C6.00 -3.40 -2.00 -3.00 -5.00 -7.00 C-1.00 -5.00 5.00 -5.60 9.00 -8.00 Z" fill="#556880"/>
+    
+    <g transform="rotate(15.00 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#4B5E74"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -35.00) rotate(15.00)">
+    <path d="M-5.52 -8.78 L2.19 -20.30 L-0.50 -6.70 Z" fill="#556880"/><path d="M-2.79 -8.76 L6.68 -16.98 L1.58 -5.52 Z" fill="#556880"/><path d="M0.08 -8.64 L10.20 -13.46 L3.54 -4.44 Z" fill="#556880"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <path d="M410 190 L540 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(475 187) scale(2.1)"><g transform="scale(-1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#556880"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#6F8299"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#556880"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#4B5E74"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#556880"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#556880"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#556880"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    
+  </g>
+  </g></g></g>
+    <text x="75" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">sitzt</text><text x="180" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">plappert</text><text x="320" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">fliegt</text><text x="460" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="260" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(560 0)">
+    <rect width="560" height="260" fill="#E9D6A8"/><rect y="190" width="560" height="70" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#3E8ED0"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">selten</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">S1</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">Rothauben-Papagei: lange rote Haube</text>
+    <path d="M30 190 L250 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(90 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#556880"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#6F8299"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#556880"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#4B5E74"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.92 -9.42 L5.39 -22.29 L-0.10 -6.06 Z" fill="#C8463A"/><path d="M-3.02 -9.47 L9.90 -18.02 L1.81 -4.81 Z" fill="#C8463A"/><path d="M0.03 -9.39 L13.20 -13.66 L3.59 -3.69 Z" fill="#C8463A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(200 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -15.20)">
+    
+    <g transform="rotate(-0.00 6.00 -7.20)">
+    <path d="M3.00 -8.20 L10.00 -9.20 L18.05 12.60 L13.05 13.75 Z" fill="#556880"/>
+    <path d="M6.00 -8.80 L10.00 -9.20 L18.05 12.60 L16.45 13.06 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -31.20 C-10.00 -29.20 -11.00 -15.20 -5.00 -6.20 C-2.00 -2.20 6.00 -2.20 9.00 -7.20
+    C13.00 -13.20 12.00 -26.20 6.00 -31.20 C3.00 -33.70 0.00 -33.20 -2.00 -31.20 Z" fill="#6F8299"/>
+    <path d="M-3.00 -28.20 C-9.60 -25.20 -10.00 -14.20 -5.00 -6.20 C-2.00 -3.20 2.00 -2.80 4.00 -3.80 C-1.00 -10.20 -3.00 -19.20 -3.00 -28.20 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -7.20 C6.00 -2.60 -2.00 -2.20 -5.00 -6.20 C-1.00 -4.20 5.00 -4.80 9.00 -7.20 Z" fill="#556880"/>
+    <path d="M-4.60 -6.20 L-1.40 -6.20 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -6.20 L4.00 -6.20 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-6.00 2.00 -26.20)"><path d="M0.00 -28.20 C8.00 -31.20 13.00 -23.20 12.60 -14.20 L15.00 -2.20 L10.60 -5.20 L9.60 -2.60 L6.60 -7.20 C3.00 -12.20 0.60 -20.20 0.00 -28.20 Z" fill="#4B5E74"/>
+    <path d="M7.00 -16.20 L12.40 -13.80 M6.00 -11.20 L12.60 -8.20" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -34.20) rotate(-24.00)">
+    <path d="M-6.17 -6.59 L-8.76 -23.53 L0.15 -8.89 Z" fill="#C8463A"/><path d="M-3.94 -6.79 L-2.18 -22.18 L2.74 -7.49 Z" fill="#C8463A"/><path d="M-1.52 -7.01 L3.68 -19.85 L5.13 -6.07 Z" fill="#C8463A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(-12.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(340 150) scale(1.6800000000000002)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(-30.00 0 -16.00)">
+    <g transform="translate(3.00 -2) rotate(2.75 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#3D4E62"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="rotate(28.00 6.00 -8.00)">
+    <path d="M3.00 -9.00 L10.00 -10.00 L18.05 11.80 L13.05 12.95 Z" fill="#556880"/>
+    <path d="M6.00 -9.60 L10.00 -10.00 L18.05 11.80 L16.45 12.26 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -32.00 C-10.00 -30.00 -11.00 -16.00 -5.00 -7.00 C-2.00 -3.00 6.00 -3.00 9.00 -8.00
+    C13.00 -14.00 12.00 -27.00 6.00 -32.00 C3.00 -34.50 0.00 -34.00 -2.00 -32.00 Z" fill="#6F8299"/>
+    <path d="M-3.00 -29.00 C-9.60 -26.00 -10.00 -15.00 -5.00 -7.00 C-2.00 -4.00 2.00 -3.60 4.00 -4.60 C-1.00 -11.00 -3.00 -20.00 -3.00 -29.00 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -8.00 C6.00 -3.40 -2.00 -3.00 -5.00 -7.00 C-1.00 -5.00 5.00 -5.60 9.00 -8.00 Z" fill="#556880"/>
+    
+    <g transform="rotate(15.00 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#4B5E74"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -35.00) rotate(15.00)">
+    <path d="M-6.11 -9.03 L3.42 -23.26 L0.09 -6.45 Z" fill="#C8463A"/><path d="M-3.30 -9.14 L8.39 -19.29 L2.10 -5.14 Z" fill="#C8463A"/><path d="M-0.33 -9.13 L12.18 -15.09 L3.94 -3.95 Z" fill="#C8463A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <path d="M410 190 L540 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(475 187) scale(2.1)"><g transform="scale(-1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#556880"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#6F8299"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#556880"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#4B5E74"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.92 -9.42 L5.39 -22.29 L-0.10 -6.06 Z" fill="#C8463A"/><path d="M-3.02 -9.47 L9.90 -18.02 L1.81 -4.81 Z" fill="#C8463A"/><path d="M0.03 -9.39 L13.20 -13.66 L3.59 -3.69 Z" fill="#C8463A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    
+  </g>
+  </g></g></g>
+    <text x="75" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">sitzt</text><text x="180" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">plappert</text><text x="320" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">fliegt</text><text x="460" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="260" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(1120 0)">
+    <rect width="560" height="260" fill="#E9D6A8"/><rect y="190" width="560" height="70" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#3E8ED0"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">selten</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">S2</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">Langschwanz-Papagei: sehr langer Schwanz, olivgrau</text>
+    <path d="M30 190 L250 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(90 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L22.25 21.18 L17.25 22.93 Z" fill="#5F6A5A"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L22.25 21.18 L20.65 21.88 Z" fill="#465040"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#7A8574"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#95A08E"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#5F6A5A"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#56614F"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#465040" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#5F6A5A"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#5F6A5A"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#5F6A5A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#7A8574"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#95A08E"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(200 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -15.20)">
+    
+    <g transform="rotate(-0.00 6.00 -7.20)">
+    <path d="M3.00 -8.20 L10.00 -9.20 L22.25 19.80 L17.25 21.55 Z" fill="#5F6A5A"/>
+    <path d="M6.00 -8.80 L10.00 -9.20 L22.25 19.80 L20.65 20.50 Z" fill="#465040"/></g>
+    <path d="M-2.00 -31.20 C-10.00 -29.20 -11.00 -15.20 -5.00 -6.20 C-2.00 -2.20 6.00 -2.20 9.00 -7.20
+    C13.00 -13.20 12.00 -26.20 6.00 -31.20 C3.00 -33.70 0.00 -33.20 -2.00 -31.20 Z" fill="#7A8574"/>
+    <path d="M-3.00 -28.20 C-9.60 -25.20 -10.00 -14.20 -5.00 -6.20 C-2.00 -3.20 2.00 -2.80 4.00 -3.80 C-1.00 -10.20 -3.00 -19.20 -3.00 -28.20 Z" fill="#95A08E"/>
+    <path d="M9.00 -7.20 C6.00 -2.60 -2.00 -2.20 -5.00 -6.20 C-1.00 -4.20 5.00 -4.80 9.00 -7.20 Z" fill="#5F6A5A"/>
+    <path d="M-4.60 -6.20 L-1.40 -6.20 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -6.20 L4.00 -6.20 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-6.00 2.00 -26.20)"><path d="M0.00 -28.20 C8.00 -31.20 13.00 -23.20 12.60 -14.20 L15.00 -2.20 L10.60 -5.20 L9.60 -2.60 L6.60 -7.20 C3.00 -12.20 0.60 -20.20 0.00 -28.20 Z" fill="#56614F"/>
+    <path d="M7.00 -16.20 L12.40 -13.80 M6.00 -11.20 L12.60 -8.20" stroke="#465040" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -34.20) rotate(-24.00)">
+    <path d="M-5.57 -6.81 L-7.66 -20.52 L-0.45 -8.67 Z" fill="#5F6A5A"/><path d="M-3.31 -6.86 L-1.88 -19.31 L2.10 -7.42 Z" fill="#5F6A5A"/><path d="M-0.89 -6.92 L3.32 -17.31 L4.50 -6.16 Z" fill="#5F6A5A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#7A8574"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#95A08E"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(-12.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(340 150) scale(1.6800000000000002)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(-30.00 0 -16.00)">
+    <g transform="translate(3.00 -2) rotate(2.75 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#465040"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#465040" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="rotate(28.00 6.00 -8.00)">
+    <path d="M3.00 -9.00 L10.00 -10.00 L22.25 19.00 L17.25 20.75 Z" fill="#5F6A5A"/>
+    <path d="M6.00 -9.60 L10.00 -10.00 L22.25 19.00 L20.65 19.70 Z" fill="#465040"/></g>
+    <path d="M-2.00 -32.00 C-10.00 -30.00 -11.00 -16.00 -5.00 -7.00 C-2.00 -3.00 6.00 -3.00 9.00 -8.00
+    C13.00 -14.00 12.00 -27.00 6.00 -32.00 C3.00 -34.50 0.00 -34.00 -2.00 -32.00 Z" fill="#7A8574"/>
+    <path d="M-3.00 -29.00 C-9.60 -26.00 -10.00 -15.00 -5.00 -7.00 C-2.00 -4.00 2.00 -3.60 4.00 -4.60 C-1.00 -11.00 -3.00 -20.00 -3.00 -29.00 Z" fill="#95A08E"/>
+    <path d="M9.00 -8.00 C6.00 -3.40 -2.00 -3.00 -5.00 -7.00 C-1.00 -5.00 5.00 -5.60 9.00 -8.00 Z" fill="#5F6A5A"/>
+    
+    <g transform="rotate(15.00 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#56614F"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#465040" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -35.00) rotate(15.00)">
+    <path d="M-5.52 -8.78 L2.19 -20.30 L-0.50 -6.70 Z" fill="#5F6A5A"/><path d="M-2.79 -8.76 L6.68 -16.98 L1.58 -5.52 Z" fill="#5F6A5A"/><path d="M0.08 -8.64 L10.20 -13.46 L3.54 -4.44 Z" fill="#5F6A5A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#7A8574"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#95A08E"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <path d="M410 190 L540 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(475 187) scale(2.1)"><g transform="scale(-1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L22.25 21.18 L17.25 22.93 Z" fill="#5F6A5A"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L22.25 21.18 L20.65 21.88 Z" fill="#465040"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#7A8574"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#95A08E"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#5F6A5A"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#56614F"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#465040" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#5F6A5A"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#5F6A5A"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#5F6A5A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#7A8574"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#95A08E"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    
+  </g>
+  </g></g></g>
+    <text x="75" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">sitzt</text><text x="180" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">plappert</text><text x="320" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">fliegt</text><text x="460" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="260" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(0 260)">
+    <rect width="560" height="260" fill="#E9D6A8"/><rect y="190" width="560" height="70" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#3E8ED0"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">selten</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">S3</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">Wangen-Papagei: orange Wangenfleck, heller Augenring</text>
+    <path d="M30 190 L250 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(90 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#556880"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#6F8299"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#556880"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#4B5E74"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#556880"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#556880"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#556880"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    <ellipse cx="0.43" cy="3.01" rx="3.61" ry="2.75" fill="#E0703A"/>
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="3.30" fill="#F7EEDC"/><circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(200 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -15.20)">
+    
+    <g transform="rotate(-0.00 6.00 -7.20)">
+    <path d="M3.00 -8.20 L10.00 -9.20 L18.05 12.60 L13.05 13.75 Z" fill="#556880"/>
+    <path d="M6.00 -8.80 L10.00 -9.20 L18.05 12.60 L16.45 13.06 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -31.20 C-10.00 -29.20 -11.00 -15.20 -5.00 -6.20 C-2.00 -2.20 6.00 -2.20 9.00 -7.20
+    C13.00 -13.20 12.00 -26.20 6.00 -31.20 C3.00 -33.70 0.00 -33.20 -2.00 -31.20 Z" fill="#6F8299"/>
+    <path d="M-3.00 -28.20 C-9.60 -25.20 -10.00 -14.20 -5.00 -6.20 C-2.00 -3.20 2.00 -2.80 4.00 -3.80 C-1.00 -10.20 -3.00 -19.20 -3.00 -28.20 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -7.20 C6.00 -2.60 -2.00 -2.20 -5.00 -6.20 C-1.00 -4.20 5.00 -4.80 9.00 -7.20 Z" fill="#556880"/>
+    <path d="M-4.60 -6.20 L-1.40 -6.20 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -6.20 L4.00 -6.20 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-6.00 2.00 -26.20)"><path d="M0.00 -28.20 C8.00 -31.20 13.00 -23.20 12.60 -14.20 L15.00 -2.20 L10.60 -5.20 L9.60 -2.60 L6.60 -7.20 C3.00 -12.20 0.60 -20.20 0.00 -28.20 Z" fill="#4B5E74"/>
+    <path d="M7.00 -16.20 L12.40 -13.80 M6.00 -11.20 L12.60 -8.20" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -34.20) rotate(-24.00)">
+    <path d="M-5.57 -6.81 L-7.66 -20.52 L-0.45 -8.67 Z" fill="#556880"/><path d="M-3.31 -6.86 L-1.88 -19.31 L2.10 -7.42 Z" fill="#556880"/><path d="M-0.89 -6.92 L3.32 -17.31 L4.50 -6.16 Z" fill="#556880"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    <ellipse cx="0.43" cy="3.01" rx="3.61" ry="2.75" fill="#E0703A"/>
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(-12.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="3.30" fill="#F7EEDC"/><circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(340 150) scale(1.6800000000000002)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(-30.00 0 -16.00)">
+    <g transform="translate(3.00 -2) rotate(2.75 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#3D4E62"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="rotate(28.00 6.00 -8.00)">
+    <path d="M3.00 -9.00 L10.00 -10.00 L18.05 11.80 L13.05 12.95 Z" fill="#556880"/>
+    <path d="M6.00 -9.60 L10.00 -10.00 L18.05 11.80 L16.45 12.26 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -32.00 C-10.00 -30.00 -11.00 -16.00 -5.00 -7.00 C-2.00 -3.00 6.00 -3.00 9.00 -8.00
+    C13.00 -14.00 12.00 -27.00 6.00 -32.00 C3.00 -34.50 0.00 -34.00 -2.00 -32.00 Z" fill="#6F8299"/>
+    <path d="M-3.00 -29.00 C-9.60 -26.00 -10.00 -15.00 -5.00 -7.00 C-2.00 -4.00 2.00 -3.60 4.00 -4.60 C-1.00 -11.00 -3.00 -20.00 -3.00 -29.00 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -8.00 C6.00 -3.40 -2.00 -3.00 -5.00 -7.00 C-1.00 -5.00 5.00 -5.60 9.00 -8.00 Z" fill="#556880"/>
+    
+    <g transform="rotate(15.00 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#4B5E74"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -35.00) rotate(15.00)">
+    <path d="M-5.52 -8.78 L2.19 -20.30 L-0.50 -6.70 Z" fill="#556880"/><path d="M-2.79 -8.76 L6.68 -16.98 L1.58 -5.52 Z" fill="#556880"/><path d="M0.08 -8.64 L10.20 -13.46 L3.54 -4.44 Z" fill="#556880"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    <ellipse cx="0.43" cy="3.01" rx="3.61" ry="2.75" fill="#E0703A"/>
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="3.30" fill="#F7EEDC"/><circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <path d="M410 190 L540 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(475 187) scale(2.1)"><g transform="scale(-1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#556880"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#6F8299"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#556880"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#4B5E74"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#556880"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#556880"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#556880"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    
+  </g>
+  </g></g></g>
+    <text x="75" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">sitzt</text><text x="180" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">plappert</text><text x="320" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">fliegt</text><text x="460" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="260" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(560 260)">
+    <rect width="560" height="260" fill="#E9D6A8"/><rect y="190" width="560" height="70" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#3E8ED0"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">selten</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">S4</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">Bürstenkopf: kurze Bürstenhaube, noch größerer Schnabel, hellgrauer Kopf</text>
+    <path d="M30 190 L250 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(90 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#556880"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#6F8299"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#556880"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#4B5E74"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-4.05 -8.34 L-0.01 -12.94 L-1.97 -7.14 Z" fill="#8B97A2"/><path d="M-2.76 -8.16 L1.62 -11.99 L-0.85 -6.72 Z" fill="#8B97A2"/><path d="M-1.47 -7.97 L3.15 -11.02 L0.26 -6.31 Z" fill="#8B97A2"/><path d="M-0.15 -7.77 L4.57 -10.05 L1.36 -5.91 Z" fill="#8B97A2"/><path d="M1.17 -7.56 L5.88 -9.08 L2.44 -5.52 Z" fill="#8B97A2"/>
+    <circle cx="0" cy="0" r="8.60" fill="#A9B4BE"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#C6CED5"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.35)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.35)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.35)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(200 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -15.20)">
+    
+    <g transform="rotate(-0.00 6.00 -7.20)">
+    <path d="M3.00 -8.20 L10.00 -9.20 L18.05 12.60 L13.05 13.75 Z" fill="#556880"/>
+    <path d="M6.00 -8.80 L10.00 -9.20 L18.05 12.60 L16.45 13.06 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -31.20 C-10.00 -29.20 -11.00 -15.20 -5.00 -6.20 C-2.00 -2.20 6.00 -2.20 9.00 -7.20
+    C13.00 -13.20 12.00 -26.20 6.00 -31.20 C3.00 -33.70 0.00 -33.20 -2.00 -31.20 Z" fill="#6F8299"/>
+    <path d="M-3.00 -28.20 C-9.60 -25.20 -10.00 -14.20 -5.00 -6.20 C-2.00 -3.20 2.00 -2.80 4.00 -3.80 C-1.00 -10.20 -3.00 -19.20 -3.00 -28.20 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -7.20 C6.00 -2.60 -2.00 -2.20 -5.00 -6.20 C-1.00 -4.20 5.00 -4.80 9.00 -7.20 Z" fill="#556880"/>
+    <path d="M-4.60 -6.20 L-1.40 -6.20 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -6.20 L4.00 -6.20 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-6.00 2.00 -26.20)"><path d="M0.00 -28.20 C8.00 -31.20 13.00 -23.20 12.60 -14.20 L15.00 -2.20 L10.60 -5.20 L9.60 -2.60 L6.60 -7.20 C3.00 -12.20 0.60 -20.20 0.00 -28.20 Z" fill="#4B5E74"/>
+    <path d="M7.00 -16.20 L12.40 -13.80 M6.00 -11.20 L12.60 -8.20" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -34.20) rotate(-24.00)">
+    <path d="M-4.14 -7.33 L-5.06 -13.38 L-1.88 -8.15 Z" fill="#8B97A2"/><path d="M-2.98 -7.17 L-3.09 -12.99 L-0.64 -7.71 Z" fill="#8B97A2"/><path d="M-1.80 -7.01 L-1.17 -12.51 L0.59 -7.27 Z" fill="#8B97A2"/><path d="M-0.60 -6.86 L0.69 -11.94 L1.80 -6.82 Z" fill="#8B97A2"/><path d="M0.62 -6.71 L2.47 -11.29 L2.99 -6.37 Z" fill="#8B97A2"/>
+    <circle cx="0" cy="0" r="8.60" fill="#A9B4BE"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#C6CED5"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(-12.00 1 3) scale(1.35)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.35)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.35)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(340 150) scale(1.6800000000000002)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(-30.00 0 -16.00)">
+    <g transform="translate(3.00 -2) rotate(2.75 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#3D4E62"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="rotate(28.00 6.00 -8.00)">
+    <path d="M3.00 -9.00 L10.00 -10.00 L18.05 11.80 L13.05 12.95 Z" fill="#556880"/>
+    <path d="M6.00 -9.60 L10.00 -10.00 L18.05 11.80 L16.45 12.26 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -32.00 C-10.00 -30.00 -11.00 -16.00 -5.00 -7.00 C-2.00 -3.00 6.00 -3.00 9.00 -8.00
+    C13.00 -14.00 12.00 -27.00 6.00 -32.00 C3.00 -34.50 0.00 -34.00 -2.00 -32.00 Z" fill="#6F8299"/>
+    <path d="M-3.00 -29.00 C-9.60 -26.00 -10.00 -15.00 -5.00 -7.00 C-2.00 -4.00 2.00 -3.60 4.00 -4.60 C-1.00 -11.00 -3.00 -20.00 -3.00 -29.00 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -8.00 C6.00 -3.40 -2.00 -3.00 -5.00 -7.00 C-1.00 -5.00 5.00 -5.60 9.00 -8.00 Z" fill="#556880"/>
+    
+    <g transform="rotate(15.00 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#4B5E74"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -35.00) rotate(15.00)">
+    <path d="M-4.12 -8.20 L-0.71 -13.28 L-1.90 -7.28 Z" fill="#8B97A2"/><path d="M-2.85 -8.03 L1.00 -12.40 L-0.76 -6.85 Z" fill="#8B97A2"/><path d="M-1.57 -7.85 L2.61 -11.48 L0.36 -6.43 Z" fill="#8B97A2"/><path d="M-0.27 -7.67 L4.11 -10.54 L1.47 -6.01 Z" fill="#8B97A2"/><path d="M1.04 -7.47 L5.51 -9.59 L2.57 -5.61 Z" fill="#8B97A2"/>
+    <circle cx="0" cy="0" r="8.60" fill="#A9B4BE"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#C6CED5"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.35)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.35)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.35)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <path d="M410 190 L540 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(475 187) scale(2.1)"><g transform="scale(-1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#556880"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#6F8299"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#556880"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#4B5E74"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-4.05 -8.34 L-0.01 -12.94 L-1.97 -7.14 Z" fill="#8B97A2"/><path d="M-2.76 -8.16 L1.62 -11.99 L-0.85 -6.72 Z" fill="#8B97A2"/><path d="M-1.47 -7.97 L3.15 -11.02 L0.26 -6.31 Z" fill="#8B97A2"/><path d="M-0.15 -7.77 L4.57 -10.05 L1.36 -5.91 Z" fill="#8B97A2"/><path d="M1.17 -7.56 L5.88 -9.08 L2.44 -5.52 Z" fill="#8B97A2"/>
+    <circle cx="0" cy="0" r="8.60" fill="#A9B4BE"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#C6CED5"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.35)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.35)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.35)" fill="#F7EEDC" opacity="0.28"/></g>
+    
+  </g>
+  </g></g></g>
+    <text x="75" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">sitzt</text><text x="180" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">plappert</text><text x="320" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">fliegt</text><text x="460" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="260" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(1120 260)">
+    <rect width="560" height="260" fill="#E9D6A8"/><rect y="190" width="560" height="70" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#9B59C6"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">episch</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">E1</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">Blauer Papagei: leuchtend blau, blaue Haube</text>
+    <path d="M30 190 L250 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(90 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#3B66A2"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#244A7E"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#4F7FC0"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#8FB2E0"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#3B66A2"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#2F5A96"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#244A7E" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#3B66A2"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#3B66A2"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#3B66A2"/>
+    <circle cx="0" cy="0" r="8.60" fill="#4F7FC0"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#6E9AD6"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#C8DAF0"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(200 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -15.20)">
+    
+    <g transform="rotate(-0.00 6.00 -7.20)">
+    <path d="M3.00 -8.20 L10.00 -9.20 L18.05 12.60 L13.05 13.75 Z" fill="#3B66A2"/>
+    <path d="M6.00 -8.80 L10.00 -9.20 L18.05 12.60 L16.45 13.06 Z" fill="#244A7E"/></g>
+    <path d="M-2.00 -31.20 C-10.00 -29.20 -11.00 -15.20 -5.00 -6.20 C-2.00 -2.20 6.00 -2.20 9.00 -7.20
+    C13.00 -13.20 12.00 -26.20 6.00 -31.20 C3.00 -33.70 0.00 -33.20 -2.00 -31.20 Z" fill="#4F7FC0"/>
+    <path d="M-3.00 -28.20 C-9.60 -25.20 -10.00 -14.20 -5.00 -6.20 C-2.00 -3.20 2.00 -2.80 4.00 -3.80 C-1.00 -10.20 -3.00 -19.20 -3.00 -28.20 Z" fill="#8FB2E0"/>
+    <path d="M9.00 -7.20 C6.00 -2.60 -2.00 -2.20 -5.00 -6.20 C-1.00 -4.20 5.00 -4.80 9.00 -7.20 Z" fill="#3B66A2"/>
+    <path d="M-4.60 -6.20 L-1.40 -6.20 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -6.20 L4.00 -6.20 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-6.00 2.00 -26.20)"><path d="M0.00 -28.20 C8.00 -31.20 13.00 -23.20 12.60 -14.20 L15.00 -2.20 L10.60 -5.20 L9.60 -2.60 L6.60 -7.20 C3.00 -12.20 0.60 -20.20 0.00 -28.20 Z" fill="#2F5A96"/>
+    <path d="M7.00 -16.20 L12.40 -13.80 M6.00 -11.20 L12.60 -8.20" stroke="#244A7E" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -34.20) rotate(-24.00)">
+    <path d="M-5.57 -6.81 L-7.66 -20.52 L-0.45 -8.67 Z" fill="#3B66A2"/><path d="M-3.31 -6.86 L-1.88 -19.31 L2.10 -7.42 Z" fill="#3B66A2"/><path d="M-0.89 -6.92 L3.32 -17.31 L4.50 -6.16 Z" fill="#3B66A2"/>
+    <circle cx="0" cy="0" r="8.60" fill="#4F7FC0"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#6E9AD6"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#C8DAF0"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(-12.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(340 150) scale(1.6800000000000002)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(-30.00 0 -16.00)">
+    <g transform="translate(3.00 -2) rotate(2.75 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#244A7E"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#244A7E" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="rotate(28.00 6.00 -8.00)">
+    <path d="M3.00 -9.00 L10.00 -10.00 L18.05 11.80 L13.05 12.95 Z" fill="#3B66A2"/>
+    <path d="M6.00 -9.60 L10.00 -10.00 L18.05 11.80 L16.45 12.26 Z" fill="#244A7E"/></g>
+    <path d="M-2.00 -32.00 C-10.00 -30.00 -11.00 -16.00 -5.00 -7.00 C-2.00 -3.00 6.00 -3.00 9.00 -8.00
+    C13.00 -14.00 12.00 -27.00 6.00 -32.00 C3.00 -34.50 0.00 -34.00 -2.00 -32.00 Z" fill="#4F7FC0"/>
+    <path d="M-3.00 -29.00 C-9.60 -26.00 -10.00 -15.00 -5.00 -7.00 C-2.00 -4.00 2.00 -3.60 4.00 -4.60 C-1.00 -11.00 -3.00 -20.00 -3.00 -29.00 Z" fill="#8FB2E0"/>
+    <path d="M9.00 -8.00 C6.00 -3.40 -2.00 -3.00 -5.00 -7.00 C-1.00 -5.00 5.00 -5.60 9.00 -8.00 Z" fill="#3B66A2"/>
+    
+    <g transform="rotate(15.00 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#2F5A96"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#244A7E" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -35.00) rotate(15.00)">
+    <path d="M-5.52 -8.78 L2.19 -20.30 L-0.50 -6.70 Z" fill="#3B66A2"/><path d="M-2.79 -8.76 L6.68 -16.98 L1.58 -5.52 Z" fill="#3B66A2"/><path d="M0.08 -8.64 L10.20 -13.46 L3.54 -4.44 Z" fill="#3B66A2"/>
+    <circle cx="0" cy="0" r="8.60" fill="#4F7FC0"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#6E9AD6"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#C8DAF0"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <path d="M410 190 L540 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(475 187) scale(2.1)"><g transform="scale(-1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#3B66A2"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#244A7E"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#4F7FC0"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#8FB2E0"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#3B66A2"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#2F5A96"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#244A7E" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#3B66A2"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#3B66A2"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#3B66A2"/>
+    <circle cx="0" cy="0" r="8.60" fill="#4F7FC0"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#6E9AD6"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    
+  </g>
+  </g></g></g>
+    <text x="75" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">sitzt</text><text x="180" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">plappert</text><text x="320" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">fliegt</text><text x="460" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="260" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(0 520)">
+    <rect width="560" height="260" fill="#E9D6A8"/><rect y="190" width="560" height="70" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#9B59C6"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">episch</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">E2</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">Grüner Papagei: grün mit gelbem Bauch und roter Haube</text>
+    <path d="M30 190 L250 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(90 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#4A7E46"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#325A30"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#5E9A5A"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#E8D25A"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#4A7E46"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#3E6E3C"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#325A30" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#C8463A"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#C8463A"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#C8463A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#5E9A5A"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#7AB474"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D8E8C8"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(200 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -15.20)">
+    
+    <g transform="rotate(-0.00 6.00 -7.20)">
+    <path d="M3.00 -8.20 L10.00 -9.20 L18.05 12.60 L13.05 13.75 Z" fill="#4A7E46"/>
+    <path d="M6.00 -8.80 L10.00 -9.20 L18.05 12.60 L16.45 13.06 Z" fill="#325A30"/></g>
+    <path d="M-2.00 -31.20 C-10.00 -29.20 -11.00 -15.20 -5.00 -6.20 C-2.00 -2.20 6.00 -2.20 9.00 -7.20
+    C13.00 -13.20 12.00 -26.20 6.00 -31.20 C3.00 -33.70 0.00 -33.20 -2.00 -31.20 Z" fill="#5E9A5A"/>
+    <path d="M-3.00 -28.20 C-9.60 -25.20 -10.00 -14.20 -5.00 -6.20 C-2.00 -3.20 2.00 -2.80 4.00 -3.80 C-1.00 -10.20 -3.00 -19.20 -3.00 -28.20 Z" fill="#E8D25A"/>
+    <path d="M9.00 -7.20 C6.00 -2.60 -2.00 -2.20 -5.00 -6.20 C-1.00 -4.20 5.00 -4.80 9.00 -7.20 Z" fill="#4A7E46"/>
+    <path d="M-4.60 -6.20 L-1.40 -6.20 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -6.20 L4.00 -6.20 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-6.00 2.00 -26.20)"><path d="M0.00 -28.20 C8.00 -31.20 13.00 -23.20 12.60 -14.20 L15.00 -2.20 L10.60 -5.20 L9.60 -2.60 L6.60 -7.20 C3.00 -12.20 0.60 -20.20 0.00 -28.20 Z" fill="#3E6E3C"/>
+    <path d="M7.00 -16.20 L12.40 -13.80 M6.00 -11.20 L12.60 -8.20" stroke="#325A30" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -34.20) rotate(-24.00)">
+    <path d="M-5.57 -6.81 L-7.66 -20.52 L-0.45 -8.67 Z" fill="#C8463A"/><path d="M-3.31 -6.86 L-1.88 -19.31 L2.10 -7.42 Z" fill="#C8463A"/><path d="M-0.89 -6.92 L3.32 -17.31 L4.50 -6.16 Z" fill="#C8463A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#5E9A5A"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#7AB474"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D8E8C8"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(-12.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(340 150) scale(1.6800000000000002)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(-30.00 0 -16.00)">
+    <g transform="translate(3.00 -2) rotate(2.75 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#325A30"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#325A30" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="rotate(28.00 6.00 -8.00)">
+    <path d="M3.00 -9.00 L10.00 -10.00 L18.05 11.80 L13.05 12.95 Z" fill="#4A7E46"/>
+    <path d="M6.00 -9.60 L10.00 -10.00 L18.05 11.80 L16.45 12.26 Z" fill="#325A30"/></g>
+    <path d="M-2.00 -32.00 C-10.00 -30.00 -11.00 -16.00 -5.00 -7.00 C-2.00 -3.00 6.00 -3.00 9.00 -8.00
+    C13.00 -14.00 12.00 -27.00 6.00 -32.00 C3.00 -34.50 0.00 -34.00 -2.00 -32.00 Z" fill="#5E9A5A"/>
+    <path d="M-3.00 -29.00 C-9.60 -26.00 -10.00 -15.00 -5.00 -7.00 C-2.00 -4.00 2.00 -3.60 4.00 -4.60 C-1.00 -11.00 -3.00 -20.00 -3.00 -29.00 Z" fill="#E8D25A"/>
+    <path d="M9.00 -8.00 C6.00 -3.40 -2.00 -3.00 -5.00 -7.00 C-1.00 -5.00 5.00 -5.60 9.00 -8.00 Z" fill="#4A7E46"/>
+    
+    <g transform="rotate(15.00 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#3E6E3C"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#325A30" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -35.00) rotate(15.00)">
+    <path d="M-5.52 -8.78 L2.19 -20.30 L-0.50 -6.70 Z" fill="#C8463A"/><path d="M-2.79 -8.76 L6.68 -16.98 L1.58 -5.52 Z" fill="#C8463A"/><path d="M0.08 -8.64 L10.20 -13.46 L3.54 -4.44 Z" fill="#C8463A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#5E9A5A"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#7AB474"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D8E8C8"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <path d="M410 190 L540 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(475 187) scale(2.1)"><g transform="scale(-1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#4A7E46"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#325A30"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#5E9A5A"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#E8D25A"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#4A7E46"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#3E6E3C"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#325A30" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#C8463A"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#C8463A"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#C8463A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#5E9A5A"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#7AB474"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    
+  </g>
+  </g></g></g>
+    <text x="75" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">sitzt</text><text x="180" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">plappert</text><text x="320" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">fliegt</text><text x="460" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="260" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(560 520)">
+    <rect width="560" height="260" fill="#E9D6A8"/><rect y="190" width="560" height="70" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#9B59C6"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">episch</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">E3</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">Weißkopf-Papagei: weißer Kopf und weiße Haube, dunkler Körper</text>
+    <path d="M30 190 L250 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(90 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#3C4652"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#2A323C"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#4E5A68"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#66727F"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#3C4652"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#36404C"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#2A323C" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#ECEEF0"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#ECEEF0"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#ECEEF0"/>
+    <circle cx="0" cy="0" r="8.60" fill="#ECEEF0"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#FFFFFF"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(200 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -15.20)">
+    
+    <g transform="rotate(-0.00 6.00 -7.20)">
+    <path d="M3.00 -8.20 L10.00 -9.20 L18.05 12.60 L13.05 13.75 Z" fill="#3C4652"/>
+    <path d="M6.00 -8.80 L10.00 -9.20 L18.05 12.60 L16.45 13.06 Z" fill="#2A323C"/></g>
+    <path d="M-2.00 -31.20 C-10.00 -29.20 -11.00 -15.20 -5.00 -6.20 C-2.00 -2.20 6.00 -2.20 9.00 -7.20
+    C13.00 -13.20 12.00 -26.20 6.00 -31.20 C3.00 -33.70 0.00 -33.20 -2.00 -31.20 Z" fill="#4E5A68"/>
+    <path d="M-3.00 -28.20 C-9.60 -25.20 -10.00 -14.20 -5.00 -6.20 C-2.00 -3.20 2.00 -2.80 4.00 -3.80 C-1.00 -10.20 -3.00 -19.20 -3.00 -28.20 Z" fill="#66727F"/>
+    <path d="M9.00 -7.20 C6.00 -2.60 -2.00 -2.20 -5.00 -6.20 C-1.00 -4.20 5.00 -4.80 9.00 -7.20 Z" fill="#3C4652"/>
+    <path d="M-4.60 -6.20 L-1.40 -6.20 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -6.20 L4.00 -6.20 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-6.00 2.00 -26.20)"><path d="M0.00 -28.20 C8.00 -31.20 13.00 -23.20 12.60 -14.20 L15.00 -2.20 L10.60 -5.20 L9.60 -2.60 L6.60 -7.20 C3.00 -12.20 0.60 -20.20 0.00 -28.20 Z" fill="#36404C"/>
+    <path d="M7.00 -16.20 L12.40 -13.80 M6.00 -11.20 L12.60 -8.20" stroke="#2A323C" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -34.20) rotate(-24.00)">
+    <path d="M-5.57 -6.81 L-7.66 -20.52 L-0.45 -8.67 Z" fill="#ECEEF0"/><path d="M-3.31 -6.86 L-1.88 -19.31 L2.10 -7.42 Z" fill="#ECEEF0"/><path d="M-0.89 -6.92 L3.32 -17.31 L4.50 -6.16 Z" fill="#ECEEF0"/>
+    <circle cx="0" cy="0" r="8.60" fill="#ECEEF0"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#FFFFFF"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(-12.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(340 150) scale(1.6800000000000002)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(-30.00 0 -16.00)">
+    <g transform="translate(3.00 -2) rotate(2.75 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#2A323C"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#2A323C" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="rotate(28.00 6.00 -8.00)">
+    <path d="M3.00 -9.00 L10.00 -10.00 L18.05 11.80 L13.05 12.95 Z" fill="#3C4652"/>
+    <path d="M6.00 -9.60 L10.00 -10.00 L18.05 11.80 L16.45 12.26 Z" fill="#2A323C"/></g>
+    <path d="M-2.00 -32.00 C-10.00 -30.00 -11.00 -16.00 -5.00 -7.00 C-2.00 -3.00 6.00 -3.00 9.00 -8.00
+    C13.00 -14.00 12.00 -27.00 6.00 -32.00 C3.00 -34.50 0.00 -34.00 -2.00 -32.00 Z" fill="#4E5A68"/>
+    <path d="M-3.00 -29.00 C-9.60 -26.00 -10.00 -15.00 -5.00 -7.00 C-2.00 -4.00 2.00 -3.60 4.00 -4.60 C-1.00 -11.00 -3.00 -20.00 -3.00 -29.00 Z" fill="#66727F"/>
+    <path d="M9.00 -8.00 C6.00 -3.40 -2.00 -3.00 -5.00 -7.00 C-1.00 -5.00 5.00 -5.60 9.00 -8.00 Z" fill="#3C4652"/>
+    
+    <g transform="rotate(15.00 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#36404C"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#2A323C" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -35.00) rotate(15.00)">
+    <path d="M-5.52 -8.78 L2.19 -20.30 L-0.50 -6.70 Z" fill="#ECEEF0"/><path d="M-2.79 -8.76 L6.68 -16.98 L1.58 -5.52 Z" fill="#ECEEF0"/><path d="M0.08 -8.64 L10.20 -13.46 L3.54 -4.44 Z" fill="#ECEEF0"/>
+    <circle cx="0" cy="0" r="8.60" fill="#ECEEF0"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#FFFFFF"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <path d="M410 190 L540 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(475 187) scale(2.1)"><g transform="scale(-1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#3C4652"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#2A323C"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#4E5A68"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#66727F"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#3C4652"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#36404C"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#2A323C" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#ECEEF0"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#ECEEF0"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#ECEEF0"/>
+    <circle cx="0" cy="0" r="8.60" fill="#ECEEF0"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#FFFFFF"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    
+  </g>
+  </g></g></g>
+    <text x="75" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">sitzt</text><text x="180" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">plappert</text><text x="320" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">fliegt</text><text x="460" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="260" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(1120 520)">
+    <rect width="560" height="260" fill="#E9D6A8"/><rect y="190" width="560" height="70" fill="#7DB37E"/>
+    
+    <rect x="14" y="14" width="70" height="24" rx="6" fill="#9B59C6"/>
+    <text x="22" y="31" font-family="Trebuchet MS, Arial" font-size="15" font-weight="bold" fill="#fff">episch</text>
+    <text x="94" y="32" font-family="Trebuchet MS, Arial" font-size="22" font-weight="bold" fill="#2C3A44">E4</text>
+    <text x="16" y="60" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">Riesen-Papagei: 1,3-mal so groß, fast schwarz, gelber Augenring, riesiger Schnabel</text>
+    <path d="M30 190 L250 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(90 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#2A2F36"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#1C2026"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#3A4048"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#4E5660"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#2A2F36"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#262B32"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#1C2026" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#2A2F36"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#2A2F36"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#2A2F36"/>
+    <circle cx="0" cy="0" r="8.60" fill="#3A4048"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#4E5660"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.4)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.4)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.4)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="3.30" fill="#F2C94C"/><circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(200 187) scale(2.1)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(0.00 0 -15.20)">
+    
+    <g transform="rotate(-0.00 6.00 -7.20)">
+    <path d="M3.00 -8.20 L10.00 -9.20 L18.05 12.60 L13.05 13.75 Z" fill="#2A2F36"/>
+    <path d="M6.00 -8.80 L10.00 -9.20 L18.05 12.60 L16.45 13.06 Z" fill="#1C2026"/></g>
+    <path d="M-2.00 -31.20 C-10.00 -29.20 -11.00 -15.20 -5.00 -6.20 C-2.00 -2.20 6.00 -2.20 9.00 -7.20
+    C13.00 -13.20 12.00 -26.20 6.00 -31.20 C3.00 -33.70 0.00 -33.20 -2.00 -31.20 Z" fill="#3A4048"/>
+    <path d="M-3.00 -28.20 C-9.60 -25.20 -10.00 -14.20 -5.00 -6.20 C-2.00 -3.20 2.00 -2.80 4.00 -3.80 C-1.00 -10.20 -3.00 -19.20 -3.00 -28.20 Z" fill="#4E5660"/>
+    <path d="M9.00 -7.20 C6.00 -2.60 -2.00 -2.20 -5.00 -6.20 C-1.00 -4.20 5.00 -4.80 9.00 -7.20 Z" fill="#2A2F36"/>
+    <path d="M-4.60 -6.20 L-1.40 -6.20 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -6.20 L4.00 -6.20 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-6.00 2.00 -26.20)"><path d="M0.00 -28.20 C8.00 -31.20 13.00 -23.20 12.60 -14.20 L15.00 -2.20 L10.60 -5.20 L9.60 -2.60 L6.60 -7.20 C3.00 -12.20 0.60 -20.20 0.00 -28.20 Z" fill="#262B32"/>
+    <path d="M7.00 -16.20 L12.40 -13.80 M6.00 -11.20 L12.60 -8.20" stroke="#1C2026" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -34.20) rotate(-24.00)">
+    <path d="M-5.57 -6.81 L-7.66 -20.52 L-0.45 -8.67 Z" fill="#2A2F36"/><path d="M-3.31 -6.86 L-1.88 -19.31 L2.10 -7.42 Z" fill="#2A2F36"/><path d="M-0.89 -6.92 L3.32 -17.31 L4.50 -6.16 Z" fill="#2A2F36"/>
+    <circle cx="0" cy="0" r="8.60" fill="#3A4048"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#4E5660"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(-12.00 1 3) scale(1.4)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.4)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.4)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="3.30" fill="#F2C94C"/><circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <g transform="translate(340 150) scale(1.6800000000000002)"><g transform="scale(1 1)">
+    
+    <g transform="rotate(-30.00 0 -16.00)">
+    <g transform="translate(3.00 -2) rotate(2.75 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#1C2026"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#1C2026" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="rotate(28.00 6.00 -8.00)">
+    <path d="M3.00 -9.00 L10.00 -10.00 L18.05 11.80 L13.05 12.95 Z" fill="#2A2F36"/>
+    <path d="M6.00 -9.60 L10.00 -10.00 L18.05 11.80 L16.45 12.26 Z" fill="#1C2026"/></g>
+    <path d="M-2.00 -32.00 C-10.00 -30.00 -11.00 -16.00 -5.00 -7.00 C-2.00 -3.00 6.00 -3.00 9.00 -8.00
+    C13.00 -14.00 12.00 -27.00 6.00 -32.00 C3.00 -34.50 0.00 -34.00 -2.00 -32.00 Z" fill="#3A4048"/>
+    <path d="M-3.00 -29.00 C-9.60 -26.00 -10.00 -15.00 -5.00 -7.00 C-2.00 -4.00 2.00 -3.60 4.00 -4.60 C-1.00 -11.00 -3.00 -20.00 -3.00 -29.00 Z" fill="#4E5660"/>
+    <path d="M9.00 -8.00 C6.00 -3.40 -2.00 -3.00 -5.00 -7.00 C-1.00 -5.00 5.00 -5.60 9.00 -8.00 Z" fill="#2A2F36"/>
+    
+    <g transform="rotate(15.00 2.00 -27.00)"><path d="M0.00 -29.00 C8.00 -32.00 13.00 -24.00 12.60 -15.00 L15.00 -3.00 L10.60 -6.00 L9.60 -3.40 L6.60 -8.00 C3.00 -13.00 0.60 -21.00 0.00 -29.00 Z" fill="#262B32"/>
+    <path d="M7.00 -17.00 L12.40 -14.60 M6.00 -12.00 L12.60 -9.00" stroke="#1C2026" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -35.00) rotate(15.00)">
+    <path d="M-5.52 -8.78 L2.19 -20.30 L-0.50 -6.70 Z" fill="#2A2F36"/><path d="M-2.79 -8.76 L6.68 -16.98 L1.58 -5.52 Z" fill="#2A2F36"/><path d="M0.08 -8.64 L10.20 -13.46 L3.54 -4.44 Z" fill="#2A2F36"/>
+    <circle cx="0" cy="0" r="8.60" fill="#3A4048"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#4E5660"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.4)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.4)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.4)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="3.30" fill="#F2C94C"/><circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <path d="M410 190 L540 190" stroke="#6E5A44" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(475 187) scale(2.1)"><g transform="scale(-1 1)">
+    
+    <g transform="rotate(0.00 0 -13.82)">
+    
+    <g transform="rotate(-4.00 6.00 -5.82)">
+    <path d="M3.00 -6.82 L10.00 -7.82 L18.05 13.98 L13.05 15.13 Z" fill="#2A2F36"/>
+    <path d="M6.00 -7.42 L10.00 -7.82 L18.05 13.98 L16.45 14.44 Z" fill="#1C2026"/></g>
+    <path d="M-2.00 -29.82 C-10.00 -27.82 -11.00 -13.82 -5.00 -4.82 C-2.00 -0.82 6.00 -0.82 9.00 -5.82
+    C13.00 -11.82 12.00 -24.82 6.00 -29.82 C3.00 -32.32 0.00 -31.82 -2.00 -29.82 Z" fill="#3A4048"/>
+    <path d="M-3.00 -26.82 C-9.60 -23.82 -10.00 -12.82 -5.00 -4.82 C-2.00 -1.82 2.00 -1.42 4.00 -2.42 C-1.00 -8.82 -3.00 -17.82 -3.00 -26.82 Z" fill="#4E5660"/>
+    <path d="M9.00 -5.82 C6.00 -1.22 -2.00 -0.82 -5.00 -4.82 C-1.00 -2.82 5.00 -3.42 9.00 -5.82 Z" fill="#2A2F36"/>
+    <path d="M-4.60 -4.82 L-1.40 -4.82 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-4.40 -1.40 C-7.00 -1.40 -7.60 1.00 -6.40 2.40 M-2.00 -1.40 C0.60 -1.40 1.00 1.00 0.00 2.40" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -4.82 L4.00 -4.82 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M1.00 -1.40 C-1.60 -1.40 -2.20 1.00 -1.00 2.40 M3.40 -1.40 C6.00 -1.40 6.40 1.00 5.40 2.40" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(-0.88 2.00 -24.82)"><path d="M0.00 -26.82 C8.00 -29.82 13.00 -21.82 12.60 -12.82 L15.00 -0.82 L10.60 -3.82 L9.60 -1.22 L6.60 -5.82 C3.00 -10.82 0.60 -18.82 0.00 -26.82 Z" fill="#262B32"/>
+    <path d="M7.00 -14.82 L12.40 -12.42 M6.00 -9.82 L12.60 -6.82" stroke="#1C2026" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -32.82) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#2A2F36"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#2A2F36"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#2A2F36"/>
+    <circle cx="0" cy="0" r="8.60" fill="#3A4048"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#4E5660"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.4)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.4)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.4)" fill="#F7EEDC" opacity="0.28"/></g>
+    
+  </g>
+  </g></g></g>
+    <text x="75" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">sitzt</text><text x="180" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">plappert</text><text x="320" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">fliegt</text><text x="460" y="252" font-family="Trebuchet MS, Arial" font-size="12" fill="#2C3A44">hinten</text><rect width="560" height="260" fill="none" stroke="#2C3A44" stroke-width="2"/></g><g transform="translate(0 780)">
+    <rect width="560" height="260" fill="#E9D6A8"/><rect y="190" width="560" height="70" fill="#7DB37E"/>
+    
+  <text x="16" y="34" font-family="Trebuchet MS, Arial" font-size="18" font-weight="bold" fill="#2C3A44">Alle zusammen (1,1-fach, Größen im Verhältnis)</text>
+  <g transform="translate(40 155) scale(1.1)"><g transform="scale(1 1)">
+    <ellipse cx="0" cy="0" rx="11" ry="3.6" fill="#2C3A44" opacity="0.16"/>
+    <g transform="rotate(0.00 0 -14.00)">
+    
+    <g transform="rotate(-4.00 6.00 -6.00)">
+    <path d="M3.00 -7.00 L10.00 -8.00 L18.05 13.80 L13.05 14.95 Z" fill="#556880"/>
+    <path d="M6.00 -7.60 L10.00 -8.00 L18.05 13.80 L16.45 14.26 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -30.00 C-10.00 -28.00 -11.00 -14.00 -5.00 -5.00 C-2.00 -1.00 6.00 -1.00 9.00 -6.00
+    C13.00 -12.00 12.00 -25.00 6.00 -30.00 C3.00 -32.50 0.00 -32.00 -2.00 -30.00 Z" fill="#6F8299"/>
+    <path d="M-3.00 -27.00 C-9.60 -24.00 -10.00 -13.00 -5.00 -5.00 C-2.00 -2.00 2.00 -1.60 4.00 -2.60 C-1.00 -9.00 -3.00 -18.00 -3.00 -27.00 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -6.00 C6.00 -1.40 -2.00 -1.00 -5.00 -5.00 C-1.00 -3.00 5.00 -3.60 9.00 -6.00 Z" fill="#556880"/>
+    <path d="M-4.60 -5.00 L-1.40 -5.00 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-3.00 -0.80 L-7.40 0.00 M-3.00 -0.80 L0.60 0.00" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -5.00 L4.00 -5.00 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M2.40 -0.80 L-2.00 0.00 M2.40 -0.80 L6.00 0.00" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(0.00 2.00 -25.00)"><path d="M0.00 -27.00 C8.00 -30.00 13.00 -22.00 12.60 -13.00 L15.00 -1.00 L10.60 -4.00 L9.60 -1.40 L6.60 -6.00 C3.00 -11.00 0.60 -19.00 0.00 -27.00 Z" fill="#4B5E74"/>
+    <path d="M7.00 -15.00 L12.40 -12.60 M6.00 -10.00 L12.60 -7.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -33.00) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#556880"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#556880"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#556880"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <text x="32" y="173" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">N</text><g transform="translate(132 155) scale(1.1)"><g transform="scale(1 1)">
+    <ellipse cx="0" cy="0" rx="11" ry="3.6" fill="#2C3A44" opacity="0.16"/>
+    <g transform="rotate(0.00 0 -14.00)">
+    
+    <g transform="rotate(-4.00 6.00 -6.00)">
+    <path d="M3.00 -7.00 L10.00 -8.00 L18.05 13.80 L13.05 14.95 Z" fill="#556880"/>
+    <path d="M6.00 -7.60 L10.00 -8.00 L18.05 13.80 L16.45 14.26 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -30.00 C-10.00 -28.00 -11.00 -14.00 -5.00 -5.00 C-2.00 -1.00 6.00 -1.00 9.00 -6.00
+    C13.00 -12.00 12.00 -25.00 6.00 -30.00 C3.00 -32.50 0.00 -32.00 -2.00 -30.00 Z" fill="#6F8299"/>
+    <path d="M-3.00 -27.00 C-9.60 -24.00 -10.00 -13.00 -5.00 -5.00 C-2.00 -2.00 2.00 -1.60 4.00 -2.60 C-1.00 -9.00 -3.00 -18.00 -3.00 -27.00 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -6.00 C6.00 -1.40 -2.00 -1.00 -5.00 -5.00 C-1.00 -3.00 5.00 -3.60 9.00 -6.00 Z" fill="#556880"/>
+    <path d="M-4.60 -5.00 L-1.40 -5.00 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-3.00 -0.80 L-7.40 0.00 M-3.00 -0.80 L0.60 0.00" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -5.00 L4.00 -5.00 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M2.40 -0.80 L-2.00 0.00 M2.40 -0.80 L6.00 0.00" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(0.00 2.00 -25.00)"><path d="M0.00 -27.00 C8.00 -30.00 13.00 -22.00 12.60 -13.00 L15.00 -1.00 L10.60 -4.00 L9.60 -1.40 L6.60 -6.00 C3.00 -11.00 0.60 -19.00 0.00 -27.00 Z" fill="#4B5E74"/>
+    <path d="M7.00 -15.00 L12.40 -12.60 M6.00 -10.00 L12.60 -7.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -33.00) rotate(-6.00)">
+    <path d="M-5.92 -9.42 L5.39 -22.29 L-0.10 -6.06 Z" fill="#C8463A"/><path d="M-3.02 -9.47 L9.90 -18.02 L1.81 -4.81 Z" fill="#C8463A"/><path d="M0.03 -9.39 L13.20 -13.66 L3.59 -3.69 Z" fill="#C8463A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <text x="124" y="173" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">S1</text><g transform="translate(224 155) scale(1.1)"><g transform="scale(1 1)">
+    <ellipse cx="0" cy="0" rx="11" ry="3.6" fill="#2C3A44" opacity="0.16"/>
+    <g transform="rotate(0.00 0 -14.00)">
+    
+    <g transform="rotate(-4.00 6.00 -6.00)">
+    <path d="M3.00 -7.00 L10.00 -8.00 L22.25 21.00 L17.25 22.75 Z" fill="#5F6A5A"/>
+    <path d="M6.00 -7.60 L10.00 -8.00 L22.25 21.00 L20.65 21.70 Z" fill="#465040"/></g>
+    <path d="M-2.00 -30.00 C-10.00 -28.00 -11.00 -14.00 -5.00 -5.00 C-2.00 -1.00 6.00 -1.00 9.00 -6.00
+    C13.00 -12.00 12.00 -25.00 6.00 -30.00 C3.00 -32.50 0.00 -32.00 -2.00 -30.00 Z" fill="#7A8574"/>
+    <path d="M-3.00 -27.00 C-9.60 -24.00 -10.00 -13.00 -5.00 -5.00 C-2.00 -2.00 2.00 -1.60 4.00 -2.60 C-1.00 -9.00 -3.00 -18.00 -3.00 -27.00 Z" fill="#95A08E"/>
+    <path d="M9.00 -6.00 C6.00 -1.40 -2.00 -1.00 -5.00 -5.00 C-1.00 -3.00 5.00 -3.60 9.00 -6.00 Z" fill="#5F6A5A"/>
+    <path d="M-4.60 -5.00 L-1.40 -5.00 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-3.00 -0.80 L-7.40 0.00 M-3.00 -0.80 L0.60 0.00" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -5.00 L4.00 -5.00 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M2.40 -0.80 L-2.00 0.00 M2.40 -0.80 L6.00 0.00" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(0.00 2.00 -25.00)"><path d="M0.00 -27.00 C8.00 -30.00 13.00 -22.00 12.60 -13.00 L15.00 -1.00 L10.60 -4.00 L9.60 -1.40 L6.60 -6.00 C3.00 -11.00 0.60 -19.00 0.00 -27.00 Z" fill="#56614F"/>
+    <path d="M7.00 -15.00 L12.40 -12.60 M6.00 -10.00 L12.60 -7.00" stroke="#465040" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -33.00) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#5F6A5A"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#5F6A5A"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#5F6A5A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#7A8574"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#95A08E"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <text x="216" y="173" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">S2</text><g transform="translate(316 155) scale(1.1)"><g transform="scale(1 1)">
+    <ellipse cx="0" cy="0" rx="11" ry="3.6" fill="#2C3A44" opacity="0.16"/>
+    <g transform="rotate(0.00 0 -14.00)">
+    
+    <g transform="rotate(-4.00 6.00 -6.00)">
+    <path d="M3.00 -7.00 L10.00 -8.00 L18.05 13.80 L13.05 14.95 Z" fill="#556880"/>
+    <path d="M6.00 -7.60 L10.00 -8.00 L18.05 13.80 L16.45 14.26 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -30.00 C-10.00 -28.00 -11.00 -14.00 -5.00 -5.00 C-2.00 -1.00 6.00 -1.00 9.00 -6.00
+    C13.00 -12.00 12.00 -25.00 6.00 -30.00 C3.00 -32.50 0.00 -32.00 -2.00 -30.00 Z" fill="#6F8299"/>
+    <path d="M-3.00 -27.00 C-9.60 -24.00 -10.00 -13.00 -5.00 -5.00 C-2.00 -2.00 2.00 -1.60 4.00 -2.60 C-1.00 -9.00 -3.00 -18.00 -3.00 -27.00 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -6.00 C6.00 -1.40 -2.00 -1.00 -5.00 -5.00 C-1.00 -3.00 5.00 -3.60 9.00 -6.00 Z" fill="#556880"/>
+    <path d="M-4.60 -5.00 L-1.40 -5.00 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-3.00 -0.80 L-7.40 0.00 M-3.00 -0.80 L0.60 0.00" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -5.00 L4.00 -5.00 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M2.40 -0.80 L-2.00 0.00 M2.40 -0.80 L6.00 0.00" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(0.00 2.00 -25.00)"><path d="M0.00 -27.00 C8.00 -30.00 13.00 -22.00 12.60 -13.00 L15.00 -1.00 L10.60 -4.00 L9.60 -1.40 L6.60 -6.00 C3.00 -11.00 0.60 -19.00 0.00 -27.00 Z" fill="#4B5E74"/>
+    <path d="M7.00 -15.00 L12.40 -12.60 M6.00 -10.00 L12.60 -7.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -33.00) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#556880"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#556880"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#556880"/>
+    <circle cx="0" cy="0" r="8.60" fill="#6F8299"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#8A9CB0"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D7DEE3"/>
+    <ellipse cx="0.43" cy="3.01" rx="3.61" ry="2.75" fill="#E0703A"/>
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="3.30" fill="#F7EEDC"/><circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <text x="308" y="173" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">S3</text><g transform="translate(408 155) scale(1.1)"><g transform="scale(1 1)">
+    <ellipse cx="0" cy="0" rx="11" ry="3.6" fill="#2C3A44" opacity="0.16"/>
+    <g transform="rotate(0.00 0 -14.00)">
+    
+    <g transform="rotate(-4.00 6.00 -6.00)">
+    <path d="M3.00 -7.00 L10.00 -8.00 L18.05 13.80 L13.05 14.95 Z" fill="#556880"/>
+    <path d="M6.00 -7.60 L10.00 -8.00 L18.05 13.80 L16.45 14.26 Z" fill="#3D4E62"/></g>
+    <path d="M-2.00 -30.00 C-10.00 -28.00 -11.00 -14.00 -5.00 -5.00 C-2.00 -1.00 6.00 -1.00 9.00 -6.00
+    C13.00 -12.00 12.00 -25.00 6.00 -30.00 C3.00 -32.50 0.00 -32.00 -2.00 -30.00 Z" fill="#6F8299"/>
+    <path d="M-3.00 -27.00 C-9.60 -24.00 -10.00 -13.00 -5.00 -5.00 C-2.00 -2.00 2.00 -1.60 4.00 -2.60 C-1.00 -9.00 -3.00 -18.00 -3.00 -27.00 Z" fill="#8A9CB0"/>
+    <path d="M9.00 -6.00 C6.00 -1.40 -2.00 -1.00 -5.00 -5.00 C-1.00 -3.00 5.00 -3.60 9.00 -6.00 Z" fill="#556880"/>
+    <path d="M-4.60 -5.00 L-1.40 -5.00 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-3.00 -0.80 L-7.40 0.00 M-3.00 -0.80 L0.60 0.00" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -5.00 L4.00 -5.00 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M2.40 -0.80 L-2.00 0.00 M2.40 -0.80 L6.00 0.00" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(0.00 2.00 -25.00)"><path d="M0.00 -27.00 C8.00 -30.00 13.00 -22.00 12.60 -13.00 L15.00 -1.00 L10.60 -4.00 L9.60 -1.40 L6.60 -6.00 C3.00 -11.00 0.60 -19.00 0.00 -27.00 Z" fill="#4B5E74"/>
+    <path d="M7.00 -15.00 L12.40 -12.60 M6.00 -10.00 L12.60 -7.00" stroke="#3D4E62" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -33.00) rotate(-6.00)">
+    <path d="M-4.05 -8.34 L-0.01 -12.94 L-1.97 -7.14 Z" fill="#8B97A2"/><path d="M-2.76 -8.16 L1.62 -11.99 L-0.85 -6.72 Z" fill="#8B97A2"/><path d="M-1.47 -7.97 L3.15 -11.02 L0.26 -6.31 Z" fill="#8B97A2"/><path d="M-0.15 -7.77 L4.57 -10.05 L1.36 -5.91 Z" fill="#8B97A2"/><path d="M1.17 -7.56 L5.88 -9.08 L2.44 -5.52 Z" fill="#8B97A2"/>
+    <circle cx="0" cy="0" r="8.60" fill="#A9B4BE"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#C6CED5"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.35)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.35)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.35)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <text x="400" y="173" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">S4</text><g transform="translate(40 230) scale(1.1)"><g transform="scale(1 1)">
+    <ellipse cx="0" cy="0" rx="11" ry="3.6" fill="#2C3A44" opacity="0.16"/>
+    <g transform="rotate(0.00 0 -14.00)">
+    
+    <g transform="rotate(-4.00 6.00 -6.00)">
+    <path d="M3.00 -7.00 L10.00 -8.00 L18.05 13.80 L13.05 14.95 Z" fill="#3B66A2"/>
+    <path d="M6.00 -7.60 L10.00 -8.00 L18.05 13.80 L16.45 14.26 Z" fill="#244A7E"/></g>
+    <path d="M-2.00 -30.00 C-10.00 -28.00 -11.00 -14.00 -5.00 -5.00 C-2.00 -1.00 6.00 -1.00 9.00 -6.00
+    C13.00 -12.00 12.00 -25.00 6.00 -30.00 C3.00 -32.50 0.00 -32.00 -2.00 -30.00 Z" fill="#4F7FC0"/>
+    <path d="M-3.00 -27.00 C-9.60 -24.00 -10.00 -13.00 -5.00 -5.00 C-2.00 -2.00 2.00 -1.60 4.00 -2.60 C-1.00 -9.00 -3.00 -18.00 -3.00 -27.00 Z" fill="#8FB2E0"/>
+    <path d="M9.00 -6.00 C6.00 -1.40 -2.00 -1.00 -5.00 -5.00 C-1.00 -3.00 5.00 -3.60 9.00 -6.00 Z" fill="#3B66A2"/>
+    <path d="M-4.60 -5.00 L-1.40 -5.00 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-3.00 -0.80 L-7.40 0.00 M-3.00 -0.80 L0.60 0.00" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -5.00 L4.00 -5.00 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M2.40 -0.80 L-2.00 0.00 M2.40 -0.80 L6.00 0.00" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(0.00 2.00 -25.00)"><path d="M0.00 -27.00 C8.00 -30.00 13.00 -22.00 12.60 -13.00 L15.00 -1.00 L10.60 -4.00 L9.60 -1.40 L6.60 -6.00 C3.00 -11.00 0.60 -19.00 0.00 -27.00 Z" fill="#2F5A96"/>
+    <path d="M7.00 -15.00 L12.40 -12.60 M6.00 -10.00 L12.60 -7.00" stroke="#244A7E" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -33.00) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#3B66A2"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#3B66A2"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#3B66A2"/>
+    <circle cx="0" cy="0" r="8.60" fill="#4F7FC0"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#6E9AD6"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#C8DAF0"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <text x="32" y="248" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">E1</text><g transform="translate(132 230) scale(1.1)"><g transform="scale(1 1)">
+    <ellipse cx="0" cy="0" rx="11" ry="3.6" fill="#2C3A44" opacity="0.16"/>
+    <g transform="rotate(0.00 0 -14.00)">
+    
+    <g transform="rotate(-4.00 6.00 -6.00)">
+    <path d="M3.00 -7.00 L10.00 -8.00 L18.05 13.80 L13.05 14.95 Z" fill="#4A7E46"/>
+    <path d="M6.00 -7.60 L10.00 -8.00 L18.05 13.80 L16.45 14.26 Z" fill="#325A30"/></g>
+    <path d="M-2.00 -30.00 C-10.00 -28.00 -11.00 -14.00 -5.00 -5.00 C-2.00 -1.00 6.00 -1.00 9.00 -6.00
+    C13.00 -12.00 12.00 -25.00 6.00 -30.00 C3.00 -32.50 0.00 -32.00 -2.00 -30.00 Z" fill="#5E9A5A"/>
+    <path d="M-3.00 -27.00 C-9.60 -24.00 -10.00 -13.00 -5.00 -5.00 C-2.00 -2.00 2.00 -1.60 4.00 -2.60 C-1.00 -9.00 -3.00 -18.00 -3.00 -27.00 Z" fill="#E8D25A"/>
+    <path d="M9.00 -6.00 C6.00 -1.40 -2.00 -1.00 -5.00 -5.00 C-1.00 -3.00 5.00 -3.60 9.00 -6.00 Z" fill="#4A7E46"/>
+    <path d="M-4.60 -5.00 L-1.40 -5.00 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-3.00 -0.80 L-7.40 0.00 M-3.00 -0.80 L0.60 0.00" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -5.00 L4.00 -5.00 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M2.40 -0.80 L-2.00 0.00 M2.40 -0.80 L6.00 0.00" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(0.00 2.00 -25.00)"><path d="M0.00 -27.00 C8.00 -30.00 13.00 -22.00 12.60 -13.00 L15.00 -1.00 L10.60 -4.00 L9.60 -1.40 L6.60 -6.00 C3.00 -11.00 0.60 -19.00 0.00 -27.00 Z" fill="#3E6E3C"/>
+    <path d="M7.00 -15.00 L12.40 -12.60 M6.00 -10.00 L12.60 -7.00" stroke="#325A30" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -33.00) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#C8463A"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#C8463A"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#C8463A"/>
+    <circle cx="0" cy="0" r="8.60" fill="#5E9A5A"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#7AB474"/>
+    <path d="M-8.17 -3.44 C-5.16 -7.74 2.58 -5.16 2.15 0.86 C0.86 5.16 -4.30 6.02 -7.74 3.44 Z" fill="#D8E8C8"/>
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <text x="124" y="248" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">E2</text><g transform="translate(224 230) scale(1.1)"><g transform="scale(1 1)">
+    <ellipse cx="0" cy="0" rx="11" ry="3.6" fill="#2C3A44" opacity="0.16"/>
+    <g transform="rotate(0.00 0 -14.00)">
+    
+    <g transform="rotate(-4.00 6.00 -6.00)">
+    <path d="M3.00 -7.00 L10.00 -8.00 L18.05 13.80 L13.05 14.95 Z" fill="#3C4652"/>
+    <path d="M6.00 -7.60 L10.00 -8.00 L18.05 13.80 L16.45 14.26 Z" fill="#2A323C"/></g>
+    <path d="M-2.00 -30.00 C-10.00 -28.00 -11.00 -14.00 -5.00 -5.00 C-2.00 -1.00 6.00 -1.00 9.00 -6.00
+    C13.00 -12.00 12.00 -25.00 6.00 -30.00 C3.00 -32.50 0.00 -32.00 -2.00 -30.00 Z" fill="#4E5A68"/>
+    <path d="M-3.00 -27.00 C-9.60 -24.00 -10.00 -13.00 -5.00 -5.00 C-2.00 -2.00 2.00 -1.60 4.00 -2.60 C-1.00 -9.00 -3.00 -18.00 -3.00 -27.00 Z" fill="#66727F"/>
+    <path d="M9.00 -6.00 C6.00 -1.40 -2.00 -1.00 -5.00 -5.00 C-1.00 -3.00 5.00 -3.60 9.00 -6.00 Z" fill="#3C4652"/>
+    <path d="M-4.60 -5.00 L-1.40 -5.00 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-3.00 -0.80 L-7.40 0.00 M-3.00 -0.80 L0.60 0.00" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -5.00 L4.00 -5.00 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M2.40 -0.80 L-2.00 0.00 M2.40 -0.80 L6.00 0.00" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(0.00 2.00 -25.00)"><path d="M0.00 -27.00 C8.00 -30.00 13.00 -22.00 12.60 -13.00 L15.00 -1.00 L10.60 -4.00 L9.60 -1.40 L6.60 -6.00 C3.00 -11.00 0.60 -19.00 0.00 -27.00 Z" fill="#36404C"/>
+    <path d="M7.00 -15.00 L12.40 -12.60 M6.00 -10.00 L12.60 -7.00" stroke="#2A323C" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -33.00) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#ECEEF0"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#ECEEF0"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#ECEEF0"/>
+    <circle cx="0" cy="0" r="8.60" fill="#ECEEF0"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#FFFFFF"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.1)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.1)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.1)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <text x="216" y="248" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">E3</text><g transform="translate(316 230) scale(1.4300000000000002)"><g transform="scale(1 1)">
+    <ellipse cx="0" cy="0" rx="11" ry="3.6" fill="#2C3A44" opacity="0.16"/>
+    <g transform="rotate(0.00 0 -14.00)">
+    
+    <g transform="rotate(-4.00 6.00 -6.00)">
+    <path d="M3.00 -7.00 L10.00 -8.00 L18.05 13.80 L13.05 14.95 Z" fill="#2A2F36"/>
+    <path d="M6.00 -7.60 L10.00 -8.00 L18.05 13.80 L16.45 14.26 Z" fill="#1C2026"/></g>
+    <path d="M-2.00 -30.00 C-10.00 -28.00 -11.00 -14.00 -5.00 -5.00 C-2.00 -1.00 6.00 -1.00 9.00 -6.00
+    C13.00 -12.00 12.00 -25.00 6.00 -30.00 C3.00 -32.50 0.00 -32.00 -2.00 -30.00 Z" fill="#3A4048"/>
+    <path d="M-3.00 -27.00 C-9.60 -24.00 -10.00 -13.00 -5.00 -5.00 C-2.00 -2.00 2.00 -1.60 4.00 -2.60 C-1.00 -9.00 -3.00 -18.00 -3.00 -27.00 Z" fill="#4E5660"/>
+    <path d="M9.00 -6.00 C6.00 -1.40 -2.00 -1.00 -5.00 -5.00 C-1.00 -3.00 5.00 -3.60 9.00 -6.00 Z" fill="#2A2F36"/>
+    <path d="M-4.60 -5.00 L-1.40 -5.00 L-1.60 -1.00 L-4.40 -1.00 Z" fill="#7A7470"/>
+    <path d="M-3.00 -0.80 L-7.40 0.00 M-3.00 -0.80 L0.60 0.00" fill="none" stroke="#7A7470" stroke-width="1.6" stroke-linecap="round"/><path d="M0.80 -5.00 L4.00 -5.00 L3.80 -1.00 L1.00 -1.00 Z" fill="#8C8580"/>
+    <path d="M2.40 -0.80 L-2.00 0.00 M2.40 -0.80 L6.00 0.00" fill="none" stroke="#8C8580" stroke-width="1.6" stroke-linecap="round"/>
+    <g transform="rotate(0.00 2.00 -25.00)"><path d="M0.00 -27.00 C8.00 -30.00 13.00 -22.00 12.60 -13.00 L15.00 -1.00 L10.60 -4.00 L9.60 -1.40 L6.60 -6.00 C3.00 -11.00 0.60 -19.00 0.00 -27.00 Z" fill="#262B32"/>
+    <path d="M7.00 -15.00 L12.40 -12.60 M6.00 -10.00 L12.60 -7.00" stroke="#1C2026" stroke-width="1" stroke-linecap="round"/></g>
+    <g transform="translate(-3.00 -33.00) rotate(-6.00)">
+    <path d="M-5.37 -9.10 L3.79 -19.52 L-0.65 -6.38 Z" fill="#2A2F36"/><path d="M-2.56 -9.03 L7.90 -15.94 L1.35 -5.25 Z" fill="#2A2F36"/><path d="M0.36 -8.85 L11.03 -12.31 L3.25 -4.23 Z" fill="#2A2F36"/>
+    <circle cx="0" cy="0" r="8.60" fill="#3A4048"/>
+    <path d="M-8.60 -0.86 A8.60 8.60 0 0 1 4.30 -7.48 C-2.58 -5.16 -6.02 -1.72 -6.02 3.44 Z" fill="#4E5660"/>
+    
+    
+    <g transform="translate(-7.05 -1.89)"><g transform="rotate(0.00 1 3) scale(1.4)"><path d="M1.6 2.6 C-2.6 2.4 -6.6 4 -7.4 7.6 C-4.6 9 -1.4 8.4 1.6 6 Z" fill="#8C2A25"/></g><path d="M2 -6 C-5 -8 -11 -4 -12 2 C-12.6 6 -11 9.4 -8.4 10 C-9 6.4 -7.4 3.6 -3.6 3 L2 3 Z" transform="scale(1.4)" fill="#B83A33"/>
+    <path d="M-3 -5.6 C-8 -5 -11 -1.6 -11.6 2.6 C-10.6 -0.6 -7.8 -3 -3 -3.6 Z" transform="scale(1.4)" fill="#F7EEDC" opacity="0.28"/></g>
+    <circle cx="-1.72" cy="-1.89" r="3.30" fill="#F2C94C"/><circle cx="-1.72" cy="-1.89" r="2.00" fill="#F2C94C"/><circle cx="-1.92" cy="-1.89" r="1.10" fill="#2C3A44"/><circle cx="-2.52" cy="-2.79" r="0.60" fill="#F7EEDC"/>
+  </g>
+  </g></g></g>
+    <text x="308" y="248" font-family="Trebuchet MS, Arial" font-size="13" fill="#2C3A44">E4</text><g transform="translate(520 230) scale(1.1)">
+  <ellipse cx="0" cy="0" rx="16" ry="5.1" fill="#2C3A44" opacity="0.16"/>
+  <g transform="translate(0 -0.35)">
+    <g transform="rotate(-1.20 -15 -63)">
+      <path d="M-15 -63 L-31 -92" stroke="#2C3A44" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="-31.5" cy="-93" r="5.00" fill="#8FD3CC" opacity="0.13"/>
+      <circle cx="-31.5" cy="-93" r="2.8" fill="#8FD3CC"/>
+      <circle cx="-32.3" cy="-93.8" r="0.9" fill="#F7EEDC"/>
+    </g>
+    <path d="M-19 -63 L-8 -66 L-8 -36 L-18 -38 Z" fill="#C96B53"/>
+    <path d="M-19 -63 L-8 -66 L-7 -62 L-17 -60 Z" fill="#E9876D"/>
+  </g>
+  <path d="M2.01 -31.12 L5.43 -19.82 L10.23 -21.23 L6.99 -32.58 Z" fill="#DDA77F"/><circle cx="7.83" cy="-20.53" r="2.5" fill="#DDA77F"/><path d="M5.43 -21.22 L2.29 -9.64 L6.71 -8.36 L10.23 -19.84 Z" fill="#DDA77F"/><g transform="translate(4.50 -9.00) rotate(0.00)"><rect x="-3" y="-3" width="6" height="3.5" fill="#E3D6BC"/><path d="M-3.5 0 L3.5 0 L7.5 3.5 L7.5 8 L-3.5 8 Z" fill="#4A3A30"/><path d="M-3.5 6.5 L7.5 6.5 L7.5 8 L-3.5 8 Z" fill="#E3D6BC"/></g>
+  <path d="M-6.94 -28.45 L-2.76 -17.41 L1.94 -19.15 L-2.06 -30.25 Z" fill="#F0C29E"/><circle cx="-0.41" cy="-18.28" r="2.5" fill="#F0C29E"/><path d="M-2.76 -19.13 L-6.66 -7.78 L-2.34 -6.22 L1.94 -17.43 Z" fill="#F0C29E"/><g transform="translate(-4.50 -7.00) rotate(0.00)"><rect x="-3" y="-3" width="6" height="3.5" fill="#F7EEDC"/><path d="M-3.5 0 L3.5 0 L7.5 3.5 L7.5 8 L-3.5 8 Z" fill="#4A3A30"/><path d="M-3.5 6.5 L7.5 6.5 L7.5 8 L-3.5 8 Z" fill="#F7EEDC"/></g>
+  <g transform="translate(0 -0.35) rotate(0.76 0 -30)">
+    <path d="M10.10 -57.50 L10.30 -42.00 L14.90 -42.00 L15.10 -57.50 Z" fill="#DDA77F"/><circle cx="12.60" cy="-42.00" r="2.5" fill="#DDA77F"/><path d="M9.60 -62.50 L9.80 -53.00 L15.40 -53.00 L15.60 -62.50 Z" fill="#2E7C74"/>
+    <path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -28 L-1 -22 L-10 -22 Z" fill="#3B4F63"/>
+    <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="#4E6378"/>
+    <path d="M-10 -63 L10 -63 L11 -37 L-11 -37 Z" fill="#3E9E9A"/>
+    <path d="M-11 -63 L-2 -64 L-1 -36 L-11.5 -36 Z" fill="#E8B84E"/>
+    <path d="M3 -64 L11 -63 L11.5 -36 L2.5 -36 Z" fill="#C89436"/>
+    <path d="M-9.5 -49 L-3 -49 L-3 -43 L-9.5 -43 Z" fill="#C89436"/>
+    <path d="M4.5 -49 L10 -49 L10 -43 L4.5 -43 Z" fill="#B07F2A"/>
+    <path d="M-9 -63.5 L-6 -63.8 L-5 -46 L-8 -46 Z" fill="#C96B53"/>
+    <path d="M-15.30 -57.50 L-15.10 -42.00 L-10.50 -42.00 L-10.30 -57.50 Z" fill="#F0C29E"/><circle cx="-12.80" cy="-42.00" r="2.5" fill="#F0C29E"/><path d="M-15.80 -62.50 L-15.60 -53.00 L-10.00 -53.00 L-9.80 -62.50 Z" fill="#3E9E9A"/>
+    <rect x="-3" y="-69" width="6" height="7" fill="#DDA77F"/>
+    <g transform="rotate(1.82 0 -67)">
+      <g transform="rotate(0.65 -11 -90)">
+        <path d="M-9 -93 C-17 -96 -25 -91 -26 -82 C-27 -74 -24 -66 -19 -58 C-18.5 -62 -17.5 -66 -17 -70 C-16 -78 -14 -85 -8 -88 Z" fill="#6B4A32"/>
+        <path d="M-12 -88 C-16 -84 -18 -76 -19 -58 C-17 -64 -15.5 -72 -14 -78 C-13 -82 -11 -86 -8 -88 Z" fill="#553A26"/>
+      </g>
+      <circle cx="1" cy="-80" r="14" fill="#F0C29E"/>
+      <path d="M-14 -78 L-15 -88 L-11 -94 L-4 -97 L4 -97 L11 -94 L15.5 -88 L16 -79 C12 -82 6 -85 0 -90 C-3 -87 -6 -85.5 -9 -85 L-10 -77 L-13 -74 Z" fill="#6B4A32"/>
+      <path d="M-14 -79 L-15 -88 L-11 -94 L-9 -86 L-10 -77 L-13 -75 Z" fill="#553A26"/>
+      <ellipse cx="-9" cy="-78" rx="3" ry="4" fill="#DDA77F"/>
+      <path d="M-15.5 -92.5 L-12.8 -93.5 L-11.2 -88.3 L-13.9 -87.4 Z" fill="#E9876D"/>
+      <path d="M-14.5 -88 L15.5 -90" stroke="#2C3A44" stroke-width="2"/>
+      <circle cx="4.5" cy="-90.5" r="4.2" fill="#2C3A44"/>
+      <circle cx="4.5" cy="-90.5" r="2.8" fill="#8FD3CC"/>
+      <ellipse cx="12" cy="-90.5" rx="3" ry="3.8" fill="#2C3A44"/>
+      <ellipse cx="12" cy="-90.5" rx="1.9" ry="2.6" fill="#8FD3CC"/>
+      <circle cx="3.6" cy="-91.5" r="0.9" fill="#F7EEDC"/>
+      <ellipse cx="5.00" cy="-78" rx="1.6" ry="2.1" fill="#2C3A44"/>
+    <ellipse cx="11.00" cy="-78" rx="1.5" ry="2.1" fill="#2C3A44"/>
+    <path d="M6.40 -79.6 L7.60 -80.8 M12.30 -79.6 L13.50 -80.8" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <path d="M3 -82.5 L7 -83 M9.5 -83 L12.5 -82.5" stroke="#553A26" stroke-width="1" stroke-linecap="round"/>
+      <path d="M5.2 -71 Q7.6 -69 10 -71" fill="none" stroke="#2C3A44" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="2.5" cy="-73" r="2.2" fill="#E9876D" opacity="0.45"/>
+    </g>
+    
+  </g></g><rect width="560" height="260" fill="none" stroke="#2C3A44" stroke-width="2"/></g></svg>

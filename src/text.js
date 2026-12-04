@@ -18,12 +18,16 @@ const T = {
     de: ['Rodrigues, Helena! Hohes Gras, so weit das Auge reicht.', 'Hier leben Dodos, Schildkröten, Flughunde und zwei Rotrallen. Achte aufs Gras!'],
   },
   introVolcano: {
-    en: ['Réunion, Helena! A real volcano!', 'Giant tortoises and giant skinks live here. Keep away from the lava!'],
-    de: ['Réunion, Helena! Ein echter Vulkan!', 'Hier leben Riesenschildkröten und Riesenskinke. Halt Abstand von der Lava!'],
+    en: ['Réunion, Helena! A real volcano!', 'Giant tortoises, giant skinks and parrots live here. Keep away from the lava!'],
+    de: ['Réunion, Helena! Ein echter Vulkan!', 'Hier leben Riesenschildkröten, Riesenskinke und Papageien. Halt Abstand von der Lava!'],
   },
   introForest: {
-    en: ['An ebony forest, Helena. Dark and quiet.', 'Dodos, tortoises and two giant lemurs live here. Look up into the trees!'],
-    de: ['Ein Ebenholzwald, Helena. Dunkel und still.', 'Hier leben Dodos, Schildkröten und zwei Riesenlemuren. Schau hoch in die Bäume!'],
+    en: ['An ebony forest, Helena. Dark and quiet.', 'Dodos, tortoises, two giant lemurs and a flock of parrots live here. Look up into the trees!'],
+    de: ['Ein Ebenholzwald, Helena. Dunkel und still.', 'Hier leben Dodos, Schildkröten, zwei Riesenlemuren und ein Papageienschwarm. Schau hoch in die Bäume!'],
+  },
+  introRiver: {
+    en: ['A river, Helena! It splits the island in two.', 'Cross on the fallen trunks or the flat rocks. Dodos, rails in the reeds, a pygmy hippo, a lemur and parrots live here.'],
+    de: ['Ein Fluss, Helena! Er teilt die Insel in zwei Hälften.', 'Hinüber kommst du über umgestürzte Stämme oder flache Felsen. Hier leben Dodos, Rallen im Schilf, ein Zwergflusspferd, ein Lemur und Papageien.'],
   },
   noisyLeaves: {
     en: ['Crunch! Dry leaves.', 'Animals hear you from far away on them. Go around, or use your quiet soles.'],
@@ -57,6 +61,14 @@ const T = {
     en: ['Those cheeky monkeys!', 'Distract them with fruit, or wait until they move on. Then feed her and step back.'],
     de: ['Diese frechen Affen!', 'Lenk sie mit Futter ab oder warte, bis sie weiterziehen. Dann füttern und zurückgehen.'],
   },
+  rain: {
+    en: ['Rain! The animals hear much less now.', 'Noise only carries half as far. Many animals behave a little differently.'],
+    de: ['Regen! Jetzt hören die Tiere viel weniger.', 'Krach reicht nur halb so weit. Viele Tiere verhalten sich etwas anders.'],
+  },
+  fog: {
+    en: ['Fog, Helena! You can hardly see a thing.', 'But the animals can\'t see you either. Listen for their calls.'],
+    de: ['Nebel, Helena! Man sieht kaum etwas.', 'Aber die Tiere sehen dich auch schlecht. Hör auf ihre Rufe.'],
+  },
   sunOut: {
     en: ['The sun is out! Watch the warm rocks.', 'Skinks love to bask. Once they doze off, you can walk up.'],
     de: ['Die Sonne kommt raus! Achte auf die warmen Felsen.', 'Skinke sonnen sich gern. Wenn sie dösen, kannst du hin.'],
@@ -84,6 +96,34 @@ const T = {
   railCornered: {
     en: ['Nowhere left to run!', 'Your animals are blocking its way. Now!'],
     de: ['Kein Fluchtweg mehr!', 'Deine Tiere versperren ihr den Weg. Jetzt!'],
+  },
+  parrotIntro: {
+    en: ['Broad-billed parrots! Up in that tree.', 'Parrots love to copy calls. Play them a recorded call from another animal!'],
+    de: ['Breitschnabelpapageien! Oben in dem Baum.', 'Papageien machen gern Rufe nach. Spiel ihnen einen gespeicherten Ruf einer anderen Art vor!'],
+  },
+  parrotIntroNoCall: {
+    en: ['Broad-billed parrots! Up in that tree.', "They copy calls. You don't have one yet, so stand still under the tree. They're curious."],
+    de: ['Breitschnabelpapageien! Oben in dem Baum.', 'Sie machen Rufe nach. Noch hast du keinen, also bleib still unter dem Baum stehen. Sie sind neugierig.'],
+  },
+  parrotDown: {
+    en: ['One came down! Hear it copying?', 'Now it will let you record its call.'],
+    de: ['Einer kommt herunter! Hörst du, wie er nachplappert?', 'Jetzt kannst du seinen Ruf aufnehmen.'],
+  },
+  parrotAlarm: {
+    en: ['The parrots are raising the alarm!', 'All the shy animals around here are on guard now.'],
+    de: ['Die Papageien schlagen Alarm!', 'Alle scheuen Tiere ringsum sind jetzt wachsam.'],
+  },
+  parrotLure: {
+    en: ['Your parrot is copying a call!', 'Animals of that kind nearby come to see. Stand still, and it calls again after a while.'],
+    de: ['Dein Papagei plappert einen Ruf nach!', 'Tiere dieser Art in der Nähe kommen schauen. Bleib stehen, dann ruft er nach einer Weile wieder.'],
+  },
+  firstParrot: {
+    en: ['Got it! A broad-billed parrot!', 'Stand still with it, and it copies the call of the last animal you rescued. That lures others of that kind.'],
+    de: ['Geschafft! Ein Breitschnabelpapagei!', 'Bleib mit ihm stehen, dann plappert er den Ruf des zuletzt geretteten Tiers. Das lockt andere dieser Art an.'],
+  },
+  firstParrotMore: {
+    en: ['Got it! A broad-billed parrot!', 'The others flew to another tree. Its call is recorded: next time, just walk up when one sits low.'],
+    de: ['Geschafft! Ein Breitschnabelpapagei!', 'Die anderen sind in einen anderen Baum geflogen. Sein Ruf ist gespeichert: Beim nächsten lauf einfach hin, wenn einer unten sitzt.'],
   },
   lemurIntro: {
     en: ['A giant lemur! Way up in that ebony tree.', "Up there, it's out of reach."],
@@ -153,6 +193,16 @@ const T = {
     en: ['Splendid, Helena! You rescued a dodo!', 'Dodos are the friendliest birds that ever waddled.'],
     de: ['Großartig, Helena! Du hast einen Dodo gerettet!', 'Dodos sind die freundlichsten Vögel, die je gewatschelt sind.'],
   },
+  // seltene und epische Varianten (Name kommt aus der Variante, z. B. „weißer Dodo“)
+  // n: Name mit Artikel („ein weißer Dodo“, „eine uralte Riesin“), aus der Variante
+  rareCaught: {
+    en: (n) => [`Wait… ${n}? That's a rare one, Helena!`],
+    de: (n) => [`Moment… ${n}? Das ist eine Seltenheit, Helena!`],
+  },
+  epicCaught: {
+    en: (n) => [`${n[0].toUpperCase() + n.slice(1)}!! I've only ever read about those!`, 'Helena, that is an incredibly rare find!'],
+    de: (n) => [`${n[0].toUpperCase() + n.slice(1)}!! Davon habe ich bisher nur gelesen!`, 'Helena, das ist ein unglaublich seltener Fund!'],
+  },
   firstDodoMore: {
     en: ['Splendid, Helena! You rescued a dodo!', 'Its call is recorded now. For the next dodo, just walk right up to it!'],
     de: ['Großartig, Helena! Du hast einen Dodo gerettet!', 'Sein Ruf ist jetzt gespeichert. Zum nächsten Dodo läufst du einfach hin!'],
@@ -196,8 +246,11 @@ const T = {
   name_rail: { en: 'Red rail', de: 'Rotralle' },
   name_lemur: { en: 'Giant lemur', de: 'Riesenlemur' },
   name_hippo: { en: 'Pygmy hippo', de: 'Zwergflusspferd' },
+  name_parrot: { en: 'Broad-billed parrot', de: 'Breitschnabelpapagei' },
   actRecord: { en: 'Record call', de: 'Ruf aufnehmen' },
   actPlay: { en: 'Play call', de: 'Ruf abspielen' },
+  actPlayFor: { en: 'Play a call', de: 'Ruf vorspielen' },
+  actNeedCall: { en: 'First record another animal', de: 'Erst anderes Tier aufnehmen' },
   actFood: { en: 'Put down fruit', de: 'Futter hinlegen' },
   actQuiet: { en: 'Step softly', de: 'Leise auftreten' },
   actQuietOn: { en: 'Sneaking…', de: 'Schleichen…' },
@@ -210,8 +263,12 @@ const T = {
   doneTitle: { en: 'Clearing complete', de: 'Lichtung geschafft' },
   // „3 dodos and 2 giant tortoises rescued“ aus den Anzahlen je Art
   doneLine: {
-    en: (c) => `${list(c, { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'] }, 'and')} rescued`,
-    de: (c) => `${list(c, { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'] }, 'und')} gerettet`,
+    en: (c) => `${list(c, { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
+      flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'],
+      parrot: ['broad-billed parrot', 'broad-billed parrots'] }, 'and')} rescued`,
+    de: (c) => `${list(c, { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
+      flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'],
+      parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'] }, 'und')} gerettet`,
   },
   again: { en: 'Play again', de: 'Nochmal spielen' },
 };

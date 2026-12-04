@@ -14,16 +14,19 @@ const grassland = require(path.join(__dirname, '..', 'maps', 'grassland.cjs'));
 const grs = require(path.join(ST, 'grassland.cjs'));
 const forest = require(path.join(__dirname, '..', 'maps', 'forest.cjs'));
 const fst = require(path.join(ST, 'forest.cjs'));
+const riverMap = require(path.join(__dirname, '..', 'maps', 'river.cjs'));
+const riv = require(path.join(ST, 'river.cjs'));
 const tallgrass = require(path.join(ST, 'tallgrass.cjs'));
 const vol = require(path.join(ST, 'volcano.cjs'));
 const terrain = require(path.join(__dirname, '..', 'maps', 'terrain.cjs'));
 const amb = require(path.join(ST, 'ambient.cjs'));
 const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join(ST, 'dodo.cjs')), tortoise: require(path.join(ST, 'tortoise.cjs')), skink: require(path.join(ST, 'skink.cjs')), macaque: require(path.join(ST, 'macaque.cjs')),
-  flyingfox: require(path.join(ST, 'flyingfox.cjs')), rail: require(path.join(ST, 'rail.cjs')), lemur: require(path.join(ST, 'lemur.cjs')), hippo: require(path.join(ST, 'hippo.cjs')) };
+  flyingfox: require(path.join(ST, 'flyingfox.cjs')), rail: require(path.join(ST, 'rail.cjs')), lemur: require(path.join(ST, 'lemur.cjs')), hippo: require(path.join(ST, 'hippo.cjs')),
+  parrot: require(path.join(ST, 'parrot.cjs')), robo: require(path.join(ST, 'robo-parrot.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
-const meta = { sheets: {}, figs: {}, maps: {} };
+const meta = { sheets: {}, figs: {}, maps: {}, variants: {} };
 
 // Ein Bogen: N Bilder aus draw(p, i), Zelle CW x CH, Fußpunkt FX/FY
 function sheet(name, N, cell, draw, defs = DEFS) {
@@ -50,17 +53,31 @@ const ANIMS = {
   rail: { walk: 12, walkBack: 12, run: 12, runBack: 12, idle: 48, idleBack: 48, hide: 96, pant: 48, call: 24, joy: 24 },
   lemur: { idle: 48, idleBack: 48, wary: 48, cling: 48, climb: 12, walk: 12, walkBack: 12, sun: 48, call: 24, joy: 24 },
   hippo: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, run: 12, runBack: 12, graze: 48, sniff: 24, startle: 12, call: 24, joy: 24, float: 48, swim: 24, dive: 12 },
-  flyingfox: { sleep: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
+  parrot: { idle: 48, idleBack: 48, idleGround: 48, chatter: 24, call: 24, screech: 24, fly: 12, flyBack: 12, joy: 24 },
+  robo: figs.robo.ANIMS,                // Robo-Papagei (Begleiter, plan.md 4.9)
+  flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
   const M = figs[fig];
   for (const [kind, N] of Object.entries(anims)) {
     const cell = (M.CELLS && M.CELLS[kind]) || M.CELL;
-    const hands = [];
-    sheet(`${fig}-${kind}`, N, cell, (p) => { const s = M[kind](p); if (M.HAND) hands.push(M.HAND.near && M.HAND.near.map((v) => +v.toFixed(1))); return s; });
-    if (M.HAND) meta.sheets[`${fig}-${kind}`].hands = hands;
+    const hands = [], shoulders = [];
+    const r1 = (v) => v && v.map((x) => +x.toFixed(1));
+    sheet(`${fig}-${kind}`, N, cell, (p) => { const s = M[kind](p); if (M.HAND) { hands.push(r1(M.HAND.near)); shoulders.push(r1(M.HAND.shoulder)); } return s; });
+    // Hand: Werkzeug in der Hand; Schulter: Sitzplatz des Robo-Papageis
+    if (M.HAND) { meta.sheets[`${fig}-${kind}`].hands = hands; meta.sheets[`${fig}-${kind}`].shoulders = shoulders; }
   }
   meta.figs[fig] = { TRAVEL: M.TRAVEL, ...(M.RUN_TRAVEL ? { RUN_TRAVEL: M.RUN_TRAVEL } : {}) };
+  // seltene und epische Varianten (plan.md 5.9): eigene Bögen <Art><Id>-<Anim>, z. B. dodoE1-walk
+  if (M.RARE) {
+    meta.variants[fig] = {};
+    for (const [id, v] of Object.entries(M.RARE)) {
+      M.setLook(v.look);
+      for (const [kind, N] of Object.entries(anims)) sheet(`${fig}${id}-${kind}`, N, (M.CELLS && M.CELLS[kind]) || M.CELL, (p) => M[kind](p));
+      meta.variants[fig][id] = { tier: v.tier, size: v.size || 1, name: v.name, say: v.say };
+    }
+    M.setLook();
+  }
 }
 // Leise-Sohlen als eigene Ebene über der Forscherin (grau, im Spiel nach Zustand eingefärbt: blau bereit, grün aktiv, rot lädt)
 for (const [kind, N] of Object.entries(ANIMS.girl)) {
@@ -73,7 +90,8 @@ const FX = { arcsBlue: 12, arcsTeal: 12, rings: 12, noteBlue: 24, noteTeal: 24, 
   arcsTort: 12, noteTort: 24, progressTort: 25, fruit: 4, liftRamp: 12, arcsSkink: 12, noteSkink: 24, progressSkink: 25, bubbleFood: 1, bubbleWonder: 1, alert: 1,
   arcsBat: 12, noteBat: 24, progressBat: 25, arcsRail: 12, noteRail: 24, progressRail: 25,
   arcsLemur: 12, noteLemur: 24, progressLemur: 25,
-  arcsHippo: 12, noteHippo: 24, progressHippo: 25 };
+  arcsHippo: 12, noteHippo: 24, progressHippo: 25,
+  arcsParrot: 12, noteParrot: 24, progressParrot: 25 };
 for (const [kind, N] of Object.entries(FX)) sheet(`fx-${kind}`, N, fx.CELLS[kind], (p) => fx[kind](N > 1 ? p : 0));
 
 // ---- Insel: Boden als ein Bild ----
@@ -156,13 +174,17 @@ sheet('prop-limecrevice', 1, grs.CELLS.limeCrevice, () => grs.limeCrevice());
 // Ebenholzwald: Bäume, junge Bäume, Stümpfe, umgestürzte Stämme (die niedrigen Plätze des Lemurs)
 sheet('prop-ebony', 3, fst.CELLS.ebony, (p, i) => fst.ebony(p, i));
 for (const k of ['sapling', 'stump', 'log']) sheet(`prop-${k}`, 1, fst.CELLS[k], () => fst[k]());
-for (const col of ['green', 'dry']) sheet(`prop-tallgrass-${col}`, 4, tallgrass.CELL, (p, i) => tallgrass.clump(col, i));
+// Fluss & Mangrove: Mangroven an der Mündung
+sheet('prop-mangrove', 2, riv.CELLS.mangrove, (p, i) => riv.mangrove(p, i));
+sheet('prop-spring', 1, riv.CELLS.spring, () => riv.spring());
+for (const col of ['green', 'dry', 'reed']) sheet(`prop-tallgrass-${col}`, 4, tallgrass.CELL, (p, i) => tallgrass.clump(col, i));
 const BLOCK = {
   palm: () => ({ x: 0, y: 0, r: 9 }), bush: (s) => ({ x: 0, y: -2, r: 24 * s }), rock: (s) => ({ x: 0, y: -2, r: 17 * s }),
   nest: () => ({ x: 0, y: -2, r: 15 }), lavarock: (s) => ({ x: 0, y: -2, r: 19 * s }), snag: () => ({ x: 0, y: 0, r: 7 }),
   baskrock: () => ({ x: 0, y: -2, r: 14 }), limebask: () => ({ x: 0, y: -2, r: 14 }),
   limerock: (s) => ({ x: 0, y: -2, r: 19 * s }), cave: () => ({ x: 0, y: -4, r: 44 }), pandanus: () => ({ x: 0, y: 0, r: 9 }),
   ebony: () => ({ x: 0, y: 0, r: 10 }), sapling: () => ({ x: 0, y: 0, r: 5 }), stump: () => ({ x: 0, y: -2, r: 15 }), log: () => ({ x: 0, y: -2, r: 18 }),
+  mangrove: () => ({ x: 0, y: -2, r: 16 }), spring: () => ({ x: 0, y: -4, r: 22 }),
 };
 function addBigMap(id, M) {
   const B = M.bounds, CH = 1024, chunks = [], P = M.palette, T = P.tops.length;
@@ -192,12 +214,13 @@ function addBigMap(id, M) {
     ...(q.kind === 'palm' ? { crown: { x: (q.flip ? -1 : 1) * PALM_V[q.variant][1] * (q.scale || 1), y: -PALM_V[q.variant][0] * (q.scale || 1) } } : {}),
   }));
   meta.maps[id] = { N: M.N, land: M.land, height: M.height, lava: M.lava, scree: M.scree, tall: M.tall, patches: M.patches, E: M.E, high, ramps, tileHigh, tileRamp,
-    shallow: P.shallow, deep: P.deep, ...(P.screeLeaves ? { leaves: 1 } : {}), bounds: B, chunks, props, lift: M.lift, spots: M.spots };
+    shallow: P.shallow, deep: P.deep, ...(P.screeLeaves ? { leaves: 1 } : {}), bounds: B, chunks, props, lift: M.lift, spots: M.spots, ...(M.flow ? { flow: M.flow } : {}) };
 }
 addBigMap('mauritius', big);
 addBigMap('volcano', volcano);
 addBigMap('grassland', grassland);
 addBigMap('forest', forest);
+addBigMap('river', riverMap);
 
 // ---- Leben auf der Karte: Blumen (3 Arten), Schmetterlinge (3 Farben × 6 Bilder), Seevogel (8 Bilder) ----
 sheet('prop-flowers', 3, amb.CELLS.flowers, (p, i) => amb.flowers(p, i));
@@ -209,13 +232,18 @@ sheet('fx-carry-food', 1, { CW: 20, CH: 32, FX: 10, FY: 4 }, () => amb.carryFood
 // ---- Tierbilder fürs HUD (Ruhe-Pose bzw. eigenes icon) ----
 // Ausschnitt = genaue Umrisse der Figur (mit getBBox im Browser gemessen) plus 2 Rand; nichts wird abgeschnitten.
 // Im HUD stehen alle Tiere gleich groß (Größenverhältnisse egal, siehe .roster img). Ändert sich eine Pose: neu messen.
+// Varianten mit Schopf und langem Busch brauchen mehr Platz
+const VARIANT_BOX = { dodo: [-36, -74, 80, 83], tortoise: [-57, -54, 94, 63] };
 const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
-  hippo: [-68.5, -65.3, 116.7, 65.3] };
+  hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74] };
 for (const [sp, [x, y, w, h]] of Object.entries(ICON_BOX)) {
   const box = [x - 2, y - 2, w + 4, h + 4].map((v) => +v.toFixed(1));
-  fs.writeFileSync(path.join(OUT, `icon-${sp}.svg`),
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" width="${box[2]}" height="${box[3]}"><defs>${DEFS}</defs>${(figs[sp].icon || figs[sp].idle)(0)}</svg>`);
+  const icon = (name, b = box) => fs.writeFileSync(path.join(OUT, `icon-${name}.svg`),
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.join(' ')}" width="${b[2]}" height="${b[3]}"><defs>${DEFS}</defs>${(figs[sp].icon || figs[sp].idle)(0)}</svg>`);
+  icon(sp);
+  const M = figs[sp];
+  if (M.RARE) { for (const [id, v] of Object.entries(M.RARE)) { M.setLook(v.look); icon(sp + id, VARIANT_BOX[sp] || box); } M.setLook(); }
 }
 fs.writeFileSync(path.join(OUT, 'art.json'), JSON.stringify(meta));
 console.log('Grafiken gebaut:', Object.keys(meta.sheets).length, 'Bögen,', props.length, 'Objekte');
