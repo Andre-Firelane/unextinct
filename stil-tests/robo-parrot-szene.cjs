@@ -1,13 +1,13 @@
 // Robo-Papagei in der Szene (Vorschau als GIF): node robo-parrot-szene.cjs → robo-szene-*.svg + robo-szene-*-meta.json
-// 1) schulter: Helena steht, er sitzt auf der Schulter, hebt ab, schwirrt einmal um sie herum (hinter ihr, wenn er oben ist) und landet
-// 2) laufen: Helena läuft mit drei Dodos in der Schlange, er bleibt ruhig auf der Schulter
+// 1) schulter: Ivy steht, er sitzt auf der Schulter, hebt ab, schwirrt einmal um sie herum (hinter ihr, wenn er oben ist) und landet
+// 2) laufen: Ivy läuft mit drei Dodos in der Schlange, er bleibt ruhig auf der Schulter
 const fs = require('fs'), path = require('path');
 const { DEFS } = require('./chars.cjs');
 const girl = require('./girl.cjs');
 const D = require('./dodo.cjs');
 const R = require('./robo-parrot.cjs');
 
-const S = 0.62;                                   // Größe des Papageis im Verhältnis zu Helena
+const S = 0.62;                                   // Größe des Papageis im Verhältnis zu Ivy
 const COLS = 12;
 const robo = (x, y, svg, faceRight) => `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${faceRight ? -S : S} ${S})">${svg}</g>`;
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -40,7 +40,7 @@ function sheet(name, N, CW, CH, frame) {
     else if ((t -= T.sit1) < T.lift) state = R.lift(t / T.lift), y = sy + HOVER_Y * smooth(Math.max(0, (t / T.lift - 0.45) / 0.55));
     else if ((t -= T.lift) < T.up) { const u = smooth(t / T.up); state = R.hover(t / 24); y = sy + HOVER_Y; x = sx - 18 * u; }
     else if ((t -= T.up) < T.orbit) {
-      // eine Runde auf einer flachen Ellipse um Helena (Mitte auf Brusthöhe), langsam
+      // eine Runde auf einer flachen Ellipse um Ivy (Mitte auf Brusthöhe), langsam
       const a = Math.PI + TAU_(t / T.orbit), cx = GX + 2, cy = GY - 62;
       x = cx + 34 * Math.cos(a); y = cy + 12 * Math.sin(a) + HOVER_Y * 0.4 + 2 * Math.sin(a * 2);
       right = -Math.sin(a) > 0;                    // schaut in Flugrichtung

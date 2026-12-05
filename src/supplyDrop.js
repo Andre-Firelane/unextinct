@@ -38,7 +38,7 @@ export class SupplyDrop {
     return { id: 'drop', x: this.p.x, y: this.p.y - e - 14, icon: 'drop', state: 'ready' };
   }
 
-  // Helena läuft dagegen: true = jetzt öffnen
+  // Ivy läuft dagegen: true = jetzt öffnen
   touches(g) {
     return this.state === 'landed' && this.t > 0.6 && Math.hypot(g.x - this.p.x, (g.y - this.p.y) * 1.6) < TOUCH;
   }

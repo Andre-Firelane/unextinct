@@ -1,17 +1,17 @@
-// Robo-Papagei, der erste Begleiter (plan.md 4.9). Sitzt meist auf Helenas Schulter und schwirrt ab und zu kurz um sie
+// Robo-Papagei, der erste Begleiter (plan.md 4.9). Sitzt meist auf Ivys Schulter und schwirrt ab und zu kurz um sie
 // herum; folgt nie frei hinterher und ist nie in der Schlange (mit vielen Tieren wäre das zu unruhig). Taste F / Knopf:
-// Rundflug, er steigt hoch über Helena und für ein paar Sekunden zeigen Pfeile am Bildrand, wo die Tiere sind.
+// Rundflug, er steigt hoch über Ivy und für ein paar Sekunden zeigen Pfeile am Bildrand, wo die Tiere sind.
 // Danach lädt er sich über das Solarpaneel wieder auf. Er fängt nie ein Tier und erschreckt keins.
 // Bilder: stil-tests/robo-parrot.cjs (Variante E4), Sitzplatz je Bild aus dem Bau (art.json: girl-*.shoulders).
 
 import { bonus } from './supply.js';
 
-const SCALE = 0.62;                 // Größe im Verhältnis zu Helena
+const SCALE = 0.62;                 // Größe im Verhältnis zu Ivy
 const TRIP_EVERY = [15, 25];        // so lange sitzt er, dann ein Ausflug …
 const TRIP_LEN = [4, 8];            // … von so vielen Sekunden
-const BORED = 10;                   // steht Helena so lange still, schwirrt er doppelt so oft (Langeweile)
+const BORED = 10;                   // steht Ivy so lange still, schwirrt er doppelt so oft (Langeweile)
 const DOZE = 35;                    // … und so lange, dann döst er auf der Schulter
-const ORBIT = { rx: 46, ry: 16, h: 58, speed: (Math.PI * 2) / 6 };     // Kreis um Helena (Welt-Pixel), eine Runde in 6 s
+const ORBIT = { rx: 46, ry: 16, h: 58, speed: (Math.PI * 2) / 6 };     // Kreis um Ivy (Welt-Pixel), eine Runde in 6 s
 const HOVER = 14;                   // so hoch über der Schulter beim Abheben und Landen
 const ROUND = { h: 105, r: 70, T: 5 };                                   // Rundflug: Höhe, Kreis, Dauer der Pfeile
 const CHARGE_T = 30;                // so lange lädt das Solarpaneel nach einem Rundflug
@@ -42,7 +42,7 @@ export class Robo {
     this.tutorial = false;           // nur im Tutorial führt er den Rundflug nach dem ersten Fang einmal von selbst vor
   }
 
-  // Schulterpunkt im aktuellen Bild von Helena (Welt-Pixel, ohne Höhenversatz der Plattform)
+  // Schulterpunkt im aktuellen Bild von Ivy (Welt-Pixel, ohne Höhenversatz der Plattform)
   shoulder() {
     const g = this.s.girl, m = this.s.S[`girl-${g.anim}`];
     const i = ((Math.floor(g.frame) % m.N) + m.N) % m.N;
@@ -121,9 +121,9 @@ export class Robo {
       }
       this.pos = { x: sh.x, y: g.y, h: g.y - sh.y + up };
       this.vx = 0;
-      this.mirror = !g.mirror;                     // schaut wie Helena (das Bild schaut nach links), auch von hinten
+      this.mirror = !g.mirror;                     // schaut wie Ivy (das Bild schaut nach links), auch von hinten
     } else {
-      // fliegen: weich zum Ziel, das sich mit Helena mitbewegt
+      // fliegen: weich zum Ziel, das sich mit Ivy mitbewegt
       let t;
       if (this.goal === 'orbit') {
         this.angle += ORBIT.speed * dt;
@@ -169,7 +169,7 @@ export class Robo {
     }
   }
 
-  // off: Höhenversatz wie bei Helena (Plattform beim Hinunterfahren, Plateau)
+  // off: Höhenversatz wie bei Ivy (Plattform beim Hinunterfahren, Plateau)
   draw(offY) {
     const s = this.s, g = s.girl;
     const key = `robo-${this.anim}`;

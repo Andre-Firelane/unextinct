@@ -1,4 +1,4 @@
-// Robo-Papagei: Wo ist er, während Helena mit einer Schlange aus Tieren läuft? 3 Vorschläge als Skizze.
+// Robo-Papagei: Wo ist er, während Ivy mit einer Schlange aus Tieren läuft? 3 Vorschläge als Skizze.
 // Regel (Andre, 4. Dezember 2026): Er fliegt nicht einfach hinterher, sonst wird es mit mehreren Tieren zu unruhig.
 // node robo-parrot-verhalten.cjs → robo-parrot-verhalten.svg (PNG mit Chrome)
 const fs = require('fs'), path = require('path');
@@ -14,7 +14,7 @@ const dash = (d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="2"
 const arrowHead = (x, y, rot) => `<path d="M0 0 L-9 -5 L-9 5 Z" transform="translate(${x} ${y}) rotate(${rot})" fill="${INK}" opacity="0.55"/>`;
 const robo = (x, y, s, kind = 'perch') => `<g transform="translate(${x} ${y}) scale(${s})">${R.stand[kind]()}</g>`;
 const ghost = (inner) => `<g opacity="0.4">${inner}</g>`;
-// Helena läuft nach unten rechts, drei Dodos in der Schlange dahinter (oben links)
+// Ivy läuft nach unten rechts, drei Dodos in der Schlange dahinter (oben links)
 const line = (pack) => {
   let s = '';
   [[95, 205], [150, 240], [205, 275]].forEach(([x, y]) => { s += `<g transform="translate(${x} ${y}) scale(-1.15 1.15)">${dodoFront()}</g>`; });
@@ -35,15 +35,15 @@ const panels = [
   { t: '1 Rucksack-Reiter (Empfehlung)', draw: () => line(true) +
       bubble(270, 175, heart) +
       ghost(robo(360, 95, 1.1, 'fly')) + dash('M300 205 C290 120 330 70 380 85 C440 100 430 160 395 175') + arrowHead(395, 175, 140),
-    lines: ['1  Rucksack-Reiter  (Empfehlung)', '• Sitzt immer auf Helenas Rucksack, nie in der Schlange.', '• Reagiert dort: Kopf, Schnabel, Haube, kleine Bildblasen.', '• Taste F: steigt senkrecht auf, kreist kurz über ihr,', '  landet wieder auf dem Rucksack.', '• Steht Helena lange still, hüpft er neben sie und döst.'] },
+    lines: ['1  Rucksack-Reiter  (Empfehlung)', '• Sitzt immer auf Ivys Rucksack, nie in der Schlange.', '• Reagiert dort: Kopf, Schnabel, Haube, kleine Bildblasen.', '• Taste F: steigt senkrecht auf, kreist kurz über ihr,', '  landet wieder auf dem Rucksack.', '• Steht Ivy lange still, hüpft er neben sie und döst.'] },
   { t: '2 Sitzwarte', draw: () => line(false) +
       stump(400, 205) + robo(400, 187, 0.8) + ghost(stump(70, 380) + robo(70, 362, 0.8)) +
       dash('M85 345 C160 200 300 140 385 175') + arrowHead(385, 175, 20),
-    lines: ['2  Sitzwarte', '• Sitzt auf einem Stumpf, Stein oder Ast in der Nähe.', '• Wechselt erst, wenn Helena weit weg ist: ein Sprung', '  zum nächsten Platz vor ihr, dann sitzt er wieder.', '• Er ist meist nicht bei ihr, Reaktionen sind kleiner.', '• Braucht Sitzplätze auf jeder Karte.'] },
+    lines: ['2  Sitzwarte', '• Sitzt auf einem Stumpf, Stein oder Ast in der Nähe.', '• Wechselt erst, wenn Ivy weit weg ist: ein Sprung', '  zum nächsten Platz vor ihr, dann sitzt er wieder.', '• Er ist meist nicht bei ihr, Reaktionen sind kleiner.', '• Braucht Sitzplätze auf jeder Karte.'] },
   { t: '3 Bleibt am Aufzug', draw: () => line(false) +
       lift(410, 160) + robo(400, 138, 0.8) +
       ghost(robo(330, 225, 0.8, 'fly')) + dash('M395 110 C380 160 360 200 330 235') + arrowHead(330, 235, 125),
-    lines: ['3  Bleibt am Aufzug', '• Wartet am Aufzug, bis man ihn ruft.', '• Taste F: fliegt zu Helena, macht den Rundflug,', '  fliegt zurück.', '• Nach einem Fang kommt er kurz zum Plappern.', '• Am ruhigsten, dafür ist er oft weit weg.'] },
+    lines: ['3  Bleibt am Aufzug', '• Wartet am Aufzug, bis man ihn ruft.', '• Taste F: fliegt zu Ivy, macht den Rundflug,', '  fliegt zurück.', '• Nach einem Fang kommt er kurz zum Plappern.', '• Am ruhigsten, dafür ist er oft weit weg.'] },
 ];
 let body = '';
 panels.forEach((p, i) => {

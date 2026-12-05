@@ -28,12 +28,12 @@ Eine kleine Forscherin reist mit dem Luftschiff eines verrückten Professors in 
 - **Ockerfarbene Weste mit Taschen** über einem türkisen Shirt, kurze Hose, Stiefel
 - **Rucksack mit Antenne und Leuchtkugel**: der Ruf-Rekorder des Professors (siehe 5.2)
 - Keine Nase, schlichtes Gesicht mit Wimpernstrichen
-- **Name: Helena** (fest vergeben). Option für später: Name und Geschlecht frei wählbar, dafür gibt es schon den Jungen als zweite Figur (`stil-tests/sheet.png`).
+- **Name: Ivy** (fest vergeben). Option für später: Name und Geschlecht frei wählbar, dafür gibt es schon den Jungen als zweite Figur (`stil-tests/sheet.png`).
 
 ![Figurenbogen](stil-tests/sheet.png)
 
 ### Der Professor
-- **Name: Professor Ellis Zeppelin, genannt „EZ“** (gesprochen „Easy“). Er heißt **immer „Prof. EZ“**, das „Prof.“ gehört fest dazu (auch auf dem Namensschild im Funkfenster und wenn Helena ihn anspricht). Kurz genug für Fenster und Menüs. *Zeppelin* passt zum Luftschiff, „Easy“ ist ironisch, weil bei ihm nichts einfach ist.
+- **Name: Professor Ellis Zeppelin, genannt „EZ“** (gesprochen „Easy“). Er heißt **immer „Prof. EZ“**, das „Prof.“ gehört fest dazu (auch auf dem Namensschild im Funkfenster und wenn Ivy ihn anspricht). Kurz genug für Fenster und Menüs. *Zeppelin* passt zum Luftschiff, „Easy“ ist ironisch, weil bei ihm nichts einfach ist.
 - Kauziger alter Mann mit weißen Haaren, immer etwas übermotiviert, brennt für alles, extrem optimistisch. Übernimmt nach und nach das Tutorial über eingespielte Funk-Dialoge.
 - Verrückter Erfinder, Freund der Forscherin
 - Bleibt auf der Arche, erklärt nur, bewegt sich nicht (wie Mavi im Zoo)
@@ -46,10 +46,10 @@ Eine kleine Forscherin reist mit dem Luftschiff eines verrückten Professors in 
 - **Bei jedem ersten Fang einer Art** (nach dem Aufnahme-Ritual), z. B.: „Toll! Du hast einen Dodo gerettet! Dodos sind sehr zutraulich und freundlich.“ Bei weiteren Tieren derselben Art kein Funk, sonst nervt es.
 - Ein Satz Lob, ein Satz Fakt. Kurz halten (Handy), die langen Texte gehören ins Tierbuch.
 - Weitere Anlässe: Hinweis vor einer neuen Hürde, Warnung zur Bedrohung zwischen den Lichtungen, neue Gadgets.
-- Die Forscherin hat einen **festen Namen: Helena**. Der Professor spricht sie mit Namen an, das gibt den Figuren mehr Profil.
+- Die Forscherin hat einen **festen Namen: Ivy**. Der Professor spricht sie mit Namen an, das gibt den Figuren mehr Profil.
 
 ### Das Luftschiff (die Arche)
-- **Name: „die Arche“** (englisch „the Ark“, Andre, 3. Dezember 2026). So heißt das Luftschiff im ganzen Spiel, auch Prof. EZ und Helena nennen es so („Back to the Ark, Helena!“). „Luftschiff“ beschreibt nur, was es ist.
+- **Name: „die Arche“** (englisch „the Ark“, Andre, 3. Dezember 2026). So heißt das Luftschiff im ganzen Spiel, auch Prof. EZ und Ivy nennen es so („Back to the Ark, Ivy!“). „Luftschiff“ beschreibt nur, was es ist.
 - Ballon mit großer Gondel, Propellern und Antennen, aus Schrott und Erfindergeist gebaut
 - Ist gleichzeitig **Zeitmaschine, Transportmittel und Hauptquartier** (Brücke mit Zeitkompass, Werkstatt, Laderaum)
 - **Zeitsprung:** Das Schiff fliegt in einen Wolkenwirbel, die Wolken wechseln die Farbe, und es taucht in der Palette der neuen Epoche wieder auf. Der Palettenwechsel *ist* der Zeitsprung.
@@ -89,6 +89,152 @@ Zuflucht (Gegenwart)  →  Expedition (Vergangenheit)  →  zurück in die Zuflu
 
 ---
 
+## 3b. Motivationsschleife: Tiefe, Forscher und Tiere als Items (Stand 5. Dezember 2026)
+
+**Das Problem (Andre):** Ein Roguelike ohne Herausforderung. Alles ist garantiert, man kann nicht scheitern, und ein seltenes Tier ist nur schön, es bringt nichts. Es fehlt der Moment „das Seltene will ich unbedingt haben“.
+
+**Die Antwort:** Die Herausforderung heißt **„Wie tief komme ich?“**. Die Länge eines Durchlaufs hängt an der Zeitenergie. Gerettete Tiere bringen Energie und machen über die Forscher den nächsten Durchlauf länger. Tiefer gibt es bessere Belohnungen und seltenere Tiere.
+
+```
+Tiere in der Zuflucht ──Resonanz──► Zeitenergie (Vorrat)
+                                        │
+            ┌───────────────────────────┼──────────────────┐
+            ▼                           ▼                  ▼
+   Tank der Arche füllen        Werkstatt (Gadgets,   später: Zuflucht
+   (Länge des Durchlaufs)       Tankgröße)
+            │
+            ▼
+   jeder Sprung kostet Energie, tiefere mehr (z. B. 1, 1, 2, 2, 3, 3, 4 …)
+   unterwegs Nachschub: Bernstein, sanfter Fang, volle Lichtung, seltene Tiere
+            │
+            ▼
+   tiefer = seltenere Tiere = mehr Resonanz, Faszination und bessere Crew
+```
+
+### 3b.1 Zeitenergie (entschieden)
+- **Erklärung, Zeitresonanz (Vorschlag für den Text):** Ein Tier aus der Vergangenheit gehört eigentlich nicht in unsere Zeit, es „summt“ leise in seiner Epoche nach. Der Zeitkern der Arche fängt das auf. Glückliche Tiere summen gleichmäßiger, deshalb kommt mehr an. **Bernstein ist gespeicherte Zeit.**
+- ~~Einnahmen in der Zuflucht: Bei jeder Rückkehr gibt jedes Tier Energie.~~ **Geändert (5. Dezember 2026, Andre):** Die Tiere erzeugen keine Zeitenergie, und die Werkstatt wird nicht mit Zeitenergie bezahlt. Sonst wären normale Tiere nutzlos, sobald der Tank immer voll ist.
+- **Zeitenergie ist nur der Treibstoff eines Runs:** Der Tank lädt sich zu Hause von selbst voll (der Zeitkern lädt ihn). Wie viel hineinpasst, bestimmt die **Tankgröße** (am Anfang 8). Jeder Sprung kostet Energie, tiefere mehr. Ist der Tank leer, fährt die Arche heim, alles Gerettete bleibt. **Kein Verlieren, nur unterschiedlich weit.** Womit Tankgröße und Werkstatt ausgebaut werden, ist offen (vielleicht Baumaterial und Fundstücke, 7.1).
+- **Damit es nicht ausrechenbar ist, verdient man im Durchlauf dazu (Andre).** Nichts auf der Lichtung kostet Energie (verworfen: Kosten für Rufen, Fangen, Aufschrecken, weil man dann Lichtungen nur noch überspringen würde). Quellen:
+  - **Bernstein an Fundstellen** (7.2): klein, groß, selten mit Insekt (viel). Die Hauptquelle für Überraschungen.
+  - **Sanfter Fang:** gefangen, ohne das Tier vorher aufzuschrecken, gibt einen kleinen Funken.
+  - **Lichtung komplett:** alle Tiere gerettet.
+  - **Seltenes oder episches Tier gerettet:** seine Resonanz kommt sofort.
+- **Tiefe lohnt sich:** höhere Chance auf seltene und epische Tiere, bessere Kapseln (4 statt 3 Karten), der Endling erst ab einer bestimmten Tiefe. Vorschlag: Erschwernisse mit der Tiefe (Rauch macht schreckhafter, Nacht, Makakenbande, früherer Papageien-Alarm). Am Ende „Tiefe 7 erreicht, Rekord 9“.
+- **Ersetzt die festen 4 Lichtungen aus 4.1.**
+
+### 3b.2 Boni müssen spürbar sein (entschieden)
+Das Spiel ist ruhig und einfach. Zahlen auf der Lichtung (10 % schneller, 2 s länger) merkt man nicht. Deshalb wirken die Boni fast nur an drei Orten:
+
+| Ort | Was der Bonus tut | Warum man ihn merkt |
+|---|---|---|
+| **Tank** | bringt Energie | Funke fliegt in die Tankanzeige, mit Bild von Tier oder Forscher |
+| **Reling** | ändert die Wahl: dritte Karte, Nacht- und Flusslichtungen, Varianten sichtbar | man sieht Möglichkeiten, die man sonst nicht hätte |
+| **Beute** | mehr Fundstellen, mehr Chance auf Seltenes | es liegt mehr auf der Karte |
+
+- **Tankanzeige im HUD** mit Markierung „nächster Sprung“. Die Spannung im Durchlauf: „Schaffe ich noch einen Sprung?“
+- Jeder Bonus zeigt sichtbar, wenn er auslöst (wie die Segen in Hades).
+- **Wenige, kräftige Boni:** etwa 8 Arten-Boni und 10–12 Nebeneigenschaften.
+
+### 3b.3 Faszination und Forscher (entschieden)
+- Die geretteten Urzeittiere sind eine **Weltsensation**. Jedes Tier steigert die **Faszination** der Zuflucht, seltene stärker. Zu sehen an Zeitungsausschnitten an der Pinnwand der Arche und an Briefen.
+- An Schwellen der Faszination **bewirbt sich ein Forscher**, man wählt 1 aus 2–3. Die Forscher leben in der Zuflucht und kommentieren die Tiere (sie ersetzen die Besucher aus dem Zoo).
+- **Die Forscher sind die Crew-Plätze.** Jeder hat eine **Seltenheit**, ein **Fachgebiet** und **Forschungspunkte**. Ihm ordnet man Tiere seines Fachgebiets zu, bis die Punkte verbraucht sind:
+
+| Forscher | Punkte | eigene Eigenschaft |
+|---|---|---|
+| normal | 2 | eine schwache |
+| selten | 3 | eine mittlere |
+| episch | 4 | eine starke |
+| Koryphäe (sehr selten) | 5 | eine starke und eine schwache |
+
+- Tiere kosten **1 / 2 / 3 Punkte** (normal, selten, episch).
+- **Prof. EZ ist von Anfang an da:** Generalist mit 2 Punkten, **für jedes Fachgebiet**, schwächer als ein Spezialist. So hat jedes Tier sofort einen Platz.
+- **Das erste epische Tier ist eine Weltsensation:** Nach der Rückkehr kommt garantiert ein Forscher seines Fachgebiets (Schlagzeile an der Pinnwand, die Spezialistin steht am Steg).
+- **Forscherplätze:** am Anfang 1 (Prof. EZ), später bis zu 3. Wodurch man sie freischaltet, ist noch offen.
+
+### 3b.4 Fachgebiete (entschieden)
+Jedes Fachgebiet steht für etwas, das lässt sich in einem Satz erklären („Die Reptilienforscherin bringt dich weiter, der Vogelkundler gibt dir mehr Auswahl“):
+
+| Fachgebiet | Tiere | steht für |
+|---|---|---|
+| **Reptilien** | Riesenschildkröte, Riesenskink | Tiefe und Energie |
+| **Vögel** | Dodo, Rotralle, Breitschnabelpapagei | Wahl und Funde |
+| **Säugetiere** | Kleiner Flughund, Riesenlemur, Zwergflusspferd | Zugang und Platz |
+
+- Bei neuen Arten auf eine gute Aufteilung achten. Reptilien haben bisher nur 2 Arten, die nächste Epoche sollte dort ausgleichen.
+
+### 3b.5 Die Tiere sind die Items (Bionik)
+Ein Forscher **studiert** ein Tier, und Prof. EZ baut aus dem Gelernten ein Modul für den Durchlauf. So ist der Bonus glaubwürdig und nebenbei echtes Tierwissen.
+
+**Starke Arten-Boni (entschieden, Andre fand alle gut):**
+
+| Tier | Was man an ihm lernt | Arten-Bonus |
+|---|---|---|
+| Riesenschildkröte | wird über 150 Jahre alt | Langlebiger Zeitkern: +1 Sprung |
+| Riesenskink | tankt Wärme in der Sonne | Solarsegel: Lichtungen mit Sonne geben Energie |
+| Rotralle | flink, entdeckt alles zuerst | Späherin: dritte Karte an der Reling |
+| Dodo | pickt Samen aus dem Boden | Spürsinn: eine Fundstelle mehr je Lichtung |
+| Breitschnabelpapagei | ahmt Stimmen nach | Plappermaul: Karten an der Reling zeigen, welche Variante dort lebt (Vorschlag; ersetzt „Rekorder startet mit Ruf“, der auf der Lichtung kaum spürbar ist und seit den Rufen für den ganzen Durchlauf ohnehin nichts mehr bringt) |
+| Zwergflusspferd | läuft unter Wasser | Furt: die Lichtung hinter dem Fluss wird möglich, man nimmt beide (4.4) |
+| Kleiner Flughund | große Nachtaugen | Nachtsicht: Nacht-Lichtungen werden möglich |
+| Riesenlemur | ruhiges Gemüt | ein Laderaum-Platz mehr |
+
+**Seltenheit bestimmt Stufe und Nebeneigenschaften (Andre):** Jedes Tier ist individuell wie ein Item im Rollenspiel.
+- **normal:** Arten-Bonus Stufe I, 0–1 schwache Nebeneigenschaft
+- **selten:** Stufe II, 2 Nebeneigenschaften
+- **episch:** Stufe III, 3 Nebeneigenschaften, eine davon stark
+
+**Nebeneigenschaften (Vorschläge, alle auf Tank, Reling oder Beute):** *Bernsteinnase* (Bernstein gibt mehr), *Sanftmut* (sanfter Fang gibt mehr), *Glückspilz* (mehr Bernstein mit Insekt), *Strahlend* (seltene Tiere geben im Durchlauf mehr Energie), *Sonnenkind* (Sonne gibt zum Start der Lichtung Energie), *Prachtvoll* (mehr Faszination), *Zutraulich* (Freundschaft wächst schneller). Die Eigenschaft passt zum Charakter (5.9) und ist am Tier zu sehen.
+
+**Kein Aufaddieren (entschieden, vorerst):** Gleiche Arten-Boni zählen nur einmal, es gilt der stärkste. Später vielleicht ändern, je nachdem, ob es genug sinnvolle Boni gibt oder nur wenige, die man verbessern möchte.
+
+### 3b.6 Jeder Fang zählt
+Auch normale Tiere sind nicht unbrauchbar:
+1. ~~Resonanz: Grundeinkommen an Zeitenergie.~~ Gestrichen (siehe 3b.1).
+2. **Partner-Zufluchten (Andre: gut):** Tiere an Schutzgebiete in aller Welt abgeben. Das bringt **Ansehen** (Faszination). Ansehen sorgt dafür, dass sich bessere Forscher bewerben, und hat vielleicht später weitere Effekte. Damit hat die Masse an normalen Tieren dauerhaft einen Nutzen.
+3. **Am Anfang die Crew:** Sie kosten nur 1 Punkt, verschiedene normale Tiere füllen die ersten Forscher.
+4. Ein normales Tier mit guter Nebeneigenschaft ist ein kleiner Glücksfund.
+- Vorschlag für später: **Gruppenforschung** (der Bonus wird stärker, je mehr Artgenossen in der Zuflucht leben).
+- Offen bei den Partner-Zufluchten: Bringt jedes gerettete Tier schon etwas Ansehen oder nur das Abgeben? Was kommt zurück außer Ansehen (Postkarte mit Foto)? Vorschlag: Abgeben bringt deutlich mehr, ein abgegebenes seltenes oder episches Tier sehr viel. Dann ist es eine echte Entscheidung: das epische Tier für die Crew behalten oder für viel Ansehen abgeben.
+
+### 3b.7 Im Spiel: Schritt 1, Tank und Tiefe (5. Dezember 2026, Schätzwerte)
+Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Bernstein → 3 Tiere als Items und Speichern (vorher Eigenschaften festlegen) → 4 Forscher und Crew. Die Säugetier-Boni (Nacht, Furt, Laderaum) kommen später.
+- **Kein festes Ende mehr:** Der Run startet mit **8 Zeitenergie**. Der Sprung zur n-ten Lichtung kostet **2,5 × n, gerundet** (3, 5, 8, 10, 13, 15 …), bezahlt bei der Wahl der Karte. Zuerst kostete er n, dann 1,5 × n; beides gab zu viel Energie (Andre schaffte mit 1,5 × n im ersten Anlauf 8 Lichtungen, ohne Bernstein zu suchen). **Ziel: etwa 4 Lichtungen zum Einstieg**, mehr erst mit besserer Ausrüstung (Forscher, Werkstatt). Belohnungen bleiben gleich. Reicht der Tank nicht für den nächsten Sprung, kommt die Schlusstafel „Der Tank ist leer“ mit erreichter Lichtung, Rekord und geretteten Tieren.
+- **Nachschub auf der Lichtung:** sanfter Fang **+1** (das Tier wurde vorher nie aufgeschreckt), Lichtung komplett **+1** (beim Hochfahren), seltenes Tier **+1**, episches **+3**.
+- **Was als Aufschrecken zählt (`a.spooked`):** jede Reaktion auf Krach (außer den Lemur vom Baum zu holen, das ist seine Hürde), Skink flieht, Schildkröte zieht sich zurück, Lemur flüchtet zurück auf den Baum, Flusspferd erschrickt, Papageien-Alarm. Die Flucht der Ralle vor Ivy ist ihre Hürde und zählt nicht.
+- **Tiefe lohnt sich:** Die Chance auf seltene und epische Tiere steigt je Lichtung um 12 % (Faktor, `variantOdds`).
+- **Tank oben rechts** (`src/ui/tank.js`): Bernstein-Symbol, Zahl, Balken mit einem Strich je Einheit und einer Marke für den nächsten Sprung (grün: reicht, Koralle: reicht nicht). Funken steigen am Tier auf („+1 sanft“) und fliegen in den Tank. Beim ersten sanften Fang erklärt Prof. EZ es einmal. Derselbe Tank steht auf der Kartenwahl, daneben der Rekord.
+- **Rekord** wird im Browser gespeichert (`localStorage`), sonst noch nichts.
+- Rechnung (Kosten 2,5 × n, Start 8): Andres erster Lauf ergab etwa 7 Energie je Lichtung (fast alles sanft, ohne gezielte Bernsteinsuche); damit reicht es bis Lichtung 4. Etwa 4 je Lichtung (unsauber) reicht bis 3, etwa 9 (alles sanft und Bernstein) bis 5, mit Glück (epische Tiere, Bernstein mit Insekt) bis 6.
+- Testen: `?energy=20` setzt den Starttank. Werte in `src/expedition.js` (`START_ENERGY`, `jumpCost`, `GAIN`, `DEPTH_ODDS`).
+
+### 3b.8 Im Spiel: Schritt 2, Fundstellen und Bernstein (5. Dezember 2026, Schätzwerte)
+- **0–3 Erdhügel je Lichtung** (Andre: mehr Zufall, auch mal keiner), nur im Durchlauf. Freie Stellen an Land, weg von Plattform, Tieren und voneinander, nicht im hohen Gras, für Ivy erreichbar (`placeFinds`).
+- **Hinweis:** heller Erdhügel mit Kieseln, alle paar Sekunden glitzert es darin. Beim ersten Hügel in der Nähe sagt Prof. EZ: „In dem Erdhügel glitzert etwas!“
+- **Graben:** Kontext-Aktion „Graben“ (E oder Knopf, Spaten-Symbol), etwa 2 Sekunden. Eigene Bewegung `girl-dig` (`dig` in `stil-tests/girl.cjs`, 24 Bilder = ein Stich): Ivy geht in die Hocke, beugt sich weit vor und sticht mit einer kleinen Handschaufel (Multi-Werkzeug von Prof. EZ) in den Hügel, hebt einen Erdbrocken heraus; der Futterbeutel verschwindet dabei aus der Hand. Erde fliegt. Danach bleibt ein Loch mit Aushub, der Fund steigt auf und fliegt als Funke in den Tank.
+- **Inhalt heute nur Bernstein:** klein +1 (70 %), groß +2 (25 %), mit Insekt +4 (5 %). Später Baumaterial, Samen, Fundstücke (7.2).
+- Code: `src/finds.js`, Testen: `?finds=3` legt die Zahl fest.
+
+### 3b.9 Im Spiel: Schritt 3, Tiere als Items und Prof. EZ (5. Dezember 2026, Schätzwerte)
+- **Speichern:** Jedes gerettete Tier kommt beim Abschluss der Lichtung in die Sammlung (`localStorage`, `src/collection.js`), mit Art, Variante, Stufe (normal, selten, episch) und ausgewürfelten Nebeneigenschaften.
+- **Würfeln:** normal 50 % keine, 50 % eine schwache; selten 2 schwache; episch 3, davon eine stark; nie doppelt an einem Tier.
+- **Prof. EZ** ist der einzige Forscher, Generalist mit **vorerst 3 Punkten** (Andre: der erste Forscher mit 3, damit ein episches Tier passt). Tiere kosten 1 / 2 / 3 Punkte. Der garantierte Forscher nach dem ersten epischen Tier hat später mindestens 3 Punkte.
+- **Arten-Boni (I / II / III):** Schildkröte Tank +3 / +5 / +8; Skink Lichtung mit Sonne beim Ankommen +2 / +3 / +5; Dodo +1 Erdhügel / +1 und großer Bernstein +15 Prozentpunkte / +2; Ralle +1 / +2 Würfel / immer 3 Karten; Papagei +5 / +8 / +12 % seltene Tiere (zu 4/5 selten, 1/5 episch). Säugetiere: „Arten-Bonus kommt später“. Gleiche Art zählt nur einmal (der stärkste).
+- **Nebeneigenschaften (schwach / stark), zählen zusammen:** Bernsteinnase Bernstein +1 / +2; Glückspilz Insekt im Bernstein ×2 / ×3; Sanftmut jeder 2. / jeder sanfte Fang +1 (zwei schwache = jeder); Gründlich alle gerettet +1 / +3; Strahlend selten +1, episch +2 / +2, +4; Wetterfest Regen oder Nebel beim Ankommen +1 / +2.
+- Der Papagei-Bonus „Karten zeigen versteckte seltene Tiere“ wurde verworfen (schwer zu erklären); stattdessen mehr Seltenes.
+- **Zuflucht-Tafel** (türkis, `src/ui/refugePanel.js`): vor jedem Durchlauf, sobald man Tiere hat (beim allerersten Mal geht es gleich los). Oben Prof. EZ mit Punkten und den gewählten Tieren, daneben die Boni (Tankgröße zuerst). Darunter alle Tiere als Karten (Bild, Stern, Name, Stufe, Arten-Bonus, Nebeneigenschaften, Kosten als Rauten). Antippen gibt ein Tier Prof. EZ oder nimmt es weg; passt es nicht mehr, wackelt die Karte. „Aufbrechen“ oder Enter. Die Schlusstafel des Durchlaufs führt mit „Zur Zuflucht“ dorthin.
+- Die Crew-Boni gelten fest für den ganzen Durchlauf (`exp.boni`). Die Funken zeigen die Summe (z. B. sanfter Fang mit Sanftmut +2); Skink und Wetterfest geben einen eigenen Funken beim Ankommen.
+- Testen: `?gift` schenkt einmal 8 Tiere (3 normal, 3 selten, 2 episch), `?wipe` vergisst die Sammlung.
+- Noch nicht: Bild der Variante auf der Karte (heute das Artbild mit Stern), Namen für Tiere, weitere Forscher, Ansehen und Partner-Zufluchten (Schritt 4).
+
+### 3b.10 Offen
+- Wodurch schaltet man den 2. und 3. Forscherplatz frei?
+- Die Aufgaben der Tiere in der Zuflucht (Stationen) kommen später (Andre).
+- Wie viel Energie je Seltenheit, Sprungkosten, Tankgröße: beim Bauen ausprobieren.
+
+---
+
 ## 4. Die Expedition (Roguelite)
 
 ### 4.1 Ablauf eines Durchlaufs
@@ -111,7 +257,7 @@ Zuflucht (Gegenwart)  →  Expedition (Vergangenheit)  →  zurück in die Zuflu
   - **Versorgungskapsel:** nur noch mit dieser Karte, höchstens 2 je Durchlauf.
 - Die Begrüßung von Prof. EZ nimmt die erste Zeile der Karte und zählt dann die Tiere dieser Lichtung auf.
 - Kartentypen wiederholen sich nicht direkt hintereinander, und die 2 Karten einer Wahl liegen möglichst auf verschiedenen Kartentypen. Das Wetter wird je Karte aus den Wettern des Kartentyps gewürfelt.
-- **Früher zurück (Andre):** Steht Helena auf der Plattform und es fehlen noch Tiere, fragt eine Tafel „Wirklich zurückkehren? Du hast noch nicht alle Tiere gefangen.“ (Weiter suchen / Hochfahren, Esc/Enter). Mit Ja fährt sie mit den Tieren hoch, die ihr folgen. Die Frage kommt einmal je Betreten der Plattform (`src/ui/confirm.js`).
+- **Früher zurück (Andre):** Steht Ivy auf der Plattform und es fehlen noch Tiere, fragt eine Tafel „Wirklich zurückkehren? Du hast noch nicht alle Tiere gefangen.“ (Weiter suchen / Hochfahren, Esc/Enter). Mit Ja fährt sie mit den Tieren hoch, die ihr folgen. Die Frage kommt einmal je Betreten der Plattform (`src/ui/confirm.js`).
 - Ist der Aufzug oben, geht es sofort weiter zur Wahl der nächsten Lichtung (keine Tafel „Lichtung geschafft“, kein Funk mehr; Andre). Wartende Funksprüche der alten Lichtung fallen weg.
 - Nach der 4. Lichtung kommt die Tafel „Expedition geschafft“ mit allen geretteten Tieren, dann „Neue Expedition“ (Boni und Würfel zurückgesetzt).
 - Damit 3 + 3 möglich ist, haben die Karten zusätzliche Plätze für Dodos und Schildkröten (`extraSpots`, eigener Zufall nach dem Verteilen; die übrige Karte bleibt gleich). Auf der Plattform ist Platz für 3 Schildkröten und 3 Rallen.
@@ -181,7 +327,7 @@ Stand 4. Dezember 2026, entschieden mit Andre.
 
 | Bonus | Wirkung |
 |---|---|
-| **Flinke Schuhe** | Helena läuft schneller |
+| **Flinke Schuhe** | Ivy läuft schneller |
 | **Echo** | ein abgespielter Ruf holt auch ein zweites Tier derselben Art in der Nähe (stark, eher selten) |
 | **Werkzeug-Boost** (je Werkzeug eine eigene Karte) | das Werkzeug wirkt länger und ist schneller wieder bereit (z. B. Leise-Sohlen) bzw. wirkt stärker (Futterbeutel: Duft reicht weiter, mehr Früchte) |
 | **Begleiter-Boost** | Fähigkeit des Begleiters hält länger, kürzer aufladen |
@@ -224,18 +370,18 @@ Stand 3. Dezember 2026, Brainstorming. Entschieden: Endlinge, Ehrenplatz an Deck
 
 **Hinweis untersuchen: Animation und Funk (Andre, 3. Dezember 2026; Ablauf ist Vorschlag):**
 Jeder Hinweis bekommt einen kurzen, besonderen Moment (etwa 4 Sekunden, ohne Geschicklichkeit, ausgelöst mit E oder Antippen).
-1. **Heranzoomen:** Die Kamera zoomt leicht heran, die Umgebung wird etwas gedämpft. Helena geht in die Hocke und zieht die Fliegerbrille herunter.
+1. **Heranzoomen:** Die Kamera zoomt leicht heran, die Umgebung wird etwas gedämpft. Ivy geht in die Hocke und zieht die Fliegerbrille herunter.
 2. **Untersuchen:**
    - **Lupe** bei Fundstücken (Feder, Eierschale): Ein runder Vergrößerungskreis zeigt das Fundstück groß und in mehr Einzelheiten. Er schwenkt einmal darüber, dann blitzt ein Detail auf (Farbe der Feder, Größe der Schale).
    - **Spurenscanner** bei Fährten: Ein türkiser Scanstrahl fährt über den Abdruck, Linien vermessen ihn (Zahlen tickern hoch). Zum Schluss steht für einen Moment ein **türkiser Umriss** des Endlings in voller Größe über der Spur und verblasst wieder. Er zeigt so viel, wie man schon weiß (erst nur ein Bein und ein Schatten, beim letzten Hinweis das ganze Tier).
    - **Rufschnipsel**: Die Antenne zeigt die Schallwelle des fernen Rufs, tief und langsam, in einer Farbe, die man noch nicht kennt.
 3. **Eintrag:** Der Hinweis fliegt als kleines Bild in den Rucksack, an der Antenne leuchtet ein Fußabdruck-Zähler (1/3, 2/3, 3/3).
-4. **Funk mit Prof. EZ:** ein kurzer, aufgeregter Wechsel (2–3 Zeilen, Helena antwortet in einer Bildblase). Die Spannung steigt von Hinweis zu Hinweis. Beispiel Elefantenvogel:
-   - 1. Hinweis: *„Helena! That footprint is bigger than your head!“* → Helena hält ihren Stiefel daneben. → *„Whatever made this… we need to find it!“*
+4. **Funk mit Prof. EZ:** ein kurzer, aufgeregter Wechsel (2–3 Zeilen, Ivy antwortet in einer Bildblase). Die Spannung steigt von Hinweis zu Hinweis. Beispiel Elefantenvogel:
+   - 1. Hinweis: *„Ivy! That footprint is bigger than your head!“* → Ivy hält ihren Stiefel daneben. → *„Whatever made this… we need to find it!“*
    - 2. Hinweis: *„A feather as long as your arm! It's heading inland!“*
    - 3. Hinweis: *„Oh my… the scanner says there's only ONE left. The very last one.“* → kurze Stille im Funk → *„Let's bring it home.“*
    - Ist der Endling eine seltene Variante, verrät es der Funk beim passenden Hinweis: *„Wait… this feather is WHITE?!“*
-- **Ohne Spurenscanner (entschieden):** Helena untersucht auch Fährten mit der Lupe. Den türkisen Umriss gibt es nur mit dem Scanner. Niemand bleibt stecken, und der Scanner lohnt sich.
+- **Ohne Spurenscanner (entschieden):** Ivy untersucht auch Fährten mit der Lupe. Den türkisen Umriss gibt es nur mit dem Scanner. Niemand bleibt stecken, und der Scanner lohnt sich.
 - Beim allerersten Hinweis erklärt Prof. EZ zusätzlich in einem Satz, was ein Endling ist. Danach nur noch die kurzen Zeilen.
 - Die Texte sind wie immer kurz (Handy). Jeder Endling hat eigene Zeilen, die im Tierbuch als seine Geschichte stehen bleiben.
 
@@ -282,15 +428,15 @@ Stand 3. Dezember 2026. Entschieden: kleine Roboter-Begleiter mit viel Persönli
 | Begleiter | Fähigkeit | Charme |
 |---|---|---|
 | **Robo-Papagei** (der erste) | **Rundflug:** steigt auf, 5 Sekunden lang zeigen Pfeile am Bildrand, wo die Tiere sind (mit Bild, wie im Zoo) | plappert aufgenommene Rufe blechern und schief nach, macht Prof. EZ nach („Eeeasy!“) |
-| **Robo-Hund** | **Spürnase:** schnüffelt, läuft ein Stück in Richtung des nächsten Endling-Hinweises und zeigt mit erhobener Pfote. Zusätzlich findet nur er **vergrabene Hinweise** auf Lichtungen ohne Hinweis-Symbol (buddelt sie aus). Mit dem Hund ist man bei der Wahl der Lichtung also freier, weil man die Spur auch auf der anderen Lichtung finden kann. | Antennenschwanz wedelt, schnüffelt an jedem Tier, das folgt, legt sich hin, wenn Helena still steht; Vierbeiner-Test fürs Bein-Gerüst |
-| Robo-Kolibri (später) | **Zwitschern:** neugierige Tiere in der Nähe drehen sich zu Helena und kommen ein paar Schritte heran | – |
+| **Robo-Hund** | **Spürnase:** schnüffelt, läuft ein Stück in Richtung des nächsten Endling-Hinweises und zeigt mit erhobener Pfote. Zusätzlich findet nur er **vergrabene Hinweise** auf Lichtungen ohne Hinweis-Symbol (buddelt sie aus). Mit dem Hund ist man bei der Wahl der Lichtung also freier, weil man die Spur auch auf der anderen Lichtung finden kann. | Antennenschwanz wedelt, schnüffelt an jedem Tier, das folgt, legt sich hin, wenn Ivy still steht; Vierbeiner-Test fürs Bein-Gerüst |
+| Robo-Kolibri (später) | **Zwitschern:** neugierige Tiere in der Nähe drehen sich zu Ivy und kommen ein paar Schritte heran | – |
 | Robo-Glühwürmchen (später) | **Leuchten:** großer heller Kreis bei Nacht und Nebel (Abstand zum Traumlicht beachten) | – |
 
 **Begleiter als langfristiges Ziel (Andre, 3. Dezember 2026; Ausgestaltung ist Vorschlag):** Begleiter freispielen und verbessern ist ein eigenes Ziel neben dem Sammeln der Tiere.
 - **Neue Begleiter freispielen über Meilensteine**, nicht kaufen. Beispiele: der Hund nach der Einführung, der Kolibri nach dem ersten Endling, das Glühwürmchen nach der ersten Nacht-Lichtung. Jeder neue Begleiter ist ein kleines Ereignis in der Werkstatt (Prof. EZ schraubt, es funkt, der Neue wacht auf).
 - **Dauerhafte Stufen in der Werkstatt** (Zeitenergie), 3 Stufen je Begleiter. Jede Stufe ändert, *was* er kann, nicht nur Zahlen. Module aus „1 aus 3“ bleiben der Bonus für einen Durchlauf.
   - Papagei: 1 Pfeile zu den Tieren · 2 seltene Varianten leuchten golden · 3 er zeigt zusätzlich kurz das Versteck versteckter Tiere (Busch, Loch, Baumkrone)
-  - Hund: 1 zeigt die Richtung zum Hinweis · 2 buddelt vergrabene Hinweise aus · 3 bringt den Hinweis apportierend zu Helena (spart den Weg)
+  - Hund: 1 zeigt die Richtung zum Hinweis · 2 buddelt vergrabene Hinweise aus · 3 bringt den Hinweis apportierend zu Ivy (spart den Weg)
 - **Jede Stufe sieht man am Roboter:** größerer Propeller, neue Nase, glänzendere Teile, wie die Arche, die sichtbar mitwächst.
 - **Zierteile aus den Epochen** (zum Sammeln): Jeder Endling bringt ein Teil mit, das man einem Begleiter anstecken kann, z. B. ein Federbüschel vom Elefantenvogel für den Papagei oder ein Mammut-Haarbüschel als Hundeschwanz. Diese Teile sind nur zur Zierde, und an ihnen sieht man, wo man schon war.
 
@@ -303,18 +449,18 @@ Stand 3. Dezember 2026. Entschieden: kleine Roboter-Begleiter mit viel Persönli
 
 **Persönlichkeit (wichtiger als die Funktion):**
 - Spricht nur in Piepsern und kleinen Bildblasen mit Symbolen, ohne Text.
-- Reagiert auf alles: Freude bei jedem Fang, Aufregung bei einem Hinweis (ist als Erster dort), Angst vor großen Tieren, Langeweile, wenn lange nichts passiert, schläft ein, wenn Helena still steht.
+- Reagiert auf alles: Freude bei jedem Fang, Aufregung bei einem Hinweis (ist als Erster dort), Angst vor großen Tieren, Langeweile, wenn lange nichts passiert, schläft ein, wenn Ivy still steht.
 - Ein bisschen kaputt (aus Schrott gebaut): eine lockere Schraube, ab und zu ein Wackelkontakt.
-- **Folgt nicht frei hinterher (entschieden, Andre, 4. Dezember 2026):** Mit mehreren folgenden Tieren wird es sonst zu unruhig. Er ist nie in der Schlange. **Verhalten (entschieden): Mischung.** Er sitzt phasenweise auf Helenas Schulter und schwirrt zwischendurch ein Stück um sie herum. Ausgestaltung (Vorschlag), damit es ruhig bleibt: Schwirren nur in einem kleinen Kreis um Helena (etwa eine Körperlänge), langsam schwebend am Propeller, nie hinter ihr über der Schlange; Phasen: meist Schulter (z. B. 15–25 s), dann ein kurzer Ausflug (4–8 s), dann zurück; je mehr Tiere folgen, desto seltener und kürzer die Ausflüge, beim Fangen, beim Ruf-Aufnehmen und beim Laufen mit vielen Tieren bleibt er sitzen; Rundflug (F) startet immer von der Schulter und endet dort; Reaktionen (Bildblasen, Freude) zeigt er auf der Schulter; steht Helena lange still, schwirrt er öfter (Langeweile) und döst irgendwann auf der Schulter. Frühere Skizze mit drei Möglichkeiten: `stil-tests/robo-parrot-verhalten.png` (Rucksack, Sitzwarte, Aufzug). Der Hund braucht noch eine eigene Lösung.
-- Aussehen: 4 Entwürfe in `stil-tests/robo-parrot-varianten.png` (A Blechdose, B Schrottvogel, C Mini-Heli, D Kofferradio). **Entschieden (4. Dezember 2026): C (Mini-Heli mit Propeller, schwebt ruhig) mit dem Drehknopf-Auge von D, ganz kleine Flügel (flatternde Flügel wären zu unruhig), Solarpaneel auf dem Körper statt daneben.** Gewählt: **E4** = zweifarbig, Kopf türkis mit Drehknopf-Auge, Körper creme mit Gürtel in Koralle, Solarpaneel flach auf dem Rücken, Stummelflügel darunter (E5, also E2 mit E4-Augen, wurde verworfen). Bild `stil-tests/robo-parrot-varianten-E5-E4.png`. **Bewegungen gezeichnet (4. Dezember 2026, noch nicht im Spiel):** sitzen (Propeller dreht langsam wie ein Windrad), schweben, abheben/landen, plappern, Freude, dösen, Umschauen beim Rundflug, dazu sitzen und schweben von hinten (`stil-tests/robo-parrot.cjs`, Vorschau `robo-papagei-*-gross.gif`, Szenen `robo-papagei-schulter-szene.gif` und `robo-papagei-laufen-szene.gif`, alles mit `stil-tests/robo-parrot-anim.sh`). Helenas Figur liefert je Bild den Schulterpunkt (`girl.HAND.shoulder`), damit er beim Laufen mitwippt. **Im Spiel (4. Dezember 2026, `src/robo.js`, Knopf `src/ui/companion.js`):** sitzt auf der Schulter (auch beim Hinunterfahren), Ausflüge alle 15–25 s für 4–8 s auf einer flachen Ellipse um Helena (mit mehr folgenden Tieren seltener und kürzer, ab 3 Tieren beim Laufen gar nicht, nie bei Aufnehmen/Vorspielen/Fangen), steht sie still: öfter, nach 35 s döst er; nach jedem Fang Freude und er plappert den Ruf nach (Note der Art); 3,Knopf F (über dem Gürtel, Ladering 30 s) von Anfang an (Andre, 4. Dezember 2026); nur im Tutorial (Übungsinsel): hat man ihn bis zum ersten Fang nie losgeschickt, fliegt er 3,5 s danach einmal von selbst; Rundflug: steigt über Helena, kreist, Pfeile mit Tierbild zu allen Tieren, die noch nicht folgen. Noch offen: Töne (Piepser, blechernes Nachplappern), Bildblasen, Angst vor großen Tieren, Stufen und Module.
+- **Folgt nicht frei hinterher (entschieden, Andre, 4. Dezember 2026):** Mit mehreren folgenden Tieren wird es sonst zu unruhig. Er ist nie in der Schlange. **Verhalten (entschieden): Mischung.** Er sitzt phasenweise auf Ivys Schulter und schwirrt zwischendurch ein Stück um sie herum. Ausgestaltung (Vorschlag), damit es ruhig bleibt: Schwirren nur in einem kleinen Kreis um Ivy (etwa eine Körperlänge), langsam schwebend am Propeller, nie hinter ihr über der Schlange; Phasen: meist Schulter (z. B. 15–25 s), dann ein kurzer Ausflug (4–8 s), dann zurück; je mehr Tiere folgen, desto seltener und kürzer die Ausflüge, beim Fangen, beim Ruf-Aufnehmen und beim Laufen mit vielen Tieren bleibt er sitzen; Rundflug (F) startet immer von der Schulter und endet dort; Reaktionen (Bildblasen, Freude) zeigt er auf der Schulter; steht Ivy lange still, schwirrt er öfter (Langeweile) und döst irgendwann auf der Schulter. Frühere Skizze mit drei Möglichkeiten: `stil-tests/robo-parrot-verhalten.png` (Rucksack, Sitzwarte, Aufzug). Der Hund braucht noch eine eigene Lösung.
+- Aussehen: 4 Entwürfe in `stil-tests/robo-parrot-varianten.png` (A Blechdose, B Schrottvogel, C Mini-Heli, D Kofferradio). **Entschieden (4. Dezember 2026): C (Mini-Heli mit Propeller, schwebt ruhig) mit dem Drehknopf-Auge von D, ganz kleine Flügel (flatternde Flügel wären zu unruhig), Solarpaneel auf dem Körper statt daneben.** Gewählt: **E4** = zweifarbig, Kopf türkis mit Drehknopf-Auge, Körper creme mit Gürtel in Koralle, Solarpaneel flach auf dem Rücken, Stummelflügel darunter (E5, also E2 mit E4-Augen, wurde verworfen). Bild `stil-tests/robo-parrot-varianten-E5-E4.png`. **Bewegungen gezeichnet (4. Dezember 2026, noch nicht im Spiel):** sitzen (Propeller dreht langsam wie ein Windrad), schweben, abheben/landen, plappern, Freude, dösen, Umschauen beim Rundflug, dazu sitzen und schweben von hinten (`stil-tests/robo-parrot.cjs`, Vorschau `robo-papagei-*-gross.gif`, Szenen `robo-papagei-schulter-szene.gif` und `robo-papagei-laufen-szene.gif`, alles mit `stil-tests/robo-parrot-anim.sh`). Ivys Figur liefert je Bild den Schulterpunkt (`girl.HAND.shoulder`), damit er beim Laufen mitwippt. **Im Spiel (4. Dezember 2026, `src/robo.js`, Knopf `src/ui/companion.js`):** sitzt auf der Schulter (auch beim Hinunterfahren), Ausflüge alle 15–25 s für 4–8 s auf einer flachen Ellipse um Ivy (mit mehr folgenden Tieren seltener und kürzer, ab 3 Tieren beim Laufen gar nicht, nie bei Aufnehmen/Vorspielen/Fangen), steht sie still: öfter, nach 35 s döst er; nach jedem Fang Freude und er plappert den Ruf nach (Note der Art); 3,Knopf F (über dem Gürtel, Ladering 30 s) von Anfang an (Andre, 4. Dezember 2026); nur im Tutorial (Übungsinsel): hat man ihn bis zum ersten Fang nie losgeschickt, fliegt er 3,5 s danach einmal von selbst; Rundflug: steigt über Ivy, kreist, Pfeile mit Tierbild zu allen Tieren, die noch nicht folgen. Noch offen: Töne (Piepser, blechernes Nachplappern), Bildblasen, Angst vor großen Tieren, Stufen und Module.
 
 **In der ersten Minute (Andre: das Coole muss sofort da sein, ohne zu überfordern):**
 Grundsatz: **Alles Coole ist von Anfang an zu sehen, aber es gibt immer nur eine neue Sache zu tun.** Jeder neue Knopf erscheint erst in dem Moment, in dem man ihn braucht (wie schon der Gürtel bei der Schildkröte).
-1. **Ab der ersten Sekunde ist der Papagei dabei,** aber nur als Charakter: Er sitzt auf Helenas Schulter, fährt mit dem Aufzug herunter, flattert auf, wenn sie losläuft, wundert sich über den Dodo. Es gibt noch keinen Knopf und keine Erklärung.
+1. **Ab der ersten Sekunde ist der Papagei dabei,** aber nur als Charakter: Er sitzt auf Ivys Schulter, fährt mit dem Aufzug herunter, flattert auf, wenn sie losläuft, wundert sich über den Dodo. Es gibt noch keinen Knopf und keine Erklärung.
 2. **Nach dem ersten Fang** plappert er den Dodo-Ruf blechern nach. Das ist der erste Lacher, und man versteht nebenbei, was der Rekorder getan hat.
 3. **Erste Fähigkeit als Vorführung:** Wenn das nächste Tier außer Sicht ist („There are more animals on this island!“), fliegt der Papagei einmal **von selbst** hoch, und die Pfeile erscheinen. Erst danach taucht der Knopf auf und pulsiert. Zeigen statt erklären.
 4. **Im Einführungs-Durchlauf ist nur der Papagei dabei (entschieden).** Der Hund kommt **nach der Einführung** dazu (Prof. EZ hat ihn in der Werkstatt gebaut, er wartet in der Zuflucht). Ab dann wählt man vor jedem Aufbruch in der Zuflucht. Die Wahl ist beim ersten Mal **nicht** auf den Hund voreingestellt (entschieden).
-5. **Beim Hund gilt dasselbe Muster (entschieden):** erst nur da, dann setzt er sich einmal von selbst ein. In seinem ersten Durchlauf läuft er nur mit und schnüffelt herum. Auf der ersten Lichtung mit einem Hinweis schlägt er von selbst an und führt Helena hin, erst danach erscheint sein Knopf.
+5. **Beim Hund gilt dasselbe Muster (entschieden):** erst nur da, dann setzt er sich einmal von selbst ein. In seinem ersten Durchlauf läuft er nur mit und schnüffelt herum. Auf der ersten Lichtung mit einem Hinweis schlägt er von selbst an und führt Ivy hin, erst danach erscheint sein Knopf.
 
 ---
 
@@ -343,7 +489,7 @@ Grundsatz: **Alles Coole ist von Anfang an zu sehen, aber es gibt immer nur eine
 - **Der Fang selbst ist bei (fast) jedem Tier gleich**, siehe unten. Er muss kurz sein, weil er sich oft wiederholt. Die Abwechslung kommt aus den Hürden und den Freudenreaktionen der Tiere.
 - **Der Dodo hat bewusst keine Hürde.** Er ist das erste Tier und das Lerntier: neugierig, zutraulich, ohne Angst (historisch genau deshalb so leicht zu fangen). An ihm lernt man den reinen Ablauf.
 
-**Das Aufnahme-Ritual (einmal pro Art):** Bevor man ein Tier einer Art zum ersten Mal fangen kann, muss man seinen Ruf aufnehmen. Ein kleines, ruhiges Ritual: stehen bleiben, lauschen, das Tier ruft mehrmals (Schallbögen in *seiner* Farbe), die Antenne leuchtet, ein Ring über dem Tier füllt sich, dann springt eine Note in der Farbe des Tiers über der Antenne auf („Ruf gespeichert“, landet im Tierbuch zum Anhören). Danach entfällt es für diese Art.
+**Das Aufnahme-Ritual (einmal pro Art):** Bevor man ein Tier einer Art zum ersten Mal fangen kann, muss man seinen Ruf aufnehmen. Ein kleines, ruhiges Ritual: stehen bleiben, lauschen, das Tier ruft mehrmals (Schallbögen in *seiner* Farbe), die Antenne leuchtet, ein Ring über dem Tier füllt sich, dann springt eine Note in der Farbe des Tiers über der Antenne auf („Ruf gespeichert“, landet im Tierbuch zum Anhören). Danach entfällt es für diese Art. **Gilt für den ganzen Durchlauf (Andre, 5. Dezember 2026):** Aufgenommene Rufe bleiben bis zum Ende des Durchlaufs (`exp.recorded`), ein neuer Durchlauf beginnt ohne Rufe. Was der Papagei zuletzt gehört hat, bleibt dagegen pro Lichtung: Hürde und Lockvogel brauchen erst einen Fang auf dieser Insel.
 - Idee: Bei manchen Arten gehört der richtige Moment zum Aufnehmen schon zur Hürde (Vögel singen bei Sonnenaufgang, Wölfe heulen nachts, Herden rufen beim Sammeln).
 
 **Der Fang (jedes Mal, ca. 2 Sekunden)** (Test mit Aufnahme-Ritual: `stil-tests/fang-szene.gif`):
@@ -430,7 +576,7 @@ Stand 3. Dezember 2026. **Ziel:** Nach dem 3. oder 4. Fang soll es nicht nur Ein
 *Weitere Störenfriede:* **Krabben am Strand** schleppen Früchte seitwärts davon; die Schildkröte trottet hinterher, mit etwas Geschick lässt man die Krabbe für sich arbeiten. Später **Ratten** von den Segelschiffen.
 
 *Gelände:*
-- **Hohes Gras:** Helena ist versteckt, sieht aber selbst schlechter.
+- **Hohes Gras:** Ivy ist versteckt, sieht aber selbst schlechter.
 - **Lava-Geröll (gebaut, Vulkan-Map):** Geröll-Ringe um die Skink-Spalten und die Schildkröten, dazu ein paar Ascheflecken. Jeder Schritt darauf knirscht (alle 24 px, der erste sofort), außer die Leise-Sohlen sind aktiv (grün). Tiere in 190 px Hörweite schrecken auf: ein dösender Skink wird wachsam, ein wachsamer oder draußen sitzender flieht ins Loch und bleibt 12 s drin. Die Schildkröte zieht sich zurück und bleibt mindestens 8 s im Panzer; frisst sie gerade, stört es sie nicht. Dodos gibt es auf dem Vulkan nicht.
   - Sichtbarer Krach: nur Zickzack-Kritzel links und rechts der Füße, die leicht pulsieren (Ringe/Schockwellen wirkten wie ein Erdbeben, verworfen).
   - Aufgeschreckte Tiere bekommen ein rotes „!“ (1,6 s, beim Skink auch über dem Loch). Die Schildkröte im Panzer zeigt das „!“ dauerhaft, mit einem Ring, der abläuft, bis sie wieder herauskommt (Schreckzeit, danach die Ruhe, die sie mit Abstand braucht).
@@ -440,7 +586,7 @@ Stand 3. Dezember 2026. **Ziel:** Nach dem 3. oder 4. Fang soll es nicht nur Ein
 
 *Wetter:*
 - **Regen:** nasse Leise-Sohlen quietschen und wirken kürzer, Futter weicht auf, Papageien sitzen still (keine Alarmanlage), das Flusspferd kommt heraus.
-- **Wind:** Futter duftet weiter in Windrichtung, aber Tiere in Windrichtung riechen Helena. Die Windrichtung zeigen die Palmen und ein Fähnchen an der Antenne.
+- **Wind:** Futter duftet weiter in Windrichtung, aber Tiere in Windrichtung riechen Ivy. Die Windrichtung zeigen die Palmen und ein Fähnchen an der Antenne.
 - **Nebel:** Scheue Tiere sehen einen spät, man sieht sie aber auch spät, und der Rundflug des Papageis reicht nicht so weit.
 - **Nacht:** Flughund kommt von selbst, Dodos schlafen.
 
@@ -451,9 +597,9 @@ Stand 3. Dezember 2026. Angeln gehört zu einem Cozy-Spiel dazu.
 
 **Entschieden:**
 - **Die Mechanik kommt fast 1 zu 1 aus dem Zoo** (docs/plan-angeln.md dort): Schatten im Wasser, kleine Fische oft als Schwarm, große Fische allein, groß oder klein verrät der Schatten (die Art nicht), Seltenheitstabelle (häufig / selten / sehr selten), keine Geschicklichkeit (die Pose zuckt, „!“, einige Sekunden Zeit, zu spät heißt nur: weg), kein Müll. Man kann überall angeln, wo Wasser ist. Ein Fisch-Pool je Biom oder Kartentyp.
-- **Blasenangel statt Haken:** Prof. EZ hat sie gebaut. An der Pose hängt eine Köderkapsel; beißt ein Fisch, umhüllt ihn eine Wasserblase, Helena holt die Blase ein.
-- **Untersuchen und freilassen:** Häufige Fische sind heutige Arten. Helena vermisst sie (Art, Größe, Rekord ins Fischbuch), dann platzt die Blase am Ufer und der Fisch schwimmt davon.
-- **Ausgestorbene Fische nimmt man mit:** Seltene und sehr seltene Fische sind ausgestorbene oder urzeitliche Arten. Ihre Blase schwebt neben Helena her und fährt mit dem Aufzug nach oben.
+- **Blasenangel statt Haken:** Prof. EZ hat sie gebaut. An der Pose hängt eine Köderkapsel; beißt ein Fisch, umhüllt ihn eine Wasserblase, Ivy holt die Blase ein.
+- **Untersuchen und freilassen:** Häufige Fische sind heutige Arten. Ivy vermisst sie (Art, Größe, Rekord ins Fischbuch), dann platzt die Blase am Ufer und der Fisch schwimmt davon.
+- **Ausgestorbene Fische nimmt man mit:** Seltene und sehr seltene Fische sind ausgestorbene oder urzeitliche Arten. Ihre Blase schwebt neben Ivy her und fährt mit dem Aufzug nach oben.
 - **Aquarium im Bauch der Arche, ohne Grenze.** Fische belegen keine Laderaum-Plätze.
 - **Fische sind endlich pro Durchlauf:** Sie kommen auf den Maps nicht nach. Jede Lichtung hat eine feste Zahl Fischschatten. Was darin schwimmt, wird beim Ankommen ausgewürfelt. Angeln ist damit eine kleine Wahl unter vielen, kein endloses Sammeln.
 
@@ -488,10 +634,10 @@ Stand 3. Dezember 2026. Im Zoo war die Unterwasserwelt ein Höhepunkt.
 | Locktuch | Glitzerköder | Neugierige herauslocken |
 | Ruf-Rekorder | Unterwasser-Mikrofon | Ruf aufnehmen und abspielen (Walgesänge, Robbenrufe) |
 
-- **Strömungen** als eigene Mechanik nur unter Wasser: Sie tragen Helena, Futterkapseln und Tiere in eine Richtung. Man kann sie nutzen (Futter zu einem Tier treiben lassen) oder muss sie umschwimmen. Gehört zu Gelände und Wetter (5.6).
+- **Strömungen** als eigene Mechanik nur unter Wasser: Sie tragen Ivy, Futterkapseln und Tiere in eine Richtung. Man kann sie nutzen (Futter zu einem Tier treiben lassen) oder muss sie umschwimmen. Gehört zu Gelände und Wetter (5.6).
 
 **Vorschläge (noch offen):**
-- **Helena taucht** mit einem Taucherhelm von Prof. EZ (Glaskugel mit Schläuchen, aus Schrott gebaut). Sie schwimmt wie sie läuft, die Ränder blockieren.
+- **Ivy taucht** mit einem Taucherhelm von Prof. EZ (Glaskugel mit Schläuchen, aus Schrott gebaut). Sie schwimmt wie sie läuft, die Ränder blockieren.
 - **Kein Luftvorrat:** Er wäre Zeitdruck (gegen 4.2).
 - **Der Aufzug wird zur Tauchglocke:** Die Plattform sinkt als Glaskuppel an den Seilen unter Wasser, die Tiere schwimmen hinein, sie fährt hoch.
 - **In der Arche** leben Meerestiere in Wasserbecken und belegen normale Laderaum-Plätze.
@@ -536,9 +682,9 @@ Stand 3. Dezember 2026. Varianten stärken den Sammeltrieb; anders als im Zoo si
 **Lebendige Tiere, ohne abzulenken (entschieden):**
 - **Nur das Bereit-Zeichen zählt.** Ob man ein Tier jetzt aufnehmen oder fangen kann, zeigt bei jeder Art dasselbe Zeichen: der pulsierende Aufnahme-Ring. Was das Tier sonst gerade tut, spielt keine Rolle.
 - **Ruheanimationen (fressen, dösen, putzen, strecken, gähnen, spielen) ändern nie, ob man ein Tier fangen kann.** Ein Dodo, der sich hinlegt, ist genauso fangbar wie vorher.
-- **Charakter-Animationen hören auf, wenn Helena näher kommt (Andre):** Von weitem kann man das Verhalten beobachten; kommt Helena näher, unterbricht das Tier, was es gerade tut, und schaut zu ihr. Beim Fangen spielt der Charakter dann keine Rolle mehr. Das Hinschauen zeigt nebenbei, dass das Tier einen bemerkt hat.
-- **Hürden-Zustände werden davon nicht unterbrochen.** Der dösende Skink döst weiter, die fressende Schildkröte frisst weiter, wenn Helena kommt, sonst würde das Näherkommen die Hürde kaputt machen. Hürden-Zustände haben eine eigene Haltung, die das Tier nur dann zeigt (z. B. der Skink flach mit seitlichen Beinen), und dazu den Ring.
-- Folgende Tiere in der Schlange spielen keine Charakter-Animationen, höchstens kurz, wenn Helena lange stehen bleibt.
+- **Charakter-Animationen hören auf, wenn Ivy näher kommt (Andre):** Von weitem kann man das Verhalten beobachten; kommt Ivy näher, unterbricht das Tier, was es gerade tut, und schaut zu ihr. Beim Fangen spielt der Charakter dann keine Rolle mehr. Das Hinschauen zeigt nebenbei, dass das Tier einen bemerkt hat.
+- **Hürden-Zustände werden davon nicht unterbrochen.** Der dösende Skink döst weiter, die fressende Schildkröte frisst weiter, wenn Ivy kommt, sonst würde das Näherkommen die Hürde kaputt machen. Hürden-Zustände haben eine eigene Haltung, die das Tier nur dann zeigt (z. B. der Skink flach mit seitlichen Beinen), und dazu den Ring.
+- Folgende Tiere in der Schlange spielen keine Charakter-Animationen, höchstens kurz, wenn Ivy lange stehen bleibt.
 - **Ein Satz Ruheanimationen pro Körperbau** (Vogel, Vierbeiner, Echse), den jede Art nutzt. Dadurch bleibt der Aufwand pro Tier klein.
 - Gruppen spielen miteinander (Dodos jagen sich kurz, Junge bleiben bei der Mutter). Ruft man, hört das Spiel sofort auf.
 - Nicht zu oft: Die meiste Zeit stehen und wandern die Tiere ruhig, sonst wird die Lichtung unruhig.
@@ -666,7 +812,7 @@ Man muss immer wissen, wo die Plattform (Aufzug) ist, damit man sie am Ende nich
 **Stand Hochgras (3. Dezember 2026):** Hohes Gras ist ein Gelände-Merkmal im Insel-Baukasten (`cfg.tallGrass` liefert Fleck-Mittelpunkte; eigener Zufall, damit bestehende Karten ihre Plätze behalten; kein Gras unter Tierplätzen und großen Objekten). Je Kachel ein Büschel (`stil-tests/tallgrass.cjs`, grün und strohgelb, 4 Formen), darunter dunklerer Grund. Im Spiel wiegt der Wind die Büschel leicht, wer hindurchläuft, lässt sie rascheln; Figuren verschwinden bis zur Hüfte darin. Neue Karte **Hochgras & Kalkplateau** (`maps/grassland.cjs`, `?map=grassland`, Rodrigues): trockene Savanne, 5 Felder aus je 3–5 Flecken (5–7 Kacheln auseinander, für die Sprints der Ralle) und einzelne Flecken, drei Kalkplateaus, zwei Kalkhügel mit Höhle, Schraubenbäume, Kalkfelsen, wenige Palmen. 2 Dodos, 2 Schildkröten; Plätze für 3 Rotrallen (`spots.rail`, je in einem großen Fleck). Auf der Strandkarte 4 kleine grüne Flecken.
 **Rotralle: Aussehen gewählt (3. Dezember 2026):** Variante **F** in `stil-tests/rail.cjs` (B mit dem Sichelschnabel von A und der Haube von D: großer Kopf mit hellem Augenring, rund, rostrot, heller Hals). Haube und Schnabel schauen aus dem Gras heraus. Entwürfe: `rail-varianten.png`, `rail-varianten-E-F.png`.
 
-**Rotralle gebaut (3. Dezember 2026):** Animationen in `stil-tests/rail.cjs` (Laufen mit Kopfnicken, Rennen, Ruhe mit Schwanzwippen und Picken, versteckt im Gras mit kurzem Spähen, Hecheln, Rufen, Freude; Rückansicht gespiegelt ohne Auge). Auf der Hochgras-Karte zwei Rallen. Verhalten (`updateRail`, `railEscape` in `ClearingScene.js`): sitzt geduckt im Fleck, ab und zu raschelt es um sie. Kommt Helena näher als 92 (mit Leise-Sohlen 55 %), flitzt sie weg: 1–2 Teilstrecken im Zickzack über andere Flecken (je 110–300 weit, ohne Kehrtwende), jede weiter weg von Helena, auf derselben Höhe, Weg frei von Helena und folgenden Tieren. Jeder Sprint ist Krach (Kritzel, scheucht Schildkröte und Skink). Nach 2 Fluchten außer Puste: hechelt 8 Sekunden (die Zeit steht, solange man aufnimmt), dann erholt. Kein Fluchtweg: bleibt stehen und ist fangbar, bis sich einer auftut oder Helena weggeht. Funk beim ersten Sprint, beim ersten Hecheln, beim ersten Einkesseln und beim ersten Fang.
+**Rotralle gebaut (3. Dezember 2026):** Animationen in `stil-tests/rail.cjs` (Laufen mit Kopfnicken, Rennen, Ruhe mit Schwanzwippen und Picken, versteckt im Gras mit kurzem Spähen, Hecheln, Rufen, Freude; Rückansicht gespiegelt ohne Auge). Auf der Hochgras-Karte zwei Rallen. Verhalten (`updateRail`, `railEscape` in `ClearingScene.js`): sitzt geduckt im Fleck, ab und zu raschelt es um sie. Kommt Ivy näher als 92 (mit Leise-Sohlen 55 %), flitzt sie weg: 1–2 Teilstrecken im Zickzack über andere Flecken (je 110–300 weit, ohne Kehrtwende), jede weiter weg von Ivy, auf derselben Höhe, Weg frei von Ivy und folgenden Tieren. Jeder Sprint ist Krach (Kritzel, scheucht Schildkröte und Skink). Nach 2 Fluchten außer Puste: hechelt 8 Sekunden (die Zeit steht, solange man aufnimmt), dann erholt. Kein Fluchtweg: bleibt stehen und ist fangbar, bis sich einer auftut oder Ivy weggeht. Funk beim ersten Sprint, beim ersten Hecheln, beim ersten Einkesseln und beim ersten Fang.
 **Wechselwirkungen der Ralle (3. Dezember 2026):** Rennt eine Ralle los, watscheln wilde Dodos in Sichtweite (230) ihr hinterher, bleiben vor dem Gras stehen und wundern sich (Blase mit Fragezeichen), danach bleiben sie dort. Ihr Sprint-Krach scheucht Schildkröte und Skink auf, und schlafende Flughunde ziehen als Paar in eine andere Palme (180–480 weit, nicht in die eines anderen Paares; frisst einer gerade, bleibt das Paar). Das Umziehen der Flughunde gilt für jeden Krach (auch Geröll und Zank anderer Flughunde). Die Ralle klaut **keine** Früchte (Andre: sonst zu viel Fruchtinteraktion).
 Auf der Hochgras-Karte hängt ein Flughund-Paar in einer Küstenpalme in Hörweite einer Ralle (mit Rallen auf der Karte suchen sich Flughunde bevorzugt so eine Palme).
 Offen: Die Tierliste oben links wird mit drei Arten so breit, dass Prof. EZs Funkfenster sie teilweise verdeckt.
@@ -723,10 +869,10 @@ Gebaut sind 5 Arten: Dodo, Riesenschildkröte, Riesenskink, Kleiner Flughund und
 - **Sonne:** Bricht die Sonne durch (das Wetter „wechselhaft“ gibt es schon), setzt er sich für ein paar Sekunden mit ausgebreiteten Armen auf eine sonnige Lichtung und ist dann bereit. Er ist nach Lichtungen mit Sonne verrückt. Das ist eine andere Sonnen-Reaktion als beim Skink.
 - **In der Schlange:** Er läuft auf allen vieren hinterher.
 - **Wo er lebt:** Hauptsächlich im Ebenholzwald und am Fluss. Wie beim hohen Gras gibt es außerdem **kleine Waldstücke auf anderen Karten** (ein paar Ebenholzbäume, ein niedriger Platz, etwas Laub), etwa am Strand oder im Hochgras, mit je einem Lemur. So trifft er auch auf Ralle, Flughunde und Makaken (Grundsatz „möglichst viele Kombinationen“).
-- **Aussehen gewählt (3. Dezember 2026):** Variante **C, Katta-Riese** (`stil-tests/lemur.cjs`, Entwürfe `lemur-varianten.png`, gewählt `lemur-varianten-C.png`): grau, weißes Gesicht mit dunklen Augenflecken, große orange Augen, spitze Ohren, geringelter Schwanz, **ohne Mundlinie** (niedlicher). Sitzend etwa so groß wie Helena. Andre: Das Spiel ist weniger niedlich als der Zoo, aber ein paar knuffige Tiere pro Biom braucht es.
+- **Aussehen gewählt (3. Dezember 2026):** Variante **C, Katta-Riese** (`stil-tests/lemur.cjs`, Entwürfe `lemur-varianten.png`, gewählt `lemur-varianten-C.png`): grau, weißes Gesicht mit dunklen Augenflecken, große orange Augen, spitze Ohren, geringelter Schwanz, **ohne Mundlinie** (niedlicher). Sitzend etwa so groß wie Ivy. Andre: Das Spiel ist weniger niedlich als der Zoo, aber ein paar knuffige Tiere pro Biom braucht es.
 - **Stand Ebenholzwald (3. Dezember 2026):** Kartentyp gebaut (`maps/forest.cjs`, `?map=forest`, Objekte in `stil-tests/forest.cjs`): dichter Wald aus Ebenholzbäumen (3 Formen, fast schwarzer Stamm, dunkle kantige Krone) auf dunklem Waldboden, helle Lichtungen mit Blumen und etwas hohem Gras, ein felsiger Hügel, Palmen an der Küste (Flughunde), Farne, Büsche, verstreut junge Bäume, Baumstümpfe und umgestürzte Stämme. Je Lemur (2 Plätze, `spots.lemur`) ein großer Ebenholzbaum mit zwei niedrigen Plätzen auf verschiedenen Seiten (Sitzhöhe je Art: Stumpf 16, Stamm 15, junger Baum 34) und einem Ring aus **Laub** drumherum (knackt wie Geröll, eigener Look: Blätter und Zweige, `screeLeaves`; Funk „Knack! Trockenes Laub.“). Tiere bisher: 2 Dodos, 2 Schildkröten (eine auf dem Hügel), 1 Flughund-Paar. - **Lemur animiert (3. Dezember 2026):** `stil-tests/lemur.cjs`, im Grafik-Bau als `lemur-*`. Sitzen (48, atmet, schaut sich um, Schwanzspitze zuckt) und Rückansicht; geduckt und wachsam auf dem niedrigen Platz (48, Kopf ruckt hin und her); am Stamm klammern (48, Stamm hinter dem Körper, Ursprung = Stammmitte); Klettern (12, rückwärts abgespielt hinunter); Laufen auf allen vieren im Kreuzgang (12, auch von hinten; ersetzt den Tanzsprung); Sonnenbad mit ausgebreiteten Armen, Augen zu (48); Rufen mit offenem Maul (24); Freude mit zwei Hüpfern (24). Vorschau: `lemur-bewegungen.png`, `lemur-*-gross.gif`. HUD-Bild: sitzend mit hoch aufgestelltem Ringelschwanz (Andre: der Schwanz ist das Erkennungszeichen und darf im Bild nicht fehlen).
 - **Lemur im Spiel (3. Dezember 2026, Ebenholzwald):** `updateLemur` in `ClearingScene.js`. Klammert am Stamm seines Baums (oben, nicht zu holen, Schritte stören ihn nicht). Krach in Hörweite (Laub, jeder andere Krach) → klettert hinab und läuft zu dem seiner zwei niedrigen Plätze, der weiter vom Krach weg liegt, hüpft hinauf und sitzt geduckt (bereit). Bewegt man sich ohne aktive Leise-Sohlen näher als etwa 90 heran oder macht weiteren Krach, läuft er mit „!“ zurück und klettert hinauf; nach 10 s unten klettert er von selbst zurück (die Zeit steht während der Aufnahme). Funk: beim ersten Nahekommen („Way up in that ebony tree“), beim ersten Herunterkommen (Krach hat ihn heruntergescheucht, Leise-Sohlen), beim ersten Verscheuchen (Gürtel pulsiert), beim ersten Fang. In der Schlange läuft er hinterher. Rufe in Bernstein (`#D98A2B`).
-- **Dabei mitgebaut:** Baumkronen werden durchsichtig, wenn Helena oder ein Tier in ihrer Nähe dahinter steht (sonst verschwindet man im dichten Wald). Tierliste oben links in zwei Spalten (mit vier Arten verdeckte das Funkfenster die vierte). HUD-Bilder mit genauem Umriss, alle gleich groß (Andre: Größenverhältnisse egal); Flughund hängend.
+- **Dabei mitgebaut:** Baumkronen werden durchsichtig, wenn Ivy oder ein Tier in ihrer Nähe dahinter steht (sonst verschwindet man im dichten Wald). Tierliste oben links in zwei Spalten (mit vier Arten verdeckte das Funkfenster die vierte). HUD-Bilder mit genauem Umriss, alle gleich groß (Andre: Größenverhältnisse egal); Flughund hängend.
 - **Waldstücke auf anderen Karten (gebaut 2026-12-03):** Strand und Hochgras haben je ein kleines Ebenholz-Wäldchen mit einem Lemur: Lemur-Baum, zwei niedrige Plätze, bis zu 5 weitere Ebenholzbäume und ein Laubring (`grove()` in maps/island.cjs, am Ende von populate, damit alle anderen Plätze bleiben). Im Hochgras liegt es auf einer freien Fläche ohne hohes Gras in der Nähe. Laub knackt auf jeder Karte (Bodenart je Kachel: 1 Geröll, 2 Laub). Der Vulkan hat dafür 3 kleine Flecken hohes Gras in den Farnwiesen.
 - **Scheu und Platz-Affe (gebaut 2026-12-04):** Wurde er zurückgescheucht, bleibt er nach dem Hinaufklettern 6 s oben, auch bei Krach (`LEM_SHY`, sonst pendelt er nur). An etwa jedem dritten Lemur (Zufall 1/3 je Besuch, nur auf Karten mit Makaken, `?seatmonkey` erzwingt ihn) hockt ein **Makak auf einem der niedrigen Plätze**. Solange er dort sitzt (oder auf dem Rückweg nah ist), kommt der Lemur bei Krach nicht herunter: Er klettert ein Stück hinab, sieht den Affen, „!“, und klettert zurück. Funk beim ersten Mal: „Da sitzt ein Affe auf seinem Platz! … Lock den Affen mit Futter weg oder warte, bis er geht.“ Der Makak sitzt 20–30 s, wird unruhig (Ansage wie beim Palmenwechsel) und zieht zu einem Platz 380–520 weiter weg, nach 35–50 s kommt er wieder (nur, wenn der Lemur oben ist). Eine Frucht bis 230 um seinen Platz lockt ihn sofort weg: Er schnappt sie und frisst sie drüben, erst danach läuft die Wartezeit.
 - **Größe (2026-12-03):** 25 % kleiner als zuerst (SIZE 0.9): größer als ein normaler Lemur, aber deutlich kleiner als die Forscherin. Bildzellen nach gemessenen Umrissen aller Bilder, nichts wird abgeschnitten.
@@ -740,7 +886,7 @@ Gebaut sind 5 Arten: Dodo, Riesenschildkröte, Riesenskink, Kleiner Flughund und
 - **Entschieden (Andre, 4. Dezember 2026):**
   - **Welcher Ruf:** Es gibt keine Auswahl. Der Papagei plappert immer den Ruf, den er **zuletzt gehört hat**. Das ist der Ruf der zuletzt gefangenen Art, weil der Rekorder bei jedem Fang ihren Ruf abspielt. Man steuert ihn also über die Reihenfolge der Fänge. Kein neues Werkzeug: Der Rekorder ist das Fanggerät für alle Arten.
   - **Kreischen ist Krach, Nachplappern nicht.** Der Alarm des wilden Schwarms ist Krach. Das Nachplappern ist ein **Ruf** und scheucht nichts auf; es spricht nur Tiere der nachgeahmten Art an.
-  - **Lockvogel in der Schlange:** Sobald man einen Papagei hat, plappert er den letzten Ruf, wenn Helena etwa 3 s still steht, danach folgt eine feste Pause (Vorschlag 20 s). Es gibt keinen Knopf, E bleibt frei. **Die Anzahl der Papageien spielt keine Rolle:** Es bleibt bei einem Ruf im selben Abstand.
+  - **Lockvogel in der Schlange:** Sobald man einen Papagei hat, plappert er den letzten Ruf, wenn Ivy etwa 3 s still steht, danach folgt eine feste Pause (Vorschlag 20 s). Es gibt keinen Knopf, E bleibt frei. **Die Anzahl der Papageien spielt keine Rolle:** Es bleibt bei einem Ruf im selben Abstand.
   - **Wilde Tiere der nachgeahmten Art in Hörweite reagieren auf ihren eigenen Ruf:**
 
     | Art | Reaktion |
@@ -757,24 +903,24 @@ Gebaut sind 5 Arten: Dodo, Riesenschildkröte, Riesenskink, Kleiner Flughund und
     - **Lockruf:** Der Papagei reckt den Kopf und plappert. Über ihm erscheint eine Note in der Farbe der nachgeahmten Art, dazu eine Ringwelle in derselben Farbe, die sich bis zur Hörweite ausbreitet und dort verblasst. So sieht man, welcher Ruf es ist und wie weit er reicht.
     - **Angelockte Tiere:** Jedes Tier, das reagiert, bekommt ein **Fragezeichen** über dem Kopf, solange es angelockt ist (so wie die neugierigen Dodos). Ist es dadurch bereit (Skink, Flughund), kommt danach der normale Bereit-Hinweis.
     - **Wartezeit:** Solange die Pause läuft, ruft der Papagei nicht. Einen eigenen Zähler gibt es nicht, erst wenn sich das im Test als nötig zeigt.
-  - **Aussehen gewählt (4. Dezember 2026):** Variante **C, Punk-Haube** (`stil-tests/parrot.cjs`, Entwürfe `parrot-varianten.png`, kurze Hauben E/F in `parrot-varianten-C-E-F.png` verworfen): schiefergrau, helles Gesicht, gelbes Auge, großer roter Hakenschnabel, lange Haube. Andre: die lange Haube, weil sie Teil der Animation ist (aufgestellt beim Plappern und Kreischen). Etwa halb so groß wie Helena.
+  - **Aussehen gewählt (4. Dezember 2026):** Variante **C, Punk-Haube** (`stil-tests/parrot.cjs`, Entwürfe `parrot-varianten.png`, kurze Hauben E/F in `parrot-varianten-C-E-F.png` verworfen): schiefergrau, helles Gesicht, gelbes Auge, großer roter Hakenschnabel, lange Haube. Andre: die lange Haube, weil sie Teil der Animation ist (aufgestellt beim Plappern und Kreischen). Etwa halb so groß wie Ivy.
   - **Animiert (4. Dezember 2026, noch nicht im Grafik-Bau; keine Vorschau-GIFs, Andre schaut im Spiel):** Sitzen auf dem Ast (48, legt den Kopf schief, Haube zuckt) und Rückansicht, Sitzen am Boden (48), Plappern (24, Haube hoch, Schnabel klappert), Kreischen/Alarm (24, Haube steil, Flügel halb offen), Fliegen (12, auch von hinten), Laufen (12, watschelt, auch von hinten), Freude (24, Hüpfer mit Flattern).
   - **Im Spiel (4. Dezember 2026, Ebenholzwald):** `setupParrots`/`updateParrot`/`updateFlocks`/`updateLure` in `ClearingScene.js`, `parrots: 1` in `src/maps.js`. Ein Schwarm aus 3 Vögeln in einem Ebenholzbaum (gewählt so, dass er etwa 320 von einem Lemurbaum steht: Laub-Krach dort erreicht den Schwarm), dazu 2 Ausweichbäume. 2 sind zu fangen; nach dem zweiten Fang fliegt der dritte davon (HUD 0/2). Unter dem Baum zeigt die Aktionskarte „Ruf vorspielen“ (Rekorder, letzter gehörter Ruf), dann landet einer vor dem Baum, plappert mit der Note der Art und ist bereit (12 s, dann wieder hinauf). Ohne Ruf: 20 s still unter dem Baum. Krach in Hörweite: Kreischen (lila Bögen, Papageienfarbe `#8E5BA6`), Runde um den Baum, Krach mit 320 Reichweite (Ralle flieht jetzt auch davor), höchstens alle 15 s. Gefangen fliegt er über der Schlange; Lockvogel nach 3 s Stillstand, Pause 20 s, Reichweite 300, Note über ihm und zwei Ringwellen in der Farbe der Art, angelockte Tiere mit Fragezeichen (Reaktionen wie in der Tabelle). **Papageien plappern nie Papageien nach** (sonst wäre der Lockvogel direkt nach seinem Fang nutzlos). **Vulkan (4. Dezember 2026):** drei große abgestorbene Bäume (snag ×1,8) auf der Asche, am Ende von populate in `maps/volcano.cjs` gesetzt (`spots.parrot`, erster = Schwarmbaum, 250–400 von einem Skink, nicht am Rand); die Papageien sitzen auf den Astspitzen. Noch offen: am Fluss.
   - **Warum:** Erst eine Art fangen, dann den Papagei, und mit ihm das zweite Tier dieser Art holen. Die Reihenfolge wird zur Planung. Der Preis dafür, ihn früh zu holen: Man muss am Schwarm vorbei, ohne den Alarm auszulösen.
-  - **Gestrichen:** „Gefangene Papageien plappern, scheue Tiere bemerken Helena 20 % früher“ (widerspricht dem Lockvogel). Ebenso die älteren Einträge mit Locktuch und Futterbeutel beim Papagei.
+  - **Gestrichen:** „Gefangene Papageien plappern, scheue Tiere bemerken Ivy 20 % früher“ (widerspricht dem Lockvogel). Ebenso die älteren Einträge mit Locktuch und Futterbeutel beim Papagei.
 
 **Zwergflusspferd** (Madagaskar, Säugetier; Fluss, Strand-Lagune). Das große Säugetier des Bioms. Im Wasser sieht man nur Augen, Ohren und Nasenlöcher, dazu Blubberblasen.
 - **Look (Andre, 3. Dezember 2026):** Entwurf **C** „knuffig“ (rosagrau, sehr rund, großer Kopf, kurze Beine), `stil-tests/hippo.cjs`, Entwürfe in `hippo-varianten.png`, Größenvergleich `hippo-groesse.png`. Größe ×1; dafür ist die Schildkröte 10 % kleiner geworden (`tortoise.cjs` SIZE 0.9, Spielwerte mitskaliert). Augen: **schweres Lid** als Normalzustand (kurzsichtig), **weit aufgerissen**, wenn es erschrickt.
 - **Flusspferd animiert (3. Dezember 2026):** `stil-tests/hippo.cjs`, im Grafik-Bau als `hippo-*`. An Land: Stehen (48, atmet, Ohren zucken, blinzelt langsam), Laufen im Kreuzgang (12, auch von hinten: nur Hinterkopf und Ohren), Rennen mit angelegten Ohren und weiten Augen (12, auch von hinten), Grasen mit dem Maul im Gras (48), Schnuppern mit weiten Nasenlöchern, blinzelt kurz richtig auf (24), Erschrecken mit Hüpfer und aufgerissenen Augen (12), Rufen mit weit offenem Maul (24), Freude mit zwei schweren Hüpfern (24). Im Wasser (nur Ohren, Augen, Nase): Treiben mit Blasen (48), Schwimmen mit Bugwelle (24), Abtauchen mit Platscher (12). Vorschau: `hippo-bewegungen.png`, `hippo-*-gross.gif`.
-- **Im Spiel (3. Dezember 2026, Strand-Karte):** `updateHippo` in `ClearingScene.js`. Runde: treibt in der Lagunenmitte (6–11 s), schwimmt zum Ufer, stapft auf gerader Linie zum nächsten Grasfleck (Weide), grast 11 s, stapft zurück, schwimmt zur Mitte. Sieht Bewegung nur bis 88 px; steht Helena still auf seinem Weg (bis 26 px seitlich), stupst es sie an und schnuppert 8 s (bereit, Funkspruch beim ersten Mal); danach geht es 5 s lang an ihr vorbei. Bewegt sie sich nah, erschrickt es, rennt ins Wasser, platscht (Krach) und ist 10 s unter Wasser. Schneise: platte Kacheln 20 s (Gras flach und etwas breiter, richtet sich langsam auf), auch in der Schlange; Trampeln alle 3 s nur auf der eigenen Runde. Ralle: nur Trampeln und Platschen scheuchen sie (Helenas Schritte weiterhin nicht); trifft sie im Sprint eine platte Kachel, bleibt sie 7 s verwirrt stehen (bereit). Dodos in Sichtweite laufen ihm im Gänsemarsch nach; bleibt es stehen oder taucht ab, wundern sie sich (Fragezeichen). Getestet mit Bildern: Runde, Schneise, Anstupsen und Fang, Schlange, Erschrecken und Abtauchen, verwirrte Ralle.
+- **Im Spiel (3. Dezember 2026, Strand-Karte):** `updateHippo` in `ClearingScene.js`. Runde: treibt in der Lagunenmitte (6–11 s), schwimmt zum Ufer, stapft auf gerader Linie zum nächsten Grasfleck (Weide), grast 11 s, stapft zurück, schwimmt zur Mitte. Sieht Bewegung nur bis 88 px; steht Ivy still auf seinem Weg (bis 26 px seitlich), stupst es sie an und schnuppert 8 s (bereit, Funkspruch beim ersten Mal); danach geht es 5 s lang an ihr vorbei. Bewegt sie sich nah, erschrickt es, rennt ins Wasser, platscht (Krach) und ist 10 s unter Wasser. Schneise: platte Kacheln 20 s (Gras flach und etwas breiter, richtet sich langsam auf), auch in der Schlange; Trampeln alle 3 s nur auf der eigenen Runde. Ralle: nur Trampeln und Platschen scheuchen sie (Ivys Schritte weiterhin nicht); trifft sie im Sprint eine platte Kachel, bleibt sie 7 s verwirrt stehen (bereit). Dodos in Sichtweite laufen ihm im Gänsemarsch nach; bleibt es stehen oder taucht ab, wundern sie sich (Fragezeichen). Getestet mit Bildern: Runde, Schneise, Anstupsen und Fang, Schlange, Erschrecken und Abtauchen, verwirrte Ralle.
 - **Größenvarianten später:** Seltene Varianten können größer oder kleiner sein. Dafür besser ein Größenfaktor je Tier im Spiel (Bild skalieren und alle Spielwerte wie Kopf, Ring, Note, Berührung mitrechnen) statt eigener Bilder je Größe. Die Spielwerte je Art (SPECIES) sind jetzt noch feste Zahlen für die Grundgröße.
 - **Gewohnheitstier:** Es geht immer dieselbe Runde: aus dem Wasser zur Weide, grasen, zurück ins Wasser. **Keine Suhle** (Andre, 3. Dezember 2026: der Gang durchs hohe Gras trägt das Tier, die Suhle bringt nichts dazu).
-- **Schneise:** Wo es durchs hohe Gras (und Schilf) stapft, drückt es das Gras platt; die Schneise richtet sich nach etwa 20 s wieder auf. So sieht man seinen Weg, und der Hinterhalt im Gras ist lesbar. Auch **in der Schlange** zieht es eine Schneise hinter Helena her.
-- **Trampeln ist Krach (Andre, 3. Dezember 2026):** Auf seiner eigenen Runde knackt und raschelt es beim Schneiseziehen regelmäßig (etwa alle 3 s im hohen Gras). Darauf reagieren die anderen Tiere wie auf jeden Krach (Schildkröte in den Panzer, Skink ins Loch, Lemur kommt herunter, Flughunde ziehen um, Ralle flitzt los). **In der Schlange** hinter Helena trampelt es **leise**.
+- **Schneise:** Wo es durchs hohe Gras (und Schilf) stapft, drückt es das Gras platt; die Schneise richtet sich nach etwa 20 s wieder auf. So sieht man seinen Weg, und der Hinterhalt im Gras ist lesbar. Auch **in der Schlange** zieht es eine Schneise hinter Ivy her.
+- **Trampeln ist Krach (Andre, 3. Dezember 2026):** Auf seiner eigenen Runde knackt und raschelt es beim Schneiseziehen regelmäßig (etwa alle 3 s im hohen Gras). Darauf reagieren die anderen Tiere wie auf jeden Krach (Schildkröte in den Panzer, Skink ins Loch, Lemur kommt herunter, Flughunde ziehen um, Ralle flitzt los). **In der Schlange** hinter Ivy trampelt es **leise**.
 - **Ralle und Schneise (Andre, 3. Dezember 2026):** Kommt eine flüchtende Ralle an eine frische Schneise, bleibt sie verwirrt am Rand stehen (Fragezeichen, etwa 5 s) und ist **bereit**. Danach dreht sie um und versteckt sich wieder. Das gibt zwei Wege:
   - *Von selbst:* Das wilde Flusspferd trampelt durch den Fleck, der Krach scheucht die Ralle auf, sie rennt in die Schneise und bleibt stehen. Man muss nur nah genug sein.
   - *Mit Absicht:* Hat man das Flusspferd schon in der Schlange, führt man es leise durchs Gras und schneidet der Ralle den Fluchtweg ab. Ein Grund, das Flusspferd zuerst zu holen.
-- **Hürde: Hinterhalt.** Es ist kurzsichtig und sieht **nur Bewegung**, und das nur nah (etwa 70). Man stellt sich auf seinen Weg und bleibt stehen. Es stapft heran, stupst Helena an, schnuppert (Fragezeichen) und ist bereit. Bewegt man sich, wenn es nah ist, erschrickt es: es rennt zurück, platscht ins Wasser (Krach) und bleibt 10 s unter Wasser. Weiter weg darf man sich zurechtstellen.
+- **Hürde: Hinterhalt.** Es ist kurzsichtig und sieht **nur Bewegung**, und das nur nah (etwa 70). Man stellt sich auf seinen Weg und bleibt stehen. Es stapft heran, stupst Ivy an, schnuppert (Fragezeichen) und ist bereit. Bewegt man sich, wenn es nah ist, erschrickt es: es rennt zurück, platscht ins Wasser (Krach) und bleibt 10 s unter Wasser. Weiter weg darf man sich zurechtstellen.
 - **Kein Futter** (sonst wäre der Hinterhalt überflüssig).
 - **In der Schlange:** langsam, braucht viele Laderaum-Plätze.
 - **Gestrichen (Andre, 3. Dezember 2026):** Suhle mit Leise-Sohlen; Stau mit der Schildkröte auf dem Pfad (zu unwahrscheinlich, zu wenig Wert). Ersetzt: Statt „platte Flecken sind kein Versteck“ (die Ralle nähme einfach den nächsten Fleck) bleibt die Ralle an der Schneise verwirrt stehen.
@@ -787,7 +933,7 @@ Gebaut sind 5 Arten: Dodo, Riesenschildkröte, Riesenskink, Kleiner Flughund und
 - Flughund-Zank: sie stehen unter der Palme und schauen hoch.
 - Makak klettert mit einer Frucht herunter: sie laufen hinterher (Futterneid).
 - Skink auf dem Sonnenfelsen: ein Dodo pickt daneben im Boden herum (der Skink stört sich nicht).
-Wirkung: meist nur Charakter; nebenbei landen Dodos woanders, manchmal näher bei Helena, manchmal weiter weg.
+Wirkung: meist nur Charakter; nebenbei landen Dodos woanders, manchmal näher bei Ivy, manchmal weiter weg.
 
 ### Die zwei neuen Karten
 
@@ -827,17 +973,17 @@ Alles läuft über **fünf gemeinsame Signale**, nicht über Sonderregeln je Paa
 
 | Signal | Wer sendet | Wer reagiert und wie |
 |---|---|---|
-| **Krach** | Ralle (Sprint), Flughunde (Zank), Papageien (Alarm), Flusspferd (Platscher), Helena (Geröll, Laub) | Schildkröte: in den Panzer. Skink: ins Loch. Flughunde: ziehen um (gebaut). Lemur: läuft zum Platz weg vom Krach. Papageien: Alarm (siehe unten). Ralle: flitzt los, wenn sie nicht hechelt. Dodos: haben keine Angst, schauen nur hin. |
+| **Krach** | Ralle (Sprint), Flughunde (Zank), Papageien (Alarm), Flusspferd (Platscher), Ivy (Geröll, Laub) | Schildkröte: in den Panzer. Skink: ins Loch. Flughunde: ziehen um (gebaut). Lemur: läuft zum Platz weg vom Krach. Papageien: Alarm (siehe unten). Ralle: flitzt los, wenn sie nicht hechelt. Dodos: haben keine Angst, schauen nur hin. |
 | **Neugier** | Ralle (Sprint), Flusspferd (Pfad) | Dodos watscheln der Ralle hinterher und wundern sich (gebaut). Hinter dem Flusspferd laufen sie im Gänsemarsch, wie Entenküken. |
-| **Futter** | Helena | Schildkröte, Flughunde, Dodos klauen, Makaken klauen (alles gebaut). **Keine neue Art kommt dazu.** |
+| **Futter** | Ivy | Schildkröte, Flughunde, Dodos klauen, Makaken klauen (alles gebaut). **Keine neue Art kommt dazu.** |
 | **Platz** | Flusspferd, Schildkröte, Lemur, folgende Tiere | Das Flusspferd drückt eine Schneise durchs hohe Gras und Schilf (auch in der Schlange, dort leise), sie richtet sich nach 20 s wieder auf. Eine flüchtende Ralle bleibt an einer frischen Schneise verwirrt stehen und ist bereit. Klettert der Lemur in eine Flughund-Palme, ziehen die Flughunde um. Folgende Tiere versperren Fluchtwege der Ralle (gebaut). |
 | **Rufe** | Rekorder, Papagei | Ein wilder Papagei kommt herunter, wenn der Rekorder unter seinem Baum einen fremden Ruf abspielt (Hürde). Ein gefangener Papagei plappert den zuletzt gehörten Ruf, und wilde Tiere dieser Art reagieren darauf (Lockvogel-Tabelle beim Breitschnabelpapagei). Rufe sind kein Krach. |
 
 **Kettenreaktion Papageien-Alarm:** Krach in ihrer Hörweite → der Schwarm kreischt und fliegt eine Runde → alle scheuen Tiere in großem Umkreis (~320) werden wachsam: Skink flieht, Schildkröte zieht sich zurück, Lemur und Ralle wechseln den Platz. Ein Verstärker, der die Reihenfolge wichtig macht. Holt man die Papageien zuerst, gibt es keinen Alarm mehr. Holt man sie zuletzt, muss man um sie herumschleichen.
-**Schlange (geändert am 4. Dezember 2026):** Ein gefangener Papagei ist ein Lockvogel. Steht Helena still, plappert er den zuletzt gehörten Ruf, und wilde Tiere dieser Art reagieren darauf (Tabelle beim Breitschnabelpapagei). Das ist kein Krach.
+**Schlange (geändert am 4. Dezember 2026):** Ein gefangener Papagei ist ein Lockvogel. Steht Ivy still, plappert er den zuletzt gehörten Ruf, und wilde Tiere dieser Art reagieren darauf (Tabelle beim Breitschnabelpapagei). Das ist kein Krach.
 **Schutz gegen Endlosschleifen:** Ein Tier reagiert auf seinen eigenen Krach nicht, und jede Reaktion hat eine kurze Sperrzeit (z. B. Papageien-Alarm höchstens alle 15 s).
 
-**Wechselwirkungen mit den Karten:** Geröll (Vulkan) und Laub (Wald) knacken. Hohes Gras und Schilf verstecken die Ralle und Helena. Dampfspalten (Vulkan) und Kalkfelsen (Hochgras) sind warm, dort liegt der Skink auch ohne Sonne. Lichtungen im Wald fangen Sonne für den Lemur. Wasser verschluckt das Flusspferd. Plateaus erreicht man nur über Rampen.
+**Wechselwirkungen mit den Karten:** Geröll (Vulkan) und Laub (Wald) knacken. Hohes Gras und Schilf verstecken die Ralle und Ivy. Dampfspalten (Vulkan) und Kalkfelsen (Hochgras) sind warm, dort liegt der Skink auch ohne Sonne. Lichtungen im Wald fangen Sonne für den Lemur. Wasser verschluckt das Flusspferd. Plateaus erreicht man nur über Rampen.
 
 ### Tageszeit und Wetter
 
@@ -848,9 +994,9 @@ Pro Lichtung werden Tageszeit und Wetter ausgewürfelt (meist Tag, etwa jede vie
 | | Wirkung auf alle | Aussehen |
 |---|---|---|
 | **Tag (Sonne / wechselhaft)** | Normalzustand (wechselhaft wie auf dem Vulkan gebaut) | wie jetzt |
-| **Nacht** | Tiere bemerken Helena später (Fluchtradien ×0,8). Rufe und Noten leuchten. | dunkelblau, Lichtkreis um Helenas Laterne, Glühwürmchen |
+| **Nacht** | Tiere bemerken Ivy später (Fluchtradien ×0,8). Rufe und Noten leuchten. | dunkelblau, Lichtkreis um Ivys Laterne, Glühwürmchen |
 | **Regen** | Krach reicht nur halb so weit (Regen übertönt ihn). Pfützen entstehen. | Regenschleier, dunkler Boden, Tropfenringe auf dem Wasser |
-| **Nebel** | Tiere sehen Helena spät (Fluchtradien ×0,7), hören aber normal (Leise-Sohlen bleiben wichtig). **Helena sieht selbst wenig:** um sie herum klar, weiter weg dichter Nebel, Tiere dort nur als graue Umrisse oder gar nicht; Rufe und Geräusche helfen beim Suchen. | Nebelbänke, die langsam ziehen |
+| **Nebel** | Tiere sehen Ivy spät (Fluchtradien ×0,7), hören aber normal (Leise-Sohlen bleiben wichtig). **Ivy sieht selbst wenig:** um sie herum klar, weiter weg dichter Nebel, Tiere dort nur als graue Umrisse oder gar nicht; Rufe und Geräusche helfen beim Suchen. | Nebelbänke, die langsam ziehen |
 
 **Grundregel (Andre, 4. Dezember 2026): Regen = Tiere hören schlechter, Nebel = Tiere sehen schlechter.** Was übers Hören läuft (Krach, Schritte, Alarm), ändert sich im Nebel nicht; was übers Sehen läuft (Fluchtradien, Futter sehen), ändert sich im Regen nicht. Nicht jede Art muss sich bei jedem Wetter ändern.
 
@@ -863,19 +1009,19 @@ Pro Lichtung werden Tageszeit und Wetter ausgewürfelt (meist Tag, etwa jede vie
 | Riesenskink | Sitzt an warmen Plätzen (Dampfspalte, Kalkfels) und döst gleich, ohne wachsame Phase. Er ist aber schwer zu sehen: Spurenscanner oder Laterne nötig. | Statt der Sonne kündigt der Kopf an: Er schaut erst aus dem Loch, dann kommt er auf den Fels (auch an warmen Plätzen). Er döst nur kurz (etwa 8 s), kriecht zurück, und es dauert eine Weile bis zum nächsten Mal. Man muss also in der Nähe warten. (Regen gibt es nur im Hochgras, auf dem Vulkan nicht.) | **Liegt draußen, döst aber nicht** (zu kühl), bleibt die ganze Zeit wachsam. Ohne Sohlen flitzt er erst später ins Loch (×0,7), **mit Leise-Sohlen** ist er wachsam fangbar. Man sieht ihn auf dem Fels erst aus der Nähe. | gebaut |
 | Kleiner Flughund | **Aktiv:** ein Paar mehr. Die Paare fliegen zwischen den Palmen umher und hängen nur kurz. Futter lockt beide sofort, ohne Weckzeit; man braucht zwei Früchte an verschiedenen Stellen, sonst gibt es Zank. Zieht bei Krach nicht um, er fliegt ohnehin. | Wickelt sich eng in die Flügel. Wacht nur von Futter auf, das nah liegt (kleinere Riechweite). Zieht bei Krach nicht um. | – (riecht Futter, der Geruch ändert sich im Nebel nicht) | – |
 | Rotralle | Sitzt länger still (flieht erst bei 70) und ruft ab und zu aus dem Gras (Note zeigt, in welchem Fleck sie sitzt). | **Kurze Sprints (Andre, 4. Dezember 2026):** Sie läuft nicht gern im Regen. Weiterhin 2 Fluchten bis außer Puste, aber jede ist kürzer: nur 1 Teilstrecke statt 1–2, etwa 110–180 weit statt 110–300 (sie bleibt in benachbarten Flecken). Ihr Sprint scheucht weniger weit, weil Krach im Regen nur halb so weit reicht. | **Schwer zu finden (Andre, 4. Dezember 2026):** Man sieht sie schlechter (das Gras wackelt seltener, Schnabel und Schwanz schauen kaum heraus), und sie flieht erst, wenn man relativ nah ist (Radius kleiner als 92). Man muss mehr suchen. | – |
-| Riesenlemur | Schläft hoch im Baum. Krach weckt ihn erst beim zweiten Mal. Unten ist er müde und bleibt länger sitzen (15 s statt 10 s). | Krach muss näher sein (Regen übertönt). Unten sitzt er kürzer, er will zurück ins Trockene (6 s statt 10 s). | Sieht Helena von oben erst spät. Unten hört er Schritte wie sonst, die Sohlen braucht man weiter. | Bei Sonnenmoment: sonnt sich auf einer Lichtung, ist bereit. |
-| Breitschnabelpapagei | Schläft. Es gibt keinen Alarm, dafür kommen sie auch nicht zum Nachplappern herunter, nur über den Geduldsweg. | Sitzt still und nass: kein Alarm, plappert aber gern (kommt schneller herunter). | Alarm wie sonst (Hören). Sie sehen Helena schlecht: **zum Nachplappern muss man näher an den Baum** (Vorspiel-Abstand kleiner). | – |
+| Riesenlemur | Schläft hoch im Baum. Krach weckt ihn erst beim zweiten Mal. Unten ist er müde und bleibt länger sitzen (15 s statt 10 s). | Krach muss näher sein (Regen übertönt). Unten sitzt er kürzer, er will zurück ins Trockene (6 s statt 10 s). | Sieht Ivy von oben erst spät. Unten hört er Schritte wie sonst, die Sohlen braucht man weiter. | Bei Sonnenmoment: sonnt sich auf einer Lichtung, ist bereit. |
+| Breitschnabelpapagei | Schläft. Es gibt keinen Alarm, dafür kommen sie auch nicht zum Nachplappern herunter, nur über den Geduldsweg. | Sitzt still und nass: kein Alarm, plappert aber gern (kommt schneller herunter). | Alarm wie sonst (Hören). Sie sehen Ivy schlecht: **zum Nachplappern muss man näher an den Baum** (Vorspiel-Abstand kleiner). | – |
 | Zwergflusspferd | **Aktiv:** geht seinen Pfad öfter und weiter (Weide ist weiter weg), ist länger an Land. | Hürde bleibt der Hinterhalt (an Land nicht einfach so fangbar). Grast länger (etwa 25 s statt 11 s) und treibt kürzer im Wasser, man hat also mehr Gelegenheiten. Erschreckt flieht es weiterhin ins Wasser, taucht aber nur etwa 5 s statt 10 s ab. Pfützen auf dem Pfad sind nur Optik (später vielleicht: Platschen durch Pfützen ist Krach). | Sieht Bewegung noch später (50). | Bei Sonne bleibt es länger in der Suhle oder im Wasser. |
 | Makaken | Schlafen zusammengekuschelt in einer Palme und klauen nichts. Die Nacht ist gut, um zu füttern. | Hocken unter Palmwedeln, klauen nur ganz nah (kleinerer Radius). | Sehen Futter spät (kleinerer Radius). | – |
 
 **Offen (Nebel):** Ralle und Flusspferd leben am Strand und im Hochgras, dort gibt es keinen Nebel. Ihre Nebel-Einträge gelten erst mit der Flusskarte, oder das Hochgras bekommt auch Nebel.
 **Wetter je Karte:** Strand: Sonne, Regen, Nacht. Wald: wechselhaft, Nebel, Regen, Nacht. Vulkan: wechselhaft, Nebel, Nacht. Hochgras: Sonne, wechselhaft, Regen, Nacht. Fluss: Regen, Nebel, Nacht.
-**Werkzeuge bleiben bei 3:** Futterbeutel, Leise-Sohlen und **Spurenscanner** (neu: zeigt Versteckte, also Skink im Loch, Ralle im Gras und Flusspferd unter Wasser). Die Laterne ist kein Werkzeug, Helena hat sie nachts von selbst dabei. Locktuch und Traumlicht kommen mit späteren Arten.
+**Werkzeuge bleiben bei 3:** Futterbeutel, Leise-Sohlen und **Spurenscanner** (neu: zeigt Versteckte, also Skink im Loch, Ralle im Gras und Flusspferd unter Wasser). Die Laterne ist kein Werkzeug, Ivy hat sie nachts von selbst dabei. Locktuch und Traumlicht kommen mit späteren Arten.
 **Wind** kommt später (Duft und Wittern), damit der erste Rundgang überschaubar bleibt.
 
 **Stand Regen (4. Dezember 2026):** `src/weather.js` (Wetter je Karte `WEATHERS`, zum Testen `?weather=rain`, im Screenshot-Werkzeug `--weather rain`; noch kein Auswürfeln, das kommt mit den Durchläufen). Aussehen: kühler, dunkler Schleier, schräg fallende Tropfen (Wind von links), Spritzer an Land, Ringe auf dem Meer und in Pfützen; Pfützen an festen Plätzen auf ebenem Boden (nicht im hohen Gras), sie wachsen in etwa 28 s. Krach reicht nur halb so weit (`makeNoise`). Funk beim Start: „Regen! …“. Gebaut je Art (Werte als `*_RAIN_*` in `ClearingScene.js`): Schildkröte (Rückzug ×0,7, Geduld 8 s, stapft alle 18–30 s zu einer Pfütze), Skink (nach 9–16 s Pause schaut der Kopf 2 s aus dem Loch, dann wie sonst heraus, döst nur 8 s), Ralle (eine Teilstrecke bis 180), Flusspferd (grast 25 s, treibt 3–5 s, taucht erschreckt 5 s ab), Lemur (sitzt unten 6 s), Flughund (riecht Futter nur bis 110, zieht bei Krach nicht um), Makaken (klauen nur bis 120), Dodos (stellen sich zu zweit oder dritt unter eine Palme oder einen großen Baum in bis zu 420 Entfernung, nur auf freier gerader Linie; nach Gänsemarsch oder Neugier gehen sie zurück), Flughund (eigenes Bild `flyingfox-sleepRain`: schmaler gewickelt, ein Flügel als Kapuze über Hinterkopf und Ohren, Tropfen auf den Flügeln, einer fällt von der Flügelspitze), Papagei (Krach löst keinen Alarm aus, einer kommt schon nach 10 s Stillstehen herunter statt nach 20 s). **Ton** kommt später für das ganze Spiel.
 
-**Stand Nebel (4. Dezember 2026):** `Fog` in `src/weather.js`, auf Wald und Vulkan (`?weather=fog`). Aussehen: um Helena ein klares, flaches Oval (etwa 95 weit klar, ab 245 dicht, Deckkraft 0,88), dahinter heller grauer Nebel, Tiere dort nur als Umrisse; weiche Nebelbänke ziehen langsam nach rechts; keine Möwen, keine Wolkenschatten. Hinweise (Noten, „!“, Ringe) liegen über dem Nebel. Funk beim Start: „Nebel, Helena! …“. Gebaut je Art (×0,7 = `FOG_SEE`): Schildkröte scheut später, Skink kommt heraus, döst nicht und flieht später (mit Leise-Sohlen fangbar), Ralle flieht später und raschelt seltener (5–9 s), Flusspferd sieht Bewegung erst ab 50, Papagei: Vorspielen nur bis 70 vom Baum, Makaken sehen Futter später, Dodos wandern weiter und rufen alle 6–11 s (Note über dem Nebel). Lemur: nichts zu ändern (sein Sehen zählt nur für den ersten Funkspruch), Flughund: keine Nebelwirkung.
+**Stand Nebel (4. Dezember 2026):** `Fog` in `src/weather.js`, auf Wald und Vulkan (`?weather=fog`). Aussehen: um Ivy ein klares, flaches Oval (etwa 95 weit klar, ab 245 dicht, Deckkraft 0,88), dahinter heller grauer Nebel, Tiere dort nur als Umrisse; weiche Nebelbänke ziehen langsam nach rechts; keine Möwen, keine Wolkenschatten. Hinweise (Noten, „!“, Ringe) liegen über dem Nebel. Funk beim Start: „Nebel, Ivy! …“. Gebaut je Art (×0,7 = `FOG_SEE`): Schildkröte scheut später, Skink kommt heraus, döst nicht und flieht später (mit Leise-Sohlen fangbar), Ralle flieht später und raschelt seltener (5–9 s), Flusspferd sieht Bewegung erst ab 50, Papagei: Vorspielen nur bis 70 vom Baum, Makaken sehen Futter später, Dodos wandern weiter und rufen alle 6–11 s (Note über dem Nebel). Lemur: nichts zu ändern (sein Sehen zählt nur für den ersten Funkspruch), Flughund: keine Nebelwirkung.
 
 ### Reihenfolge (Vorschlag)
 1. **Ebenholzwald + Riesenlemur:** baut nur auf dem Krach-System auf und braucht kein neues Gelände außer Laub und niedrigen Plätzen.
@@ -918,14 +1064,14 @@ Die Zuflucht ist auch ein Ort, an dem man sich kreativ ausleben kann.
 
 Daraus entsteht der Kreislauf: Was man auf Reisen findet, baut die Zuflucht aus, und die Zuflucht macht die nächste Reise besser.
 
-- **Helenas Baumhaus** (Vorschlag, wie das Haupthaus im Zoo): Vitrinen für Erinnerungsstücke der Endlinge, Fundstücke und Zierteile der Begleiter.
+- **Ivys Baumhaus** (Vorschlag, wie das Haupthaus im Zoo): Vitrinen für Erinnerungsstücke der Endlinge, Fundstücke und Zierteile der Begleiter.
 - **Noch offen:** Womit baut man (Baumaterial, Zeitenergie oder beides)? Andre hat dazu noch eine Idee.
 
 ### 7.2 Was es auf den Lichtungen außer Tieren gibt (Stand 3. Dezember 2026)
 Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
 
 **Fundstellen (entschieden, Andres Idee):** Funde liegen nicht einfach herum. Man sieht eine Stelle mit einem leichten Hinweis, geht hin, holt sein Werkzeug heraus und sieht erst danach, was man gefunden hat. Mit Seltenheitstabelle, wie beim Angeln.
-- Vorschlag Bedienung: eine **Kontext-Aktion** (E) wie beim Ruf-Rekorder; Helena zieht ein kleines Multi-Werkzeug von Prof. EZ aus dem Rucksack (Schaufel, Meißel, Spaten in einem). Kein Werkzeug im Gürtel, keine Geschicklichkeit, etwa 2 Sekunden, dann der Fund mit kurzer Enthüllung.
+- Vorschlag Bedienung: eine **Kontext-Aktion** (E) wie beim Ruf-Rekorder; Ivy zieht ein kleines Multi-Werkzeug von Prof. EZ aus dem Rucksack (Schaufel, Meißel, Spaten in einem). Kein Werkzeug im Gürtel, keine Geschicklichkeit, etwa 2 Sekunden, dann der Fund mit kurzer Enthüllung.
 - Vorschlag Hinweis: ab und zu ein kleines Glitzern oder eine Staubwolke über der Stelle.
 - Vorschlag Arten von Fundstellen (je Biom passend):
 
@@ -937,7 +1083,7 @@ Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
 | Pflanzenstelle | ausgraben | Ableger | seltener Ableger | Urzeitpflanze |
 
 - Pro Lichtung nur wenige Fundstellen (etwa 3–5), sie kommen nicht nach. Das Schild der Lichtung zeigt grob, was es dort gibt.
-- **Fundstücke aus der Geschichte** (Vorschlag): Logbuchseite über Dodos, verlorener Kompass eines Seefahrers. Sie kommen ins Tierbuch oder in Helenas Baumhaus und erzählen die Geschichte sanft weiter.
+- **Fundstücke aus der Geschichte** (Vorschlag): Logbuchseite über Dodos, verlorener Kompass eines Seefahrers. Sie kommen ins Tierbuch oder in Ivys Baumhaus und erzählen die Geschichte sanft weiter.
 
 **Baumaterial (entschieden):** passt zum Biom (Ebenholz, Korallenkalk, Basalt, Treibholz, Muscheln; später Mammut-Elfenbein). Daraus wird Deko im Stil der Epoche. Kommt in den Rucksack, belegt keinen Laderaum.
 
@@ -958,7 +1104,7 @@ Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
 **Grundsatz:** Zeigen statt erzählen. Spielen nach 10 Sekunden.
 
 1. **Erstes Bild:** Das Luftschiff bricht aus einem Wolkenwirbel über einer Tropeninsel hervor, dann der Titel. Dieses Bild erklärt „Zeitmaschine“ und „Luftschiff“.
-2. **Man steht schon auf der Lichtung.** Der Professor winkt von der Reling und zeigt in einer Bildblase auf einen Dodo und den Ruf-Rekorder. Der Robo-Papagei sitzt von Anfang an auf Helenas Schulter, zunächst nur als Figur ohne Knopf (siehe 4.9).
+2. **Man steht schon auf der Lichtung.** Der Professor winkt von der Reling und zeigt in einer Bildblase auf einen Dodo und den Ruf-Rekorder. Der Robo-Papagei sitzt von Anfang an auf Ivys Schulter, zunächst nur als Figur ohne Knopf (siehe 4.9).
 3. **Das Warum steht im Bild:** Rauch eines Feuers in der Ferne.
 4. Ruf aufnehmen, Dodos zum Aufzug führen, hochfahren.
 5. **Von der Reling sieht man**, wie das Feuer die Lichtung erreicht, auf der man gerade noch stand. Dieser eine Blick erklärt das ganze Spielprinzip.
@@ -1059,7 +1205,7 @@ Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
 ## 13. Stand des Spiels
 
 **Erste spielbare Lichtung (Mauritius)**, `npm run dev` → http://localhost:5176
-- Aufzug fährt mit Helena herunter, Funk von Prof. EZ („Two dodos, right next to you!“)
+- Aufzug fährt mit Ivy herunter, Funk von Prof. EZ („Two dodos, right next to you!“)
 - Laufen mit WASD/Pfeilen oder Tippen/Halten; Tippen auf einen Dodo läuft neben ihn
 - Figuren und Tiere im Spiel auf 80 % (`CS` in ClearingScene.js), Raster und Umgebung unverändert
 - **Aufnahme-Ritual nur bewusst:** nahe beim Dodo pulsiert ein leerer Aufnahme-Ring, gestartet wird mit der Aktionstaste (E/Leertaste) oder durch Antippen des Dodos (Dodo ruft dreimal, Ring füllt sich, blaue Note), dann Ruf abspielen → Freudensprung, Klangband, er folgt als Schlange. Weglaufen bricht ab, der Fortschritt bleibt.
@@ -1073,14 +1219,14 @@ Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
 - **Große Insel** (3. Dezember 2026, `maps/mauritius.cjs`): 58×58 Kacheln, rund 1300 Landkacheln (Zoo-Größe), aus Code mit festem Zufall: unregelmäßige Küste mit Buchten und Halbinsel, Strand und Wiesen im Wechsel, rund 60 Palmen (4 Arten, versetzte Windphase), Buschgruppen, Steine am Ufer, Dodo-Nester, Grasbüschel. Plattform am Nordrand, 3 Dodos (ein Paar und ein einzelner) und 2 Schildkröten im Palmenschatten. Boden in Stücken zu 1024 Weltpixeln (Tablet-Speicher). Standardkarte; die kleine Insel ist `?map=tutorial` und wird später das Tutorial.
 - **Höhenstufe** (`maps/terrain.cjs`): eine niedrige Stufe (16 Weltpixel). Zwei Plateaus im Inneren mit Klippenwänden wie an der Küste, etwas hellerer Oberfläche und Schattenlinie an der hinteren Kante. Rampen sind glatte Schrägen, 2–4 Kacheln breit, nur auf der sichtbaren Südseite. Hinauf und hinunter nur über Rampen (auch für Tiere und die Wegsuche, mit Abstand zu Kanten). Eine Schildkröte lebt auf einem Plateau, der einzelne Dodo auf dem anderen; die Schildkröte riecht nur Futter auf ihrer Höhe.
 - **Leben auf der Karte:** Flachwasser-Saum am Ufer schwingt in Wellen (kantig wie die Kacheln, unter dem Land gezeichnet), Blumen (Trochetia rot, dazu weiß und gelb), Schmetterlinge an den Blumen, Mückenschwärme an Büschen, ab und zu ein Möwenzug mit Schatten am Boden.
-- **Werkzeug in der Hand:** Helena trägt den gewählten Futterbeutel in der vorderen Hand (Hand-Position je Bild aus dem Bau); beim Aufnehmen ist er weg.
+- **Werkzeug in der Hand:** Ivy trägt den gewählten Futterbeutel in der vorderen Hand (Hand-Position je Bild aus dem Bau); beim Aufnehmen ist er weg.
 - **HUD oben links:** Tierarten der Karte mit Bild und „gerettet / vorhanden“.
-- **Wegsuche beim Antippen:** Helena läuft um Büsche, Palmen, Steine und die Reling herum (über die Rampe).
+- **Wegsuche beim Antippen:** Ivy läuft um Büsche, Palmen, Steine und die Reling herum (über die Rampe).
 - **Plattform** am Nordrand jeder Karte (Seile gehen übers Wasser), Reling ringsum, Rampe als Tor zur Insel.
 - Offen: Wie startet das Ritual bei Tieren, die mit Gadgets oder von Hand gefangen werden, und bei schnelleren Tieren? Erst lösen, wenn wir an eine Grenze stoßen.
 - Funk beim ersten Dodo, Hinweis, wenn beide folgen; wer zu früh auf die Plattform geht, hört „One dodo is still down there“
 - Alle auf der Plattform, kurz still stehen → Aufzug fährt hoch, Funk, Tafel „Clearing complete“ mit „Play again“
-- Dodos wandern um ihren Platz und schauen neugierig zu Helena; Palmen wiegen sich im Wind
+- Dodos wandern um ihren Platz und schauen neugierig zu Ivy; Palmen wiegen sich im Wind
 - Texte Englisch und Deutsch (nach Browser, `?lang=de`)
 
 **Technik**

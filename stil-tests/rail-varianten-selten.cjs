@@ -1,7 +1,7 @@
 // gewählt (4. Dezember 2026): S1, S4, E2, E4 als RARE in rail.cjs; verworfen: S2, S3, E1, E3 (und die ersten, nur
 // gefärbten seltenen: Andre fand sie zu ähnlich zur normalen Ralle)
 // Rotralle: Entwürfe für seltene und epische Varianten (Standbilder): stehend, rennend, im Gras versteckt und von hinten,
-// dazu alle zusammen in Spielgröße neben Helena. node rail-varianten-selten.cjs → rail-varianten-selten.svg (PNG mit Chrome)
+// dazu alle zusammen in Spielgröße neben Ivy. node rail-varianten-selten.cjs → rail-varianten-selten.svg (PNG mit Chrome)
 const fs = require('fs'), path = require('path');
 const { DEFS } = require('./chars.cjs');
 const girl = require('./girl.cjs');
@@ -49,7 +49,7 @@ ids.forEach((id, i) => {
     <g transform="translate(480 ${PH - 40}) scale(${BIG})">${D.idleBack(0)}</g>
     <text x="95" y="${PH - 8}" ${font} font-size="12" fill="#2C3A44">steht</text><text x="250" y="${PH - 8}" ${font} font-size="12" fill="#2C3A44">rennt</text><text x="380" y="${PH - 8}" ${font} font-size="12" fill="#2C3A44">im Gras</text><text x="485" y="${PH - 8}" ${font} font-size="12" fill="#2C3A44">hinten</text>`);
 });
-// letztes Feld: alle zusammen in Spielgröße (1,2-fach), mit Helena
+// letztes Feld: alle zusammen in Spielgröße (1,2-fach), mit Ivy
 let row = '';
 ids.forEach((id, i) => {
   D.setLook(VARIANTS[id].look);

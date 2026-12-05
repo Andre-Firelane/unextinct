@@ -91,7 +91,18 @@ function earArm(k, shoulder, sleeveCol, skin) {
     `<path d="M-1.5 -4.6 C-3.2 -2 -3.2 2 -1.5 4.4 C0.6 2.6 0.8 -2 -1.5 -4.6 Z" fill="${C.skinD}"/></g>`;
 }
 
-// o: bob, roll, near/far (Fußzustand), armNear/armFar, tail, ant, headRot, look, blink, glow, ear (0..1: Hand am Ohr)
+// Handschaufel (Multi-Werkzeug von Prof. EZ) in der Hand: Griff in der Hand, Blatt zeigt bei a = 0 nach unten,
+// negativ = nach vorn (rechts). dirt: Erdbrocken auf dem Blatt
+function trowel(hand, a, dirt) {
+  return `<g transform="translate(${f(hand[0])} ${f(hand[1])}) rotate(${f(a)}) scale(1.3)">` +
+    `<rect x="-1.3" y="-5" width="2.6" height="7" fill="#A06A36"/><rect x="-1.5" y="1.4" width="3" height="1.8" fill="#7E8B95"/>` +
+    `<path d="M-3.4 3 L3.4 3 L3 10.5 L0 14 L-3 10.5 Z" fill="#9AAAB4"/><path d="M-3.4 3 L0 3 L0 14 L-3 10.5 Z" fill="#C3CDD3"/>` +
+    (dirt ? `<path d="M-3.2 6 L-1 4.2 L2 4.6 L3.6 6.8 L2.4 9.4 L-1.6 9.6 Z" fill="#94683D"/><path d="M-1 4.2 L2 4.6 L1 6.4 L-1.8 6.2 Z" fill="#B98A57"/>` : '') +
+    '</g>';
+}
+
+// o: bob, roll, near/far (Fußzustand), armNear/armFar, tail, ant, headRot, look, blink, glow, ear (0..1: Hand am Ohr),
+// tool: { a, dirt } Handschaufel in der hinteren (vorn liegenden) Hand
 function pose(o) {
   const lx = o.look || 0;
   const eyes = o.blink
@@ -116,7 +127,7 @@ function pose(o) {
   ${leg(o.far, [4.5, -31.5 + o.bob], [4.5, -9], C.skinD, C.creamD, C.creamD)}
   ${leg(o.near, [-4.5, -29 + o.bob], [-4.5, -7], C.skin, C.cream, C.cream)}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
-    ${arm(o.armFar, [12.6, -61.5], C.tealD, C.skinD)}
+    ${arm(o.armFar, [12.6, -61.5], C.tealD, C.skinD)}${o.tool ? trowel(arm.last, o.tool.a, o.tool.dirt) : ''}
     <path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -28 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
     <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="${C.shortsL}"/>
     <path d="M-10 -63 L10 -63 L11 -37 L-11 -37 Z" fill="${C.teal}"/>
@@ -218,6 +229,25 @@ function reach(p) {
   });
 }
 
+// Graben (Schleife, 24 Bilder = ein Stich): in die Knie, weit nach vorn gebeugt, die Handschaufel in der vorderen Hand
+// sticht hinein (p 0 … 0.5) und hebt die Erde heraus (p 0.5 … 1, Brocken auf dem Blatt). Die andere Hand stützt sich
+// aufs Knie. Ohne freie Hand (HAND.near = null), damit der Futterbeutel im Spiel dabei verschwindet.
+function dig(p) {
+  const stab = 0.5 - 0.5 * Math.cos(TAU * p);            // 0 oben … 1 ganz drin (p = 0.5) … 0
+  const lift = p > 0.5 ? Math.sin(Math.PI * (p - 0.5) / 0.5) : 0;   // Herausheben
+  const roll = 24 + 4 * stab;
+  const s = pose({
+    bob: 9.5 + 1.5 * stab, roll,
+    near: STILL, far: STILL,
+    armNear: 0.9, armFar: 0.35 + 0.7 * stab - 0.9 * lift,
+    tool: { a: -15 + 12 * stab - 65 * lift - roll, dirt: p > 0.55 && p < 0.97 },
+    tail: 12 + 3 * Math.sin(TAU * p - 0.8), ant: 4 * Math.sin(TAU * p * 2),
+    headRot: 9 + 2 * stab, look: 1.6, blink: false, glow: 0.4,
+  });
+  HAND.near = null;
+  return s;
+}
+
 // ---- Rückansicht: Blick nach oben links (weg vom Betrachter) ----
 const DIR_B = [1, 0.3];                // Fuß schiebt in der Standphase zum Betrachter (unten rechts)
 const cycleB = footCycle({ ...WALK, TILT: -12 });
@@ -314,4 +344,5 @@ function idleBack(p) {
   });
 }
 
-module.exports = { SHOES, shoeLayer, HAND, pose, walk, idle, listen, record, reach, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, CELL: { CW: 90, CH: 120, FX: 50, FY: 110 } };
+module.exports = { SHOES, shoeLayer, HAND, pose, walk, idle, listen, record, reach, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
+  CELL: { CW: 90, CH: 120, FX: 50, FY: 110 }, CELLS: { dig: { CW: 110, CH: 120, FX: 50, FY: 110 } } };

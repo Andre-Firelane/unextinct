@@ -45,7 +45,7 @@ function sheet(name, N, cell, draw, defs = DEFS) {
 
 // ---- Figuren ----
 const ANIMS = {
-  girl: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24 },
+  girl: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, dig: 24 },
   dodo: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, call: 24, joy: 24, eat: 24 },
   tortoise: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, hide: 12, eat: 24, call: 24, joy: 24 },
   skink: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, doze: 48, call: 24, joy: 24 },

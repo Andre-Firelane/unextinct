@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const { portrait, C } = require('./prof.cjs');
 
-const L1 = 'Splendid, Helena! You rescued a dodo!';
+const L1 = 'Splendid, Ivy! You rescued a dodo!';
 const L2 = 'Dodos are the friendliest birds that ever waddled.';
 const N = 92;
 const IN = 10, T1 = [12, 38], T2 = [40, 66];

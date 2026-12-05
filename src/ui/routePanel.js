@@ -1,10 +1,12 @@
 // Wahl der nächsten Lichtung (plan.md 4.3): türkiser Hintergrund, 2 Karten. Jede zeigt die Belohnung oben, darunter Kartentyp,
 // Wetter und beide Arten mit Anzahl. Antippen oder 1/2 wählt, R würfelt neu (dieselben Würfel wie in der Kapsel).
-// Unten die bisher geretteten Tiere. Dazu die Schlusstafel des Durchlaufs.
+// Oben der Tank (Zeitenergie) mit den Kosten dieses Sprungs, unten die bisher geretteten Tiere.
+// Dazu die Schlusstafel des Durchlaufs (Tank leer: erreichte Lichtung, Rekord).
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { run, REROLLS } from '../supply.js';
-import { exp, rollCards, CLEARINGS } from '../expedition.js';
+import { exp, rollCards, nextCost } from '../expedition.js';
+import { tankHtml } from './tank.js';
 
 const animalImg = (sp, cls = '') => `<img class="${cls}" src="art/icon-${sp}.svg" alt="">`;
 
@@ -49,13 +51,17 @@ export function openRoute(onPick) {
   const el = document.createElement('div');
   el.className = 'route';
   document.getElementById('ui').append(el);
-  const { fit, off } = fitter(el, 660, 560);
+  const wide = exp.boni.cards > 2;        // Ralle (episch): 3 Karten
+  if (wide) el.classList.add('three');
+  const { fit, off } = fitter(el, wide ? 940 : 660, 640);
   const render = () => {
-    const dots = Array.from({ length: CLEARINGS }, (_, i) => `<i class="${i < exp.step ? 'past' : i === exp.step ? 'now' : ''}"></i>`).join('');
-    const dice = Array.from({ length: REROLLS }, (_, i) => `<span class="${i < run.rerolls ? '' : 'used'}">${ICONS.die}</span>`).join('');
+    const dots = Array.from({ length: exp.step + 1 }, (_, i) => `<i class="${i < exp.step ? 'past' : 'now'}"></i>`).join('');
+    const dice = Array.from({ length: run.maxRerolls || REROLLS }, (_, i) => `<span class="${i < run.rerolls ? '' : 'used'}">${ICONS.die}</span>`).join('');
     el.innerHTML = `<div class="route-in">
       <div class="steps">${dots}</div>
-      <h1>${t('routeTitle', exp.step + 1, CLEARINGS)}</h1><p>${t('routePick')}</p>
+      <h1>${t('routeTitle', exp.step + 1)}</h1><p>${t('routePick')}</p>
+      <div class="rtank"><div class="tank in">${tankHtml(exp.energy, nextCost())}</div>
+        ${exp.record ? `<span>${t('recordLine', exp.record)}</span>` : ''}</div>
       <div class="rcards">${cards.map(cardHtml).join('')}</div>
       <button class="reroll"${run.rerolls > 0 ? '' : ' disabled'}><span class="dice">${dice}</span>${t('reroll')}<kbd>R</kbd></button>
       ${savedHtml()}</div>`;
@@ -77,7 +83,7 @@ export function openRoute(onPick) {
     onPick(c);
   };
   const onKey = (e) => {
-    const n = { Digit1: 0, Digit2: 1, Numpad1: 0, Numpad2: 1 }[e.code];
+    const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
     if (n !== undefined) pick(n);
     else if (e.code === 'KeyR') reroll();
     e.stopPropagation(); e.preventDefault();
@@ -87,17 +93,18 @@ export function openRoute(onPick) {
   render();
 }
 
-// Ende des Durchlaufs: alle geretteten Tiere, „Neue Expedition“
+// Ende des Durchlaufs (Tank leer): erreichte Lichtung, Rekord, alle geretteten Tiere, „Neue Expedition“
 export function showRunDone(onNew) {
   const el = document.createElement('div');
   el.className = 'route';
   document.getElementById('ui').append(el);
   const { fit, off } = fitter(el, 660, 420);
   el.innerHTML = `<div class="route-in end">
-    <div class="steps">${Array.from({ length: CLEARINGS }, () => '<i class="past"></i>').join('')}</div>
-    <h1>${t('runDoneTitle')}</h1><p>${t('runDoneLine', exp.saved.length)}</p>
+    <div class="steps">${Array.from({ length: exp.step }, () => '<i class="past"></i>').join('')}</div>
+    <h1>${t('runDoneTitle')}</h1><p>${t('runDoneLine', exp.step, exp.saved.length)}</p>
+    <p class="rec">${exp.newRecord ? `<b>${t('newRecord')}</b>` : t('recordLine', exp.record)}</p>
     ${savedHtml()}
-    <button class="go">${t('newRun')}</button></div>`;
+    <button class="go">${t('toRefuge')}</button></div>`;
   const go = (e) => { e.preventDefault(); window.removeEventListener('keydown', onKey, true); off(); el.remove(); onNew(); };
   const onKey = (e) => { if (e.code === 'Enter' || e.code === 'Space') go(e); };
   el.querySelector('.go').addEventListener('click', go);

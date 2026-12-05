@@ -1,7 +1,7 @@
 // gewählt (4. Dezember 2026): S1, S3, E3, E4 (als RARE in tortoise.cjs); verworfen: S2 Sandpanzer, E1 Sattelrücken,
 // E2 Strahlen-Panzer (die Einstellungen bleiben hier zum Vergleich)
 // Riesenschildkröte: Entwürfe für seltene und epische Varianten (Standbilder), vorn und hinten groß, dazu alle zusammen in
-// Spielgröße neben Helena. node tortoise-varianten.cjs → tortoise-varianten.svg (PNG mit Chrome)
+// Spielgröße neben Ivy. node tortoise-varianten.cjs → tortoise-varianten.svg (PNG mit Chrome)
 const fs = require('fs'), path = require('path');
 const { DEFS } = require('./chars.cjs');
 const girl = require('./girl.cjs');
@@ -50,7 +50,7 @@ ids.forEach((id, i) => {
     <g transform="translate(410 ${PH - 40}) scale(${BIG * s})">${D.idleBack(0)}</g>
     <text x="130" y="${PH - 8}" ${font} font-size="12" fill="#2C3A44">vorn</text><text x="400" y="${PH - 8}" ${font} font-size="12" fill="#2C3A44">hinten</text>`);
 });
-// letztes Feld: alle zusammen in Spielgröße (1,2-fach), mit Helena
+// letztes Feld: alle zusammen in Spielgröße (1,2-fach), mit Ivy
 let row = '';
 ids.forEach((id, i) => {
   D.setLook(VARIANTS[id].look);

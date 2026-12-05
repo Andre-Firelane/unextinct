@@ -3,8 +3,8 @@
 // Grundregel: Regen = Tiere hören schlechter, Nebel = Tiere sehen schlechter.
 // Regen: Regenschleier, dunkleres Bild, Tropfen mit Spritzern, Ringe auf dem Wasser, Pfützen, die langsam entstehen.
 // Spielwirkung für alle: Krach reicht nur halb so weit (RAIN_NOISE, in makeNoise).
-// Nebel: um Helena herum klar, weiter weg dichter Nebel (Tiere dort nur als graue Umrisse), Nebelbänke ziehen langsam.
-// Hinweise (Noten, „!“, Ringe) liegen über dem Nebel. Spielwirkung: Tiere sehen Helena später (FOG_SEE).
+// Nebel: um Ivy herum klar, weiter weg dichter Nebel (Tiere dort nur als graue Umrisse), Nebelbänke ziehen langsam.
+// Hinweise (Noten, „!“, Ringe) liegen über dem Nebel. Spielwirkung: Tiere sehen Ivy später (FOG_SEE).
 
 // welches Wetter auf welcher Karte vorkommen kann (Nacht kommt später dazu)
 export const WEATHERS = {
@@ -185,7 +185,7 @@ export class Rain {
 }
 
 // ---------- Nebel ----------
-const FOG_CLEAR = 95;                        // so weit um Helena ist es fast klar …
+const FOG_CLEAR = 95;                        // so weit um Ivy ist es fast klar …
 const FOG_FULL = 245;                         // … ab hier ganz dicht
 const FOG_MAX = 0.88;
 const FOG_FLAT = 0.78;                        // Loch flacher als hoch (Schrägansicht)                         // Deckkraft des dichten Nebels (Tiere dahinter sind noch als Umrisse zu ahnen)
@@ -236,7 +236,7 @@ export class Fog {
   update(dt) {
     const s = this.s, v = s.cameras.main.worldView, g = s.girl;
     this.t += dt;
-    // Loch folgt Helena (Mitte etwas über den Füßen)
+    // Loch folgt Ivy (Mitte etwas über den Füßen)
     const cx = g.x, cy = g.y - 20, R = FOG_FULL, RY = FOG_FULL * FOG_FLAT;
     this.hole.setPosition(cx, cy).setDisplaySize(R * 2, RY * 2);
     const r = this.rim;

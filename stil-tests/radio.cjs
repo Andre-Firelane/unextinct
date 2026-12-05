@@ -25,7 +25,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   <div class="shadow"></div>
   <div class="box"></div>
   <div class="text">
-    <div class="l1">Splendid, Helena! You rescued a dodo!</div>
+    <div class="l1">Splendid, Ivy! You rescued a dodo!</div>
     <div class="l2">Dodos are the friendliest birds that ever waddled.</div>
   </div>
   <svg class="waves" viewBox="0 0 34 34">

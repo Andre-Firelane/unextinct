@@ -1,4 +1,4 @@
-// Robo-Papagei: 4 Entwürfe (Standbilder): sitzend, plappernd, Rundflug, Freude; dazu in Spielgröße auf Helenas Rucksack.
+// Robo-Papagei: 4 Entwürfe (Standbilder): sitzend, plappernd, Rundflug, Freude; dazu in Spielgröße auf Ivys Rucksack.
 // node robo-parrot-varianten.cjs → robo-parrot-varianten.svg (PNG mit Chrome)
 const fs = require('fs'), path = require('path');
 const { DEFS } = require('./chars.cjs');
@@ -10,7 +10,7 @@ const PW = 720, PH = 400, BIG = 3.4;
 const font = 'font-family="Trebuchet MS, Arial"';
 const branch = (w) => `<path d="M${-w} 1 L${w} -1 L${w} 5 L${-w} 7 Z" fill="#6E4E36"/><path d="M${-w} 1 L${w} -1 L${w} 1.6 L${-w} 3.4 Z" fill="#8A6648"/>`;
 const note = `<g fill="#7D8FA3"><ellipse cx="0" cy="0" rx="4" ry="3" transform="rotate(-20)"/><path d="M3 -1 L4 -16 L10 -13 L10 -11 L5.4 -13 L4.8 0 Z"/></g>`;
-// Helena mit dem Begleiter auf dem Rucksack (Rucksack-Oberkante bei x -13, y -65)
+// Ivy mit dem Begleiter auf dem Rucksack (Rucksack-Oberkante bei x -13, y -65)
 const onPack = (s = 0.62) => `${girl.idle(0)}<g transform="translate(-15 -64) scale(${s})">${R.stand.perch()}</g>`;
 let body = '';
 ids.forEach((id, i) => {

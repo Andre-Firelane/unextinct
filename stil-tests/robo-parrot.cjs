@@ -247,7 +247,7 @@ module.exports = { VARIANTS, VARIANT, pose, stand, K };
 
 
 // ---------- Bewegungen (Variante E4, gewählt am 4. Dezember 2026) ----------
-// Sitzt meist auf Helenas Schulter (girl.HAND.shoulder), schwirrt ab und zu kurz um sie herum (plan.md 4.9).
+// Sitzt meist auf Ivys Schulter (girl.HAND.shoulder), schwirrt ab und zu kurz um sie herum (plan.md 4.9).
 // Alle Abläufe sind Schleifen, außer lift (Abheben; rückwärts abgespielt = Landen).
 const { TAU, bump } = require('./rig.cjs');
 const ease = (p, a, b, c) => (p < a ? Math.sin(Math.PI / 2 * p / a) : p < b ? 1 : p < c ? Math.cos(Math.PI / 2 * (p - b) / (c - b)) : 0);

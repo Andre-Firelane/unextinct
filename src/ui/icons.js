@@ -87,6 +87,13 @@ export const ICONS = {
     <path d="M9 24 C3 24 3 16 9 15.5 C11 19 30 20 33 24 Z" fill="#7E8B95"/>
     <path d="M12 28 L10 34 M20 28 L18 36 M28 28 L26 34" stroke="#3E9E9A" stroke-width="2.4" stroke-linecap="round"/>`),
   fog: svg(`<path d="M5 12 L29 12 M10 19 L36 19 M4 26 L28 26 M12 33 L34 33" stroke="#9AAAB4" stroke-width="3.6" stroke-linecap="round"/>`),
+  // Zeitenergie: Bernstein-Kristall (gespeicherte Zeit, plan.md 3b.1)
+  energy: svg(`<path d="M20 3 L33 11 L33 29 L20 37 L7 29 L7 11 Z" fill="#E8B84E"/><path d="M20 3 L33 11 L33 29 L20 37 Z" fill="#C89436"/>
+    <path d="M20 20 L33 29 L20 37 L7 29 Z" fill="#B07A2A" opacity=".55"/><path d="M13 13 L20 9 L20 16 Z" fill="#F7E2A6"/>`),
+  // Graben (Fundstelle): kleiner Spaten im Erdhügel
+  dig: svg(`<path d="M4 34 L12 26 L22 24 L32 27 L37 34 Z" fill="#B98A57"/><path d="M22 24 L32 27 L37 34 L26 34 Z" fill="#94683D"/>
+    <path d="M24 4 L27 5 L21 23 L18 22 Z" fill="#A06A36"/><path d="M15 20 L24 23 L21 31 L13 28 Z" fill="#9AAAB4"/>
+    <path d="M15 20 L19.5 21.5 L17 29.5 L13 28 Z" fill="#C3CDD3"/><path d="M22 3 L29 5.4 L28.4 7.4 L21.4 5 Z" fill="#2C3A44"/>`),
   // Würfel (neu würfeln)
   die: `<svg viewBox="0 0 24 24" width="24" height="24"><rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="#FBF3E4" stroke="#2C3A44" stroke-width="2.2"/>
     <circle cx="8" cy="8" r="1.9" fill="#2C3A44"/><circle cx="16" cy="16" r="1.9" fill="#2C3A44"/><circle cx="12" cy="12" r="1.9" fill="#2C3A44"/></svg>`,

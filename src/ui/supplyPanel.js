@@ -16,7 +16,7 @@ export function openSupply(tools, onDone) {
     el.style.transform = `translate(-50%, -50%) scale(${k})`;
   };
   const render = () => {
-    const dice = Array.from({ length: REROLLS }, (_, i) => `<span class="${i < run.rerolls ? '' : 'used'}">${ICONS.die}</span>`).join('');
+    const dice = Array.from({ length: run.maxRerolls || REROLLS }, (_, i) => `<span class="${i < run.rerolls ? '' : 'used'}">${ICONS.die}</span>`).join('');
     el.innerHTML = `<div class="shadow"></div><div class="box"></div>
       <div class="in"><h1>${t('dropTitle')}</h1><p>${t('dropPick')}</p>
         <div class="cards">${cards.map((c, i) => {

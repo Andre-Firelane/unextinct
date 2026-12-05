@@ -54,7 +54,7 @@ ids.forEach((id, i) => {
     <text x="60" y="${PH - 8}" ${font} font-size="12" fill="#2C3A44">schläft</text><text x="185" y="${PH - 8}" ${font} font-size="12" fill="#2C3A44">wach</text>
     <text x="320" y="${PH - 8}" ${font} font-size="12" fill="#2C3A44">fliegt</text><text x="460" y="${PH - 8}" ${font} font-size="12" fill="#2C3A44">frisst</text>`);
 });
-// letztes Feld: alle zusammen in Spielgröße (1,2-fach), am Boden fressend, mit Helena
+// letztes Feld: alle zusammen in Spielgröße (1,2-fach), am Boden fressend, mit Ivy
 let row = '';
 ids.forEach((id, i) => {
   D.setLook(VARIANTS[id].look);

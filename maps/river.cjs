@@ -18,7 +18,7 @@ const make = (seed) => buildIsland({
   rampWidths: [2, 2],                // schmale Rampen: auf dem kleinen Plateau bleibt Wand für die Quelle
   extraSpots: { dodo: 6 },
   palette: { tops: TOPS, cliffL: '#A79070', cliffR: '#8C7759', foam: C.foam, surf: '#A5D7CB', shallow: C.shallow, deep: C.deep,
-    tallTop: '#4F7D62', leafBase: '#6F8A57' },
+    tallTop: '#4F7D62', leafBase: '#6F8A57', screeLeaves: true },
   tallColor: 'reed',
   grassy: ({ cd }, tx, ty) => cd(tx, ty) >= 3,
   color: ({ cd, nz, isHigh, rd, river }, tx, ty) => {
@@ -240,6 +240,18 @@ const make = (seed) => buildIsland({
     };
     if (d0) { const near = ring(d0, 120, 190); if (near) ring(d0, 420, 540); }
     void plateaus;
+  },
+  // Laub (mit leisen Lücken) unter ein paar Ebenholzbäumen am Ufer, weg vom Aufzug und vom Lemur: dort kann der
+  // Papageienschwarm sitzen, und wer zum Stillstehen hinwill, braucht die Leise-Sohlen
+  scree: ({ props, spots, lift, rnd, leafRing }) => {
+    const out = [], picked = [], d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    for (const p of props.filter((q) => q.kind === 'ebony')) {
+      if (picked.length >= 3 || d(p, lift) < 320 || (spots.lemur || []).some((l) => d(l, p) < 260) || picked.some((q) => d(q, p) < 260)) continue;
+      if (rnd() < 0.5) continue;
+      picked.push(p);
+      out.push(...leafRing(p));
+    }
+    return out;
   },
 });
 module.exports = make(SEEDS[0]);
