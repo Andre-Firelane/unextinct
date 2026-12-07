@@ -87,6 +87,9 @@ export const ICONS = {
     <path d="M9 24 C3 24 3 16 9 15.5 C11 19 30 20 33 24 Z" fill="#7E8B95"/>
     <path d="M12 28 L10 34 M20 28 L18 36 M28 28 L26 34" stroke="#3E9E9A" stroke-width="2.4" stroke-linecap="round"/>`),
   fog: svg(`<path d="M5 12 L29 12 M10 19 L36 19 M4 26 L28 26 M12 33 L34 33" stroke="#9AAAB4" stroke-width="3.6" stroke-linecap="round"/>`),
+  // Bernstein (Rucksack und Vorrat, plan.md 3b.1b): runder Tropfen, honigfarben, mit Lichtpunkt
+  amber: svg(`<path d="M20 4 C29 11 34 19 33 26 C32 33 26 37 20 37 C14 37 8 33 7 26 C6 19 11 11 20 4 Z" fill="#E0962E"/>
+    <path d="M20 4 C29 11 34 19 33 26 C32 33 26 37 20 37 Z" fill="#C77A1E"/><ellipse cx="15" cy="21" rx="3.5" ry="6" fill="#F6CC7A" transform="rotate(20 15 21)"/>`),
   // Zeitenergie: Bernstein-Kristall (gespeicherte Zeit, plan.md 3b.1)
   energy: svg(`<path d="M20 3 L33 11 L33 29 L20 37 L7 29 L7 11 Z" fill="#E8B84E"/><path d="M20 3 L33 11 L33 29 L20 37 Z" fill="#C89436"/>
     <path d="M20 20 L33 29 L20 37 L7 29 Z" fill="#B07A2A" opacity=".55"/><path d="M13 13 L20 9 L20 16 Z" fill="#F7E2A6"/>`),
@@ -97,5 +100,15 @@ export const ICONS = {
   // Würfel (neu würfeln)
   die: `<svg viewBox="0 0 24 24" width="24" height="24"><rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="#FBF3E4" stroke="#2C3A44" stroke-width="2.2"/>
     <circle cx="8" cy="8" r="1.9" fill="#2C3A44"/><circle cx="16" cy="16" r="1.9" fill="#2C3A44"/><circle cx="12" cy="12" r="1.9" fill="#2C3A44"/></svg>`,
+  pin: svg(`<rect x="5" y="6" width="30" height="24" fill="#8A6A48"/><rect x="7" y="8" width="26" height="20" fill="#B98A5A"/>
+    <rect x="9" y="10" width="8" height="10" fill="#F7EEDC"/><rect x="19" y="12" width="8" height="10" fill="#F2E4A6"/><rect x="13" y="18" width="8" height="8" fill="#CFE7E0"/>
+    <circle cx="13" cy="10.5" r="1.6" fill="#E9876D"/><circle cx="23" cy="12.5" r="1.6" fill="#E9876D"/><circle cx="17" cy="18.5" r="1.6" fill="#E9876D"/>`),
+  wissen: svg(`<path d="M6 8 L19 10 L19 33 L6 31 Z" fill="#3E9E9A"/><path d="M34 8 L21 10 L21 33 L34 31 Z" fill="#2E7C74"/>
+    <path d="M8 10.5 L17.5 12 L17.5 30.5 L8 29 Z M32 10.5 L22.5 12 L22.5 30.5 L32 29 Z" fill="#F7EEDC"/>
+    <path d="M10 15 L16 16 M10 19 L16 20 M10 23 L14 23.6 M24 16 L30 15 M24 20 L30 19 M24 24 L28 23.4" stroke="#7D8FA3" stroke-width="1.2"/>`),
+  wrench: svg(`<path d="M11 31 L24 18" stroke="#5D6F7A" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="14" r="7" fill="#5D6F7A"/>
+    <path d="M27 14 L33 8" stroke="#F7EEDC" stroke-width="4.5" stroke-linecap="round"/><circle cx="11" cy="31" r="2" fill="#E8B84E"/>`),
+  heart: `<svg viewBox="0 0 40 40"><circle cx="14" cy="15" r="8" fill="#E9876D"/><circle cx="26" cy="15" r="8" fill="#E9876D"/><path d="M6.5 18 L33.5 18 L20 33 Z" fill="#E9876D"/><circle cx="12" cy="13" r="2.6" fill="#F7B9A6"/></svg>`,
+  ball: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#4A90C8"/><rect x="7" y="17" width="26" height="5" fill="#FFF7EA"/><circle cx="20" cy="19.5" r="4" fill="#E8B84E"/></svg>`,
   lock: `<svg viewBox="0 0 20 20" width="18" height="18"><path d="M6 9 L6 6 A4 4 0 0 1 14 6 L14 9" fill="none" stroke="#2C3A44" stroke-width="2"/><rect x="4" y="9" width="12" height="9" fill="#2C3A44"/></svg>`,
 };

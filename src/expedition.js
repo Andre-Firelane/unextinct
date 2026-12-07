@@ -9,7 +9,7 @@
 import { HABITAT } from './maps.js';
 import { WEATHERS } from './weather.js';
 import { run, REROLLS } from './supply.js';
-import { crewBoni, addAnimals } from './collection.js';
+import { crewBoni, addAnimals, coreBonus, gainXp, coll, setAmber } from './collection.js';
 
 export const MAX_DROPS = 2;
 
@@ -19,8 +19,8 @@ export const MAX_DROPS = 2;
 // ?energy=20 setzt den Starttank (zum Testen).
 const START_ENERGY = Math.max(1, +new URLSearchParams(location.search).get('energy') || 8);
 export const jumpCost = (n) => Math.round(n * 2.5);   // 3, 5, 8, 10, 13, 15 … (Ziel: etwa 4 Lichtungen zum Einstieg, Andre)
-export const GAIN = { gentle: 1, complete: 1, rare: 1, epic: 3 };
-const DEPTH_ODDS = 0.12;                 // je Lichtung tiefer: so viel mehr Chance auf seltene und epische Tiere (Faktor)
+export const GAIN = { gentle: 1, complete: 1, rare: 1, epic: 2 };   // episch war 3 (zu viel mit Strahlend, Andre 7. Dezember 2026)
+const DEPTH_ODDS = 0.08;                 // je Lichtung tiefer: so viel mehr Chance auf seltene und epische Tiere (Faktor; war 0.12, plan.md 3b.12)
 const RECORD_KEY = 'unextinct.record';
 const loadRecord = () => { try { return +localStorage.getItem(RECORD_KEY) || 0; } catch { return 0; } };
 const EPIC_CHANCE = 0.2;                 // Karte „seltenes Tier“: so oft ist es sogar ein episches
@@ -37,15 +37,19 @@ export const exp = {
   record: loadRecord(),                  // tiefste erreichte Lichtung (bleibt gespeichert)
   newRecord: false,
   recorded: {},                          // aufgenommene Rufe (Art → true): gelten für den ganzen Durchlauf
-  toldSpark: false,                      // Prof. EZ hat den ersten Funken erklärt
+  toldSpark: false,                      // Prof. Noah hat den ersten Funken erklärt
   toldFind: false,                       // … die erste Fundstelle
   toldAmber: false,                      // … den ersten Bernstein
   boni: crewBoni(),                      // Boni der Crew (src/collection.js), fest für den ganzen Durchlauf
   gentleN: 0,                            // sanfte Fänge in diesem Durchlauf (für Sanftmut)
+  offer: null,                           // Karten an der Reling { step, cards }: bleiben, wenn man die Tafel schließt
 };
+// Bernstein im Rucksack (plan.md 3b.1b) ist der Vorrat der Zuflucht: der ganze Vorrat reist immer mit (Andre, 7. Dezember 2026),
+// am Zeitkern der Arche wirft man ein, was man braucht. Gespeichert wird sofort (nichts geht verloren, wenn die Seite zugeht).
+Object.defineProperty(exp, 'amber', { get: () => coll.amber, set: (v) => setAmber(v), enumerable: true });
 
 export function resetRun() {
-  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0 });
+  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null });
   Object.assign(run, { boni: {}, rerolls: REROLLS, drops: 0 });
 }
 
@@ -53,11 +57,11 @@ export function resetRun() {
 export function startRun() {
   resetRun();
   exp.boni = crewBoni();
-  exp.energy = START_ENERGY + exp.boni.tank;
+  exp.energy = START_ENERGY + exp.boni.tank + coreBonus();   // Zeitkern aus Qs Werkstatt
   run.rerolls = REROLLS + exp.boni.dice;
   run.maxRerolls = run.rerolls;
 }
-export const tankSize = (b = crewBoni()) => START_ENERGY + b.tank;
+export const tankSize = (b = crewBoni()) => START_ENERGY + b.tank + coreBonus();   // + Zeitkern aus Qs Werkstatt
 
 // ?maps=grassland,river: nur diese Kartentypen anbieten (zum Testen)
 const ONLY = (new URLSearchParams(location.search).get('maps') || '').split(',').filter((m) => HABITAT[m]);
@@ -102,7 +106,7 @@ function makeCard(reward, avoidMaps) {
       const opts = Object.keys(counts).filter((s) => s !== 'parrot');   // beim Schwarm fliegt einer davon
       if (!opts.length) continue;
       sp = pick(opts);
-      tier = Math.random() < EPIC_CHANCE ? 'epic' : 'rare';
+      tier = exp.step >= 2 && Math.random() < EPIC_CHANCE ? 'epic' : 'rare';   // episch erst ab der 3. Lichtung
     } else counts = rollCounts(map);
     if (!counts) continue;
     // Sonne und wechselhaft sind dasselbe Wetter, nur die Skinke brauchen die Wolken (sie kommen heraus, wenn die Sonne
@@ -118,7 +122,8 @@ function makeCard(reward, avoidMaps) {
 // Ralle (episch): 3 Karten; gibt es keine Kapsel mehr, ist die dritte noch einmal eine Wunsch-Art
 export function rollCards() {
   const n = exp.boni.cards;
-  const rewards = shuffle(['animals', 'rare', ...(exp.dropCards < MAX_DROPS ? ['drop'] : [])]).slice(0, n);
+  // Karte „seltenes Tier“ erst ab der 2. Lichtung (die erste ist Wunsch-Art oder Kapsel)
+  const rewards = shuffle(['animals', ...(exp.step >= 1 ? ['rare'] : []), ...(exp.dropCards < MAX_DROPS ? ['drop'] : [])]).slice(0, n);
   while (rewards.length < n) rewards.push('animals');
   const last = exp.played.length ? [exp.played[exp.played.length - 1].map] : [];
   const cards = [];
@@ -133,10 +138,13 @@ export function rollCards() {
 export const nextCost = () => jumpCost(exp.step + 1);
 export const gain = (n) => { exp.energy += n; };
 
-// Seltene und epische Tiere werden mit jeder Lichtung häufiger (base: Anteile auf der ersten Lichtung)
+// Seltene und epische Tiere werden mit jeder Lichtung häufiger. Am Anfang deutlich weniger (Andre, 7. Dezember 2026: im ersten
+// Durchlauf 1 episches und 6–7 seltene, zu viele): RAMP gilt für die Lichtungen 1–5 (Anteil von base, also von 15 % / 3 %),
+// danach wie bisher DEPTH_ODDS je Lichtung. Epische erst ab der 3. Lichtung.
+const RAMP = { rare: [0.25, 0.45, 0.65, 0.85, 1], epic: [0, 0, 0.35, 0.7, 1] };
 export const variantOdds = (base) => {
-  const k = 1 + DEPTH_ODDS * exp.step, luck = exp.boni.luck;   // Papagei: mehr Seltenes (zu 4/5 selten, 1/5 episch)
-  return { rare: base.rare * k + luck * 0.8, epic: base.epic * k + luck * 0.2 };
+  const i = Math.min(exp.step, 4), k = 1 + DEPTH_ODDS * Math.max(0, exp.step - 4), luck = exp.boni.luck;   // Papagei: mehr Seltenes (zu 4/5 selten, 1/5 episch)
+  return { rare: base.rare * RAMP.rare[i] * k + luck * 0.8, epic: base.epic * RAMP.epic[i] * k + luck * 0.2 };
 };
 
 export function startClearing(card) {
@@ -149,6 +157,7 @@ export function startClearing(card) {
 export function finishClearing(animals) {
   exp.saved.push(...animals);
   addAnimals(animals);                   // gleich speichern: auch wenn der Durchlauf abbricht, sind sie gerettet
+  gainXp();                              // Forscher auf der Arche sammeln Erfahrung (plan.md 3b.12)
   exp.played.push(exp.card);
   exp.step++;
   if (exp.step > exp.record) {
@@ -158,5 +167,15 @@ export function finishClearing(animals) {
   }
 }
 
-// Vorbei, wenn der Tank den nächsten Sprung nicht mehr schafft
-export const runOver = () => exp.energy < nextCost();
+// Unterwegs am Kartentisch umgesteckt (Andre, 7. Dezember 2026): die Boni gelten ab der nächsten Lichtung. Tank (Schildkröte)
+// und Würfel (Ralle) wirken nur beim Aufbruch, die bleiben bis zur nächsten Expedition, wie sie waren (sonst: rein, kassieren,
+// raus, wieder rein). Die Karten an der Reling sind schon gewürfelt (exp.offer); mehr Karten oder Glück zählen ab der nächsten Wahl.
+export function refreshBoni() {
+  const { tank, dice } = exp.boni;
+  exp.boni = { ...crewBoni(), tank, dice };
+}
+
+// Vorbei, wenn der Tank den nächsten Sprung nicht mehr schafft, auch nicht mit dem Bernstein im Rucksack
+export const runOver = () => exp.energy + exp.amber < nextCost();
+// Bernstein aus dem Rucksack in den Zeitkern: 1 Bernstein = 1 Energie
+export function throwAmber() { if (exp.amber <= 0) return false; exp.amber--; exp.energy++; return true; }

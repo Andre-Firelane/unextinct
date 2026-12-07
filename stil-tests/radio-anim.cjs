@@ -1,4 +1,4 @@
-// Funkfenster als Animation: hereinrutschen, Text tippt sich, Prof. EZ "spricht" (Schnauzer wippt, Brauen tanzen),
+// Funkfenster als Animation: hereinrutschen, Text tippt sich, Prof. Noah "spricht" (Schnauzer wippt, Brauen tanzen),
 // danach blinzelt er. Schreibt radio-frames/f-XXX.html (je ein Bild).
 const fs = require('fs'), path = require('path');
 const { portrait, C } = require('./prof.cjs');
@@ -59,7 +59,7 @@ function frame(k) {
   </svg>
   <div class="next"></div>
   <div class="face"><div class="s"></div><div class="f"><svg viewBox="0 0 100 100">${portrait({ must, mustRot, brow, tilt, blink })}</svg></div></div>
-  <div class="tag"><span class="pf">Prof.</span> EZ</div>
+  <div class="tag"><span class="pf">Prof.</span> Noah</div>
 </div>
 </body></html>`;
 }

@@ -12,14 +12,15 @@ import { MAPS, TEST_MAP, TEST_ISLE, clearingConfig, pickIsle } from '../maps.js'
 import { exp, startClearing, finishClearing, runOver, startRun, variantOdds, gain, GAIN, jumpCost } from '../expedition.js';
 import { Tank } from '../ui/tank.js';
 import { Finds, DIG_T } from '../finds.js';
-import { openRoute, showRunDone } from '../ui/routePanel.js';
-import { openRefuge } from '../ui/refugePanel.js';
+import { showRunDone } from '../ui/routePanel.js';
 import { confirmBox } from '../ui/confirm.js';
+import { AbortButton, askAbort } from '../ui/abort.js';
 import { Rain, Fog, pickWeather, RAIN_NOISE, FOG_SEE } from '../weather.js';
 import { bonus } from '../supply.js';
 import { toldMap, tellOnce } from '../told.js';
 import { SupplyDrop } from '../supplyDrop.js';
 import { openSupply, BoniBar } from '../ui/supplyPanel.js';
+import { preloadSounds, loadBigSounds, sfx, step, Loop, callAt, ANIMAL_SOUND } from '../sound.js';
 
 // Lichtung auf Mauritius (Karte aus src/maps.js: kleine Übungsinsel oder große Insel). Aufzug fährt herunter. Ruf aufnehmen,
 // Tiere rufen, sie folgen als Schlange, alle auf die Plattform, hochfahren. Ablauf wie in stil-tests/fang-szene.gif.
@@ -237,7 +238,8 @@ export class ClearingScene extends Phaser.Scene {
     this.cfg = this.card ? clearingConfig(this.card) : MAPS[this.mapId];
     // Insel (Bild und Plätze): im Durchlauf eine passende des Typs, auf der Testkarte die aus ?map=
     const maps = this.registry.get('art').maps;
-    this.isleId = this.card ? pickIsle(maps, this.card, exp.isles) : maps[TEST_ISLE] ? TEST_ISLE : this.mapId;
+    // an der Reling schon ausgesucht (card.isle: die Insel, die man im Wolkenloch gesehen hat)
+    this.isleId = this.card ? (this.card.isle && maps[this.card.isle] ? this.card.isle : pickIsle(maps, this.card, exp.isles)) : maps[TEST_ISLE] ? TEST_ISLE : this.mapId;
     if (this.card) exp.isles.push(this.isleId);
   }
 
@@ -246,6 +248,7 @@ export class ClearingScene extends Phaser.Scene {
     const RES = this.registry.get('RES');
     const cfg = this.cfg, md = art.maps[this.isleId];
     setMap(cfg, md);
+    preloadSounds(this);
     // wie viele Tiere je Art würfeln (Flughunde: ein Wurf je Paar, Papageien: jeder Vogel)
     const rolls = {};
     for (const a of ANIMALS) rolls[a.sp] = (rolls[a.sp] || 0) + 1;
@@ -462,7 +465,9 @@ export class ClearingScene extends Phaser.Scene {
     this.dropT = null;                  // Sekunden bis zur Ansage
     this.boniBar = new BoniBar(this.roster.el);
     // Tank der Arche oben rechts (nur im Durchlauf): Zeitenergie und die Kosten des nächsten Sprungs
-    this.tank = this.card ? new Tank(exp.energy, jumpCost(exp.step + 2)) : null;   // exp.step + 1 ist diese Lichtung
+    this.tank = this.card ? new Tank(exp.energy, jumpCost(exp.step + 2), exp.amber) : null;   // + Bernstein im Rucksack   // exp.step + 1 ist diese Lichtung
+    // Durchlauf abbrechen (src/ui/abort.js), jederzeit: Knopf unter dem Tank oder Esc
+    this.abortBtn = this.card ? new AbortButton(() => this.askAbort()) : null;
     // Fundstellen mit Bernstein (nur im Durchlauf, dort zählt die Energie): 0–3 Erdhügel
     const nFinds = FINDS_FORCE !== null ? +FINDS_FORCE
       : FINDS_N[0] + Math.floor(Math.random() * (FINDS_N[1] - FINDS_N[0] + 1)) + exp.boni.mounds;   // + Dodo (Spürsinn)
@@ -481,7 +486,14 @@ export class ClearingScene extends Phaser.Scene {
     this.input.on('pointermove', (p) => { if (p.isDown && !this.beltClosedByTap) this.pointTo(p, true); });
     this.input.on('pointerup', () => { this.beltClosedByTap = false; });
 
+    // Töne: Vogelgezwitscher (bei Regen leiser, dazu der Regen), Aufzug-Quietschen beim Fahren (src/sound.js)
+    this.amb = new Loop('amb_birds');
+    this.rainLoop = this.rain ? new Loop('amb_rain') : null;
+    this.liftLoop = new Loop('lift');
+    this.liftMoving = false;
+    loadBigSounds(this, () => { this.amb.to(this.rain ? 0.45 : 1, 2.5); if (this.rainLoop) this.rainLoop.to(1, 2.5); });
     this.events.once('shutdown', () => {
+      for (const l of [this.amb, this.rainLoop, this.liftLoop]) if (l) l.stop();
       this.scale.off('resize', onResize);
       removeAction();
       this.belt.destroy();
@@ -489,6 +501,7 @@ export class ClearingScene extends Phaser.Scene {
       this.roster.destroy();
       this.boniBar.destroy();
       if (this.tank) this.tank.destroy();
+      if (this.abortBtn) this.abortBtn.destroy();
       if (this.finds) this.finds.destroy();
       this.edgeMarkers.destroy();
       for (const c of this.isl.chunks) this.textures.remove(c.key);
@@ -942,6 +955,10 @@ export class ClearingScene extends Phaser.Scene {
       }
     }
     if (this.phase !== 'play') { this.idleGirl(dt); this.belt.close(); }
+    // Aufzug quietscht, solange er fährt
+    const liftMoving = this.phase === 'descend' || this.phase === 'rise';
+    if (liftMoving !== this.liftMoving) { this.liftMoving = liftMoving; this.liftLoop.to(liftMoving ? 1 : 0, liftMoving ? 0.3 : 0.6); }
+    for (const l of [this.amb, this.rainLoop, this.liftLoop]) if (l) l.update(dt);
     this.belt.el.style.display = this.phase === 'play' ? '' : 'none';
     this.updateWeather(dt);
     this.updateAnimals(dt);
@@ -978,7 +995,7 @@ export class ClearingScene extends Phaser.Scene {
   updateKeys() {
     const K = Phaser.Input.Keyboard.JustDown, k = this.keys;
     if (K(k.Q)) this.belt.toggle();
-    if (K(k.ESC)) this.belt.close();
+    if (K(k.ESC)) { if (this.belt.isOpen) this.belt.close(); else this.askAbort(); }   // Esc: erst Gürtel zu, dann Abbrechen
     if (K(k.F)) this.useRobo();
     ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'].forEach((n, i) => { if (K(k[n])) this.belt.pickIndex(i); });
   }
@@ -1040,6 +1057,14 @@ export class ClearingScene extends Phaser.Scene {
       g.anim = g.back ? 'walkBack' : 'walk';
       g.walkAcc += moved / (SPEED / (CADENCE * 12));
       g.frame = g.walkAcc;
+      // Schritt-Geräusch: zwei Schritte je Zyklus (12 Bilder); Aufzug-Boden aus Holz, Geröll und Laub wie Stein und deutlich
+      // lauter als Gras (die Aufnahme ist leiser, und dort hören einen die Tiere), Leise-Sohlen leiser
+      const sn = Math.floor(g.walkAcc / 6);
+      if (sn !== g.stepN) {
+        g.stepN = sn;
+        const lift = this.inLift(g);
+        step(lift ? 'wood' : ground ? 'stone' : 'grass', (this.isQuiet() ? 0.35 : 1) * (ground && !lift ? 2.6 : 1));
+      }
       g.still = 0;
       const last = g.trail[g.trail.length - 1];
       if (dist(g, last) > 0.5) { g.trail.push({ x: g.x, y: g.y }); if (g.trail.length > 600) g.trail.shift(); }
@@ -1126,14 +1151,17 @@ export class ClearingScene extends Phaser.Scene {
       // graben: Ivy hockt sich hin und sticht mit der Handschaufel (girl-dig, ein Stich je 24 Bilder), Erde fliegt;
       // dann steigt der Fund auf
       this.faceGirlTo(s.f);
-      if (g.anim !== 'dig') { g.anim = 'dig'; g.frame = 0; }
+      if (g.anim !== 'dig') { g.anim = 'dig'; g.frame = 0; g.digN = 0; }
       g.frame += dt * FPS;
+      const dn = Math.floor((g.frame + 14) / 24);   // Schaufel ganz drin bei Bild 12 je 24
+      if (dn !== g.digN) { g.digN = dn; sfx('dig', { detune: (Math.random() * 2 - 1) * 100 }); }
       this.finds.digging(s.f, dt);
       if (s.t >= DIG_T) {
         this.seq = null;
         g.anim = 'idle'; g.frame = 0;
         const f = s.f, found = this.finds.open(f, exp.boni);
-        this.time.delayedCall(500, () => this.addEnergy({ x: f.x, y: f.y - f.e + 10 }, found.n + exp.boni.amberPlus, found.kind));   // + Bernsteinnase
+        sfx('pop_2', { group: 'pop' });
+        this.time.delayedCall(500, () => this.addAmber({ x: f.x, y: f.y - f.e + 10 }, found.n + exp.boni.amberPlus + (found.kind === 'amber' ? 0 : exp.boni.amberBigPlus), found.kind));   // + Bernsteinnase
         if (!exp.toldAmber) { exp.toldAmber = true; radio(t('findAmber')); }
         else if (found.kind === 'amberInsect') radio(t('findInsect'));
       }
@@ -1149,7 +1177,7 @@ export class ClearingScene extends Phaser.Scene {
       this.faceGirlTo(a);
       g.anim = 'record'; g.frame += dt * FPS;
       this.recProgress[a.sp] = Math.min(1, s.t / REC_TIME);
-      for (const c of REC_CALLS) if (s.t >= c && !s.calls.includes(c)) { s.calls.push(c); a.callT = 0; }
+      for (const c of REC_CALLS) if (s.t >= c && !s.calls.includes(c)) { s.calls.push(c); a.callT = 0; if (ANIMAL_SOUND[a.sp]) sfx(ANIMAL_SOUND[a.sp]); }
       if (s.t >= REC_TIME + 0.4) { this.recorded[a.sp] = true; this.heard(a.sp); this.seq = { type: 'note', a, t: 0 }; }
     } else if (s.type === 'note') {
       this.faceGirlTo(a);
@@ -1171,6 +1199,7 @@ export class ClearingScene extends Phaser.Scene {
     const g = this.girl;
     this.heard(a.sp);
     this.robo.caught(a.sp);
+    if (ANIMAL_SOUND[a.sp]) sfx(ANIMAL_SOUND[a.sp]);
     if (a.sp === 'parrot') this.parrotCaught(a);
     if (a.sp === 'flyingfox' && a.pair && a.pair.state === 'wild') {
       // der andere erschrickt und fliegt davon, weit weg von hier
@@ -1190,7 +1219,7 @@ export class ClearingScene extends Phaser.Scene {
     this.roster.set(done);
     g.still = 0;
     const playing = () => this.phase === 'play';
-    // Lob beim ersten Tier einer Art; gibt es noch weitere, sagt Prof. EZ gleich dazu, dass jetzt Dagegenlaufen genügt
+    // Lob beim ersten Tier einer Art; gibt es noch weitere, sagt Prof. Noah gleich dazu, dass jetzt Dagegenlaufen genügt
     const more = this.animals.some((x) => x.sp === a.sp && x.state === 'wild');
     const nSame = this.followers.filter((x) => x.sp === a.sp).length;
     const first = { dodo: 'firstDodo', tortoise: 'firstTortoise', skink: 'firstSkink', flyingfox: 'firstFlyingfox', rail: 'firstRail', lemur: 'firstLemur', hippo: 'firstHippo', parrot: 'firstParrot' }[a.sp];
@@ -1219,6 +1248,13 @@ export class ClearingScene extends Phaser.Scene {
     if (v) this.addEnergy(a, GAIN[v.tier] + (v.tier === 'epic' ? b.epicPlus : b.rarePlus), v.tier, delay, delay ? -38 : 0);   // + Strahlend
   }
   // dy: zweiter Funke etwas höher, damit sie nicht übereinander liegen
+  // Bernstein geht in den Rucksack, nicht in den Tank (plan.md 3b.1b): eingeworfen wird am Zeitkern der Arche
+  addAmber(p, n, kind) {
+    exp.amber += n;
+    if (!this.tank) return;
+    const cam = this.cameras.main, wv = cam.worldView;
+    this.tank.spark((p.x - wv.x) * cam.zoom, (p.y - 40 - wv.y) * cam.zoom, n, kind);
+  }
   addEnergy(p, n, kind, delay = 0, dy = 0) {
     gain(n);
     const cam = this.cameras.main, wv = cam.worldView;
@@ -1387,6 +1423,7 @@ export class ClearingScene extends Phaser.Scene {
       if (a.bubbleT > 0) a.bubbleT -= dt;
       if (a.alertT > 0) a.alertT -= dt;
       if (a.scaredT > 0) a.scaredT -= dt * calmK();
+      this.animalSound(a, dt);
       if (a.peckT > 0) a.peckT -= dt;
       if (a.lureT > 0) a.lureT -= dt;
       if (a.joyT !== undefined && a.joyT < 2) a.joyT += dt;    // Freude, Noten und Klangband laufen nach dem Fang weiter
@@ -1896,7 +1933,7 @@ export class ClearingScene extends Phaser.Scene {
 
   // wird die Frucht gerade gefressen (dann lässt jeder andere sie liegen)?
   beingEaten(f) { return (f.eater && f.eater.mode === 'eat') || (f.dodo && f.dodo.mode === 'eat') || (f.bat && (f.bat.mode === 'eat' || f.bat.mode === 'quarrel')); }
-  // Futter wurde von einem Störenfried gefressen: beim ersten Mal je Art ein Satz von Prof. EZ
+  // Futter wurde von einem Störenfried gefressen: beim ersten Mal je Art ein Satz von Prof. Noah
   fruitStolen(kind) {
     if (this.told['stolen_' + kind] || this.phase !== 'play') return;
     this.told['stolen_' + kind] = true;
@@ -1932,14 +1969,35 @@ export class ClearingScene extends Phaser.Scene {
     }
   }
 
+  // Tierrufe (Ton): beim Erschrecken (alertT springt hoch) und ab und zu aus der Wildnis, leiser je weiter weg;
+  // der Dodo ruft mit eigener Animation (dodoCall), die Schildkröte nur beim Erschrecken, Fangen und Aufnehmen
+  animalSound(a, dt) {
+    const snd = ANIMAL_SOUND[a.sp];
+    if (!snd) return;
+    if (a.alertT > (a.alertPrev ?? 0) + 0.5 && this.phase === 'play') callAt(this, snd, a, { vol: 1.1 });
+    a.alertPrev = a.alertT;
+    if (a.sp === 'dodo' || a.sp === 'tortoise' || a.state !== 'wild' || this.phase !== 'play') return;
+    if ((a.sndT = (a.sndT ?? 4 + Math.random() * 16) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6, range: a.sp === 'flyingfox' || a.sp === 'rail' ? 700 : 520 }); a.sndT = 12 + Math.random() * 16; }
+  }
+
+  // Dodo-Ruf (Ton): ab und zu von selbst (alle 7–15 s, mit der Ruf-Animation callT), dazu beim Entdecken von Futter
+  // und beim Staunen (nur der Ton). Eigene Zähler sndT/sndLast, callT gehört der Animation.
+  dodoCall(d, dt, busy) {
+    const call = (vol) => { callAt(this, 'dodo', d, { vol }); d.sndLast = this.time_; d.sndT = 7 + Math.random() * 8; };
+    if (dt === undefined) { if (!(this.time_ - d.sndLast < 2.5)) call(1); return; }   // nicht gleich zweimal
+    if (d.sndT === undefined) d.sndT = 2 + Math.random() * 10;
+    if ((d.sndT -= dt) <= 0 && !busy && d.callT === undefined) { call(0.8); d.callT = 0; }
+  }
+
   updateDodo(d, dt) {
     const g = this.girl;
     const busy = this.seq && this.seq.a === d;
     d.moving = false;
+    if (this.phase === 'play') this.dodoCall(d, dt, busy);
     if (!busy && (d.mode === 'goto' || d.mode === 'eat')) { this.updateDodoFood(d, dt); return; }
     if (!busy && this.phase === 'play') {
       const f = this.dodoFood(d);
-      if (f) { d.mode = 'goto'; d.fruit = f; f.dodo = d; d.spot = null; d.wander = null; d.bubbleT = 1.6; d.bubbleKey = null; return; }
+      if (f) { d.mode = 'goto'; d.fruit = f; f.dodo = d; d.spot = null; d.wander = null; d.bubbleT = 1.6; d.bubbleKey = null; this.dodoCall(d); return; }
     }
     // neugierig: watschelt einer rennenden Ralle hinterher, bleibt vor dem Gras stehen und wundert sich
     if (!busy && (d.mode === 'curious' || d.mode === 'wonder')) { this.updateDodoCurious(d, dt); return; }
@@ -1968,6 +2026,7 @@ export class ClearingScene extends Phaser.Scene {
     if (this.fog && !busy && d.callT === undefined && (d.fogCallT = (d.fogCallT ?? Math.random() * 6) - dt) <= 0) {
       d.fogCallT = DODO_FOG_CALL[0] + Math.random() * (DODO_FOG_CALL[1] - DODO_FOG_CALL[0]);
       d.callT = 0; d.fogNote = true;
+      this.dodoCall(d);
     }
     if (busy) d.wander = null;
     if (d.wander) {
@@ -2035,6 +2094,7 @@ export class ClearingScene extends Phaser.Scene {
       // angekommen (oder kommt nicht weiter, z. B. Stufe): staunen
       if (v === 0 || dist(d, d.curTo) < 1 || d.modeT > 8) {
         d.mode = 'wonder'; d.modeT = 0; d.bubbleT = 2.2; d.bubbleKey = 'fx-bubbleWonder';
+        this.dodoCall(d);
       }
     } else {
       this.faceTo(d, d.curRail);
@@ -2047,7 +2107,7 @@ export class ClearingScene extends Phaser.Scene {
 
   // ---------- Wetter ----------
   // „wechselhaft“: Sonne und Wolken wechseln. Bei Wolken wird das Bild kühler und gedämpfter, Wolkenschatten ziehen über
-  // den Boden. Beim ersten Sonnenmoment mit Skinken auf der Karte meldet sich Prof. EZ.
+  // den Boden. Beim ersten Sonnenmoment mit Skinken auf der Karte meldet sich Prof. Noah.
   updateWeather(dt) {
     const w = this.weather;
     if (w.next !== undefined) {
@@ -2423,6 +2483,7 @@ export class ClearingScene extends Phaser.Scene {
     d.modeT = (d.modeT || 0) + dt;
     if (h.state !== 'wild' || !['toMeadow', 'home', 'flee', 'sniff'].includes(h.mode)) {
       d.mode = 'wonder'; d.modeT = 0; d.curRail = h; d.bubbleT = 2.2; d.bubbleKey = 'fx-bubbleWonder';
+      this.dodoCall(d);
       return;
     }
     const gap = (h.S.size + d.S.size) / 2 * CS + d.gooseK * d.S.size * CS * 0.95;
@@ -2841,7 +2902,7 @@ export class ClearingScene extends Phaser.Scene {
     a.outT = a.hideT > 0.01 ? 0 : (a.outT || 0) + dt;
     const canWalk = a.outT > 0.5;
     if (!this.told.tortoise && this.phase === 'play' && dG < 150) {
-      // Prof. EZ erklärt beim ersten Treffen den Gürtel (es sei denn, der Futterbeutel ist schon in der Hand)
+      // Prof. Noah erklärt beim ersten Treffen den Gürtel (es sei denn, der Futterbeutel ist schon in der Hand)
       this.told.tortoise = true;
       if (this.belt.held !== 'food') { radio(t('tortoiseIntro'), null, () => this.belt.held !== 'food'); this.belt.hint(true); }
     }
@@ -3361,15 +3422,29 @@ export class ClearingScene extends Phaser.Scene {
     return lines;
   }
 
+  // Durchlauf abbrechen: Rückfrage (das Spiel steht still), dann sofort in die Zuflucht. Die Tiere dieser Lichtung bleiben hier.
+  askAbort() {
+    if (!this.card || this.asking || !this.scene.isActive()) return;
+    this.asking = true;
+    this.target = null; this.route = [];
+    this.scene.pause();
+    askAbort(true, () => {
+      this.asking = false;
+      clearRadio();
+      this.scene.start('jump', { dir: 'home' });   // Heimfliegen: Zeitsprung zurück in die Gegenwart
+    }, () => { this.asking = false; this.scene.resume(); this.input.keyboard.resetKeys(); });
+  }
+
   // Im Durchlauf: Lichtung abschließen und die nächste wählen (türkise Tafel), nach der letzten die Schlusstafel
   nextRoute() {
     finishClearing(this.followers.map((a) => ({ sp: a.sp, variant: a.variant || null,
       tier: a.variant ? this.art.variants[a.sp][a.variant].tier : null })));
     this.scene.pause();
     clearRadio();
-    const go = (card) => { startClearing(card); this.scene.restart({ card }); };
-    if (runOver()) showRunDone(() => openRefuge(() => { startRun(); openRoute(go); }));   // Tank leer: Zuflucht, dann neu
-    else openRoute(go);
+    // weiter geht es auf der Arche (src/scenes/ArkScene.js): der Aufzug kommt im Unterdeck an, die nächste Lichtung wählt
+    // man an der Reling
+    if (runOver()) showRunDone(() => this.scene.start('jump', { dir: 'home' }));   // Tank leer: zurück in die Zuflucht
+    else this.scene.start('ark', { section: 'hold', arrive: true, fresh: this.followers.length });
   }
 
   showDone() {

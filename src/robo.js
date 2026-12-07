@@ -5,6 +5,7 @@
 // Bilder: stil-tests/robo-parrot.cjs (Variante E4), Sitzplatz je Bild aus dem Bau (art.json: girl-*.shoulders).
 
 import { bonus } from './supply.js';
+import { sfx } from './sound.js';
 
 const SCALE = 0.62;                 // Größe im Verhältnis zu Ivy
 const TRIP_EVERY = [15, 25];        // so lange sitzt er, dann ein Ausflug …
@@ -62,6 +63,7 @@ export class Robo {
     return true;
   }
   startRound() {
+    sfx('ping');                       // Pfeile erscheinen: Radar-Ping
     this.roundT = 0;
     this.once = null;
     if (this.state === 'sit' || this.state === 'land') this.takeOff('round');

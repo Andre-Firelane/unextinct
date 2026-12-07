@@ -1,4 +1,4 @@
-// Professor Ellis Zeppelin ("EZ"): Porträt fürs Funkfenster, Box 100x100, Blick schräg nach rechts.
+// Prof. Noah: Porträt fürs Funkfenster, Box 100x100, Blick schräg nach rechts.
 // Halbglatze mit weißen Büscheln, großer Zwirbelbart, buschige Brauen, dicke runde Brille, Funk-Headset, Laborkittel.
 const C = {
   ink: '#2C3A44', cream: '#F7EEDC', coat: '#FBF6EC', coatD: '#E3D9C6', teal: '#3E9E9A', tealD: '#2E7C74',

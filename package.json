@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "art": "node tools/build-art.cjs",
+    "sounds": "node tools/prepare-sounds.cjs",
     "predev": "node tools/build-art.cjs",
     "dev": "vite --port 5176 --strictPort",
     "prebuild": "node tools/build-art.cjs",

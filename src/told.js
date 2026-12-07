@@ -1,4 +1,4 @@
-// Funksprüche von Prof. EZ, die schon einmal kamen (Erklärungen, Lob beim ersten Tier einer Art, Wetter): im Browser
+// Funksprüche von Prof. Noah, die schon einmal kamen (Erklärungen, Lob beim ersten Tier einer Art, Wetter): im Browser
 // gespeichert, damit er sie nicht auf jeder Lichtung wiederholt. Was nur für die eine Lichtung gilt (Begrüßung mit den
 // Tieren der Karte, alle an Bord, seltenes Tier, Kapsel), läuft nicht hierüber. ?fresh vergisst alles (zum Testen).
 const KEY = 'unextinct.told';

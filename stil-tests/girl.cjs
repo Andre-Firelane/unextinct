@@ -1,6 +1,6 @@
 // Forscherin schräg von vorn (Blick nach rechts unten): eine Pose-Funktion, dazu Laufen und Ruhe.
 const { C } = require('./chars.cjs');
-const { TAU, f, bump, footCycle, STILL, ik, bone } = require('./rig.cjs');
+const { TAU, f, bump, footCycle, STILL, ik, squashKnee, bone } = require('./rig.cjs');
 
 // Längere Schritte (A) = ruhigere Schrittfolge bei gleichem Tempo; Hüfte sinkt nur wenig, damit die Knie nicht einknicken
 const WALK = { A: 10.5, STANCE: 0.55, LIFT: 3.2, TILT: 16 };
@@ -8,9 +8,11 @@ const DIR = [-1, -0.3];
 const cycle = footCycle(WALK);
 const TRAVEL = (2 * WALK.A) / WALK.STANCE;
 
-function leg(c, hip, base, skin, sock, sole) {
+// Beinlänge = Abstand Hüfte–Fuß im Stand + wenig Spiel: im Stehen fast durchgedrückt, beim Laufen nur leicht gebeugt
+const legLen = (hipY, base) => (Math.abs(base[1] - hipY) + 0.6) / 2;
+function leg(c, hip, base, skin, sock, sole, L) {
   const ankle = [base[0] + DIR[0] * c.u, base[1] + DIR[1] * c.u - c.lift];
-  const knee = ik(hip, ankle, 11.8, 12, +1);
+  const knee = ik(hip, ankle, L, L, +1);
   return bone(hip, knee, 5.2, 5, skin) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="2.5" fill="${skin}"/>` +
     bone(knee, ankle, 5, 4.6, skin) +
     `<g transform="translate(${f(ankle[0])} ${f(ankle[1])}) rotate(${f(c.tilt)})">` +
@@ -91,7 +93,7 @@ function earArm(k, shoulder, sleeveCol, skin) {
     `<path d="M-1.5 -4.6 C-3.2 -2 -3.2 2 -1.5 4.4 C0.6 2.6 0.8 -2 -1.5 -4.6 Z" fill="${C.skinD}"/></g>`;
 }
 
-// Handschaufel (Multi-Werkzeug von Prof. EZ) in der Hand: Griff in der Hand, Blatt zeigt bei a = 0 nach unten,
+// Handschaufel (Multi-Werkzeug von Prof. Noah) in der Hand: Griff in der Hand, Blatt zeigt bei a = 0 nach unten,
 // negativ = nach vorn (rechts). dirt: Erdbrocken auf dem Blatt
 function trowel(hand, a, dirt) {
   return `<g transform="translate(${f(hand[0])} ${f(hand[1])}) rotate(${f(a)}) scale(1.3)">` +
@@ -124,8 +126,8 @@ function pose(o) {
     <path d="M-19 -63 L-8 -66 L-8 -36 L-18 -38 Z" fill="${C.coralD}"/>
     <path d="M-19 -63 L-8 -66 L-7 -62 L-17 -60 Z" fill="${C.coral}"/>
   </g>
-  ${leg(o.far, [4.5, -31.5 + o.bob], [4.5, -9], C.skinD, C.creamD, C.creamD)}
-  ${leg(o.near, [-4.5, -29 + o.bob], [-4.5, -7], C.skin, C.cream, C.cream)}
+  ${leg(o.far, [4.5, -31.5 + o.bob], [4.5, -9], C.skinD, C.creamD, C.creamD, legLen(-31.5, [4.5, -9]))}
+  ${leg(o.near, [-4.5, -29 + o.bob], [-4.5, -7], C.skin, C.cream, C.cream, legLen(-29, [-4.5, -7]))}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
     ${arm(o.armFar, [12.6, -61.5], C.tealD, C.skinD)}${o.tool ? trowel(arm.last, o.tool.a, o.tool.dirt) : ''}
     <path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -28 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
@@ -251,9 +253,9 @@ function dig(p) {
 // ---- Rückansicht: Blick nach oben links (weg vom Betrachter) ----
 const DIR_B = [1, 0.3];                // Fuß schiebt in der Standphase zum Betrachter (unten rechts)
 const cycleB = footCycle({ ...WALK, TILT: -12 });
-function legB(c, hip, base, skin, sock, sole) {
+function legB(c, hip, base, skin, sock, sole, L) {
   const ankle = [base[0] + DIR_B[0] * c.u, base[1] + DIR_B[1] * c.u - c.lift];
-  const knee = ik(hip, ankle, 11.8, 12, -1);
+  const knee = squashKnee(hip, ankle, ik(hip, ankle, L, L, -1));
   return bone(hip, knee, 5.2, 5, skin) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="2.5" fill="${skin}"/>` +
     bone(knee, ankle, 5, 4.6, skin) +
     `<g transform="translate(${f(ankle[0])} ${f(ankle[1])}) rotate(${f(c.tilt)})">` +
@@ -277,8 +279,8 @@ function poseBack(o) {
   HAND.shoulder = bodyPt([-12, -63.5], o);          // Sitzplatz des Robo-Papageis (linke Schulter)
   return `
   <ellipse cx="0" cy="0" rx="16" ry="5.1" fill="${C.ink}" opacity="0.16"/>
-  ${legB(o.far, [4.5, -31.5 + o.bob], [4.5, -9], C.skinD, C.creamD, C.creamD)}
-  ${legB(o.near, [-4.5, -29 + o.bob], [-4.5, -7], C.skin, C.cream, C.cream)}
+  ${legB(o.far, [4.5, -31.5 + o.bob], [4.5, -9], C.skinD, C.creamD, C.creamD, legLen(-31.5, [4.5, -9]))}
+  ${legB(o.near, [-4.5, -29 + o.bob], [-4.5, -7], C.skin, C.cream, C.cream, legLen(-29, [-4.5, -7]))}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
     ${armB(o.armFar, [12.6, -61.5], C.tealD, C.skinD)}
     <path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -27 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>

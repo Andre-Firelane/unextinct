@@ -1,0 +1,1421 @@
+// Die begehbare Zuflucht im Berg (plan.md 7.0): Abschnitte (Höhle, Werkstatt, Felsvorsprung, Beobachtungshöhle, Tal)
+// aus maps/refuge.cjs, verbunden durch Türen. Läuft Ivy in eine Tür, wird abgeblendet und der nächste Abschnitt geladen.
+// Die geretteten Tiere (src/collection.js) leben in den Gehegen ihrer Art. Am Holo-Globus (Höhle) und am Abflug (Landekreis auf dem Felsvorsprung) öffnet
+// die Zuflucht-Tafel; „Aufbrechen“ startet die nächste Expedition.
+//
+// Tiefe (Zeichenreihenfolge): Hintergrund < Gehege (mit den Tieren; Ebene 0, Trennwand, Ebene 2) < Glaswände < Innenraum
+// (nach Fußpunkt, Ivy dazwischen nach ihrer Lage zu den Grundflächen der Möbel) < vorne (Schnittkanten, Reling).
+import Phaser from 'phaser';
+import { viewZoom } from '../view.js';
+import { radio, clearRadio } from '../ui/radio.js';
+import { lookOf as lookOfR } from '../looks.js';
+import { setAction, removeAction } from '../ui/actionHint.js';
+import { t } from '../text.js';
+import { arrivals, byId, coll, ensureVariants, FIELD, study, studyLeftOf, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, NAME_MAX, takeLevelUps, rById } from '../collection.js';
+import { openRefuge, openArrivals, openSpecies } from '../ui/refugePanel.js';
+import { tellOnce } from '../told.js';
+import { WissenHud } from '../ui/wissen.js';
+import { preloadSounds, loadBigSounds, step, stepAt, Loop, callAt, ANIMAL_SOUND } from '../sound.js';
+import { openWorkshop } from '../ui/qPanel.js';
+
+const FPS = 25, SPEED = 72, CADENCE = 1.9, CS = 0.8, WORKER_SPEED = 42, NAME_Y = 94;   // NAME_Y: Name über dem Kopf
+const D = { clouds: -1.1e6, bg: -1e6, pen0: -5e5, penMid: -5e5 + 1.5e4, pen2: -5e5 + 2e4, glass: -3e5, front: 5e5 };
+const SLIDE = [15, 30, 45, 60, 75];
+const PAD = 0.14;                       // Abstand zu Möbeln (Kacheln)
+// Tempo (Weltpixel/s) und besondere Ruhe-Animation je Art
+const SPX = {
+  dodo: { v: 22, extra: 'eat' }, tortoise: { v: 9, extra: 'eat' }, skink: { v: 12, extra: 'doze' }, rail: { v: 26 },
+  lemur: { v: 22, extra: 'sun' }, hippo: { v: 15, extra: 'graze' }, parrot: { fly: true }, flyingfox: { roost: true },
+};
+const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
+  parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'] };   // joy, hide, run …: Freude und Spielen
+
+const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
+const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
+const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+const inPoly = (pl, x, y) => {
+  let c = false;
+  for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) {
+    const [xi, yi] = pl[i], [xj, yj] = pl[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+const inEll = (h, x, y) => !!h && Math.hypot((x - h.e[0]) / h.e[2], (y - h.e[1]) / h.e[3]) < 1;
+const rand = (a, b) => a + Math.random() * (b - a);
+const owned = (sp) => coll.animals.some((a) => a.sp === sp);
+// Eingestellte Forscher (plan.md 7.0): jeder lebt in dem Abschnitt mit Gehegen, in dem die meisten Tiere seines Fachgebiets
+// sind (sonst abwechselnd); Prof. Noah steht am Kommandopult. Aussehen nach der id (eins von sechs, stil-tests/worker.cjs).
+function researchersIn(art, secId) {
+  const secs = Object.entries(art.refuge).filter(([, s]) => s.study && s.study.length).map(([id, s]) => ({ id, sps: new Set(s.study.map((q) => q.sp)) }));
+  if (!secs.length) return [];
+  const anyOwned = secs.filter((q) => [...q.sps].some(owned));
+  return coll.team.filter((r) => r.id !== 'ez').filter((r, i) => {
+    const score = (q) => coll.animals.filter((a) => q.sps.has(a.sp) && FIELD[a.sp] === r.field).length;
+    const best = Math.max(...secs.map(score));
+    const pool = best > 0 ? secs.filter((q) => score(q) === best) : anyOwned.length ? anyOwned : secs;
+    return pool[i % pool.length].id === secId;
+  });
+}
+const lookOf = (art, r) => lookOfR(r);   // src/looks.js: dasselbe Aussehen wie das Porträt auf den Tafeln
+
+export class RefugeScene extends Phaser.Scene {
+  constructor(key = 'refuge') { super(key); }   // die Arche (src/scenes/ArkScene.js) baut auf dieser Szene auf
+  // Abschnitte aus art.json (die Arche: art.ark)
+  secs() { return this.registry.get('art').refuge; }
+  // Aussehen der Leute in diesem Abschnitt (ihre Bögen werden geladen)
+  looksHere(art, sec) {
+    return [...(sec.workers || []).map((w) => w.look), ...researchersIn(art, this.secId).map((r) => lookOf(art, r)), ...(sec.study && sec.study.length ? ['keeper'] : [])];
+  }
+
+  // data.section: welcher Abschnitt; data.from: aus welchem Abschnitt man kommt (dann an dessen Tür);
+  // data.arrive: gerade mit der Arche angekommen (Ivy steht auf der Ablegestelle)
+  init(data) {
+    this.secId = (data && data.section) || 'ledge';
+    this.from = (data && data.from) || null;
+    this.arrive = !!(data && data.arrive);
+    this.phase = 'load';
+    this.grid = null;                     // Phaser nutzt die Szene beim Abschnittswechsel weiter: Wegraster neu
+    this.letterMark = null;
+    this.panelOpen = false;
+  }
+
+  // Tiere dieses Abschnitts: je Gehege die geretteten Tiere seiner Arten (mit Variante, wenn es ihre Bilder gibt)
+  animalsHere() {
+    const art = this.registry.get('art'), sec = this.secNow(), out = [];
+    // je Art nur die besten, so viele, wie das Gehege fasst (Ausbau bei Q, shownOf in collection.js)
+    for (const pen of sec.pens) for (const sp of pen.sp) {
+      shownOf(sp).forEach((a) => {
+        const v = a.variant && art.variants[sp] && art.variants[sp][a.variant];
+        out.push({ id: a.id, name: a.name, sp, pen, vk: v ? sp + a.variant : sp, size: v ? v.size || 1 : 1 });
+      });
+    }
+    return out;
+  }
+
+  preload() {
+    const art = this.registry.get('art'), RES = this.registry.get('RES');
+    ensureVariants(art.variants);
+    preloadSounds(this);
+    const sec = this.secs()[this.secId];
+    const sheets = new Set(['girl-idle', 'girl-idleBack', 'girl-walk', 'girl-walkBack', 'girl-reach', 'girl-record']);
+    const looks = this.looksHere(art, sec);
+    for (const lk of looks) for (const k of Object.keys(art.sheets)) if (k.startsWith(`w${lk}-`)) sheets.add(k);
+    for (const a of this.animalsHere()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', ...(ANIMS[a.sp] || [])]) sheets.add(`${a.vk}-${k}`);
+    // Ankunft auf dem Felsvorsprung: die neu geretteten Tiere (und ein Forscher, der sie abholt)
+    if (this.arriveScene()) {
+      for (const a of this.arrivers()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', 'idleGround', 'fly', 'flyBack']) sheets.add(`${a.vk}-${k}`);
+      for (const k of ['walk', 'walkBack', 'idle', 'idleBack']) sheets.add(`w${this.pickupLook()}-${k}`);
+    }
+    for (const k of sheets) if (art.sheets[k] && !this.textures.exists(k)) this.load.svg(k, `art/${k}.svg`, { scale: RES });
+    for (const L of sec.layers) for (const c of L.chunks) if (!this.textures.exists(c.key)) this.load.svg(c.key, `art/${c.key}.svg`, { scale: Math.min(RES, 2) });
+    for (const s of sec.sprites) if (this.showSprite(s) && !this.textures.exists(s.key)) this.load.svg(s.key, `art/${s.key}.svg`, { scale: RES });
+    const bar = document.getElementById('loading');
+    if (bar) {
+      bar.classList.remove('gone');
+      const fill = bar.querySelector('.fill');
+      const set = (v) => { fill.style.width = `${Math.round(10 + 90 * v)}%`; };
+      set(0);
+      this.load.on('progress', set);
+      this.load.once('complete', () => { this.load.off('progress', set); set(1); bar.classList.add('gone'); });
+      if (!this.load.list.size) bar.classList.add('gone');
+    }
+  }
+  // Abschnittsdaten mit den Gehegen in ihrer Ausbaustufe (polys: Umriss je Stufe)
+  secNow() {
+    const sec = this.secs()[this.secId];
+    return { ...sec, pens: sec.pens.map((q) => (q.polys ? { ...q, poly: q.polys[Math.min(penLevel(q.id), q.polys.length - 1)] } : q)) };
+  }
+  // Holo-Tafeln: gerettete Art zeigt das Tier, sonst den Umriss mit „?“. Gehege: Pflanzen, die beim Ausbau weichen
+  // (cond.below: nur unter dieser Stufe), Einrichtung, die dazukommt (cond.min: ab dieser Stufe)
+  showSprite(s) {
+    const c = s.cond;
+    if (!c) return true;
+    if (c.pen) return c.below !== undefined ? penLevel(c.pen) < c.below : penLevel(c.pen) >= c.min;
+    return c.owned === owned(c.sp);
+  }
+
+  create() {
+    this.art = this.registry.get('art');
+    this.RES = this.registry.get('RES');
+    this.S = this.art.sheets;
+    const R = this.RES;
+    for (const [name, m] of Object.entries(this.S)) {
+      if (!this.textures.exists(name)) continue;
+      const tex = this.textures.get(name);
+      if (tex.has(0)) continue;
+      for (let i = 0; i < m.N; i++) tex.add(i, 0, (i % 12) * m.CW * R, Math.floor(i / 12) * m.CH * R, m.CW * R, m.CH * R);
+    }
+    const sec = this.sec = this.secNow();
+    this.cameras.main.setBackgroundColor(sec.sky || '#24221F');
+
+    // Ebenen und Bilder
+    this.layerImgs = {};   // Bilder je Ebene (die Arche bewegt ihre Wolkendecke)
+    for (const L of sec.layers) for (const c of L.chunks) (this.layerImgs[L.name] = this.layerImgs[L.name] || []).push(this.add.image(c.x, c.y, c.key).setOrigin(0, 0).setScale(1 / Math.min(R, 2)).setDepth(D[L.name] ?? D.bg));
+    this.room = [];
+    this.penFoot = [];
+    this.roostDepth = D.pen0;
+    for (const s of sec.sprites) {
+      if (!this.showSprite(s)) continue;
+      const d = s.kind === 'ground' ? D.bg + 1 : s.kind === 'pen' ? (s.layer === 2 ? D.pen2 : D.pen0) + s.depth : s.depth;   // ground: flach, kommt mit dem Ausbau
+      this.add.image(s.x, s.y, s.key).setOrigin(0, 0).setScale(1 / R).setDepth(d);
+      if (s.kind === 'room') this.room.push(s);
+      else if (s.foot) this.penFoot.push(s.foot);
+      if (s.tag === 'roost') this.roostDepth = d + 1;
+    }
+    this.blockers = this.room.filter((s) => s.foot).map((s) => s.foot);
+    this.setupGates();
+    this.markLetters();
+    // Schilder über offenen Durchgängen ohne Tür, Namen über den Leuten, die man ansprechen kann
+    for (const d of sec.doors) if (d.label) { const w = toW(...d.label.at); this.sign(w.x, w.y - d.label.z, `${t('room_' + d.to)} ▸`); }
+    // Leute zum Ansprechen (Q): Beschriftung mit Taste, nicht nur Name
+    for (const n of sec.names || []) { const w = toW(...n.at); this.sign(w.x, w.y - n.z - 96, t(n.key), 'act'); }
+    // alles, womit man etwas tun kann, ist beschriftet (Andre): Holo-Globus (planen), Abflug (Landekreis), Pinnwand.
+    // Ausnahme Holo-Tafeln: davon stehen zu viele in einem Raum, die Schilder würden alles zudecken
+    for (const s of this.room) if (s.tag === 'plan') this.sign(s.x + s.w / 2, s.y - 8, t('lblPlan'), 'act');
+    for (const sp of sec.spots || []) if (sp.sign) { const w = toW(...sp.sign.at); this.sign(w.x, w.y - sp.sign.z, t(sp.sign.key), 'act'); }
+    for (const sp of sec.spots || []) if (sp.board) { const [at, u0, u1, , z1] = sp.board, w = toW(at, (u0 + u1) / 2); this.sign(w.x, w.y - z1 - 44, t('actPin'), 'act'); }
+
+    // Ivy: an der Tür, durch die sie kommt; nach der Reise auf der Ablegestelle; sonst am Startpunkt
+    const door = this.from && sec.doors.find((d) => d.to === this.from);
+    const st = door ? door.spawn : this.arrive && sec.pad ? sec.pad : sec.start;
+    const p = toW(...st);
+    this.girl = { x: p.x, y: p.y, back: !!door && false, mirror: false, anim: 'idle', frame: 0, walkAcc: 0,
+      img: this.add.image(p.x, p.y, 'girl-idle', 0).setScale(CS / R) };
+    if (door) { const c = toW((door.zone[0] + door.zone[2]) / 2, (door.zone[1] + door.zone[3]) / 2); this.girl.mirror = c.x > p.x; }
+    this.armed = false;                 // Türen erst, wenn sie einmal aus allen Türflächen heraus ist
+    this.leaving = false;
+
+    this.setupAnimals();
+    this.setupWorkers();
+    this.setupResearchers();
+    this.setupKeeper();
+    this.setupHud();
+
+    // Kamera folgt einem Punkt etwas über Ivy
+    const cam = this.cameras.main;
+    this.camPt = this.add.zone(p.x, p.y - 40, 1, 1);
+    const fit = () => {
+      cam.setZoom(viewZoom());
+      const b = sec.bounds;
+      cam.setBounds(b.x, b.y, b.w, b.h);
+    };
+    fit();
+    cam.startFollow(this.camPt, true, 0.12, 0.12);
+    cam.centerOn(p.x, p.y - 40);
+    this.scale.on('resize', fit);
+    cam.fadeIn(250, 0, 0, 0);
+
+    // Steuerung wie auf den Lichtungen
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE');
+    this.target = null; this.route = [];
+    this.actionQueued = false;
+    this.input.on('pointerdown', (q) => this.pointTo(q));
+    this.input.on('pointermove', (q) => { if (q.isDown) this.pointTo(q); });
+    this.panelOpen = false;
+
+    // Töne: Schritte je nach Boden (Gänge im Berg hallen, Felsvorsprung Stein, Habitat außen Holzdeck); draußen Vögel (src/sound.js)
+    const snd = this.soundsHere();
+    this.ground = snd.ground;
+    this.amb = snd.amb ? new Loop(snd.amb) : null;
+    this.arkHum = snd.hum ? new Loop('amb_ark') : null;
+    loadBigSounds(this, () => {
+      if (this.amb) this.amb.to(snd.ambVol, 1.2);
+      if (this.arkHum) { this.arkHum.to(snd.hum, 0.2); if (snd.humFade) this.time.delayedCall(1500, () => this.arkHum.to(0, 5)); }
+    });
+    this.events.once('shutdown', () => {
+      if (this.amb) this.amb.stop();
+      if (this.arkHum) this.arkHum.stop();
+      this.scale.off('resize', fit);
+      removeAction();
+      this.hud.destroy();
+      // Bilder dieses Abschnitts wieder freigeben (Tablet-Speicher); Figuren-Bögen bleiben
+      for (const L of sec.layers) for (const c of L.chunks) this.textures.remove(c.key);
+      for (const s of sec.sprites) if (this.textures.exists(s.key)) this.textures.remove(s.key);
+    });
+    window.__state = this;
+    this.phase = 'play';
+    this.intro();
+  }
+  // Wissen: Anzeige oben rechts; zurück von einer Expedition: Übriges vom letzten Besuch gutschreiben, Vorrat neu
+  setupHud() {
+    const away = this.arrive ? beginStay() : 0;
+    this.hud = this.wissen = new WissenHud(coll.wissen - away);
+    if (away) this.time.delayedCall(900, () => this.wissen.spark(this.scale.width / 2, this.scale.height * 0.4, away));
+  }
+  // Töne: Schritte je nach Boden (Gänge im Berg hallen, Felsvorsprung Stein, Habitat außen Holzdeck); draußen Vögel (src/sound.js);
+  // gerade mit der Arche gelandet: ihr Propeller-Brummen klingt langsam aus
+  soundsHere() {
+    const birds = { valley: 0.8, ledge: 0.4 }[this.secId];
+    return { ground: { ledge: 'stone', valley: 'wood' }[this.secId] || 'hall', amb: birds ? 'amb_birds' : null, ambVol: birds,
+      hum: this.secId === 'ledge' ? 0.35 : 0, humFade: false };   // Schiffsbrummen: an Bord (ArkScene) und hier am Arche-Anleger
+  }
+  // was nach dem Betreten zuerst passiert
+  intro() {
+    if (this.arriveScene()) this.setupArrival();
+    else if (coll.arrivals.length) this.time.delayedCall(300, () => this.openArrivals());
+    else if (coll.levelUps.length) this.time.delayedCall(400, () => this.tellLevelUps());
+    else if (tellOnce('refugeHello')) this.time.delayedCall(400, () => radio(t('refugeHello')));
+  }
+
+  // ---------- Welt ----------
+  walkable(x, y) {
+    const { tx, ty } = toT(x, y), W = this.sec.walk;
+    // Türen sind immer begehbar (sie liegen am Rand, oft knapp außerhalb der Bodenfläche)
+    if (this.sec.doors.some(({ zone: z }) => tx >= z[0] && tx <= z[2] && ty >= z[1] && ty <= z[3])) return true;
+    if (!this.inRoom(tx, ty)) {
+      // Durchgang an einem Tor oder im Gehege (nicht ins Wasser, nicht in Felsen und Bäume)
+      const link = this.linkAt(tx, ty), pen = this.penAt(tx, ty);
+      if (!link && !pen) return false;
+      if (pen && (inEll(pen.hole, tx, ty) || inEll(pen.water, tx, ty))) return false;
+      for (const f of this.penFoot) if (tx > f[0] - PAD && tx < f[2] + PAD && ty > f[1] - PAD && ty < f[3] + PAD) return false;
+      return true;
+    }
+    if ((W.holes || []).some((h) => inEll(h, tx, ty))) return false;
+    for (const f of this.blockers) if (tx > f[0] - PAD && tx < f[2] + PAD && ty > f[1] - PAD && ty < f[3] + PAD) return false;
+    return true;
+  }
+  inRoom(tx, ty) {
+    const W = this.sec.walk;
+    return (W.rects || []).some(([a, b, c, d]) => tx >= a && tx <= c && ty >= b && ty <= d) || (W.polys || []).some((pl) => inPoly(pl, tx, ty));
+  }
+  linkAt(tx, ty) { return (this.sec.gates || []).find((G) => { const [a, b, c, d] = G.link; return tx >= a && tx <= c && ty >= b && ty <= d; }); }
+  penAt(tx, ty) { return this.sec.pens.find((q) => inPoly(q.poly, tx, ty)); }
+  // Ist Ivy hinter der Scheibe (im Gehege oder im Durchgang jenseits des Tors)? Dann das Gehege, sonst null
+  penOfGirl() { return this.penOf(this.girl); }
+  penOf(p) {
+    const { tx, ty } = toT(p.x, p.y);
+    const G = this.linkAt(tx, ty);
+    if (G && (G.plane === 'y' ? ty : tx) < G.at) return this.sec.pens.find((q) => q.id === G.pen);
+    if (G || this.inRoom(tx, ty)) return null;
+    return this.penAt(tx, ty) || null;
+  }
+
+  // Ivys Tiefe: nach Fußpunkt, aber vor jedem Möbel, dessen Grundfläche sie schon passiert hat, und hinter jedem, vor dem
+  // sie noch steht (lange schräge Möbel liegen sonst falsch)
+  girlDepth() {
+    const g = this.girl;
+    const pen = this.penOfGirl();
+    if (pen) return (pen.layer === 2 ? D.pen2 : D.pen0) + g.y;   // im Gehege: hinter dem Glas, zwischen den Pflanzen
+    return this.roomDepth(g);
+  }
+  // Tiefe einer stehenden Figur im Raum: nach Fußpunkt, aber sicher vor Dingen, vor denen sie steht, und hinter denen dahinter
+  roomDepth(g) {
+    const { tx, ty } = toT(g.x, g.y);
+    let lo = -Infinity, hi = Infinity;
+    for (const s of this.room) {
+      const f = s.foot;
+      if (!f || g.x < s.x || g.x > s.x + s.w || g.y < s.y || g.y > s.y + s.h + 20) continue;
+      const front = tx >= f[2] || ty >= f[3], behind = tx <= f[0] || ty <= f[1];
+      if (front && !behind) lo = Math.max(lo, s.depth);
+      else if (behind && !front) hi = Math.min(hi, s.depth);
+    }
+    let d = g.y;
+    if (d <= lo) d = lo + 0.5;
+    if (d >= hi) d = hi - 0.5;
+    return d;
+  }
+
+  // ---------- Deko-Leute (plan.md 7.0) ----------
+  // Jeder Arbeiter wiederholt seine Schritte aus den Abschnittsdaten: ['go', tx, ty, 'carry'?] mit Wegsuche hinlaufen,
+  // ['do', Bewegung, Sekunden, Blick] arbeiten. Steht Ivy im Weg, wartet er kurz. Man kann sie nicht ansprechen.
+  setupWorkers() {
+    const R = this.RES;
+    this.workers = (this.sec.workers || []).map((W) => {
+      const p = toW(...W.at);
+      const w = { ...W, x: p.x, y: p.y, i: -1, t: 0, route: [], anim: 'idle', frame: Math.random() * 24, walkAcc: 0, back: false, mirror: false,
+        img: this.add.image(p.x, p.y, `w${W.look}-${Object.keys(this.S).find((k) => k.startsWith(`w${W.look}-`)).split('-')[1]}`, 0).setScale(CS / R) };
+      this.nextStep(w);
+      return w;
+    });
+  }
+  // Forscher: wie die Deko-Leute, aber die Schritte plant planStudy immer neu (hingehen, studieren, kurz verweilen)
+  setupResearchers() {
+    const R = this.RES, spots = this.sec.study || [];
+    if (!spots.length) return;
+    for (const r of researchersIn(this.art, this.secId)) {
+      const look = lookOf(this.art, r), sp = spots[Math.floor(Math.random() * spots.length)], p = toW(...sp.at);
+      const w = { look, researcher: r, steps: [['do', 'idleBack', 0.5 + Math.random() * 3, sp.face]], x: p.x, y: p.y, i: -1, t: 0, route: [],
+        anim: 'idleBack', frame: Math.random() * 24, walkAcc: 0, back: true, mirror: false, img: this.add.image(p.x, p.y, `w${look}-idleBack`, 0).setScale(CS / R),
+        nameTag: this.sign(p.x, p.y - NAME_Y, `Dr. ${r.name.split(' ').slice(-1)[0]}`, 'name') };
+      this.nextStep(w);
+      this.workers.push(w);
+    }
+  }
+  // Nächster Platz: lieber eine Art, die noch Wissen bringt, dann eine gerettete Art, sonst irgendeiner; nicht wo schon jemand steht
+  planStudy(w) {
+    const spots = this.sec.study, taken = new Set(this.workers.filter((o) => o !== w && o.spot !== undefined).map((o) => o.spot));
+    const free = spots.map((q, i) => i).filter((i) => !taken.has(i) && i !== w.spot);
+    const tiers = [free.filter((i) => studyLeftOf(spots[i].sp).length), free.filter((i) => owned(spots[i].sp)), free];
+    const pool = tiers.find((l) => l.length) || [0];
+    const i = pool[Math.floor(Math.random() * pool.length)], q = spots[i];
+    w.spot = i;
+    const anim = ['noteBack', 'photoBack', 'binoBack'][Math.floor(Math.random() * 3)];
+    return [['go', ...q.at], ['do', anim, 4.5 + Math.random() * 3, q.face, { study: q.sp }], ['do', 'idleBack', 1 + Math.random() * 2, q.face]];
+  }
+  // Fertig studiert: ein Tier dieser Art aus dem Vorrat, Zettel fliegt in die Wissen-Anzeige
+  studied(w, sp) {
+    const res = owned(sp) && study(sp, w.researcher);
+    if (!res) return;
+    const cam = this.cameras.main, wv = cam.worldView;
+    this.wissen.spark((w.x - wv.x) * cam.zoom, (w.y - 110 - wv.y) * cam.zoom, res.n);
+  }
+  // Blick: +x vorn (rechts unten), +y vorn gespiegelt, -x von hinten (links oben), -y von hinten gespiegelt
+  face(w, dir) { w.back = dir[0] === '-'; w.mirror = dir === '+y' || dir === '-y'; }
+  nextStep(w) {
+    const done = w.steps[w.i];
+    if (done && done[0] === 'do' && done[4] && done[4].study) this.studied(w, done[4].study);
+    if (done && done[0] === 'do' && done[4] && done[4].feed) this.fedDone(done[4].feed);
+    if (done && done[0] === 'away') { const p = toW(...w.door.spawn); w.x = p.x; w.y = p.y; w.img.setVisible(true); w.nameTag.setVisible(true); }
+    if ((w.researcher || w.keeper) && w.i + 1 >= w.steps.length) { w.steps = w.keeper ? this.planKeeper(w) : this.planStudy(w); w.i = -1; }
+    w.i = (w.i + 1) % w.steps.length;
+    const st = w.steps[w.i];
+    if (w.keeper) w.spot = st[4] && st[4].spot !== undefined ? st[4].spot : w.spot;
+    if (st[0] === 'away') { w.t = st[1]; w.spot = undefined; w.img.setVisible(false); w.nameTag.setVisible(false); return; }
+    if (st[0] === 'go' && st[4] && st[4].feed) this.callAnimals(st[4].feed);
+    if (st[0] === 'do') {
+      w.anim = this.S[`w${w.look}-${st[1]}`] ? st[1] : (st[3][0] === '-' ? 'idleBack' : 'idle');
+      if (!this.S[`w${w.look}-${w.anim}`]) w.anim = Object.keys(this.S).find((k) => k.startsWith(`w${w.look}-idle`)).split('-')[1];
+      w.t = st[2]; w.frame = 0; this.face(w, st[3]);
+    } else {
+      const to = toW(st[1], st[2]);
+      w.route = this.findPath(w, to) || [to];
+      w.carry = st[3] === 'carry';
+    }
+  }
+  updateWorker(w, dt) {
+    const st = w.steps[w.i];
+    if (st[0] === 'away') { if ((w.t -= dt) <= 0) this.nextStep(w); return; }
+    if (st[0] === 'do') {
+      const f0 = w.frame;
+      if (st[1] === 'feedBack' && f0 === 0) this.keeperCall(w, st[4].feed);
+      w.frame += dt * FPS;
+      // Pflegerin wirft: einmal je Bogen, wenn die Hand oben ist
+      if (st[1] === 'feedBack' && Math.floor(f0 / 24 - 0.45) < Math.floor(w.frame / 24 - 0.45)) this.throwFood(w, st[4].feed);
+      if ((w.t -= dt) <= 0) this.nextStep(w);
+      return;
+    }
+    const goal = w.route[0];
+    if (!goal) { this.nextStep(w); return; }
+    const dx = goal.x - w.x, dy = goal.y - w.y, d = Math.hypot(dx, dy);
+    // Ivy im Weg: stehen bleiben (vorn oder hinten, je nach Richtung)
+    const g = this.girl, ahead = Math.hypot(w.x + dx / (d || 1) * 22 - g.x, (w.y + dy / (d || 1) * 22 - g.y) * 2) < 26;
+    const walkA = w.carry ? 'carry' : 'walk';
+    if (ahead) {
+      // kurz warten; bleibt Ivy stehen, seitlich an ihr vorbei (die Seite, die frei ist)
+      if ((w.wait = (w.wait || 0) + dt) > 1.2) {
+        w.wait = 0;
+        const nx = -dy / (d || 1), ny = dx / (d || 1);
+        for (const sgn of [1, -1]) {
+          const q = { x: g.x + nx * 34 * sgn, y: g.y + ny * 34 * sgn };
+          if (this.walkable(q.x, q.y) && this.clearLine(w, q)) { w.route.unshift(q); return; }
+        }
+      }
+      w.anim = w.back ? (this.S[`w${w.look}-idleBack`] ? 'idleBack' : 'walkBack') : (this.S[`w${w.look}-idle`] ? 'idle' : 'walk');
+      w.frame += dt * FPS; return;
+    }
+    w.wait = 0;
+    const step = Math.min(d, WORKER_SPEED * dt);
+    if (d > 0.01) {
+      w.x += dx / d * step; w.y += dy / d * step;
+      w.back = dy < -0.05 * d ? true : dy > 0.05 * d ? false : w.back;
+      if (Math.abs(dx) > 0.05 * d) w.mirror = w.back ? dx > 0 : dx < 0;
+      w.anim = w.back ? `${walkA}Back` : walkA;
+      w.walkAcc += step / (this.art.figs.worker.TRAVEL * CS / 12);
+      w.frame = w.walkAcc;
+      const sn = Math.floor(w.walkAcc / 6);   // Schritte der Leute: leiser als Ivy, je weiter weg desto leiser
+      if (sn !== w.stepN) { w.stepN = sn; stepAt(this, this.ground, w); }
+    }
+    if (d - step < 0.5) w.route.shift();
+  }
+
+  // ---------- Tierpflegerin (plan.md 7.0, Schritt 3) ----------
+  // Geht durch beide Habitate: an jedem Gehege mit geretteten Tieren an die Glaswand, wirft Futter hinüber, dann weiter;
+  // am Ende durch die Tür ins andere Habitat (solange ist sie hier nicht zu sehen). Die Tiere sehen sie kommen und laufen
+  // ans Glas, hüpfen, warten; gefüttert fressen sie und sind glücklich (beim Studieren +1 Wissen)
+  setupKeeper() {
+    const spots = this.sec.study || [];
+    if (!spots.length || !this.S['wkeeper-idle']) return;
+    const door = this.sec.doors.find((d) => d.to === 'valley' || d.to === 'observe') || this.sec.doors[0];
+    const k = { look: 'keeper', keeper: true, door, steps: [], i: -1, t: 0, route: [], anim: 'idle', frame: 0, walkAcc: 0, back: false, mirror: false,
+      img: this.add.image(0, 0, 'wkeeper-idle', 0).setScale(CS / this.RES), nameTag: this.sign(0, 0, t('keeperName'), 'name') };
+    // beim Betreten: mal schon mitten in der Runde, mal gerade im anderen Habitat
+    const round = this.planKeeper(k), stops = round.map((q, i) => i).filter((i) => round[i][0] === 'go' && round[i][4]);
+    let p = toW(...door.spawn);
+    if (stops.length && Math.random() < 0.65) {
+      const i = stops[Math.floor(Math.random() * stops.length)];
+      k.steps = round.slice(i); p = toW(round[i][1], round[i][2]);
+    } else k.steps = [['away', rand(4, 20)]];
+    k.x = p.x; k.y = p.y;
+    this.nextStep(k);
+    this.workers.push(k);
+  }
+  // Runde: in jedes Gehege mit geretteten Tieren durchs Glastor hinein (Andre: nicht von außen werfen), mitten unter den
+  // Tieren füttern, wieder hinaus; am Ende durch die Tür ins andere Habitat
+  planKeeper(k) {
+    const out = [];
+    for (const pen of this.sec.pens.filter((q) => q.sp.some(owned))) {
+      const fp = this.feedPoint(pen.id);
+      if (!fp) continue;
+      out.push(['go', fp.tx, fp.ty, null, { feed: pen.id }], ['do', 'feedBack', 4.2, fp.face, { feed: pen.id }], ['do', 'idleBack', 1.4, fp.face]);
+    }
+    out.push(['go', ...k.door.spawn], ['away', rand(25, 45)]);
+    return out;
+  }
+  // Futterstelle im Gehege: vom Tor ein paar Schritte hinein, wo Hilde stehen kann (nicht im Wasser)
+  feedPoint(penId) {
+    const pen = this.sec.pens.find((q) => q.id === penId), G = (this.sec.gates || []).find((q) => q.pen === penId);
+    if (!pen || !G) return null;
+    const u = (G.u0 + G.u1) / 2;
+    for (let d = 2.4; d < 7; d += 0.3) {
+      const [tx, ty] = G.plane === 'y' ? [u, G.at - d] : [G.at - d, u];
+      const w = toW(tx, ty);
+      if (inPoly(pen.poly, tx, ty) && this.walkable(w.x, w.y)) return { tx, ty, x: w.x, y: w.y, pen, face: G.plane === 'y' ? '-y' : '-x' };
+    }
+    return null;
+  }
+  // Sobald Hilde losgeht, laufen (fliegen) die Tiere des Geheges zu ihrer Futterstelle und warten im Kreis darum
+  callAnimals(penId) {
+    const fp = this.feedPoint(penId);
+    if (!fp) return;
+    this.food = this.food || {};
+    this.food[penId] = fp;
+    for (const a of this.animals) {
+      if (a.pen.id !== penId || a.mode === 'roost') continue;
+      a.excited = true;
+      let goal = null;
+      for (let k = 0; k < 40 && !goal; k++) {
+        const an = Math.random() * Math.PI * 2, r = rand(30, 58 + k * 2), g = { x: fp.x + Math.cos(an) * r, y: fp.y + Math.sin(an) * r * 0.5 };
+        if (this.okFor(a, g.x, g.y)) goal = g;
+      }
+      goal = goal || { x: fp.x + rand(-20, 20), y: fp.y - 12 };
+      a.route = null;
+      if (a.S.fly) {
+        if (a.mode === 'fly') continue;
+        a.mode = 'fly'; a.from = { x: a.x, y: a.y }; a.to = goal; a.ft = 0; a.fd = Math.max(0.8, dist(a, goal) / 110);
+        a.back = goal.y < a.y; a.mirror = a.back ? goal.x < a.x : goal.x > a.x; a.frame = 0;
+      } else {
+        // Weg um Bäume und Büsche herum (im dichten Wald blieben sie sonst am ersten Stamm hängen)
+        const path = !this.inWater(a) && this.findPath(a, goal);
+        a.route = path && path.length ? path : [goal];
+        a.mode = 'walk'; a.goal = a.route.shift();
+      }
+    }
+  }
+  // Hilde ruft benannte Tiere des Geheges beim Namen (höchstens 2), kleine Sprechblase über ihr
+  keeperCall(w, penId) {
+    const names = [...new Set(this.animals.filter((a) => a.name && a.pen.id === penId).map((a) => a.name))].slice(0, 2);
+    if (!names.length) return;
+    const txt = this.add.text(0, 0, t('keeperCall', names.join(', ')), { fontFamily: 'Bahnschrift, Barlow, Segoe UI, sans-serif', fontSize: '10px', fontStyle: 'bold', color: '#2C3A44', resolution: 4 }).setOrigin(0.5);
+    const bw = txt.width + 12, bh = txt.height + 6, g = this.add.graphics();
+    g.fillStyle(0xFFF7EA, 0.96).fillRoundedRect(-bw / 2, -bh / 2, bw, bh, 5).fillTriangle(-4, bh / 2 - 1, 4, bh / 2 - 1, 6, bh / 2 + 5);
+    const b = this.add.container(w.x, w.y - NAME_Y - 18, [g, txt]).setDepth(D.front + 11).setAlpha(0);
+    this.tweens.add({ targets: b, alpha: 1, y: b.y - 4, duration: 180 });
+    this.tweens.add({ targets: b, alpha: 0, delay: 2400, duration: 300, onComplete: () => b.destroy() });
+  }
+  // Futterstücke fliegen aus der Hand und landen rings um sie auf dem Boden, bleiben kurz liegen
+  throwFood(w, penId) {
+    const fp = this.food && this.food[penId];
+    if (!fp) return;
+    const hand = { x: w.x + (w.mirror ? 26 : -26) * CS, y: w.y - 96 * CS }, base = fp.pen.layer === 2 ? D.pen2 : D.pen0;
+    for (let n = 0; n < 4; n++) {
+      const an = Math.random() * Math.PI * 2, r = rand(16, 44);
+      const col = [0xE9876D, 0xE8B84E, 0x5E9B5A, 0xE8B84E][n], to = { x: w.x + Math.cos(an) * r, y: w.y + Math.sin(an) * r * 0.5 };
+      const bit = this.add.rectangle(hand.x, hand.y, 4, 4, col).setDepth(D.front - 1).setAngle(45);
+      const o = { k: 0 };
+      this.tweens.add({ targets: o, k: 1, duration: 380 + n * 50, ease: 'Linear',
+        onUpdate: () => { bit.setPosition(hand.x + (to.x - hand.x) * o.k, hand.y + (to.y - hand.y) * o.k - Math.sin(Math.PI * o.k) * 22); },
+        onComplete: () => { bit.setDepth(base + to.y - 2); this.tweens.add({ targets: bit, alpha: 0, delay: 5000, duration: 600, onComplete: () => bit.destroy() }); } });
+    }
+  }
+  fedDone(penId) {
+    const pen = this.sec.pens.find((q) => q.id === penId);
+    if (pen) for (const sp of pen.sp) markFed(sp);
+    if (this.food) delete this.food[penId];
+    for (const a of this.animals) {
+      if (a.pen.id !== penId || !a.excited) continue;
+      a.excited = false; a.hop = 0;
+      if (a.mode === 'idle') { a.t = rand(5, 9); a.frame = 0; a.anim = a.S.fly ? 'idleGround' : a.S.extra && a.S.extra !== 'sun' ? a.S.extra : 'idle'; }
+    }
+  }
+
+  // ---------- Tore ----------
+  // Schleusentüren (Andre): an jedem Übergang und an jedem Gehege-Tor zwei Hälften, die zur Seite in die Wand fahren,
+  // wenn Ivy nahe kommt. Über den Übergängen ein Schild mit dem Ziel (wie im Zoo-Spiel).
+  setupGates() {
+    const list = [...this.sec.doors.filter((d) => d.gate).map((d) => ({ ...d.gate, to: d.to })), ...(this.sec.gates || [])];
+    this.gates = list.map((G) => {
+      const pt = (u, z) => { const w = G.plane === 'y' ? toW(u, G.at) : toW(G.at, u); return { x: w.x, y: w.y - z }; };
+      const dv = G.plane === 'y' ? { x: 32, y: 16 } : { x: -32, y: 16 };
+      const depth = G.front ? D.front + 1 : G.pen ? D.glass + 1 : D.bg + 1;
+      const um = (G.u0 + G.u1) / 2, glass = G.kind === 'glass';
+      const quad = (u0, u1, z0, z1) => [pt(u0, z0), pt(u1, z0), pt(u1, z1), pt(u0, z1)];
+      const half = (a, b) => {
+        const g = this.add.graphics().setDepth(depth);
+        if (glass) {
+          g.fillStyle(0x9fd8a8, 0.42).fillPoints(quad(a, b, 0, G.h), true);
+          g.fillStyle(0xd9f2ec, 0.35).fillPoints(quad(a + (b - a) * 0.15, a + (b - a) * 0.3, G.h * 0.25, G.h * 0.85), true);
+          g.lineStyle(3, 0x4a5a64, 1).strokePoints(quad(a, b, 0, G.h), true);
+        } else {
+          g.fillStyle(0x5d6f7a, 1).fillPoints(quad(a, b, 0, G.h), true);
+          g.fillStyle(0x4a5a64, 1).fillPoints(quad(a + 0.12, b - 0.12, G.h * 0.08, G.h * 0.4), true).fillPoints(quad(a + 0.12, b - 0.12, G.h * 0.55, G.h * 0.92), true);
+          g.fillStyle(0xe8b84e, 1).fillPoints(quad(a, b, G.h * 0.44, G.h * 0.5), true);
+          g.lineStyle(2, 0x2c3a44, 1).strokePoints(quad(a, b, 0, G.h), true);
+        }
+        const seam = a < um ? b : a;   // Kante in der Mitte leuchtet
+        g.lineStyle(2, 0x8fe3da, 0.9).lineBetween(pt(seam, 2).x, pt(seam, 2).y, pt(seam, G.h - 2).x, pt(seam, G.h - 2).y);
+        return g;
+      };
+      const L = half(G.u0, um), R = half(um, G.u1);
+      // Maske: die Hälften verschwinden in der Wand (nur in der Öffnung sichtbar)
+      const m = this.make.graphics({ add: false });
+      m.fillStyle(0xffffff).fillPoints(quad(G.u0, G.u1, -2, G.h + 1), true);
+      const mask = m.createGeometryMask();
+      L.setMask(mask); R.setMask(mask);
+      if (G.frame) {   // Rahmen für Tore in Glaswänden (Übergänge haben ihren Rahmen im Bild)
+        const f = this.add.graphics().setDepth(depth + 1);
+        f.lineStyle(5, 0x6e7f8a, 1).strokePoints([pt(G.u0, 0), pt(G.u0, G.h + 4), pt(G.u1, G.h + 4), pt(G.u1, 0)], false);
+        f.lineStyle(3, 0x8fe3da, 1).lineBetween(pt(G.u0, G.h + 9).x, pt(G.u0, G.h + 9).y, pt(G.u1, G.h + 9).x, pt(G.u1, G.h + 9).y);
+      }
+      if (G.to) { const top = pt(um, G.h + 26); this.sign(top.x, top.y, `${t('room_' + G.to)} ▸`); }
+      const c = G.plane === 'y' ? { tx: um, ty: G.at } : { tx: G.at, ty: um };
+      return { ...G, L, R, mask: m, dv, c, open: 0, w: (G.u1 - G.u0) / 2 };
+    });
+  }
+  // Die Pinnwand in der Höhle zeigt dasselbe wie die Tafel (Andre): oben der älteste offene Brief (3 Bewerber, Streifen in
+  // ihrer Seltenheitsfarbe), darunter der nächste Brief oder 3 leere Karten mit Fragezeichen. Nie leer.
+  markLetters() {
+    if (this.letterMark) { this.letterMark.destroy(); this.letterMark = null; }
+    const sp = (this.sec.spots || []).find((q) => q.board);
+    if (!sp) return;
+    const [at, u0] = sp.board;
+    const pt = (u, z) => { const w = toW(at, u); return new Phaser.Math.Vector2(w.x, w.y - z); };
+    const q = (a, b, z0, z1) => [pt(a, z0), pt(b, z0), pt(b, z1), pt(a, z1)];
+    const TIER = { normal: 0x4fae5e, rare: 0x4f8fd6, epic: 0x8e5bb5 };
+    const g = this.add.graphics(), parts = [g];
+    const groups = coll.letters.slice(0, 2).map((L) => L.people.map((r) => r.tier));
+    if (groups.length < 2) groups.push(null);
+    groups.forEach((tiers, row) => {
+      const [z0, z1] = row === 0 ? [96, 132] : [54, 90];
+      for (let k = 0; k < 3; k++) {
+        const a = u0 + 0.2 + k * 0.9, b = a + 0.7;
+        if (tiers) {
+          g.fillStyle(0xfff7ea, 1).fillPoints(q(a, b, z0, z1), true);
+          g.fillStyle(TIER[tiers[k]] || TIER.normal, 1).fillPoints(q(a, b, z1 - 6, z1), true);
+          const h = pt(a + 0.2, z0 + 18);
+          g.fillStyle(0xd8a27c, 1).fillCircle(h.x, h.y, 4);
+          g.fillStyle(0x9aa6ae, 1).fillPoints(q(a + 0.36, b - 0.08, z0 + 18, z0 + 21), true).fillPoints(q(a + 0.36, b - 0.16, z0 + 11, z0 + 14), true);
+          const p = pt((a + b) / 2, z1 - 3);
+          g.fillStyle(0xe9876d, 1).fillCircle(p.x, p.y, 2.4);
+        } else {
+          g.lineStyle(1.5, 0xfff7ea, 0.8).strokePoints(q(a, b, z0, z1), true);
+          const c = pt((a + b) / 2, (z0 + z1) / 2);
+          parts.push(this.add.text(c.x, c.y, '?', { fontFamily: 'Bahnschrift, Barlow, Segoe UI, sans-serif', fontSize: '16px', fontStyle: 'bold', color: '#FFF7EA', resolution: 4 }).setOrigin(0.5).setAlpha(0.85));
+        }
+      }
+    });
+    this.letterMark = this.add.container(0, 0, parts).setDepth(D.bg + 2);
+  }
+  // Schild über einem Übergang (dunkel) oder Name über einer Person (hell)
+  // Drei Arten von Beschriftung (Andre):
+  //   'door': Übergang (dunkel, mit ▸), 'act': damit kann man etwas tun (hell, davor die Taste E; auf Touch ohne Taste),
+  //   'name': nur ein Name über einer Figur (Forscher, später benannte Tiere): Schrift mit Rand, ohne Kasten, nicht antippbar
+  sign(x, y, text, kind = 'door') {
+    const font = { fontFamily: 'Bahnschrift, Barlow, Segoe UI, sans-serif', fontStyle: 'bold', resolution: 4 };
+    if (kind === 'name') {
+      return this.add.text(x, y, text, { ...font, fontSize: '9px', color: '#FFF7EA', stroke: '#2C3A44', strokeThickness: 2 })
+        .setOrigin(0.5).setAlpha(0.85).setDepth(D.front + 9);
+    }
+    if (kind === 'act') {
+      const lbl = this.add.text(0, 0, text, { ...font, fontSize: '11px', color: '#2C3A44', backgroundColor: '#F7EEDCee', padding: { x: 6, y: 3 } }).setOrigin(0, 0.5);
+      if (document.body.classList.contains('touch')) { lbl.setOrigin(0.5); return this.add.container(x, y, [lbl]).setDepth(D.front + 10); }
+      const key = this.add.text(0, 0, 'E', { ...font, fontSize: '11px', color: '#F7EEDC', backgroundColor: '#2C3A44', padding: { x: 5, y: 3 } }).setOrigin(1, 0.5);
+      const w = key.width + lbl.width;
+      key.setX(key.width - w / 2); lbl.setX(key.width - w / 2);
+      return this.add.container(x, y, [key, lbl]).setDepth(D.front + 10);
+    }
+    return this.add.text(x, y, text, { ...font, fontSize: '12px', color: '#F7EEDC', backgroundColor: '#2C3A44cc', padding: { x: 6, y: 3 } })
+      .setOrigin(0.5).setDepth(D.front + 10);
+  }
+  updateGates(dt) {
+    const { tx, ty } = toT(this.girl.x, this.girl.y);
+    for (const G of this.gates) {
+      const near = Math.hypot(tx - G.c.tx, ty - G.c.ty) < 2.2 || (this.arr && this.arr.near(G.c))
+        || this.workers.some((w) => w.img.visible && (() => { const q = toT(w.x, w.y); return Math.hypot(q.tx - G.c.tx, q.ty - G.c.ty) < 2.2; })());
+      const goal = near ? 1 : 0;
+      if (G.open === goal) continue;
+      G.open = goal > G.open ? Math.min(1, G.open + dt * 3.2) : Math.max(0, G.open - dt * 2.2);
+      const k = G.open * G.open * (3 - 2 * G.open), du = G.w * 0.96 * k;
+      G.L.setPosition(-G.dv.x * du, -G.dv.y * du);
+      G.R.setPosition(G.dv.x * du, G.dv.y * du);
+    }
+  }
+
+  // ---------- Steuerung ----------
+  pointTo(q) {
+    if (this.panelOpen || this.leaving) return;
+    const w = this.cameras.main.getWorldPoint(q.x, q.y);
+    this.setTarget({ x: w.x, y: w.y });
+  }
+  setTarget(p) {
+    const path = this.findPath(this.girl, p);
+    if (path && path.length) { this.target = path.shift(); this.route = path; } else { this.target = null; this.route = []; }
+  }
+  clearLine(a, b) {
+    const n = Math.ceil(dist(a, b) / 3);
+    for (let i = 1; i <= n; i++) if (!this.walkable(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n)) return false;
+    return true;
+  }
+  findPath(from, to) {
+    if (this.clearLine(from, to)) return [to];
+    const b = this.sec.bounds, s = 12;
+    const G = this.grid || (this.grid = { x0: b.x, y0: b.y, w: Math.ceil(b.w / s), h: Math.ceil(b.h / s), c: new Uint8Array(Math.ceil(b.w / s) * Math.ceil(b.h / s)) });
+    const pos = (i, j) => ({ x: G.x0 + (i + 0.5) * s, y: G.y0 + (j + 0.5) * s });
+    const cell = (p) => [Math.floor((p.x - G.x0) / s), Math.floor((p.y - G.y0) / s)];
+    const pass = (i, j) => {
+      if (i < 0 || j < 0 || i >= G.w || j >= G.h) return false;
+      const k = j * G.w + i;
+      if (!G.c[k]) { const q = pos(i, j); G.c[k] = this.walkable(q.x, q.y) ? 1 : 2; }
+      return G.c[k] === 1;
+    };
+    const [si, sj] = cell(from);
+    let [ti, tj] = cell(to);
+    if (!pass(ti, tj)) {
+      let best = null;
+      for (let r = 1; r <= 8 && !best; r++) for (let di = -r; di <= r; di++) for (let dj = -r; dj <= r; dj++) {
+        if (Math.max(Math.abs(di), Math.abs(dj)) !== r || !pass(ti + di, tj + dj)) continue;
+        if (!best || Math.hypot(di, dj) < best[2]) best = [ti + di, tj + dj, Math.hypot(di, dj)];
+      }
+      if (!best) return null;
+      [ti, tj] = best; to = pos(ti, tj);
+    }
+    const key = (i, j) => j * G.w + i;
+    const open = [[0, si, sj]], gs = new Map([[key(si, sj), 0]]), came = new Map();
+    const h = (i, j) => Math.hypot(i - ti, j - tj);
+    let found = false, steps = 0;
+    while (open.length && steps++ < 20000) {
+      let bi = 0;
+      for (let n = 1; n < open.length; n++) if (open[n][0] < open[bi][0]) bi = n;
+      const [, i, j] = open[bi];
+      open[bi] = open[open.length - 1]; open.pop();
+      if (i === ti && j === tj) { found = true; break; }
+      const gc = gs.get(key(i, j));
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+        if ((!di && !dj) || !pass(i + di, j + dj)) continue;
+        if (di && dj && (!pass(i + di, j) || !pass(i, j + dj))) continue;
+        const ng = gc + (di && dj ? 1.41 : 1), k = key(i + di, j + dj);
+        if (ng < (gs.has(k) ? gs.get(k) : 1e9)) { gs.set(k, ng); came.set(k, key(i, j)); open.push([ng + h(i + di, j + dj), i + di, j + dj]); }
+      }
+    }
+    if (!found) return null;
+    const cells = [];
+    for (let k = key(ti, tj); k !== key(si, sj); k = came.get(k)) cells.unshift(pos(k % G.w, Math.floor(k / G.w)));
+    if (!cells.length) return [to];
+    cells[cells.length - 1] = to;
+    const out = [];
+    let cur = from, idx = 0;
+    while (idx < cells.length) {
+      let far = idx;
+      for (let n = cells.length - 1; n > idx; n--) if (this.clearLine(cur, cells[n])) { far = n; break; }
+      out.push(cells[far]); cur = cells[far]; idx = far + 1;
+    }
+    return out;
+  }
+  inputDir() {
+    const k = this.keys;
+    const x = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
+    const y = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
+    if (x || y) { this.target = null; this.route = []; const l = Math.hypot(x, y); return { x: x / l, y: y / l }; }
+    if (this.target) {
+      const dx = this.target.x - this.girl.x, dy = this.target.y - this.girl.y, l = Math.hypot(dx, dy);
+      if (l < 3) { this.target = this.route.length ? this.route.shift() : null; return this.target ? this.inputDir() : null; }
+      return { x: dx / l, y: dy / l };
+    }
+    return null;
+  }
+  // Schritt mit Gleiten an Kanten (wie auf den Lichtungen)
+  move(a, dx, dy) {
+    const len = Math.hypot(dx, dy);
+    if (!len) return 0;
+    const ux = dx / len, uy = dy / len;
+    // steht man schon in einem Hindernis (Ankunft, verschobenes Möbel), darf man frei heraus, statt festzustecken (Andre: Einfrieren)
+    const stuck = !this.walkable(a.x, a.y);
+    const tryMove = (mx, my) => { if (!stuck && !this.walkable(a.x + mx, a.y + my)) return 0; a.x += mx; a.y += my; return Math.hypot(mx, my); };
+    let m = tryMove(dx, dy);
+    if (m) return m;
+    for (const deg of SLIDE) {
+      const r = deg * Math.PI / 180, d = len * Math.cos(r);
+      for (const sg of [1, -1]) {
+        const c = Math.cos(r * sg), sn = Math.sin(r * sg);
+        m = tryMove((ux * c - uy * sn) * d, (ux * sn + uy * c) * d);
+        if (m) return m;
+      }
+    }
+    return (dx && tryMove(dx, 0)) || (dy && tryMove(0, dy)) || 0;
+  }
+
+  // ---------- Tiere ----------
+  setupAnimals() {
+    this.animals = this.animalsHere().map((a, i) => {
+      const pen = a.pen, S = SPX[a.sp] || { v: 18 };
+      let p;
+      if (S.roost && pen.roosts && pen.roosts.length) {
+        const r = pen.roosts[i % pen.roosts.length], k = Math.floor(i / pen.roosts.length);
+        p = { x: r[0] + k * 9, y: r[1] + k * 3 };
+      } else p = this.randomIn(a, pen) || toW(...pen.poly[0]);
+      const img = this.add.image(p.x, p.y, `${a.vk}-idle`, 0).setScale(CS / this.RES * a.size);
+      return { ...a, S, x: p.x, y: p.y, img, mode: S.roost ? 'roost' : 'idle', t: rand(0.5, 4), frame: Math.random() * 48, walkAcc: 0,
+        back: Math.random() < 0.3, mirror: Math.random() < 0.5, anim: S.roost ? 'sleep' : S.fly ? 'idleGround' : 'idle', hop: 0,
+        nameTag: a.name ? this.sign(p.x, p.y, a.name, 'name') : null };
+    });
+  }
+  okFor(a, x, y) {
+    const { tx, ty } = toT(x, y), pen = a.pen;
+    if (!inPoly(pen.poly, tx, ty) || inEll(pen.hole, tx, ty)) return false;
+    if (a.sp !== 'hippo' && inEll(pen.water, tx, ty)) return false;
+    for (const f of this.penFoot) if (tx > f[0] && tx < f[2] && ty > f[1] && ty < f[3]) return false;
+    return true;
+  }
+  randomIn(a, pen) {
+    const xs = pen.poly.map((q) => q[0]), ys = pen.poly.map((q) => q[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    // Flusspferd: halb so oft ins Wasser
+    if (a.sp === 'hippo' && pen.water && Math.random() < 0.5) {
+      const [cx, cy, rx, ry] = pen.water.e, r = Math.sqrt(Math.random()) * 0.75, an = Math.random() * 6.283;
+      return toW(cx + Math.cos(an) * rx * r, cy + Math.sin(an) * ry * r);
+    }
+    for (let k = 0; k < 40; k++) {
+      const p = toW(rand(x0, x1), rand(y0, y1));
+      if (this.okFor(a, p.x, p.y)) return p;
+    }
+    return null;
+  }
+  inWater(a) { const { tx, ty } = toT(a.x, a.y); return inEll(a.pen.water, tx, ty); }
+  sheet(a, anim) { const k = `${a.vk}-${anim}`; return this.S[k] && this.textures.exists(k) ? k : `${a.vk}-${anim.endsWith('Back') ? 'idleBack' : 'idle'}`; }
+
+  updateAnimal(a, dt) {
+    const S = a.S;
+    if (a.script) { if (!a.holdFrame) a.frame += dt * FPS; return; }   // spielt gerade mit Ivy (playWith)
+    if (a.mode === 'roost') { a.anim = 'sleep'; a.frame += dt * FPS; return; }
+    if (a.mode === 'fly') {
+      a.ft += dt / a.fd;
+      const k = Math.min(1, a.ft);
+      a.x = a.from.x + (a.to.x - a.from.x) * k; a.y = a.from.y + (a.to.y - a.from.y) * k;
+      a.hop = -Math.sin(Math.PI * k) * 70;
+      a.anim = a.back ? 'flyBack' : 'fly'; a.frame += dt * FPS;
+      if (k >= 1) { a.mode = 'idle'; a.hop = 0; a.t = a.excited ? 999 : rand(3, 8); a.anim = 'idleGround'; }
+      return;
+    }
+    if (a.mode === 'idle') {
+      a.t -= dt; a.frame += dt * FPS;
+      // wartet aufgeregt am Glas auf das Futter: hüpft auf der Stelle
+      if (a.excited && !this.inWater(a)) { a.hopT = (a.hopT || Math.random() * 3) + dt; a.hop = -Math.abs(Math.sin(a.hopT * 7)) * (a.S.fly ? 2 : 3); }
+      if (a.t > 0) return;
+      if (a.need && !a.excited) { a.t = 1.5; return; }   // wartet mit seinem Wunsch auf Ivy
+      const p = this.randomIn(a, a.pen);
+      if (!p) { a.t = 2; return; }
+      if (S.fly) {
+        a.mode = 'fly'; a.from = { x: a.x, y: a.y }; a.to = p; a.ft = 0; a.fd = Math.max(0.8, dist(a, p) / 110);
+        a.back = p.y < a.y; a.mirror = a.back ? p.x < a.x : p.x > a.x; a.frame = 0;
+        return;
+      }
+      a.mode = 'walk'; a.goal = p;
+      return;
+    }
+    // laufen (Flusspferd im Wasser: schwimmen)
+    const dx = a.goal.x - a.x, dy = a.goal.y - a.y, l = Math.hypot(dx, dy), v = Math.min(l, S.v * dt);
+    const nx = a.x + dx / l * v, ny = a.y + dy / l * v;
+    if (l < 1 && a.route && a.route.length) { a.goal = a.route.shift(); return; }   // nächster Wegpunkt
+    if (!this.okFor(a, nx, ny) && a.route && a.route.length && (a.skip = (a.skip || 0) + 1) < 40) {
+      // Wegpunkt knapp an einer Pflanze: am Rand entlang zum nächsten
+      a.goal = a.route.shift(); return;
+    }
+    if (l < 1 || (!this.okFor(a, nx, ny))) {
+      a.route = null; a.skip = 0;
+      a.mode = 'idle'; a.t = a.excited ? 999 : rand(3, 9); a.frame = 0;
+      if (a.excited) { const kp = this.workers.find((o) => o.keeper); a.back = false; a.anim = 'idle'; if (kp) a.mirror = kp.x > a.x; return; }
+      const water = a.sp === 'hippo' && this.inWater(a);
+      a.anim = water ? 'float' : S.extra && Math.random() < 0.4 ? S.extra : a.back ? 'idleBack' : 'idle';
+      if (S.fly) a.anim = Math.random() < 0.3 ? 'chatter' : 'idleGround';
+      return;
+    }
+    a.x = nx; a.y = ny;
+    a.back = dy < -0.01 * l ? true : dy > 0.01 * l ? false : a.back;
+    a.mirror = a.back ? dx < 0 : dx > 0;
+    const water = a.sp === 'hippo' && this.inWater(a);
+    a.anim = water ? 'swim' : a.back ? 'walkBack' : 'walk';
+    const tr = (this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40;
+    a.walkAcc += v / (tr * CS / 12);
+    a.frame = water ? a.frame + dt * FPS : a.walkAcc;
+  }
+
+  // Bild eines Bogens zeigen; gespiegelt bleibt der Fußpunkt an seiner Stelle (wie auf den Lichtungen)
+  show(img, key, frame, mirror) {
+    const m = this.S[key];
+    if (!m) return;
+    if (img.texture.key !== key) img.setTexture(key);
+    img.setFrame(((Math.floor(frame) % m.N) + m.N) % m.N);
+    img.setOrigin(m.FX / m.CW, m.FY / m.CH);
+    img.setFlipX(!!mirror);
+    img.flipOff = mirror ? (2 * m.FX - m.CW) * img.scaleX * this.RES : 0;
+  }
+
+  // ---------- Ablauf ----------
+  update(time, deltaMs) {
+    const dt = Math.min(0.05, deltaMs / 1000);
+    const g = this.girl;
+    if (this.amb) this.amb.update(dt);
+    if (this.arkHum) this.arkHum.update(dt);
+    let moved = 0;
+    if (!this.panelOpen && !this.leaving) {
+      const dir = this.inputDir();
+      if (dir) {
+        moved = this.move(g, dir.x * SPEED * dt, dir.y * SPEED * dt);
+        if (moved < 0.2 && this.target) { this.target = null; this.route = []; }
+        if (moved > 0.05) {
+          g.back = dir.y < -0.05 ? true : dir.y > 0.05 ? false : g.back;
+          if (Math.abs(dir.x) > 0.05) g.mirror = g.back ? dir.x > 0 : dir.x < 0;
+          g.anim = g.back ? 'walkBack' : 'walk';
+          g.walkAcc += moved / (SPEED / (CADENCE * 12));
+          g.frame = g.walkAcc;
+          const sn = Math.floor(g.walkAcc / 6);   // zwei Schritte je Zyklus
+          if (sn !== g.stepN) { g.stepN = sn; step(this.ground); }
+        }
+      }
+      this.checkDoors();
+      this.updateAction();
+    }
+    this.updateNeeds(dt);
+    this.updateGates(dt);
+    if (moved <= 0.05) {
+      if (g.hold) { g.frame = g.loop ? g.frame + dt * FPS : Math.min(g.frame + dt * FPS, (this.S[`girl-${g.anim}`] || { N: 1 }).N - 1); }
+      else {
+        if (g.anim !== 'idle' && g.anim !== 'idleBack') { g.anim = g.back ? 'idleBack' : 'idle'; g.frame = 0; }
+        g.frame += dt * FPS;
+      }
+    }
+    this.show(g.img, `girl-${g.anim}`, g.frame, g.mirror);
+    g.img.setPosition(g.x + (g.img.flipOff || 0), g.y + (g.lift || 0)).setDepth(this.girlDepth());
+    this.camPt.setPosition(g.x, g.y - 40);
+
+    for (const w of this.workers) {
+      this.updateWorker(w, dt);
+      this.show(w.img, `w${w.look}-${w.anim}`, w.frame, w.mirror);
+      const wp = this.penOf(w);   // wer im Gehege ist (Pflegerin, Forscher), steht hinter dem Glas
+      w.img.setPosition(w.x + (w.img.flipOff || 0), w.y).setDepth(wp ? (wp.layer === 2 ? D.pen2 : D.pen0) + w.y : this.roomDepth(w));
+      if (w.nameTag) w.nameTag.setPosition(w.x, w.y - NAME_Y);
+    }
+    if (this.arr) this.updateArrival(dt);
+    for (const a of this.animals) {
+      this.updateAnimal(a, dt);
+      // Tiere im Gehege rufen ab und zu (alle 12–30 s, leiser je weiter weg; Schildkröte nicht)
+      const snd = a.sp !== 'tortoise' && ANIMAL_SOUND[a.sp];
+      if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6 }); a.sndT = 12 + Math.random() * 18; }
+      this.show(a.img, this.sheet(a, a.anim), a.frame, a.mirror);
+      const base = this.animalDepth(a);
+      a.img.setPosition(a.x + (a.img.flipOff || 0), a.y + a.hop).setDepth(base);
+      const top = a.y + a.hop - a.img.displayHeight * a.img.originY * 0.8 - 4;
+      if (a.nameTag) a.nameTag.setPosition(a.x, top);
+      if (a.bub) a.bub.setPosition(a.x, top - (a.nameTag ? 22 : 12) + Math.sin(time / 300 + a.id) * 1.5);
+    }
+  }
+
+  checkDoors() {
+    const { tx, ty } = toT(this.girl.x, this.girl.y);
+    const d = this.sec.doors.find((q) => tx >= q.zone[0] - 0.05 && tx <= q.zone[2] + 0.05 && ty >= q.zone[1] - 0.05 && ty <= q.zone[3] + 0.05);
+    if (!d) { this.armed = true; return; }
+    if (!this.armed) return;
+    this.leaving = true;
+    this.target = null;
+    removeAction();
+    this.cameras.main.fadeOut(220, 0, 0, 0);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ section: d.to, from: this.secId }));
+  }
+
+  // Aktion: am Holo-Globus planen (Höhle); Abflug und Pinnwand sind Stellen (sec.spots), der Abflug ist der Landekreis
+  updateAction() {
+    const g = this.girl, { tx, ty } = toT(g.x, g.y);
+    let near = null;
+    // Wunsch eines Tiers: Ivy steht im selben Gehege nah dabei
+    const inPen = this.penOfGirl();
+    if (inPen) {
+      let best = 56;
+      for (const a of this.animals) if (a.need && a.pen.id === inPen.id) { const d = Math.hypot(a.x - g.x, (a.y - g.y) * 1.6); if (d < best) { best = d; near = { tag: 'need', a, label: `act_${a.need}`, icon: a.need === 'pet' ? 'heart' : a.need === 'play' ? 'ball' : 'food' }; } }
+    }
+    const plan = this.room.find((o) => o.tag === 'plan');
+    if (near) { /* Wunsch geht vor */ } else
+    if (plan) { const f = plan.foot, cx = (f[0] + f[2]) / 2, cy = (f[1] + f[3]) / 2; if (Math.hypot(tx - cx, ty - cy) < 2.4) near = { tag: 'plan', label: 'actPlan', icon: 'scanner' }; }
+    for (const sp of this.sec.spots || []) if (!near && Math.hypot(tx - sp.at[0], ty - sp.at[1]) < sp.r) near = sp;
+    // Holo-Tafel einer geretteten Art: Tiere ansehen, einzelne abgeben
+    for (const h of this.room) {
+      if (near || !h.tag || !h.tag.startsWith('holo-') || !h.cond || !h.cond.owned || !h.foot) continue;
+      const cx = (h.foot[0] + h.foot[2]) / 2, cy = (h.foot[1] + h.foot[3]) / 2;
+      if (Math.hypot(tx - cx, ty - cy) < 1.6) near = { tag: 'holo', sp: h.cond.sp, label: 'actHolo', icon: 'scanner' };
+    }
+    setAction(near ? { label: near.label, active: true, icon: near.icon } : null, () => { this.actionQueued = true; });
+    const K = Phaser.Input.Keyboard.JustDown;
+    const go = this.actionQueued || K(this.keys.E) || K(this.keys.SPACE);
+    this.actionQueued = false;
+    if (near && go) {
+      if (near.tag === 'need') this.doNeed(near.a);
+      else if (near.tag === 'holo') this.openHolo(near.sp);
+      else this.useSpot(near);
+    }
+  }
+  // Stelle aus sec.spots benutzen (Q, Abflug, Pinnwand)
+  useSpot(near) {
+    if (near.tag === 'q') this.openQ();
+    else this.openPlan(near.tag === 'pin' ? 'board' : near.tag);
+  }
+  // Tiefe eines Tiers: in seinem Gehege (Ebene 0 oder 2), Flughunde am Ast
+  animalDepth(a) { return a.mode === 'roost' ? this.roostDepth : (a.pen.layer === 2 ? D.pen2 : D.pen0) + a.y; }
+  // ---------- Bedürfnisse (plan.md 7.0) ----------
+  // Ab und zu wünscht sich ein sichtbares Tier etwas: Blase über ihm (Herz = streicheln, Futterstücke = füttern), höchstens
+  // eins je Gehege. Nicht schlafende Flughunde, nicht im Wasser, nicht während Hilde füttert. Nach einer Minute vergeht der
+  // Wunsch ohne Folgen (das Tier darf später wieder).
+  updateNeeds(dt) {
+    for (const a of this.animals) if (a.need && (a.needT -= dt) <= 0) this.clearNeed(a);
+    if (this.panelOpen || (this.needT = (this.needT ?? rand(2, 4)) - dt) > 0) return;
+    this.needT = rand(6, 12);
+    for (const pen of this.sec.pens) {
+      if (this.animals.some((a) => a.need && a.pen.id === pen.id) || Math.random() < 0.35) continue;
+      const list = this.animals.filter((a) => a.pen.id === pen.id && !a.S.roost && !a.excited && a.mode !== 'fly' && !this.inWater(a) && needOpen(a.id));
+      if (!list.length) continue;
+      const a = list[Math.floor(Math.random() * list.length)];
+      // Spielen: Flusspferd nur mit Teich im Gehege
+      const kinds = NEEDS.filter((k) => k !== 'play' || a.sp !== 'hippo' || a.pen.water);
+      a.need = kinds[Math.floor(Math.random() * kinds.length)]; a.needT = 60;
+      a.bub = this.needBubble(a.need);
+    }
+  }
+  needBubble(kind) {
+    const g = this.add.graphics();
+    g.fillStyle(0xFFF7EA, 0.97).fillRoundedRect(-11, -10, 22, 18, 5).fillTriangle(-3, 7, 3, 7, 0, 12);
+    g.lineStyle(1.5, 0x2C3A44, 0.9).strokeRoundedRect(-11, -10, 22, 18, 5);
+    if (kind === 'pet') g.fillStyle(0xE9876D, 1).fillCircle(-2.6, -2.6, 3.2).fillCircle(2.6, -2.6, 3.2).fillTriangle(-5.7, -1.6, 5.7, -1.6, 0, 4.4);
+    else if (kind === 'play') g.fillStyle(0x4A90C8, 1).fillCircle(0, -1, 5).fillStyle(0xFFF7EA, 1).fillRect(-5, -2, 10, 2).fillStyle(0xE8B84E, 1).fillCircle(0, -1, 1.6);
+    else [[-5, 0, 0xE9876D], [0, -4, 0xE8B84E], [5, 0, 0x5E9B5A]].forEach(([x, y, c]) => g.fillStyle(c, 1).fillPoints([{ x, y: y - 3 }, { x: x + 3, y }, { x, y: y + 3 }, { x: x - 3, y }], true));
+    const c = this.add.container(0, 0, [g]).setDepth(D.front + 10).setScale(0);
+    this.tweens.add({ targets: c, scale: 1, duration: 260, ease: 'Back.out' });
+    return c;
+  }
+  clearNeed(a) {
+    a.need = null;
+    if (a.bub) { const b = a.bub; a.bub = null; this.tweens.add({ targets: b, scale: 0, duration: 160, onComplete: () => b.destroy() }); }
+  }
+  // Ivy erfüllt den Wunsch: zum Tier drehen, greifen; das Tier freut sich (hüpft, Herzen oder es frisst)
+  doNeed(a) {
+    const g = this.girl, kind = a.need;
+    this.panelOpen = true; this.target = null; setAction(null);
+    g.back = false; g.mirror = a.x < g.x; g.anim = 'reach'; g.frame = 0; g.hold = true; g.loop = false;
+    a.script = true; a.mode = 'idle'; a.t = 999; a.back = false; a.mirror = g.x > a.x; a.anim = 'idle'; a.hop = 0;
+    this.clearNeed(a);
+    if (kind === 'play') { this.playWith(a).then(() => this.needDone(a, kind)); return; }
+    const hand = this.handOf(g);
+    if (kind === 'feed') {
+      for (let n = 0; n < 3; n++) {
+        const bit = this.add.rectangle(hand.x, hand.y, 4, 4, [0xE9876D, 0xE8B84E, 0x5E9B5A][n]).setAngle(45).setDepth(D.front - 1);
+        const to = { x: a.x + rand(-6, 6), y: a.y + rand(-3, 3) }, o = { k: 0 };
+        this.tweens.add({ targets: o, k: 1, delay: 380 + n * 90, duration: 360, onUpdate: () => bit.setPosition(hand.x + (to.x - hand.x) * o.k, hand.y + (to.y - hand.y) * o.k - Math.sin(Math.PI * o.k) * 14),
+          onComplete: () => this.tweens.add({ targets: bit, alpha: 0, delay: 500, duration: 300, onComplete: () => bit.destroy() }) });
+      }
+    }
+    this.time.delayedCall(900, () => this.needDone(a, kind));
+  }
+  handOf(g) { return { x: g.x + (g.mirror ? 12.8 : -12.8) * CS, y: g.y - 42 * CS }; }
+  // Wunsch erfüllt: Freude (eigene Bewegung, sonst zwei Hüpfer), Herzen, Wissen, beim ersten Mal die Erkenntnis, dann Namensfrage
+  needDone(a, kind) {
+    const g = this.girl, S = a.S;
+    g.hold = false; g.loop = false; g.anim = 'idle'; g.frame = 0;
+    a.script = false; a.holdFrame = false; a.mode = 'idle'; a.frame = 0;
+    const water = this.inWater(a);
+    if (kind === 'feed' && S.extra && S.extra !== 'sun' && S.extra !== 'doze') { a.anim = S.extra; a.t = rand(3, 5); }
+    else if (!water && this.S[`${a.vk}-joy`]) { a.anim = 'joy'; a.t = 24 / FPS; }
+    else {
+      a.anim = water ? 'float' : 'idle'; a.t = rand(3, 5);
+      const o = { k: 0 };
+      if (!water) this.tweens.add({ targets: o, k: 2, duration: 640, onUpdate: () => { a.hop = -Math.abs(Math.sin(Math.PI * o.k)) * 8; }, onComplete: () => { a.hop = 0; } });
+    }
+    for (let n = 0; n < 3; n++) this.heart(a.x + rand(-10, 10), a.y - a.img.displayHeight * a.img.originY * 0.7, n * 140);
+    if (a.sp === 'dodo') callAt(this, 'dodo', a);
+    const res = fulfillNeed(a.id, kind);
+    if (res) {
+      const cam = this.cameras.main, wv = cam.worldView;
+      this.wissen.spark((a.x - wv.x) * cam.zoom, (a.y - 70 - wv.y) * cam.zoom, res.n);
+      if (res.first) this.insightToast(a.sp, kind);
+    }
+    this.time.delayedCall(res && res.first ? 1600 : 1000, () => {
+      if (shouldAskName(a.sp) && this.animals.includes(a)) this.askName(a);
+      else this.panelOpen = false;
+    });
+  }
+
+  // ---------- Spielen: je Art ein kleines Spiel aus vorhandenen Bewegungen (plan.md 7.0) ----------
+  wait(ms) { return new Promise((r) => this.time.delayedCall(ms, r)); }
+  // eine Bewegung einmal ganz abspielen (rückwärts: von hinten nach vorn), bleibt auf dem letzten Bild stehen
+  playOnce(a, anim, back = false) {
+    const N = (this.S[`${a.vk}-${anim}`] || { N: 1 }).N;
+    a.anim = anim; a.holdFrame = true; a.frame = back ? N - 1 : 0;
+    return new Promise((r) => this.tweens.add({ targets: a, frame: back ? 0 : N - 1, duration: N / FPS * 1000, onComplete: r }));
+  }
+  loopAnim(a, anim, ms) { a.anim = anim; a.holdFrame = false; a.frame = 0; return this.wait(ms); }
+  // Tier läuft zu p (Weltpunkt); Flusspferd schwimmt im Wasser
+  walkTo(a, p, v = 40, run = false) {
+    const from = { x: a.x, y: a.y }, d = dist(from, p);
+    if (d < 1) return Promise.resolve();
+    a.holdFrame = true;
+    const tr = (this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40, o = { k: 0 };
+    let last = { x: a.x, y: a.y };
+    return new Promise((r) => this.tweens.add({ targets: o, k: 1, duration: d / v * 1000, onUpdate: () => {
+      a.x = from.x + (p.x - from.x) * o.k; a.y = from.y + (p.y - from.y) * o.k;
+      const dx = p.x - from.x, dy = p.y - from.y;
+      a.back = dy < -0.01 * d; a.mirror = a.back ? dx < 0 : dx > 0;
+      const water = a.sp === 'hippo' && this.inWater(a);
+      a.anim = water ? 'swim' : `${run ? 'run' : 'walk'}${a.back ? 'Back' : ''}`;
+      if (water) a.frame += 0.5; else { a.walkAcc += dist(last, a) / (tr * CS / 12); a.frame = a.walkAcc; }
+      last = { x: a.x, y: a.y };
+    }, onComplete: r }));
+  }
+  // ein freier Punkt im Gehege des Tiers, etwa r vom Mittelpunkt c entfernt
+  spotNear(a, c, r0, r1, pref = null) {
+    for (let k = 0; k < 30; k++) {
+      const an = pref !== null && k < 12 ? pref + rand(-0.6, 0.6) : Math.random() * Math.PI * 2, r = rand(r0, r1);
+      const p = { x: c.x + Math.cos(an) * r, y: c.y + Math.sin(an) * r * 0.5 };
+      if (this.okFor(a, p.x, p.y)) return p;
+    }
+    return null;
+  }
+  // kleines Spielzeug, liegt im Gehege (Tiefe wie die Tiere)
+  toy(kind, x, y) {
+    const g = this.add.graphics();
+    if (kind === 'ball') g.fillStyle(0xE9876D, 1).fillCircle(0, -4, 4.5).fillStyle(0xFFF7EA, 1).fillRect(-4.5, -5, 9, 1.8);
+    else if (kind === 'fruit') g.fillStyle(0xE8B84E, 1).fillCircle(0, -3.5, 3.6).fillStyle(0x5E9B5A, 1).fillTriangle(0, -7, 3, -9, 1, -6);
+    else if (kind === 'light') g.fillStyle(0xFFF2B8, 0.55).fillEllipse(0, 0, 18, 8).fillStyle(0xFFFFFF, 0.6).fillEllipse(0, 0, 8, 3.5);
+    g.setPosition(x, y);
+    return g;
+  }
+  toyDepth(t, a) { t.setDepth((a.pen.layer === 2 ? D.pen2 : D.pen0) + t.y + (t.light ? -8 : 1)); }
+  // Notenzeichen steigen auf (Pfeifen mit dem Rekorder, Nachpfeifen des Papageis)
+  notes(x, y, n, col = 0x2C3A44) {
+    for (let k = 0; k < n; k++) {
+      const g = this.add.graphics().fillStyle(col, 1).fillEllipse(0, 0, 5, 3.6).fillRect(1.6, -9, 1.4, 9).setPosition(x, y).setDepth(D.front + 9).setAlpha(0);
+      this.tweens.add({ targets: g, alpha: { from: 1, to: 0 }, y: y - 30, x: x + rand(-12, 12), delay: k * 260, duration: 1200, onComplete: () => g.destroy() });
+    }
+  }
+  async playWith(a) {
+    const g = this.girl, hand = () => this.handOf(g);
+    const sp = a.sp;
+    if (sp === 'dodo') {
+      // Frucht rollen, der Dodo watschelt hinterher und pickt sie auf
+      const p = this.spotNear(a, a, 50, 80, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 30, y: a.y };
+      const f = this.toy('fruit', hand().x, hand().y); this.toyDepth(f, a);
+      await new Promise((r) => this.tweens.add({ targets: f, x: p.x, y: p.y, duration: 900, ease: 'Quad.out', onUpdate: () => this.toyDepth(f, a), onComplete: r }));
+      await this.walkTo(a, { x: p.x - (p.x > a.x ? 10 : -10), y: p.y }, 34);
+      a.mirror = p.x > a.x; await this.loopAnim(a, 'eat', 1300);
+      f.destroy();
+    } else if (sp === 'rail') {
+      // Fangen: ein Bogen um Ivy, zurück, hecheln
+      const pts = [];
+      for (let k = 0; k < 6; k++) { const an = Math.atan2(a.y - g.y, a.x - g.x) + k * 1.05, p = { x: g.x + Math.cos(an) * 70, y: g.y + Math.sin(an) * 35 }; if (this.okFor(a, p.x, p.y)) pts.push(p); }
+      for (const p of pts) await this.walkTo(a, p, 120, true);
+      await this.walkTo(a, this.spotNear(a, g, 28, 40) || a, 60, true);
+      a.mirror = g.x > a.x; a.back = false; await this.loopAnim(a, 'pant', 1400);
+    } else if (sp === 'tortoise') {
+      // Verstecken: in den Panzer, Ivy klopft zweimal, sie schaut wieder heraus
+      await this.playOnce(a, 'hide');
+      await this.wait(500);
+      for (let k = 0; k < 2; k++) { g.anim = 'reach'; g.frame = 0; this.knock(a); await this.wait(420); }
+      await this.wait(400);
+      await this.playOnce(a, 'hide', true);
+    } else if (sp === 'skink') {
+      // Lichtfleck vom Spiegel: der Skink schleicht hinterher und springt darauf
+      g.anim = 'reach'; g.frame = 0;
+      const l = this.toy('light', a.x + 26, a.y - 4); l.light = true; this.toyDepth(l, a);
+      for (let k = 0; k < 3; k++) {
+        const p = this.spotNear(a, a, 34, 54) || { x: a.x + 20, y: a.y };
+        await new Promise((r) => this.tweens.add({ targets: l, x: p.x, y: p.y, duration: 500, ease: 'Sine.inOut', onUpdate: () => this.toyDepth(l, a), onComplete: r }));
+        await this.walkTo(a, { x: p.x - (p.x > a.x ? 14 : -14), y: p.y }, 34);
+        await this.wait(250);
+      }
+      const o = { k: 0 }, from = { x: a.x, y: a.y };
+      await new Promise((r) => this.tweens.add({ targets: o, k: 1, duration: 360, onUpdate: () => { a.x = from.x + (l.x - from.x) * o.k; a.y = from.y + (l.y - from.y) * o.k; a.hop = -Math.sin(Math.PI * o.k) * 14; }, onComplete: r }));
+      a.hop = 0; this.tweens.add({ targets: l, alpha: 0, duration: 300, onComplete: () => l.destroy() });
+    } else if (sp === 'lemur') {
+      // Sonnentanz: Ivy streckt die Arme, der Lemur macht es nach, dann hüpft er um sie herum
+      g.anim = 'reach'; g.frame = 0;
+      a.mirror = g.x > a.x; await this.loopAnim(a, 'sun', 1900);
+      for (let k = 0; k < 3; k++) {
+        const an = Math.atan2(a.y - g.y, a.x - g.x) + 1.4, p = { x: g.x + Math.cos(an) * 44, y: g.y + Math.sin(an) * 22 };
+        if (!this.okFor(a, p.x, p.y)) break;
+        const o = { k: 0 }, from = { x: a.x, y: a.y };
+        a.mirror = p.x > a.x; a.anim = 'joy'; a.holdFrame = false;
+        await new Promise((r) => this.tweens.add({ targets: o, k: 1, duration: 420, onUpdate: () => { a.x = from.x + (p.x - from.x) * o.k; a.y = from.y + (p.y - from.y) * o.k; a.hop = -Math.sin(Math.PI * o.k) * 10; }, onComplete: r }));
+      }
+      a.hop = 0;
+    } else if (sp === 'hippo') {
+      // Ball in den Teich, es taucht ab und kommt mit dem Ball auf dem Kopf wieder hoch
+      const W = a.pen.water.e, c = toW(W[0], W[1]), an = Math.atan2(a.y - c.y, a.x - c.x);
+      const wp = toW(W[0] + Math.cos(an) * W[2] * 0.45, W[1] + Math.sin(an) * W[3] * 0.45);
+      const b = this.toy('ball', hand().x, hand().y); this.toyDepth(b, a);
+      const from = hand(), o = { k: 0 };
+      await new Promise((r) => this.tweens.add({ targets: o, k: 1, duration: 800, onUpdate: () => { b.setPosition(from.x + (wp.x - from.x) * o.k, from.y + (wp.y - from.y) * o.k - Math.sin(Math.PI * o.k) * 40); this.toyDepth(b, a); }, onComplete: r }));
+      this.tweens.add({ targets: b, y: b.y + 1.5, yoyo: true, repeat: -1, duration: 500 });
+      await this.walkTo(a, { x: wp.x + (wp.x > a.x ? -18 : 18), y: wp.y + 4 }, 30);
+      await this.playOnce(a, 'dive');
+      b.setVisible(false);
+      await this.wait(700);
+      a.x = wp.x; a.y = wp.y;
+      await this.playOnce(a, 'dive', true);
+      this.tweens.killTweensOf(b);
+      b.setVisible(true);
+      a.anim = 'float'; a.holdFrame = false;
+      const top = () => ({ x: a.x, y: a.y - a.img.displayHeight * a.img.originY * 0.55 });
+      const t0 = this.time.now;
+      while (this.time.now - t0 < 1400) { const q = top(); b.setPosition(q.x, q.y).setDepth(a.img.depth + 1); await this.wait(30); }
+      this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
+    } else if (sp === 'parrot') {
+      // Ivy pfeift mit dem Rekorder, der Papagei pfeift es nach
+      g.anim = 'record'; g.frame = 0; g.loop = true;
+      this.notes(g.x + (g.mirror ? 8 : -8), g.y - 70 * CS, 3);
+      await this.wait(1300);
+      g.loop = false; g.anim = 'idle'; g.hold = true; g.frame = 0;
+      a.mirror = g.x > a.x;
+      this.notes(a.x, a.y - 26, 3, 0x2E7C74);
+      await this.loopAnim(a, 'chatter', 1300);
+      await this.loopAnim(a, 'call', 700);
+    }
+  }
+  // Klopfen am Panzer: zwei kleine Striche
+  knock(a) {
+    const g = this.add.graphics().lineStyle(2, 0x2C3A44, 1);
+    const x = a.x + (this.girl.x > a.x ? 12 : -12), y = a.y - 16;
+    g.lineBetween(x - 4, y - 4, x - 8, y - 8).lineBetween(x + 4, y - 4, x + 8, y - 8).setDepth(D.front + 9);
+    this.tweens.add({ targets: g, alpha: 0, delay: 200, duration: 250, onComplete: () => g.destroy() });
+  }
+  heart(x, y, delay) {
+    const h = this.add.graphics().fillStyle(0xE9876D, 1).fillCircle(-2.2, -2.2, 2.7).fillCircle(2.2, -2.2, 2.7).fillTriangle(-4.8, -1.4, 4.8, -1.4, 0, 3.8);
+    h.setPosition(x, y).setDepth(D.front + 9).setAlpha(0);
+    this.tweens.add({ targets: h, alpha: { from: 1, to: 0 }, y: y - 26, x: x + rand(-6, 6), delay, duration: 1100, ease: 'Sine.out', onComplete: () => h.destroy() });
+  }
+  // neue Erkenntnis: Zettel oben in der Mitte, kurz
+  insightToast(sp, kind) {
+    const el = document.createElement('div');
+    el.className = 'insight';
+    el.innerHTML = `<small>${t('insightNew')}</small><b>${t(`ins_${sp}_${kind}`)}</b>`;
+    document.getElementById('ui').append(el);
+    setTimeout(() => el.classList.add('out'), 3400);
+    setTimeout(() => el.remove(), 3900);
+  }
+  // Nach dem Erfüllen: Namen geben? (nur, solange die Art keinen hat; „Später“ fragt in dieser Rückkehr nicht wieder)
+  askName(a) {
+    markAsked(a.sp);
+    const el = document.createElement('div');
+    el.className = 'askname';
+    document.getElementById('ui').append(el);
+    const place = () => {
+      const cam = this.cameras.main, wv = cam.worldView;
+      el.style.left = `${(a.x - wv.x) * cam.zoom}px`;
+      el.style.top = `${(a.y - a.img.displayHeight * a.img.originY - 20 - wv.y) * cam.zoom}px`;
+    };
+    const ask = () => {
+      el.innerHTML = `<p>${t('askName')}</p><div class="kg"><button class="yes">${t('askNameYes')}<kbd>E</kbd></button><button class="later">${t('askNameLater')}<kbd>Esc</kbd></button></div>`;
+      el.querySelector('.yes').addEventListener('click', edit);
+      el.querySelector('.later').addEventListener('click', close);
+    };
+    const edit = () => {
+      mode = 'edit';
+      el.innerHTML = `<div class="kg nmrow"><input class="nmin" maxlength="${NAME_MAX}" placeholder="${t('namePh')}" spellcheck="false"><button class="nmok">${t('nameOk')}</button></div>`;
+      const inp = el.querySelector('.nmin');
+      // Tippen gehört dem Feld: nicht ans Spiel weitergeben (WASD, E)
+      inp.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); save(); }
+        if (e.code === 'Escape') { e.preventDefault(); close(); }
+      });
+      el.querySelector('.nmok').addEventListener('click', save);
+      setTimeout(() => inp.focus(), 0);
+    };
+    const save = () => {
+      const v = el.querySelector('.nmin').value;
+      if (v.trim() && nameAnimal(a.id, v)) { this.syncNames(); for (let n = 0; n < 4; n++) this.heart(a.x + rand(-12, 12), a.y - a.img.displayHeight * a.img.originY * 0.8, n * 120); }
+      close();
+    };
+    let mode = 'ask';
+    const onKey = (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains('nmin')) return;   // das Feld regelt seine Tasten selbst
+      e.stopPropagation();
+      if (e.code === 'Escape') { e.preventDefault(); close(); return; }
+      if (mode === 'ask' && (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); edit(); }
+    };
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      window.removeEventListener('keydown', onKey, true);
+      el.remove();
+      if (this.keys) for (const k of Object.values(this.keys)) k.reset && k.reset();
+      this.time.delayedCall(150, () => { this.panelOpen = false; });
+    };
+    window.addEventListener('keydown', onKey, true);
+    ask(); place();
+  }
+
+  // ---------- Ankunft (plan.md 7.0, Schritt 5) ----------
+  // Zurück von einer Expedition: die Plattform der Arche senkt sich mit Ivy und den geretteten Tieren auf den Landekreis.
+  // Ein Forscher kommt aus der Tür zum Tal und wartet vor dem Kreis. Dann die Tafel (behalten oder abgeben); danach laufen
+  // die behaltenen Tiere hintereinander durch die Tür zum Tal, der Forscher hinterher; die abgegebenen fahren mit der
+  // Plattform wieder hinauf zur Arche, auf dem Weg zur Partner-Zuflucht.
+  arriveScene() { return this.arrive && this.secId === 'ledge' && coll.arrivals.length > 0; }
+  arrivers() {
+    const art = this.registry.get('art');
+    return arrivals().map((a) => {
+      const v = a.variant && art.variants[a.sp] && art.variants[a.sp][a.variant];
+      return { id: a.id, sp: a.sp, vk: v ? a.sp + a.variant : a.sp, size: v ? v.size || 1 : 1 };
+    });
+  }
+  pickupLook() {
+    const r = coll.team.find((x) => x.id !== 'ez');
+    return r ? lookOf(this.registry.get('art'), r) : 'keeper';   // noch keine Forscher: Hilde holt die Tiere ab
+  }
+  setupArrival() {
+    const pad = this.sec.pad, list = this.arrivers(), R = this.RES, g = this.girl;
+    const DROP = 230;   // so hoch über dem Landekreis beginnt die Plattform
+    // Tiere im Kreis um Ivy, innen und außen abwechselnd
+    const figs = list.map((a, i) => {
+      const ring = i % 2 ? 1.75 : 1.2, an = (i / Math.max(1, list.length)) * Math.PI * 2 + 0.6;
+      const p = toW(pad[0] + Math.cos(an) * ring, pad[1] + Math.sin(an) * ring);
+      const S = SPX[a.sp] || { v: 18 };
+      return { ...a, S, x: p.x, y: p.y, hop: 0, lift: -DROP, hover: S.roost ? -30 : 0, mirror: p.x > g.x, back: false, frame: Math.random() * 24, walkAcc: 0,
+        anim: S.roost ? 'fly' : S.fly ? 'idleGround' : 'idle', img: this.add.image(p.x, p.y - DROP, `${a.vk}-idle`, 0).setScale(CS / R * a.size), state: 'down' };
+    });
+    g.lift = -DROP;
+    const r = coll.team.find((x) => x.id !== 'ez'), look = this.pickupLook();
+    const door = this.sec.doors.find((d) => d.to === 'valley'), sp = toW(...door.spawn);
+    const w = { look, steps: [['away', 999]], x: sp.x, y: sp.y, i: -1, t: 0, route: [], anim: 'idle', frame: 0, walkAcc: 0, back: false, mirror: false,
+      img: this.add.image(sp.x, sp.y, `w${look}-idle`, 0).setScale(CS / R),
+      nameTag: this.sign(sp.x, sp.y - NAME_Y, r ? `Dr. ${r.name.split(' ').slice(-1)[0]}` : t('keeperName'), 'name') };
+    this.nextStep(w);
+    this.workers.push(w);
+    this.arr = { figs, w, near(c) { return [...figs.filter((f) => f.state === 'walk'), ...(w.img.visible ? [w] : [])].some((f) => { const q = toT(f.x, f.y); return Math.hypot(q.tx - c.tx, q.ty - c.ty) < 2.4; }); } };
+    this.panelOpen = true;   // Ivy steht, bis die Tafel zu ist
+    // Plattform senkt sich
+    const o = { k: 0 };
+    this.tweens.add({ targets: o, k: 1, duration: 1500, ease: 'Sine.inOut', onUpdate: () => { const l = -DROP * (1 - o.k); g.lift = l; for (const f of figs) f.lift = l; },
+      onComplete: () => {
+        g.lift = 0;
+        for (const f of figs) { f.lift = 0; f.state = 'wait'; }
+        // der Forscher kommt aus der Tür zum Tal und stellt sich vor den Landekreis
+        w.steps = [['go', pad[0] - 3.2, pad[1] + 0.8], ['do', 'idle', 999, '+x']]; w.i = -1;
+        w.img.setVisible(true); w.nameTag.setVisible(true);
+        this.nextStep(w);
+        this.time.delayedCall(1400, () => this.openArrivals());
+      } });
+  }
+  // nach der Tafel: wer bleibt, läuft ins Tal; wer abgegeben wurde, fährt hinauf
+  arrivalGo() {
+    const A = this.arr;
+    let k = 0;
+    const out = [toW(1.4, 7.3), toW(-0.6, 7.3)];
+    for (const f of A.figs) {
+      if (byId(f.id)) { f.state = 'queue'; f.delay = 0.3 + k++ * 0.55; f.route = [...out]; f.hop = 0; }
+      else f.state = 'up';
+    }
+    // abgegebene: zusammen nach oben, werden blasser
+    const ups = A.figs.filter((f) => f.state === 'up');
+    if (ups.length) {
+      const o = { k: 0 };
+      this.tweens.add({ targets: o, k: 1, delay: 500, duration: 1600, ease: 'Sine.in', onUpdate: () => { for (const f of ups) { f.lift = -260 * o.k; f.img.setAlpha(1 - o.k * 0.9); } },
+        onComplete: () => { for (const f of ups) { f.img.destroy(); f.state = 'gone'; } } });
+    }
+    // der Forscher geht hinter dem letzten Tier her
+    A.w.steps = [['do', 'idle', 1.6 + k * 0.55, '+x'], ['go', 1.4, 7.3], ['go', -0.6, 7.3], ['away', 999]]; A.w.i = -1;
+    this.nextStep(A.w);
+  }
+  updateArrival(dt) {
+    const A = this.arr;
+    let busy = false;
+    for (const f of A.figs) {
+      if (f.state === 'gone') continue;
+      busy = true;
+      if (f.state === 'queue' && (f.delay -= dt) <= 0) f.state = 'walk';
+      if (f.state === 'walk') {
+        const goal = f.route[0];
+        if (!goal) { f.state = 'gone'; const img = f.img; this.tweens.add({ targets: img, alpha: 0, duration: 250, onComplete: () => img.destroy() }); continue; }
+        const dx = goal.x - f.x, dy = goal.y - f.y, l = Math.hypot(dx, dy), v = Math.min(l, 40 * dt);   // alle gleich schnell, damit die Reihe zusammenbleibt
+        if (l < 1) { f.route.shift(); continue; }
+        f.x += dx / l * v; f.y += dy / l * v;
+        f.back = dy < -0.01 * l ? true : dy > 0.01 * l ? false : f.back;
+        f.mirror = f.back ? dx < 0 : dx > 0;
+        if (f.S.fly || f.S.roost) { f.anim = f.back ? 'flyBack' : 'fly'; f.frame += dt * FPS; f.hover = f.S.roost ? -30 : -22; }
+        else {
+          f.anim = f.back ? 'walkBack' : 'walk';
+          const tr = (this.art.figs[f.sp] && this.art.figs[f.sp].TRAVEL) || 40;
+          f.walkAcc += v / (tr * CS / 12); f.frame = f.walkAcc;
+        }
+      } else {
+        f.frame += dt * FPS;
+        // warten: schauen sich um, hüpfen ab und zu (Freude über das neue Zuhause)
+        if (f.state === 'wait' && !f.S.roost) {
+          f.ht = (f.ht ?? Math.random() * 4) - dt;
+          if (f.ht <= 0) { f.ht = 2.5 + Math.random() * 4; f.mirror = !f.mirror; }
+          f.hop = f.ht > 2.2 ? -Math.abs(Math.sin((f.ht - 2.2) * 10)) * 4 : 0;
+        }
+      }
+      const bob = f.S.roost ? Math.sin(this.time.now / 140 + f.id) * 3 : 0;
+      this.show(f.img, this.sheet(f, f.anim), f.frame, f.mirror);
+      f.img.setPosition(f.x + (f.img.flipOff || 0), f.y + (f.lift || 0) + f.hop + (f.hover || 0) + bob).setDepth(f.y);
+    }
+    // alle weg und der Forscher durch die Tür: aufräumen
+    const st = A.w.steps[A.w.i];
+    if (!busy && st && st[0] === 'away' && A.w.steps.length > 1) {
+      this.workers = this.workers.filter((o) => o !== A.w);
+      A.w.img.destroy(); A.w.nameTag.destroy();
+      this.arr = null;
+    }
+  }
+
+  // Q in der Werkstatt: Erfindungen mit Wissen bauen
+  openQ() {
+    this.panelOpen = true; this.target = null;
+    setAction(null); clearRadio();
+    openWorkshop(() => { this.panelOpen = false; this.wissen.set(coll.wissen); });
+  }
+  openHolo(sp) {
+    this.panelOpen = true; this.target = null;
+    setAction(null); clearRadio();
+    openSpecies(sp, () => { this.panelOpen = false; this.markLetters(); this.syncNames(); });
+  }
+  // Namen nach dem Benennen: Schilder über den Tieren neu
+  syncNames() {
+    for (const a of this.animals) {
+      const c = coll.animals.find((x) => x.id === a.id), n = c && c.name;
+      if (n === a.name) continue;
+      if (a.nameTag) a.nameTag.destroy();
+      a.name = n; a.nameTag = n ? this.sign(a.x, a.y, n, 'name') : null;
+    }
+  }
+  // Zurück von einer Expedition: erst über die neuen Tiere entscheiden (behalten oder abgeben)
+  openArrivals() {
+    this.panelOpen = true; this.target = null;
+    setAction(null);
+    openArrivals(() => { this.panelOpen = false; this.markLetters(); this.tellLevelUps(); if (this.arr) this.arrivalGo(); });
+  }
+  // Forscher aufgestiegen (Erfahrung, plan.md 3b.12): Prof. Noah sagt es an
+  tellLevelUps() {
+    for (const u of takeLevelUps()) {
+      const r = rById(u.rid);
+      if (r) radio([t('levelUp', `Dr. ${r.name.split(' ').slice(-1)[0]}`, u.points)]);
+    }
+  }
+  // mode: 'plan' (Holo-Globus, ohne Aufbruch), 'go' (Abflug draußen, mit Aufbruch), 'board' (Pinnwand)
+  openPlan(mode = 'plan') {
+    this.panelOpen = true;
+    this.target = null;
+    setAction(null);
+    clearRadio();
+    const depart = this.registry.get('depart');
+    openRefuge(() => { this.panelOpen = false; depart(); }, () => { this.panelOpen = false; this.markLetters(); }, mode);
+  }
+}
+
+export { D, CS, FPS, SPX, ANIMS, NAME_Y, toW, toT, inPoly, rand, dist };

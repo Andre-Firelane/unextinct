@@ -7,6 +7,7 @@ import { t } from '../text.js';
 import { run, REROLLS } from '../supply.js';
 import { exp, rollCards, nextCost } from '../expedition.js';
 import { tankHtml } from './tank.js';
+import { askAbort } from './abort.js';
 
 const animalImg = (sp, cls = '') => `<img class="${cls}" src="art/icon-${sp}.svg" alt="">`;
 
@@ -24,7 +25,7 @@ function rewardHtml(c) {
 
 function cardHtml(c, i) {
   const beasts = Object.entries(c.counts).map(([sp, n]) => `<span class="beast" title="${t(`name_${sp}`)}">${animalImg(sp)}<b>×${n}</b></span>`).join('');
-  return `<button class="rcard r-${c.reward}" data-i="${i}"><kbd>${i + 1}</kbd>
+  return `<button class="rcard r-${c.reward}${c.tier ? ` t-${c.tier}` : ''}" data-i="${i}"><kbd>${i + 1}</kbd>
     ${rewardHtml(c)}
     <div class="place"><b>${t(`map_${c.map}`)}</b><span class="wx">${ICONS[c.weather] || ''}${t(`weather_${c.weather}`)}</span></div>
     <div class="beasts">${beasts}</div></button>`;
@@ -32,59 +33,96 @@ function cardHtml(c, i) {
 
 function savedHtml() {
   if (!exp.saved.length) return '';
-  const icons = exp.saved.map((a) => `<span class="sv${a.tier ? ` ${a.tier}` : ''}">${animalImg(a.sp)}</span>`).join('');
+  const icons = exp.saved.map((a) => `<span class="sv${a.tier ? ` ${a.tier}` : ''}">${animalImg(a.sp + (a.variant || ''))}</span>`).join('');   // Bild der Variante
   return `<div class="saved"><span class="lbl">${t('routeSaved')}</span>${icons}</div>`;
 }
 
-// Passt die Tafel in den Bildschirm (wie die Kapsel-Tafel)
-function fitter(el, w, h) {
+// Passt die Tafel in den Bildschirm (wie die Kapsel-Tafel); bottom: unten am Rand (Reling der Arche), sonst in der Mitte
+function fitter(el, w, h, bottom = false) {
   const fit = () => {
     const k = Math.min(1, (window.innerWidth - 16) / w, (window.innerHeight - 16) / h);
-    el.querySelector('.route-in').style.transform = `translate(-50%, -50%) scale(${k})`;
+    el.querySelector('.route-in').style.transform = `translate(-50%, ${bottom ? 0 : -50}%) scale(${k})`;
   };
   window.addEventListener('resize', fit);
   return { fit, off: () => window.removeEventListener('resize', fit) };
 }
 
-export function openRoute(onPick) {
-  let cards = rollCards();
+// onAbort: Durchlauf abbrechen (Knopf oben rechts, nach Rückfrage; ohne onClose auch Esc)
+// onClose: an der Reling der Arche: Tafel schließen und weiter an Deck herumlaufen (Knopf „Zurück“ oder Esc). Die Karten
+// bleiben dann für diese Lichtung dieselben (exp.offer), sonst wäre Schließen und neu Öffnen ein Würfeln umsonst.
+// onSelect (Reling, Andre 7. Dezember 2026): kein türkiser Hintergrund, die Karten liegen als Leiste unten, oben sieht man
+// das Wolkenloch. Antippen (oder 1/2/3) wählt eine Karte aus und das Loch zeigt ihre Lichtung; erst „Hinfliegen“ (Enter) bestätigt.
+export function openRoute(onPick, onAbort, onClose, onSelect) {
+  const rail = !!onSelect;
+  let sel = 0;
+  let cards = exp.offer && exp.offer.step === exp.step ? exp.offer.cards : rollCards();
+  exp.offer = { step: exp.step, cards };
   const el = document.createElement('div');
-  el.className = 'route';
+  el.className = rail ? 'route rail' : 'route';
   document.getElementById('ui').append(el);
-  const wide = exp.boni.cards > 2;        // Ralle (episch): 3 Karten
-  if (wide) el.classList.add('three');
-  const { fit, off } = fitter(el, wide ? 940 : 660, 640);
+  const wide = cards.length > 2;          // Ralle (episch): 3 Karten (nach den Karten selbst: unterwegs umgesteckt zählt erst ab der nächsten Wahl)
+  const { fit, off } = rail ? fitter(el, wide ? 1000 : 720, 360, true) : fitter(el, wide ? 940 : 660, 640);
+  const select = (i) => {
+    if (!cards[i]) return;
+    sel = i;
+    el.querySelectorAll('.rcard').forEach((b) => b.classList.toggle('sel', +b.dataset.i === i));
+    onSelect(cards[i]);
+  };
   const render = () => {
+    el.classList.toggle('three', cards.length > 2);   // Neu würfeln nach dem Umstecken kann die Zahl ändern
     const dots = Array.from({ length: exp.step + 1 }, (_, i) => `<i class="${i < exp.step ? 'past' : 'now'}"></i>`).join('');
     const dice = Array.from({ length: run.maxRerolls || REROLLS }, (_, i) => `<span class="${i < run.rerolls ? '' : 'used'}">${ICONS.die}</span>`).join('');
-    el.innerHTML = `<div class="route-in">
+    const reroll = `<button class="reroll"${run.rerolls > 0 ? '' : ' disabled'}><span class="dice">${dice}</span>${t('reroll')}<kbd>R</kbd></button>`;
+    el.innerHTML = (rail ? `<div class="route-in">
+      <div class="rcards">${cards.map(cardHtml).join('')}</div>
+      <div class="rbar">${reroll}${exp.energy < nextCost() ? `<button class="go" disabled>${t('routeShort')}</button>`
+        : `<button class="go">${t('routeGo')}<kbd>Enter</kbd></button>`}</div></div>` : `<div class="route-in">
       <div class="steps">${dots}</div>
       <h1>${t('routeTitle', exp.step + 1)}</h1><p>${t('routePick')}</p>
       <div class="rtank"><div class="tank in">${tankHtml(exp.energy, nextCost())}</div>
         ${exp.record ? `<span>${t('recordLine', exp.record)}</span>` : ''}</div>
       <div class="rcards">${cards.map(cardHtml).join('')}</div>
-      <button class="reroll"${run.rerolls > 0 ? '' : ' disabled'}><span class="dice">${dice}</span>${t('reroll')}<kbd>R</kbd></button>
-      ${savedHtml()}</div>`;
-    el.querySelectorAll('.rcard').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(+b.dataset.i); }));
+      ${reroll}
+      ${savedHtml()}</div>`) + `
+      ${onAbort ? `<button class="abort">${t('abortBtn')}${onClose ? '' : '<kbd>Esc</kbd>'}</button>` : ''}
+      ${onClose ? `<button class="back">${t('routeBack')}<kbd>Esc</kbd></button>` : ''}`;
+    const bk = el.querySelector('.back');
+    if (bk) bk.addEventListener('pointerdown', (e) => { e.preventDefault(); close(); onClose(); });
+    const ab = el.querySelector('.abort');
+    if (ab) ab.addEventListener('pointerdown', (e) => { e.preventDefault(); abort(); });
+    el.querySelectorAll('.rcard').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (rail) select(+b.dataset.i); else pick(+b.dataset.i); }));
     el.querySelector('.reroll').addEventListener('pointerdown', (e) => { e.preventDefault(); reroll(); });
+    const go = el.querySelector('.go');
+    if (go) go.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(sel); });
+    if (rail) select(Math.min(sel, cards.length - 1));
     fit();
   };
   const reroll = () => {
     if (run.rerolls <= 0) return;
     run.rerolls--;
     cards = rollCards();
+    exp.offer = { step: exp.step, cards };
+    sel = 0;
     render();
     el.querySelector('.rcards').classList.add('roll');
   };
   const pick = (i) => {
     const c = cards[i];
-    if (!c) return;
+    if (!c || (rail && exp.energy < nextCost())) return;   // an der Reling: erst Bernstein in den Zeitkern
+    exp.offer = null;
     close();
     onPick(c);
   };
+  const abort = () => {
+    window.removeEventListener('keydown', onKey, true);   // solange die Rückfrage offen ist, keine Kartenwahl per Taste
+    askAbort(false, () => { close(); onAbort(); }, () => window.addEventListener('keydown', onKey, true));
+  };
   const onKey = (e) => {
+    if (e.code === 'Escape' && onClose) { e.stopPropagation(); e.preventDefault(); close(); onClose(); return; }
+    if (e.code === 'Escape' && onAbort) { e.stopPropagation(); e.preventDefault(); abort(); return; }
     const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
-    if (n !== undefined) pick(n);
+    if (n !== undefined) { if (rail) select(n); else pick(n); }
+    else if (rail && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space')) pick(sel);
     else if (e.code === 'KeyR') reroll();
     e.stopPropagation(); e.preventDefault();
   };

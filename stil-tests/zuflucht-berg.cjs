@@ -1,0 +1,1189 @@
+// Stil-Test: Zuflucht als geheimer Forschungskomplex im Berg.
+// Bild 1 (zuflucht-berg-hoehle):   vorne die dunkle Höhle mit Sci-Fi-Einrichtung, hier ist Prof. Noah.
+// Bild 2 (zuflucht-berg-werkstatt): große Werkstatt mit Labor, nur ein Ausschnitt; am Eingang der Q-Typ.
+// Bild 3 (zuflucht-berg-balkon):   Felsvorsprung mit Ablegestelle, unten das verwachsene Tal der Habitate.
+// Bild 4 (zuflucht-berg-korridor): Aufenthaltsbereich im Glaskorridor unten im Tal, Blick ins Gehege.
+// Bild 5 (zuflucht-berg-habitat):  Beobachtungshöhle, hinter der Glasscheibe ein Habitat halb in der Höhle.
+// Aufruf: node zuflucht-berg.cjs
+const fs = require('fs');
+const path = require('path');
+const chars = require('./chars.cjs');
+const { DEFS, shadow, dodoFront, dodoBack, girl } = chars;
+const { palm } = require('./scene.cjs');
+
+const P = (tx, ty, z = 0) => [(tx - ty) * 32, (tx + ty) * 16 - z];
+const pts = (a) => a.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+const poly = (a, fill, extra = '') => `<polygon points="${pts(a)}" fill="${fill}"${extra}/>`;
+const line = (a, b, col, w = 1, extra = '') => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}" stroke-width="${w}"${extra}/>`;
+const isoCircle = (cx, cy, r, z = 0, n = 32, ry = r) => Array.from({ length: n }, (_, i) => {
+  const t = (i / n) * Math.PI * 2; return P(cx + r * Math.cos(t), cy + ry * Math.sin(t), z);
+});
+const box = (x0, y0, w, d, z0, h, top, left, right) =>
+  poly([P(x0, y0 + d, z0), P(x0 + w, y0 + d, z0), P(x0 + w, y0 + d, z0 + h), P(x0, y0 + d, z0 + h)], left) +
+  poly([P(x0 + w, y0 + d, z0), P(x0 + w, y0, z0), P(x0 + w, y0, z0 + h), P(x0 + w, y0 + d, z0 + h)], right) +
+  (top ? poly([P(x0, y0, z0 + h), P(x0 + w, y0, z0 + h), P(x0 + w, y0 + d, z0 + h), P(x0, y0 + d, z0 + h)], top) : '');
+
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+const C = {
+  ink: '#2C3A44', cream: '#F7EEDC', coral: '#E9876D', coralD: '#C96B53', ochre: '#E8B84E', ochreD: '#C89436', teal: '#3E9E9A', tealD: '#2E7C74',
+  moss: '#6E9A5E', mossL: '#86B272', leaf: '#4E8F5E', leafL: '#6AA873', leafD: '#3B7350', trunk: '#8C6440', trunkD: '#6F4E31',
+  glass: '#8FD3CC', glassD: '#63B6B0', glassL: '#C4ECE6', glow: '#B8F3EA', screen: '#7FE0D6', screenD: '#4FBFB4',
+  metal: '#5D6F7A', metalD: '#4A5A64', metalL: '#7E909A', steel: '#3A4650', steelD: '#2C363E', steelL: '#4C5A66',
+  water: '#56B2A9', waterD: '#3A968F', foam: '#BFE3D6',
+  warm: '#FFD99A', warmD: '#E8B866',
+};
+// Felstöne: Höhle (dunkel), Werkstatt (mittel), Klippe außen (hell, warm)
+const ROCK = {
+  cave: { base: '#45413B', alt: '#4E4A43', ledge: '#625C53', crack: '#2D2A26', cut: '#24221F', floor: '#3A3732', floorL: '#433F39' },
+  work: { base: '#6E685E', alt: '#776F64', ledge: '#8A8275', crack: '#4E4943', cut: '#2E2B27', floor: '#B9B2A4', floorL: '#C6C0B3' },
+  cliff: { base: '#8E8676', alt: '#857D6E', ledge: '#ABA393', crack: '#635C51', cut: '#4A463F' },
+};
+
+// ---- Fels: Gesteinsschichten mit heller Oberkante, ein paar Risse, Moos auf den Kanten ----
+// at(u, z) gibt den Bildpunkt auf der Wand. Schichten laufen leicht schräg, jede Schicht ein Ton.
+const strata = (at, u0, u1, z0, z1, T, o = {}) => {
+  const n = Math.max(2, Math.round((u1 - u0) / 1.3));
+  const us = Array.from({ length: n + 1 }, (_, i) => u0 + (u1 - u0) * i / n);
+  const tilt = (rnd() - 0.5) * 6;
+  let prev = us.map(() => z0), out = '', z = z0, k = 0;
+  while (z < z1 - 1) {
+    z += (o.band || 38) + rnd() * (o.band || 38);
+    const done = z >= z1 - 12;
+    const cur = us.map((u, i) => done ? z1 : Math.min(z1, z + (i - n / 2) * tilt * 0.3 + (rnd() - 0.5) * 14));
+    const band = [...us.map((u, i) => at(u, prev[i])), ...us.map((u, i) => at(u, cur[i])).reverse()];
+    out += poly(band, k % 2 ? T.alt : T.base);
+    if (!done) {
+      // helle Kante oben auf der Schicht darunter (Licht von oben)
+      const strip = [...us.map((u, i) => at(u, cur[i])), ...us.map((u, i) => at(u, cur[i] - 4)).reverse()];
+      out += poly(strip, T.ledge);
+      if (o.moss) for (let i = 0; i < n; i++) if (rnd() < o.moss) {
+        const a = at(us[i], cur[i]), b = at(us[i + 1], cur[i + 1]);
+        out += `<path d="M${a[0]} ${a[1]} L${(a[0] * 2 + b[0]) / 3} ${(a[1] * 2 + b[1]) / 3 - 5} L${(a[0] + b[0] * 2) / 3} ${(a[1] + b[1] * 2) / 3 - 3} L${b[0]} ${b[1]} L${b[0]} ${b[1] + 3} L${a[0]} ${a[1] + 3} Z" fill="${rnd() < 0.5 ? C.moss : C.mossL}"/>`;
+        if (rnd() < 0.4) { const len = 14 + rnd() * 40; out += `<path d="M${a[0] + 6} ${a[1]} L${a[0] + 7} ${a[1] + len}" stroke="${C.leafD}" stroke-width="1.6"/>` + Array.from({ length: Math.floor(len / 8) }, (_, j) => `<circle cx="${a[0] + 6 + (j % 2 ? 3 : -2)}" cy="${a[1] + 5 + j * 8}" r="3" fill="${j % 2 ? C.leafL : C.leaf}"/>`).join(''); }
+      }
+    }
+    prev = cur; k++;
+  }
+  // Risse
+  for (let c = 0; c < (o.cracks ?? Math.round((u1 - u0) / 3)); c++) {
+    const u = u0 + 0.5 + rnd() * (u1 - u0 - 1), zt = z0 + (z1 - z0) * (0.3 + rnd() * 0.6), len = 50 + rnd() * 90;
+    const a = at(u, zt), b = at(u + 0.15, zt - len * 0.5), c2 = at(u - 0.05, zt - len);
+    out += `<path d="M${a[0]} ${a[1]} L${b[0] + 2} ${b[1]} L${c2[0]} ${c2[1]} L${b[0] - 1} ${b[1] + 2} Z" fill="${T.crack}"/>`;
+  }
+  return out;
+};
+// Tropfsteine an der oberen Schnittkante einer Wand
+const stalactites = (at, u0, u1, z, T) => {
+  let o = '';
+  for (let u = u0 + 0.3; u < u1; u += 0.5 + rnd() * 0.9) {
+    const w = 0.12 + rnd() * 0.2, len = 18 + rnd() * 50;
+    const a = at(u - w, z), b = at(u + w, z), t = at(u + w * 0.2, z - len);
+    o += poly([a, b, t], rnd() < 0.5 ? T.base : T.alt) + poly([a, at(u, z), t], T.ledge, ' opacity="0.5"');
+  }
+  return o;
+};
+const stalagmite = (T, s = 1) => `<g transform="scale(${s})">${shadow(14)}<path d="M-12 0 L-4 -34 L-1 -46 L3 -30 L12 0 Z" fill="${T.base}"/><path d="M-12 0 L-4 -34 L-1 -46 L-2 0 Z" fill="${T.ledge}"/></g>`;
+
+// ---- Pflanzen ----
+const LEAVES = [[C.leaf, C.leafL, C.leafD], ['#5B9A55', '#78B46A', '#457A45'], ['#3F7F5A', '#58996C', '#2F6448'], ['#6A9A4A', '#86B25E', '#527A3A']];
+const tree = (s = 1, v = 0) => { const [m, l, d] = LEAVES[v % LEAVES.length]; return `<g transform="scale(${s})">${shadow(30)}
+  <path d="M-4 0 L-3 -38 L3 -38 L4 0 Z" fill="${C.trunk}"/><path d="M0 0 L0 -38 L3 -38 L4 0 Z" fill="${C.trunkD}"/>
+  <path d="M-34 -48 L-22 -78 L0 -92 L24 -80 L34 -52 L22 -32 L-20 -30 Z" fill="${m}"/>
+  <path d="M-34 -48 L-22 -78 L0 -92 L-4 -66 L-18 -50 Z" fill="${l}"/>
+  <path d="M34 -52 L22 -32 L-2 -34 L12 -52 Z" fill="${d}"/></g>`; };
+const broad = (s = 1, v = 1) => { const [m, l, d] = LEAVES[v % LEAVES.length]; return `<g transform="scale(${s})">${shadow(40)}
+  <path d="M-5 0 L-4 -30 L4 -30 L5 0 Z" fill="${C.trunkD}"/>
+  <path d="M-52 -40 L-36 -66 L-6 -74 L22 -72 L50 -54 L46 -36 L14 -26 L-30 -26 Z" fill="${m}"/>
+  <path d="M-52 -40 L-36 -66 L-6 -74 L-12 -54 L-34 -40 Z" fill="${l}"/>
+  <path d="M50 -54 L46 -36 L14 -26 L22 -44 Z" fill="${d}"/></g>`; };
+const fern = (s = 1) => `<g transform="scale(${s})">
+  <path d="M0 0 L-22 -10 L-8 -4 Z M0 0 L-16 -22 L-4 -6 Z M0 0 L2 -26 L4 -4 Z M0 0 L18 -20 L5 -5 Z M0 0 L24 -8 L7 -2 Z" fill="${C.leaf}"/>
+  <path d="M0 0 L-16 -22 L-4 -6 Z M0 0 L2 -26 L4 -4 Z" fill="${C.leafL}"/></g>`;
+const bigFern = (s = 1) => `<g transform="scale(${s})">${shadow(20)}
+  <path d="M0 0 C-14 -12 -30 -16 -42 -10 C-28 -10 -14 -4 0 0 Z M0 0 C-10 -22 -22 -36 -30 -40 C-22 -26 -12 -12 0 0 Z M0 0 C0 -24 4 -40 10 -46 C8 -30 4 -14 0 0 Z M0 0 C12 -18 28 -28 38 -28 C26 -20 14 -10 0 0 Z M0 0 C16 -6 32 -4 42 4 C28 0 14 0 0 0 Z" fill="#4A8A50"/>
+  <path d="M0 0 C-10 -22 -22 -36 -30 -40 C-22 -26 -12 -12 0 0 Z M0 0 C0 -24 4 -40 10 -46 C8 -30 4 -14 0 0 Z" fill="#66A666"/></g>`;
+const shrub = (s = 1, v = 0) => { const [m, l] = LEAVES[v % LEAVES.length]; return `<g transform="scale(${s})">${shadow(18)}
+  <path d="M-18 0 L-16 -14 L-4 -22 L10 -20 L18 -8 L16 0 Z" fill="${m}"/><path d="M-16 -14 L-4 -22 L-2 -12 L-12 -6 Z" fill="${l}"/></g>`; };
+const bigPlant = (s = 1, pot = '#4A5A64', potD = '#3A4650') => `<g transform="scale(${s})">${shadow(20)}
+  <path d="M-14 0 L-16 -16 L16 -16 L14 0 Z" fill="${pot}"/><path d="M2 0 L2 -16 L16 -16 L14 0 Z" fill="${potD}"/>
+  <path d="M0 -16 C-10 -40 -34 -50 -40 -44 C-30 -40 -16 -30 -2 -16 Z" fill="${C.leaf}"/>
+  <path d="M0 -16 C6 -46 26 -60 34 -54 C24 -46 12 -32 2 -16 Z" fill="${C.leafL}"/>
+  <path d="M0 -16 C-4 -50 -2 -70 6 -74 C4 -58 4 -36 2 -16 Z" fill="${C.leaf}"/>
+  <path d="M0 -16 C12 -30 34 -30 40 -22 C28 -22 14 -18 2 -16 Z" fill="${C.leafD}"/></g>`;
+const mossPatch = (w = 30) => `<path d="M${-w / 2} 0 L${-w / 3} -4 L0 -6 L${w / 3} -3 L${w / 2} 0 Z" fill="${C.moss}"/><path d="M${-w / 3} -4 L0 -6 L-2 -2 Z" fill="${C.mossL}"/>`;
+
+// Glaskuppel aus Facetten (durchsichtig)
+const dome = (cx, cy, z, R, H, inner = '') => {
+  const NL = 16, NR = 4;
+  const pt = (i, j) => { const t = (i / NL) * Math.PI * 2, a = (j / NR) * Math.PI / 2;
+    return { p: P(cx + R * Math.cos(a) * Math.cos(t), cy + R * Math.cos(a) * Math.sin(t), z + H * Math.sin(a)),
+      n: [Math.cos(a) * Math.cos(t), Math.cos(a) * Math.sin(t), Math.sin(a)] }; };
+  let o = poly(isoCircle(cx, cy, R, z, 40), '#4F7E4C') + inner;
+  for (let j = 0; j < NR; j++) for (let i = 0; i < NL; i++) {
+    const q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)], a = q.map(v => v.p);
+    let area = 0; for (let k = 0; k < 4; k++) { const [x1, y1] = a[k], [x2, y2] = a[(k + 1) % 4]; area += x1 * y2 - x2 * y1; }
+    if (area >= 0) continue;
+    const n = q.reduce((s, v) => [s[0] + v.n[0], s[1] + v.n[1], s[2] + v.n[2]], [0, 0, 0]);
+    const lit = n[1] * 0.5 - n[0] * 0.25 + n[2] * 0.8;
+    o += poly(a, lit > 2.2 ? C.glassL : C.glass, ` fill-opacity="${lit > 2.2 ? 0.5 : 0.28}" stroke="${C.metal}" stroke-width="1.4" stroke-linejoin="round"`);
+  }
+  return o + poly(isoCircle(cx, cy, R, z, 40), 'none', ` stroke="${C.metalD}" stroke-width="2.4"`);
+};
+// Glaskorridor, Ranken auf dem Dach
+const corridor = (x0, y0, w, d, z, h = 34) => {
+  let o = box(x0, y0, w, d, z, 5, C.metalL, C.metal, C.metalD);
+  const z1 = z + 5, z2 = z + 5 + h;
+  o += poly([P(x0, y0 + d, z1), P(x0 + w, y0 + d, z1), P(x0 + w, y0 + d, z2), P(x0, y0 + d, z2)], C.glass, ' fill-opacity="0.42"');
+  o += poly([P(x0 + w, y0 + d, z1), P(x0 + w, y0, z1), P(x0 + w, y0, z2), P(x0 + w, y0 + d, z2)], C.glassD, ' fill-opacity="0.48"');
+  o += poly([P(x0, y0, z2), P(x0 + w, y0, z2), P(x0 + w, y0 + d, z2), P(x0, y0 + d, z2)], C.glassL, ' fill-opacity="0.6"');
+  const long = w >= d, n = Math.max(1, Math.round((long ? w : d) / 1.2));
+  for (let k = 0; k <= n; k++) {
+    const t = k / n;
+    if (long) { const x = x0 + w * t; o += line(P(x, y0 + d, z1), P(x, y0 + d, z2), C.metal, 1.6) + line(P(x, y0 + d, z2), P(x, y0, z2), C.metal, 1.2); }
+    else { const y = y0 + d * (1 - t); o += line(P(x0 + w, y, z1), P(x0 + w, y, z2), C.metalD, 1.6) + line(P(x0 + w, y, z2), P(x0, y, z2), C.metal, 1.2); }
+  }
+  o += poly([P(x0, y0, z2), P(x0 + w, y0, z2), P(x0 + w, y0 + d, z2), P(x0, y0 + d, z2)], 'none', ` stroke="${C.metal}" stroke-width="1.6"`);
+  // Ranken und Blätter, die über das Glas wachsen
+  const len = long ? w : d;
+  for (let k = 0; k < len * 1.6; k++) {
+    if (rnd() < 0.45) continue;
+    const t = rnd(), [x, y] = long ? P(x0 + w * t, y0 + d * rnd(), z2) : P(x0 + w * rnd(), y0 + d * t, z2);
+    o += `<circle cx="${x}" cy="${y}" r="${4 + rnd() * 4}" fill="${rnd() < 0.5 ? C.leaf : C.leafL}"/>`;
+    if (rnd() < 0.5) { const hang = 8 + rnd() * 18; o += `<path d="M${x} ${y} L${x + 1} ${y + hang}" stroke="${C.leafD}" stroke-width="1.4"/><circle cx="${x + 1}" cy="${y + hang}" r="2.6" fill="${C.leaf}"/>`; }
+  }
+  return o;
+};
+const fenceGlass = (a, b, z, h = 22) => {
+  const [ax, ay] = a, [bx, by] = b;
+  let o = poly([P(ax, ay, z), P(bx, by, z), P(bx, by, z + h), P(ax, ay, z + h)], C.glass, ' fill-opacity="0.35"');
+  o += line(P(ax, ay, z + h), P(bx, by, z + h), C.metal, 2.4);
+  const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 1.2));
+  for (let k = 0; k <= n; k++) { const t = k / n; const x = ax + (bx - ax) * t, y = ay + (by - ay) * t; o += line(P(x, y, z), P(x, y, z + h), C.metalD, 2); }
+  return o;
+};
+
+// ---- Figuren ----
+// Erwachsene der Zuflucht (Andre): ohne Nase, ohne Rucksack, Antenne und Fliegerbrille (das ist Ivys Ausrüstung).
+// Laborkittel über Hemd und langer Hose, Blick schräg nach rechts wie Ivy. Fußpunkt (0, 0).
+// hs: Frisur (short, bob, bun, bald); ez: Prof. Noah wie im Funkbild (Halbglatze, weiße Büschel, runde Brille, Headset, großer Schnauzer über dem Mund)
+const HS = { '#2C3A44': 'short', '#C9C2B4': 'bald', '#8A5A3B': 'bob', '#8C4A2A': 'bun', '#6B4A32': 'bob' };
+const person = ({ coat = '#FBF6EC', coatD = '#E3D9C6', shirt = C.teal, shirtD = C.tealD, pants = '#3B4F63', pantsD = '#2F4052',
+  hair = '#6B4A32', hairD = '#553A26', skin = ['#F0C29E', '#DDA77F'], prop = 'clip', specs = false, hs = HS[hair] || 'short', ez = false, overall = false } = {}) => {
+  const [sk, skD] = skin, ink = C.ink;
+  let o = shadow(16);
+  // Haare hinten (Bob, Dutt)
+  if (hs === 'bob') o += `<path d="M-13 -94 L-15 -80 L-13 -72 L-5 -74 L-6 -90 Z" fill="${hairD}"/>`;
+  if (hs === 'bun') o += `<circle cx="-11" cy="-100" r="5.6" fill="${hairD}"/>`;
+  // Beine, Schuhe
+  o += `<rect x="-7.5" y="-36" width="6" height="29" fill="${pants}"/><rect x="2" y="-36" width="6" height="28" fill="${pantsD}"/>`;
+  o += `<path d="M-8.5 -7 L-1 -7 L3 -3.5 L3 1 L-8.5 1 Z" fill="#4A3A30"/><path d="M1 -8 L8.5 -8 L12.5 -4.5 L12.5 -1 L1 -1 Z" fill="#3A2C24"/>`;
+  // Kittel (bis übers Knie), vorne offen: Hemd in der Mitte
+  const cl = overall ? -34 : -28;
+  o += `<path d="M-12 -73 L12 -73 L14.5 ${cl} L-14.5 ${cl} Z" fill="${coat}"/><path d="M3 -73 L12 -73 L14.5 ${cl} L3.5 ${cl} Z" fill="${coatD}"/>`;
+  if (!overall) o += `<path d="M-3.5 -73 L4.5 -73 L2.2 -54 L-1.4 -54 Z" fill="${shirt}"/><path d="M0.4 -73 L4.5 -73 L2.2 -54 L0.6 -60 Z" fill="${shirtD}"/>` +
+    `<path d="M-3.5 -73 L-7 -72 L-1.4 -54 Z" fill="${coatD}"/><path d="M4.5 -73 L8 -72 L2.2 -54 Z" fill="${coat}" opacity="0.7"/>` +
+    `<rect x="-11" y="-48" width="6" height="5" fill="${coatD}"/><rect x="-10" y="-64" width="4" height="1.6" fill="${C.teal}"/>`;
+  else o += `<rect x="-6" y="-66" width="12" height="9" fill="${coatD}"/><path d="M-12 -46 L14 -46 L14 -43 L-12 -43 Z" fill="${coatD}"/>`;
+  // Arme
+  o += `<path d="M-12 -72 L-17.5 -69 L-18.5 -47 L-13 -47 Z" fill="${coat}"/><rect x="-18.5" y="-49" width="5.5" height="9" rx="2.6" fill="${sk}"/>`;
+  o += `<path d="M12 -72 L17.5 -69 L18.5 -47 L13 -47 Z" fill="${coatD}"/><rect x="13" y="-49" width="5.5" height="8" rx="2.6" fill="${skD}"/>`;
+  // Hals, Kopf, Ohr
+  o += `<rect x="-3" y="-78" width="6" height="6" fill="${skD}"/><circle cx="1" cy="-88" r="13.5" fill="${sk}"/><ellipse cx="-8.5" cy="-87" rx="2.8" ry="3.8" fill="${skD}"/>`;
+  // Frisur vorne
+  if (hs === 'short') o += `<path d="M-13 -86 L-13.5 -95 L-8 -100.5 L1 -102.5 L9 -101 L14 -96 L14.5 -91 L10 -93.5 L4 -92.5 L-3 -94.5 L-6.5 -92 L-7 -85 L-11 -82 Z" fill="${hair}"/><path d="M-13 -86 L-13.5 -95 L-8 -100.5 L-8 -93 L-7 -85 L-11 -82 Z" fill="${hairD}"/>`;
+  if (hs === 'bob' || hs === 'bun') o += `<path d="M-13.5 -84 L-14 -95 L-8 -101 L1 -103 L9 -101.5 L14.5 -95.5 L15 -88 C11 -91 6 -93 1 -96 C-2 -93 -5 -92 -7 -91.5 L-7.5 -82 Z" fill="${hair}"/><path d="M-13.5 -84 L-14 -95 L-8 -101 L-8.5 -91 L-7.5 -82 Z" fill="${hairD}"/>`;
+  if (hs === 'bald') o += `<path d="M-13 -82 L-14.5 -92 L-10 -95 L-8 -90 L-7.5 -83 Z" fill="${hair}"/><path d="M12 -96 L15.5 -93 L15 -89 L12.5 -91 Z" fill="${hair}"/>`;
+  if (ez) {
+    // weiße Büschel über den Ohren, Glatze oben, Headset mit Mikrofon
+    o += `<path d="M-9 -97 L-15 -95 L-18 -89 L-15.5 -88.5 L-18.5 -83 L-14.5 -83.5 L-16 -78 L-11.5 -80 L-8 -86 Z" fill="${hair}"/><path d="M-9 -97 L-12 -90 L-8 -86 L-11.5 -80 L-14 -84 Z" fill="${hairD}"/>`;
+    o += `<path d="M12.5 -97 L16.5 -95.5 L15.5 -92 L17.5 -90 L14.5 -88.5 Z" fill="${hair}"/>`;
+    o += `<path d="M-9 -88 C-10 -104 13 -108 15 -96" fill="none" stroke="#3B4F63" stroke-width="2.2" stroke-linecap="round"/><rect x="-12.5" y="-91" width="6.5" height="9" rx="2.6" fill="#3B4F63"/>`;
+    o += `<path d="M-8 -82 C-6 -77 0 -75.5 4 -76.5" fill="none" stroke="#3B4F63" stroke-width="1.3" stroke-linecap="round"/><circle cx="4.5" cy="-76.5" r="1.7" fill="${C.coral}"/>`;
+    o += `<path d="M-1 -78 L3 -71 L7 -78 Z" fill="#FFFFFF"/><path d="M-1 -76 L3 -73.5 L-1 -71 Z M7 -76 L3 -73.5 L7 -71 Z" fill="${C.coral}"/>`;
+    // buschige Brauen
+    o += `<path d="M2.4 -95.6 L4.6 -97.6 L7.6 -96.6 L8 -94.6 L4.4 -94.4 Z M10.4 -95.8 L12.4 -97.4 L15 -96.4 L14.8 -94.6 L11 -94.4 Z" fill="${hair}"/>`;
+  }
+  // Augen (EZ: dicke runde Brille, große Augen)
+  if (ez) o += `<circle cx="5.4" cy="-88" r="4.4" fill="#D7F0EC" stroke="${ink}" stroke-width="1.6"/><ellipse cx="12.4" cy="-88" rx="3.4" ry="4.2" fill="#D7F0EC" stroke="${ink}" stroke-width="1.6"/><path d="M9.8 -88 L9.1 -88" stroke="${ink}" stroke-width="1.3"/>`;
+  o += `<ellipse cx="5.4" cy="-87.6" rx="1.5" ry="2" fill="${ink}"/><ellipse cx="12.2" cy="-87.6" rx="1.4" ry="2" fill="${ink}"/>`;
+  if (specs && !ez) o += `<rect x="1.6" y="-91" width="7.4" height="6" rx="2" fill="none" stroke="${ink}" stroke-width="1.2"/><rect x="9.8" y="-91" width="5.6" height="6" rx="2" fill="none" stroke="${ink}" stroke-width="1.2"/>`;
+  if (!ez) o += `<path d="M3 -92.5 L7.4 -93 M10 -93 L13.2 -92.5" stroke="${hairD}" stroke-width="1.1" stroke-linecap="round"/>`;
+  o += `<circle cx="2.6" cy="-82.6" r="2.2" fill="${C.coral}" opacity="0.4"/>`;
+  // Mund (EZ: großer weißer Zwirbelbart über dem Mund)
+  if (ez) o += `<g transform="translate(8.6 -81) scale(1.12) translate(-8.6 81)"><path d="M8.6 -83 C5.6 -83.6 2 -83 -0.4 -81.4 C-2.4 -80.4 -4 -81.4 -4.4 -83.4 C-5.6 -80 -2.6 -77 1 -77.6 C4 -78.2 6.6 -78.8 8.6 -78.8 Z" fill="${hair}"/>` +
+    `<path d="M8.6 -83 C11.6 -83.6 14.6 -83 16.4 -83.8 C18.2 -84.4 18.8 -86.2 18 -87.6 C20.2 -84.8 18.6 -80.4 15 -79 C12.6 -78.4 10.4 -78.8 8.6 -78.8 Z" fill="${hair}"/>` +
+    `<path d="M-0.4 -78.6 C3 -79.4 6 -79.8 8.6 -79.6 C11 -79.8 13.4 -79.4 15.6 -79.2 C13.4 -78.4 11 -78.6 8.6 -78.6 C6 -78.6 3.2 -78.2 -0.4 -77.6 Z" fill="${hairD}"/></g>`;
+  else o += `<path d="M6 -81 Q8.6 -79 11.2 -81" fill="none" stroke="${ink}" stroke-width="1" stroke-linecap="round"/>`;
+  if (prop === 'clip') o += `<g transform="translate(15 -52) rotate(12)"><rect x="-1" y="-1" width="11" height="14" fill="#8C6440"/><rect x="0.5" y="1" width="8" height="10.5" fill="${C.cream}"/><path d="M2 4 L7 4 M2 6.5 L7 6.5 M2 9 L5.5 9" stroke="#7D8FA3" stroke-width="0.9"/></g>`;
+  if (prop === 'wrench') o += `<g transform="translate(17 -46) rotate(-30)"><rect x="-1.5" y="0" width="3" height="16" fill="${C.metalL}"/><path d="M-4 -6 L4 -6 L4 0 L1.5 0 L1.5 -3 L-1.5 -3 L-1.5 0 L-4 0 Z" fill="${C.metalL}"/></g>`;
+  return o;
+};
+const scientist = (o = {}) => person(o);
+const profEZ = () => person({ hair: '#F4F1EA', hairD: '#D8D2C4', skin: ['#EDBB98', '#D9A07C'], ez: true, hs: 'none', prop: 'none' });
+const qType = () => person({ coat: '#5D6F7A', coatD: '#4A5A64', pants: '#5D6F7A', pantsD: '#4A5A64', hair: '#2C3A44', hairD: '#1E2A32', skin: ['#E2B48E', '#C99A74'], specs: true, prop: 'wrench', overall: true });
+const fig = (svg, s = 0.8) => `<g transform="scale(${s})">${svg}</g>`;
+// warme Felsplatte (Sonnenplatz der Skinke)
+const warmRock = (s2 = 1) => `<g transform="scale(${s2})">${shadow(20)}<path d="M-26 0 L-22 -10 L-6 -16 L14 -15 L26 -6 L24 0 Z" fill="#D8C9A6"/><path d="M-22 -10 L-6 -16 L14 -15 L4 -10 L-12 -7 Z" fill="#EADFC4"/><path d="M26 -6 L24 0 L8 0 L4 -10 L14 -15 Z" fill="#BFAE88"/></g>`;
+// Holo-Tafel je Tierart (Andre): durchsichtiger Bildschirm mit dem Tier auf einer Säule. Noch nicht gerettet: gestrichelter
+// Umriss mit „?“. Im Spiel steht je nach Sammlung die eine oder die andere (cond).
+const FIGS = { dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
+  parrot: require('./parrot.cjs'), lemur: require('./lemur.cjs'), hippo: require('./hippo.cjs'), flyingfox: require('./flyingfox.cjs') };
+const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
+  flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
+  hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74] };
+const holoSvg = (hx, hy, sp, owned) => {
+  let h = poly(isoCircle(hx, hy, 1.1, 0, 28), C.screen, ' opacity="0.08"');
+  h += poly(isoCircle(hx, hy, 0.42, 0, 24), C.steelD) + poly(isoCircle(hx, hy, 0.42, 16, 24), C.steelL) + poly(isoCircle(hx, hy, 0.28, 16.5, 24), owned ? C.screenD : C.steel);
+  const [ax, ay] = P(hx, hy, 20);
+  if (owned) {
+    const [x, y, w, hh] = ICON_BOX[sp], k = Math.min(42 / w, 48 / hh), M = FIGS[sp];
+    h += `<g transform="translate(${ax} ${ay})"><rect x="-26" y="-74" width="52" height="66" fill="${C.screen}" fill-opacity="0.22" stroke="${C.glow}" stroke-width="1.6"/>` +
+      `<g transform="translate(${(-(x + w / 2) * k).toFixed(1)} ${(-38 - (y + hh / 2) * k).toFixed(1)}) scale(${k.toFixed(3)})" opacity="0.85">${(M.icon || M.idle)(0)}</g>` +
+      `<path d="M-20 -68 L2 -68" stroke="${C.glow}" stroke-width="2"/><path d="M-26 -12 L26 -12" stroke="${C.glow}" stroke-width="1" opacity="0.6"/></g>`;
+  } else h += `<g transform="translate(${ax} ${ay})"><rect x="-26" y="-74" width="52" height="66" fill="${C.steel}" fill-opacity="0.25" stroke="${C.screenD}" stroke-width="1.4" stroke-dasharray="5 4"/>` +
+    `<text x="0" y="-32" text-anchor="middle" font-family="Bahnschrift, sans-serif" font-size="22" fill="${C.screenD}">?</text></g>`;
+  return h;
+};
+// beide Fassungen einer Holo-Tafel in die Szene (fürs Bild zählt die gerettete)
+// Plätze zum Studieren (Forscher, plan.md 7.0): zwei neben jeder Holo-Tafel, Blick durchs Glas ins Gehege (-y oder -x)
+const studyAt = (hx, hy, sp, face = '-y') => (face === '-y' ? [[hx - 1.1, hy + 0.4], [hx + 1.1, hy + 0.4]] : [[hx + 0.4, hy - 1.1], [hx + 0.4, hy + 1.1]])
+  .map((at) => ({ at, face, sp }));
+const holo = (S, hx, hy, sp) => { for (const owned of [true, false]) S.putAbs(hx + 0.42, hy + 0.42, holoSvg(hx, hy, sp, owned), { foot: { c: [hx, hy], r: 0.5 }, cond: { sp, owned }, tag: 'holo-' + sp }); };
+
+// Offenes Regal mit Tiefe (Andre): Rückwand, Seitenwände, Böden, die Dinge stehen innen auf den Böden.
+// open 'y': steht an der rechten Wand (ty klein), offen nach vorne links; open 'x': an der linken Wand, offen nach vorne rechts.
+// items[level] = [[Anteil entlang, Breite, Höhe, Farbe, Farbe dunkel], …] (Anteil 0..1)
+const openShelf = (x0, y0, w, d, h, levels, open, items = []) => {
+  const t = 0.09, inner = '#2A3640', innerL = '#34424D', board = [C.steelL, C.steel, C.steelD];
+  let o = '';
+  if (open === 'y') {
+    o += poly([P(x0, y0, 0), P(x0 + w, y0, 0), P(x0 + w, y0, h), P(x0, y0, h)], inner);
+    o += box(x0, y0, t, d, 0, h, C.steelL, C.steel, innerL);
+  } else {
+    o += poly([P(x0, y0, 0), P(x0, y0 + d, 0), P(x0, y0 + d, h), P(x0, y0, h)], inner);
+    o += box(x0, y0, w, t, 0, h, C.steelL, innerL, C.steelD);
+  }
+  levels.forEach((z, i) => {
+    if (open === 'y') {
+      o += poly([P(x0 + t, y0, z + 3), P(x0 + w - t, y0, z + 3), P(x0 + w - t, y0, z + 12), P(x0 + t, y0, z + 12)], '#000', ' opacity="0.18"');   // Schatten unter dem Boden darüber
+      o += box(x0 + t, y0, w - 2 * t, d, z, 3, ...board);
+      for (const [a, iw, ih, c1, c2] of items[i] || []) { const x = x0 + t + (w - 2 * t - iw) * a; o += box(x, y0 + 0.2, iw, d - 0.35, z + 3, ih, c1, c1, c2); }
+    } else {
+      o += poly([P(x0, y0 + t, z + 3), P(x0, y0 + d - t, z + 3), P(x0, y0 + d - t, z + 12), P(x0, y0 + t, z + 12)], '#000', ' opacity="0.18"');
+      o += box(x0, y0 + t, w, d - 2 * t, z, 3, ...board);
+      for (const [a, iw, ih, c1, c2] of items[i] || []) { const y = y0 + t + (d - 2 * t - iw) * a; o += box(x0 + 0.2, y, w - 0.35, iw, z + 3, ih, c1, c2, c1) +
+        poly([P(x0 + w - 0.15, y + iw * 0.25, z + 3 + ih * 0.35), P(x0 + w - 0.15, y + iw * 0.75, z + 3 + ih * 0.35), P(x0 + w - 0.15, y + iw * 0.75, z + 3 + ih * 0.7), P(x0 + w - 0.15, y + iw * 0.25, z + 3 + ih * 0.7)], C.cream, ' opacity="0.85"'); }
+    }
+  });
+  if (open === 'y') o += box(x0 + w - t, y0, t, d, 0, h, C.steelL, C.steel, C.steelD);
+  else o += box(x0, y0 + d - t, w, t, 0, h, C.steelL, C.steel, C.steelD);
+  o += box(x0, y0, w, d, h - 4, 4, C.steelL, C.steel, C.steelD);
+  return o;
+};
+
+// ---- Ausgabe ----
+const finish = (name, VB, bg, layers, title) => {
+  const [cx, cy, VW, VH] = VB;
+  const label = `<g transform="translate(${cx - VW / 2 + 18} ${cy - VH / 2 + 18})"><rect width="${title.length * 8.6 + 30}" height="28" fill="${C.cream}"/><text x="12" y="20" font-family="Bahnschrift, Barlow, sans-serif" font-size="16" fill="${C.ink}">${title}</text></g>`;
+  fs.writeFileSync(path.join(__dirname, `${name}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cx - VW / 2} ${cy - VH / 2} ${VW} ${VH}" width="1600" height="900">
+<defs>${DEFS}</defs><rect x="${cx - VW}" y="${cy - VH}" width="${VW * 2}" height="${VH * 2}" fill="${bg}"/>
+${layers}
+${label}</svg>`);
+};
+// Szene: Objekte nach Fußpunkt sortiert. meta (fürs Spiel, maps/refuge.cjs):
+//   foot: [x0, y0, x1, y1] (Kachel-Rechteck) oder { c: [tx, ty], r } (Kreis): Ivy kann da nicht hin, Tiefe nach der Mitte
+//   decal: liegt flach auf dem Boden (im Spiel ins Hintergrundbild); skip: nur fürs Bild (Ivy, Tiere: im Spiel lebendig)
+//   npc: Figur (steht, im Spiel ein Bild mit Fußpunkt); cond: nur zeigen, wenn … (z. B. { sp: 'dodo', owned: true })
+const scene = () => {
+  const objs = [];
+  const put = (x, y, svg, flip, meta = {}) => objs.push({ x, y, svg, flip, ...meta });
+  const wrap = (o) => `<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)})${o.flip ? ' scale(-1 1)' : ''}">${o.svg}</g>`;
+  return {
+    putT: (tx, ty, svg, flip, meta) => { const [x, y] = P(tx, ty); put(x, y, svg, flip, { foot: { c: [tx, ty], r: 0.3 }, ...meta }); },
+    putAbs: (tx, ty, svg, meta) => { const [x, y] = P(tx, ty); put(x, y, `<g transform="translate(${-x} ${-y})">${svg}</g>`, false, meta); },
+    svg: () => objs.filter((o) => !o.cond || o.cond.owned !== false).sort((a, b) => a.y - b.y).map(wrap).join('\n'),
+    // fürs Spiel: jedes Objekt als eigenes Bild in Weltkoordinaten (ohne die Figuren nur fürs Bild)
+    items: () => objs.filter((o) => !o.skip).map((o) => ({ svg: wrap(o), x: o.x, y: o.y, foot: o.foot || null, decal: !!o.decal, npc: !!o.npc, cond: o.cond || null, tag: o.tag || null })),
+  };
+};
+const SKIP = { skip: true };
+const DECAL = { decal: true, foot: null };
+const box2 = (x0, y0, x1, y1) => ({ foot: [x0, y0, x1, y1] });
+// Raum mit zwei Felswänden hinten, vorne weggeschnitten
+const roomShell = (X, Y, WH, T, o = {}) => {
+  const atL = (u, z) => P(0, u, z), atR = (u, z) => P(u, 0, z);
+  let s = strata(atL, 0, Y, 0, WH, T, { moss: o.moss, band: o.band }) + strata(atR, 0, X, 0, WH, { ...T, base: T.alt, alt: T.base }, { moss: o.moss, band: o.band });
+  // Schattenseite der rechten Wand etwas dunkler
+  s += poly([atR(0, 0), atR(X, 0), atR(X, WH), atR(0, WH)], '#000', ' opacity="0.12"');
+  s += poly([P(-0.9, -0.9, WH), P(X, -0.9, WH), P(X, 0, WH), P(0, 0, WH), P(0, Y, WH), P(-0.9, Y, WH)], T.cut);
+  if (o.stalactites) s += stalactites(atL, 0, Y, WH, T) + stalactites(atR, 0, X, WH, T);
+  return { s, atL, atR };
+};
+const roomCut = (X, Y, WH, T) =>
+  poly([P(0, Y), P(X, Y), P(X, Y, -40), P(0, Y, -40)], T.alt) + poly([P(X, Y), P(X, 0), P(X, 0, -40), P(X, Y, -40)], T.base) +
+  poly([P(0, Y, 0), P(-0.9, Y, 0), P(-0.9, Y, WH), P(0, Y, WH)], T.cut) + poly([P(X, 0, 0), P(X, -0.9, 0), P(X, -0.9, WH), P(X, 0, WH)], T.cut);
+
+// =====================================================================
+// Bild 1: die Höhle (vorne), dunkel, Fels mit Sci-Fi-Einrichtung
+// =====================================================================
+const hoehle = (draw = true) => {
+  seed = 11;
+  const T = ROCK.cave, X = 17, Y = 13, WH = 230;
+  const { s: shell, atL, atR } = roomShell(X, Y, WH, T, { stalactites: true, band: 46 });
+  let back = shell;
+  const S = scene();
+
+  // Boden: Naturfels mit flachen Platten
+  back += poly([P(0, 0), P(X, 0), P(X, Y), P(0, Y)], T.floor);
+  for (let i = 0; i < 60; i++) {
+    const tx = rnd() * (X - 1.4), ty = rnd() * (Y - 1.4), w = 0.8 + rnd() * 1.4, d = 0.6 + rnd() * 1.2;
+    back += poly([P(tx + rnd() * 0.3, ty), P(tx + w, ty + rnd() * 0.3), P(tx + w - rnd() * 0.3, ty + d), P(tx, ty + d - rnd() * 0.3)], T.floorL);
+  }
+  // Unterirdischer See hinten links
+  back += poly(isoCircle(3.2, 3.4, 2.9, 0, 36, 2.4), T.cut) + poly(isoCircle(3.2, 3.4, 2.6, -4, 36, 2.1), '#1F3A3C');
+  for (let k = 0; k < 5; k++) { const [x, y] = P(2 + rnd() * 2.6, 2.4 + rnd() * 2, -4); back += `<path d="M${x - 10} ${y} L${x + 10} ${y}" stroke="${C.screenD}" stroke-width="1.5" opacity="0.5"/>`; }
+  // dünner Wasserfall aus einem Spalt in der linken Wand
+  back += poly([atL(2.6, 0), atL(3.0, 0), atL(3.0, 150), atL(2.6, 150)], '#2E5F60') + poly([atL(2.72, 0), atL(2.86, 0), atL(2.86, 150), atL(2.72, 150)], C.screenD, ' opacity="0.6"');
+
+  // Öffnung hinaus zum Felsvorsprung: heller Spalt in der linken Wand, Lichtkeil auf dem Boden
+  const op = [atL(7.0, 0), atL(9.6, 0), atL(9.6, 70), atL(9.0, 130), atL(8.4, 150), atL(7.6, 120), atL(7.0, 80)];
+  back += `<clipPath id="op"><polygon points="${pts(op)}"/></clipPath>`;
+  back += poly(op, '#CDE8E0');
+  { const [ox, oy] = atL(8.3, 40); back += `<path d="M${ox - 60} ${oy + 30} L${ox - 10} ${oy - 10} L${ox + 30} ${oy + 6} L${ox + 60} ${oy - 4} L${ox + 60} ${oy + 60} L${ox - 60} ${oy + 60} Z" fill="#9CC2B4" clip-path="url(#op)"/>`; }
+  back += poly([P(0, 7.0), P(0, 9.6), P(5.5, 11.4), P(5.5, 8.8)], C.cream, ' opacity="0.13"');
+  back += poly([P(0, 7.5), P(0, 9.1), P(3.5, 10.2), P(3.5, 8.6)], C.cream, ' opacity="0.12"');
+
+  // Tor zur Werkstatt (rechte Wand): warmes Licht, Warnstreifen
+  const door = [atR(11.4, 0), atR(14.2, 0), atR(14.2, 96), atR(13.6, 108), atR(12.0, 108), atR(11.4, 96)];
+  back += poly(door, C.warmD) + poly([atR(11.7, 0), atR(13.9, 0), atR(13.9, 90), atR(11.7, 90)], C.warm);
+  back += poly(door, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
+  for (let k = 0; k < 7; k++) back += poly([atR(11.4 + k * 0.4, 112), atR(11.6 + k * 0.4, 112), atR(11.6 + k * 0.4, 118), atR(11.4 + k * 0.4, 118)], k % 2 ? C.ink : C.ochre);
+  back += poly([P(11.4, 0), P(14.2, 0), P(14.8, 3.2), P(12.0, 3.2)], C.warm, ' opacity="0.16"');
+  // Tunnel zum Tal (linke Wand, vorne): grünes Leuchten
+  const tun = [atL(11.0, 0), atL(12.6, 0), atL(12.6, 80), atL(11.8, 92), atL(11.0, 80)];
+  back += poly(tun, '#2F5A3E') + poly(tun, C.leafL, ' opacity="0.35"') + poly(tun, 'none', ` stroke="${C.teal}" stroke-width="5" stroke-linejoin="round"`);
+
+  // Große Pinnwand mit den Bewerbungen (Andre): linke Wand, darunter frei, damit Ivy davor stehen kann
+  { const u0 = 3.9, u1 = 6.7, z0 = 46, z1 = 138, q = (a, b, c, d, col, ex = '') => poly([atL(a, c), atL(b, c), atL(b, d), atL(a, d)], col, ex);
+    back += q(u0 - 0.12, u1 + 0.12, z0 - 8, z1 + 8, C.steelD) + q(u0, u1, z0, z1, '#B98A5A') + q(u0, u1, z0, z0 + 5, '#9C7246');
+    back += q(u0 + 0.6, u1 - 0.6, z1 + 12, z1 + 26, C.steelL) + q(u0 + 0.7, u1 - 0.7, z1 + 15, z1 + 23, C.screen);   // Leuchtschild darüber
+    // die Karten darauf zeichnet das Spiel (RefugeScene.markLetters): offene Bewerbungen und der nächste Brief
+    back += poly([P(0, u0), P(0, u1), P(1.4, u1 + 0.3), P(1.4, u0 + 0.3)], C.screen, ' opacity="0.06"'); }
+
+  // Leitungen und ein Lichtband
+  back += line(atR(0.5, 160), atR(10.8, 168), C.steelD, 7) + line(atR(0.5, 158), atR(10.8, 166), C.steelL, 2);
+  back += line(atR(1, 30), atR(10.6, 30), C.screen, 2, ' opacity="0.7"');
+
+  // Kommandostand: erhöhte Metallplattform mit gebogener Bildschirmwand
+  const PX = 6.2, PY = 1.0, PW = 5.2, PD = 5.4, KW = PW / 6.8;   // schmaler als im Vorschaubild: rechts daneben das Tor zur Werkstatt
+  let cmd = box(PX, PY, PW, PD, 0, 14, C.steel, C.steelL, C.steelD);
+  for (let i = 1; i < PW; i++) cmd += line(P(PX + i, PY, 14), P(PX + i, PY + PD, 14), C.steelD, 1);
+  for (let j = 1; j < PD; j++) cmd += line(P(PX, PY + j, 14), P(PX + PW, PY + j, 14), C.steelD, 1);
+  cmd += line(P(PX, PY + PD, 14), P(PX + PW, PY + PD, 14), C.screen, 2.5) + line(P(PX + PW, PY + PD, 14), P(PX + PW, PY, 14), C.screen, 2.5);
+  cmd += box(PX + 1.8, PY + PD, 1.6, 0.5, 0, 7, C.steelL, C.steelL, C.steelD);
+  const scr = [[PX + 0.6 * KW, PY + 3.4, PX + 1.0 * KW, PY + 1.6], [PX + 1.0 * KW, PY + 1.6, PX + 2.4 * KW, PY + 0.6], [PX + 2.4 * KW, PY + 0.6, PX + 4.2 * KW, PY + 0.4], [PX + 4.2 * KW, PY + 0.4, PX + 5.6 * KW, PY + 0.8], [PX + 5.6 * KW, PY + 0.8, PX + 6.4 * KW, PY + 2.0]];
+  scr.forEach(([ax, ay, bx, by], i) => {
+    cmd += poly([P(ax, ay, 40), P(bx, by, 40), P(bx, by, 118), P(ax, ay, 118)], C.steelD);
+    cmd += poly([P(ax + (bx - ax) * 0.06, ay + (by - ay) * 0.06, 46), P(bx - (bx - ax) * 0.06, by - (by - ay) * 0.06, 46), P(bx - (bx - ax) * 0.06, by - (by - ay) * 0.06, 112), P(ax + (bx - ax) * 0.06, ay + (by - ay) * 0.06, 112)], i === 2 ? C.screen : C.screenD);
+    const m = (t, z) => P(ax + (bx - ax) * t, ay + (by - ay) * t, z);
+    if (i === 2) {
+      cmd += poly([m(0.15, 60), m(0.4, 70), m(0.45, 96), m(0.2, 100)], C.tealD) + poly([m(0.55, 64), m(0.85, 62), m(0.8, 92), m(0.6, 98)], C.tealD);
+      cmd += `<circle cx="${m(0.3, 84)[0]}" cy="${m(0.3, 84)[1]}" r="3" fill="${C.coral}"/><circle cx="${m(0.7, 76)[0]}" cy="${m(0.7, 76)[1]}" r="3" fill="${C.ochre}"/>`;
+    } else for (let k = 0; k < 3; k++) cmd += line(m(0.15, 60 + k * 14), m(0.15 + 0.5 * rnd() + 0.2, 60 + k * 14), C.tealD, 2);
+  });
+  cmd += box(PX + 1.3, PY + 2.2, 2.6, 0.7, 14, 26, C.steelL, C.steel, C.steelD);
+  cmd += poly([P(PX + 1.4, PY + 2.2, 40), P(PX + 3.8, PY + 2.2, 40), P(PX + 3.8, PY + 2.6, 40), P(PX + 1.4, PY + 2.6, 40)], C.screenD);
+  for (let k = 0; k < 6; k++) { const [x, y] = P(PX + 1.6 + k * 0.38, PY + 2.75, 40); cmd += `<rect x="${x - 2}" y="${y - 2}" width="4" height="2.4" fill="${[C.coral, C.ochre, C.screen][k % 3]}"/>`; }
+  // Prof. Noah steht auf dem Pult (14 hoch): im Vorschaubild fest, im Spiel animiert (workers unten, look 'ez')
+  if (draw) cmd += `<g transform="translate(${P(PX + 2.6, PY + 3.6, 14)[0]} ${P(PX + 2.6, PY + 3.6, 14)[1]}) scale(-1 1)">${fig(profEZ())}</g>`;
+  S.putAbs(PX + PW, PY + PD, cmd, box2(PX - 0.2, 0, PX + PW + 0.1, PY + PD + 0.5));
+
+  // Holo-Tisch: Holo-Globus über einem runden Tisch
+  { const hx = 8.6, hy = 9.2;
+    let h = poly(isoCircle(hx, hy, 2.2, 0, 32), C.screen, ' opacity="0.08"');
+    h += poly(isoCircle(hx, hy, 1.1, 0, 28), C.steelD) + poly(isoCircle(hx, hy, 1.1, 24, 28), C.steelL) + poly(isoCircle(hx, hy, 0.8, 24.5, 28), C.screenD);
+    const bot = isoCircle(hx, hy, 1.1, 0, 28), topc = isoCircle(hx, hy, 1.1, 24, 28);
+    for (let k = 1; k < 14; k++) h += line(bot[k], topc[k], C.steel, 2);
+    h += poly([P(hx - 0.7, hy - 0.7, 25), P(hx + 0.7, hy + 0.7, 25), P(hx + 0.2, hy + 0.2, 110), P(hx - 0.2, hy - 0.2, 110)], C.screen, ' opacity="0.12"');
+    const [ax, ay] = P(hx, hy, 82);
+    // Holo-Globus (Andre): durchsichtige Kugel mit Längen- und Breitenkreisen, Kontinente als Flecken, dreht sich nicht (Bild)
+    { const R = 34, cy = -20, lit = C.glow;
+      h += `<g transform="translate(${ax} ${ay})" opacity="0.9"><circle cx="0" cy="${cy}" r="${R}" fill="${C.screen}" fill-opacity="0.18" stroke="${lit}" stroke-width="2"/>`;
+      for (const k of [0.35, 0.7]) h += `<ellipse cx="0" cy="${cy}" rx="${(R * k).toFixed(1)}" ry="${R}" fill="none" stroke="${C.screen}" stroke-width="1" opacity="0.7"/>`;
+      for (const t of [-0.6, 0, 0.6]) { const yy = cy + R * t, rr = R * Math.sqrt(1 - t * t); h += `<ellipse cx="0" cy="${yy.toFixed(1)}" rx="${rr.toFixed(1)}" ry="${(rr * 0.22).toFixed(1)}" fill="none" stroke="${C.screen}" stroke-width="1" opacity="0.7"/>`; }
+      h += `<path d="M-20 ${cy - 18} L-6 ${cy - 22} L2 ${cy - 14} L-4 ${cy - 4} L-14 ${cy - 6} L-22 ${cy - 10} Z M6 ${cy - 2} L18 ${cy - 6} L24 ${cy + 4} L16 ${cy + 16} L8 ${cy + 12} Z M-18 ${cy + 8} L-8 ${cy + 10} L-10 ${cy + 20} Z" fill="${C.screen}" fill-opacity="0.55"/>`;
+      h += `<circle cx="14" cy="${cy + 6}" r="2.6" fill="${C.coral}"/><circle cx="14" cy="${cy + 6}" r="6" fill="none" stroke="${C.coral}" stroke-width="1" opacity="0.7"/>`;
+      h += `</g>`; }
+    S.putAbs(hx + 1.1, hy + 1.1, h, { foot: { c: [hx, hy], r: 1.2 }, tag: 'plan' }); }   // Holo-Globus = Expedition planen (Andre)
+
+  // Steg über den See mit Geländer
+  { let st = box(4.6, 2.2, 1.0, 3.6, 0, 6, C.steelL, C.steel, C.steelD);
+    st += line(P(5.6, 2.2, 6), P(5.6, 5.8, 6), C.screen, 1.5, ' opacity="0.6"');
+    for (let k = 0; k <= 3; k++) st += line(P(5.6, 2.2 + k * 1.2, 6), P(5.6, 2.2 + k * 1.2, 26), C.steelL, 2);
+    st += line(P(5.6, 2.2, 26), P(5.6, 5.8, 26), C.steelL, 2.4);
+    S.putAbs(5.6, 5.8, st, box2(4.6, 2.2, 5.6, 5.8)); }
+  // Ausrüstungsregal an der rechten Wand, Kisten
+  S.putAbs(16.6, 1.4, openShelf(14.6, 0.3, 2.0, 1.1, 92, [0, 30, 60], 'y', [
+    [[0.1, 0.5, 16, C.coral, C.coralD], [0.75, 0.4, 12, C.metalL, C.steel]],
+    [[0.2, 0.6, 14, C.ochre, C.ochreD], [0.9, 0.35, 20, C.screenD, C.tealD]],
+    [[0.05, 0.4, 12, C.screenD, C.tealD], [0.6, 0.7, 10, C.coral, C.coralD]]]), box2(14.5, 0, 16.7, 1.5));
+  S.putT(15.6, 4.2, `${shadow(16)}${box(-0.35, -0.35, 0.7, 0.7, 0, 22, C.steelL, C.steel, C.steelD)}${line(P(-0.35, 0.35, 11), P(0.35, 0.35, 11), C.ochre, 2)}`, false, box2(15.2, 3.8, 16.0, 4.6));
+  S.putT(14.8, 4.8, `${shadow(12)}${box(-0.25, -0.25, 0.5, 0.5, 0, 16, C.steelL, C.steel, C.steelD)}`, false, box2(14.5, 4.5, 15.1, 5.1));
+  // Tropfsteine am Boden, Lampen mit warmem Licht, Pflanze
+  S.putT(0.9, 10.2, stalagmite(T, 1.4)); S.putT(2.0, 12.4, stalagmite(T, 0.9)); S.putT(16.0, 11.4, stalagmite(T, 1.2)); S.putT(16.4, 8.6, stalagmite(T, 0.8));
+  for (const [tx, ty] of [[5.2, 9.6], [13.4, 7.6]]) {
+    S.putAbs(tx - 1.3, ty - 1.3, poly(isoCircle(tx, ty, 1.3, 0, 24), C.warm, ' opacity="0.12"'), DECAL);
+    S.putT(tx, ty, `<line x1="0" y1="0" x2="0" y2="-54" stroke="${C.steelL}" stroke-width="2.4"/><path d="M-7 -54 L7 -54 L4 -62 L-4 -62 Z" fill="${C.steelL}"/><rect x="-5" y="-55" width="10" height="3" fill="${C.warm}"/>`);
+  }
+  S.putT(14.4, 10.4, bigPlant(1.1, C.steel, C.steelD));
+  // Figuren
+  S.putT(7.0, 10.4, fig(girl()), false, SKIP);
+  S.putT(6.0, 11.8, fig(dodoFront()), true, SKIP);
+  // Assistent von Prof. Noah: im Spiel animiert (workers unten), im Vorschaubild als stehende Figur
+  S.putT(14.2, 7.0, fig(scientist({ hair: '#2C3A44', hairD: '#1E2A32', skin: ['#B9805A', '#9E6A48'] })), false, SKIP);
+
+  const c = P(8.5, 6.5);
+  if (draw) finish('zuflucht-berg-hoehle', [c[0], c[1] - 70, 1280, 720], T.cut, back + S.svg() + roomCut(X, Y, WH, T), 'Im Berg: die Höhle (Prof. Noah am Kommandostand)');
+  // Spieldaten: Türen in der Wand (zone = Kacheln, in die man hineinläuft; spawn = wo man ankommt)
+  return { id: 'cave', X, Y, sky: T.cut, bg: back, room: S.items(), front: roomCut(X, Y, WH, T),
+    walk: { rects: [[0.4, 0.4, X, Y]], holes: [{ e: [3.2, 3.4, 3.1, 2.6] }] },
+    // Namen über den Leuten, die man ansprechen kann (at: Fußpunkt in Kacheln, z: Höhe über dem Boden)
+    // Prof. Noah ist vorerst nicht ansprechbar (Andre: keine Story-Dialoge), daher kein Namensschild; später spricht er Ivy von sich aus an
+    // Stellen, an denen Ivy etwas tun kann (E): Pinnwand mit den Bewerbungen öffnet die Tafel „Bewerbungen“
+    spots: [{ tag: 'pin', at: [0.9, 5.3], r: 1.7, label: 'actPin', icon: 'pin', board: [0, 3.9, 6.7, 46, 138] }],
+    doors: [{ id: 'ledge', to: 'ledge', zone: [0, 7.3, 0.6, 9.3], spawn: [1.3, 8.3], label: { at: [0, 8.3], z: 150 } },   // Höhlendurchgang: offen, ohne Tür
+      { id: 'workshop', to: 'workshop', zone: [11.6, 0, 14.0, 0.6], spawn: [12.8, 1.3], gate: { plane: 'y', at: 0, u0: 11.7, u1: 13.9, h: 90, kind: 'metal' } },
+      { id: 'observe', to: 'observe', zone: [0, 11.1, 0.6, 12.5], spawn: [1.3, 11.8], gate: { plane: 'x', at: 0, u0: 11.15, u1: 12.45, h: 78, kind: 'metal' } }],
+    // Assistent (Andre): schreibt am Platz mit, prüft das Regal und die Kisten, Klemmbrett immer in der Hand ('carry' = Laufen mit Klemmbrett)
+    // Prof. Noah: steht (14 hoch) auf dem Pult, daher 14/32 Kacheln nach hinten versetzt, damit er an derselben Stelle im Bild steht
+    workers: [{ look: 'ez', at: [PX + 2.6 - 14 / 32, PY + 3.6 - 14 / 32], steps: [['do', 'idle', 600, '+y']] },
+      { look: 'assist', at: [14.2, 7.0], steps: [['do', 'idle', 8, '+x'], ['go', 15.4, 2.3, 'carry'], ['do', 'idleBack', 4, '-y'],
+      ['go', 15.6, 5.5, 'carry'], ['do', 'idleBack', 3, '-y'], ['go', 14.2, 7.0, 'carry'], ['do', 'idle', 7, '+x']] }],
+    start: [8.0, 11.0] };
+};
+
+// =====================================================================
+// Bild 2: Werkstatt und Labor, groß, nur ein Ausschnitt; am Eingang der Q-Typ
+// =====================================================================
+const werkstatt = (draw = true) => {
+  seed = 33;
+  const T = ROCK.work, X = 26, Y = 15, WH = 220;
+  const { s: shell, atL, atR } = roomShell(X, Y, WH, T, { band: 50 });
+  let back = shell;
+  const S = scene();
+  // Boden: Metallplatten, gelb-schwarze Fahrspur
+  back += poly([P(0, 0), P(X, 0), P(X, Y), P(0, Y)], T.floor);
+  for (let i = 1; i < X; i++) back += line(P(i, 0), P(i, Y), T.floorL, 1.2);
+  for (let j = 1; j < Y; j++) back += line(P(0, j), P(X, j), T.floorL, 1.2);
+  for (let i = 0; i < X; i += 0.8) back += poly([P(i, 8.4), P(i + 0.4, 8.4), P(i + 0.4, 8.7), P(i, 8.7)], C.ochre) + poly([P(i + 0.4, 8.4), P(i + 0.8, 8.4), P(i + 0.8, 8.7), P(i + 0.4, 8.7)], C.ink);
+  // Arbeitslicht oben an beiden Wänden, Kranschiene
+  back += line(atR(0, 186), atR(X, 186), C.warm, 4) + line(atL(0, 186), atL(Y, 186), C.warm, 4);
+  back += line(P(0, 5.5, 200), P(X, 5.5, 200), C.steelD, 8) + line(P(0, 5.5, 202), P(X, 5.5, 202), C.steelL, 2);
+
+  // Eingang links (aus der Höhle)
+  const door = [atL(9.4, 0), atL(12.2, 0), atL(12.2, 96), atL(11.6, 108), atL(10.0, 108), atL(9.4, 96)];
+  back += poly(door, ROCK.cave.cut) + poly(door, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
+  for (let k = 0; k < 7; k++) back += poly([atL(9.4 + k * 0.4, 112), atL(9.6 + k * 0.4, 112), atL(9.6 + k * 0.4, 118), atL(9.4 + k * 0.4, 118)], k % 2 ? C.ink : C.ochre);
+  // Regal mit Teilekisten an der linken Wand (hinten)
+  { const cols = [[C.coral, C.coralD], [C.ochre, C.ochreD], [C.teal, C.tealD], [C.metalL, C.steel]];
+    const lv = [4, 32, 60, 88].map((z, i) => [0, 1, 2, 3].map((k) => [k / 3, 0.62, 16, ...cols[(k + i) % 4]]));
+    S.putAbs(1.1, 4.8, openShelf(0.2, 1.4, 0.95, 3.4, 114, [4, 32, 60, 88], 'x', lv), box2(0, 1.3, 1.2, 4.9)); }
+
+  // Rechte Wand: Deko (Andre: Erfindungen gibt es im Menü beim Q-Typ, die Wand zeigt keine Liste): Baupläne, Werkzeugwand, Pinnwand
+  { const W = (u, z) => atR(u, z), quad = (u0, u1, z0, z1, col, ex = '') => poly([W(u0, z0), W(u1, z0), W(u1, z1), W(u0, z1)], col, ex);
+    const ln = (pts2, col, w2 = 1.6) => `<polyline points="${pts(pts2.map(([u, z]) => W(u, z)))}" fill="none" stroke="${col}" stroke-width="${w2}" stroke-linejoin="round"/>`;
+    back += line(atR(2.3, 150), atR(13.9, 150), C.screen, 3);
+    const blueprint = (u, kind) => {
+      let o = quad(u - 0.08, u + 2.08, 58, 132, C.steelL) + quad(u, u + 2, 64, 126, '#2F5F78');
+      for (let k = 1; k < 5; k++) o += ln([[u + k * 0.4, 64], [u + k * 0.4, 126]], '#4D7D96', 0.8);
+      for (let k = 1; k < 4; k++) o += ln([[u, 64 + k * 15.5], [u + 2, 64 + k * 15.5]], '#4D7D96', 0.8);
+      const L = '#E6F2F2';
+      if (kind === 0) {   // Robo-Hund von der Seite
+        o += ln([[u + 0.3, 76], [u + 0.4, 90], [u + 1.4, 90], [u + 1.5, 76]], L) + ln([[u + 0.4, 90], [u + 0.45, 100], [u + 1.35, 100], [u + 1.4, 90]], L) +
+          ln([[u + 1.35, 100], [u + 1.7, 108], [u + 1.85, 102], [u + 1.5, 96]], L) + ln([[u + 0.4, 98], [u + 0.15, 106]], L);
+      } else {            // Zahnrad und Maßlinien
+        const cu = u + 0.9, cz = 96, ring = [];
+        for (let k = 0; k <= 16; k++) { const an = k / 16 * Math.PI * 2, r = k % 2 ? 0.42 : 0.55; ring.push([cu + Math.cos(an) * r, cz + Math.sin(an) * r * 30]); }
+        o += ln(ring, L) + ln([[u + 1.55, 80], [u + 1.55, 112]], L, 1) + ln([[u + 1.45, 80], [u + 1.65, 80]], L, 1) + ln([[u + 1.45, 112], [u + 1.65, 112]], L, 1);
+      }
+      return o + quad(u + 0.2, u + 0.9, 118, 122, L, ' opacity="0.8"');
+    };
+    back += blueprint(2.6, 0) + blueprint(5.2, 1);
+    // Werkzeugwand: Lochplatte mit Schatten der Werkzeuge
+    { const u = 8.0; back += quad(u - 0.08, u + 2.48, 56, 134, C.steelD) + quad(u, u + 2.4, 62, 128, '#B9AE98');
+      for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) { const [x, y] = W(u + 0.15 + i * 0.27, 66 + j * 9.5); back += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="0.9" fill="#8E846F"/>`; }
+      back += ln([[u + 0.4, 120], [u + 0.4, 84]], C.ink, 3) + ln([[u + 0.25, 84], [u + 0.55, 84]], C.ink, 4) + ln([[u + 0.9, 120], [u + 0.9, 92]], C.coral, 3) + ln([[u + 0.8, 92], [u + 1.0, 92]], C.coral, 5) +
+        ln([[u + 1.4, 118], [u + 1.4, 88], [u + 1.55, 84], [u + 1.65, 88], [u + 1.65, 118]], C.metalL, 2.4) + ln([[u + 2.0, 122], [u + 2.0, 96]], C.ochre, 3.6) + ln([[u + 1.9, 96], [u + 2.1, 96]], C.ink, 3); }
+    // Pinnwand mit Zetteln und Fotos
+    { const u = 11.2; back += quad(u - 0.08, u + 2.28, 60, 128, C.steelL) + quad(u, u + 2.2, 66, 122, '#B98A5A');
+      for (const [du, dz, col] of [[0.15, 98, C.cream], [0.75, 104, '#F2E4A6'], [1.4, 96, C.cream], [0.35, 72, '#CFE7E0'], [1.15, 74, C.cream]]) back += quad(u + du, u + du + 0.55, dz, dz + 15, col) + quad(u + du + 0.22, u + du + 0.32, dz + 13, dz + 15, C.coral); }
+    // warme Arbeitslampen über der Wand
+    for (const u of [3.6, 6.2, 9.2, 12.3]) { const [lx, ly] = atR(u, 142); back += `<rect x="${lx - 5}" y="${ly - 4}" width="10" height="5" fill="${C.ink}"/><rect x="${lx - 4}" y="${ly + 1}" width="8" height="2" fill="${C.warm}"/>`; }
+  }
+
+  // Labor hinten rechts hinter Glas
+  const LB = { x: 15.5, y: 0.3, w: 8.0, d: 4.6, h: 120 };
+  let lab = box(LB.x, LB.y, LB.w, LB.d, 0, 2, '#DCD7CC', '#C9C3B6', '#C9C3B6');
+  for (const [tx, ty] of [[16.6, 1.2], [18.0, 1.2], [19.4, 1.2]]) {
+    lab += poly(isoCircle(tx, ty, 0.5, 2, 20), C.steelD) + poly(isoCircle(tx, ty, 0.42, 2, 20), C.glass, ' fill-opacity="0.5"');
+    const [x, y] = P(tx, ty, 2);
+    lab += `<rect x="${x - 19}" y="${y - 86}" width="38" height="86" fill="${C.glass}" fill-opacity="0.35"/><path d="M${x} ${y - 6} L${x} ${y - 40} M${x} ${y - 24} L${x - 10} ${y - 34} M${x} ${y - 30} L${x + 10} ${y - 44}" stroke="${C.leafD}" stroke-width="2"/><circle cx="${x - 10}" cy="${y - 36}" r="6" fill="${C.leafL}"/><circle cx="${x + 10}" cy="${y - 46}" r="7" fill="${C.leaf}"/><circle cx="${x}" cy="${y - 44}" r="5" fill="${C.leafL}"/>`;
+    lab += `<rect x="${x - 4}" y="${y - 70}" width="2" height="2" fill="${C.glow}"/><rect x="${x + 6}" y="${y - 58}" width="2" height="2" fill="${C.glow}"/>`;
+    lab += poly(isoCircle(tx, ty, 0.5, 88, 20), C.steel) + `<rect x="${x - 19}" y="${y - 92}" width="38" height="6" fill="${C.steelL}"/>`;
+  }
+  lab += box(19.8, 0.8, 3.2, 0.9, 2, 30, '#EFEBE2', '#D4CDBE', '#C2BAA9');
+  { const [x, y] = P(20.4, 1.2, 32); lab += `<path d="M${x - 4} ${y} L${x + 6} ${y} M${x} ${y} L${x} ${y - 18} L${x + 6} ${y - 24}" stroke="${C.ink}" stroke-width="3" fill="none"/><rect x="${x + 4}" y="${y - 28}" width="5" height="7" fill="${C.ink}"/>`; }
+  { const [x, y] = P(21.8, 1.1, 32); lab += `<circle cx="${x}" cy="${y - 6}" r="5" fill="${C.coral}"/><rect x="${x - 2}" y="${y - 16}" width="4" height="8" fill="${C.coral}"/><circle cx="${x + 12}" cy="${y - 2}" r="4" fill="${C.ochre}"/><rect x="${x + 22}" y="${y - 10}" width="12" height="10" fill="${C.screenD}"/>`; }
+  lab += `<g transform="translate(${P(21.4, 2.6)[0]} ${P(21.4, 2.6)[1]})">${fig(scientist({ hair: '#C9C2B4', hairD: '#A8A092', skin: ['#D8A27C', '#C08862'] }))}</g>`;
+  lab += poly([P(LB.x, LB.y + LB.d, 2), P(LB.x + LB.w, LB.y + LB.d, 2), P(LB.x + LB.w, LB.y + LB.d, LB.h), P(LB.x, LB.y + LB.d, LB.h)], C.glass, ' fill-opacity="0.25"');
+  for (let k = 0; k <= 8; k++) lab += line(P(LB.x + LB.w * k / 8, LB.y + LB.d, 2), P(LB.x + LB.w * k / 8, LB.y + LB.d, LB.h), C.metal, 2.2);
+  lab += line(P(LB.x, LB.y + LB.d, LB.h), P(LB.x + LB.w, LB.y + LB.d, LB.h), C.metal, 3) + line(P(LB.x, LB.y + LB.d, 2), P(LB.x, LB.y, 2), C.metal, 2) + line(P(LB.x, LB.y + LB.d, 2), P(LB.x, LB.y + LB.d, LB.h), C.metal, 3);
+  lab += poly([P(LB.x + LB.w, LB.y + LB.d, 2), P(LB.x + LB.w, LB.y, 2), P(LB.x + LB.w, LB.y, LB.h), P(LB.x + LB.w, LB.y + LB.d, LB.h)], C.glassD, ' fill-opacity="0.3"');
+  for (let k = 0; k <= 3; k++) lab += line(P(LB.x + LB.w, LB.y + LB.d * (1 - k / 3), 2), P(LB.x + LB.w, LB.y + LB.d * (1 - k / 3), LB.h), C.metalD, 2.2);
+  lab += line(P(LB.x + LB.w, LB.y + LB.d, LB.h), P(LB.x + LB.w, LB.y, LB.h), C.metalD, 3);
+  lab += poly([P(16.0, LB.y + LB.d, 96), P(18.2, LB.y + LB.d, 96), P(18.2, LB.y + LB.d, 108), P(16.0, LB.y + LB.d, 108)], C.teal);
+  S.putAbs(LB.x + LB.w, LB.y + LB.d, lab, box2(LB.x, 0, LB.x + LB.w + 0.1, LB.y + LB.d + 0.1));
+
+  // ---- Geräte ----
+  // Werkbank: Schubladen, Schraubstock, Werkzeugwand mit hängendem Werkzeug, Gelenklampe, Bildschirm mit Tastatur, Teileschale
+  const bench = (x, y, o = {}) => {
+    let s = box(x, y, 2.8, 1.1, 0, 30, '#9AA6AD', C.metal, C.metalD);
+    s += poly([P(x, y + 1.1, 30), P(x + 2.8, y + 1.1, 30), P(x + 2.8, y + 1.1, 26), P(x, y + 1.1, 26)], '#B98A55');   // Holzkante
+    for (let k = 0; k < 3; k++) { const u0 = x + 0.15 + k * 0.9;
+      s += poly([P(u0, y + 1.1, 6), P(u0 + 0.8, y + 1.1, 6), P(u0 + 0.8, y + 1.1, 22), P(u0, y + 1.1, 22)], '#6C7E88');
+      s += line(P(u0 + 0.3, y + 1.1, 16), P(u0 + 0.5, y + 1.1, 16), C.ink, 2); }
+    // Werkzeugwand hinten auf der Bank
+    s += poly([P(x + 0.1, y + 0.1, 30), P(x + 2.0, y + 0.1, 30), P(x + 2.0, y + 0.1, 74), P(x + 0.1, y + 0.1, 74)], C.steelL);
+    const t = (u, z, svg) => { const [px, py] = P(x + u, y + 0.1, z); return `<g transform="translate(${px} ${py}) matrix(1 0.5 0 1 0 0)">${svg}</g>`; };
+    s += t(0.4, 66, `<rect x="-1.5" y="0" width="3" height="16" fill="${C.metalL}"/><path d="M-4 0 L4 0 L4 4 L1.5 4 L1.5 2 L-1.5 2 L-1.5 4 L-4 4 Z" fill="${C.metalL}"/>`);
+    s += t(0.8, 68, `<rect x="-1.2" y="0" width="2.4" height="18" fill="#B98A55"/><rect x="-5" y="-2" width="10" height="5" fill="${C.ink}"/>`);
+    s += t(1.2, 66, `<rect x="-1" y="6" width="2" height="12" fill="${C.metalL}"/><rect x="-2.5" y="0" width="5" height="7" fill="${C.coral}"/>`);
+    s += t(1.6, 66, `<path d="M-5 0 L5 0 L3 14 L-3 14 Z" fill="none" stroke="${C.ochre}" stroke-width="2"/>`);
+    // Schraubstock
+    s += box(x + 0.2, y + 0.6, 0.5, 0.35, 30, 10, C.steelL, C.steel, C.steelD) + box(x + 0.25, y + 0.95, 0.4, 0.15, 30, 7, C.steelL, C.steelL, C.steel);
+    // Teileschale
+    s += box(x + 1.0, y + 0.6, 0.6, 0.35, 30, 3, C.steelD, C.steel, C.steelD);
+    for (let k = 0; k < 5; k++) { const [px, py] = P(x + 1.1 + k * 0.1, y + 0.75, 33); s += `<circle cx="${px}" cy="${py - 1}" r="1.6" fill="${[C.ochre, C.coral, C.screen, C.metalL, C.ochre][k]}"/>`; }
+    // Gelenklampe mit Lichtkegel
+    { const [px, py] = P(x + 2.0, y + 0.4, 30);
+      s += `<path d="M${px - 6} ${py + 2} L${px + 6} ${py + 2} L${px + 10} ${py + 12} L${px - 18} ${py + 12} Z" fill="${C.warm}" opacity="0.18"/><path d="M${px} ${py} L${px - 4} ${py - 22} L${px - 16} ${py - 30}" stroke="${C.ink}" stroke-width="2" fill="none"/><path d="M${px - 22} ${py - 32} L${px - 10} ${py - 34} L${px - 12} ${py - 26} Z" fill="${C.ochre}"/><rect x="${px - 3}" y="${py - 2}" width="6" height="3" fill="${C.ink}"/>`; }
+    if (o.screen) { const [sx, sy] = P(x + 2.4, y + 0.35, 30);
+      s += `<rect x="${sx - 1.5}" y="${sy - 12}" width="3" height="12" fill="${C.ink}"/><path d="M${sx - 14} ${sy - 36} L${sx + 16} ${sy - 21} L${sx + 16} ${sy - 4} L${sx - 14} ${sy - 19} Z" fill="${C.ink}"/><path d="M${sx - 12} ${sy - 33} L${sx + 14} ${sy - 20} L${sx + 14} ${sy - 7} L${sx - 12} ${sy - 20} Z" fill="${C.screen}"/><path d="M${sx - 8} ${sy - 27} L${sx + 4} ${sy - 21} M${sx - 8} ${sy - 22} L${sx + 8} ${sy - 14}" stroke="${C.tealD}" stroke-width="1.4"/>`;
+      const [kx, ky] = P(x + 2.2, y + 0.85, 30); s += `<path d="M${kx - 10} ${ky - 1} L${kx + 4} ${ky + 6} L${kx + 12} ${ky + 2} L${kx - 2} ${ky - 5} Z" fill="${C.ink}"/>`; }
+    return s;
+  };
+  S.putAbs(10.8, 5.1, bench(8.0, 4.0, { screen: true }), box2(8.0, 4.0, 10.8, 5.1));
+  S.putAbs(13.6, 11.5, bench(10.8, 10.4, { screen: true }), box2(10.8, 10.4, 13.6, 11.5));
+
+  // 3D-Drucker: Glaskasten, halb gedrucktes Teil, Düse, Statuslicht
+  { let p = box(12.6, 3.6, 1.2, 1.0, 0, 18, C.steel, C.steelL, C.steelD);
+    const [cx, cy] = P(13.2, 4.1, 18);
+    p += `<path d="M${cx - 10} ${cy} L${cx + 6} ${cy + 6} L${cx + 12} ${cy} L${cx} ${cy - 6} Z" fill="${C.teal}"/><path d="M${cx - 10} ${cy} L${cx + 6} ${cy + 6} L${cx + 6} ${cy - 4} L${cx - 10} ${cy - 10} Z" fill="${C.tealD}"/>`;
+    p += `<rect x="${cx - 2}" y="${cy - 30}" width="4" height="10" fill="${C.ink}"/><path d="M${cx - 2} ${cy - 20} L${cx + 2} ${cy - 20} L${cx} ${cy - 15} Z" fill="${C.coral}"/>`;
+    p += poly([P(12.6, 4.6, 18), P(13.8, 4.6, 18), P(13.8, 4.6, 62), P(12.6, 4.6, 62)], C.glass, ' fill-opacity="0.3"') + poly([P(13.8, 4.6, 18), P(13.8, 3.6, 18), P(13.8, 3.6, 62), P(13.8, 4.6, 62)], C.glassD, ' fill-opacity="0.35"');
+    p += box(12.6, 3.6, 1.2, 1.0, 62, 6, C.steelL, C.steel, C.steelD);
+    const [lx, ly] = P(13.8, 4.6, 10); p += `<circle cx="${lx - 4}" cy="${ly}" r="2.4" fill="${C.screen}"/>`;
+    S.putAbs(13.8, 4.6, p, box2(12.6, 3.6, 13.8, 4.6)); }
+
+  // Montagestand: halb gebauter Robo-Hund, offene Klappe, Kabel zum Diagnosewagen, Funken
+  S.putT(8.2, 12.2, `${shadow(28)}${box(-0.8, -0.5, 1.6, 1.0, 0, 16, C.steelL, C.steel, C.steelD)}
+    <rect x="-3" y="-34" width="6" height="18" fill="${C.steelD}"/>
+    <g transform="translate(0 -34)"><path d="M-26 0 L-24 -12 L-20 -20 L-6 -22 L12 -22 L18 -30 L28 -28 L28 -18 L20 -14 L20 0 L15 0 L14 -10 L-12 -10 L-14 0 Z" fill="${C.metalL}"/>
+      <path d="M-8 -20 L6 -20 L6 -10 L-8 -10 Z" fill="${C.steelD}"/><path d="M-6 -18 L4 -12 M4 -18 L-6 -12" stroke="${C.coral}" stroke-width="1.2"/><path d="M-8 -20 L-14 -30 L0 -30 L6 -20 Z" fill="${C.metal}"/>
+      <circle cx="23" cy="-24" r="2.4" fill="${C.screen}"/><path d="M-20 -20 L-28 -28" stroke="${C.metalL}" stroke-width="3"/></g>
+    <path d="M-2 -46 C-20 -40 -30 -20 -46 -14" stroke="${C.ink}" stroke-width="2" fill="none"/>
+    <g fill="${C.ochre}"><path d="M10 -64 L12 -70 L14 -64 L20 -62 L14 -60 L12 -54 L10 -60 L4 -62 Z"/><circle cx="22" cy="-72" r="1.6"/><circle cx="4" cy="-74" r="1.4"/><circle cx="18" cy="-54" r="1.2"/></g>`, false, box2(7.4, 11.7, 9.0, 12.7));
+  S.putT(6.6, 12.9, `${shadow(14)}${box(-0.35, -0.3, 0.7, 0.6, 4, 30, C.steelL, C.steel, C.steelD)}<circle cx="-6" cy="2" r="3" fill="${C.ink}"/><circle cx="8" cy="0" r="3" fill="${C.ink}"/><path d="M-12 -52 L12 -40 L12 -26 L-12 -38 Z" fill="${C.ink}"/><path d="M-10 -49 L10 -39 L10 -29 L-10 -39 Z" fill="${C.screenD}"/><path d="M-8 -42 L-4 -44 L0 -38 L4 -42 L8 -36" stroke="${C.glow}" stroke-width="1.2" fill="none"/>`, false, box2(6.25, 12.6, 6.95, 13.2));
+
+  // Industrie-Roboterarm mit Sicherheitszone, hält ein Bauteil
+  { let a = '';
+    for (let i = 0; i < 2.4; i += 0.3) a += poly([P(15.6 + i, 6.6), P(15.75 + i, 6.6), P(15.75 + i, 6.75), P(15.6 + i, 6.75)], C.ochre) + poly([P(15.6 + i, 9.0), P(15.75 + i, 9.0), P(15.75 + i, 9.15), P(15.6 + i, 9.15)], C.ochre);
+    S.putAbs(18, 9.15, a, DECAL); }
+  S.putT(16.8, 7.8, `${shadow(22)}${box(-0.45, -0.45, 0.9, 0.9, 0, 12, C.steelL, C.steel, C.steelD)}
+    <path d="M0 -12 L0 -62 L-40 -98 L-26 -122" stroke="${C.coralD}" stroke-width="14" fill="none" stroke-linejoin="round"/>
+    <path d="M0 -12 L0 -62 L-40 -98 L-26 -122" stroke="${C.coral}" stroke-width="9" fill="none" stroke-linejoin="round"/>
+    <circle cx="0" cy="-62" r="8" fill="${C.steel}"/><circle cx="-40" cy="-98" r="7" fill="${C.steel}"/><circle cx="0" cy="-62" r="3" fill="${C.metalL}"/><circle cx="-40" cy="-98" r="3" fill="${C.metalL}"/>
+    <path d="M-30 -126 L-20 -116 M-28 -114 L-18 -124" stroke="${C.ink}" stroke-width="3.5"/><rect x="-24" y="-124" width="14" height="10" fill="${C.teal}" transform="rotate(-20 -17 -119)"/>
+    <path d="M6 -14 C14 -30 10 -50 4 -60" stroke="${C.ink}" stroke-width="2" fill="none"/>`, false, box2(15.6, 6.6, 17.9, 9.1));
+
+  // Kran: Laufkatze auf der Schiene, Kette, Haken mit Kiste
+  { const [x, y] = P(7.4, 5.5, 200), [bx, by] = P(7.4, 5.5, 96);
+    S.putAbs(7.4, 5.6, `<rect x="${x - 14}" y="${y - 4}" width="28" height="12" fill="${C.ochre}"/><rect x="${x - 14}" y="${y + 4}" width="28" height="4" fill="${C.ochreD}"/>
+      <line x1="${x}" y1="${y + 8}" x2="${bx}" y2="${by - 14}" stroke="${C.ink}" stroke-width="2" stroke-dasharray="4 2"/>
+      <path d="M${bx - 4} ${by - 14} L${bx + 4} ${by - 14} L${bx + 4} ${by - 8} C${bx + 4} ${by - 2} ${bx - 6} ${by - 2} ${bx - 6} ${by - 7}" stroke="${C.ink}" stroke-width="2.4" fill="none"/>
+      <path d="M${bx - 6} ${by - 7} L${bx - 22} ${by + 6} M${bx - 6} ${by - 7} L${bx + 12} ${by + 4}" stroke="${C.ink}" stroke-width="1.4"/>
+      <g transform="translate(${bx - 4} ${by + 34})">${box(-0.4, -0.4, 0.8, 0.8, 0, 26, C.coral, C.coral, C.coralD)}</g>`, { foot: null, over: true }); }
+
+  // Testkammer: Glaskasten mit Warnlicht, darin qualmt ein Prototyp
+  { let k = box(21.2, 8.8, 1.6, 1.4, 0, 8, C.steelL, C.steel, C.steelD);
+    const [px, py] = P(22.0, 9.5, 8);
+    k += `<path d="M${px - 8} ${py} L${px - 2} ${py - 12} L${px + 8} ${py - 8} L${px + 6} ${py} Z" fill="${C.teal}"/><circle cx="${px + 2}" cy="${py - 24}" r="8" fill="#DDD8CC" opacity="0.85"/><circle cx="${px - 6}" cy="${py - 36}" r="7" fill="#DDD8CC" opacity="0.7"/><circle cx="${px + 4}" cy="${py - 46}" r="6" fill="#DDD8CC" opacity="0.55"/>`;
+    k += poly([P(21.2, 10.2, 8), P(22.8, 10.2, 8), P(22.8, 10.2, 66), P(21.2, 10.2, 66)], C.glass, ' fill-opacity="0.3"') + poly([P(22.8, 10.2, 8), P(22.8, 8.8, 8), P(22.8, 8.8, 66), P(22.8, 10.2, 66)], C.glassD, ' fill-opacity="0.35"');
+    k += line(P(21.2, 10.2, 8), P(21.2, 10.2, 66), C.steel, 2.5) + line(P(22.8, 10.2, 8), P(22.8, 10.2, 66), C.steel, 2.5) + line(P(22.8, 8.8, 8), P(22.8, 8.8, 66), C.steel, 2.5);
+    k += box(21.2, 8.8, 1.6, 1.4, 66, 5, C.steelL, C.steel, C.steelD);
+    const [wx, wy] = P(22.0, 9.5, 71); k += `<rect x="${wx - 4}" y="${wy - 10}" width="8" height="10" fill="${C.coral}"/><circle cx="${wx}" cy="${wy - 10}" r="9" fill="${C.coral}" opacity="0.25"/>`;
+    S.putAbs(22.8, 10.2, k, box2(21.2, 8.8, 22.8, 10.2)); }
+
+  // Q-Typ am Eingang: Ausgabetisch mit Schubladen, Lampe, drei Prototypen unter Tüchern
+  { let t = box(2.0, 6.4, 3.6, 1.2, 0, 30, '#9AA6AD', C.metal, C.metalD);
+    t += poly([P(2.0, 7.6, 30), P(5.6, 7.6, 30), P(5.6, 7.6, 26), P(2.0, 7.6, 26)], '#B98A55');
+    for (let k = 0; k < 4; k++) { const u0 = 2.12 + k * 0.87; t += poly([P(u0, 7.6, 6), P(u0 + 0.78, 7.6, 6), P(u0 + 0.78, 7.6, 22), P(u0, 7.6, 22)], '#6C7E88') + line(P(u0 + 0.28, 7.6, 16), P(u0 + 0.5, 7.6, 16), C.ink, 2); }
+    const cloth = (tx, ty, col, colL, colD, h = 22) => { const [x, y] = P(tx, ty, 30); return `<path d="M${x - 16} ${y} L${x - 10} ${y - h} L${x + 4} ${y - h - 6} L${x + 14} ${y - h + 2} L${x + 16} ${y} L${x} ${y + 6} Z" fill="${col}"/><path d="M${x - 16} ${y} L${x - 10} ${y - h} L${x + 4} ${y - h - 6} L${x - 2} ${y - 4} Z" fill="${colL}"/><path d="M${x + 16} ${y} L${x} ${y + 6} L${x + 4} ${y - 8} Z" fill="${colD}"/>`; };
+    t += cloth(2.7, 7.0, C.coral, '#F09E86', C.coralD) + cloth(3.8, 7.0, C.teal, '#57B3AE', C.tealD, 28) + cloth(4.9, 7.0, C.ochre, '#F2D27E', C.ochreD, 18);
+    { const [px, py] = P(5.4, 6.6, 30); t += `<path d="M${px} ${py} L${px - 2} ${py - 24} L${px - 12} ${py - 32}" stroke="${C.ink}" stroke-width="2" fill="none"/><path d="M${px - 18} ${py - 34} L${px - 6} ${py - 36} L${px - 8} ${py - 28} Z" fill="${C.ochre}"/>`; }
+    S.putAbs(5.6, 7.6, t, box2(2.0, 6.4, 5.6, 7.6)); }
+  S.putT(3.6, 5.4, fig(qType()), false, SKIP);   // im Spiel animiert (workers, look 'q')
+  S.putT(3.0, 9.8, fig(girl()), true, SKIP);
+
+  // Kisten, Pflanzen, Lichtflecken
+  S.putT(7.0, 1.6, `${shadow(16)}${box(-0.4, -0.4, 0.8, 0.8, 0, 24, C.coral, C.coral, C.coralD)}`, false, box2(6.6, 1.2, 7.4, 2.0));
+  S.putT(6.2, 1.4, `${shadow(14)}${box(-0.3, -0.3, 0.6, 0.6, 0, 18, C.ochre, C.ochre, C.ochreD)}`, false, box2(5.9, 1.1, 6.5, 1.7));
+  S.putT(1.0, 13.8, bigPlant(1.0, C.steel, C.steelD));
+  S.putT(14.4, 13.6, bigPlant(0.9, C.steel, C.steelD));
+  for (const [tx, ty] of [[7.0, 7.0], [15.0, 8.6], [9.0, 2.6]]) S.putAbs(tx - 1.6, ty - 1.6, poly(isoCircle(tx, ty, 1.6, 0, 24), C.warm, ' opacity="0.12"'), DECAL);
+
+  const c = P(9.5, 7.5);
+  if (draw) finish('zuflucht-berg-werkstatt', [c[0] + 60, c[1] - 60, 1280, 720], T.cut, back + S.svg() + roomCut(X, Y, WH, T), 'Im Berg: Werkstatt und Labor (Ausschnitt), am Eingang der Q-Typ');
+  return { id: 'workshop', X, Y, sky: T.cut, bg: back, room: S.items(), front: roomCut(X, Y, WH, T),
+    walk: { rects: [[0.4, 0.4, X, Y]], holes: [] },
+    // Deko-Leute (Andre, plan.md 7.0): einfache Abläufe in Schleife, Aussehen und Bewegungen in stil-tests/worker.cjs.
+    // ['go', tx, ty, 'carry'?] läuft hin (Wegsuche im Spiel), ['do', anim, Sekunden, Blick] arbeitet; Blick +x/+y vorn, -x/-y von hinten
+    workers: [
+      { look: 'q', at: [3.6, 5.4], steps: [['do', 'idle', 600, '+x']] },
+      { look: 'mechA', at: [6.8, 11.8], steps: [['do', 'work', 9, '+x'], ['go', 1.8, 3.1], ['do', 'reach', 3.5, '-x'], ['go', 6.8, 11.8, 'carry'], ['do', 'work', 10, '+x'], ['do', 'idle', 2, '+y']] },
+      { look: 'mechB', at: [9.4, 5.8], steps: [['do', 'workBack', 9, '-y'], ['go', 12.7, 5.3], ['do', 'idleBack', 4, '-y'], ['go', 12.2, 12.1], ['do', 'workBack', 9, '-y'], ['do', 'idle', 2, '+x'], ['go', 9.4, 5.8]] },
+      { look: 'tech', at: [20.4, 9.5], steps: [['do', 'tablet', 7, '+x'], ['go', 12.3, 1.3], ['do', 'idleBack', 4, '-y'], ['go', 15.6, 9.2], ['do', 'tablet', 5, '+x'], ['go', 20.4, 9.5]] },
+    ],
+    names: [{ key: 'npcQ', at: [3.6, 5.4], z: 0 }],
+    // Q ansprechen (E vor seinem Ausgabetisch): Erfindungen mit Wissen bauen (src/ui/qPanel.js)
+    spots: [{ tag: 'q', at: [3.6, 8.4], r: 1.9, label: 'actQ', icon: 'wrench' }],
+    doors: [{ id: 'cave', to: 'cave', zone: [0, 9.6, 0.6, 12.0], spawn: [1.3, 10.8], gate: { plane: 'x', at: 0, u0: 9.7, u1: 11.9, h: 92, kind: 'metal' } }], start: [3.0, 10.4] };
+};
+
+// =====================================================================
+// Bild 4: Aufenthaltsbereich im Glaskorridor, unten im Tal
+// =====================================================================
+const korridor = (draw = true) => {
+  seed = 55;
+  const X = 11, Y = 8, GH = 112;
+  const B = scene(), F = scene();   // B: hinter den Glaswänden, F: davor und innen
+  let g = poly([P(-40, -40), P(50, -40), P(50, 50), P(-40, 50)], '#557F4C');
+  for (let i = 0; i < 520; i++) { const tx = -18 + rnd() * 44, ty = -18 + rnd() * 44, r = 0.4 + rnd() * 1.1; g += poly(isoCircle(tx, ty, r, 0, 7), ['#4A7344', '#5E8A52', '#4F7A47', '#64904F'][i % 4]); }
+  // Gehege hinter der Glaswand: Lichtung mit Nestern, Weg vom Tor
+  g += poly(isoCircle(6.2, -4.6, 4.4, 0, 30, 3.0), '#7FA86B');
+  for (let i = 0; i < 30; i++) { const a = rnd() * 6.28, r = rnd(); g += poly(isoCircle(6.2 + Math.cos(a) * 3.6 * r, -4.6 + Math.sin(a) * 2.4 * r, 0.3 + rnd() * 0.4, 0, 6), '#8DB678'); }
+  g += poly([P(8.0, 0), P(9.4, 0), P(9.2, -2.6), P(8.2, -2.6)], '#C9B48E');
+  for (const [tx, ty] of [[4.0, -4.4], [8.2, -5.6]]) { const [x, y] = P(tx, ty); g += `<ellipse cx="${x}" cy="${y - 3}" rx="16" ry="7" fill="${C.trunk}"/><ellipse cx="${x}" cy="${y - 5}" rx="11" ry="4" fill="#8E5E32"/><ellipse cx="${x + 2}" cy="${y - 9}" rx="5" ry="6.5" fill="${C.cream}"/>`; }
+  // Flusspferde: großer Teich links hinter der Glaswand mit Schlammufer
+  g += poly(isoCircle(-4.6, 4.0, 4.0, 0, 34, 3.4), '#8C7A5A') + poly(isoCircle(-4.6, 4.0, 3.6, 0, 34, 3.1), C.foam) + poly(isoCircle(-4.6, 4.0, 3.3, -2, 34, 2.8), C.water);
+  for (let k = 0; k < 10; k++) { const [x, y] = P(-6.6 + rnd() * 4, 2.2 + rnd() * 3.6, -2); g += `<path d="M${x - 9} ${y} L${x + 9} ${y}" stroke="${C.foam}" stroke-width="1.5" opacity="0.7"/>`; }
+  // Boden des Pavillons: Holzdeck, vordere Kante
+  g += poly([P(0, 0), P(X, 0), P(X, Y), P(0, Y)], '#C9A97A');
+  for (let j = 0.5; j < Y; j += 0.5) g += line(P(0, j), P(X, j), '#B8976A', 1);
+  g += poly([P(0, Y), P(X, Y), P(X, Y, -10), P(0, Y, -10)], '#9C7C52') + poly([P(X, Y), P(X, 0), P(X, 0, -10), P(X, Y, -10)], '#7F6442');
+  // Korridor-Arme: breite Glashallen, so hoch wie der Pavillon, große Scheiben
+  const RA = { x: X, y: 1.6, w: 16, d: 3.6, gap: [12.6, 14.2] }, LA = { x: 0.8, y: Y, w: 3.6, d: 16 };
+  const arms = [[RA.x, RA.y, RA.w, RA.d], [LA.x, LA.y, LA.w, LA.d]];
+  for (const [x, y, w, d] of arms) { g += poly([P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)], '#C9A97A');
+    if (w > d) for (let j = y + 0.5; j < y + d; j += 0.5) g += line(P(x, j), P(x + w, j), '#B8976A', 1);
+    else for (let i = x + 0.5; i < x + w; i += 0.5) g += line(P(i, y), P(i, y + d), '#B8976A', 1); }
+
+  // Pflanzen ringsum (dicht), nicht im Pavillon, nicht auf Wegen, im Gehege lockerer, vor den Hallen nur niedrig
+  // Gehege (Kachel-Vielecke): Dodos und Rallen auf der Lichtung, Skinke am Teich, Papageien hinter der rechten Halle
+  const ell = (cx, cy, rx, ry, n = 14) => Array.from({ length: n }, (_, i) => [cx + rx * Math.cos(i / n * 6.283), cy + ry * Math.sin(i / n * 6.283)]);
+  const pens = [
+    { id: 'clearing', sp: ['dodo', 'rail'], polys: [ell(6.2, -4.6, 4.0, 2.6), ell(5.9, -5.1, 4.9, 3.1), ell(5.7, -5.6, 5.7, 3.6)], layer: 0 },
+    { id: 'hippos', sp: ['hippo'], polys: [[[-10.0, 0.6], [-0.8, 0.6], [-0.8, 7.4], [-10.0, 7.4]], [[-12.6, -0.4], [-0.8, -0.4], [-0.8, 8.8], [-12.6, 8.8]],
+      [[-15.2, -1.6], [-0.8, -1.6], [-0.8, 10.2], [-15.2, 10.2]]], water: { e: [-4.6, 4.0, 3.1, 2.6] }, layer: 0 },
+    { id: 'forest', sp: ['lemur', 'parrot'], polys: [-4.6, -6.6, -8.6].map((y0) => [[X + 1.0, y0], [X + 14.5, y0], [X + 14.5, RA.y - 0.8], [X + 1.0, RA.y - 0.8]]), layer: 0 },
+  ];
+  // Ausbau bei Q (PENS in src/collection.js): Stufe 0 ist poly; der Dschungel zwischen den Stufen weicht (cond.below)
+  for (const q of pens) q.poly = q.polys[0];
+  const inPoly = (pl, x, y) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const [xi, yi] = pl[i], [xj, yj] = pl[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const penAt = (tx, ty) => pens.find((q) => inPoly(q.poly, tx, ty));
+  // Ring des Ausbaus: in welchem Gehege und ab welcher Stufe liegt der Punkt (nur außerhalb von Stufe 0)
+  const ringAt = (tx, ty) => { for (const q of pens) for (let k = 1; k < q.polys.length; k++) if (inPoly(q.polys[k], tx, ty)) return { q, k }; return null; };
+  const keep = (tx, ty) => { const v = Math.sin(tx * 127.1 + ty * 311.7) * 43758.5453; return v - Math.floor(v); };   // eigener Zufall, ändert den übrigen Dschungel nicht
+  const free = (tx, ty) => (tx > -0.6 && tx < X + 0.6 && ty > -0.6 && ty < Y + 0.6) || arms.some(([x, y, w, d]) => tx > x - 0.6 && tx < x + w + 0.6 && ty > y - 0.6 && ty < y + d + 0.6)
+    || Math.hypot((tx + 4.6) / 4.2, (ty - 4.0) / 3.6) < 1 || (tx > 7.6 && tx < 9.8 && ty > -3 && ty < 0)
+    || (tx > -1.6 && tx < 0.2 && ty > 1.6 && ty < 3.8) || (tx > X + 12.3 && tx < X + 14.5 && ty > 0.2 && ty < 1.8);
+  const FF = scene();   // vor den vorderen Glaswänden der Hallen
+  const behind = (tx, ty) => tx < 0 || ty < 0 || (tx > X && ty < RA.y) || (ty > Y && tx < LA.x);
+  for (let i = 0; i < 1100; i++) {
+    const tx = -16 + rnd() * 46, ty = -16 + rnd() * 46;
+    if (free(tx, ty)) continue;
+    const pen = penAt(tx, ty);
+    // Kattas und Papageien (Andre: zu voll): lockerer als früher, damit man die Tiere sieht
+    if (pen && rnd() < (pen.id === 'forest' ? 0.8 : 0.88)) continue;
+    const r = rnd(), v = Math.floor(rnd() * 4);
+    let svg;
+    if (!behind(tx, ty)) svg = r < 0.5 ? bigFern(0.6 + rnd() * 0.5) : shrub(0.8 + rnd() * 0.5, v);
+    else if (r < 0.3) svg = tree(0.85 + rnd() * 0.5, v);
+    else if (r < 0.5) svg = broad(0.8 + rnd() * 0.5, v);
+    else if (r < 0.64) svg = palm(90 + rnd() * 50, (rnd() - 0.5) * 30, 0);
+    else if (r < 0.84) svg = bigFern(0.9 + rnd() * 0.6);
+    else svg = shrub(1 + rnd() * 0.6, v);
+    // im Ring: die meisten Pflanzen weichen beim Ausbau, ein paar bleiben (so locker wie im Gehege)
+    const ring = !pen && ringAt(tx, ty), go = ring && keep(tx, ty) < (ring.q.id === 'forest' ? 0.8 : 0.88);
+    // Wald der Kattas: keine breiten Laubkronen (verdecken die Tiere), sondern schlanke Palmen; nah an der Scheibe nur Niedriges.
+    // Eigener Zufall (keep), damit der übrige Dschungel gleich bleibt
+    if ((pen && pen.id === 'forest') || (ring && ring.q.id === 'forest')) {
+      const k = keep(tx + 0.37, ty + 0.11);
+      if (ty > RA.y - 3.4) svg = k < 0.5 ? fern(1.0 + k * 0.6) : shrub(0.6 + k * 0.3, v);
+      else if (r < 0.5) svg = palm(100 + k * 40, (k - 0.5) * 24, 0);
+      else if (r >= 0.64 && r < 0.84) svg = bigFern(0.7 + k * 0.3);
+    }
+    (behind(tx, ty) ? B : FF).putT(tx, ty, svg, rnd() < 0.5, go ? { cond: { pen: ring.q.id, below: ring.k } } : undefined);
+  }
+  // Lichtung: heller Boden wächst mit (Ring um die vorige Stufe, flach)
+  { const st = [[6.2, -4.6, 4.4, 3.0], [5.9, -5.1, 5.3, 3.5], [5.7, -5.6, 6.1, 4.0]].map(([cx, cy, r, ry]) => isoCircle(cx, cy, r, 0, 30, ry));
+    for (let k = 1; k < st.length; k++) { let o = `<path d="M${pts(st[k])}Z M${pts(st[k - 1])}Z" fill="#7FA86B" fill-rule="evenodd"/>`;
+      for (let i = 0; i < 14; i++) { const a = rnd() * 6.28, [cx, cy, r, ry] = [[5.9, -5.1, 5.0, 3.3], [5.7, -5.6, 5.8, 3.8]][k - 1]; o += poly(isoCircle(cx + Math.cos(a) * r * 0.92, cy + Math.sin(a) * ry * 0.92, 0.3 + rnd() * 0.4, 0, 6), '#8DB678'); }
+      B.putAbs(0, 0, o, { decal: true, foot: null, cond: { pen: 'clearing', min: k } }); } }
+  // Tiere im Gehege, einer ganz nah an der Scheibe
+  B.putT(5.6, -1.0, fig(dodoFront()), true, SKIP);
+  if (draw) { const HP = require('./hippo.cjs'); B.putT(-4.4, 4.2, fig(HP.float(0.3)), false, SKIP); B.putT(-1.8, 1.6, fig(HP.idle(0.2)), true, SKIP); }
+  B.putT(4.6, -4.0, fig(dodoBack()), false, SKIP); B.putT(7.6, -5.0, fig(dodoFront()), false, SKIP);
+
+  // Glaswände hinten (y = 0 und x = 0), Tor ins Gehege
+  let walls = '';
+  const pane = (a, b, fill, op) => poly([P(...a, 6), P(...b, 6), P(...b, GH), P(...a, GH)], fill, ` fill-opacity="${op}"`);
+  walls += box(0, -0.15, X, 0.15, 0, 6, C.metalL, C.metal, C.metalD) + box(-0.15, 0, 0.15, Y, 0, 6, C.metalL, C.metal, C.metalD);
+  const HG = [1.9, 3.5];   // Tor zu den Flusspferden in der linken Scheibe
+  walls += pane([0, 0], [7.6, 0], C.glass, 0.2) + pane([9.8, 0], [X, 0], C.glass, 0.2) + pane([0, 0], [0, HG[0]], C.glassL, 0.22) + pane([0, HG[1]], [0, Y], C.glassL, 0.22);
+  walls += poly([P(0, HG[0], 96), P(0, HG[1], 96), P(0, HG[1], GH), P(0, HG[0], GH)], C.glassL, ' fill-opacity="0.22"');
+  for (const u of [0, 2.5, 5.0, 7.6, 9.8, X]) walls += line(P(u, 0, 6), P(u, 0, GH), C.metal, 2.4);
+  for (const v of [0, HG[0], HG[1], 5.8, Y]) walls += line(P(0, v, 6), P(0, v, GH), C.metal, 2.4);
+  // kurze Scheiben zwischen Pavillon und Hallen
+  walls += pane([X, 0], [X, RA.y], C.glassD, 0.2) + line(P(X, RA.y, 6), P(X, RA.y, GH), C.metal, 2.4) + line(P(X, 0, GH), P(X, RA.y, GH), C.metalD, 5);
+  walls += pane([0, Y], [LA.x, Y], C.glass, 0.2) + line(P(LA.x, Y, 6), P(LA.x, Y, GH), C.metal, 2.4) + line(P(0, Y, GH), P(LA.x, Y, GH), C.metalD, 5);
+  walls += line(P(0, 0, 60), P(7.6, 0, 60), C.metal, 1.4) + line(P(9.8, 0, 60), P(X, 0, 60), C.metal, 1.4) + line(P(0, 0, 60), P(0, HG[0], 60), C.metal, 1.4) + line(P(0, HG[1], 60), P(0, Y, 60), C.metal, 1.4);
+  walls += line(P(0, 0, GH), P(X, 0, GH), C.metalD, 5) + line(P(0, 0, GH), P(0, Y, GH), C.metalD, 5);
+  // Tor: Rahmen, Doppeltür, Leuchtstreifen
+  if (draw) { walls += poly([P(7.6, 0, 0), P(9.8, 0, 0), P(9.8, 0, 96), P(7.6, 0, 96)], C.steel);
+    walls += poly([P(7.75, 0, 0), P(8.65, 0, 0), P(8.65, 0, 88), P(7.75, 0, 88)], C.glass, ' fill-opacity="0.55"') + poly([P(8.75, 0, 0), P(9.65, 0, 0), P(9.65, 0, 88), P(8.75, 0, 88)], C.glass, ' fill-opacity="0.55"');
+    walls += poly([P(0, HG[0], 0), P(0, HG[1], 0), P(0, HG[1], 88), P(0, HG[0], 88)], C.glassL, ' fill-opacity="0.45"'); }
+  else walls += poly([P(7.6, 0, 88), P(9.8, 0, 88), P(9.8, 0, 96), P(7.6, 0, 96)], C.steel);
+  walls += line(P(7.6, 0, 92), P(9.8, 0, 92), C.glow, 3) + poly([P(7.6, 0, 96), P(9.8, 0, 96), P(9.8, 0, GH), P(7.6, 0, GH)], C.steelL);
+  // Ranken über den oberen Rahmen
+  for (const [a, b, n] of [[[0, 0], [X, 0], 22], [[0, 0], [0, Y], 16]]) for (let k = 0; k < n; k++) {
+    const t = rnd(), x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, [px, py] = P(x, y, GH);
+    walls += `<circle cx="${px}" cy="${py - 2}" r="${4 + rnd() * 4}" fill="${rnd() < 0.5 ? C.leaf : C.leafL}"/>`;
+    if (rnd() < 0.5) { const h = 10 + rnd() * 30; walls += `<path d="M${px} ${py} L${px + 1} ${py + h}" stroke="${C.leafD}" stroke-width="1.4"/><circle cx="${px + 1}" cy="${py + h}" r="2.6" fill="${C.leaf}"/>`; }
+  }
+
+  // Schnittkante vorne: Sockel, niedrige Scheibe, dunkle Oberkante (wie bei den Räumen im Berg)
+  const cutEdge = (a, b, col) => { const up = (p, z) => [p[0], p[1] - z];
+    return poly([a, b, up(b, 6), up(a, 6)], C.metal) + poly([up(a, 6), up(b, 6), up(b, 26), up(a, 26)], col, ' fill-opacity="0.3"') +
+      line(up(a, 27), up(b, 27), C.steelD, 4) + line(up(a, 6), up(a, 27), C.metal, 2.4) + line(up(b, 6), up(b, 27), C.metal, 2.4); };
+  // Glashallen: hintere Wand in walls, vordere Wand und Dach in front
+  const hall = ({ x, y, w, d, gap }, part) => {
+    const long = w > d, len = long ? w : d, SP = 2.4;
+    const at = (t, s, z) => long ? P(x + t, y + s, z) : P(x + s, y + t, z);   // t entlang der Halle, s quer
+    const wall = (s, op, col) => {
+      // gap: Tor (t0..t1) in der hinteren Scheibe, dort nur oben Glas
+      const spans = gap ? [[0, gap[0]], [gap[1], len]] : [[0, len]];
+      let o = spans.map(([t0, t1]) => poly([at(t0, s, 6), at(t1, s, 6), at(t1, s, GH), at(t0, s, GH)], col, ` fill-opacity="${op}"`) + line(at(t0, s, 70), at(t1, s, 70), C.metal, 1.4)).join('');
+      if (gap) o += poly([at(gap[0], s, 96), at(gap[1], s, 96), at(gap[1], s, GH), at(gap[0], s, GH)], col, ` fill-opacity="${op}"`) +
+        (draw ? poly([at(gap[0], s, 0), at(gap[1], s, 0), at(gap[1], s, 88), at(gap[0], s, 88)], C.glass, ' fill-opacity="0.45"') : '');
+      o += poly([at(0, s, 0), at(len, s, 0), at(len, s, 6), at(0, s, 6)], C.metal);
+      for (let t = 0; t <= len + 0.01; t += SP) o += line(at(t, s, 6), at(t, s, GH), C.metal, 2.4);
+      if (gap) o += line(at(gap[0], s, 6), at(gap[0], s, GH), C.metal, 2.4) + line(at(gap[1], s, 6), at(gap[1], s, GH), C.metal, 2.4);
+      o += line(at(0, s, GH), at(len, s, GH), C.metalD, 5);
+      return o; };
+    if (part === 'back') { let o = wall(0, 0.2, long ? C.glass : C.glassL);
+      for (let k = 0; k < len * 1.6; k++) { if (rnd() < 0.35) continue;
+        const [px, py] = at(rnd() * len, 0, GH);
+        o += `<circle cx="${px}" cy="${py - 2}" r="${4 + rnd() * 4}" fill="${rnd() < 0.5 ? C.leaf : C.leafL}"/>`;
+        if (rnd() < 0.5) { const h = 10 + rnd() * 30; o += `<path d="M${px} ${py} L${px + 1} ${py + h}" stroke="${C.leafD}" stroke-width="1.4"/><circle cx="${px + 1}" cy="${py + h}" r="2.6" fill="${C.leaf}"/>`; } }
+      return o; }
+    // vorne weggeschnitten: niedrige Glaskante mit Schnittkante
+    return cutEdge(at(0, long ? d : w, 0), at(len, long ? d : w, 0), long ? C.glass : C.glassD);
+  };
+  walls += hall(RA, 'back') + hall(LA, 'back');
+  // Ende der Hallen: Glastür (rechts zur Beobachtungshöhle, links zum Aufzug auf den Felsvorsprung)
+  const endDoor = (pts4, glow) => { const [a0, a1, b1, b0] = pts4;   // unten links, unten rechts, oben rechts, oben links
+    return (draw ? poly(pts4, '#9FD8A8', ' fill-opacity="0.45"') : '') + poly(pts4, 'none', ` stroke="${C.steel}" stroke-width="6" stroke-linejoin="round"`) +
+      (draw ? line([(a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2], [(b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2], C.steel, 2) : '') + line([b0[0], b0[1] + 6], [b1[0], b1[1] + 6], glow, 3); };
+  const RE = RA.x + RA.w, LE = LA.y + LA.d;
+  const ends = endDoor([P(RE, RA.y + RA.d, 0), P(RE, RA.y, 0), P(RE, RA.y, 100), P(RE, RA.y + RA.d, 100)], C.glow) +
+    endDoor([P(LA.x, LE, 0), P(LA.x + LA.w, LE, 0), P(LA.x + LA.w, LE, 100), P(LA.x, LE, 100)], C.warm);
+  const hallFront = hall(RA, 'front') + hall(LA, 'front') + cutEdge(P(LA.x + LA.w, Y), P(X, Y), C.glass) + cutEdge(P(X, Y), P(X, RA.y + RA.d), C.glassD) + ends;
+  // Einrichtung in den Hallen: Bänke an der hinteren Scheibe, Pflanzkästen, Forscherin unterwegs
+  F.putAbs(X + 2.4, RA.y + 0.2, box(X + 2.4, RA.y + 0.2, 3.2, 0.7, 0, 12, '#B9874F', '#9A6E3E', '#7F5A32') + box(X + 2.5, RA.y + 0.3, 3.0, 0.5, 12, 5, '#57B3AE', C.teal, C.tealD), box2(X + 2.4, RA.y, X + 5.6, RA.y + 0.9));
+  F.putAbs(X + 7.4, RA.y + 0.2, box(X + 7.4, RA.y + 0.2, 2.2, 0.6, 0, 16, '#8C6440', '#7F5A32', '#6F4E31'), box2(X + 7.4, RA.y, X + 9.6, RA.y + 0.8));
+  F.putT(X + 8.5, RA.y + 0.5, `<g transform="translate(0 -16)">${bigFern(0.8)}</g>`, false, { foot: null, over: true }); F.putT(X + 7.8, RA.y + 0.5, `<g transform="translate(0 -16)">${fern(1.2)}</g>`, false, { foot: null, over: true });
+  F.putAbs(LA.x + 0.2, Y + 3.6, box(LA.x + 0.2, Y + 3.0, 0.7, 3.0, 0, 12, '#B9874F', '#9A6E3E', '#7F5A32') + box(LA.x + 0.3, Y + 3.1, 0.5, 2.8, 12, 5, '#57B3AE', C.teal, C.tealD), box2(LA.x, Y + 3.0, LA.x + 0.9, Y + 6.0));
+  holo(F, X + 6.5, RA.y + 0.7, 'lemur'); holo(F, X + 11.2, RA.y + 0.7, 'parrot');
+
+  // ---- Einrichtung ----
+  // Bank vor der Scheibe zum Gehege, Polster, Rückenlehne zum Raum
+  F.putAbs(1.0, 0.6, box(1.0, 0.6, 5.4, 0.9, 0, 14, '#B9874F', '#9A6E3E', '#7F5A32') + box(1.1, 0.7, 5.2, 0.7, 14, 6, '#57B3AE', C.teal, C.tealD) + box(1.0, 1.4, 5.4, 0.2, 14, 22, '#B9874F', '#9A6E3E', '#7F5A32'), box2(1.0, 0, 6.4, 1.6));
+  // Fernrohr am Teich-Fenster
+  F.putT(1.4, 4.4, `${shadow(12)}<path d="M0 0 L0 -40 M-8 4 L0 -30 M8 4 L0 -30" stroke="${C.ink}" stroke-width="2.4"/><g transform="translate(0 -44) rotate(-28)"><rect x="-18" y="-5" width="30" height="10" rx="2" fill="${C.metal}"/><rect x="-24" y="-6" width="8" height="12" rx="2" fill="${C.ochre}"/><rect x="10" y="-3.5" width="6" height="7" fill="${C.ink}"/></g>`);
+  // Pflanzinsel mit Baum und Sitzring
+  { const cx = 7.4, cy = 4.8, r = 1.6;
+    let p = poly(isoCircle(cx, cy, r, 0, 32), '#7A7366');
+    const bot = isoCircle(cx, cy, r, 0, 32), topc = isoCircle(cx, cy, r, 18, 32);
+    for (let k = 0; k < 32; k++) { const k2 = (k + 1) % 32; const mid = (k + 0.5) / 32 * Math.PI * 2; const facing = Math.cos(mid) + Math.sin(mid);
+      if (facing > -0.3) p += poly([bot[k], bot[k2], topc[k2], topc[k]], Math.sin(mid) > Math.cos(mid) ? '#9A6E3E' : '#7F5A32'); }
+    p += poly(isoCircle(cx, cy, r, 18, 32), '#B9874F') + poly(isoCircle(cx, cy, r - 0.35, 18, 32), '#4F7A47');
+    F.putAbs(cx + r * 0.7, cy + r * 0.7, p, { foot: { c: [cx, cy], r: r + 0.1 } });
+    F.putT(cx + 1.2, cy + 1.2, `<g transform="translate(0 -56)">${tree(1.3, 1)}</g><g transform="translate(14 -53)">${bigFern(0.7)}</g>`, false, { foot: { c: [cx, cy], r: r + 0.1 } }); }
+  // Sitzsäcke
+  F.putT(3.6, 6.4, `${shadow(16)}<path d="M-16 0 C-18 -14 -6 -20 4 -18 C16 -16 18 -4 14 0 Z" fill="${C.coral}"/><path d="M-16 0 C-18 -14 -6 -20 4 -18 C-2 -14 -6 -6 -4 0 Z" fill="#F09E86"/>`);
+  F.putT(4.8, 7.0, `${shadow(16)}<path d="M-16 0 C-18 -14 -6 -20 4 -18 C16 -16 18 -4 14 0 Z" fill="${C.ochre}"/><path d="M-16 0 C-18 -14 -6 -20 4 -18 C-2 -14 -6 -6 -4 0 Z" fill="#F2D27E"/>`);
+  // Pflanzen in Kübeln an den Ecken
+  F.putT(0.6, 7.2, bigPlant(1.0, '#9A6E3E', '#7F5A32'));
+  F.putT(10.5, 7.5, bigPlant(1.0, '#9A6E3E', '#7F5A32'));
+  // Holo-Tafeln der Arten in den Gehegen hinter dem Glas
+  holo(F, 7.0, 0.9, 'dodo'); holo(F, 10.7, 0.5, 'rail'); holo(F, 0.9, 6.0, 'hippo');
+  // Figuren: Ivy an der Scheibe, Forscher mit Klemmbrett, einer am Fernrohr
+  F.putT(4.0, 2.4, fig(girl()), false, SKIP);
+
+  const c = P(5.5, 3.5);
+  if (draw) finish('zuflucht-berg-korridor', [c[0], c[1] - 40, 1280, 720], '#557F4C', g + B.svg() + walls + F.svg() + hallFront + FF.svg(), 'Im Tal: Aufenthaltsbereich im Glaskorridor');
+  // Spieldaten: Ivy im Pavillon und in den Hallen; Pflanzen hinter dem Glas: in einem Gehege eigene Bilder, sonst im Hintergrund
+  const study = [...studyAt(X + 6.5, RA.y + 0.7, 'lemur'), ...studyAt(X + 11.2, RA.y + 0.7, 'parrot'), ...studyAt(7.0, 0.9, 'dodo'),
+    ...studyAt(10.7, 0.5, 'rail'), ...studyAt(0.9, 6.0, 'hippo', '-x')];
+  return { id: 'valley', study, sky: '#557F4C', bg: g, jungle: B.items(), glass: walls, room: F.items(), front: hallFront + FF.svg(), pens,
+    walk: { rects: [[0.35, 0.35, X - 0.15, Y - 0.15], [X - 0.5, RA.y + 0.4, RE - 0.2, RA.y + RA.d - 0.15], [LA.x + 0.4, Y - 0.5, LA.x + LA.w - 0.15, LE - 0.2]], holes: [] },
+    doors: [{ id: 'observe', to: 'observe', zone: [RE - 0.9, RA.y, RE, RA.y + RA.d], spawn: [RE - 1.8, RA.y + RA.d / 2], gate: { plane: 'x', at: RE, u0: RA.y, u1: RA.y + RA.d, h: 100, kind: 'glass', front: true } },
+      { id: 'ledge', to: 'ledge', zone: [LA.x, LE - 0.9, LA.x + LA.w, LE], spawn: [LA.x + LA.w / 2, LE - 1.8], gate: { plane: 'y', at: LE, u0: LA.x, u1: LA.x + LA.w, h: 100, kind: 'glass', front: true } }],
+    // Tore in die Gehege (Andre: Gehege begehbar): Schiebetür im Glas, link = Durchgang (Kacheln), Gehegeseite: Koordinate < at
+    gates: [{ plane: 'y', at: 0, u0: 7.75, u1: 9.65, h: 88, kind: 'glass', frame: true, pen: 'clearing', link: [7.85, -2.8, 9.55, 0.45] },
+      { plane: 'x', at: 0, u0: HG[0], u1: HG[1], h: 88, kind: 'glass', frame: true, pen: 'hippos', link: [-1.3, HG[0] + 0.1, 0.45, HG[1] - 0.1] },
+      { plane: 'y', at: RA.y, u0: X + RA.gap[0], u1: X + RA.gap[1], h: 88, kind: 'glass', frame: true, pen: 'forest', link: [X + RA.gap[0] + 0.1, 0.3, X + RA.gap[1] - 0.1, RA.y + 0.45] }],
+    start: [4.0, 2.4], bounds: { x: P(-8, 24)[0] - 100, y: P(-8, -8)[1] - 260, w: P(28, -8)[0] - P(-8, 24)[0] + 200, h: P(28, 24)[1] - P(-8, -8)[1] + 300 } };
+};
+
+// =====================================================================
+// Bild 3: Felsvorsprung mit Ablegestelle, unten das verwachsene Tal
+// =====================================================================
+const balkon = (draw = true) => {
+  seed = 21;
+  const ZV = -190, T = ROCK.cliff;
+  let valley = '';
+  const V = scene(), O = scene();
+  const vAbs = (tx, ty, svg) => V.putAbs(tx, ty, svg);
+  const vT = (tx, ty, svg, flip) => V.putT(tx, ty, `<g transform="translate(0 ${-ZV})">${svg}</g>`, flip);
+
+  // Boden des Tals: dichtes Unterholz statt Wiese
+  valley += poly([P(-40, -40, ZV), P(60, -40, ZV), P(60, 60, ZV), P(-40, 60, ZV)], '#557F4C');
+  for (let i = 0; i < 500; i++) {
+    const tx = -14 + rnd() * 50, ty = 2 + rnd() * 40, r = 0.4 + rnd() * 1.1;
+    valley += poly(isoCircle(tx, ty, r, ZV, 7), ['#4A7344', '#5E8A52', '#4F7A47', '#64904F'][i % 4]);
+  }
+  // Bach vom Wasserfall, schlängelt sich durch
+  const brook = []; for (let i = 0; i <= 30; i++) brook.push([14.6 + Math.sin(i * 0.45) * 1.6 + i * 0.05, 1 + i * 1.1]);
+  valley += poly([...brook.map(([x, y]) => P(x - 0.7, y, ZV)), ...brook.slice().reverse().map(([x, y]) => P(x + 0.7, y, ZV))], C.foam);
+  valley += poly([...brook.map(([x, y]) => P(x - 0.5, y, ZV - 2)), ...brook.slice().reverse().map(([x, y]) => P(x + 0.5, y, ZV - 2))], C.water);
+
+  // Glaskorridore: verwinkelt, vom Fuß des Berges in den Dschungel
+  const corr = [[7.4, 11.2, 1, 4.6], [7.4, 14.8, 4.2, 1], [10.6, 14.8, 1, 4.8], [4.2, 18.6, 7.4, 1], [4.2, 18.6, 1, 4.4], [10.6, 19.6, 5.2, 1]];
+  const keep = [];
+  corr.forEach(([x, y, w, d]) => { vAbs(x + w, y + d, corridor(x, y, w, d, ZV)); keep.push([x - 0.5, y - 0.5, x + w + 0.5, y + d + 0.5]); });
+  // Kuppeln (ganz eingewachsen) und Beobachtungskanzeln
+  const domeIn = (cx, cy, R) => { let s = ''; for (let k = 0; k < 6; k++) { const a = k * 1.1, r = R * 0.55; const [x, y] = P(cx + Math.cos(a) * r, cy + Math.sin(a) * r, ZV); s += `<g transform="translate(${x} ${y}) scale(0.65)">${k % 2 ? tree(1, k) : broad(0.8, k)}</g>`; } return s; };
+  vAbs(6.8, 26.0, dome(4.6, 23.8, ZV, 2.4, 92, domeIn(4.6, 23.8, 2.4))); keep.push([2, 21, 7.2, 26.4]);
+  vAbs(18.2, 22.6, dome(16.6, 21.0, ZV, 1.8, 70, domeIn(16.6, 21.0, 1.8))); keep.push([14.6, 19, 18.6, 23]);
+  vAbs(12.2, 16.4, dome(11.6, 15.8, ZV, 0.7, 28)); keep.push([10.6, 14.6, 12.6, 16.8]);
+  vAbs(8.6, 19.8, dome(8.0, 19.2, ZV, 0.6, 26)); keep.push([7.2, 18.4, 8.8, 20]);
+  // Freigehege rechts: Glaswand mit Tor, darin eine kleine Lichtung mit Dodos
+  valley += poly(isoCircle(22.5, 8.5, 2.6, ZV, 24, 2.2), '#7FA86B');
+  { let s = fenceGlass([19.2, 4.2], [19.2, 12.6], ZV, 30) + fenceGlass([19.2, 12.6], [27, 12.6], ZV, 30);
+    s += poly([P(19.2, 9.4, ZV), P(19.2, 7.6, ZV), P(19.2, 7.6, ZV + 42), P(19.2, 9.4, ZV + 42)], C.metal) + poly([P(19.2, 9.2, ZV), P(19.2, 7.8, ZV), P(19.2, 7.8, ZV + 36), P(19.2, 9.2, ZV + 36)], C.glassD);
+    s += line(P(19.2, 9.4, ZV + 44), P(19.2, 7.6, ZV + 44), C.glow, 3);
+    vAbs(27, 12.6, s); }
+  vAbs(19.2, 9.0, corridor(15.8, 8.0, 3.4, 1.0, ZV)); keep.push([15.3, 7.5, 19.6, 9.5]);
+  keep.push([20.2, 6.4, 25, 10.8]);
+  vT(21.6, 8.2, fig(dodoFront(), 0.6)); vT(22.8, 8.8, fig(dodoBack(), 0.6), true); vT(23.4, 7.6, fig(dodoFront(), 0.6));
+  // Dichter Dschungel
+  const inKeep = (tx, ty) => keep.some(([a, b, c, d]) => tx > a && tx < c && ty > b && ty < d) || brook.some(([x, y]) => Math.hypot(x - tx, y - ty) < 0.9);
+  for (let i = 0; i < 820; i++) {
+    const tx = -14 + rnd() * 46, ty = 6 + rnd() * 36;
+    if (tx < 0.6 || ty < 0.6 || tx + ty < 16 || inKeep(tx, ty)) continue;
+    const r = rnd(), v = Math.floor(rnd() * 4);
+    let svg;
+    if (r < 0.28) svg = tree(0.75 + rnd() * 0.45, v);
+    else if (r < 0.48) svg = broad(0.7 + rnd() * 0.5, v);
+    else if (r < 0.6) svg = palm(70 + rnd() * 40, (rnd() - 0.5) * 30, 0);
+    else if (r < 0.8) svg = bigFern(0.8 + rnd() * 0.6);
+    else svg = shrub(1 + rnd() * 0.6, v);
+    vT(tx, ty, svg, rnd() < 0.5);
+  }
+
+  // Berg: zwei Felswände der Ecke mit Gesteinsschichten und Moos
+  const XL = 12, YL = 10, shade = { ...T, base: '#7A7366', alt: '#716A5E', ledge: '#958D7E' };
+  let mount = '';
+  mount += strata((u, z) => P(0, u, z), -6, YL + 14, ZV, 620, T, { moss: 0.16, band: 40, cracks: 8 });
+  mount += strata((u, z) => P(u, 0, z), 0, XL + 22, ZV, 620, shade, { moss: 0.16, band: 40, cracks: 10 });
+  for (let k = 0; k < 16; k++) { const u = rnd() * (YL + 13), z = 30 + rnd() * 420; const [x, y] = P(0, u, z); mount += `<g transform="translate(${x} ${y})">${fern(0.8)}</g>`; }
+  for (let k = 0; k < 14; k++) { const u = rnd() * (XL + 21), z = 120 + rnd() * 360; const [x, y] = P(u, 0, z); mount += `<g transform="translate(${x} ${y})">${fern(0.7)}</g>`; }
+  // Wasserfall rechts
+  mount += poly(isoCircle(14.6, 1.0, 1.2, ZV, 24), C.foam);
+  mount += poly([P(14.2, 0, 620), P(15.0, 0, 620), P(15.0, 0, ZV), P(14.2, 0, ZV)], C.water) + poly([P(14.4, 0, 620), P(14.6, 0, 620), P(14.6, 0, ZV), P(14.4, 0, ZV)], C.foam, ' opacity="0.8"');
+  // Höhleneingang mit Schiebetüren, Lichtschlitze der Station
+  const door = [P(2.6, 0, 0), P(6.6, 0, 0), P(6.6, 0, 96), P(5.6, 0, 120), P(3.6, 0, 120), P(2.6, 0, 96)];
+  mount += poly(door, '#2A3238') + poly([P(3.2, 0, 0), P(6.0, 0, 0), P(6.0, 0, 90), P(3.2, 0, 90)], C.glow, ' opacity="0.3"');
+  // Schiebetüren selbst: im Spiel beweglich (gate in doors), hier nur fürs Vorschaubild
+  if (draw) mount += poly([P(3.2, 0, 0), P(4.55, 0, 0), P(4.55, 0, 90), P(3.2, 0, 90)], C.glass, ' fill-opacity="0.5"') + poly([P(4.65, 0, 0), P(6.0, 0, 0), P(6.0, 0, 90), P(4.65, 0, 90)], C.glass, ' fill-opacity="0.5"');
+  mount += poly(door, 'none', ` stroke="${C.metal}" stroke-width="6" stroke-linejoin="round"`) + line(P(3.0, 0, 104), P(6.2, 0, 104), C.glow, 3);
+  for (const [u, z] of [[8.5, 70], [10.2, 70], [8.5, 150], [10.2, 150], [11.9, 150]]) mount += poly([P(u, 0, z), P(u + 1.1, 0, z), P(u + 1.1, 0, z + 26), P(u, 0, z + 26)], C.metal) + poly([P(u + 0.08, 0, z + 3), P(u + 1.02, 0, z + 3), P(u + 1.02, 0, z + 23), P(u + 0.08, 0, z + 23)], C.glow);
+  // Aufzug hinunter ins Tal (linke Felswand)
+  { const d = [P(0, 6.4, 0), P(0, 8.2, 0), P(0, 8.2, 92), P(0, 6.4, 92)];
+    mount += poly(d, C.steel) + poly([P(0, 6.55, 0), P(0, 8.05, 0), P(0, 8.05, 84), P(0, 6.55, 84)], '#2A3238');
+    if (draw) mount += poly([P(0, 6.55, 0), P(0, 7.25, 0), P(0, 7.25, 84), P(0, 6.55, 84)], '#9FD8A8', ' fill-opacity="0.55"') + poly([P(0, 7.35, 0), P(0, 8.05, 0), P(0, 8.05, 84), P(0, 7.35, 84)], '#9FD8A8', ' fill-opacity="0.55"');
+    mount += poly(d, 'none', ` stroke="${C.metal}" stroke-width="5"`) + line(P(0, 6.4, 98), P(0, 8.2, 98), C.warm, 3); }
+  for (const [u, z] of [[3.5, 170], [6.5, 170]]) mount += poly([P(0, u, z), P(0, u + 1.1, z), P(0, u + 1.1, z + 26), P(0, u, z + 26)], C.metal) + poly([P(0, u + 0.08, z + 3), P(0, u + 1.02, z + 3), P(0, u + 1.02, z + 23), P(0, u + 0.08, z + 23)], C.glow);
+
+  // Vorsprung: Felsplatte, Klippenwände mit Schichten
+  const ledge = [[0, 0], [XL, 0], [XL + 0.6, 2.4], [XL - 0.4, 5.2], [XL - 2.6, 7.6], [8.0, 9.4], [4.6, YL + 0.4], [1.6, YL - 0.2], [0, YL]];
+  let cliff = '';
+  for (let i = 0; i < ledge.length; i++) {
+    const a = ledge[i], b = ledge[(i + 1) % ledge.length], ex = b[0] - a[0], ey = b[1] - a[1], nx = ey, ny = -ex;
+    if (nx + ny <= 0.01) continue;
+    cliff += strata((u, z) => P(a[0] + ex * u, a[1] + ey * u, z), 0, 1, ZV, 0, ny > nx ? T : shade, { moss: 0.3, band: 34, cracks: 1 });
+  }
+  let top = poly(ledge.map(([x, y]) => P(x, y)), '#A69E8E');
+  for (let k = 0; k < 14; k++) { const tx = 1 + rnd() * (XL - 2), ty = 1 + rnd() * (YL - 2); top += poly([P(tx, ty), P(tx + 0.9, ty + 0.1), P(tx + 0.6, ty + 0.8)], '#9A9282'); }
+  for (let k = 0; k < 5; k++) top += poly([P(3.6 + k * 0.1, 0.6 + k * 1.05), P(5.6 + k * 0.1, 0.6 + k * 1.05), P(5.6 + k * 0.1, 1.45 + k * 1.05), P(3.6 + k * 0.1, 1.45 + k * 1.05)], '#C9C2B4');
+  const A = { cx: 6.6, cy: 6.4 };
+  top += poly(isoCircle(A.cx, A.cy, 2.7, 0, 40), C.metalD) + poly(isoCircle(A.cx, A.cy, 2.7, 5, 40), '#D9D3C6') + poly(isoCircle(A.cx, A.cy, 2.35, 5, 40), '#E6E1D6');
+  top += poly(isoCircle(A.cx, A.cy, 1.8, 5, 40), 'none', ` stroke="${C.ochre}" stroke-width="3" stroke-dasharray="10 8"`);
+  top += poly(isoCircle(A.cx, A.cy, 0.85, 5, 24), C.coral) + poly(isoCircle(A.cx, A.cy, 0.55, 5, 24), '#E6E1D6');
+  for (const [tx, ty] of [[1, 8.6], [10.6, 3], [9.6, 6.6], [2.4, 4.8], [11.2, 1.2], [0.6, 3.2]]) top += `<g transform="translate(${P(tx, ty)[0]} ${P(tx, ty)[1]})">${mossPatch(40)}</g>`;
+
+  const rail = fenceGlass([XL + 0.3, 2.4], [XL - 0.7, 5.2], 0) + fenceGlass([XL - 0.7, 5.2], [XL - 2.9, 7.6], 0) + fenceGlass([XL - 2.9, 7.6], [8.0, 9.1], 0) + fenceGlass([8.0, 9.1], [4.6, YL + 0.1], 0) + fenceGlass([4.6, YL + 0.1], [1.6, YL - 0.5], 0);
+  { const top0 = P(A.cx, A.cy, 760); let c = '';
+    for (let k = 0; k < 4; k++) { const t = k * Math.PI / 2 + Math.PI / 4; const p = P(A.cx + 2.1 * Math.cos(t), A.cy + 2.1 * Math.sin(t), 5);
+      c += `<rect x="${p[0] - 2.5}" y="${p[1] - 14}" width="5" height="14" fill="${C.ink}"/><circle cx="${p[0]}" cy="${p[1] - 15}" r="2.6" fill="${C.ochre}"/>`;
+      c += `<line x1="${p[0]}" y1="${p[1] - 14}" x2="${top0[0] + (p[0] - top0[0]) * 0.3}" y2="${top0[1]}" stroke="${C.ink}" stroke-width="1.8" opacity="0.8"/>`; }
+    O.putAbs(A.cx - 2.2, A.cy - 2.2, c, DECAL); }
+  O.putT(9.4, 2.0, `${shadow(14)}${box(-0.3, -0.3, 0.6, 0.6, 0, 20, C.coral, C.coral, C.coralD)}`, false, box2(9.1, 1.7, 9.7, 2.3));
+  O.putT(10.0, 2.6, `${shadow(12)}${box(-0.25, -0.25, 0.5, 0.5, 0, 16, C.ochre, C.ochre, C.ochreD)}`, false, box2(9.75, 2.35, 10.25, 2.85));
+  O.putT(8.6, 1.4, `${shadow(20)}<path d="M-20 -22 L2 -11 L22 -21 L0 -32 Z" fill="#EFEBE2"/><path d="M-20 -22 L2 -11 L2 -7 L-20 -18 Z" fill="#D4CDBE"/><path d="M-12 -22 L1 -15.5 L13 -21.5 L0 -28 Z" fill="${C.screen}"/><path d="M-16 -18 L-16 0 M18 -17 L18 -2 M2 -7 L2 4" stroke="${C.metal}" stroke-width="2.4"/>`, false, { foot: { c: [8.6, 1.4], r: 0.7 } });   // Pult: nur Deko, Abflug ist der Landekreis
+  O.putT(1.0, 6.4, bigFern(1.2)); O.putT(11.0, 0.8, bigFern(1.0)); O.putT(1.2, 1.6, bigFern(1.3)); O.putT(0.8, 9.2, fern(1.2));
+  O.putT(2.6, 6.0, fig(girl()), false, SKIP);
+  O.putT(8.6, 4.0, fig(dodoFront()), false, SKIP);
+  O.putT(7.6, 3.4, fig(dodoBack()), true, SKIP);
+
+  const vb = P(6, 5);
+  if (draw) finish('zuflucht-berg-balkon', [vb[0] + 60, vb[1] + 150, 1600, 900], '#557F4C',
+    valley + mount + cliff + top + V.svg() + O.svg() + rail, 'Im Berg: der Felsvorsprung, unten das Tal der Habitate');
+  // Spieldaten: Ivy läuft auf der Felsplatte (innerhalb der Reling); die Reling liegt vorn über allem
+  return { id: 'ledge', sky: '#557F4C', bg: valley + mount + cliff + top + V.svg(), room: O.items(), front: rail,
+    walk: { polys: [[[0.4, 0.5], [XL - 0.2, 0.5], [XL - 0.1, 2.4], [XL - 1.0, 5.0], [XL - 3.0, 7.1], [8.0, 8.6], [4.6, 9.5], [1.7, 9.2], [0.4, 9.3]]], holes: [] },
+    doors: [{ id: 'cave', to: 'cave', zone: [2.9, 0, 6.3, 0.75], spawn: [4.6, 1.5], gate: { plane: 'y', at: 0, u0: 3.2, u1: 6.0, h: 90, kind: 'glass' } },
+      { id: 'valley', to: 'valley', zone: [0, 6.5, 0.75, 8.1], spawn: [1.5, 7.3], gate: { plane: 'x', at: 0, u0: 6.55, u1: 8.05, h: 84, kind: 'metal' } }],
+    // Abflug = der Landekreis (Andre): darin steht Ivy, E bricht auf; Schild vorn am Kreisrand (frei von Ivy)
+    // Arche-Crew: tippt am Pult, prüft den Landekreis von zwei Seiten
+    workers: [{ look: 'dock', at: [8.6, 2.4], steps: [['do', 'workBack', 6, '-y'], ['go', 3.6, 5.6], ['do', 'tablet', 6, '+x'], ['go', 6.0, 3.4], ['do', 'tablet', 5, '+y'], ['go', 8.6, 2.4]] }],
+    spots: [{ tag: 'go', at: [A.cx, A.cy], r: 2.4, label: 'actGo', icon: 'lift', sign: { key: 'lblGo', at: [A.cx + 1.7, A.cy + 1.7], z: 0 } }],
+    pad: [A.cx, A.cy], start: [A.cx, A.cy], bounds: { x: vb[0] - 700, y: vb[1] - 350, w: 1400, h: 950 } };
+};
+
+// =====================================================================
+// Bild 5: Beobachtungshöhle. Vorne Höhle mit Sci-Fi-Einrichtung, hinter einer großen Glasscheibe das Habitat,
+// das halb noch in der Höhle liegt und nach hinten rechts ins Tageslicht übergeht. Drei Gehege: Flughunde, Skinke, Schildkröten.
+// =====================================================================
+const habitat = (draw = true) => {
+  seed = 77;
+  const T = ROCK.cave, X = 26, Y = 19, WH = 250, GY = 13, GH = 170;
+  const K = 1.3;   // Gehege 1,3-mal so tief wie im ersten Bild (Andre: größer)
+  const FOX = require('./flyingfox.cjs'), LEM = require('./lemur.cjs'), HIP = require('./hippo.cjs'), TOR = require('./tortoise.cjs'), GIRL = require('./girl.cjs');
+  const atL = (u, z) => P(0, u, z), atR = (u, z) => P(u, 0, z);
+  const MX = 14.6;   // ab hier ist die hintere Wand offen: Höhlenmund ins Tal
+  let back = strata(atL, 0, Y, 0, WH, T, { moss: 0.12, band: 46 }) + strata(atR, 0, MX + 0.6, 0, WH, { ...T, base: T.alt, alt: T.base }, { moss: 0.2, band: 46 });
+  back += poly([atR(0, 0), atR(MX + 0.6, 0), atR(MX + 0.6, WH), atR(0, WH)], '#000', ' opacity="0.12"');
+  // Höhlenmund: Blick ins Tal (Himmel, ferne Hänge, Dschungel)
+  const mouth = [atR(MX, 0), atR(MX + 0.7, 50), atR(MX + 0.2, 110), atR(MX + 0.9, 170), atR(MX + 0.5, WH), atR(X, WH), atR(X, 0)];
+  back += `<clipPath id="mouth"><polygon points="${pts(mouth)}"/></clipPath><g clip-path="url(#mouth)">`;
+  back += `<rect x="300" y="-400" width="700" height="900" fill="#DCEFE6"/>`;
+  back += `<path d="M300 150 L420 40 L520 90 L640 -10 L760 70 L900 20 L1000 80 L1000 500 L300 500 Z" fill="#B3D3C2"/>`;
+  back += `<path d="M300 210 L440 130 L560 170 L700 110 L860 180 L1000 140 L1000 500 L300 500 Z" fill="#94BFA0"/>`;
+  // Kronen am Talboden, von der Bodenkante aus nach oben
+  for (let i = 0; i < 70; i++) { const x = 460 + rnd() * 380, base = 233 + (x - 467) * 0.5, y = base - 10 - rnd() * 70;
+    back += `<circle cx="${x}" cy="${y}" r="${14 + rnd() * 18}" fill="${['#8CBF86', '#7FB477', '#6FA36A', '#9CC994'][i % 4]}"/>`; }
+  for (let i = 0; i < 6; i++) { const x = 500 + i * 60 + rnd() * 30, base = 233 + (x - 467) * 0.5 - 40; back += `<g transform="translate(${x} ${base + 20}) scale(0.4)">${palm(130, (rnd() - 0.5) * 20, 0)}</g>`; }
+  back += `</g>`;
+  back += poly(mouth, 'none', ` stroke="${T.ledge}" stroke-width="6" stroke-linejoin="round"`);
+  // Kante des Höhlenmunds: Felsrand mit Moos und Ranken
+  for (let z = 10; z < WH; z += 14 + rnd() * 20) { const [x, y] = atR(MX + 0.5 + 0.3 * Math.sin(z / 30), z); back += `<circle cx="${x + 4}" cy="${y}" r="${4 + rnd() * 5}" fill="${rnd() < 0.5 ? C.moss : C.leaf}"/>`; }
+  back += poly([P(-0.9, -0.9, WH), P(MX + 0.5, -0.9, WH), P(MX + 0.5, 0, WH), P(0, 0, WH), P(0, Y, WH), P(-0.9, Y, WH)], T.cut);
+  back += stalactites(atL, 0, Y, WH, T) + stalactites(atR, 0, MX, WH, T);
+  // Ranken hängen oben aus dem Höhlenmund
+  for (let u = MX + 0.8; u < X; u += 0.4 + rnd() * 0.6) { const [x, y] = atR(u, WH), h = 30 + rnd() * 90;
+    back += `<path d="M${x} ${y} L${x + 2} ${y + h}" stroke="${C.leafD}" stroke-width="1.6"/>` + Array.from({ length: Math.floor(h / 10) }, (_, j) => `<circle cx="${x + (j % 2 ? 4 : -2)}" cy="${y + 6 + j * 10}" r="3.2" fill="${j % 2 ? C.leafL : C.leaf}"/>`).join(''); }
+
+  // Boden: überall Fels, im Habitat von links (Höhle) nach rechts (Tal) immer grüner
+  back += poly([P(0, 0), P(X, 0), P(X, Y), P(0, Y)], T.floor);
+  back += poly([P(16.4, 0), P(X, 0), P(X, GY), P(16.4, GY)], '#6F9A5E');
+  for (let i = 0; i < 900; i++) {
+    const tx = rnd() * X, ty = rnd() * GY, k = tx / X + (rnd() - 0.5) * 0.35;
+    if (k < 0.28 && rnd() < 0.7) continue;
+    const col = k < 0.3 ? ['#4A4F3E', '#46503F'][i % 2] : k < 0.62 ? ['#55704A', '#5E7F4E', '#4F6844'][i % 3] : ['#7FA86B', '#8DB678', '#76A262'][i % 3];
+    back += poly(isoCircle(tx, ty, 0.25 + rnd() * 0.5, 0, 7), col);
+  }
+  // Tageslicht aus dem Höhlenmund auf dem Boden
+  back += poly([P(MX, 0), P(X, 0), P(X, 7.5 * K), P(19, 8.6 * K)], C.cream, ' opacity="0.16"');
+  back += poly([P(MX + 2, 0), P(X - 2, 0), P(X - 3, 5 * K), P(19.5, 6 * K)], C.cream, ' opacity="0.1"');
+  // Gehege 1: Höhlenteich
+  back += poly(isoCircle(4.0, 4.4, 3.0, 0, 32, 2.6), T.cut) + poly(isoCircle(4.0, 4.4, 2.7, -4, 32, 2.3), '#1F3A3C');
+  for (let k = 0; k < 6; k++) { const [x, y] = P(2.8 + rnd() * 2.6, 3.2 + rnd() * 2.4, -4); back += `<path d="M${x - 10} ${y} L${x + 10} ${y}" stroke="${C.screenD}" stroke-width="1.5" opacity="0.5"/>`; }
+  // Gehege 3: Schildkröten, Schlammsuhle
+  back += poly(isoCircle(21.4, 6.0, 2.0, 0, 30, 1.5), '#8C7A5A') + poly(isoCircle(21.4, 6.0, 1.6, -2, 30, 1.15), '#76664A');
+  // Gehege 2: Wärmelampen werfen Licht auf die Felsplatten der Skinke
+  for (const [tx, ty] of [[11.0, 4.2], [13.8, 8.6]]) back += poly(isoCircle(tx, ty, 1.5, 0, 24), C.warm, ' opacity="0.16"');
+  // Lichtstrahlen aus dem Höhlenmund in der Luft
+  for (const [u, w, gx, gy] of [[17, 1.6, 19.5, 7], [21, 2.0, 23, 9], [24.2, 1.2, 25.4, 10.6]]) back += poly([atR(u, WH), atR(u + w, WH), P(gx + w, gy), P(gx, gy)], C.cream, ' opacity="0.07"');
+
+  // Innenbereich vorne: Steg aus Metallplatten an der Scheibe, Leuchtlinie
+  back += poly([P(0, GY), P(X, GY), P(X, GY + 2.2), P(0, GY + 2.2)], C.steel);
+  for (let i = 1; i < X; i += 1.3) back += line(P(i, GY), P(i, GY + 2.2), C.steelD, 1);
+  back += line(P(0, GY + 2.2), P(X, GY + 2.2), C.screen, 2, ' opacity="0.7"');
+  for (let i = 0; i < 40; i++) {
+    const tx = rnd() * (X - 1.4), ty = GY + 2.4 + rnd() * (Y - GY - 3.6), w = 0.8 + rnd() * 1.4, d = 0.6 + rnd() * 1.0;
+    back += poly([P(tx + rnd() * 0.3, ty), P(tx + w, ty + rnd() * 0.3), P(tx + w - rnd() * 0.3, ty + d), P(tx, ty + d - rnd() * 0.3)], T.floorL);
+  }
+  // Tunnel zur Höhle (linke Wand, vorne), warmes Licht
+  const door = [atL(15.4, 0), atL(17.8, 0), atL(17.8, 92), atL(17.2, 104), atL(16.0, 104), atL(15.4, 92)];
+  back += poly(door, C.warmD) + poly([atL(15.7, 0), atL(17.5, 0), atL(17.5, 86), atL(15.7, 86)], C.warm) + poly(door, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
+  back += poly([P(0, 15.4), P(0, 17.8), P(2.6, 18.6), P(2.6, 16.2)], C.warm, ' opacity="0.14"');
+  back += line(atL(0.4, 200), atL(18.6, 204), C.steelD, 7) + line(atL(0.4, 198), atL(18.6, 202), C.steelL, 2);
+
+  const roosts = [];   // Hängeplätze der Flughunde (Weltpunkte am Ast)
+  // ---- Habitat: H2 links der Glaswand im Gehege, H3 rechts davon ----
+  const H2 = scene(), H3 = scene();
+    const rockT = { base: '#5A564E', alt: '#655F55', ledge: '#7A7367' };
+  const boulder = (s = 1, moss = false) => `<g transform="scale(${s})">${shadow(22)}<path d="M-24 0 L-22 -18 L-10 -30 L8 -32 L22 -20 L24 0 Z" fill="${rockT.base}"/><path d="M-22 -18 L-10 -30 L8 -32 L4 -22 L-12 -16 Z" fill="${rockT.ledge}"/><path d="M24 0 L22 -20 L8 -32 L4 -22 L8 0 Z" fill="${rockT.alt}"/>${moss ? `<path d="M-18 -20 L-8 -29 L6 -31 L2 -25 L-10 -19 Z" fill="${C.moss}"/>` : ''}</g>`;
+  // Trennung Gehege 1 | 2: Felsrücken
+  for (let ty = 0.5; ty < GY - 0.4; ty += 0.7 + rnd() * 0.4) H2.putT(8.4 + (rnd() - 0.5) * 0.4, ty, boulder(1.0 + rnd() * 0.7, rnd() < 0.6), rnd() < 0.5);
+  // Gehege 1: Felsbogen, an dem die Flughunde hängen; leuchtende Pilze
+  // Gehege 1: Felssäule bis zur Decke, ein dicker Ast aus der Wand, daran hängen die Flughunde
+  { const cx = 5.8, cy = 10.6;   // nah an der Scheibe und tiefer, sonst verdeckt der obere Glasbalken die Flughunde (Andre)
+    let a = poly([P(cx - 0.7, cy + 0.5, 0), P(cx + 0.6, cy + 0.6, 0), P(cx + 0.3, cy + 0.3, 90), P(cx + 0.35, cy + 0.35, 170), P(cx + 0.55, cy + 0.55, WH), P(cx - 0.6, cy + 0.6, WH), P(cx - 0.3, cy + 0.3, 160), P(cx - 0.4, cy + 0.4, 80)], rockT.base);
+    a += poly([P(cx - 0.7, cy + 0.5, 0), P(cx - 0.05, cy + 0.6, 0), P(cx - 0.05, cy + 0.35, 120), P(cx - 0.1, cy + 0.6, WH), P(cx - 0.6, cy + 0.6, WH), P(cx - 0.3, cy + 0.3, 160), P(cx - 0.4, cy + 0.4, 80)], rockT.ledge);
+    for (const z of [40, 96, 150, 205]) a += poly([P(cx - 0.4, cy + 0.4, z), P(cx + 0.4, cy + 0.4, z + 6), P(cx + 0.4, cy + 0.4, z + 2), P(cx - 0.4, cy + 0.4, z - 4)], T.crack);
+    const A = P(0, cy, 124), Bp = P(cx - 0.2, cy, 104);
+    a += line(A, Bp, C.trunkD, 11) + line([A[0], A[1] - 3], [Bp[0], Bp[1] - 3], C.trunk, 6);
+    a += line(P(2.6, cy, 116), P(2.8, cy - 1.2, 152), C.trunkD, 5);
+    for (let t = 0.05; t < 1; t += 0.06) if (rnd() < 0.5) { const x = A[0] + (Bp[0] - A[0]) * t, y = A[1] + (Bp[1] - A[1]) * t, h = 8 + rnd() * 20; a += `<path d="M${x} ${y} L${x + 1} ${y + h}" stroke="${C.leafD}" stroke-width="1.4"/><circle cx="${x + 1}" cy="${y + h}" r="2.6" fill="${C.leaf}"/>`; }
+    const bats = [0.18, 0.38, 0.58, 0.8].map((t) => [A[0] + (Bp[0] - A[0]) * t, A[1] + (Bp[1] - A[1]) * t + 4]);
+    roosts.push(...bats);
+    if (draw) for (const [x, y] of bats) H2.putAbs(cx + 0.7, cy + 0.7, `<g transform="translate(${x} ${y})">${FOX.sleep(rnd())}</g>`, SKIP);
+    H2.putAbs(cx + 0.6, cy + 0.6, a, { foot: { c: [cx, cy + 0.5], r: 0.7 }, tag: 'roost' }); }
+  for (const [tx, ty] of [[0.9, 9.8], [3.8, 11.4], [6.6, 2.6], [7.4, 11.4], [0.8, 2.0], [3.4, 9.6]]) H2.putT(tx, ty, `<path d="M0 0 L0 -6" stroke="#C9D6CF" stroke-width="2"/><ellipse cx="0" cy="-7" rx="5" ry="2.6" fill="#9FF0E0"/><circle cx="0" cy="-8" r="9" fill="#9FF0E0" opacity="0.15"/><path d="M5 0 L5 -4" stroke="#C9D6CF" stroke-width="1.6"/><ellipse cx="5" cy="-5" rx="3.4" ry="1.8" fill="#7FE0D6"/>`);
+  for (const [tx, ty, s] of [[0.8, 7.0, 1.1], [7.4, 6.2, 0.9], [2.2, 1.0, 1.2]]) H2.putT(tx, ty, stalagmite(T, s));
+  for (const [tx, ty] of [[7.2, 12.2], [3.4, 12.3], [5.0, 12.1]]) H2.putT(tx, ty, fern(1.1));
+  // Gehege 2: Lemuren mit Baum, Kletterplattform, Farnen
+  H2.putT(15.4, 1.8, tree(1.2, 2)); H2.putT(9.8, 1.4, broad(0.9, 1));
+  for (const [tx, ty, k] of [[11.0, 4.2, 1.3], [13.8, 8.6, 1.4], [10.4, 10.2, 1.0], [14.6, 3.6, 0.9]]) H2.putT(tx, ty, warmRock(k), rnd() < 0.5, { foot: { c: [tx, ty], r: 0.6 * k } });
+  // Wärmelampen an Stangen
+  for (const [tx, ty] of [[11.8, 3.4], [14.6, 7.8]]) H2.putT(tx, ty, `<line x1="0" y1="0" x2="0" y2="-96" stroke="${C.steelL}" stroke-width="2.4"/><path d="M0 -96 L-22 -90" stroke="${C.steelL}" stroke-width="2.4"/><path d="M-30 -86 L-16 -94 L-14 -86 Z" fill="${C.steel}"/><path d="M-28 -86 L-16 -92 L-15 -87 Z" fill="${C.coral}"/>`, false, { foot: { c: [tx, ty], r: 0.2 } });
+  const SK = require('./skink.cjs');
+  if (draw) { H2.putT(11.0, 4.4, fig(SK.idle(0.2)), false, SKIP); H2.putT(13.6, 8.8, fig(SK.idle(0.6)), true, SKIP); }
+  for (const [tx, ty] of [[9.4, 12.0], [15.6, 11.8], [12.4, 6.2], [9.4, 6.4]]) H2.putT(tx, ty, rnd() < 0.5 ? fern(1.2) : shrub(0.8, 3), rnd() < 0.5);
+  // Ausbau bei Q: in der Höhle füllen die Gehege schon den Raum, dafür kommt Einrichtung dazu (cond.min)
+  const lamp = `<line x1="0" y1="0" x2="0" y2="-96" stroke="${C.steelL}" stroke-width="2.4"/><path d="M0 -96 L-22 -90" stroke="${C.steelL}" stroke-width="2.4"/><path d="M-30 -86 L-16 -94 L-14 -86 Z" fill="${C.steel}"/><path d="M-28 -86 L-16 -92 L-15 -87 Z" fill="${C.coral}"/>`;
+  const mush = `<path d="M0 0 L0 -6" stroke="#C9D6CF" stroke-width="2"/><ellipse cx="0" cy="-7" rx="5" ry="2.6" fill="#9FF0E0"/><circle cx="0" cy="-8" r="9" fill="#9FF0E0" opacity="0.15"/><path d="M5 0 L5 -4" stroke="#C9D6CF" stroke-width="1.6"/><ellipse cx="5" cy="-5" rx="3.4" ry="1.8" fill="#7FE0D6"/>`;
+  const up = (pen, min) => ({ cond: { pen, min } });
+  for (const [k, rx, ry, rs, lx, ly] of [[1, 12.4, 10.8, 1.2, 13.2, 10.0], [2, 10.2, 7.8, 1.1, 10.9, 7.0]]) {
+    H2.putAbs(rx + 1.5, ry + 1.5, poly(isoCircle(rx, ry, 1.5, 0, 24), C.warm, ' opacity="0.16"'), { decal: true, foot: null, ...up('skinks', k) });
+    H2.putT(rx, ry, warmRock(rs), k === 2, { foot: { c: [rx, ry], r: 0.6 * rs }, ...up('skinks', k) });
+    H2.putT(lx, ly, lamp, false, { foot: { c: [lx, ly], r: 0.2 }, ...up('skinks', k) }); }
+  for (const [tx, ty] of [[2.0, 11.6], [6.8, 10.2], [1.4, 5.2]]) H2.putT(tx, ty, mush, false, up('bats', 1));
+  H2.putT(7.3, 5.8, mush, true, up('bats', 2)); H2.putT(1.2, 12.0, stalagmite(T, 0.9), false, up('bats', 2)); H2.putT(7.2, 1.6, stalagmite(T, 1.2), true, up('bats', 2));
+  H3.putAbs(20.6 + 1.6, 9.6 + 1.2, poly(isoCircle(20.6, 9.6, 1.6, 0, 30, 1.2), '#8C7A5A') + poly(isoCircle(20.6, 9.6, 1.25, -2, 30, 0.9), '#76664A'), { decal: true, foot: null, ...up('tortoises', 1) });
+  H3.putT(23.6, 10.8, bigFern(1.0), false, up('tortoises', 1));
+  H3.putT(23.4, 7.6, palm(110, 8, 0), false, up('tortoises', 2)); H3.putT(18.0, 3.8, shrub(1.2, 2), true, up('tortoises', 2)); H3.putT(22.6, 3.0, bigFern(0.9), false, up('tortoises', 2));
+  // Trennung Gehege 2 | 3: niedrige Glaswand
+  const fence = fenceGlass([16.4, 0.3], [16.4, GY - 0.2], 0, 48);
+  // Gehege 3: Flusspferde und Schildkröten im Tageslicht
+  H3.putT(18.6, 9.9, fig(TOR.idle(0.1)), false, SKIP); H3.putT(19.2, 3.4, fig(TOR.idle(0.5)), true, SKIP);
+  H3.putT(17.6, 1.2, palm(120, -8, 0)); H3.putT(25.2, 2.0, broad(1.2, 3)); H3.putT(24.6, 4.4, palm(100, 12, 0));
+  for (const [tx, ty] of [[17.2, 12.0], [20.0, 12.1], [25.4, 11.7], [18.2, 6.0], [25.0, 7.6], [17.4, 7.5]]) H3.putT(tx, ty, rnd() < 0.5 ? bigFern(0.8 + rnd() * 0.4) : shrub(1 + rnd() * 0.4, Math.floor(rnd() * 4)), rnd() < 0.5);
+
+  // ---- Die große Glasscheibe ----
+  let glass = box(0, GY - 0.12, X, 0.24, 0, 8, C.steelL, C.steel, C.steelD);
+  // Tore in die Gehege (Andre: begehbar): Flughunde, Skinke, Schildkröten; dort ist die Scheibe bis 96 offen
+  const HGT = [[0.5, 2.1, 'bats'], [11.75, 13.45, 'skinks'], [22.0, 23.8, 'tortoises']];
+  { let u = 0; for (const [a, b] of HGT) { glass += poly([P(u, GY, 8), P(a, GY, 8), P(a, GY, GH), P(u, GY, GH)], C.glass, ' fill-opacity="0.16"') + poly([P(a, GY, 96), P(b, GY, 96), P(b, GY, GH), P(a, GY, GH)], C.glass, ' fill-opacity="0.16"'); u = b; }
+    glass += poly([P(u, GY, 8), P(X, GY, 8), P(X, GY, GH), P(u, GY, GH)], C.glass, ' fill-opacity="0.16"'); }
+  // Spiegelungen: helle schräge Streifen
+  for (const u of [3.0, 7.2, 14.6, 18.6]) glass += poly([P(u, GY, 30), P(u + 0.6, GY, 30), P(u + 1.8, GY, 150), P(u + 1.2, GY, 150)], C.glassL, ' opacity="0.22"') + poly([P(u + 0.9, GY, 30), P(u + 1.1, GY, 30), P(u + 2.3, GY, 150), P(u + 2.1, GY, 150)], C.glassL, ' opacity="0.18"');
+  const PANES = [0, 2.6, 5.2, 7.8, 10.4, 11.6, 13.6, 16.4, 19.0, 21.6, 24.2, X];
+  for (const u of PANES) glass += box(u - 0.08, GY - 0.08, 0.16, 0.16, 8, GH - 8, C.steelL, C.steel, C.steelD);
+  // Türen der Tore: im Spiel beweglich, nur fürs Vorschaubild fest
+  if (draw) for (const [a, b] of HGT) glass += poly([P(a, GY, 8), P(b, GY, 8), P(b, GY, 92), P(a, GY, 92)], C.glass, ' fill-opacity="0.45"') + line(P((a + b) / 2, GY, 8), P((a + b) / 2, GY, 92), C.steel, 2);
+  // oberer Träger mit kleinen Strahlern
+  glass += box(0, GY - 0.2, X, 0.4, GH, 12, C.steelL, C.steel, C.steelD);
+  for (let u = 1.3; u < X; u += 2.6) { const [x, y] = P(u, GY - 0.2, GH); glass += `<rect x="${x - 4}" y="${y - 2}" width="8" height="4" fill="${C.warm}"/>`; }
+  // Schilder je Gehege am Fuß der Scheibe
+  for (const [u, col] of [[4.0, C.screenD], [8.9, C.ochre], [19.6, C.coral]]) glass += poly([P(u, GY + 0.13, 12), P(u + 1.4, GY + 0.13, 12), P(u + 1.4, GY + 0.13, 26), P(u, GY + 0.13, 26)], col);
+
+  // ---- Innen: Beobachtungsplätze ----
+  const I = scene();
+  const desk = (x, y, w, icon) => { let o = box(x, y, w, 0.8, 0, 30, C.steelL, C.steel, C.steelD);
+    o += box(x + 0.15, y + 0.15, w - 0.3, 0.1, 30, 22, C.steelD, C.steelD, C.steelD) + poly([P(x + 0.25, y + 0.25, 33), P(x + w - 0.25, y + 0.25, 33), P(x + w - 0.25, y + 0.25, 50), P(x + 0.25, y + 0.25, 50)], C.screenD);
+    for (let k = 0; k < 3; k++) o += line(P(x + 0.4, y + 0.25, 38 + k * 4), P(x + 0.4 + (w - 0.8) * (0.4 + rnd() * 0.5), y + 0.25, 38 + k * 4), C.tealD, 1.6);
+    if (icon) { const [ix, iy] = P(x + w - 0.6, y + 0.25, 36); o += `<g transform="translate(${ix} ${iy}) scale(0.22)">${icon}</g>`; }
+    for (let k = 0; k < 4; k++) { const [px, py] = P(x + 0.3 + k * 0.3, y + 0.6, 30); o += `<rect x="${px - 2}" y="${py - 1.5}" width="4" height="2.4" fill="${[C.coral, C.ochre, C.screen][k % 3]}"/>`; }
+    return o; };
+  I.putAbs(4.6, GY + 1.2, desk(2.4, GY + 0.4, 2.2, FOX.sleep(0)), box2(2.4, GY + 0.3, 4.6, GY + 1.2));
+  I.putAbs(21.6, GY + 1.2, desk(19.2, GY + 0.4, 2.4, TOR.idle(0)), box2(19.2, GY + 0.3, 21.6, GY + 1.2));
+  // Spektiv auf Stativ zum Flusspferd
+  I.putT(25.0, GY + 0.8, `${shadow(12)}<path d="M0 0 L0 -40 M-8 4 L0 -30 M8 4 L0 -30" stroke="${C.ink}" stroke-width="2.4"/><g transform="translate(0 -44) rotate(-22)"><rect x="-18" y="-5" width="30" height="10" rx="2" fill="${C.metal}"/><rect x="-24" y="-6" width="8" height="12" rx="2" fill="${C.ochre}"/><rect x="10" y="-3.5" width="6" height="7" fill="${C.ink}"/></g>`);
+  // Holo-Tafeln: je Art eine Säule an der Scheibe
+  holo(I, 6.6, GY + 1.0, 'flyingfox'); holo(I, 9.6, GY + 1.0, 'skink'); holo(I, 17.2, GY + 1.0, 'tortoise');
+  // Futterwagen am Tor
+  I.putAbs(14.4, GY + 1.6, box(13.6, GY + 0.9, 0.8, 0.7, 6, 18, C.steelL, C.steel, C.steelD) + box(13.7, GY + 1.0, 0.25, 0.25, 24, 8, C.ochre, C.ochre, C.ochreD) + box(14.05, GY + 1.0, 0.25, 0.25, 24, 8, C.coral, C.coral, C.coralD) +
+    `<circle cx="${P(13.7, GY + 1.6, 3)[0]}" cy="${P(13.7, GY + 1.6, 3)[1]}" r="3" fill="${C.ink}"/><circle cx="${P(14.3, GY + 1.6, 3)[0]}" cy="${P(14.3, GY + 1.6, 3)[1]}" r="3" fill="${C.ink}"/>`, box2(13.6, GY + 0.9, 14.4, GY + 1.6));
+  // Bank zur Scheibe
+  I.putAbs(18.0, GY + 3.4, box(15.0, GY + 2.8, 3.0, 0.6, 0, 12, C.steelL, C.steel, C.steelD) + box(15.1, GY + 2.9, 2.8, 0.4, 12, 4, '#57B3AE', C.teal, C.tealD), box2(15.0, GY + 2.8, 18.0, GY + 3.4));
+  // Kisten, Kabel, Tropfsteine, Lampen
+  I.putT(25.0, 17.6, stalagmite(T, 1.4)); I.putT(1.2, 18.2, stalagmite(T, 1.1)); I.putT(24.2, 18.4, stalagmite(T, 0.8));
+  I.putT(6.4, 18.0, `${shadow(16)}${box(-0.35, -0.35, 0.7, 0.7, 0, 22, C.steelL, C.steel, C.steelD)}${line(P(-0.35, 0.35, 11), P(0.35, 0.35, 11), C.ochre, 2)}`);
+  I.putT(7.2, 18.3, `${shadow(12)}${box(-0.25, -0.25, 0.5, 0.5, 0, 16, C.steelL, C.steel, C.steelD)}`);
+  for (const [tx, ty] of [[5.0, 16.4], [17.0, 17.6]]) {
+    I.putAbs(tx - 1.3, ty - 1.3, poly(isoCircle(tx, ty, 1.3, 0, 24), C.warm, ' opacity="0.12"'), DECAL);
+    I.putT(tx, ty, `<line x1="0" y1="0" x2="0" y2="-54" stroke="${C.steelL}" stroke-width="2.4"/><path d="M-7 -54 L7 -54 L4 -62 L-4 -62 Z" fill="${C.steelL}"/><rect x="-5" y="-55" width="10" height="3" fill="${C.warm}"/>`);
+  }
+  I.putT(21.6, 18.0, bigPlant(1.0, C.steel, C.steelD));
+  // Probentisch mit Mikroskop und Gläsern
+  { const x = 1.6, y = 16.0; let t = box(x, y, 2.4, 0.9, 0, 28, C.steelL, C.steel, C.steelD);
+    const [mx, my] = P(x + 0.6, y + 0.45, 28);
+    t += `<g transform="translate(${mx} ${my})"><rect x="-6" y="-3" width="12" height="3" fill="${C.ink}"/><path d="M-2 -3 L-2 -16 L4 -24 L7 -22 L2 -15 L2 -3 Z" fill="${C.metalL}"/><rect x="2" y="-30" width="5" height="9" fill="${C.ink}" transform="rotate(-20 4 -25)"/><rect x="-5" y="-11" width="10" height="2" fill="${C.metal}"/></g>`;
+    for (const [k, col] of [[1.3, C.screen], [1.6, '#9FD07A'], [1.9, C.ochre]]) { const [jx, jy] = P(x + k, y + 0.45, 28); t += `<rect x="${jx - 3.5}" y="${jy - 14}" width="7" height="14" fill="${C.glassL}" fill-opacity="0.7"/><rect x="${jx - 3.5}" y="${jy - 8}" width="7" height="8" fill="${col}"/><rect x="${jx - 4}" y="${jy - 16}" width="8" height="3" fill="${C.steelD}"/>`; }
+    I.putAbs(x + 2.4, y + 0.9, t, box2(x, y, x + 2.4, y + 0.9)); }
+  I.putT(12.8, 18.2, `${shadow(18)}${box(-0.4, -0.4, 0.8, 0.8, 0, 24, C.steelL, C.steel, C.steelD)}${box(-0.3, -0.3, 0.6, 0.6, 24, 16, C.steelL, C.steel, C.steelD)}${line(P(-0.4, 0.4, 12), P(0.4, 0.4, 12), C.coral, 2)}`);
+  // Figuren: Ivy von hinten an der Scheibe, Forscher beobachten
+  I.putT(10.6, GY + 0.7, fig(GIRL.idleBack(0)), false, SKIP);
+  // Tor ins Tal: Portal am rechten Ende (Glasschiebetür, Leuchtstreifen)
+  { const x = X - 0.25, y0 = GY + 1.4, y1 = GY + 3.6; let d = box(x - 0.2, y0 - 0.2, 0.4, 0.3, 0, 104, C.steelL, C.steel, C.steelD) + box(x - 0.2, y1 - 0.1, 0.4, 0.3, 0, 104, C.steelL, C.steel, C.steelD);
+    if (draw) d += poly([P(x, y0, 0), P(x, y1, 0), P(x, y1, 96), P(x, y0, 96)], '#9FD8A8', ' fill-opacity="0.55"') + line(P(x, (y0 + y1) / 2, 0), P(x, (y0 + y1) / 2, 96), C.steel, 2);
+    d += box(x - 0.2, y0 - 0.2, 0.4, y1 - y0 + 0.4, 96, 10, C.steelL, C.steel, C.steelD) + line(P(x + 0.2, y0, 100), P(x + 0.2, y1, 100), C.glow, 3);
+    I.putAbs(X, y1 + 0.2, d, { foot: null, over: true }); }
+
+  const c = P(13, 9.5);
+  if (draw) finish('zuflucht-berg-habitat', [c[0], c[1] - 110, 1440, 810], T.cut,
+    back + H2.svg() + fence + H3.svg() + glass + I.svg() + roomCut(X, Y, WH, T), 'Im Berg: Beobachtungshöhle mit Habitat hinter Glas');
+  // Spieldaten: Gehege (Kachel-Vielecke, je Art) mit Teich/Wasser; Ivy nur vorne im Innenraum
+  const pens = [
+    { id: 'bats', sp: ['flyingfox'], poly: [[0.4, 0.8], [7.6, 0.8], [7.6, GY - 0.6], [0.4, GY - 0.6]], hole: { e: [4.0, 4.4, 3.1, 2.7] }, roosts, layer: 0 },
+    { id: 'skinks', sp: ['skink'], poly: [[9.2, 0.8], [15.8, 0.8], [15.8, GY - 0.6], [9.2, GY - 0.6]], layer: 0 },
+    { id: 'tortoises', sp: ['tortoise'], poly: [[17.0, 1.0], [X - 0.6, 1.0], [X - 0.6, GY - 0.6], [17.0, GY - 0.6]], layer: 2 },
+  ];
+  const study = [...studyAt(6.6, GY + 1.0, 'flyingfox'), ...studyAt(9.6, GY + 1.0, 'skink'), ...studyAt(17.2, GY + 1.0, 'tortoise')];
+  return { id: 'observe', study, X, Y, sky: T.cut, bg: back, pen: [...H2.items().map((o) => ({ ...o, layer: 0 })), ...H3.items().map((o) => ({ ...o, layer: 2 }))],
+    penMid: fence, glass, room: I.items(), front: roomCut(X, Y, WH, T), pens,
+    walk: { rects: [[0.4, GY + 0.5, X - 0.3, Y]], holes: [] },
+    gates: HGT.map(([a, b, pen]) => ({ plane: 'y', at: GY, u0: a, u1: b, h: 92, kind: 'glass', frame: true, pen, link: [a + 0.1, GY - 1.0, b - 0.1, GY + 0.6] })),
+    doors: [{ id: 'cave', to: 'cave', zone: [0, 15.6, 0.6, 17.6], spawn: [1.3, 16.6], gate: { plane: 'x', at: 0, u0: 15.7, u1: 17.5, h: 86, kind: 'metal' } },
+      { id: 'valley', to: 'valley', zone: [X - 0.8, GY + 1.5, X, GY + 3.5], spawn: [X - 1.6, GY + 2.5], gate: { plane: 'x', at: X - 0.25, u0: GY + 1.4, u1: GY + 3.6, h: 96, kind: 'glass', front: true } }], start: [10.6, GY + 1.4] };
+};
+
+module.exports = { sections: () => [hoehle(false), werkstatt(false), balkon(false), korridor(false), habitat(false)], P, person, profEZ, qType };
+if (require.main === module) { hoehle(); werkstatt(); balkon(); korridor(); habitat(); console.log('ok'); }

@@ -1,4 +1,4 @@
-// Modell: Funkfenster von Professor EZ über der Szene (1280x720, wie im Spiel bei Zoom 2).
+// Modell: Funkfenster von Prof. Noah über der Szene (1280x720, wie im Spiel bei Zoom 2).
 const fs = require('fs'), path = require('path');
 const { portrait, C } = require('./prof.cjs');
 
@@ -35,7 +35,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   </svg>
   <div class="next"></div>
   <div class="face"><div class="s"></div><div class="f"><svg viewBox="0 0 100 100">${portrait()}</svg></div></div>
-  <div class="tag"><span class="pf">Prof.</span> EZ</div>
+  <div class="tag"><span class="pf">Prof.</span> Noah</div>
 </div>
 </body></html>`;
 fs.writeFileSync(path.join(__dirname, 'radio.html'), html);

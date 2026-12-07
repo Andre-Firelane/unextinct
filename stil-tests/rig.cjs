@@ -26,6 +26,11 @@ function ik(H, T, L1, L2, bend) {
   const j2 = [H[0] + L1 * Math.cos(a - b), H[1] + L1 * Math.sin(a - b)];
   return bend > 0 ? (j1[0] > j2[0] ? j1 : j2) : (j1[0] < j2[0] ? j1 : j2);
 }
+// Knie von hinten gesehen: die Beugung zeigt vom Betrachter weg und wirkt verkürzt, daher seitlich zusammendrücken
+function squashKnee(H, T, K, k = 0.4) {
+  const mx = (H[0] + T[0]) / 2;
+  return [mx + (K[0] - mx) * k, K[1]];
+}
 // Viereck zwischen zwei Punkten, Breite w1 -> w2
 function bone(P, Q, w1, w2, col) {
   const dx = Q[0] - P[0], dy = Q[1] - P[1], l = Math.hypot(dx, dy) || 1;
@@ -33,4 +38,4 @@ function bone(P, Q, w1, w2, col) {
   return `<path d="M${f(P[0] + nx * w1 / 2)} ${f(P[1] + ny * w1 / 2)} L${f(Q[0] + nx * w2 / 2)} ${f(Q[1] + ny * w2 / 2)} L${f(Q[0] - nx * w2 / 2)} ${f(Q[1] - ny * w2 / 2)} L${f(P[0] - nx * w1 / 2)} ${f(P[1] - ny * w1 / 2)} Z" fill="${col}"/>`;
 }
 
-module.exports = { TAU, f, smooth, bump, footCycle, STILL, ik, bone };
+module.exports = { TAU, f, smooth, bump, footCycle, STILL, ik, squashKnee, bone };

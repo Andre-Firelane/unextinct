@@ -1,5 +1,6 @@
-// Funk mit Prof. EZ: Fenster rutscht von oben herein und wippt nach, Text tippt sich, Schnauzer wippt beim Sprechen.
+// Funk mit Prof. Noah: Fenster rutscht von oben herein und wippt nach, Text tippt sich, Schnauzer wippt beim Sprechen.
 // Das Spiel läuft weiter. Antippen beschleunigt (Text sofort ganz) bzw. schließt. Meldungen kommen nacheinander.
+import { sfx } from '../sound.js';
 const ui = document.getElementById('ui');
 const FACE = 124, COLS = 12;
 const queue = [];
@@ -15,7 +16,7 @@ function build() {
       <path class="w2" d="M8 7 A19 19 0 0 1 27 26" fill="none" stroke="#2E7C74" stroke-width="3" stroke-linecap="round"/></svg>
     <div class="next"></div>
     <div class="face"><div class="s"></div><div class="f"></div></div>
-    <div class="tag"><span class="pf">Prof.</span> EZ</div>`;
+    <div class="tag"><span class="pf">Prof.</span> Noah</div>`;
   return el;
 }
 const fit = () => Math.min(1, (window.innerWidth - 36) / 650, window.innerHeight / 520);
@@ -29,6 +30,7 @@ function setText(div, txt, n) {
 
 let curEl = null;
 function show(lines, onDone) {
+  sfx('radio');                                         // Funkrauschen beim Hereinrutschen
   const el = build();
   curEl = el;
   ui.append(el);

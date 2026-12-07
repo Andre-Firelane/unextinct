@@ -1,4 +1,4 @@
-// Versorgungskapsel (Supply Drop, plan.md 4.6): Prof. EZ wirft sie von der Arche ab. Sie schwebt an einem kleinen
+// Versorgungskapsel (Supply Drop, plan.md 4.6): Prof. Noah wirft sie von der Arche ab. Sie schwebt an einem kleinen
 // Fallschirm herunter und zieht eine Rauchfahne hinter sich her. Gelandet, steigt aus ihrem Leuchtfeuer farbiger Rauch,
 // damit man sie findet (dazu der Hinweis am Bildschirmrand). Dagegenlaufen öffnet sie: der Deckel springt auf, und die Wahl
 // 1 aus 3 erscheint (src/ui/supplyPanel.js). Gezeichnet mit Flächen, kantig wie der Rest (keine Bildbögen nötig).

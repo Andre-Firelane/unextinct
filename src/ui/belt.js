@@ -3,6 +3,7 @@
 // Auswahl per Klick/Tipp oder Zahl 1–5; das gewählte noch einmal wählen legt es weg. Das Spiel läuft weiter.
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
+import { ui } from '../sound.js';
 
 export const TOOLS = ['food', 'cloth', 'lantern', 'soles', 'scanner'];
 
@@ -54,12 +55,13 @@ export class Belt {
     this.render();
   }
 
-  toggle() { this.isOpen = !this.isOpen; this.render(); }
+  toggle() { this.isOpen = !this.isOpen; ui(this.isOpen ? 'open' : 'back'); this.render(); }
   close() { if (this.isOpen) { this.isOpen = false; this.render(); } }
   pickIndex(i) { if (TOOLS[i]) this.pick(TOOLS[i]); }
   pick(id) {
     if (!this.unlocked.has(id)) { this.wobble(id); return; }
     this.held = this.held === id ? null : id;
+    ui(this.held ? 'tap' : 'back');
     this.isOpen = false;
     this.render();
     this.onChange(this.held);

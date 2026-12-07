@@ -1,39 +1,66 @@
-// Zuflucht (Übergangstafel auf türkisem Grund, bis es die echte Zuflucht gibt; plan.md 3b, Schritt 3): alle geretteten Tiere als
-// Karten mit Stufe, Arten-Bonus und Nebeneigenschaften. Antippen gibt ein Tier Prof. EZ zum Erforschen (Forschungspunkte:
-// normal 1, selten 2, episch 3) oder nimmt es wieder weg. Oben die Boni, die damit für die nächste Expedition gelten.
-// „Aufbrechen“ (Enter) startet den Durchlauf.
+// Tafeln der Zuflucht (plan.md 3b, 7.0). Jede gehört zu einem Ort in der begehbaren Zuflucht:
+// - Holo-Globus und Abflug (openRefuge, mode 'plan' / 'go'): Plätze der Arche (Antippen: Forscher wählen, die Zuflucht hat beliebig viele),
+//   Boni für den nächsten Durchlauf, alle Tiere als Karten; Tiere zieht man auf einen Forscher. „Aufbrechen“ startet.
+// - Pinnwand (openRefuge, mode 'board'): Postkarten der Partner-Zufluchten, Ansehen, Bewerbungen (Brief: einen von 3 nehmen),
+//   alle Forscher der Zuflucht.
+// - Rückkehr (openArrivals): je neu gerettetem Tier behalten oder abgeben (Ansehen); hier gibt man meistens ab.
+// - Holo-Tafel einer Art (openSpecies): die Tiere dieser Art, einzelne abgeben.
+// Ziehen: mit der Maus sofort, auf Touch nach kurzem Halten (sonst scrollt die Liste).
 import { t, LANG } from '../text.js';
 import { ICONS } from './icons.js';
-import { coll, POINTS, toggleCrew, usedPoints, maxPoints, crewBoni, speciesValue, traitValue, byId } from '../collection.js';
+import { confirmBox } from './confirm.js';
+import { coll, ensureVariants, POINTS, FAME, crewBoni, speciesValue, traitValue, byId, rById, usedPoints, ownerOf, fits,
+  assign, unassign, seat, unseat, isBest, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight } from '../collection.js';
 import { tankSize } from '../expedition.js';
+import { lookIndex, R_LOOKS } from '../looks.js';
 
 const ORDER = { epic: 0, rare: 1, normal: 2 };
+const REP = { reptiles: 'skink', birds: 'parrot', mammals: 'lemur' };   // Tierbild im Platzhalter-Porträt
 
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 function animalName(a) {
   const art = window.__game && window.__game.registry.get('art');
   const v = a.variant && art && art.variants[a.sp] && art.variants[a.sp][a.variant];
   return v ? v.name[LANG] : t(`name_${a.sp}`);
 }
+// Bild der Variante (icon-dodoS1.svg), sonst das der Art
+const iconSrc = (a) => `art/icon-${a.sp}${a.variant || ''}.svg`;
 const dots = (n, of, cls = '') => Array.from({ length: of }, (_, i) => `<i class="${i < n ? `on ${cls}` : ''}"></i>`).join('');
+const short = (r) => (r.id === 'ez' ? r.name : `Dr. ${r.name.split(' ').slice(-1)[0]}`);
+const fieldName = (r) => `${t('fieldLbl')}: ${t(r.field ? `field_${r.field}` : 'field_all')}`;   // „Fachgebiet: Säugetiere“ (Andre)
+const sorted = (list) => list.slice().sort((a, b) => ORDER[a.tier] - ORDER[b.tier] || a.sp.localeCompare(b.sp) || a.id - b.id);
 
-function cardHtml(a, inCrew, fits) {
+// Porträt: Prof. Noah aus seinem Bildbogen, alle anderen nach ihrem Aussehen (wie die Figur in der Zuflucht, src/looks.js);
+// Hintergrund in der Farbe des Fachgebiets, unten rechts ein Tier des Fachgebiets
+function portrait(r) {
+  if (r.id === 'ez') return '<span class="portrait"><i class="s"></i><i class="f"></i></span>';
+  const x = (lookIndex(r) / (R_LOOKS.length - 1)) * 100;
+  return `<span class="portrait rp f-${r.field}"><i class="s"></i><i class="f" style="background-position:${x}% 0"><img src="art/icon-${REP[r.field]}.svg" alt=""></i></span>`;
+}
+
+// ark: am Kartentisch der Arche: neue Tiere tragen „neu“, Tank und Würfel wirken erst ab der nächsten Expedition
+function cardHtml(a, better = false, ark = false) {
   const sv = speciesValue(a);
+  const owner = ownerOf(a.id);
   const sb = sv === null ? `<span class="sb none">${t('sbLater')}</span>`
-    : `<span class="sb"><b>${t(`sb_${a.sp}`)}</b> ${t(`sbText_${a.sp}`, sv)}</span>`;
-  const traits = a.traits.map((tr) => `<li class="${tr.strong ? 'strong' : ''}"><b>${t(`tr_${tr.id}`)}</b> ${t(`trText_${tr.id}`, traitValue(tr))}</li>`).join('');
-  return `<button class="acard t-${a.tier}${inCrew ? ' in' : ''}${!inCrew && !fits ? ' off' : ''}" data-id="${a.id}">
+    : `<span class="sb"><b>${t(`sb_${a.sp}`)}</b> ${t(`sbText_${a.sp}`, sv)}${ark && (a.sp === 'tortoise' || sv.dice) ? `<em class="later">${t('nextRunOnly')}</em>` : ''}</span>`;
+  // Stufe 1–3 als Punkte vor dem Namen (Stufe 3 lila wie episch)
+  const traits = a.traits.map((tr) => `<li class="lv${tr.lv}"><span class="lvd" title="${t('trLv', tr.lv)}">${dots(tr.lv, 3)}</span><b>${t(`tr_${tr.id}`)}</b> ${t(`trText_${tr.id}`, traitValue(tr))}</li>`).join('');
+  return `<div class="acard t-${a.tier}${owner ? ' in' : ''}" data-drag="a:${a.id}">
     <span class="cost">${dots(POINTS[a.tier], POINTS[a.tier])}</span>
-    <span class="pic"><img src="art/icon-${a.sp}.svg" alt="">${a.tier !== 'normal' ? '<i class="star">★</i>' : ''}</span>
-    <span class="nm">${animalName(a)}</span>
+    ${better ? `<span class="better" title="${t('betterTip')}">▲ ${t('better')}</span>` : ''}
+    ${owner ? `<span class="who">${t('withR', short(owner))}</span>` : ark && coll.arrivals.includes(a.id) ? `<span class="who fresh">${t('freshTag')}</span>` : ''}
+    <span class="pic"><img src="${iconSrc(a)}" alt="" draggable="false">${a.tier !== 'normal' ? '<i class="star">★</i>' : ''}</span>
+    <span class="nm">${a.name ? `${esc(a.name)} <small>· ${animalName(a)}</small>` : animalName(a)}</span>
     ${a.tier !== 'normal' ? `<span class="tier">${t(a.tier === 'epic' ? 'tierEpic' : 'tierRare')}</span>` : ''}
     ${sb}
     ${traits ? `<ul class="tr">${traits}</ul>` : ''}
-  </button>`;
+  </div>`;
 }
 
 // Boni der Crew als kurze Zeilen
-function summary(b) {
-  const L = [`<li class="tk">${ICONS.energy}<b>${t('sumTank', tankSize(b))}</b></li>`];
+function summary(b, ark = false) {
+  const L = [];
   const add = (k, ...v) => L.push(`<li>${t(k, ...v)}</li>`);
   if (b.sun) add('sumSun', b.sun);
   if (b.weatherPlus) add('sumWeather', b.weatherPlus);
@@ -42,59 +69,419 @@ function summary(b) {
   if (b.dice) add('sumDice', b.dice);
   if (b.cards > 2) add('sumCards', b.cards);
   if (b.luck) add('sumLuck', Math.round(b.luck * 100));
-  if (b.amberPlus) add('sumAmber', b.amberPlus);
+  if (b.amberPlus || b.amberBigPlus) add('sumAmber', b.amberPlus, b.amberBigPlus);
   if (b.insectMul > 1) add('sumInsect', b.insectMul);
   if (b.gentleEvery) add('sumGentle', b.gentleEvery);
   if (b.completePlus) add('sumComplete', b.completePlus);
   if (b.rarePlus || b.epicPlus) add('sumRadiant', b.rarePlus, b.epicPlus);
-  return L.join('');
+  // an Bord: statt der Tankgröße (zählt erst beim nächsten Aufbruch) die Lichtung, ab der die Boni gelten
+  return `<div class="tk">${ICONS.energy}<b>${ark ? t('crewFrom') : t('sumTank', tankSize(b))}</b></div>
+    ${L.length ? `<ul>${L.join('')}</ul>` : `<p class="none">${t('sumNone')}</p>`}`;
 }
 
-export function openRefuge(onGo) {
+// Reiter Expedition: ein Platz der Arche mit Forscher und seinen Tieren (Ablage für Tiere)
+function seatHtml(r, i) {
+  // noch nicht gebaut: gesperrt, mit Hinweis auf Q (beschriftet, nicht antippbar)
+  if (i >= openSeats()) return `<div class="seat locked"><span class="lk">${ICONS.lock}</span><b>${t('seatLocked')}</b><span>${t('seatLockedText')}</span></div>`;
+  if (!r) return `<div class="seat free" data-tap="pick:${i}"><b>+ ${t('seatFree')}</b><span>${t(coll.team.length ? 'seatFreeText' : 'seatNoTeam')}</span></div>`;
+  const used = usedPoints(r);
+  const slots = r.animals.map(byId).filter(Boolean)
+    .map((a) => `<span class="slot t-${a.tier}" data-drag="a:${a.id}" data-tap="off:${a.id}"><img src="${iconSrc(a)}" alt="" draggable="false"></span>`).join('');
+  return `<div class="seat t-${r.tier}" data-drop="r:${r.id}">
+    <span class="who-tap" data-tap="pick:${i}">${portrait(r)}</span>
+    <div class="info" data-tap="pick:${i}"><span class="tag">${short(r)}</span><span class="fld">${fieldName(r)}</span>
+      <span class="pts">${dots(used, r.points, 'pt')}</span>${xpHtml(r)}</div>
+    <div class="slots">${slots || `<span class="empty">${t('dropHere')}</span>`}</div>
+  </div>`;
+}
+
+// Erfahrung des Forschers: Lichtungen bis zum nächsten Punkt (plan.md 3b.12)
+function xpHtml(r) {
+  const n = nextXp(r);
+  return `<span class="xp">${n === null ? t('xpMax') : t('xpLine', r.xp || 0, n)}</span>`;
+}
+
+// Forscher als kleine Karte (Team-Reiter und Brief)
+function rcardHtml(r, extra = '') {
+  return `<div class="rcd t-${r.tier}">
+    ${portrait(r)}
+    <div class="info"><span class="tag">${short(r)}</span><span class="fld">${fieldName(r)}</span>
+      <span class="pts">${dots(r.points, r.points, 'pt')}</span>${xpHtml(r)}${extra}</div>
+  </div>`;
+}
+
+
+function giveHtmlUnused(a) {
+  const owner = ownerOf(a.id);
+  return `<div class="gtile t-${a.tier}${owner ? ' in' : ''}" ${owner ? '' : `data-drag="a:${a.id}"`}>
+    <img src="${iconSrc(a)}" alt="" draggable="false"><span class="nm">${animalName(a)}</span>
+    ${owner ? `<span class="who">${t('withR', short(owner))}</span>` : `<span class="fm">+${FAME[a.tier]}</span>`}</div>`;
+}
+
+// Ein Brief an der Pinnwand: Anlass, darunter die 3 Bewerber (antippen = einstellen; der älteste auch mit 1–3)
+function letterHtml(L, li) {
+  const art = window.__game && window.__game.registry.get('art');
+  const seen = (s) => {
+    const v = s.variant && art && art.variants[s.sp] && art.variants[s.sp][s.variant];
+    return v ? v.name[LANG] : t(`name_${s.sp}`);
+  };
+  return `<div class="bgroup"><h4>${t(L.why === 'epic' ? 'letterEpic' : 'letterBoard')}</h4>
+    <div class="appl">${L.people.map((r, i) => `<button class="pick" data-pick="${li}:${i}">${rcardHtml(r,
+      r.saw ? `<span class="saw">${t('saw', seen(r.saw))}</span>` : '')}${li === 0 ? `<kbd>${i + 1}</kbd>` : ''}</button>`).join('')}</div></div>`;
+}
+// Nächster Brief: 3 leere Karten mit Fragezeichen, darüber wie viel Ansehen noch fehlt
+const nextHtml = () => `<div class="bgroup next"><h4>${t('nextAppl', coll.fame, threshold())}</h4>
+  <div class="appl">${'<div class="ghost">?</div>'.repeat(3)}</div></div>`;
+
+// onBack: Tafel schließen ohne Aufbruch (Esc); mode 'plan' (Holo-Globus in der Höhle, ohne Aufbruch),
+// 'go' (Abflug draußen auf der Plattform, mit Aufbruch) oder 'board' (Pinnwand, ohne Aufbruch)
+export function openRefuge(onGo, onBack = null, mode = 'plan') {
+  const art = window.__game && window.__game.registry.get('art');
+  if (art) ensureVariants(art.variants);
   const el = document.createElement('div');
   el.className = 'route refuge';
   document.getElementById('ui').append(el);
+  let k = 1, picking = -1;                                // picking: Platz der Arche, für den man gerade einen Forscher wählt
+  const scroll = {};
+
+  // Die Tafel nutzt den ganzen Bildschirm: so breit wie möglich (bis 1240), der untere Teil (.fill) so hoch, wie Platz ist.
+  // Nur auf kleinen Bildschirmen wird alles verkleinert (dann gilt die verkleinerte Fläche als Platz).
   const fit = () => {
-    const k = Math.min(1, (window.innerWidth - 16) / 900, (window.innerHeight - 16) / 700);
-    el.querySelector('.route-in').style.transform = `translate(-50%, -50%) scale(${k})`;
+    const W = window.innerWidth - 24, H = window.innerHeight - 24;
+    k = Math.min(1, W / 900, H / 640);
+    const box = el.querySelector('.route-in'), fill = el.querySelector('.fill');
+    if (!box || !fill) return;
+    box.style.width = `${Math.min(1240, W / k)}px`;
+    fill.style.height = '0px';
+    const other = box.offsetHeight;                     // alles außer dem unteren Teil
+    fill.style.height = `${Math.max(220, H / k - other)}px`;
+    box.style.transform = `translate(-50%, -50%) scale(${k})`;
   };
   window.addEventListener('resize', fit);
-  let scroll = 0;
-  const render = () => {
-    const grid = el.querySelector('.ref-grid');
-    if (grid) scroll = grid.scrollTop;
-    const used = usedPoints(), max = maxPoints();
-    const list = coll.animals.slice().sort((a, b) => ORDER[a.tier] - ORDER[b.tier] || a.sp.localeCompare(b.sp) || a.id - b.id);
-    const slots = coll.crew.map(byId).filter(Boolean)
-      .map((a) => `<span class="slot t-${a.tier}"><img src="art/icon-${a.sp}.svg" alt=""></span>`).join('');
-    el.innerHTML = `<div class="route-in ref">
-      <h1>${t('refugeTitle')}</h1><p>${t('refugeLine')}</p>
-      <div class="ref-top">
-        <div class="researcher"><span class="tag">Prof. <b>EZ</b></span>
-          <span class="pts">${t('researchPoints')} ${dots(used, max, 'pt')}</span>
-          <div class="slots">${slots || `<span class="empty">${t('crewEmpty')}</span>`}</div></div>
-        <ul class="sum">${summary(crewBoni())}</ul>
+
+  const ark = mode === 'ark';                              // Kartentisch der Arche: nur wer an Bord ist, keine Forscher tauschen
+  const planHtml = () => `
+    <div class="seats">${ark ? (seated().map((r) => seatHtml(r, coll.seats.indexOf(r.id))).join('') || `<div class="seat free"><span>${t('crewNone')}</span></div>`)
+      : coll.seats.map((id, i) => seatHtml(id && rById(id), i)).join('')}</div>
+    <div class="sum">${summary(crewBoni(), ark)}</div>
+    <div class="ref-grid fill sc" data-sc="grid" data-drop="grid">${sorted(ark ? boardAnimals() : coll.animals).map((a) => cardHtml(a, false, ark)).join('')}</div>`;
+
+  const boardHtml = () => {
+    const team = coll.team.map((r) => rcardHtml(r, coll.seats.includes(r.id) ? `<span class="aboard">${t('onArk')}</span>` : '')).join('');
+    return `
+    <div class="team-bottom fill">
+      <div class="board">
+        <h3>${t('applTitle')}</h3>
+        <div class="bscroll sc" data-sc="board">${coll.letters.map(letterHtml).join('')}${nextHtml()}</div>
       </div>
-      <div class="ref-grid">${list.map((a) => cardHtml(a, coll.crew.includes(a.id), used + POINTS[a.tier] <= max)).join('')}</div>
-      <button class="go">${t('depart')}<kbd>↵</kbd></button></div>`;
-    el.querySelector('.ref-grid').scrollTop = scroll;
-    el.querySelectorAll('.acard').forEach((b) => b.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (toggleCrew(+b.dataset.id)) render();
-      else { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); }
-    }));
-    el.querySelector('.go').addEventListener('click', go);
+      <div class="give"><h3>${t('teamAll')}</h3><div class="give-list sc" data-sc="team">${team}</div></div>
+    </div>`;
+  };
+
+  // Auswahl für einen Platz der Arche: alle Forscher, die nicht schon sitzen; besetzter Platz: dazu „bleibt in der Zuflucht“
+  const pickHtml = () => {
+    if (picking < 0) return '';
+    const cur = coll.seats[picking];
+    const pool = coll.team.filter((r) => !coll.seats.includes(r.id));
+    const list = pool.map((r) => `<button class="pick" data-seat="${r.id}">${rcardHtml(r)}</button>`).join('');
+    return `<div class="letter picker"><div class="lin">
+      <h2>${t('pickTitle')}</h2>
+      <div class="appl wrap sc" data-sc="pick">${list || `<span class="empty dark">${t(coll.team.length ? 'pickNone' : 'pickNoTeam')}</span>`}</div>
+      <div class="pick-foot">${cur ? `<button class="back leave" data-seat="-">${t('leaveSeat')}</button>` : ''}<button class="back cancel">${t('back')}<kbd>Esc</kbd></button></div>
+    </div></div>`;
+  };
+
+  const render = () => {
+    el.querySelectorAll('.sc').forEach((s) => { scroll[s.dataset.sc] = s.scrollTop; });
+    const plan = mode !== 'board', canGo = mode === 'go';
+    el.innerHTML = `<div class="route-in ref">
+      <h1 class="ref-h">${t(ark ? 'crewTitle' : plan ? 'tabExp' : 'pinboard')}</h1>
+      <p class="line">${t(ark ? 'crewLine' : plan ? 'planLine' : 'boardLine')}</p>
+      ${plan ? planHtml() : boardHtml()}
+      ${onBack ? `<button class="back">${t('back')}<kbd>Esc</kbd></button>` : ''}${canGo ? `<button class="go">${t('depart')}<kbd>↵</kbd></button>` : plan && !ark ? `<p class="go-hint">${t('goHint')}</p>` : ''}
+      ${plan ? pickHtml() : ''}</div>
+      <div class="ref-toast"></div>`;
+    el.querySelectorAll('.sc').forEach((s) => { s.scrollTop = scroll[s.dataset.sc] || 0; });
+    el.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { const [li, i] = b.dataset.pick.split(':'); pickApplicant(+li, +i); }));
+    el.querySelectorAll('[data-seat]').forEach((b) => b.addEventListener('click', () => { const v = b.dataset.seat; if (v === '-') unseat(coll.seats[picking]); else seat(v, picking); picking = -1; render(); }));
+    const cancel = el.querySelector('.picker .cancel');
+    if (cancel) cancel.addEventListener('click', () => { picking = -1; render(); });
+    if (canGo) el.querySelector('.go').addEventListener('click', go);
+    if (onBack) el.querySelector('.route-in > .back').addEventListener('click', (e) => close(e, onBack));
     fit();
   };
-  const go = (e) => {
+  const pickApplicant = (li, i) => { const r = hire(li, i); if (r) { render(); toast(t('hired', short(r))); } };
+
+  let toastT = 0;
+  const toast = (msg) => {
+    const tt = el.querySelector('.ref-toast');
+    tt.textContent = msg;
+    tt.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => tt.classList.remove('on'), 2400);
+  };
+  const shake = (node) => { node.classList.remove('nope'); void node.offsetWidth; node.classList.add('nope'); };
+
+  // ----- Ziehen und Ablegen -----
+  const [kind, val] = [(s) => s.split(':')[0], (s) => s.split(':')[1]];
+  // 'ok', sonst Grund (noField, noPoints) oder false (Ablage passt nicht zu dem, was man zieht)
+  const check = (drag, drop) => {
+    if (kind(drag) === 'a') {
+      const a = byId(+val(drag));
+      if (!a) return false;
+      if (kind(drop) === 'r') { const f = fits(rById(val(drop)), a); return f === 'ok' ? 'ok' : f === 'field' ? 'noField' : 'noPoints'; }
+      if (drop === 'grid') return 'ok';
+      return false;
+    }
+    return false;
+  };
+  const drop = (drag, target) => {
+    if (kind(drag) === 'a') {
+      const a = byId(+val(drag));
+      if (kind(target) === 'r') assign(a.id, val(target));
+      else if (target === 'grid') unassign(a.id);
+    }
+    render();
+  };
+  const tap = (what) => {
+    if (kind(what) === 'pick') { if (!ark && +val(what) < openSeats()) { picking = +val(what); render(); } }
+    else if (kind(what) === 'off') { unassign(+val(what)); render(); }
+  };
+
+  let st = null, noClick = false;
+  const targetAt = (x, y) => { const n = document.elementFromPoint(x, y); return n && n.closest('[data-drop]'); };
+  const begin = () => {
+    st.active = true;
+    clearTimeout(st.timer);
+    const r = st.src.getBoundingClientRect();
+    const g = document.createElement('div');
+    g.className = 'drag-ghost';
+    g.append(st.src.cloneNode(true));
+    g.style.width = `${st.src.offsetWidth}px`;
+    g.style.transform = `scale(${k}) rotate(2deg)`;
+    st.off = [st.x - r.left, st.y - r.top];
+    st.ghost = g;
+    el.append(g);
+    st.src.classList.add('dragging');
+    el.querySelectorAll('[data-drop]').forEach((d) => {
+      const c = check(st.data, d.dataset.drop);
+      if (c) d.classList.add(c === 'ok' ? 'can' : 'cant');
+    });
+    move();
+  };
+  const move = () => {
+    st.ghost.style.left = `${st.x - st.off[0]}px`;
+    st.ghost.style.top = `${st.y - st.off[1]}px`;
+    const d = targetAt(st.x, st.y);
+    el.querySelectorAll('.over').forEach((n) => n !== d && n.classList.remove('over'));
+    if (d && (d.classList.contains('can') || d.classList.contains('cant'))) d.classList.add('over');
+  };
+  const end = (ok) => {
+    if (!st) return;
+    clearTimeout(st.timer);
+    if (st.active) {
+      noClick = true;
+      setTimeout(() => { noClick = false; }, 0);
+      const d = ok && targetAt(st.x, st.y);
+      const data = st.data;
+      st.ghost.remove();
+      st.src.classList.remove('dragging');
+      el.querySelectorAll('.can, .cant, .over').forEach((n) => n.classList.remove('can', 'cant', 'over'));
+      st = null;
+      if (d) {
+        const c = check(data, d.dataset.drop);
+        if (c === 'ok') drop(data, d.dataset.drop);
+        else if (c) { shake(d); toast(t(c)); }
+      }
+    } else st = null;
+  };
+  el.addEventListener('pointerdown', (e) => {
+    const src = e.target.closest('[data-drag]');
+    if (!src || e.button > 0 || el.querySelector('.letter') || mode === 'board') return;
+    st = { data: src.dataset.drag, src, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, active: false, touch: e.pointerType !== 'mouse' };
+    if (st.touch) st.timer = setTimeout(begin, 220);
+    else e.preventDefault();                            // keine Textauswahl beim Ziehen mit der Maus
+  });
+  const onMove = (e) => {
+    if (!st) return;
+    st.x = e.clientX; st.y = e.clientY;
+    if (st.active) { move(); return; }
+    const dist = Math.hypot(st.x - st.x0, st.y - st.y0);
+    if (st.touch && dist > 10) { clearTimeout(st.timer); st = null; }   // Finger bewegt sich: die Liste scrollt
+    else if (!st.touch && dist > 5) begin();
+  };
+  const onUp = () => end(true);
+  const onCancel = () => end(false);
+  const onTouchMove = (e) => { if (st && st.active) e.preventDefault(); };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+  window.addEventListener('touchmove', onTouchMove, { passive: false });
+  el.addEventListener('click', (e) => {
+    if (noClick) { e.stopPropagation(); e.preventDefault(); return; }
+    const n = e.target.closest('[data-tap]');
+    if (n) tap(n.dataset.tap);
+    else if (e.target.closest('.acard')) toast(t(ark ? 'crewLine' : 'planLine'));
+  }, true);
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  const go = (e) => close(e, onGo);
+  const close = (e, then) => {
     if (e) e.preventDefault();
     window.removeEventListener('keydown', onKey, true);
     window.removeEventListener('resize', fit);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    window.removeEventListener('touchmove', onTouchMove);
     el.remove();
-    onGo();
+    then();
   };
   const onKey = (e) => {
-    if (e.code === 'Enter' || e.code === 'NumpadEnter') go(e);
+    if (document.querySelector('.done.confirm')) return;          // die Rückfrage hat ihre eigenen Tasten
+    if (picking >= 0) { if (e.code === 'Escape') { picking = -1; render(); } }
+    else if (mode === 'board' && coll.letters.length && { Digit1: 1, Digit2: 1, Digit3: 1, Numpad1: 1, Numpad2: 1, Numpad3: 1 }[e.code]) {
+      pickApplicant(0, { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]);
+    } else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && mode === 'go') go(e);
+    else if (e.code === 'Escape' && onBack) close(e, onBack);
+    e.stopPropagation();
+  };
+  window.addEventListener('keydown', onKey, true);
+  render();
+}
+
+// ---------- Rückkehr und Holo-Tafel ----------
+// Gemeinsamer Rahmen: türkise Tafel, Raster aus Tierkarten, darunter je Karte ein Knopf; Fuß mit Ansehen und Knöpfen
+function frame(cls) {
+  const el = document.createElement('div');
+  el.className = `route refuge ${cls}`;
+  document.getElementById('ui').append(el);
+  const fit = () => {
+    const W = window.innerWidth - 24, H = window.innerHeight - 24, k = Math.min(1, W / 900, H / 560);
+    const box = el.querySelector('.route-in'), fill = el.querySelector('.fill');
+    if (!box || !fill) return;
+    box.style.width = `${Math.min(1240, W / k)}px`;
+    fill.style.height = '0px';
+    fill.style.height = `${Math.max(220, Math.min(H / k - box.offsetHeight, 760))}px`;
+    box.style.transform = `translate(-50%, -50%) scale(${k})`;
+  };
+  window.addEventListener('resize', fit);
+  return { el, fit, off: () => window.removeEventListener('resize', fit) };
+}
+const fameHtml = (plus) => {
+  const need = threshold(), now = Math.min(coll.fame, need), add = Math.max(0, Math.min(need - now, plus));
+  return `<div class="fame"><b>${t('fame')} ${coll.fame}${plus ? ` <em>+${plus}</em>` : ''} / ${need}</b><span class="bar"><i style="width:${Math.round(100 * now / need)}%"></i><i class="add" style="width:${Math.round(100 * add / need)}%"></i></span>${coll.fame + plus >= need ? `<span class="mail">${t('newMail')}</span>` : ''}</div>`;
+};
+
+// Rückkehr: neue Tiere; je Karte behalten oder abgeben (Standard behalten). onDone(Ergebnis) nach „Fertig“.
+export function openArrivals(onDone) {
+  const art = window.__game && window.__game.registry.get('art');
+  if (art) ensureVariants(art.variants);
+  const list = sorted(arrivals());
+  const give = new Set();
+  const best = new Set(list.filter(isBest).map((a) => a.id));   // „Besser“ als alle bisherigen dieser Art (plan.md 3b.12)
+  const home = new Map(list.map((a) => [a.id, randomPlace()]));   // wohin es käme, steht gleich unter dem Knopf
+  const { el, fit, off } = frame('arrive');
+  const render = () => {
+    const sc = el.querySelector('.sc'), top = sc ? sc.scrollTop : 0;
+    const plus = list.filter((a) => give.has(a.id)).reduce((s, a) => s + FAME[a.tier], 0);
+    el.innerHTML = `<div class="route-in ref">
+      <h1 class="ref-h">${t('arrTitle')}</h1><p class="line">${t('arrLine')}</p>
+      <div class="ref-grid fill sc">${list.map((a) => `<div class="choice${give.has(a.id) ? ' out' : ''}">${cardHtml(a, best.has(a.id))}
+        <div class="kg"><button class="${give.has(a.id) ? '' : 'on'}" data-k="${a.id}">${t('keep')}</button><button class="${give.has(a.id) ? 'on give' : 'give'}" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button></div>
+        ${give.has(a.id) ? `<small class="home">${t('newHome', t(`place_${home.get(a.id)}`))}</small>` : ''}</div>`).join('')}</div>
+      <div class="arr-foot">${fameHtml(plus)}
+        <button class="back" data-all="give">${t('giveNormals')}</button><button class="back" data-all="keep">${t('keepAll')}</button>
+        <button class="go">${t('arrDone')}<kbd>↵</kbd></button></div></div>
+      <div class="ref-toast"></div>`;
+    el.querySelector('.sc').scrollTop = top;
+    el.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => { give.delete(+b.dataset.k); render(); }));
+    el.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => { give.add(+b.dataset.g); render(); }));
+    el.querySelectorAll('[data-all]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.all === 'keep') give.clear(); else list.forEach((a) => { if (a.tier === 'normal') give.add(a.id); });
+      render();
+    }));
+    el.querySelector('.go').addEventListener('click', done);
+    fit();
+  };
+  const done = (e) => {
+    if (e) e.preventDefault();
+    let n = 0, fame = 0, letter = false;
+    for (const a of list) if (give.has(a.id)) { const r = giveAway(a.id, home.get(a.id)); if (r) { n++; fame += r.fame; letter = letter || r.letter; } }
+    settleArrivals();
+    window.removeEventListener('keydown', onKey, true);
+    off();
+    el.remove();
+    onDone({ n, fame, letter });
+  };
+  const onKey = (e) => {
+    if (e.code === 'Enter' || e.code === 'NumpadEnter') done(e);
+    e.stopPropagation();
+  };
+  window.addEventListener('keydown', onKey, true);
+  render();
+}
+
+// Holo-Tafel einer Art: alle Tiere dieser Art, je eins abgeben (seltene und epische mit Rückfrage)
+export function openSpecies(sp, onBack) {
+  const art = window.__game && window.__game.registry.get('art');
+  if (art) ensureVariants(art.variants);
+  const { el, fit, off } = frame('species');
+  let toastT = 0, editing = null;
+  // Benennen: nur ein Tier je Art (Andre); ist eins benannt, haben die anderen keinen Knopf dafür
+  const nameRow = (a, named) => editing === a.id
+    ? `<div class="kg nmrow"><input class="nmin" maxlength="${NAME_MAX}" value="${esc(a.name || '')}" placeholder="${t('namePh')}" spellcheck="false"><button class="nmok">${t('nameOk')}</button></div>`
+    : `<div class="kg">${!named || named === a ? `<button class="nmb" data-n="${a.id}">${t(a.name ? 'rename' : 'nameIt')}</button>` : ''}<button class="give" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button></div>`;
+  const render = () => {
+    const shown = new Set(shownOf(sp).map((a) => a.id)), named = namedOf(sp);
+    const all = sorted(coll.animals.filter((a) => a.sp === sp)), list = [...all.filter((a) => shown.has(a.id)), ...all.filter((a) => !shown.has(a.id))];   // erst die im Gehege
+    el.innerHTML = `<div class="route-in ref">
+      <h1 class="ref-h">${t(`name_${sp}`)}</h1><p class="line">${t('spLine')} ${t('nameLine')}${list.length > shown.size ? ` ${t('hiddenLine', shown.size, list.length)}` : ''}</p>
+      ${sp !== 'flyingfox' ? `<div class="insrow"><b>${t('insights')}</b>${NEEDS.map((k) => hasInsight(sp, k) ? `<span class="got">✓ ${t(`ins_${sp}_${k}`)}</span>` : `<span>${t('insightUnknown')}</span>`).join('')}</div>` : ''}
+      <div class="ref-grid fill sc">${list.map((a) => `<div class="choice${shown.has(a.id) ? '' : ' off'}">${shown.has(a.id) ? '' : `<span class="offtag">${t('notShown')}</span>`}${cardHtml(a)}${nameRow(a, named)}</div>`).join('')}</div>
+      <div class="arr-foot">${fameHtml(0)}<button class="back">${t('back')}<kbd>Esc</kbd></button></div></div>
+      <div class="ref-toast"></div>`;
+    el.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => ask(byId(+b.dataset.g))));
+    el.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => { editing = +b.dataset.n; render(); }));
+    const inp = el.querySelector('.nmin');
+    if (inp) {
+      // Tippen gehört dem Feld: nicht an das Spiel weitergeben (WASD, E)
+      inp.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); saveName(); }
+        if (e.code === 'Escape') { e.preventDefault(); editing = null; render(); }
+      });
+      el.querySelector('.nmok').addEventListener('click', saveName);
+      inp.focus(); inp.select();
+    }
+    el.querySelector('.back').addEventListener('click', close);
+    fit();
+  };
+  const saveName = () => {
+    const a = byId(editing), v = el.querySelector('.nmin').value;
+    editing = null;
+    if (a && nameAnimal(a.id, v)) { render(); toast(v.trim() ? t('namedTo', v.trim().slice(0, NAME_MAX)) : t('nameGone')); } else render();
+  };
+  const toast = (msg) => {
+    const tt = el.querySelector('.ref-toast');
+    tt.textContent = msg; tt.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(() => tt.classList.remove('on'), 2400);
+  };
+  let asking = false;
+  const ask = (a) => {
+    if (!a) return;
+    const doIt = () => { asking = false; const r = giveAway(a.id); render(); if (r) toast(t('gaveTo', animalName(a), t(`place_${r.place}`), r.fame)); };
+    if (a.tier === 'normal') doIt();
+    else { asking = true; confirmBox({ title: t('giveAsk'), text: t('giveAskText', animalName(a), FAME[a.tier]), yes: t('giveYes'), no: t('giveNo') }, doIt, () => { asking = false; }); }
+  };
+  const close = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    window.removeEventListener('keydown', onKey, true);
+    off(); el.remove(); onBack();
+  };
+  const onKey = (e) => {
+    if (asking || document.querySelector('.done.confirm') || e.target.classList.contains('nmin')) return;
+    if (e.code === 'Escape') close(e);
     e.stopPropagation();
   };
   window.addEventListener('keydown', onKey, true);

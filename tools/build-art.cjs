@@ -79,6 +79,10 @@ for (const [fig, anims] of Object.entries(ANIMS)) {
     M.setLook();
   }
 }
+// Arbeiter der Zuflucht (Deko-Leute): Bögen w<Aussehen>-<Bewegung>, nur die Bewegungen, die das Aussehen braucht
+{ const W = require(path.join(ST, 'worker.cjs'));
+  for (const [id, L] of Object.entries(W.LOOKS)) for (const [kind, N] of Object.entries(L.anims)) sheet(`w${id}-${kind}`, N, W.CELL, (p) => W.draw(id, kind, p));
+  meta.figs.worker = { TRAVEL: W.TRAVEL }; }
 // Leise-Sohlen als eigene Ebene über der Forscherin (grau, im Spiel nach Zustand eingefärbt: blau bereit, grün aktiv, rot lädt)
 for (const [kind, N] of Object.entries(ANIMS.girl)) {
   const M = figs.girl, cell = (M.CELLS && M.CELLS[kind]) || M.CELL;
@@ -137,7 +141,7 @@ const PCELL = {
 };
 for (const k of Object.keys(PCELL)) sheet(`prop-${k}`, 1, PCELL[k], () => scene[k]());
 
-// ---- Prof. EZ: Porträt fürs Funkfenster (sprechen 24, ruhig 24, blinzeln 1) ----
+// ---- Prof. Noah: Porträt fürs Funkfenster (sprechen 24, ruhig 24, blinzeln 1) ----
 const PROF = { CW: 100, CH: 100, FX: 0, FY: 0 };
 const profFrame = (p, i) => {
   let o;
@@ -151,6 +155,9 @@ const profFrame = (p, i) => {
   return `<rect width="100" height="100" fill="${PC.bg}"/>${portrait(o)}`;
 };
 sheet('prof', 49, PROF, profFrame, '');
+// Porträts der eingestellten Forscher, eins je Aussehen (rA … rF, wie die Figuren in der Zuflucht)
+{ const FP = require(path.join(ST, 'forscher-portraits.cjs'));
+  sheet('rportraits', FP.IDS.length, PROF, (p, i) => FP.portrait(FP.IDS[i]), ''); }
 
 meta.maps.tutorial = { N: scene.N, land: landTiles, bounds: GB, chunks: [{ key: 'ground-tutorial-0', ...GB }], props };
 
@@ -245,5 +252,69 @@ for (const [sp, [x, y, w, h]] of Object.entries(ICON_BOX)) {
   const M = figs[sp];
   if (M.RARE) { for (const [id, v] of Object.entries(M.RARE)) { M.setLook(v.look); icon(sp + id, VARIANT_BOX[sp] || box); } M.setLook(); }
 }
+// ---- Zuflucht im Berg (maps/refuge.cjs): Ebenen in Stücken, Einzelbilder mit gemessenen Umrissen ----
+// Umrisse misst der Browser (tools/measure-svg.cjs); gemerkt in tools/refuge-boxes.json nach Prüfsumme, gemessen wird
+// nur, was neu ist (sonst dauert jeder Start ein paar Sekunden länger).
+{
+  const crypto = require('crypto');
+  const { execFileSync } = require('child_process');
+  const refuge = require(path.join(__dirname, '..', 'maps', 'refuge.cjs')).build();
+  const ark = require(path.join(__dirname, '..', 'maps', 'ark.cjs')).build();   // die Arche: dieselbe Art Abschnitte
+  const BOXF = path.join(__dirname, 'refuge-boxes.json');
+  const old = fs.existsSync(BOXF) ? JSON.parse(fs.readFileSync(BOXF, 'utf8')) : {};
+  const boxes = {}, todo = [];
+  const hash = (svg) => crypto.createHash('sha1').update(svg).digest('hex').slice(0, 16);
+  for (const sec of [...Object.values(refuge), ...Object.values(ark)]) for (const it of [...sec.layers, ...sec.sprites]) {
+    it.h = hash(it.svg);
+    if (old[it.h]) boxes[it.h] = old[it.h]; else if (!todo.some((q) => q.id === it.h)) todo.push({ id: it.h, svg: it.svg });
+  }
+  if (todo.length) {
+    const tin = path.join(__dirname, 'measure-in.json'), tout = path.join(__dirname, 'measure-out.json');
+    fs.writeFileSync(tin, JSON.stringify({ defs: DEFS, items: todo }));
+    execFileSync(process.execPath, [path.join(__dirname, 'measure-svg.cjs'), tin, tout], { stdio: 'inherit' });
+    Object.assign(boxes, JSON.parse(fs.readFileSync(tout, 'utf8')));
+    fs.unlinkSync(tin); fs.unlinkSync(tout);
+    console.log('Zuflucht: neu gemessen', todo.length);
+  }
+  fs.writeFileSync(BOXF, JSON.stringify(boxes));
+  const PAD = 3;
+  const padded = (b) => [Math.floor(b[0] - PAD), Math.floor(b[1] - PAD), Math.ceil(b[2] + 2 * PAD), Math.ceil(b[3] + 2 * PAD)];
+  const file = (key, [x, y, w, h], svg) => fs.writeFileSync(path.join(OUT, `${key}.svg`),
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}"><defs>${DEFS}</defs>${svg}</svg>`);
+  for (const [group, pre, secs] of [['refuge', 'rf', refuge], ['ark', 'ak', ark]]) {
+  meta[group] = {};
+  for (const [id, sec] of Object.entries(secs)) {
+    // Ebenen: in Stücken zu höchstens 1024 Weltpixeln (Tablet-Speicher), 3 px Überlappung gegen Nähte
+    const layers = sec.layers.map((L) => {
+      const [bx, by, bw, bh] = padded(boxes[L.h]), CH = 1024, chunks = [];
+      for (let y = by; y < by + bh; y += CH) for (let x = bx; x < bx + bw; x += CH) {
+        const w = Math.min(CH, bx + bw - x), h = Math.min(CH, by + bh - y), O = 3;
+        const key = `${pre}-${id}-${L.name}-${chunks.length}`, r = [x - O, y - O, w + 2 * O, h + 2 * O];
+        file(key, r, L.svg);
+        chunks.push({ key, x: r[0], y: r[1], w: r[2], h: r[3] });
+      }
+      return { name: L.name, chunks };
+    });
+    const sprites = sec.sprites.map((s, i) => {
+      const key = `${pre}-${id}-s${i}`, b = padded(boxes[s.h]);
+      file(key, b, s.svg);
+      const { svg, h, ...rest } = s;
+      return { key, x: b[0], y: b[1], w: b[2], h: b[3], ...rest };
+    });
+    const all = [...layers.flatMap((L) => L.chunks), ...sprites];
+    const bounds = sec.bounds || (() => { const L = layers[0].chunks; const x0 = Math.min(...L.map((c) => c.x)), y0 = Math.min(...L.map((c) => c.y));
+      return { x: x0, y: y0, w: Math.max(...L.map((c) => c.x + c.w)) - x0, h: Math.max(...L.map((c) => c.y + c.h)) - y0 }; })();
+    const { layers: _l, sprites: _s, bounds: _b, ...data } = sec;
+    meta[group][id] = { ...data, layers, sprites, bounds, n: all.length };
+  }
+  }
+}
 fs.writeFileSync(path.join(OUT, 'art.json'), JSON.stringify(meta));
+// Inseln von oben für das Wolkenloch an der Reling (nur neu, wenn sich eine Insel geändert hat)
+// Die Arche von der Seite für den Zeitsprung (src/scenes/JumpScene.js): die entschiedene Holz-Arche (stil-tests/arche-varianten.cjs)
+{
+  const AV = require(path.join(ST, 'arche-varianten.cjs'));
+  fs.writeFileSync(path.join(OUT, 'ark-side.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 25 570 330" width="570" height="330"><defs>${DEFS}${AV.SKY}</defs>${AV.archeA({ balloonRings: true, armillary: true, dial: true })}</svg>`);
+}
+require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'make-views.cjs')], { stdio: 'inherit' });
 console.log('Grafiken gebaut:', Object.keys(meta.sheets).length, 'Bögen,', props.length, 'Objekte');

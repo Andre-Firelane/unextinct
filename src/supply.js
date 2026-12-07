@@ -1,4 +1,4 @@
-// Supply Drops und Boni (plan.md 4.6). Prof. EZ wirft eine Versorgungskapsel ab, darin wählt man 1 aus 3 Boni.
+// Supply Drops und Boni (plan.md 4.6). Prof. Noah wirft eine Versorgungskapsel ab, darin wählt man 1 aus 3 Boni.
 // Boni halten bis zum Ende des Durchlaufs. Bekommt man einen, den man schon hat, wird er zu Stufe II.
 // Ab der zweiten Kapsel ist eine Karte immer die Stufe II eines Bonus, den man schon hat.
 // Neu würfeln: kostenlos, aber höchstens REROLLS-mal im ganzen Durchlauf (gemeinsam mit der Wahl an der Reling, später).
