@@ -87,6 +87,14 @@ MAPS.river = {
   ],
 };
 
+// Endling-Lichtung Madagaskar (plan.md 4.8): von Hand angeordnet, nur der Elefantenvogel (src/endling.js), keine Nebentiere.
+// Zum Testen ?map=madagascar; im Durchlauf kommt sie später über die Endling-Karte an der Reling.
+MAPS.madagascar = {
+  intro: 'introMadagascar',
+  endling: 'elephantbird',
+  animals: () => [],
+};
+
 // ---------- Durchlauf (plan.md 4) ----------
 // Welche Arten auf welcher Karte leben können und wie viele höchstens (so viele Plätze hat die Karte; Flughunde je Paar,
 // Papageien: ein Schwarm, davon 2 zu fangen). Der Durchlauf würfelt daraus je Lichtung 2 Arten mit zusammen 4–6 Tieren.

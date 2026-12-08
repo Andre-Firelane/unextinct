@@ -94,6 +94,10 @@ export const ICONS = {
   energy: svg(`<path d="M20 3 L33 11 L33 29 L20 37 L7 29 L7 11 Z" fill="#E8B84E"/><path d="M20 3 L33 11 L33 29 L20 37 Z" fill="#C89436"/>
     <path d="M20 20 L33 29 L20 37 L7 29 Z" fill="#B07A2A" opacity=".55"/><path d="M13 13 L20 9 L20 16 Z" fill="#F7E2A6"/>`),
   // Graben (Fundstelle): kleiner Spaten im Erdhügel
+  // Hand hinhalten (Elefantenvogel bei Nacht): offene Hand, Handfläche nach oben
+  hand: svg(`<path d="M6 26 C10 22 16 22 20 23 L33 22 C35 22 35 25 33 25.5 L24 26.5 L31 27 C33.5 27.2 33.5 30.2 31 30.2 L20 31 C14 31 9 30 6 30 Z" fill="#E9B08F"/>
+    <path d="M6 30 C9 30 14 31 20 31 L31 30.2 C32.6 30.2 33.3 29 33 28 C31 29.6 22 29.4 20 29.4 C14 29.4 9 28.6 6 28 Z" fill="#C98E70"/>
+    <path d="M2 24 L7 24 L7 32 L2 32 Z" fill="#3E9E9A"/>`),
   dig: svg(`<path d="M4 34 L12 26 L22 24 L32 27 L37 34 Z" fill="#B98A57"/><path d="M22 24 L32 27 L37 34 L26 34 Z" fill="#94683D"/>
     <path d="M24 4 L27 5 L21 23 L18 22 Z" fill="#A06A36"/><path d="M15 20 L24 23 L21 31 L13 28 Z" fill="#9AAAB4"/>
     <path d="M15 20 L19.5 21.5 L17 29.5 L13 28 Z" fill="#C3CDD3"/><path d="M22 3 L29 5.4 L28.4 7.4 L21.4 5 Z" fill="#2C3A44"/>`),

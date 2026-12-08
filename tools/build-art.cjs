@@ -15,6 +15,8 @@ const grs = require(path.join(ST, 'grassland.cjs'));
 const forest = require(path.join(__dirname, '..', 'maps', 'forest.cjs'));
 const fst = require(path.join(ST, 'forest.cjs'));
 const riverMap = require(path.join(__dirname, '..', 'maps', 'river.cjs'));
+const madMap = require(path.join(__dirname, '..', 'maps', 'madagascar.cjs'));
+const mad = require(path.join(ST, 'madagascar.cjs'));
 const riv = require(path.join(ST, 'river.cjs'));
 const tallgrass = require(path.join(ST, 'tallgrass.cjs'));
 const vol = require(path.join(ST, 'volcano.cjs'));
@@ -22,10 +24,12 @@ const terrain = require(path.join(__dirname, '..', 'maps', 'terrain.cjs'));
 const amb = require(path.join(ST, 'ambient.cjs'));
 const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join(ST, 'dodo.cjs')), tortoise: require(path.join(ST, 'tortoise.cjs')), skink: require(path.join(ST, 'skink.cjs')), macaque: require(path.join(ST, 'macaque.cjs')),
   flyingfox: require(path.join(ST, 'flyingfox.cjs')), rail: require(path.join(ST, 'rail.cjs')), lemur: require(path.join(ST, 'lemur.cjs')), hippo: require(path.join(ST, 'hippo.cjs')),
-  parrot: require(path.join(ST, 'parrot.cjs')), robo: require(path.join(ST, 'robo-parrot.cjs')) };
+  parrot: require(path.join(ST, 'parrot.cjs')), robo: require(path.join(ST, 'robo-parrot.cjs')),
+  elephantbird: require(path.join(ST, 'elephantbird.cjs')), ebchick: require(path.join(ST, 'ebchick.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
+const EB_ARK = [540, 300, 226];   // Elefantenvogel auf der Arche: Fuß (x, y), Schnitt an der Reling (src/scenes/TransitScene.js)
 const meta = { sheets: {}, figs: {}, maps: {}, variants: {} };
 
 // Ein Bogen: N Bilder aus draw(p, i), Zelle CW x CH, Fußpunkt FX/FY
@@ -54,6 +58,8 @@ const ANIMS = {
   lemur: { idle: 48, idleBack: 48, wary: 48, cling: 48, climb: 12, walk: 12, walkBack: 12, sun: 48, call: 24, joy: 24 },
   hippo: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, run: 12, runBack: 12, graze: 48, sniff: 24, startle: 12, call: 24, joy: 24, float: 48, swim: 24, dive: 12 },
   parrot: { idle: 48, idleBack: 48, idleGround: 48, chatter: 24, call: 24, screech: 24, fly: 12, flyBack: 12, joy: 24 },
+  ebchick: figs.ebchick.ANIMS,             // Küken des Elefantenvogels (ab dem 2. Fang, Variante B Streifenküken)
+  elephantbird: figs.elephantbird.ANIMS,   // erster Endling (plan.md 4.8), Variante C Helmvogel
   robo: figs.robo.ANIMS,                // Robo-Papagei (Begleiter, plan.md 4.9)
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
@@ -63,7 +69,9 @@ for (const [fig, anims] of Object.entries(ANIMS)) {
     const cell = (M.CELLS && M.CELLS[kind]) || M.CELL;
     const hands = [], shoulders = [];
     const r1 = (v) => v && v.map((x) => +x.toFixed(1));
-    sheet(`${fig}-${kind}`, N, cell, (p) => { const s = M[kind](p); if (M.HAND) { hands.push(r1(M.HAND.near)); shoulders.push(r1(M.HAND.shoulder)); } return s; });
+    const eyes = [];
+    sheet(`${fig}-${kind}`, N, cell, (p) => { const s = M[kind](p); if (M.HAND) { hands.push(r1(M.HAND.near)); shoulders.push(r1(M.HAND.shoulder)); } if (M.EYE) eyes.push(r1(M.EYE.at)); return s; });
+    if (M.EYE) meta.sheets[`${fig}-${kind}`].eyes = eyes;   // Auge je Bild (Elefantenvogel: Augen bei Nacht)
     // Hand: Werkzeug in der Hand; Schulter: Sitzplatz des Robo-Papageis
     if (M.HAND) { meta.sheets[`${fig}-${kind}`].hands = hands; meta.sheets[`${fig}-${kind}`].shoulders = shoulders; }
   }
@@ -79,6 +87,11 @@ for (const [fig, anims] of Object.entries(ANIMS)) {
     M.setLook();
   }
 }
+// Riesenei des Elefantenvogels: Bild 0 liegt still, 0–11 eine Umdrehung beim Rollen
+sheet('elephantbird-eggRoll', 12, figs.elephantbird.EGG, (p) => figs.elephantbird.egg(p));
+// langer Schatten in der tiefen Morgensonne (Ankunft, Phase 1): Laufbilder als einfarbige Fläche, schräg auf den Boden gelegt
+sheet('elephantbird-shadow', 6, figs.elephantbird.SHADOW, (p) => figs.elephantbird.shadow(p));
+sheet('elephantbird-shadowR', 6, figs.elephantbird.SHADOW, (p) => figs.elephantbird.shadow(p, true));
 // Arbeiter der Zuflucht (Deko-Leute): Bögen w<Aussehen>-<Bewegung>, nur die Bewegungen, die das Aussehen braucht
 { const W = require(path.join(ST, 'worker.cjs'));
   for (const [id, L] of Object.entries(W.LOOKS)) for (const [kind, N] of Object.entries(L.anims)) sheet(`w${id}-${kind}`, N, W.CELL, (p) => W.draw(id, kind, p));
@@ -185,6 +198,12 @@ for (const k of ['sapling', 'stump', 'log']) sheet(`prop-${k}`, 1, fst.CELLS[k],
 sheet('prop-mangrove', 2, riv.CELLS.mangrove, (p, i) => riv.mangrove(p, i));
 sheet('prop-spring', 1, riv.CELLS.spring, () => riv.spring());
 for (const col of ['green', 'dry', 'reed']) sheet(`prop-tallgrass-${col}`, 4, tallgrass.CELL, (p, i) => tallgrass.clump(col, i));
+// Endling-Lichtung Madagaskar: sehr hohes Savannengras, Affenbrotbäume, Tamarinden, Nestmulde, Fußabdruck des Elefantenvogels
+sheet('prop-tallgrass-savanna', 4, mad.CELLS.highGrass, (p, i) => mad.highGrass(i));
+sheet('prop-baobab', 2, mad.CELLS.baobab, (p, i) => mad.baobab(p, i));
+sheet('prop-tamarind', 1, mad.CELLS.tamarind, () => mad.tamarind());
+sheet('prop-ebnest', 1, mad.CELLS.nest, () => mad.nest());
+sheet('elephantbird-print', 1, mad.CELLS.print, () => mad.print());
 const BLOCK = {
   palm: () => ({ x: 0, y: 0, r: 9 }), bush: (s) => ({ x: 0, y: -2, r: 24 * s }), rock: (s) => ({ x: 0, y: -2, r: 17 * s }),
   nest: () => ({ x: 0, y: -2, r: 15 }), lavarock: (s) => ({ x: 0, y: -2, r: 19 * s }), snag: () => ({ x: 0, y: 0, r: 7 }),
@@ -192,6 +211,7 @@ const BLOCK = {
   limerock: (s) => ({ x: 0, y: -2, r: 19 * s }), cave: () => ({ x: 0, y: -4, r: 44 }), pandanus: () => ({ x: 0, y: 0, r: 9 }),
   ebony: () => ({ x: 0, y: 0, r: 10 }), sapling: () => ({ x: 0, y: 0, r: 5 }), stump: () => ({ x: 0, y: -2, r: 15 }), log: () => ({ x: 0, y: -2, r: 18 }),
   mangrove: () => ({ x: 0, y: -2, r: 16 }), spring: () => ({ x: 0, y: -4, r: 22 }),
+  baobab: () => ({ x: 0, y: -2, r: 24 }), tamarind: () => ({ x: 0, y: 0, r: 11 }),
 };
 function addBigMap(id, M, type = id) {
   const B = M.bounds, CH = 1024, chunks = [], P = M.palette, T = P.tops.length;
@@ -221,11 +241,11 @@ function addBigMap(id, M, type = id) {
     // Palmen: Kronenpunkt relativ zum Fuß (dort sitzen die Makaken; der Stamm biegt sich dorthin)
     ...(q.kind === 'palm' ? { crown: { x: (q.flip ? -1 : 1) * PALM_V[q.variant][1] * (q.scale || 1), y: -PALM_V[q.variant][0] * (q.scale || 1) } } : {}),
   }));
-  meta.maps[id] = { type, N: M.N, land: M.land, height: M.height, lava: M.lava, scree: M.scree, tall: M.tall, patches: M.patches, E: M.E, high, ramps, tileHigh, tileRamp,
+  meta.maps[id] = { type, N: M.N, land: M.land, height: M.height, lava: M.lava, scree: M.scree, tall: M.tall, patches: M.patches, tallColor: M.tallColor, E: M.E, high, ramps, tileHigh, tileRamp,
     shallow: P.shallow, deep: P.deep, ...(P.screeLeaves ? { leaves: 1 } : {}), bounds: B, chunks, props, lift: M.lift, spots: M.spots, ...(M.flow ? { flow: M.flow } : {}) };
 }
 // je Kartentyp mehrere Inseln (eine je Startwert): grassland, grassland-2, … (die Lichtung nimmt eine davon)
-for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap]]) {
+for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap]]) {
   mod.SEEDS.forEach((seed, i) => addBigMap(i ? `${type}-${i + 1}` : type, i ? mod.make(seed) : mod, type));
 }
 
@@ -243,7 +263,9 @@ sheet('fx-carry-food', 1, { CW: 20, CH: 32, FX: 10, FY: 4 }, () => amb.carryFood
 const VARIANT_BOX = { dodo: [-36, -74, 80, 83], tortoise: [-57, -54, 94, 63] };
 const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
-  hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74] };
+  hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8] };
+// Ei des Elefantenvogels (Rückkehr-Tafel, solange es noch nicht geschlüpft ist)
+fs.writeFileSync(path.join(OUT, 'icon-ebegg.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -19 28 24.6" width="28" height="24.6"><defs>${DEFS}</defs>${figs.elephantbird.egg(0, false)}</svg>`);
 for (const [sp, [x, y, w, h]] of Object.entries(ICON_BOX)) {
   const box = [x - 2, y - 2, w + 4, h + 4].map((v) => +v.toFixed(1));
   const icon = (name, b = box) => fs.writeFileSync(path.join(OUT, `icon-${name}.svg`),
@@ -315,6 +337,18 @@ fs.writeFileSync(path.join(OUT, 'art.json'), JSON.stringify(meta));
 {
   const AV = require(path.join(ST, 'arche-varianten.cjs'));
   fs.writeFileSync(path.join(OUT, 'ark-side.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 25 570 330" width="570" height="330"><defs>${DEFS}${AV.SKY}</defs>${AV.archeA({ balloonRings: true, armillary: true, dial: true })}</svg>`);
+  // Für die Übergänge (src/scenes/TransitScene.js): Rumpf ohne Aufzug und ohne Ivy (gleicher Ausschnitt wie ark-side),
+  // die Plattform einzeln (Mitte der Plattform = Mitte des Bilds) und dieselbe mit Ivy darauf
+  const A = { balloonRings: true, armillary: true, dial: true, noLift: true, noIvy: true };
+  fs.writeFileSync(path.join(OUT, 'ark-hull.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 25 570 330" width="570" height="330"><defs>${DEFS}${AV.SKY}</defs>${AV.archeA(A)}</svg>`);
+  // Plattform: x 320–410, Boden bei y 338 (deck + 86); Bild 140 × 140 um (365, 338)
+  fs.writeFileSync(path.join(OUT, 'ark-lift.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="295 268 140 140" width="140" height="140"><defs>${DEFS}</defs>${AV.liftDeck(320, 338, 90)}</svg>`);
+  // Endling an Bord (Andre): beim Anlegen schaut der Elefantenvogel aus dem Laderaum, Kopf und Hals ragen am Bug über die
+  // Reling. Gleicher Ausschnitt wie ark-hull, unten an der Oberkante der Reling abgeschnitten (EB_ARK: Fuß, Schnitt)
+  { const [x, y, cut] = EB_ARK;
+    fs.writeFileSync(path.join(OUT, 'ark-ebird.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 25 570 330" width="570" height="330"><defs>${DEFS}<clipPath id="ebcut"><rect x="40" y="25" width="570" height="${cut - 25}"/></clipPath></defs>` +
+      `<g clip-path="url(#ebcut)"><g transform="translate(${x} ${y}) scale(-0.8 0.8)">${figs.elephantbird.pose({ shadow: false, head: [-14, -24], hrot: -20 })}</g></g></svg>`); }
+  fs.writeFileSync(path.join(OUT, 'ark-lift-ivy.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="295 268 140 140" width="140" height="140"><defs>${DEFS}</defs>${AV.liftDeck(320, 338, 90)}${AV.ivy(372, 330)}</svg>`);
 }
 require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'make-views.cjs')], { stdio: 'inherit' });
 console.log('Grafiken gebaut:', Object.keys(meta.sheets).length, 'Bögen,', props.length, 'Objekte');

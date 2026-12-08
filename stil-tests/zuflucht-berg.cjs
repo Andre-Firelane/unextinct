@@ -229,10 +229,11 @@ const warmRock = (s2 = 1) => `<g transform="scale(${s2})">${shadow(20)}<path d="
 // Holo-Tafel je Tierart (Andre): durchsichtiger Bildschirm mit dem Tier auf einer Säule. Noch nicht gerettet: gestrichelter
 // Umriss mit „?“. Im Spiel steht je nach Sammlung die eine oder die andere (cond).
 const FIGS = { dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
-  parrot: require('./parrot.cjs'), lemur: require('./lemur.cjs'), hippo: require('./hippo.cjs'), flyingfox: require('./flyingfox.cjs') };
+  parrot: require('./parrot.cjs'), lemur: require('./lemur.cjs'), hippo: require('./hippo.cjs'), flyingfox: require('./flyingfox.cjs'),
+  elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs') };
 const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
-  hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74] };
+  hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8] };
 const holoSvg = (hx, hy, sp, owned) => {
   let h = poly(isoCircle(hx, hy, 1.1, 0, 28), C.screen, ' opacity="0.08"');
   h += poly(isoCircle(hx, hy, 0.42, 0, 24), C.steelD) + poly(isoCircle(hx, hy, 0.42, 16, 24), C.steelL) + poly(isoCircle(hx, hy, 0.28, 16.5, 24), owned ? C.screenD : C.steel);
@@ -676,6 +677,18 @@ const korridor = (draw = true) => {
   for (let i = 0; i < 30; i++) { const a = rnd() * 6.28, r = rnd(); g += poly(isoCircle(6.2 + Math.cos(a) * 3.6 * r, -4.6 + Math.sin(a) * 2.4 * r, 0.3 + rnd() * 0.4, 0, 6), '#8DB678'); }
   g += poly([P(8.0, 0), P(9.4, 0), P(9.2, -2.6), P(8.2, -2.6)], '#C9B48E');
   for (const [tx, ty] of [[4.0, -4.4], [8.2, -5.6]]) { const [x, y] = P(tx, ty); g += `<ellipse cx="${x}" cy="${y - 3}" rx="16" ry="7" fill="${C.trunk}"/><ellipse cx="${x}" cy="${y - 5}" rx="11" ry="4" fill="#8E5E32"/><ellipse cx="${x + 2}" cy="${y - 9}" rx="5" ry="6.5" fill="${C.cream}"/>`; }
+  // Elefantenvogel-Wiese: Erdhügel mit Nest (Mitte, Höhe), Wasserloch (Mitte, Halbachsen). Ohne rnd(), damit der übrige
+  // Dschungel bleibt, wie er war
+  const GN = [-5.3, 15.4], GN_H = 24, GW = [-2.1, 18.7, 1.15, 0.95];
+  // Elefantenvogel-Wiese: heller Grasboden, Weg vom Tor
+  g += poly(isoCircle(-4.0, 16.7, 4.8, 0, 32, 4.8), '#7FA86B');
+  for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, r = rnd(); g += poly(isoCircle(-4.0 + Math.cos(a) * 4.0 * r, 16.7 + Math.sin(a) * 4.0 * r, 0.3 + rnd() * 0.4, 0, 6), '#8DB678'); }
+  g += poly([P(-0.6, 16.0), P(0.8, 16.0), P(0.8, 17.4), P(-0.6, 17.4)], '#C9B48E');
+  // Wasserloch: Schlammrand, heller Saum, Wasser, ein paar Lichtstreifen
+  g += poly(isoCircle(GW[0], GW[1], GW[2] + 0.35, 0, 26, GW[3] + 0.3), '#8C7A5A') + poly(isoCircle(GW[0], GW[1], GW[2] + 0.1, 0, 26, GW[3] + 0.08), C.foam) + poly(isoCircle(GW[0], GW[1], GW[2], -2, 26, GW[3]), C.water);
+  for (let k = 0; k < 4; k++) { const [x, y] = P(GW[0] - 0.5 + [0.2, 0.7, 0.4, 0.9][k], GW[1] - 0.4 + [0.3, 0.1, 0.6, 0.5][k] * 0.8, -2); g += `<path d="M${x - 7} ${y} L${x + 7} ${y}" stroke="${C.foam}" stroke-width="1.4" opacity="0.7"/>`; }
+  // Fußspuren rund ums Wasser (drei Zehen)
+  for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.4, [x, y] = P(GW[0] + Math.cos(a) * 1.9, GW[1] + Math.sin(a) * 1.6); g += `<path d="M${x} ${y} l-7 -2 M${x} ${y} l-7 2 M${x} ${y} l-6 4" stroke="#5E8A52" stroke-width="1.6" stroke-linecap="round"/>`; }
   // Flusspferde: großer Teich links hinter der Glaswand mit Schlammufer
   g += poly(isoCircle(-4.6, 4.0, 4.0, 0, 34, 3.4), '#8C7A5A') + poly(isoCircle(-4.6, 4.0, 3.6, 0, 34, 3.1), C.foam) + poly(isoCircle(-4.6, 4.0, 3.3, -2, 34, 2.8), C.water);
   for (let k = 0; k < 10; k++) { const [x, y] = P(-6.6 + rnd() * 4, 2.2 + rnd() * 3.6, -2); g += `<path d="M${x - 9} ${y} L${x + 9} ${y}" stroke="${C.foam}" stroke-width="1.5" opacity="0.7"/>`; }
@@ -684,7 +697,7 @@ const korridor = (draw = true) => {
   for (let j = 0.5; j < Y; j += 0.5) g += line(P(0, j), P(X, j), '#B8976A', 1);
   g += poly([P(0, Y), P(X, Y), P(X, Y, -10), P(0, Y, -10)], '#9C7C52') + poly([P(X, Y), P(X, 0), P(X, 0, -10), P(X, Y, -10)], '#7F6442');
   // Korridor-Arme: breite Glashallen, so hoch wie der Pavillon, große Scheiben
-  const RA = { x: X, y: 1.6, w: 16, d: 3.6, gap: [12.6, 14.2] }, LA = { x: 0.8, y: Y, w: 3.6, d: 16 };
+  const RA = { x: X, y: 1.6, w: 16, d: 3.6, gap: [12.6, 14.2] }, LA = { x: 0.8, y: Y, w: 3.6, d: 16, gap: [7.9, 9.5] };
   const arms = [[RA.x, RA.y, RA.w, RA.d], [LA.x, LA.y, LA.w, LA.d]];
   for (const [x, y, w, d] of arms) { g += poly([P(x, y), P(x + w, y), P(x + w, y + d), P(x, y + d)], '#C9A97A');
     if (w > d) for (let j = y + 0.5; j < y + d; j += 0.5) g += line(P(x, j), P(x + w, j), '#B8976A', 1);
@@ -697,6 +710,9 @@ const korridor = (draw = true) => {
     { id: 'clearing', sp: ['dodo', 'rail'], polys: [ell(6.2, -4.6, 4.0, 2.6), ell(5.9, -5.1, 4.9, 3.1), ell(5.7, -5.6, 5.7, 3.6)], layer: 0 },
     { id: 'hippos', sp: ['hippo'], polys: [[[-10.0, 0.6], [-0.8, 0.6], [-0.8, 7.4], [-10.0, 7.4]], [[-12.6, -0.4], [-0.8, -0.4], [-0.8, 8.8], [-12.6, 8.8]],
       [[-15.2, -1.6], [-0.8, -1.6], [-0.8, 10.2], [-15.2, 10.2]]], water: { e: [-4.6, 4.0, 3.1, 2.6] }, layer: 0 },
+    // Endling (plan.md 4.8): eigene Wiese des Elefantenvogels links neben der Halle zum Aufzug, Tor in deren Scheibe; kein Ausbau
+    { id: 'giants', sp: ['elephantbird', 'ebchick'], polys: [ell(-4.0, 16.7, 4.4, 4.4, 18)], layer: 0,
+      water: { e: [GW[0], GW[1], GW[2] * 0.85, GW[3] * 0.85] }, nest: [...GN, GN_H] },   // Erdhügel mit Nest (dort brütet sie), Wasserloch
     { id: 'forest', sp: ['lemur', 'parrot'], polys: [-4.6, -6.6, -8.6].map((y0) => [[X + 1.0, y0], [X + 14.5, y0], [X + 14.5, RA.y - 0.8], [X + 1.0, RA.y - 0.8]]), layer: 0 },
   ];
   // Ausbau bei Q (PENS in src/collection.js): Stufe 0 ist poly; der Dschungel zwischen den Stufen weicht (cond.below)
@@ -708,7 +724,7 @@ const korridor = (draw = true) => {
   const keep = (tx, ty) => { const v = Math.sin(tx * 127.1 + ty * 311.7) * 43758.5453; return v - Math.floor(v); };   // eigener Zufall, ändert den übrigen Dschungel nicht
   const free = (tx, ty) => (tx > -0.6 && tx < X + 0.6 && ty > -0.6 && ty < Y + 0.6) || arms.some(([x, y, w, d]) => tx > x - 0.6 && tx < x + w + 0.6 && ty > y - 0.6 && ty < y + d + 0.6)
     || Math.hypot((tx + 4.6) / 4.2, (ty - 4.0) / 3.6) < 1 || (tx > 7.6 && tx < 9.8 && ty > -3 && ty < 0)
-    || (tx > -1.6 && tx < 0.2 && ty > 1.6 && ty < 3.8) || (tx > X + 12.3 && tx < X + 14.5 && ty > 0.2 && ty < 1.8);
+    || (tx > -1.6 && tx < 0.2 && ty > 1.6 && ty < 3.8) || (tx > -1.4 && tx < 0.8 && ty > 15.6 && ty < 17.8) || (tx > X + 12.3 && tx < X + 14.5 && ty > 0.2 && ty < 1.8);
   const FF = scene();   // vor den vorderen Glaswänden der Hallen
   const behind = (tx, ty) => tx < 0 || ty < 0 || (tx > X && ty < RA.y) || (ty > Y && tx < LA.x);
   for (let i = 0; i < 1100; i++) {
@@ -716,7 +732,7 @@ const korridor = (draw = true) => {
     if (free(tx, ty)) continue;
     const pen = penAt(tx, ty);
     // Kattas und Papageien (Andre: zu voll): lockerer als früher, damit man die Tiere sieht
-    if (pen && rnd() < (pen.id === 'forest' ? 0.8 : 0.88)) continue;
+    if (pen && rnd() < (pen.id === 'forest' ? 0.8 : pen.id === 'giants' ? 0.95 : 0.88)) continue;
     const r = rnd(), v = Math.floor(rnd() * 4);
     let svg;
     if (!behind(tx, ty)) svg = r < 0.5 ? bigFern(0.6 + rnd() * 0.5) : shrub(0.8 + rnd() * 0.5, v);
@@ -742,6 +758,20 @@ const korridor = (draw = true) => {
     for (let k = 1; k < st.length; k++) { let o = `<path d="M${pts(st[k])}Z M${pts(st[k - 1])}Z" fill="#7FA86B" fill-rule="evenodd"/>`;
       for (let i = 0; i < 14; i++) { const a = rnd() * 6.28, [cx, cy, r, ry] = [[5.9, -5.1, 5.0, 3.3], [5.7, -5.6, 5.8, 3.8]][k - 1]; o += poly(isoCircle(cx + Math.cos(a) * r * 0.92, cy + Math.sin(a) * ry * 0.92, 0.3 + rnd() * 0.4, 0, 6), '#8DB678'); }
       B.putAbs(0, 0, o, { decal: true, foot: null, cond: { pen: 'clearing', min: k } }); } }
+  // Elefantenvogel-Wiese: Erdhügel mit Nest (sortiert mit den Tieren; die Mutter sitzt im Spiel darauf), Schilf am Wasser,
+  // eine Tamarinde wie auf Madagaskar, ein paar Steine
+  { const MAD = require('./madagascar.cjs'), H = GN_H;
+    let m = `<ellipse cx="4" cy="6" rx="84" ry="30" fill="${C.ink}" opacity="0.15"/>`;
+    m += `<path d="M-78 0 C-70 -14 -52 -${H} -30 -${H + 4} L30 -${H + 4} C52 -${H} 70 -14 78 0 C60 22 -60 22 -78 0 Z" fill="#8A6A48"/>`;
+    m += `<path d="M78 0 C70 -14 52 -${H} 30 -${H + 4} L18 -${H} C40 -${H - 6} 56 -10 60 12 C70 8 76 4 78 0 Z" fill="#735638"/>`;
+    m += `<ellipse cx="0" cy="-${H}" rx="54" ry="22" fill="#7FA86B"/><ellipse cx="-6" cy="-${H + 3}" rx="36" ry="13" fill="#8DB678"/>`;
+    for (const [x, y] of [[-48, -14], [-30, -4], [44, -12], [20, 2], [-8, 6]]) m += `<path d="M${x} ${y} l-3 -9 M${x} ${y} l1 -11 M${x} ${y} l5 -8" stroke="#5E8A52" stroke-width="2" stroke-linecap="round"/>`;
+    m += `<g transform="translate(0 -${H}) scale(1.25)">${MAD.nest()}</g>`;
+    B.putT(GN[0], GN[1], m, false, { foot: { c: GN, r: 1.2 } });
+    for (let k = 0; k < 6; k++) { const a = 2.2 + k * 0.32, tx = GW[0] + Math.cos(a) * (GW[2] + 0.3), ty = GW[1] + Math.sin(a) * (GW[3] + 0.25);
+      B.putT(tx, ty, `<path d="M0 0 L-3 -22 M2 0 L3 -26 M-1 0 L-8 -17 M3 0 L9 -18" stroke="#6E8A4A" stroke-width="2" stroke-linecap="round"/><ellipse cx="3" cy="-26" rx="1.8" ry="4.5" fill="#8C5E3C"/>`, k % 2 === 0, { foot: { c: [tx, ty], r: 0.15 } }); }
+    B.putT(-2.4, 13.4, MAD.tamarind(0), false, { foot: { c: [-2.4, 13.4], r: 0.5 } });
+    for (const [tx, ty, k] of [[-7.4, 17.6, 1.1], [-3.6, 20.2, 0.8], [-6.2, 19.2, 0.7]]) B.putT(tx, ty, warmRock(k), k < 1, { foot: { c: [tx, ty], r: 0.5 * k } }); }
   // Tiere im Gehege, einer ganz nah an der Scheibe
   B.putT(5.6, -1.0, fig(dodoFront()), true, SKIP);
   if (draw) { const HP = require('./hippo.cjs'); B.putT(-4.4, 4.2, fig(HP.float(0.3)), false, SKIP); B.putT(-1.8, 1.6, fig(HP.idle(0.2)), true, SKIP); }
@@ -816,7 +846,7 @@ const korridor = (draw = true) => {
   F.putAbs(X + 7.4, RA.y + 0.2, box(X + 7.4, RA.y + 0.2, 2.2, 0.6, 0, 16, '#8C6440', '#7F5A32', '#6F4E31'), box2(X + 7.4, RA.y, X + 9.6, RA.y + 0.8));
   F.putT(X + 8.5, RA.y + 0.5, `<g transform="translate(0 -16)">${bigFern(0.8)}</g>`, false, { foot: null, over: true }); F.putT(X + 7.8, RA.y + 0.5, `<g transform="translate(0 -16)">${fern(1.2)}</g>`, false, { foot: null, over: true });
   F.putAbs(LA.x + 0.2, Y + 3.6, box(LA.x + 0.2, Y + 3.0, 0.7, 3.0, 0, 12, '#B9874F', '#9A6E3E', '#7F5A32') + box(LA.x + 0.3, Y + 3.1, 0.5, 2.8, 12, 5, '#57B3AE', C.teal, C.tealD), box2(LA.x, Y + 3.0, LA.x + 0.9, Y + 6.0));
-  holo(F, X + 6.5, RA.y + 0.7, 'lemur'); holo(F, X + 11.2, RA.y + 0.7, 'parrot');
+  holo(F, X + 6.5, RA.y + 0.7, 'lemur'); holo(F, X + 11.2, RA.y + 0.7, 'parrot'); holo(F, LA.x + 0.9, Y + 11.2, 'ebchick');
 
   // ---- Einrichtung ----
   // Bank vor der Scheibe zum Gehege, Polster, Rückenlehne zum Raum
@@ -847,7 +877,7 @@ const korridor = (draw = true) => {
   if (draw) finish('zuflucht-berg-korridor', [c[0], c[1] - 40, 1280, 720], '#557F4C', g + B.svg() + walls + F.svg() + hallFront + FF.svg(), 'Im Tal: Aufenthaltsbereich im Glaskorridor');
   // Spieldaten: Ivy im Pavillon und in den Hallen; Pflanzen hinter dem Glas: in einem Gehege eigene Bilder, sonst im Hintergrund
   const study = [...studyAt(X + 6.5, RA.y + 0.7, 'lemur'), ...studyAt(X + 11.2, RA.y + 0.7, 'parrot'), ...studyAt(7.0, 0.9, 'dodo'),
-    ...studyAt(10.7, 0.5, 'rail'), ...studyAt(0.9, 6.0, 'hippo', '-x')];
+    ...studyAt(10.7, 0.5, 'rail'), ...studyAt(0.9, 6.0, 'hippo', '-x'), ...studyAt(LA.x + 0.9, Y + 11.2, 'ebchick', '-x')];
   return { id: 'valley', study, sky: '#557F4C', bg: g, jungle: B.items(), glass: walls, room: F.items(), front: hallFront + FF.svg(), pens,
     walk: { rects: [[0.35, 0.35, X - 0.15, Y - 0.15], [X - 0.5, RA.y + 0.4, RE - 0.2, RA.y + RA.d - 0.15], [LA.x + 0.4, Y - 0.5, LA.x + LA.w - 0.15, LE - 0.2]], holes: [] },
     doors: [{ id: 'observe', to: 'observe', zone: [RE - 0.9, RA.y, RE, RA.y + RA.d], spawn: [RE - 1.8, RA.y + RA.d / 2], gate: { plane: 'x', at: RE, u0: RA.y, u1: RA.y + RA.d, h: 100, kind: 'glass', front: true } },
@@ -855,7 +885,8 @@ const korridor = (draw = true) => {
     // Tore in die Gehege (Andre: Gehege begehbar): Schiebetür im Glas, link = Durchgang (Kacheln), Gehegeseite: Koordinate < at
     gates: [{ plane: 'y', at: 0, u0: 7.75, u1: 9.65, h: 88, kind: 'glass', frame: true, pen: 'clearing', link: [7.85, -2.8, 9.55, 0.45] },
       { plane: 'x', at: 0, u0: HG[0], u1: HG[1], h: 88, kind: 'glass', frame: true, pen: 'hippos', link: [-1.3, HG[0] + 0.1, 0.45, HG[1] - 0.1] },
-      { plane: 'y', at: RA.y, u0: X + RA.gap[0], u1: X + RA.gap[1], h: 88, kind: 'glass', frame: true, pen: 'forest', link: [X + RA.gap[0] + 0.1, 0.3, X + RA.gap[1] - 0.1, RA.y + 0.45] }],
+      { plane: 'y', at: RA.y, u0: X + RA.gap[0], u1: X + RA.gap[1], h: 88, kind: 'glass', frame: true, pen: 'forest', link: [X + RA.gap[0] + 0.1, 0.3, X + RA.gap[1] - 0.1, RA.y + 0.45] },
+      { plane: 'x', at: LA.x, u0: Y + LA.gap[0], u1: Y + LA.gap[1], h: 88, kind: 'glass', frame: true, pen: 'giants', link: [LA.x - 1.3, Y + LA.gap[0] + 0.1, LA.x + 0.45, Y + LA.gap[1] - 0.1] }],
     start: [4.0, 2.4], bounds: { x: P(-8, 24)[0] - 100, y: P(-8, -8)[1] - 260, w: P(28, -8)[0] - P(-8, 24)[0] + 200, h: P(28, 24)[1] - P(-8, -8)[1] + 300 } };
 };
 

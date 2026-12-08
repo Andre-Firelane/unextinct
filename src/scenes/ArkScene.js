@@ -432,6 +432,7 @@ export class ArkScene extends RefugeScene {
     cam.pan(H.x, H.y, 1300, 'Sine.easeIn');
     cam.zoomTo(cam.zoom * 3, 1300, 'Sine.easeIn');
     this.time.delayedCall(800, () => cam.fadeOut(500, 255, 255, 255));
-    cam.once('camerafadeoutcomplete', () => this.scene.start('clearing', { card }));
+    // von außen: Ivy wird auf der Plattform vom Rumpf hinuntergelassen (src/scenes/TransitScene.js), dann die Lichtung
+    cam.once('camerafadeoutcomplete', () => this.scene.start('transit', { mode: 'lower', isle: card.isle, next: ['clearing', { card }] }));
   }
 }

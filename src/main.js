@@ -3,9 +3,10 @@ import { ClearingScene } from './scenes/ClearingScene.js';
 import { RefugeScene } from './scenes/RefugeScene.js';
 import { ArkScene } from './scenes/ArkScene.js';
 import { JumpScene } from './scenes/JumpScene.js';
+import { TransitScene } from './scenes/TransitScene.js';
 import { viewZoom } from './view.js';
-import { TEST_MAP } from './maps.js';
-import { startRun, exp } from './expedition.js';
+import { TEST_MAP, pickIsle } from './maps.js';
+import { startRun, exp, rollCards, startClearing } from './expedition.js';
 import { coll, addAnimals, INVENTIONS, seat, built } from './collection.js';
 import { loadSoundList, initUiSounds } from './sound.js';
 
@@ -29,8 +30,12 @@ async function start() {
   game.registry.set('RES', RES);
   window.__game = game;
   // ?map=… spielt eine einzelne Testkarte; sonst beginnt ein Durchlauf mit der Wahl der ersten Lichtung
-  if (TEST_MAP) game.scene.add('clearing', ClearingScene, true);
-  else {
+  // Testkarte: die übrigen Szenen trotzdem anmelden (nach dem Endling geht es von dort direkt in die Zuflucht)
+  if (TEST_MAP) {
+    game.scene.add('clearing', ClearingScene, true);
+    for (const [k, S] of [['refuge', RefugeScene], ['ark', ArkScene], ['jump', JumpScene], ['transit', TransitScene]]) game.scene.add(k, S, false);
+    game.registry.set('depart', () => { game.scene.stop('refuge'); startRun(); game.scene.start('transit', { mode: 'undock', next: ['jump', { dir: 'out' }] }); });
+  } else {
     document.getElementById('loading').classList.add('gone');
     // Aufbruch (Abflug in der Zuflucht, oder beim allerersten Mal gleich): Zeitsprung, dann an Deck der Arche; die erste
     // Lichtung wählt man an der Reling (die türkise Tafel beim Aufbruch gibt es nicht mehr, Andre 7. Dezember 2026)
@@ -38,10 +43,12 @@ async function start() {
     game.scene.add('refuge', RefugeScene, false);
     game.scene.add('ark', ArkScene, false);
     game.scene.add('jump', JumpScene, false);
+    game.scene.add('transit', TransitScene, false);
     const depart = () => {
       game.scene.stop('refuge');
       startRun();
-      game.scene.start('jump', { dir: 'out' });
+      // erst von außen: die Arche holt Ivy am Felsvorsprung ab und legt ab, dann der Zeitsprung
+      game.scene.start('transit', { mode: 'undock', next: ['jump', { dir: 'out' }] });
     };
     game.registry.set('depart', depart);
     // mit geretteten Tieren in die begehbare Zuflucht (src/scenes/RefugeScene.js), ?room=cave usw. startet in einem Abschnitt
@@ -50,6 +57,21 @@ async function start() {
     const ark = new URLSearchParams(location.search).get('ark');
     // ?jump=out oder ?jump=home: nur den Zeitsprung ansehen (danach weiter wie im Spiel)
     const jump = new URLSearchParams(location.search).get('jump');
+    // ?transit=undock, dock oder lower: nur den Übergang von außen ansehen (danach weiter wie im Spiel)
+    const transit = new URLSearchParams(location.search).get('transit');
+    if (transit) {
+      startRun();
+      if (transit === 'lower') {   // wie an der Reling: eine Karte wählen, hinunter, dann auf die Insel
+        const card = rollCards()[0];
+        card.isle = pickIsle(art.maps, card, exp.isles);
+        startClearing(card);
+        game.scene.start('transit', { mode: 'lower', isle: card.isle, next: ['clearing', { card }] });
+      } else {
+        const next = transit === 'dock' ? ['refuge', { section: 'ledge', arrive: true }] : ['jump', { dir: 'out' }];
+        const endling = new URLSearchParams(location.search).has('endling') ? 'elephantbird' : null;   // &endling: Elefantenvogel schaut heraus
+        game.scene.start('transit', { mode: transit, next, endling });
+      }
+    } else
     if (jump) { startRun(); game.scene.start('jump', { dir: jump }); } else
     if (ark) {
       startRun();

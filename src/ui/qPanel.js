@@ -35,7 +35,7 @@ export function openWorkshop(onBack) {
       <span class="price">${ICONS.wissen}<b>${v.price}</b></span><div class="ifoot"><button class="go small" data-b="${v.id}"${st === 'poor' ? ' disabled' : ''}>${t('invBuild')}</button>${st === 'poor' ? `<small>${t('invPoor')}</small>` : ''}</div></div>`;
   };
   const render = () => {
-    const pens = Object.keys(PENS).filter((pen) => PENS[pen].some((sp) => coll.animals.some((a) => a.sp === sp)));
+    const pens = Object.keys(PENS).filter((pen) => INVENTIONS.some((v) => v.pen === pen) && PENS[pen].some((sp) => coll.animals.some((a) => a.sp === sp)));   // ohne Endling-Gehege (nichts auszubauen)
     el.innerHTML = `<div class="route-in ref">
       <h1 class="ref-h">${t('qTitle')}</h1><p class="line">${t('qLine')}</p>
       <div class="invs">${INVENTIONS.filter((v) => !v.pen).map(card).join('')}</div>

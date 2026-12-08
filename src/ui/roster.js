@@ -18,6 +18,7 @@ export class Roster {
       r.innerHTML = `<img src="art/icon-${sp}.svg" alt=""><span class="n"></span>`;
       this.rows.append(r);
     }
+    if (!Object.keys(totals).length) el.style.display = 'none';   // Endling-Lichtung: keine Arten zu zählen
     document.getElementById('ui').append(el);
     this.el = el;
     this.set({});

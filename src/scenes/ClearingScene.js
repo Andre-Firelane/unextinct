@@ -8,8 +8,10 @@ import { Roster } from '../ui/roster.js';
 import { EdgeMarkers } from '../ui/edgeMarkers.js';
 import { CompanionButton } from '../ui/companion.js';
 import { Robo } from '../robo.js';
+import { ElephantBird, ENDLING_TEST } from '../endling.js';
 import { MAPS, TEST_MAP, TEST_ISLE, clearingConfig, pickIsle } from '../maps.js';
 import { exp, startClearing, finishClearing, runOver, startRun, variantOdds, gain, GAIN, jumpCost } from '../expedition.js';
+import { addAnimals } from '../collection.js';
 import { Tank } from '../ui/tank.js';
 import { Finds, DIG_T } from '../finds.js';
 import { showRunDone } from '../ui/routePanel.js';
@@ -19,6 +21,7 @@ import { Rain, Fog, pickWeather, RAIN_NOISE, FOG_SEE } from '../weather.js';
 import { bonus } from '../supply.js';
 import { toldMap, tellOnce } from '../told.js';
 import { SupplyDrop } from '../supplyDrop.js';
+import { LineNoise } from '../lineNoise.js';
 import { openSupply, BoniBar } from '../ui/supplyPanel.js';
 import { preloadSounds, loadBigSounds, sfx, step, Loop, callAt, ANIMAL_SOUND } from '../sound.js';
 
@@ -256,6 +259,7 @@ export class ClearingScene extends Phaser.Scene {
     if (cfg.parrots) rolls.parrot = cfg.parrots * PAR_N;
     const kinds = new Set(['girl', 'robo', 'fx', 'tile', 'prop', 'prof', ...Object.keys(rolls)]);
     if (cfg.monkeys) kinds.add('macaque');
+    if (ENDLING_TEST || cfg.endling) kinds.add('elephantbird');   // Endling (src/endling.js), ?endling: zum Ansehen auf jeder Lichtung
     this.variantQueue = null;
     const queue = {};
     for (const [sp, n] of Object.entries(rolls)) {
@@ -340,7 +344,7 @@ export class ClearingScene extends Phaser.Scene {
       img.setDepth(p.y);
       if (p.high) img.setY(p.y - this.E).setDepth(p.y + 34);    // auf dem Plateau
       if (p.kind === 'palm') { img.phase = Math.floor((p.phase || 0) * 24); this.palms.push(img); }
-      if (p.kind === 'ebony') { img.base = { x: p.x, y: p.y }; this.trees.push(img); }
+      if (p.kind === 'ebony' || p.kind === 'baobab' || p.kind === 'tamarind') { img.base = { x: p.x, y: p.y }; this.trees.push(img); }
       if (p.block) this.blocks.push({ x: p.x + p.block.x, y: p.y + p.block.y, r: p.block.r });
       // hohes Gras: Büschel nach Kachel gemerkt (Rascheln, wenn jemand hindurchläuft; leichter Wind)
       if (p.kind === 'tallgrass') {
@@ -368,6 +372,7 @@ export class ClearingScene extends Phaser.Scene {
     this.species = (sp) => SPECIES[sp];
     this.robo = new Robo(this, CS, FPS);
     this.robo.tutorial = this.mapId === 'tutorial';
+    this.endling = this.cfg.endling ? new ElephantBird(this, CS, FPS, this.isl.spots.endling) : ENDLING_TEST ? new ElephantBird(this, CS, FPS) : null;
     // Tiere
     this.animals = ANIMALS.map((a, i) => this.withVariant({
       i, sp: a.sp, S: SPECIES[a.sp], x: a.x, y: a.y, home: { x: a.x, y: a.y }, state: 'wild', back: false, mirror: !!a.mirror,
@@ -465,6 +470,7 @@ export class ClearingScene extends Phaser.Scene {
     this.dropT = null;                  // Sekunden bis zur Ansage
     this.boniBar = new BoniBar(this.roster.el);
     // Tank der Arche oben rechts (nur im Durchlauf): Zeitenergie und die Kosten des nächsten Sprungs
+    this.lineNoise = new LineNoise(this, { ALERT_T, CS, RAIN_NOISE });   // die Schlange macht Lärm (src/lineNoise.js)
     this.tank = this.card ? new Tank(exp.energy, jumpCost(exp.step + 2), exp.amber) : null;   // + Bernstein im Rucksack   // exp.step + 1 ist diese Lichtung
     // Durchlauf abbrechen (src/ui/abort.js), jederzeit: Knopf unter dem Tank oder Esc
     this.abortBtn = this.card ? new AbortButton(() => this.askAbort()) : null;
@@ -632,7 +638,7 @@ export class ClearingScene extends Phaser.Scene {
       if (moved > 0.3 && !m.lift && this.tallAt(m.x, m.y)) this.rustle(m.x, m.y);
       if (moved > 0.3 && m.sp === 'hippo' && !this.inWater(m) && this.tallAt(m.x, m.y)) this.flatten(m);
     }
-    const v = this.cameras.main.worldView, t = this.time_;
+    const v = this.cameras.main.worldView, t = this.time_, savanna = this.isl.tallColor === 'savanna';
     for (const img of this.grassImgs) {
       if (img.x < v.x - 40 || img.x > v.right + 40 || img.y < v.y - 10 || img.y > v.bottom + 70) continue;
       // platt getreten (Schneise): schnell flach, richtet sich langsam wieder auf
@@ -640,6 +646,15 @@ export class ClearingScene extends Phaser.Scene {
       if (img.fk !== want) {
         img.fk = want < img.fk ? Math.max(want, img.fk - dt * 5) : Math.min(want, img.fk + dt * 0.6);
         img.setScale(img.sx0 * (1 + 0.25 * (1 - img.fk)), img.sy0 * img.fk);
+      }
+      // sehr hohes Gras (Madagaskar, anderthalbmal so hoch wie Ivy): Büschel vor ihr werden durchsichtig, sonst
+      // verschwände sie darin (plan.md 4.8). Vor dem Elefantenvogel bleibt es dicht: von ihm sieht man nur Kopf und Hals.
+      // Das Riesenei des Elefantenvogels (Phase 2) bekommt denselben durchsichtigen Streifen, sonst ist es im Gras unsichtbar.
+      if (savanna) {
+        const front = (p, w) => { const dx = img.x - p.x, dy = img.y - p.y; return dy > -4 && dy < 104 && Math.abs(dx) < w; };
+        const egg = this.endling && this.endling.egg;
+        const want = front(this.girl, 50) || (egg && front(egg, 40)) ? 0.28 : 1;
+        if (img.alpha !== want) img.setAlpha(Math.abs(want - img.alpha) < 0.02 ? want : img.alpha + (want - img.alpha) * Math.min(1, dt * 8));
       }
       let a = 0.028 * Math.sin(t * 1.3 + img.ph);
       if (img.rT > 0) { img.rT = Math.max(0, img.rT - dt); a += 0.13 * Math.sin(t * 31 + img.ph) * (img.rT / 0.7); }
@@ -668,9 +683,11 @@ export class ClearingScene extends Phaser.Scene {
         const now = Math.hypot(a.x - who.x, (a.y - who.y) * 2), next = Math.hypot(a.x - x, (a.y - y) * 2);
         if (next < a.S.block * CS * 2 && next < now) return false;     // weg von ihr geht immer
       }
+      if (this.endling && this.endling.blocks(who, x, y)) return false;
     }
     return true;
   }
+  liftCenter() { return LIFT; }
   inLift(p, f = 0.78) { return Math.abs(p.x - LIFT.x) / LIFT_W + Math.abs(p.y - LIFT.y) / LIFT_H < f; }
   // nah genug am Tor (Abstand zur Torlinie), um durch die Reling zu gehen
   atGate(p) {
@@ -925,8 +942,9 @@ export class ClearingScene extends Phaser.Scene {
       if (this.ramp >= 1) {
         this.phase = 'play';
         // Versorgungskapsel gleich zu Beginn (Funk kommt nach der Begrüßung): im Durchlauf nur mit der Kapsel-Karte
-        if (!this.card || this.card.reward === 'drop') this.dropT = DROP_AFTER;
-        this.time.delayedCall(150, () => { radio(this.introText()); if (this.rain && tellOnce('rain')) radio(t('rain')); if (this.fog && tellOnce('fog')) radio(t('fog')); });
+        if ((!this.card || this.card.reward === 'drop') && !this.cfg.endling) this.dropT = DROP_AFTER;   // nicht auf der Endling-Lichtung
+        // Endling-Lichtung: die Ankunftsszene (src/endling.js) funkt selbst, zu ihrer Zeit
+        this.time.delayedCall(150, () => { if (!this.cfg.endling) radio(this.introText()); if (this.rain && tellOnce('rain')) radio(t('rain')); if (this.fog && tellOnce('fog')) radio(t('fog')); });
         // Wetter-Boni der Crew beim Ankommen: Skink bei Sonne, Wetterfest bei Regen oder Nebel
         if (this.tank) {
           const b = exp.boni, sunny = this.wid === 'sun' || this.wid === 'changeable';
@@ -937,6 +955,8 @@ export class ClearingScene extends Phaser.Scene {
     } else if (this.phase === 'close') {
       this.ramp = Math.max(0, 1 - this.phaseT / RAMP_T);
       if (this.ramp <= 0) { this.phase = 'rise'; this.phaseT = 0; }
+    } else if (this.phase === 'play' && this.endling && this.endling.hold) {
+      this.idleGirl(dt);                // Ankunftsszene des Endlings: Ivy steht still und schaut
     } else if (this.phase === 'play') {
       this.updateKeys();
       this.updateQuiet(dt);
@@ -950,7 +970,8 @@ export class ClearingScene extends Phaser.Scene {
       if (p >= 1 && this.phase === 'rise') {
         this.phase = 'done';
         // im Durchlauf geht es oben gleich weiter zur Wahl der nächsten Lichtung (nach der letzten: Schlusstafel)
-        if (this.card) this.nextRoute();
+        if (this.endlingCaught()) this.endlingHome();
+        else if (this.card) this.nextRoute();
         else radio(t('aboard', this.followers.length), () => this.showDone());
       }
     }
@@ -962,6 +983,7 @@ export class ClearingScene extends Phaser.Scene {
     this.belt.el.style.display = this.phase === 'play' ? '' : 'none';
     this.updateWeather(dt);
     this.updateAnimals(dt);
+    if (this.endling) this.endling.update(dt);
     this.robo.update(dt);
     this.drop.update(dt);
     this.drop.draw();
@@ -970,6 +992,7 @@ export class ClearingScene extends Phaser.Scene {
     this.companion.set(this.robo.charge, this.robo.goal === 'round');
     this.updateGrass(dt);
     this.draw(dt);
+    if (this.endling) this.endling.draw();
     this.drawLife(dt);
     this.updateActionCard();
     this.updateEdgeMarkers();
@@ -1007,6 +1030,8 @@ export class ClearingScene extends Phaser.Scene {
     if (this.phase === 'play' && !this.seq) {
       const a = this.readyNear;
       if (a) st = { label: this.recorded[a.sp] ? 'actPlay' : 'actRecord', active: true, icon: 'recorder' };
+      else if (this.endling && this.endling.canRecord()) st = { label: 'actRecord', active: true, icon: 'recorder' };   // Endling: Teil seines Rufs
+      else if (this.endling && this.endling.canOffer()) st = { label: 'actOffer', active: true, icon: 'hand' };          // Endling bei Nacht
       else if (this.parrotStage()) st = { label: 'actPlayFor', active: true, icon: 'recorder' };
       else if (this.parrotStage(true)) st = { label: 'actNeedCall', active: false, icon: 'recorder' };   // noch kein Ruf zum Vorspielen
       else if (this.findNear) st = { label: 'actDig', active: true, icon: 'dig' };
@@ -1028,12 +1053,14 @@ export class ClearingScene extends Phaser.Scene {
 
   updateGirl(dt) {
     const g = this.girl;
-    const locked = this.seq && this.seq.type !== 'record';
+    const rec = this.seq && (this.seq.type === 'record' || this.seq.type === 'endRec' || this.seq.type === 'endOffer');
+    const locked = this.seq && !rec;
     const dir = locked ? null : this.inputDir();
-    if (dir && this.seq && this.seq.type === 'record') this.seq = null;     // weggehen bricht das Aufnehmen ab
+    if (dir && rec) { if (this.seq.type === 'endRec') this.endling.recordStop(); if (this.seq.type === 'endOffer') this.endling.offerStop(); this.seq = null; }   // weggehen bricht das Aufnehmen ab
     let moved = 0;
     if (dir) {
-      moved = this.move(g, dir.x * SPEED * speedK() * dt, dir.y * SPEED * speedK() * dt);
+      const eggK = this.endling ? this.endling.speedK() : 1;   // Riesenei schieben: langsamer
+      moved = this.move(g, dir.x * SPEED * speedK() * eggK * dt, dir.y * SPEED * speedK() * eggK * dt);
       if (moved < 0.2 && this.target) {
         this.blockedT += dt;
         if (this.blockedT > 0.25) {
@@ -1118,6 +1145,16 @@ export class ClearingScene extends Phaser.Scene {
       if (this.finds && !exp.toldFind && this.phase === 'play' && this.finds.closeTo(g, 110)) { exp.toldFind = true; radio(t('findIntro')); }
       if (touched) a = touched;                                   // Ruf schon aufgenommen: dagegenlaufen genügt
       else if (near && (action || arrived)) a = near;             // sonst bewusst: Aktionstaste oder antippen
+      else if (action && this.endling && this.endling.canRecord()) {   // Endling: einen Teil seines Rufs aufnehmen
+        this.target = null; this.tapAnimal = null; this.route = [];
+        this.seq = { type: 'endRec', t: 0 };
+        return;
+      }
+      else if (action && this.endling && this.endling.canOffer()) {    // Endling bei Nacht: Hand hinhalten, er schnuppert
+        this.target = null; this.tapAnimal = null; this.route = [];
+        this.seq = { type: 'endOffer', t: 0 };
+        return;
+      }
       else if (spot && action) {                                  // Fundstelle: graben
         this.target = null; this.tapAnimal = null; this.route = [];
         this.seq = { type: 'dig', f: spot, t: 0 };
@@ -1165,6 +1202,19 @@ export class ClearingScene extends Phaser.Scene {
         if (!exp.toldAmber) { exp.toldAmber = true; radio(t('findAmber')); }
         else if (found.kind === 'amberInsect') radio(t('findInsect'));
       }
+      return;
+    }
+    if (s.type === 'endOffer') {
+      this.faceGirlTo(this.endling);
+      if (g.anim !== 'reach') { g.anim = 'reach'; g.frame = 0; }
+      g.frame = Math.min(14, g.frame + dt * FPS);          // Arm ausgestreckt halten
+      if (this.endling.offerStep()) { this.seq = null; g.anim = 'idle'; g.frame = 0; }
+      return;
+    }
+    if (s.type === 'endRec') {
+      this.faceGirlTo(this.endling);
+      g.anim = 'record'; g.frame += dt * FPS;
+      if (this.endling.recordStep(dt)) { this.seq = null; g.anim = 'idle'; g.frame = 0; }   // fertig oder Schrei vorbei
       return;
     }
     if (s.type === 'perform') {
@@ -1351,7 +1401,10 @@ export class ClearingScene extends Phaser.Scene {
     this.onLiftStill += dt;
     if (!this.leftLift) return;
     // Noch nicht alle gefangen: Rückfrage, ob sie trotzdem hochfahren will (einmal je Betreten der Plattform)
-    if (this.followers.length < this.needed() && !this.leaveAnyway) {
+    // Endling-Lichtung: ohne den Endling an Bord ist auch noch nicht alles geschafft
+    const endlingMissing = this.endling && this.endling.spots && !this.endling.aboard;
+    if (endlingMissing && (this.endling.phase === 'done' || this.endling.given)) return;   // er bringt ihr gerade das Ei: nicht fragen
+    if ((this.followers.length < this.needed() || endlingMissing) && !this.leaveAnyway) {
       if (this.onLiftStill > 0.9 && !this.hintGiven) {
         this.hintGiven = true;
         this.target = null; this.route = [];
@@ -1362,7 +1415,7 @@ export class ClearingScene extends Phaser.Scene {
       }
       return;
     }
-    const ready = this.followers.every((a) => dist(a, this.liftSpot(a)) < 3);
+    const ready = this.followers.every((a) => dist(a, this.liftSpot(a)) < 3) && (!this.endling || !this.endling.spots || !endlingMissing || this.leaveAnyway);
     if (ready && this.onLiftStill > 0.6) {
       this.phase = 'close'; this.phaseT = 0; this.target = null;
       if (this.tank && this.followers.length >= this.needed()) this.addEnergy(this.girl, GAIN.complete + exp.boni.completePlus, 'complete');   // + Gründlich
@@ -1441,6 +1494,7 @@ export class ClearingScene extends Phaser.Scene {
     this.updateMonkeys(dt);
     this.updateFlocks(dt);
     this.updateLure(dt);
+    this.lineNoise.update(dt);
   }
 
   // ---------- Krach ----------
@@ -3152,6 +3206,7 @@ export class ClearingScene extends Phaser.Scene {
     this.drawMonkeys();
     this.drawBatShade();
     this.drawNoise(dt);
+    this.lineNoise.draw(dt);
     this.drawAlerts();
     // Futterblase über dem Kopf: zeigt, warum ein Tier losläuft (Dodo, Makak)
     for (const a of [...this.animals, ...(this.monkeys || [])]) {
@@ -3433,6 +3488,33 @@ export class ClearingScene extends Phaser.Scene {
       clearRadio();
       this.scene.start('jump', { dir: 'home' });   // Heimfliegen: Zeitsprung zurück in die Gegenwart
     }, () => { this.asking = false; this.scene.resume(); this.input.keyboard.resetKeys(); });
+  }
+
+  endlingCaught() { return !!(this.endling && this.endling.spots && this.endling.given && this.endling.aboard); }
+  // Er hat Ivy sein Ei gegeben (plan.md 4.8): Schnitt (abblenden), Ivy und das Ei stehen schon auf der Plattform, es geht hoch
+  endlingCut() {
+    if (this.phase !== 'play') return;
+    const cam = this.cameras.main, g = this.girl, L = LIFT;
+    this.phase = 'cut'; this.target = null; this.route = [];
+    cam.fadeOut(700, 0, 0, 0);
+    cam.once('camerafadeoutcomplete', () => {
+      g.x = L.x - 12; g.y = L.y + 4; g.back = false; g.mirror = true; g.trail = [];
+      this.endling.eggToLift();
+      this.camTarget.x = g.x; this.camTarget.y = g.y - 40 * CS;   // die Kamera springt mit zum Aufzug
+      cam.fadeIn(800, 0, 0, 0);
+      this.time.delayedCall(1400, () => { this.phase = 'close'; this.phaseT = 0; });
+    });
+  }
+  // Endling-Ei an Bord (Andre, 8. Dezember 2026): der Durchlauf ist zu Ende, nicht mehr an Deck, sondern direkt in die Zuflucht.
+  // Das Ei kommt ins Nest seines Geheges (übrige Energie verfällt). Ohne Durchlauf (?map=madagascar) wird es auch gespeichert.
+  endlingHome() {
+    const bird = { sp: 'elephantbird', variant: null, tier: null };
+    if (this.card) finishClearing([...this.followers.map((a) => ({ sp: a.sp, variant: a.variant || null,
+      tier: a.variant ? this.art.variants[a.sp][a.variant].tier : null })), bird]);
+    else addAnimals([bird]);
+    radio(t('endlingHome'), () => {
+      this.scene.pause(); clearRadio();
+      this.scene.start('jump', { dir: 'home' }); });
   }
 
   // Im Durchlauf: Lichtung abschließen und die nächste wählen (türkise Tafel), nach der letzten die Schlusstafel

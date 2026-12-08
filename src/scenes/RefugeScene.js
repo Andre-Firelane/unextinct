@@ -11,7 +11,7 @@ import { radio, clearRadio } from '../ui/radio.js';
 import { lookOf as lookOfR } from '../looks.js';
 import { setAction, removeAction } from '../ui/actionHint.js';
 import { t } from '../text.js';
-import { arrivals, byId, coll, ensureVariants, FIELD, study, studyLeftOf, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, NAME_MAX, takeLevelUps, rById } from '../collection.js';
+import { arrivals, byId, coll, ensureVariants, FIELD, study, studyLeftOf, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, NAME_MAX, takeLevelUps, rById, isEndling, takeHatched } from '../collection.js';
 import { openRefuge, openArrivals, openSpecies } from '../ui/refugePanel.js';
 import { tellOnce } from '../told.js';
 import { WissenHud } from '../ui/wissen.js';
@@ -26,9 +26,12 @@ const PAD = 0.14;                       // Abstand zu Möbeln (Kacheln)
 const SPX = {
   dodo: { v: 22, extra: 'eat' }, tortoise: { v: 9, extra: 'eat' }, skink: { v: 12, extra: 'doze' }, rail: { v: 26 },
   lemur: { v: 22, extra: 'sun' }, hippo: { v: 15, extra: 'graze' }, parrot: { fly: true }, flyingfox: { roost: true },
+  elephantbird: { v: 20, extra: 'eat' },   // Endling (plan.md 4.8), eigene Wiese im Tal
+  ebchick: { v: 24, extra: 'eat' },        // seine Küken (ab dem 2. Fang)
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
-  parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'] };   // joy, hide, run …: Freude und Spielen
+  parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
+  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'] };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
@@ -101,6 +104,7 @@ export class RefugeScene extends Phaser.Scene {
     const sheets = new Set(['girl-idle', 'girl-idleBack', 'girl-walk', 'girl-walkBack', 'girl-reach', 'girl-record']);
     const looks = this.looksHere(art, sec);
     for (const lk of looks) for (const k of Object.keys(art.sheets)) if (k.startsWith(`w${lk}-`)) sheets.add(k);
+    if (this.eggsHere().length) sheets.add('elephantbird-eggRoll');
     for (const a of this.animalsHere()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', ...(ANIMS[a.sp] || [])]) sheets.add(`${a.vk}-${k}`);
     // Ankunft auf dem Felsvorsprung: die neu geretteten Tiere (und ein Forscher, der sie abholt)
     if (this.arriveScene()) {
@@ -187,6 +191,7 @@ export class RefugeScene extends Phaser.Scene {
     this.leaving = false;
 
     this.setupAnimals();
+    this.setupEggs();
     this.setupWorkers();
     this.setupResearchers();
     this.setupKeeper();
@@ -252,6 +257,9 @@ export class RefugeScene extends Phaser.Scene {
   }
   // was nach dem Betreten zuerst passiert
   intro() {
+    // Eier vom letzten Mal sind geschlüpft (beginStay): Prof. Noah sagt es an, nach dem Übrigen
+    const hatched = this.arrive ? takeHatched() : 0;
+    if (hatched) this.time.delayedCall(1500, () => radio(t('ebHatched', hatched)));
     if (this.arriveScene()) this.setupArrival();
     else if (coll.arrivals.length) this.time.delayedCall(300, () => this.openArrivals());
     else if (coll.levelUps.length) this.time.delayedCall(400, () => this.tellLevelUps());
@@ -481,7 +489,7 @@ export class RefugeScene extends Phaser.Scene {
     this.food = this.food || {};
     this.food[penId] = fp;
     for (const a of this.animals) {
-      if (a.pen.id !== penId || a.mode === 'roost') continue;
+      if (a.pen.id !== penId || a.mode === 'roost' || a.mode === 'brood') continue;
       a.excited = true;
       let goal = null;
       for (let k = 0; k < 40 && !goal; k++) {
@@ -755,6 +763,26 @@ export class RefugeScene extends Phaser.Scene {
   }
 
   // ---------- Tiere ----------
+  // Eier des Elefantenvogels (ab dem 2. Fang), die noch nicht geschlüpft sind: liegen im Nest seines Geheges
+  eggsHere() {
+    const pen = (this.secNow().pens || []).find((q) => q.sp.includes('ebchick'));
+    return pen ? coll.animals.filter((a) => a.sp === 'ebchick' && a.egg).map((a) => ({ ...a, pen })) : [];
+  }
+  setupEggs() {
+    const eggs = this.eggsHere();
+    if (!eggs.length) return;
+    // im Nest auf dem Erdhügel (pen.nest: Mitte, Höhe), sonst in der Mitte des Geheges
+    const pen = eggs[0].pen, xs = pen.poly.map((q) => q[0]), ys = pen.poly.map((q) => q[1]);
+    const c = pen.nest ? toW(pen.nest[0], pen.nest[1]) : toW((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2);
+    const H = pen.nest ? pen.nest[2] : 0, base = (pen.layer === 2 ? D.pen2 : D.pen0), m = this.S['elephantbird-eggRoll'];
+    eggs.forEach((e, i) => {
+      const x = c.x + (i - (eggs.length - 1) / 2) * 15, y = c.y + 12 + (i % 2) * 3;   // vor ihr (Tiefe), oben im Nest (Bild)
+      this.add.image(x, y - H, 'elephantbird-eggRoll', 0).setScale(1.5 * CS / this.RES).setOrigin(m.FX / m.CW, m.FY / m.CH).setDepth(base + y);
+    });
+    // die Mutter sitzt darauf (Eier schauen vorn heraus); hop hebt sie auf den Hügel
+    const mom = this.animals.find((a) => a.sp === 'elephantbird');
+    if (mom) { mom.mode = 'brood'; mom.x = c.x + 6; mom.y = c.y + 8; mom.hop = -H - 8; mom.back = false; mom.mirror = false; mom.frame = Math.random() * 48; }
+  }
   setupAnimals() {
     this.animals = this.animalsHere().map((a, i) => {
       const pen = a.pen, S = SPX[a.sp] || { v: 18 };
@@ -797,6 +825,7 @@ export class RefugeScene extends Phaser.Scene {
     const S = a.S;
     if (a.script) { if (!a.holdFrame) a.frame += dt * FPS; return; }   // spielt gerade mit Ivy (playWith)
     if (a.mode === 'roost') { a.anim = 'sleep'; a.frame += dt * FPS; return; }
+    if (a.mode === 'brood') { a.anim = 'sit'; a.frame += dt * FPS; return; }   // Elefantenvogel brütet auf seinen Eiern
     if (a.mode === 'fly') {
       a.ft += dt / a.fd;
       const k = Math.min(1, a.ft);
@@ -910,7 +939,7 @@ export class RefugeScene extends Phaser.Scene {
       this.updateAnimal(a, dt);
       // Tiere im Gehege rufen ab und zu (alle 12–30 s, leiser je weiter weg; Schildkröte nicht)
       const snd = a.sp !== 'tortoise' && ANIMAL_SOUND[a.sp];
-      if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6 }); a.sndT = 12 + Math.random() * 18; }
+      if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6 }); a.sndT = (a.sp === 'elephantbird' ? 40 : 12) + Math.random() * 18; }
       this.show(a.img, this.sheet(a, a.anim), a.frame, a.mirror);
       const base = this.animalDepth(a);
       a.img.setPosition(a.x + (a.img.flipOff || 0), a.y + a.hop).setDepth(base);
@@ -979,7 +1008,7 @@ export class RefugeScene extends Phaser.Scene {
     this.needT = rand(6, 12);
     for (const pen of this.sec.pens) {
       if (this.animals.some((a) => a.need && a.pen.id === pen.id) || Math.random() < 0.35) continue;
-      const list = this.animals.filter((a) => a.pen.id === pen.id && !a.S.roost && !a.excited && a.mode !== 'fly' && !this.inWater(a) && needOpen(a.id));
+      const list = this.animals.filter((a) => a.pen.id === pen.id && !a.S.roost && a.mode !== 'brood' && !a.excited && a.mode !== 'fly' && !this.inWater(a) && needOpen(a.id));
       if (!list.length) continue;
       const a = list[Math.floor(Math.random() * list.length)];
       // Spielen: Flusspferd nur mit Teich im Gehege
@@ -1173,6 +1202,21 @@ export class RefugeScene extends Phaser.Scene {
       const t0 = this.time.now;
       while (this.time.now - t0 < 1400) { const q = top(); b.setPosition(q.x, q.y).setDepth(a.img.depth + 1); await this.wait(30); }
       this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
+    } else if (sp === 'ebchick') {
+      // Ball rollen: das Küken rennt hinterher, schubst ihn und freut sich
+      const p = this.spotNear(a, a, 60, 90, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 40, y: a.y };
+      const b = this.toy('ball', hand().x, hand().y); this.toyDepth(b, a);
+      await new Promise((r) => this.tweens.add({ targets: b, x: p.x, y: p.y, duration: 900, ease: 'Quad.out', onUpdate: () => this.toyDepth(b, a), onComplete: r }));
+      await this.walkTo(a, { x: p.x - (p.x > a.x ? 8 : -8), y: p.y }, 70, true);
+      a.mirror = p.x > a.x; await this.loopAnim(a, 'joy', 1000);
+      this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
+    } else if (sp === 'elephantbird') {
+      // wie in der Nacht auf Madagaskar: Ivy hält die Hand hin, er kommt, senkt den Kopf und schnuppert, dann Freude
+      g.anim = 'reach'; g.frame = 0; g.hold = true;
+      const side = g.x < a.x ? 1 : -1, spot = { x: g.x + side * 62 * CS, y: g.y - 2 };
+      if (this.okFor(a, spot.x, spot.y)) await this.walkTo(a, spot, 30);
+      a.back = false; a.mirror = g.x > a.x;
+      await this.loopAnim(a, 'sniff', 2600);
     } else if (sp === 'parrot') {
       // Ivy pfeift mit dem Rekorder, der Papagei pfeift es nach
       g.anim = 'record'; g.frame = 0; g.loop = true;
@@ -1265,10 +1309,10 @@ export class RefugeScene extends Phaser.Scene {
   // Ein Forscher kommt aus der Tür zum Tal und wartet vor dem Kreis. Dann die Tafel (behalten oder abgeben); danach laufen
   // die behaltenen Tiere hintereinander durch die Tür zum Tal, der Forscher hinterher; die abgegebenen fahren mit der
   // Plattform wieder hinauf zur Arche, auf dem Weg zur Partner-Zuflucht.
-  arriveScene() { return this.arrive && this.secId === 'ledge' && coll.arrivals.length > 0; }
+  arriveScene() { return this.arrive && this.secId === 'ledge' && this.arrivers().length > 0; }
   arrivers() {
     const art = this.registry.get('art');
-    return arrivals().map((a) => {
+    return arrivals().filter((a) => !a.egg).map((a) => {   // Eier kommen nicht mit herunter, sie liegen gleich im Nest
       const v = a.variant && art.variants[a.sp] && art.variants[a.sp][a.variant];
       return { id: a.id, sp: a.sp, vk: v ? a.sp + a.variant : a.sp, size: v ? v.size || 1 : 1 };
     });
@@ -1398,7 +1442,12 @@ export class RefugeScene extends Phaser.Scene {
   openArrivals() {
     this.panelOpen = true; this.target = null;
     setAction(null);
-    openArrivals(() => { this.panelOpen = false; this.markLetters(); this.tellLevelUps(); if (this.arr) this.arrivalGo(); });
+    const endling = arrivals().some(isEndling);
+    openArrivals(() => {
+      this.panelOpen = false; this.markLetters();
+      if (endling && tellOnce('endlingArrived')) radio(t('endlingArrived'));   // erster Endling: +1 Forscherplatz
+      this.tellLevelUps(); if (this.arr) this.arrivalGo();
+    });
   }
   // Forscher aufgestiegen (Erfahrung, plan.md 3b.12): Prof. Noah sagt es an
   tellLevelUps() {

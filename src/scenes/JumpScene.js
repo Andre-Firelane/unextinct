@@ -30,7 +30,8 @@ export class JumpScene extends Phaser.Scene {
   constructor() { super('jump'); }
   init(data) {
     this.dir = data.dir === 'home' ? 'home' : 'out';
-    this.next = data.next || (this.dir === 'home' ? ['refuge', { section: 'ledge', arrive: true }] : ['ark', { section: 'deck', first: true }]);
+    // heim: erst das Anlegen am Berg von außen (src/scenes/TransitScene.js), dann die Ankunft auf dem Felsvorsprung
+    this.next = data.next || (this.dir === 'home' ? ['transit', { mode: 'dock', next: ['refuge', { section: 'ledge', arrive: true }] }] : ['ark', { section: 'deck', first: true }]);
     this.t = 0; this.done = false; this.warped = false;
   }
   preload() {
@@ -78,6 +79,7 @@ export class JumpScene extends Phaser.Scene {
     this.humK = -1;
     loadBigSounds(this);
     this.events.once('shutdown', () => { this.scale.off('resize', this.layout, this); this.hum.stop(); });
+    this.cameras.main.fadeIn(350, 255, 255, 255);   // vorher (Ablegen am Berg) weiß abgeblendet
     this.layout();
     this.draw();
     window.__state = this; this.phase = 'play';   // für tools/screenshot.cjs (t setzen, um Zeitpunkte anzusehen)
@@ -168,3 +170,5 @@ export class JumpScene extends Phaser.Scene {
     this.tweens.add({ targets: this.flash, fillAlpha: 1, duration: 220, onComplete: go });
   }
 }
+
+export { SKY, mix };

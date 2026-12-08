@@ -34,7 +34,7 @@ const TRAIT_LV = { normal: [0.85, 0.15, 0], rare: [0.65, 0.30, 0.05], epic: [0.4
 
 // Fachgebiete (plan.md 3b.4)
 export const FIELD = { tortoise: 'reptiles', skink: 'reptiles', dodo: 'birds', rail: 'birds', parrot: 'birds',
-  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals' };
+  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals', elephantbird: 'birds', ebchick: 'birds' };
 export const FIELDS = ['reptiles', 'birds', 'mammals'];
 // Forscher (plan.md 3b.10, 3b.12, Schätzwerte): Punkte am Anfang und höchstens, je Seltenheit; Prof. Noah ist Generalist
 // (field null) mit 2, höchstens 5. Erfahrung = Lichtungen, auf denen er mitfuhr; an den Schwellen XP_STEPS +1 Punkt.
@@ -45,12 +45,22 @@ export const XP_STEPS = [5, 15, 30];
 export const maxPoints = (r) => (r.id === 'ez' ? EZ_MAX : R_MAX[r.tier]);
 // nächste Schwelle (null: schon am Höchstwert oder alle Schwellen erreicht)
 export const nextXp = (r) => (r.points >= maxPoints(r) ? null : XP_STEPS.find((s) => s > (r.xp || 0)) ?? null);
-export const SEATS = 3;                                   // Plätze auf der Arche: einer von Anfang an, zwei baut Q (INVENTIONS)
+export const SEATS = 4;                                   // Plätze auf der Arche: einer von Anfang an, zwei baut Q (INVENTIONS), einer kommt mit dem ersten Endling-Ei
+// Endlinge (plan.md 4.8, Andre 8. Dezember 2026): der Letzte seiner Art bleibt draußen, man trifft ihn bei jeder Jagd wieder.
+// Hat er Ivy vertraut, gibt er ihr sein Ei mit. Es kommt ins Nest seines Geheges in der Zuflucht und schlüpft bei der nächsten
+// Rückkehr (laid = Besuch, in dem es ankam). Küken bleiben immer (nicht abgeben, keinem Forscher geben). Das erste Ei schaltet
+// einen weiteren Forscherplatz frei.
+export const ENDLINGS = ['elephantbird'];
+const YOUNG = { elephantbird: 'ebchick' };
+export const isEndling = (a) => !!a && (ENDLINGS.includes(a.sp) || Object.values(YOUNG).includes(a.sp));
+const hasYoung = (sp, c = coll) => c.animals.some((a) => a.sp === YOUNG[sp]);
+const endlingSeats = (c) => (hasYoung('elephantbird', c) ? 1 : 0);
 
 // Wissen (plan.md 7.0): Forscher studieren die Tiere der Zuflucht. Fester Vorrat je Rückkehr: jedes Tier bringt einmal
 // Wissen (normal 1, selten 3, episch 6; passt das Fachgebiet des Forschers, doppelt). Was beim Aufbruch übrig ist, wird bei
 // der nächsten Rückkehr gutgeschrieben (Notizbuch-Stapel).
 export const STUDY = { normal: 1, rare: 3, epic: 6 };
+const studyGain = (a) => (a.egg ? 0 : STUDY[a.tier]);   // Eier bringen noch kein Wissen, Küken wie normale Tiere
 // Erfindungen bei Q (Werkstatt), bezahlt mit Wissen. needs: erst nach dieser. tank: Zeitkern +n, seat: Platz auf der Arche
 export const INVENTIONS = [
   { id: 'core1', price: 15, tank: 2 },
@@ -61,17 +71,18 @@ export const INVENTIONS = [
 // Gehege der Zuflucht (Abschnittsdaten in stil-tests/zuflucht-berg.cjs): je Art zeigt ein Gehege nur die besten Tiere,
 // erst 4, Q baut es zweimal aus (6, 8). Alle Tiere bleiben in der Sammlung. Im Tal wird das Gehege sichtbar größer
 // (Dschungel weicht), in der Höhle kommt Einrichtung dazu.
-export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'] };
+export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'], giants: ['elephantbird', 'ebchick'] };
 export const PEN_SHOW = [4, 6, 8];
+const YOUNG_SHOW = 6;   // Küken im Endling-Gehege (kein Ausbau)
 const PEN_PRICE = [8, 20];
-for (const pen of Object.keys(PENS)) PEN_PRICE.forEach((price, i) => INVENTIONS.push({ id: `pen_${pen}_${i + 1}`, pen, lv: i + 1, price, ...(i ? { needs: `pen_${pen}_1` } : {}) }));
+for (const pen of Object.keys(PENS).filter((k) => !PENS[k].some((sp) => ENDLINGS.includes(sp)))) PEN_PRICE.forEach((price, i) => INVENTIONS.push({ id: `pen_${pen}_${i + 1}`, pen, lv: i + 1, price, ...(i ? { needs: `pen_${pen}_1` } : {}) }));
 export const penOfSp = (sp) => Object.keys(PENS).find((k) => PENS[k].includes(sp));
 export const penLevel = (pen) => INVENTIONS.filter((v) => v.pen === pen && coll.built.includes(v.id)).length;
-export const showMax = (sp) => PEN_SHOW[penLevel(penOfSp(sp))] || PEN_SHOW[0];
+export const showMax = (sp) => (Object.values(YOUNG).includes(sp) ? YOUNG_SHOW : PEN_SHOW[penLevel(penOfSp(sp))] || PEN_SHOW[0]);
 // die Tiere einer Art, die man im Gehege sieht: benannt zuerst, dann episch, selten, mit Variante, dann die ältesten
 export function shownOf(sp) {
   const rank = (a) => (a.name ? 8 : 0) + (a.tier === 'epic' ? 4 : a.tier === 'rare' ? 2 : 0) + (a.variant ? 1 : 0);
-  return coll.animals.filter((a) => a.sp === sp).sort((a, b) => rank(b) - rank(a) || a.id - b.id).slice(0, showMax(sp));
+  return coll.animals.filter((a) => a.sp === sp && !a.egg).sort((a, b) => rank(b) - rank(a) || a.id - b.id).slice(0, showMax(sp));
 }
 
 // Partner-Zufluchten: Ansehen je abgegebenem Tier, Schwellen der Pinnwand (danach je +15)
@@ -95,7 +106,7 @@ function load() {
 // fame: Ansehen seit dem letzten Brief; letterN: wie viele Briefe schon kamen; letters: ungeöffnete Briefe (je 3 Bewerber);
 // arrivals: neu gerettete Tiere, über die man bei der Rückkehr noch entscheidet (behalten oder abgeben)
 function fresh() {
-  return { animals: [], next: 1, team: [], seats: [null, null, null], fame: 0, letterN: 0, letters: [], firstEpic: false, rid: 1, arrivals: [],
+  return { animals: [], next: 1, team: [], seats: Array(SEATS).fill(null), fame: 0, letterN: 0, letters: [], firstEpic: false, rid: 1, arrivals: [],
     wissen: 0, studyLeft: [], built: [], needLeft: [], insights: {}, levelUps: [], amber: 0 };
 }
 // alter Stand (Schritt 3): crew = Tiere bei Prof. Noah
@@ -109,6 +120,7 @@ function migrate(c) {
   while (c.seats.length < SEATS) c.seats.push(null);
   if (!Array.isArray(c.arrivals)) c.arrivals = [];
   if (typeof c.wissen !== 'number') c.wissen = 0;
+  if (typeof c.stayN !== 'number') c.stayN = 0;   // Zahl der Rückkehren (Schlüpfen der Eier)
   if (typeof c.amber !== 'number') c.amber = 0;   // Bernstein-Vorrat (plan.md 3b.1b)
   if (!Array.isArray(c.built)) c.built = [];
   // Nebeneigenschaften mit Stufe (plan.md 3b.12): schwach → 1, stark → 3. Forscher behalten ihre Punkte, Erfahrung ab 0
@@ -119,7 +131,7 @@ function migrate(c) {
   if (!c.insights || typeof c.insights !== 'object') c.insights = {};
   if (!Array.isArray(c.studyLeft)) c.studyLeft = c.animals.map((a) => a.id);   // erster Besuch mit Wissen: alle Tiere bereit
   // Plätze, die noch nicht gebaut sind, räumen (früher waren zum Testen alle drei offen)
-  const open = 1 + INVENTIONS.filter((v) => v.seat && c.built.includes(v.id)).length;
+  const open = 1 + INVENTIONS.filter((v) => v.seat && c.built.includes(v.id)).length + endlingSeats(c);
   for (let i = open; i < c.seats.length; i++) { const r = c.team.find((x) => x.id === c.seats[i]); if (r) r.animals = []; c.seats[i] = null; }
   return c;
 }
@@ -167,6 +179,11 @@ export function takeLevelUps() { const l = coll.levelUps; coll.levelUps = []; sa
 // gerettete Tiere aufnehmen: [{ sp, variant, tier }] (tier null = normal)
 export function addAnimals(list) {
   for (const a of list) {
+    if (ENDLINGS.includes(a.sp)) {   // er selbst bleibt draußen: sein Ei kommt
+      coll.arrivals.push(coll.next);
+      coll.animals.push({ id: coll.next++, sp: YOUNG[a.sp], variant: null, tier: 'normal', traits: [], egg: true, laid: coll.stayN, at: Date.now() });
+      continue;
+    }
     const tier = a.tier || 'normal';
     coll.arrivals.push(coll.next);
     coll.animals.push({ id: coll.next++, sp: a.sp, variant: a.variant || null, tier, traits: rollTraits(tier), at: Date.now() });
@@ -221,6 +238,12 @@ if (params.has('names')) {
   coll.animals.forEach((a) => { delete a.name; if (!seen.has(a.sp)) { seen.add(a.sp); a.name = N[(seen.size - 1) % N.length]; } });
   save();
 }
+// ?eb=3: so viele Elefantenvogel-Junge; das letzte ist noch ein Ei (Gehege im Tal testen)
+if (params.has('eb') && !coll.animals.some((a) => a.sp === 'ebchick')) {
+  const n = +params.get('eb') || 1;
+  for (let i = 0; i < n; i++) coll.animals.push({ id: coll.next++, sp: 'ebchick', variant: null, tier: 'normal', traits: [], at: Date.now(), ...(i === n - 1 ? { egg: true, laid: coll.stayN } : {}) });
+  save();
+}
 if (params.has('wissen')) { coll.wissen = +params.get('wissen') || 0; save(); }
 if (params.has('study')) { coll.studyLeft = coll.animals.map((a) => a.id); save(); }
 // ?demo: vorbereiteter Spielstand (ersetzt den eigenen!): je Art 2–3 Tiere (ein seltener Dodo heißt Pip), 4 Forscher,
@@ -261,7 +284,9 @@ export const byId = (id) => coll.animals.find((a) => a.id === id);
 export const rById = (id) => coll.team.find((r) => r.id === id);
 export const seated = () => coll.seats.slice(0, openSeats()).map(rById).filter(Boolean);
 export const built = (id) => coll.built.includes(id);
-export const openSeats = () => 1 + INVENTIONS.filter((v) => v.seat && built(v.id)).length;
+export const openSeats = () => 1 + INVENTIONS.filter((v) => v.seat && built(v.id)).length + endlingSeats(coll);
+// Plätze, die man überhaupt sieht: die von Q und, sobald gefangen, der des Elefantenvogels
+export const seatSlots = () => SEATS - 1 + endlingSeats(coll);
 export const coreBonus = () => INVENTIONS.filter((v) => v.tank && built(v.id)).reduce((s, v) => s + v.tank, 0);
 // 'built', 'locked' (erst die vorige), 'poor' (zu wenig Wissen) oder 'ok'
 export const inventionState = (v) => (built(v.id) ? 'built' : v.needs && !built(v.needs) ? 'locked' : coll.wissen < v.price ? 'poor' : 'ok');
@@ -299,12 +324,17 @@ export function fulfillNeed(id, kind) {
 export const shouldAskName = (sp) => !namedOf(sp) && !askedName.has(sp);
 export const markAsked = (sp) => askedName.add(sp);
 export const markFed = (sp) => fedSp.add(sp);
+// geschlüpfte Küken seit dem letzten Mal (Prof. Noah sagt es an)
+export function takeHatched() { const n = coll.hatched || 0; coll.hatched = 0; save(); return n; }
 export const isFed = (sp) => fedSp.has(sp);
 // Bernstein (plan.md 3b.1b): ein Vorrat, der immer mitreist (Rucksack = Vorrat), gleich gespeichert
 export function setAmber(n) { coll.amber = Math.max(0, n); save(); }
 export function beginStay() {
   fedSp.clear();
-  const left = coll.studyLeft.map(byId).filter(Boolean).reduce((s, a) => s + STUDY[a.tier], 0);
+  // Eier vom vorletzten Besuch schlüpfen jetzt (die eben angekommenen erst bei der nächsten Rückkehr)
+  coll.stayN++;
+  for (const a of coll.animals) if (a.egg && coll.stayN >= a.laid + 2) { delete a.egg; coll.hatched = (coll.hatched || 0) + 1; }
+  const left = coll.studyLeft.map(byId).filter(Boolean).reduce((s, a) => s + studyGain(a), 0);
   coll.wissen += left;
   coll.studyLeft = coll.animals.map((a) => a.id);
   coll.needLeft = coll.animals.map((a) => a.id);
@@ -319,7 +349,7 @@ export function study(sp, r) {
   if (!list.length) return null;
   const a = pick(list);
   coll.studyLeft = coll.studyLeft.filter((x) => x !== a.id);
-  const n = STUDY[a.tier] * (r.field && r.field === FIELD[a.sp] ? 2 : 1) + (fedSp.has(a.sp) ? 1 : 0);
+  const n = studyGain(a) * (r.field && r.field === FIELD[a.sp] ? 2 : 1) + (fedSp.has(a.sp) ? 1 : 0);
   coll.wissen += n;
   save();
   return { a, n };
@@ -329,6 +359,7 @@ export const ownerOf = (id) => coll.team.find((r) => r.animals.includes(id));
 export const fieldFits = (r, a) => !r.field || r.field === FIELD[a.sp];
 // Passt das Tier zu diesem Forscher? 'ok', 'field' (falsches Fachgebiet) oder 'points'
 export function fits(r, a) {
+  if (isEndling(a)) return 'endling';
   if (!fieldFits(r, a)) return 'field';
   const mine = r.animals.includes(a.id) ? POINTS[a.tier] : 0;
   return usedPoints(r) - mine + POINTS[a.tier] <= r.points ? 'ok' : 'points';
@@ -393,20 +424,26 @@ export function nameAnimal(id, name) {
 }
 export function giveAway(id, place = randomPlace()) {
   const a = byId(id);
-  if (!a) return null;
+  if (!a || isEndling(a)) return null;   // der letzte seiner Art bleibt
   unassign(id);
   coll.animals = coll.animals.filter((x) => x.id !== id);
   coll.arrivals = coll.arrivals.filter((x) => x !== id);
-  coll.fame += FAME[a.tier];
+  const letter = addFame(FAME[a.tier], a.sp, place, a);
+  save();
+  return { place, fame: FAME[a.tier], letter };
+}
+// Ansehen gutschreiben; reicht es, kommt ein Brief mit Bewerbern (saw: einer hat dieses Tier im Partner-Zoo gesehen)
+function addFame(n, sp, place = randomPlace(), saw = null) {
+  coll.fame += n;
   let letter = false;
   while (coll.fame >= threshold()) {
     coll.fame -= threshold();
     coll.letterN++;
-    coll.letters.push({ why: 'board', sp: a.sp, place, people: applicants(null, a) });
+    coll.letters.push({ why: 'board', sp, place, people: applicants(null, saw) });
     letter = true;
   }
   save();
-  return { place, fame: FAME[a.tier], letter };
+  return letter;
 }
 
 // Bewerber: Seltenheit steigt mit der Zahl der Briefe (Schätzwerte); field: einer sicher aus diesem Fachgebiet;

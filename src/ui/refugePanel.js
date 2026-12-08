@@ -10,7 +10,7 @@ import { t, LANG } from '../text.js';
 import { ICONS } from './icons.js';
 import { confirmBox } from './confirm.js';
 import { coll, ensureVariants, POINTS, FAME, crewBoni, speciesValue, traitValue, byId, rById, usedPoints, ownerOf, fits,
-  assign, unassign, seat, unseat, isBest, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight } from '../collection.js';
+  assign, unassign, seat, unseat, isBest, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots } from '../collection.js';
 import { tankSize } from '../expedition.js';
 import { lookIndex, R_LOOKS } from '../looks.js';
 
@@ -21,10 +21,10 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 function animalName(a) {
   const art = window.__game && window.__game.registry.get('art');
   const v = a.variant && art && art.variants[a.sp] && art.variants[a.sp][a.variant];
-  return v ? v.name[LANG] : t(`name_${a.sp}`);
+  return a.egg ? t('ebEgg') : v ? v.name[LANG] : t(`name_${a.sp}`);
 }
 // Bild der Variante (icon-dodoS1.svg), sonst das der Art
-const iconSrc = (a) => `art/icon-${a.sp}${a.variant || ''}.svg`;
+const iconSrc = (a) => (a.egg ? 'art/icon-ebegg.svg' : `art/icon-${a.sp}${a.variant || ''}.svg`);
 const dots = (n, of, cls = '') => Array.from({ length: of }, (_, i) => `<i class="${i < n ? `on ${cls}` : ''}"></i>`).join('');
 const short = (r) => (r.id === 'ez' ? r.name : `Dr. ${r.name.split(' ').slice(-1)[0]}`);
 const fieldName = (r) => `${t('fieldLbl')}: ${t(r.field ? `field_${r.field}` : 'field_all')}`;   // „Fachgebiet: Säugetiere“ (Andre)
@@ -42,12 +42,12 @@ function portrait(r) {
 function cardHtml(a, better = false, ark = false) {
   const sv = speciesValue(a);
   const owner = ownerOf(a.id);
-  const sb = sv === null ? `<span class="sb none">${t('sbLater')}</span>`
+  const sb = a.egg ? `<span class="sb">${t('ebEggText')}</span>` : isEndling(a) ? `<span class="sb"><b>${t(a.sp === 'ebchick' ? 'ebChickTag' : 'endlingTag')}</b> ${t(a.sp === 'ebchick' ? 'ebChickText' : 'endlingCardText')}</span>` : sv === null ? `<span class="sb none">${t('sbLater')}</span>`
     : `<span class="sb"><b>${t(`sb_${a.sp}`)}</b> ${t(`sbText_${a.sp}`, sv)}${ark && (a.sp === 'tortoise' || sv.dice) ? `<em class="later">${t('nextRunOnly')}</em>` : ''}</span>`;
   // Stufe 1–3 als Punkte vor dem Namen (Stufe 3 lila wie episch)
   const traits = a.traits.map((tr) => `<li class="lv${tr.lv}"><span class="lvd" title="${t('trLv', tr.lv)}">${dots(tr.lv, 3)}</span><b>${t(`tr_${tr.id}`)}</b> ${t(`trText_${tr.id}`, traitValue(tr))}</li>`).join('');
   return `<div class="acard t-${a.tier}${owner ? ' in' : ''}" data-drag="a:${a.id}">
-    <span class="cost">${dots(POINTS[a.tier], POINTS[a.tier])}</span>
+    ${isEndling(a) ? '' : `<span class="cost">${dots(POINTS[a.tier], POINTS[a.tier])}</span>`}
     ${better ? `<span class="better" title="${t('betterTip')}">▲ ${t('better')}</span>` : ''}
     ${owner ? `<span class="who">${t('withR', short(owner))}</span>` : ark && coll.arrivals.includes(a.id) ? `<span class="who fresh">${t('freshTag')}</span>` : ''}
     <span class="pic"><img src="${iconSrc(a)}" alt="" draggable="false">${a.tier !== 'normal' ? '<i class="star">★</i>' : ''}</span>
@@ -162,9 +162,9 @@ export function openRefuge(onGo, onBack = null, mode = 'plan') {
   const ark = mode === 'ark';                              // Kartentisch der Arche: nur wer an Bord ist, keine Forscher tauschen
   const planHtml = () => `
     <div class="seats">${ark ? (seated().map((r) => seatHtml(r, coll.seats.indexOf(r.id))).join('') || `<div class="seat free"><span>${t('crewNone')}</span></div>`)
-      : coll.seats.map((id, i) => seatHtml(id && rById(id), i)).join('')}</div>
+      : coll.seats.slice(0, seatSlots()).map((id, i) => seatHtml(id && rById(id), i)).join('')}</div>
     <div class="sum">${summary(crewBoni(), ark)}</div>
-    <div class="ref-grid fill sc" data-sc="grid" data-drop="grid">${sorted(ark ? boardAnimals() : coll.animals).map((a) => cardHtml(a, false, ark)).join('')}</div>`;
+    <div class="ref-grid fill sc" data-sc="grid" data-drop="grid">${sorted((ark ? boardAnimals() : coll.animals).filter((a) => !isEndling(a))).map((a) => cardHtml(a, false, ark)).join('')}</div>`;
 
   const boardHtml = () => {
     const team = coll.team.map((r) => rcardHtml(r, coll.seats.includes(r.id) ? `<span class="aboard">${t('onArk')}</span>` : '')).join('');
@@ -388,7 +388,7 @@ export function openArrivals(onDone) {
     el.innerHTML = `<div class="route-in ref">
       <h1 class="ref-h">${t('arrTitle')}</h1><p class="line">${t('arrLine')}</p>
       <div class="ref-grid fill sc">${list.map((a) => `<div class="choice${give.has(a.id) ? ' out' : ''}">${cardHtml(a, best.has(a.id))}
-        <div class="kg"><button class="${give.has(a.id) ? '' : 'on'}" data-k="${a.id}">${t('keep')}</button><button class="${give.has(a.id) ? 'on give' : 'give'}" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button></div>
+        ${isEndling(a) ? `<div class="kg"><button class="on">${t('endlingStays')}</button></div>` : `<div class="kg"><button class="${give.has(a.id) ? '' : 'on'}" data-k="${a.id}">${t('keep')}</button><button class="${give.has(a.id) ? 'on give' : 'give'}" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button></div>`}
         ${give.has(a.id) ? `<small class="home">${t('newHome', t(`place_${home.get(a.id)}`))}</small>` : ''}</div>`).join('')}</div>
       <div class="arr-foot">${fameHtml(plus)}
         <button class="back" data-all="give">${t('giveNormals')}</button><button class="back" data-all="keep">${t('keepAll')}</button>
@@ -398,7 +398,7 @@ export function openArrivals(onDone) {
     el.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => { give.delete(+b.dataset.k); render(); }));
     el.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => { give.add(+b.dataset.g); render(); }));
     el.querySelectorAll('[data-all]').forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.all === 'keep') give.clear(); else list.forEach((a) => { if (a.tier === 'normal') give.add(a.id); });
+      if (b.dataset.all === 'keep') give.clear(); else list.forEach((a) => { if (a.tier === 'normal' && !isEndling(a)) give.add(a.id); });
       render();
     }));
     el.querySelector('.go').addEventListener('click', done);
@@ -431,7 +431,7 @@ export function openSpecies(sp, onBack) {
   // Benennen: nur ein Tier je Art (Andre); ist eins benannt, haben die anderen keinen Knopf dafür
   const nameRow = (a, named) => editing === a.id
     ? `<div class="kg nmrow"><input class="nmin" maxlength="${NAME_MAX}" value="${esc(a.name || '')}" placeholder="${t('namePh')}" spellcheck="false"><button class="nmok">${t('nameOk')}</button></div>`
-    : `<div class="kg">${!named || named === a ? `<button class="nmb" data-n="${a.id}">${t(a.name ? 'rename' : 'nameIt')}</button>` : ''}<button class="give" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button></div>`;
+    : `<div class="kg">${!named || named === a ? `<button class="nmb" data-n="${a.id}">${t(a.name ? 'rename' : 'nameIt')}</button>` : ''}${isEndling(a) ? '' : `<button class="give" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button>`}</div>`;
   const render = () => {
     const shown = new Set(shownOf(sp).map((a) => a.id)), named = namedOf(sp);
     const all = sorted(coll.animals.filter((a) => a.sp === sp)), list = [...all.filter((a) => shown.has(a.id)), ...all.filter((a) => !shown.has(a.id))];   // erst die im Gehege

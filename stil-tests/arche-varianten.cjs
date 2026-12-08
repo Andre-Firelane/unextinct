@@ -106,9 +106,11 @@ const windows = (x0, y, n, gap, w, h, fill = C.glass, frame = C.ink) => { let o 
   for (let i = 0; i < n; i++) o += `<rect x="${f(x0 + i * gap)}" y="${f(y)}" width="${w}" height="${h}" fill="${frame}"/><rect x="${f(x0 + i * gap + 2)}" y="${f(y + 2)}" width="${w - 4}" height="${h - 4}" fill="${fill}"/><rect x="${f(x0 + i * gap + 2)}" y="${f(y + 2)}" width="${(w - 4) * 0.4}" height="${h - 4}" fill="${C.glassL}"/>`;
   return o; };
 // Aufzug, eingeholt: Holzplattform mit Geländer an vier Seilen
-const liftWood = (x, y, w, hang, top) => ropes([[x + 6, top, x + 6, y - 14], [x + w - 6, top, x + w - 6, y - 14], [x + 18, top, x + 18, y - 14], [x + w - 18, top, x + w - 18, y - 14]]) +
-  poly([[x, y - 4], [x + w, y - 4], [x + w - 6, y + 6], [x + 6, y + 6]], C.woodD) + `<rect x="${x}" y="${y - 8}" width="${w}" height="5" fill="${C.woodL}"/>` +
+// liftDeck: nur die Plattform ohne Seile (die Übergänge in src/scenes/TransitScene.js ziehen die Seile selbst)
+const liftDeck = (x, y, w) => poly([[x, y - 4], [x + w, y - 4], [x + w - 6, y + 6], [x + 6, y + 6]], C.woodD) + `<rect x="${x}" y="${y - 8}" width="${w}" height="5" fill="${C.woodL}"/>` +
   rail(x + 2, x + w - 2, y - 8, 12, C.woodD, 9);
+const liftWood = (x, y, w, hang, top) => ropes([[x + 6, top, x + 6, y - 14], [x + w - 6, top, x + w - 6, y - 14], [x + 18, top, x + 18, y - 14], [x + w - 18, top, x + w - 18, y - 14]]) +
+  liftDeck(x, y, w);
 // Aufzug als Metallscheibe mit Landekreis (passt zum Arche-Anleger)
 const liftDisc = (x, y, w, top) => ropes([[x + 8, top, x + 8, y - 6], [x + w - 8, top, x + w - 8, y - 6], [x + w / 2, top, x + w / 2, y - 6]], C.metalD, 1.4) +
   `<ellipse cx="${x + w / 2}" cy="${y}" rx="${w / 2}" ry="7" fill="${C.whiteDD}"/><ellipse cx="${x + w / 2}" cy="${y - 2}" rx="${w / 2}" ry="6" fill="${C.white}"/>` +
@@ -174,8 +176,8 @@ const archeA = (k = {}) => {
     o += prop(px, py, 0.9, C.ochre, C.ochreD);
     for (const [dx, r] of [[16, 30], [36, 34]]) o += ringFront(px + dx, py, 9, r, 5); }
   o += rail(x0 - 12, x1 + 24, deck - 14, 12, C.woodDD, 11);
-  o += ivy(x1 + 2, deck - 14);
-  o += liftWood(cx - 40, deck + 86, 90, 0, deck + 58);
+  if (!k.noIvy) o += ivy(x1 + 2, deck - 14);
+  if (!k.noLift) o += liftWood(cx - 40, deck + 86, 90, 0, deck + 58);
   if (k.bigRing) { const yc = (cy - 90 + deck0 + 70) / 2, ry = (deck0 + 70 - cy + 90) / 2; o += ringFront(cx - 20, yc, 30, ry, 9) + glowAt(cx - 20, yc, 60, ry, 0.3); }
   return o; };
 V.A = { label: 'Holz-Arche (wie vorher)', draw: () => archeA() };
@@ -270,7 +272,7 @@ V.D = { label: 'Ring-Arche: zwei goldene Zeitringe um den Ballon, lange Gondel m
   o += liftDisc(cx - 60, gy + 76, 110, gy + 36);
   return o; } };
 
-module.exports = { archeA, cloud, C, SKY, envPts, ringFront, ringBack, armillary, dial, core };
+module.exports = { archeA, liftDeck, ivy, cloud, C, SKY, envPts, ringFront, ringBack, armillary, dial, core };
 if (require.main === module) {
 // ---- Blatt: 2×2 ----
 const PW = 720, PH = 450;

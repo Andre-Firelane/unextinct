@@ -5,13 +5,13 @@
 
 export const VOL = {
   step: 0.24, ui: 0.5, pop: 0.45, radio: 0.28, dodo: 0.55, lift: 0.35, ark: 0.5,
-  tortoise: 0.5, rail: 0.85, bat: 0.85, lemur: 0.4, parrot: 0.4, hippo: 0.55,
+  tortoise: 0.5, rail: 0.85, bat: 0.85, ebird: 0.6, lemur: 0.4, parrot: 0.4, hippo: 0.55,
   dig: 0.45, ping: 0.35, warp: 0.45,
   amb_birds: 0.22, amb_rain: 0.32, amb_ark: 0.32, amb_wind: 0.26,
   music_treetops: 0.13,
 };
 // Ruf je Tierart (Skink hat keinen)
-export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot' };
+export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird' };
 const BIG = /^(amb_|ark|lift|music_)/;     // erst nach dem Start nachladen
 
 let names = [];

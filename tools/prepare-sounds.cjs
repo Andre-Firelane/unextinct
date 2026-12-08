@@ -42,6 +42,9 @@ const SOUNDS = [
   ['Papagei.mp3', 'parrot_3', 4.63, 0.75, 0.8],
   ['Papagei.mp3', 'parrot_4', 5.98, 0.75, 0.8],
   ['Nilpferd.mp3', 'hippo_1', 1.0, 1.6, 0.8],
+  // Elefantenvogel (Endling): die ersten beiden Schreie der Aufnahme
+  ['Elefant Bird.mp3', 'ebird_1', 0, 2.4, 0.8, { fadeOut: 0.35 }],
+  ['Elefant Bird.mp3', 'ebird_2', 2.95, 2.3, 0.8, { fadeOut: 0.35 }],
   ['Nilpferd.mp3', 'hippo_2', 11.8, 1.8, 0.8, { fadeOut: 0.3 }],
   // Werkzeuge und Begleiter
   [ES('Tools, Hand, Shovel, Metal, Dig Dirt Soil'), 'dig', 0, 0.28, 0.7],                  // jeder Stich beim Graben
