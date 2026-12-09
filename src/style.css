@@ -339,6 +339,7 @@ body.touch .abort kbd { display: none; }
 .route .rcard.r-endling .rw img.ghost { filter: brightness(0) invert(.15) drop-shadow(0 0 6px #3FC1B0) drop-shadow(0 0 2px #3FC1B0); }
 .route .rcard.r-endling .eclues { display: inline-flex; gap: 3px; }
 .route .rcard.r-endling .eclues img { width: 24px; height: 24px; background: #FFF7EA; border-radius: 50%; padding: 1px; box-shadow: 0 0 0 2px #3FC1B0; }
+.route .rcard .rpath { margin-top: 6px; font-size: 13px; font-weight: 700; text-align: center; color: #2E7C74; }
 .route .rcard.r-endling .elast { font-size: 14px; font-weight: 700; text-align: center; color: #BFE9E2; }
 .route .rcard.r-endling kbd { background: #3FC1B0; color: #16222F; }
 .route.rail .rcard { gap: 6px; padding: 10px 12px 9px; transition: translate .15s, box-shadow .15s; }
@@ -696,6 +697,8 @@ body.touch .route .ref .go kbd { display: none; }
   animation: insIn .3s ease-out; transition: opacity .4s, transform .4s; max-width: 80vw; text-align: center; }
 .insight small { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #2E7C74; }
 .insight b { font-size: 17px; }
+.insight.friend small { color: #C0493A; }
+.insight .hearts { font-style: normal; letter-spacing: .04em; }
 .insight.out { opacity: 0; transform: translateX(-50%) translateY(-8px) rotate(-1.5deg); }
 @keyframes insIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px) rotate(-1.5deg); } }
 .askname { position: absolute; z-index: 30; pointer-events: auto; transform: translate(-50%, -100%) rotate(-1.5deg); padding: 10px 14px 12px; background: #FFF7EA; color: #2C3A44;
@@ -746,6 +749,17 @@ body.touch .askname button kbd { display: none; }
 .biomes .bcard kbd { position: absolute; left: -10px; top: -12px; z-index: 1; font: inherit; font-weight: 700; font-size: 14px; padding: 1px 7px 2px;
   color: #FFF7EA; background: #2C3A44; transform: rotate(-4deg); }
 .biomes .bfoot { display: flex; justify-content: flex-end; gap: 18px; margin-top: 40px; }
+.biomes .pass { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+.biomes .pass .ph { font-size: 18px; color: #C9D6DC; margin-right: 4px; }
+.biomes .pchip { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border: 0; border-radius: 8px; font: inherit; color: #2C3A44;
+  background: #FFF7EA; cursor: pointer; outline: 4px solid transparent; text-align: left; }
+.biomes .pchip.sel { outline-color: #4FAE5E; }
+.biomes .pchip img { width: 44px; height: 44px; }
+.biomes .pchip span { display: flex; flex-direction: column; }
+.biomes .pchip b { font-size: 18px; }
+.biomes .pchip small { font-size: 13px; color: #2E7C74; font-weight: 700; }
+.biomes .pchip .fh { font-style: normal; font-size: 14px; color: #C0493A; background: #F2C14E; border-radius: 4px; padding: 0 4px; }
+.biomes .pchip.none { padding: 14px 18px; font-size: 16px; font-weight: 700; }
 .biomes .go, .biomes .back { position: relative; font: inherit; font-weight: 700; border: 0; cursor: pointer; }
 .biomes .go { font-size: 28px; padding: 12px 34px 14px; color: #FFF7EA; background: #4FAE5E; box-shadow: 6px 7px 0 #3A8A48; transform: rotate(-2deg); }
 .biomes .go:active { translate: 3px 3px; box-shadow: 2px 2px 0 #3A8A48; }
@@ -927,6 +941,7 @@ body:not(:has(.fullbtn)) .bookbtn { left: 20px; }
   body.touch .hud-r { right: 44px; top: 34px; }
   body.touch .roster { left: 44px; top: 34px; }
   body.touch .route .back { left: 44px; top: 34px; }
+  body.touch .route .ref .back { left: 0; top: 0; }   /* Zurück unten in den Tafeln steht im Fluss, nicht am Rand (lag sonst auf Weiter) */
   body.touch .route .abort { right: 44px; }
   body.touch .route.rail .route-in { bottom: 36px; }
   body.touch .fullbtn { left: 44px; bottom: 40px; }
@@ -938,3 +953,29 @@ body:not(:has(.fullbtn)) .bookbtn { left: 20px; }
   body.touch .companion { right: 44px; bottom: 124px; }
   body.touch .action { right: 126px; bottom: 40px; }
 }
+
+/* Freundschaftsstufe am Namen (plan.md, wie im Zoo „Pip ♥♥“); ab Stufe 4 golden */
+.acard .nm .fh { font-style: normal; font-size: .85em; color: #E9876D; letter-spacing: .03em; }
+.acard .nm .fh.gold { color: #C0493A; background: #F2C14E; border-radius: 4px; padding: 0 4px; }
+.fnext { font-size: 12px; color: #6B7A84; margin: 4px 2px 0; }
+
+/* Fangmeldung beim Angeln (src/ui/fishToast.js): Rahmen und Schein in der Farbe der Seltenheit */
+.fishtoast { position: absolute; left: 50%; bottom: 96px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  min-width: 190px; padding: 10px 20px 12px; background: #FFF7EA; color: #2C3A44; border: 4px solid #4FAE5E; border-radius: 10px;
+  pointer-events: none; opacity: 0; transform: translate(-50%, -10px) scale(.9); transition: opacity .25s, transform .25s; }
+.fishtoast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.fishtoast b { font-size: 22px; }
+.fishtoast .ft-row { display: flex; align-items: center; gap: 10px; }
+.fishtoast .ft-tier { padding: 2px 12px; border-radius: 6px; font-weight: 700; font-size: 14px; color: #FFF; }
+.fishtoast .ft-cm { font-weight: 700; font-size: 16px; }
+.fishtoast small { font-size: 14px; font-weight: 700; color: #2E7C74; }
+body.touch .fishtoast { bottom: 80px; transform-origin: 50% 100%; }
+
+/* Tierbuch, Seite Fische */
+.book .bk-fishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.book .bk-fish { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 10px 10px; background: #FFF7EA; border: 3px solid #E3D6BC; }
+.book .bk-fish.got { border-color: var(--tc); }
+.book .bk-fish b { font-size: 17px; }
+.book .bk-fish .ft-tier { padding: 1px 10px; border-radius: 6px; font-weight: 700; font-size: 12.5px; color: #FFF; }
+.book .bk-fish small { font-size: 13.5px; font-weight: 600; opacity: .8; }
+.book .bk-water { margin: 6px 0 8px; font-size: 16px; }

@@ -5,7 +5,7 @@ import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { ui } from '../sound.js';
 
-export const TOOLS = ['food', 'cloth', 'lantern', 'soles', 'scanner'];
+export const TOOLS = ['food', 'cloth', 'lantern', 'soles', 'scanner', 'rod'];   // rod: Blasenangel (src/fishing.js)
 
 export class Belt {
   constructor(onChange, unlocked = ['food']) {

@@ -13,9 +13,11 @@ import { Dog } from '../robodog.js';
 import { ElephantBird, ENDLING_TEST } from '../endling.js';
 import { MAPS, TEST_MAP, TEST_ISLE, clearingConfig, pickIsle } from '../maps.js';
 import { exp, startClearing, finishClearing, runOver, startRun, variantOdds, gain, GAIN, jumpCost } from '../expedition.js';
-import { addAnimals, AMBER_MAX, companion, dogFirstTime, bookFound, bookCall, bookTool, bookClue, BOOK_SPECIES } from '../collection.js';
+import { addAnimals, AMBER_MAX, companion, dogFirstTime, bookFound, bookCall, bookTool, bookClue, BOOK_SPECIES, addFish, fishResult } from '../collection.js';
 import { Tank } from '../ui/tank.js';
 import { Finds, DIG_T } from '../finds.js';
+import { Fishing, FISH, FISH_IDS } from '../fishing.js';
+import { fishToast, removeFishToast } from '../ui/fishToast.js';
 import { Clue, CLUES, LOOK_T } from '../clue.js';
 import { showRunDone } from '../ui/routePanel.js';
 import { confirmBox } from '../ui/confirm.js';
@@ -304,6 +306,8 @@ export class ClearingScene extends Phaser.Scene {
       this.load.svg(name, `art/${name}.svg`, { scale: RES });
     }
     for (const c of md.chunks) if (!this.textures.exists(c.key)) this.load.svg(c.key, `art/${c.key}.svg`, { scale: Math.min(RES, 2) });
+    // Fische für die Blasen beim Angeln (nicht auf der Übungsinsel und der Endling-Lichtung, wie src/fishing.js)
+    if (this.mapId !== 'tutorial' && !cfg.endling) for (const id of FISH_IDS) if (!this.textures.exists(`fish-${id}`)) this.load.svg(`fish-${id}`, `art/fish-${id}.svg`, { scale: RES });
     const ck = this.clueKind && `clue-${this.clueKind}`;
     if (ck && !this.textures.exists(ck)) this.load.svg(ck, `art/${ck}.svg`, { scale: RES });
     // Ladebalken (DOM, liegt schon seit dem Seitenaufruf da, siehe index.html)
@@ -466,8 +470,12 @@ export class ClearingScene extends Phaser.Scene {
     const onResize = () => this.fitCamera();
     this.scale.on('resize', onResize);
 
+    // Angeln (src/fishing.js): Fischschatten am Ufer, Blasenangel im Gürtel (nicht auf der Übungsinsel und der Endling-Lichtung)
+    this.fishing = this.mapId !== 'tutorial' && !this.cfg.endling ? new Fishing(this, CS) : null;
+    // Fang (src/fishing.js): im Durchlauf gleich gespeichert (Fischbuch, Aquarium, Wissen), auf Testkarten nur die Meldung
+    this.onFish = (f) => { const tier = FISH[f.id].tier; fishToast(f, this.card ? addFish(f, tier) : fishResult(f, tier)); };
     // Werkzeuggürtel
-    this.tools = this.cfg.tools || ['food', 'soles'];
+    this.tools = [...(this.cfg.tools || ['food', 'soles']), ...(this.fishing ? ['rod'] : [])];
     this.belt = new Belt((held) => this.onTool(held), this.tools);   // alle Werkzeuge auf jeder Karte
     // Knopf des Begleiters über dem Gürtel (F)
     this.companion = new CompanionButton(() => this.useRobo(), this.robo.kind === 'dog' ? 'dog' : 'robo');
@@ -547,6 +555,8 @@ export class ClearingScene extends Phaser.Scene {
       if (this.abortBtn) this.abortBtn.destroy();
       if (this.finds) this.finds.destroy();
       if (this.clue) this.clue.destroy();
+      if (this.fishing) this.fishing.destroy();
+      removeFishToast();
       this.edgeMarkers.destroy();
       for (const c of this.isl.chunks) this.textures.remove(c.key);
     });
@@ -1101,7 +1111,8 @@ export class ClearingScene extends Phaser.Scene {
     this.drop.draw();
     if (this.finds) { this.finds.update(dt); this.finds.draw(); }
     if (this.clue) this.clue.update(dt);
-    this.companion.show(this.phase === 'play' && this.robo.unlocked);
+    if (this.fishing) { this.fishing.update(dt, this.belt.held); this.fishing.draw(this.belt.held, this.phase !== 'play'); }
+    this.companion.show(this.phase === 'play' && this.robo.unlocked && !this.robo.always);   // Papagei Stufe 3: kein Knopf
     this.companion.set(this.robo.charge, this.robo.goal === 'round');
     this.updateGrass(dt);
     this.draw(dt);
@@ -1146,7 +1157,8 @@ export class ClearingScene extends Phaser.Scene {
     let st = null;
     if (this.phase === 'play' && !this.seq) {
       const a = this.readyNear;
-      if (a) st = { label: this.recorded[a.sp] ? 'actPlay' : 'actRecord', active: true, icon: 'recorder' };
+      if (this.fishing && this.fishing.busy()) st = this.fishing.action();
+      else if (a) st = { label: this.recorded[a.sp] ? 'actPlay' : 'actRecord', active: true, icon: 'recorder' };
       else if (this.endling && this.endling.canRecord()) st = { label: 'actRecord', active: true, icon: 'recorder' };   // Endling: Teil seines Rufs
       else if (this.endling && this.endling.canOffer()) st = { label: 'actOffer', active: true, icon: 'hand' };          // Endling bei Nacht
       else if (this.parrotStage()) st = { label: 'actPlayFor', active: true, icon: 'recorder' };
@@ -1154,6 +1166,7 @@ export class ClearingScene extends Phaser.Scene {
       else if (this.clueNear) st = { label: 'actInspect', active: true, icon: 'lens' };
       else if (this.findNear) st = { label: 'actDig', active: true, icon: 'dig' };
       else if (this.dogNear) st = { label: 'actDogDig', active: true, icon: 'paw' };
+      else if (this.belt.held === 'rod' && this.fishing) st = this.fishing.action();
       else if (this.belt.held === 'food') st = { label: 'actFood', active: true, icon: 'food' };
       else if (this.belt.held === 'soles') {
         const q = this.solesState();
@@ -1177,6 +1190,7 @@ export class ClearingScene extends Phaser.Scene {
     const dir = locked ? null : this.inputDir();
     if (dir && rec) { if (this.seq.type === 'endRec') this.endling.recordStop(); if (this.seq.type === 'endOffer') this.endling.offerStop(); this.seq = null; }   // weggehen bricht das Aufnehmen ab
     let moved = 0;
+    if (dir && this.fishing) this.fishing.cancel();   // weggehen holt die Schnur ein
     if (dir) {
       const eggK = this.endling ? this.endling.speedK() : 1;   // Riesenei schieben: langsamer
       moved = this.move(g, dir.x * SPEED * speedK() * eggK * dt, dir.y * SPEED * speedK() * eggK * dt);
@@ -1223,6 +1237,7 @@ export class ClearingScene extends Phaser.Scene {
 
   idleGirl(dt) {
     const g = this.girl;
+    if (this.fishing && this.fishing.pose(g, dt)) return;   // Angel-Bilder (Pose B)
     if (g.anim !== 'idle' && g.anim !== 'idleBack') { g.anim = g.back ? 'idleBack' : 'idle'; g.frame = 0; }
     g.frame += dt * FPS;
   }
@@ -1253,6 +1268,12 @@ export class ClearingScene extends Phaser.Scene {
     const K = Phaser.Input.Keyboard.JustDown;
     const action = K(this.keys.E) | K(this.keys.SPACE) | this.actionQueued;   // alle abfragen, sonst bleibt eine "gedrückt"
     this.actionQueued = false;
+    // Angeln läuft: E holt ein (oder wartet); kein Aufnehmen und Fangen nebenher
+    if (!this.seq && this.fishing && this.fishing.busy()) {
+      if (action) this.fishing.press();
+      this.readyNear = null; this.nearHint = null; this.findNear = null; this.clueNear = false; this.dogNear = false;
+      return;
+    }
     if (!this.seq) {
       const ready = this.animals.filter((a) => this.isReady(a));
       const near = ready.filter((a) => dist(g, a) < a.S.near * CS).sort((a, b) => dist(g, a) - dist(g, b))[0] || null;
@@ -1296,7 +1317,8 @@ export class ClearingScene extends Phaser.Scene {
         this.target = null; this.tapAnimal = null;
         this.seq = { type: 'perform', F: stage, sp: this.lastCall, t: 0 };
         return;
-      } else if (action && this.belt.held === 'food') this.dropFruit();
+      } else if (action && this.belt.held === 'rod' && this.fishing) this.fishing.press();
+      else if (action && this.belt.held === 'food') this.dropFruit();
       else if (action && this.belt.held === 'soles') this.stepQuiet();
       this.readyNear = near;
       this.nearHint = near && !this.recorded[near.sp] && !a ? near : null;
@@ -1594,10 +1616,12 @@ export class ClearingScene extends Phaser.Scene {
     return trail[0];
   }
 
-  step(a, tgt, maxV) {
+  step(a, tgt, maxV, free = false) {
     const dx = tgt.x - a.x, dy = tgt.y - a.y, l = Math.hypot(dx, dy);
     if (l <= 0.4) return 0;
     const v = Math.min(l, maxV);
+    // free: fester Weg, den die Karte vorgibt (Skink zwischen Spalte und Sonnenfelsen), ohne die Prüfungen unten
+    if (free) { a.x += dx / l * v; a.y += dy / l * v; if (v > 0.05) { a.back = dy < -0.01 * l ? true : dy > 0.01 * l ? false : a.back; a.mirror = a.back ? dx < 0 : dx > 0; } return v; }
     // wilde Tiere springen keine Stufen (folgende Tiere laufen Ivys Spur nach, die geht über Rampen)
     if (a.state === 'wild' && Math.abs(this.elev(a.x + dx / l * v, a.y + dy / l * v) - this.elev(a.x, a.y)) > 4) return 0;
     // und gehen nicht an eine Kante oder unten dicht dahinter (wer dort steht, darf hinaus)
@@ -2450,8 +2474,10 @@ export class ClearingScene extends Phaser.Scene {
     a.moving = false;
     a.modeT = (a.modeT || 0) + dt;
     const set = (m) => { a.mode = m; a.modeT = 0; };
+    // Spalte und Felsen setzt die Karte, der Weg dazwischen ist immer frei: ohne Kanten-Prüfung (sonst blieb er auf dem
+    // Vulkan kurz vor dem Felsen stehen, für immer unterwegs und nicht fangbar; Andre, 9. Dezember 2026)
     const crawlTo = (p, v) => {
-      const d = this.step(a, p, v * dt);
+      const d = this.step(a, p, v * dt, true);
       if (d > 0) { a.moving = true; this.walkFrames(a, d, dt); }
       return dist(a, p) < 1;
     };
@@ -3710,7 +3736,9 @@ export class ClearingScene extends Phaser.Scene {
   introText() {
     const fixed = t(this.cfg.intro);
     if (!this.card) return fixed;
+    // die Zeile zum Kartentyp („Ein Fluss, Ivy! …“) nur beim ersten Mal, danach nur noch, wer hier lebt (Andre, 9. Dezember 2026)
     const lines = t('introRun', fixed[0], this.totals);
+    if (!tellOnce('map_' + this.cfg.intro)) lines.shift();
     if (this.card.reward === 'rare') lines.push(t('introRunRare', this.card.tier));
     return lines;
   }
@@ -3758,7 +3786,7 @@ export class ClearingScene extends Phaser.Scene {
   // Im Durchlauf: Lichtung abschließen und die nächste wählen (türkise Tafel), nach der letzten die Schlusstafel
   nextRoute() {
     finishClearing(this.followers.map((a) => ({ sp: a.sp, variant: a.variant || null,
-      tier: a.variant ? this.art.variants[a.sp][a.variant].tier : null })));
+      tier: a.variant ? this.art.variants[a.sp][a.variant].tier : null })), this.fishing ? this.fishing.caught : []);
     this.scene.pause();
     clearRadio();
     // weiter geht es auf der Arche (src/scenes/ArkScene.js): der Aufzug kommt im Unterdeck an, die nächste Lichtung wählt

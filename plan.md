@@ -1,6 +1,6 @@
 # Unextinct: Plan
 
-Stand: 1. Dezember 2026. Ergebnis eines Brainstormings, noch nichts gebaut.
+Stand: 9. Dezember 2026. Laufender Plan; was gebaut ist, steht jeweils dabei. Überholtes ist entfernt (die alte Fassung steht im Git).
 **Name: „Unextinct“**, Untertitel *„A Time Rescue Adventure“* (festgelegt am 1. Dezember 2026). Achtung: Auf Steam gibt es seit 2025 ein Dino-Survival-Spiel namens „UNEXTINCTION“ (anderes Genre). Vor dem Start noch Domain und Marken prüfen.
 Eigenes Projekt, getrennt von My Little Zoo und My Little Fairy House.
 **Englisch zuerst:** Namen und Texte werden auf Englisch entworfen, Deutsch folgt als Übersetzung.
@@ -36,32 +36,30 @@ Eine kleine Forscherin reist mit dem Luftschiff eines verrückten Professors in 
 - **Name: Prof. Noah** (umbenannt von „Prof. EZ“, Andre, 7. Dezember 2026). Er heißt **immer „Prof. Noah“**, das „Prof.“ gehört fest dazu (auch auf dem Namensschild im Funkfenster und wenn Ivy ihn anspricht). Kurz genug für Fenster und Menüs. *Noah* passt zur Arche: er rettet die Tiere vor dem Verschwinden.
 - Kauziger alter Mann mit weißen Haaren, immer etwas übermotiviert, brennt für alles, extrem optimistisch. Übernimmt nach und nach das Tutorial über eingespielte Funk-Dialoge.
 - Verrückter Erfinder, Freund der Forscherin
-- Bleibt auf der Arche, erklärt nur, bewegt sich nicht (wie Mavi im Zoo)
-- Gibt die Gadgets und baut sie in seiner Werkstatt aus
-- Spricht in **Bildblasen** statt in Text
-- Aussehen noch offen. Bewusst nicht wie der Erfinder aus „Zurück in die Zukunft“: kein weißer Wuschelkopf, kein Sportwagen.
+- Steuert die Arche und funkt; in der Zuflucht steht er im Kommandostand der Höhle (vorerst nicht ansprechbar). Kein Forscher, trägt keine Tiere (3b.7). Die Ausrüstung baut Q (7.0).
+- Aussehen: Halbglatze, weiße Büschel, runde Brille, Headset, großer Schnauzer über dem Mund. Bewusst nicht wie der Erfinder aus „Zurück in die Zukunft“.
 
 ### Funk mit dem Professor
 - Der Professor sitzt in der Arche und spricht **über Funk** mit der Forscherin. Oben erscheint ein kleines Funkfenster mit seinem Porträt (Knistern, kurze Zeile), das Spiel läuft weiter.
 - **Bei jedem ersten Fang einer Art** (nach dem Aufnahme-Ritual), z. B.: „Toll! Du hast einen Dodo gerettet! Dodos sind sehr zutraulich und freundlich.“ Bei weiteren Tieren derselben Art kein Funk, sonst nervt es.
 - Ein Satz Lob, ein Satz Fakt. Kurz halten (Handy), die langen Texte gehören ins Tierbuch.
-- Weitere Anlässe: Hinweis vor einer neuen Hürde, ~~Warnung zur Bedrohung zwischen den Lichtungen~~ (gestrichen), neue Gadgets.
+- Weitere Anlässe: Hinweis vor einer neuen Hürde, neue Gadgets.
 - Die Forscherin hat einen **festen Namen: Ivy**. Der Professor spricht sie mit Namen an, das gibt den Figuren mehr Profil.
 
 ### Das Luftschiff (die Arche)
 - **Name: „die Arche“** (englisch „the Ark“, Andre, 3. Dezember 2026). So heißt das Luftschiff im ganzen Spiel, auch Prof. Noah und Ivy nennen es so („Back to the Ark, Ivy!“). „Luftschiff“ beschreibt nur, was es ist.
 - Ballon mit großer Gondel, Propellern und Antennen, aus Schrott und Erfindergeist gebaut
-- Ist gleichzeitig **Zeitmaschine, Transportmittel und Hauptquartier** (Brücke mit Zeitkompass) ~~, Werkstatt, Laderaum~~ (gestrichen 7. Dezember 2026, Andre: die Werkstatt ist bei Q in der Zuflucht, einen Laderaum gibt es nicht, die Tiere reisen bei den Forschern, 3b)
+- Ist gleichzeitig **Zeitmaschine, Transportmittel und Hauptquartier** (Brücke mit Zeitkompass) (keine Werkstatt, die ist bei Q in der Zuflucht; kein Laderaum, die Tiere reisen bei den Forschern, 3b)
 - **Zeitsprung:** Das Schiff fliegt in einen Wolkenwirbel, die Wolken wechseln die Farbe, und es taucht in der Palette der neuen Epoche wieder auf. Der Palettenwechsel *ist* der Zeitsprung.
 - **Wächst sichtbar mit:** neue Gondeln, größerer Ballon, mehr Propeller. **Später (Andre, 7. Dezember 2026):** was genau man an ihr sieht, entscheiden wir, wenn das Aussehen steht.
 - **Außenansicht als Weltenmenü:** Man steht an der Reling, unten liegen zwischen den Wolken die Lichtungen. Mit Antippen geht es hinunter.
-- **Blick hinunter (Idee Andre, 3. Dezember 2026):** Die echte Karte der Lichtung, aus dem Spiel stark herausgezoomt (etwa 0,27 bis 0,36), wirkt von oben sehr stark als Hintergrund an Bord. Dazu Wolken, die davor vorbeiziehen, und am Rand vielleicht ein paar unbegehbare Deko-Felsen (Felsnadeln oder Nachbarinseln im Meer). Das geht ohne eigene Grafik, weil es dieselbe Karte ist, und man sieht vor der Wahl schon den Kartentyp. Test: `tools/screenshot.cjs --map forest --eval "const c=__state.cameras.main;c.stopFollow();c.setZoom(0.36);c.centerOn(0,1000);0"`.
+- **Blick hinunter (Idee Andre, 3. Dezember 2026):** Die echte Karte der Lichtung, aus dem Spiel stark herausgezoomt (etwa 0,27 bis 0,36), wirkt von oben sehr stark als Hintergrund an Bord. Dazu Wolken, die davor vorbeiziehen, und am Rand vielleicht ein paar unbegehbare Deko-Felsen (Felsnadeln oder Nachbarinseln im Meer). Das geht ohne eigene Grafik, weil es dieselbe Karte ist, und man sieht vor der Wahl schon den Kartentyp. Test: `tools/screenshot.cjs --map forest --eval "const c=__state.cameras.main;c.stopFollow;c.setZoom(0.36);c.centerOn(0,1000);0"`.
 
 - **Aussehen (entschieden, Andre, 7. Dezember 2026): A1 + A3** (`stil-tests/arche-varianten.cjs`, Bild `arche-varianten-Arche.png`; Entwürfe `arche-varianten.png`, `arche-varianten-A1-A2-A3-A4.png`). Ein echter **Holzrumpf wie Noahs Arche** mit Spitzdach-Deckhaus, Bullaugen und kleiner Brücke am Bug, darüber ein **geflickter Stoffballon** (Creme, Flicken in Koralle, Ocker und Türkis), Messingpropeller am Heck, Aufzug als Holzplattform mit Geländer unter dem Kiel. Dass sie eine Zeitmaschine ist, sieht man an **zwei goldenen Zeitringen um die Mitte des Ballons** und am **Zeitkern als goldener Armillarsphäre** (Ringe um eine leuchtende Kugel) auf dem Achterdeck. Vorn am Bug ein **Zifferblatt** (Zeitkompass). Gold bleibt der Energie vorbehalten.
 - **An Bord zwischen den Lichtungen (entschieden, Andre, 7. Dezember 2026):**
   - Das Deck ist **einen Bildschirm groß** und frei begehbar. Nichts ist Pflicht; wer es eilig hat, geht direkt zur Reling. Etwa 20–40 Sekunden.
   - **Ankunft:** Der Aufzug kommt hoch, die Geretteten steigen aus und verteilen sich an Deck. **Neue Tiere kann man sofort einem Forscher an Bord geben**, sie wirken schon auf der nächsten Lichtung (Tiere als Items, 3b).
-  - **Zeitkern:** ~~Gefundener Bernstein wandert in die Armillarsphäre, der Tank füllt sich sichtbar. Eher für die Stimmung.~~ Am Kern entscheidet man: Bernstein einwerfen (Energie jetzt) oder behalten (Vorrat zu Hause), siehe 3b.1b.
+  - **Zeitkern:** Am Kern entscheidet man: Bernstein einwerfen (Energie jetzt) oder behalten (Vorrat zu Hause), siehe 3b.1b.
   - **Reling:** Wahl der nächsten Lichtung (Blick hinunter), Endling-Karte (4.8), Abbrechen.
   - **Prof. Noah ist an Bord** und kommentiert zwischendurch.
   - Streicheln, Füttern, Spielen gibt es nur in der Zuflucht, nicht an Bord.
@@ -69,46 +67,39 @@ Eine kleine Forscherin reist mit dem Luftschiff eines verrückten Professors in 
 - **Stil-Test Innen und Reling (7. Dezember 2026, Feedback offen):** `stil-tests/arche-innen.cjs` → `arche-unterdeck` (Bauch der Arche aus Holz, Tiere in Boxen, Sitzstange, Kletterpfosten, Wärmestein, in der Mitte die Luke, durch die der Aufzug hochkommt, Treppe aufs Deck), `arche-reling` (Deck mit Armillarsphäre, Prof. Noah am Zeitkompass, Ivy an der Reling, geschlossene Wolkendecke, Tafel mit 2 Karten), `arche-wolkenloch` (nach der Wahl brechen die Wolken auf, unten die echte Karte, Bildschirmfoto `arche-blick-forest.png`), `arche-zeitsprung` (die Arche bricht aus einem Wolkenwirbel in Violett, Türkis und Gold, unten „Mauritius 1681“).
   - **Feedback (Andre, 7. Dezember 2026):** Wolkenloch und Zeitsprung passen. **Im Unterdeck sitzen nur die seltensten Tiere** (seltene und epische Varianten), die übrigen sind unsichtbar; ein Durchgang „▸ Weitere Tiere“ im Hintergrund deutet einen Nebenraum mit weiteren Tieren an. **Das Deck darf nicht abgeschnitten sein und nicht leer wirken:** jetzt das ganze Schiff (Heck mit Fahne und Armillarsphäre, Forschertisch, Fässer und Kisten, Deckhaus mit Rettungsring, Luke mit Treppe ins Unterdeck, Fernrohr an der Reling, Brücke am Bug mit Steuerrad, Prof. Noah, Papagei auf der Reling, Zifferblatt am Bug).
   - **Zweite Runde (Andre, 7. Dezember 2026):** In den Nebenraum geht man nicht, die Andeutung reicht (man soll sich nur nicht fragen, wo die übrigen Tiere sind); keine Schilder am Durchgang und über den Boxen. **Die Reling gibt es nur nah wie im Spiel**, nicht von weit oben (`arche-reling`, `arche-wolkenloch` jetzt 800 × 450 Weltpixel): Seile laufen nur kurz aus dem Bild. **Luke, Zeitkern und Reling liegen nah beieinander**, das Deckhaus rückt nach hinten. Keine Pflanzen an Deck; dass dort Tiere herumlaufen, gefällt.
-- **Im Spiel, Schritt 1 (gebaut 7. Dezember 2026, nicht committet):** `src/scenes/ArkScene.js` (baut auf der Zuflucht-Szene auf), Abschnitte aus `stil-tests/arche-innen.cjs` über `maps/ark.cjs` (`art.ark`, Bilder `ak-…`). Nach jeder Lichtung kommt der Aufzug durch die Luke ins Unterdeck hoch; seltene und epische Tiere ziehen in die Boxen (je Art eine, Flughunde an die Sitzstange), die übrigen gehen in den Nebenraum. Treppe aufs Deck: ein paar der übrigen Tiere laufen herum, die Crew arbeitet, Prof. Noah am Steuer, Tank oben rechts. Test: `?ark=hold` oder `?ark=deck`.
+- **Im Spiel, Schritt 1 (gebaut 7. Dezember 2026:** `src/scenes/ArkScene.js` (baut auf der Zuflucht-Szene auf), Abschnitte aus `stil-tests/arche-innen.cjs` über `maps/ark.cjs` (`art.ark`, Bilder `ak-…`). Nach jeder Lichtung kommt der Aufzug durch die Luke ins Unterdeck hoch; seltene und epische Tiere ziehen in die Boxen (je Art eine, Flughunde an die Sitzstange), die übrigen gehen in den Nebenraum. Treppe aufs Deck: ein paar der übrigen Tiere laufen herum, die Crew arbeitet, Prof. Noah am Steuer, Tank oben rechts. Test: `?ark=hold` oder `?ark=deck`.
   - **Kartenwahl an der Reling (Andre, 7. Dezember 2026):** Oben öffnet sich ein Loch in den Wolken, unten liegen die Karten als Leiste mit Knopf „Hinfliegen“. Antippen wählt eine Karte, das Loch zeigt dann ihre Lichtung (vorerst vereinfacht: Insel in den Farben des Kartentyps, Wetter als Schleier); „Hinfliegen“ taucht ins Loch. „Zurück an Deck“ (Esc) schließt, die Karten bleiben dieselben.
   - **Wolkenloch zeigt die echte Insel** (Andre, 7. Dezember 2026): `tools/make-views.cjs` zeichnet beim Bauen jede Insel klein von oben (`public/art/view-<insel>.png`); die Insel wird an der Reling festgelegt (`card.isle`), die Lichtung lädt genau diese.
   - **Zeitkern gebaut (7. Dezember 2026):** E an der Armillarsphäre wirft je Druck 1 Bernstein ein (= 1 Energie), die zwei großen Ringe taumeln chaotisch um das Innere (Andre) und drehen kurz schneller. Reicht der Tank nicht, ist „Hinfliegen“ gesperrt und Prof. Noah sagt es an.
   - **Wolkendecke treibt** (Andre, 7. Dezember 2026): Die Wolken unter dem Schiff (eigene Ebene `clouds`) ziehen langsam hin und her; solange man durchs Wolkenloch schaut, bleiben sie stehen.
   - **Zeitsprung gebaut (Andre, 7. Dezember 2026):** `src/scenes/JumpScene.js`, etwa 8 Sekunden, Antippen oder Taste überspringt. Die Arche von der Seite (`public/art/ark-side.svg`, aus `stil-tests/arche-varianten.cjs`) gleitet gut 3 Sekunden langsam und leicht schaukelnd auf den Wolkenwirbel zu, dann saugt er sie in einer halben Sekunde beschleunigt hinein (Andre), sie dreht sich dabei mit, Lichtblitz, der Himmel wechselt die Farbe, damit man sichtbar woanders herauskommt (Andre): Gegenwart stahlgrau mit grauen Wolken, Mauritius kräftiges Türkis über warmem Pfirsich, cremige Wolken mit warmen Schatten und eine tiefe Sonne, sie bricht mit Fahrtstreifen heraus, unten links Ort und Zeit Buchstabe für Buchstabe. **Hin:** Aufbrechen → „Mauritius 1681“ (vorerst immer, Andre) → an Deck, Prof. Noah: „Geschafft, Ivy! An der Reling wählst du unsere erste Lichtung.“ Die türkise Kartentafel beim Aufbruch gibt es nicht mehr, die erste Lichtung wählt man an der Reling. **Zurück** (Heimfliegen, Tank leer): „Die Zuflucht · Gegenwart“ → Ankunft auf dem Felsvorsprung. Testen: `?jump=out`, `?jump=home`.
-  - **Übergänge von außen (Andre, 8. Dezember 2026, gebaut, nicht committet):** Damit klar wird, wie Zuflucht, Arche und Insel zusammenhängen, `src/scenes/TransitScene.js`, je etwa 6 Sekunden, Antippen überspringt. **Ablegen:** Aufbrechen → von der Seite der Berg mit dem Felsvorsprung (Gegenwart, grauer Himmel, Tal mit Habitaten unten), die Plattform zieht Ivy vom Landekreis hoch zum Rumpf, die Arche steigt und fliegt klein in die Ferne → Zeitsprung. **Anlegen:** nach dem Zeitsprung heim kommt die Arche aus der Ferne, hält neben dem Vorsprung, die Plattform senkt sich → in der Zuflucht senkt sie sich in der Nähe weiter (Ankunft). **Herablassen:** an der Reling „Hinfliegen“ → Kamera taucht ins Wolkenloch, dann von außen über Mauritius: Ivy wird auf der Plattform an vier Seilen vom Rumpf hinuntergelassen, durch das Wolkenmeer, unten liegt die gewählte Insel (dasselbe Vorschaubild wie im Wolkenloch) → Lichtung (Aufzug kommt herunter). Bilder `ark-hull.svg` (Rumpf ohne Aufzug und Ivy), `ark-lift.svg`, `ark-lift-ivy.svg` aus `tools/build-art.cjs`. Testen: `?transit=undock`, `?transit=dock`, `?transit=lower` (würfelt eine Karte wie an der Reling, danach die Lichtung).
+  - **Übergänge von außen (Andre, 8. Dezember 2026, gebaut:** Damit klar wird, wie Zuflucht, Arche und Insel zusammenhängen, `src/scenes/TransitScene.js`, je etwa 6 Sekunden, Antippen überspringt. **Ablegen:** Aufbrechen → von der Seite der Berg mit dem Felsvorsprung (Gegenwart, grauer Himmel, Tal mit Habitaten unten), die Plattform zieht Ivy vom Landekreis hoch zum Rumpf, die Arche steigt und fliegt klein in die Ferne → Zeitsprung. **Anlegen:** nach dem Zeitsprung heim kommt die Arche aus der Ferne, hält neben dem Vorsprung, die Plattform senkt sich → in der Zuflucht senkt sie sich in der Nähe weiter (Ankunft). **Herablassen:** an der Reling „Hinfliegen“ → Kamera taucht ins Wolkenloch, dann von außen über Mauritius: Ivy wird auf der Plattform an vier Seilen vom Rumpf hinuntergelassen, durch das Wolkenmeer, unten liegt die gewählte Insel (dasselbe Vorschaubild wie im Wolkenloch) → Lichtung (Aufzug kommt herunter). Bilder `ark-hull.svg` (Rumpf ohne Aufzug und Ivy), `ark-lift.svg`, `ark-lift-ivy.svg` aus `tools/build-art.cjs`. Testen: `?transit=undock`, `?transit=dock`, `?transit=lower` (würfelt eine Karte wie an der Reling, danach die Lichtung).
   - **Deck länger (Andre, 7. Dezember 2026):** Das Heck ist 4 Felder länger, Deckhaus, Forschertisch und Fässer stehen weiter hinten; zwischen Deckhaus, Zeitkern und Luke ist jetzt Platz.
   - **Kartentisch (Andre, 7. Dezember 2026, gebaut):** An der vorderen Reling gegenüber vom Fernrohr steht die Crew um einen Kartentisch (Schild „Kartentisch“, E „Crew“). Er öffnet die Planungstafel für unterwegs: nur die Forscher an Bord (nicht tauschen), die Tiere dieses Durchlaufs (Schild „neu“) und was die Forscher schon tragen. Umstecken ist frei erlaubt. Die Boni gelten ab der nächsten Lichtung; **Tank (Schildkröte) und Würfel (Ralle) erst ab der nächsten Expedition** (sonst rein, kassieren, raus). Schon gewürfelte Karten an der Reling bleiben, mehr Karten oder Glück zählen ab der nächsten Wahl. Zugewiesene Tiere bleiben auch zu Hause beim Forscher; gibt man sie bei der Rückkehr ab, sind sie weg. Ausrufezeichen über dem Tisch, solange ein neues Tier noch zu einem Forscher passt; beim ersten Mal erklärt Prof. Noah den Tisch.
   - **Tank zu leer** (Andre, 7. Dezember 2026): Prof. Noah sagt es jedes Mal (beim Ankommen und beim Öffnen der Reling): weiter nur mit Bernstein im Zeitkern, sonst heimfliegen, die Tiere sind sicher. Der gesperrte Knopf heißt „Erst Bernstein einwerfen“. „Abbrechen“ heißt überall **„Heimfliegen“** (klingt nicht nach Verlieren; Neue sollen nicht denken, sie müssten immer Bernstein einwerfen).
-  - **Noch offen:** ~~neue Tiere an Bord den Forschern geben~~ (Kartentisch), weitere Kommentare von Prof. Noah, ~~Zeitsprung-Wirbel, Start der Expedition auch über die Arche~~ (gebaut 7. Dezember 2026), Außenansicht der Zuflucht beim Abflug.
-- **Keine Bedrohung mehr (Andre, 7. Dezember 2026):** Feuer und alle anderen Bedrohungen sind gestrichen (4.2, 4.5, 4.7). Wie viele Lichtungen ein Durchlauf hat, bestimmt **allein die Zeitenergie** (3b.1). Die nicht gewählte Lichtung fällt einfach aus der Wahl.
+  - **Noch offen:** weitere Kommentare von Prof. Noah.
+- **Keine Bedrohung (Andre, 7. Dezember 2026):** kein Feuer, kein Zeitdruck. Wie viele Lichtungen ein Durchlauf hat, bestimmt **allein die Zeitenergie** (3b.1). Die nicht gewählte Lichtung fällt einfach aus der Wahl.
 
 ### Der Aufzug (kein Traktorstrahl)
 - Ein Traktorstrahl würde zu viele Probleme lösen. Stattdessen lässt die Arche an Seilen eine **Plattform** herunter, eine große Holzgondel mit Geländer.
 - Sie landet an einem **festen Landeplatz** auf der Lichtung. Man muss die Tiere dorthin führen.
-- Der Aufzug selbst hat **keine Platzgrenze**, er ist nur das Transportmittel. ~~Begrenzt ist der **Laderaum** der Arche (siehe 4.3b).~~ Begrenzt sind nur die Forscherplätze (3b).
+- Der Aufzug selbst hat **keine Platzgrenze**, er ist nur das Transportmittel. Begrenzt sind nur die Forscherplätze (3b).
 - Er landet beim Ankommen auf der Lichtung (man fährt mit ihm herunter) und bleibt unten, bis man selbst hochfährt.
-- ~~Ausbau in der Werkstatt: größerer Laderaum (mehr Plätze), Plattform wächst sichtbar mit~~ (gestrichen, kein Laderaum)
 
 ---
 
 ## 3. Der große Kreislauf
 
 ```
-Zuflucht (Gegenwart)  →  Expedition (Vergangenheit)  →  zurück in die Zuflucht
-   pflegen, ausbauen        3–5 Lichtungen, Tiere retten       neue Tiere einziehen lassen
-   Energie sammeln          bis der Tank leer ist              Energie, Upgrades
+Zuflucht (Gegenwart)          →  Expedition (Vergangenheit)       →  zurück in die Zuflucht
+  Forscher studieren → Wissen      Lichtungen, bis der Tank leer ist     behalten (Wissen) oder abgeben
+  Q baut mit Wissen                 Bernstein, sanfte Fänge = Energie     (Ansehen → Bewerbungen)
 ```
 
-**Zeitenergie** ist die Währung:
-- **Glückliche Tiere in der Zuflucht erzeugen Zeitenergie.** Wer sich gut kümmert, kann mehr retten.
-- **Reisen kosten Zeitenergie**, Reisen weiter zurück kosten mehr.
-- Mit genug Energie kann man zur nächsten, älteren Epoche springen.
+- **Zeitenergie** ist nur der Treibstoff eines Durchlaufs (3b.1). Der Tank lädt sich zu Hause voll.
+- **Wissen** ist die Währung der Zuflucht: Q baut damit (7.0), und das insgesamt gesammelte Wissen schaltet neue Biome frei (6a).
 - **Ziel ganz am Ende: die Kreidezeit mit den Dinosauriern.** Ein echtes, sichtbares Ziel von Anfang an.
-
-**Man muss regelmäßig zurück**, ohne dass es sich wie eine Strafe anfühlt:
-- ~~Der Laderaum hat nur begrenzt Platz (für die ganze Expedition).~~ (gestrichen, kein Laderaum)
-- Die Energie reicht nur bis zur Rückreise. Neue Energie gibt es nur in der Zuflucht.
-- Die Werkstatt des Professors (Gadget-Upgrades, Ausbau von Aufzug und Schiff) gibt es nur in der Gegenwart.
+- **Man muss regelmäßig zurück**, ohne dass es sich wie eine Strafe anfühlt: Die Energie reicht nur für einen Durchlauf, Ausbau und neue Forscher gibt es nur in der Gegenwart.
 
 **Rhythmus:** Spannung draußen, Geborgenheit zu Hause.
 
@@ -121,42 +112,30 @@ Zuflucht (Gegenwart)  →  Expedition (Vergangenheit)  →  zurück in die Zuflu
 **Die Antwort:** Die Herausforderung heißt **„Wie tief komme ich?“**. Die Länge eines Durchlaufs hängt an der Zeitenergie. Gerettete Tiere bringen Energie und machen über die Forscher den nächsten Durchlauf länger. Tiefer gibt es bessere Belohnungen und seltenere Tiere.
 
 ```
-Tiere in der Zuflucht ──Resonanz──► Zeitenergie (Vorrat)
-                                        │
-            ┌───────────────────────────┼──────────────────┐
-            ▼                           ▼                  ▼
-   Tank der Arche füllen        Werkstatt (Gadgets,   später: Zuflucht
-   (Länge des Durchlaufs)       Tankgröße)
-            │
-            ▼
-   jeder Sprung kostet Energie, tiefere mehr (z. B. 1, 1, 2, 2, 3, 3, 4 …)
-   unterwegs Nachschub: Bernstein, sanfter Fang, volle Lichtung, seltene Tiere
-            │
-            ▼
-   tiefer = seltenere Tiere = mehr Resonanz, Faszination und bessere Crew
+Zuflucht: Forscher + Tiere ──► Wissen ──► Q (Tank, Begleiter, Gehege)
+Arche: Forscher tragen Tiere ──► Boni im Durchlauf (Tank, Reling, Beute)
+Durchlauf: jeder Sprung kostet Energie (2,5 × n); Nachschub: Bernstein, sanfte Fänge, volle Lichtung, Seltenes
+tiefer = seltenere Tiere, Hinweise zum Endling, Erfahrung für die Forscher
 ```
 
 ### 3b.1 Zeitenergie (entschieden)
-- **Erklärung, Zeitresonanz (Vorschlag für den Text):** Ein Tier aus der Vergangenheit gehört eigentlich nicht in unsere Zeit, es „summt“ leise in seiner Epoche nach. Der Zeitkern der Arche fängt das auf. Glückliche Tiere summen gleichmäßiger, deshalb kommt mehr an. **Bernstein ist gespeicherte Zeit.**
-- ~~Einnahmen in der Zuflucht: Bei jeder Rückkehr gibt jedes Tier Energie.~~ **Geändert (5. Dezember 2026, Andre):** Die Tiere erzeugen keine Zeitenergie, und die Werkstatt wird nicht mit Zeitenergie bezahlt. Sonst wären normale Tiere nutzlos, sobald der Tank immer voll ist.
-- **Zeitenergie ist nur der Treibstoff eines Runs:** Der Tank lädt sich zu Hause von selbst voll (der Zeitkern lädt ihn). Wie viel hineinpasst, bestimmt die **Tankgröße** (am Anfang 8). Jeder Sprung kostet Energie, tiefere mehr. Ist der Tank leer, fährt die Arche heim, alles Gerettete bleibt. **Kein Verlieren, nur unterschiedlich weit.** ~~Womit Tankgröße und Werkstatt ausgebaut werden, ist offen (vielleicht Baumaterial und Fundstücke, 7.1).~~ **Mit Wissen** aus der Zuflucht (7.0, Andre, 6. Dezember 2026).
+- **Bernstein ist gespeicherte Zeit.**
+- **Entschieden (5. Dezember 2026, Andre):** Die Tiere erzeugen keine Zeitenergie, und die Werkstatt wird nicht mit Zeitenergie bezahlt. Sonst wären normale Tiere nutzlos, sobald der Tank immer voll ist.
+- **Zeitenergie ist nur der Treibstoff eines Runs:** Der Tank lädt sich zu Hause von selbst voll (der Zeitkern lädt ihn). Wie viel hineinpasst, bestimmt die **Tankgröße** (am Anfang 8). Jeder Sprung kostet Energie, tiefere mehr. Ist der Tank leer, fährt die Arche heim, alles Gerettete bleibt. **Kein Verlieren, nur unterschiedlich weit.** Die Tankgröße baut Q mit **Wissen** aus (7.0).
 - **Damit es nicht ausrechenbar ist, verdient man im Durchlauf dazu (Andre).** Nichts auf der Lichtung kostet Energie (verworfen: Kosten für Rufen, Fangen, Aufschrecken, weil man dann Lichtungen nur noch überspringen würde). Quellen:
   - **Bernstein an Fundstellen** (7.2): klein, groß, selten mit Insekt (viel). Die Hauptquelle für Überraschungen.
   - **Sanfter Fang:** gefangen, ohne das Tier vorher aufzuschrecken, gibt einen kleinen Funken.
   - **Lichtung komplett:** alle Tiere gerettet.
   - **Seltenes oder episches Tier gerettet:** seine Resonanz kommt sofort.
-- **Tiefe lohnt sich:** höhere Chance auf seltene und epische Tiere, bessere Kapseln (4 statt 3 Karten), der Endling kommt durch die 3 Hinweise ohnehin erst nach einigen Lichtungen, und je tiefer man ihn holt, desto eher ist er selten (4.8, Stand 5. Dezember 2026). Erschwernis mit der Tiefe: die Schlange macht Lärm (entschieden, 3b.13). Am Ende „Tiefe 7 erreicht, Rekord 9“.
-- **Ersetzt die festen 4 Lichtungen aus 4.1.**
-
+- **Tiefe lohnt sich:** höhere Chance auf seltene und epische Tiere, Hinweise zum Endling (4.8); offen: bessere Kapseln (4 statt 3 Karten). Erschwernis mit der Tiefe: die Schlange macht Lärm (entschieden, 3b.13). Am Ende „Tiefe 7 erreicht, Rekord 9“.
 
 ### 3b.1b Bernstein als eigene Währung (entschieden 7. Dezember 2026, Andre)
 - **Bernstein ist gespeicherte Zeit, und man kann ihn aufheben.** Gefundener Bernstein geht nicht mehr sofort in den Tank, sondern in den Rucksack (Anzeige im Durchlauf neben dem Tank).
 - **Im Durchlauf am Zeitkern** (Armillarsphäre an Deck, nah bei Luke und Reling): einwerfen, 1 Bernstein = 1 Energie, oder behalten. Das ist die Entscheidung: jetzt tiefer kommen oder für einen Super-Run sparen.
 - **Werte wie bisher:** klein 1, groß 2, **mit Insekt 4 Bernstein** (vorerst; nichts Besonderes, nur mehr; kann später noch etwas Eigenes werden).
-- **Zu Hause:** ~~Mitgebrachter Bernstein kommt in den Bernstein-Vorrat; am Abflug lädt man daraus zu (Super-Run).~~ **Geändert (Andre, 7. Dezember 2026): Der ganze Vorrat reist immer mit**, Rucksack und Vorrat sind dasselbe. Entschieden wird nur am Zeitkern; was man nicht einwirft, bleibt im Vorrat. Ein Super-Run entsteht, wenn man viel gespart hat und dann viel einwirft. Gespeichert wird sofort (`coll.amber`).
+- **Zu Hause:** **Entschieden (Andre, 7. Dezember 2026): Der ganze Vorrat reist immer mit**, Rucksack und Vorrat sind dasselbe. Entschieden wird nur am Zeitkern; was man nicht einwirft, bleibt im Vorrat. Ein Super-Run entsteht, wenn man viel gespart hat und dann viel einwirft. Gespeichert wird sofort (`coll.amber`).
 - **Nur Energie:** Bernstein kauft nichts anderes. Q bleibt beim Wissen, die Währungen bleiben getrennt.
 - **Anzeigen:** im Durchlauf Tank und Bernstein, in der Zuflucht Wissen und Bernstein-Vorrat.
-- **Beim Testen beobachten:** Horten darf sich nicht dauerhaft lohnen (immer sparen = kurze, langweilige Runs). Es bremst sich etwas selbst, weil tiefe Lichtungen bessere Tiere und Forscher-Erfahrung bringen; sonst nachjustieren (z. B. Höchstmenge beim Überladen).
 - **Höchstmenge 20 (entschieden 9. Dezember 2026, Andre: sonst sammelt man vor allem mit Boni ganz schön viel an).** Anzeige „x/20“ im Durchlauf und in der Zuflucht. Bei vollem Rucksack findet man weiter Bernstein, er geht aber gleich als Energie in den Tank (Funke „Rucksack voll: in den Tank“); Finden bleibt belohnend, nur das Horten über viele Durchläufe hört auf. Wer schon mehr hat, behält es, bis er es verbraucht. Später vielleicht: Q baut einen größeren Rucksack (20 → 30) für Wissen.
 - **Idee für später (Andre, 7. Dezember 2026):** Im Labor der Zuflucht etwas mit Bernstein anstellen, z. B. aus dem Insekt im Bernstein urzeitliches Erbgut gewinnen und so Tiere ausbrüten, die man nicht retten kann (bis hin zu Dinos). Dann wäre Bernstein mit Insekt doch etwas Besonderes, und die Regel „nur Energie“ bekäme eine Ausnahme. Noch offen, passt zum Ziel Kreidezeit (3).
 - Folgen für andere Stellen: Bernsteinnase und Glückspilz (3b.12) erhöhen weiter die Menge; „Ist der Tank leer, fährt die Arche heim“ gilt erst, wenn man auch keinen Bernstein mehr einwerfen will. Gebaut: Der Durchlauf endet erst, wenn Tank und Bernstein zusammen nicht für den nächsten Sprung reichen; sonst geht es auf die Arche, und wer nicht einwerfen will, bricht an der Reling ab.
@@ -174,21 +153,21 @@ Das Spiel ist ruhig und einfach. Zahlen auf der Lichtung (10 % schneller, 2 s l�
 - **Wenige, kräftige Boni:** etwa 8 Arten-Boni und 10–12 Nebeneigenschaften.
 
 ### 3b.3 Faszination und Forscher (entschieden)
-- Die geretteten Urzeittiere sind eine **Weltsensation**. Jedes Tier steigert die **Faszination** der Zuflucht, seltene stärker. Zu sehen an Zeitungsausschnitten an der Pinnwand der Arche und an Briefen.
-- An Schwellen der Faszination **bewirbt sich ein Forscher**, man wählt 1 aus 2–3. Die Forscher leben in der Zuflucht und kommentieren die Tiere (sie ersetzen die Besucher aus dem Zoo).
+- Abgegebene Tiere machen die Zuflucht berühmt (**Ansehen**, 3b.10). An Schwellen kommt ein **Brief mit 3 Bewerbern**, man wählt einen. Die Forscher leben in der Zuflucht und kommentieren die Tiere (sie ersetzen die Besucher aus dem Zoo).
 - **Die Forscher sind die Crew-Plätze.** Jeder hat eine **Seltenheit**, ein **Fachgebiet** und **Forschungspunkte**. Ihm ordnet man Tiere seines Fachgebiets zu, bis die Punkte verbraucht sind:
 
-| Forscher | Punkte | eigene Eigenschaft |
+| Forscher | Punkte am Anfang | höchstens |
 |---|---|---|
-| normal | 2 | eine schwache |
-| selten | 3 | eine mittlere |
-| episch | 4 | eine starke |
-| Koryphäe (sehr selten) | 5 | eine starke und eine schwache |
+| normal | 2 | 4 |
+| selten | 3 | 5 |
+| episch | 4 | 6 |
+
+Forscher steigen mit ihren Fahrten auf (3b.12 A1). Idee für später: eigene Eigenschaft je Forscher, Koryphäe mit 5 Punkten.
 
 - Tiere kosten **1 / 2 / 3 Punkte** (normal, selten, episch).
-- **Prof. Noah ist von Anfang an da:** Generalist mit 3 Punkten (zuerst 2, geändert in Schritt 3), **für jedes Fachgebiet**, schwächer als ein Spezialist. So hat jedes Tier sofort einen Platz.
-- **Das erste epische Tier ist eine Weltsensation:** Nach der Rückkehr kommt garantiert ein Forscher seines Fachgebiets (Schlagzeile an der Pinnwand, die Spezialistin steht am Steg).
-- **Forscherplätze:** am Anfang 1 (Prof. Noah), später bis zu 3. Wodurch man sie freischaltet, ist noch offen.
+- **Startteam:** 2 schwache Forscher leben von Anfang an in der Zuflucht, fahren aber nie mit (8c.1). Prof. Noah ist kein Forscher (3b.7).
+- **Das erste epische Tier ist eine Weltsensation:** Nach der Rückkehr kommt garantiert ein Forscher seines Fachgebiets (mindestens 3 Punkte, im nächsten Brief).
+- **Plätze auf der Arche:** einer von Anfang an, jeder Endling schaltet einen weiteren frei (3b.12 A2).
 
 ### 3b.4 Fachgebiete (entschieden)
 Jedes Fachgebiet steht für etwas, das lässt sich in einem Satz erklären („Die Reptilienforscherin bringt dich weiter, der Vogelkundler gibt dir mehr Auswahl“):
@@ -212,50 +191,49 @@ Ein Forscher **studiert** ein Tier, und Prof. Noah baut aus dem Gelernten ein Mo
 | Riesenskink | tankt Wärme in der Sonne | Solarsegel: Lichtungen mit Sonne geben Energie |
 | Rotralle | flink, entdeckt alles zuerst | Späherin: dritte Karte an der Reling |
 | Dodo | pickt Samen aus dem Boden | Spürsinn: eine Fundstelle mehr je Lichtung |
-| Breitschnabelpapagei | ahmt Stimmen nach | Plappermaul: Karten an der Reling zeigen, welche Variante dort lebt (Vorschlag; ersetzt „Rekorder startet mit Ruf“, der auf der Lichtung kaum spürbar ist und seit den Rufen für den ganzen Durchlauf ohnehin nichts mehr bringt) |
-| Zwergflusspferd | tritt Pfade und Rinnen durch Ufer und Sumpf | **Flusspfad:** der Sprung zum Endling kostet weniger (siehe unten) |
+| Breitschnabelpapagei | ahmt Stimmen nach | mehr seltene Tiere (3b.9) |
+| Zwergflusspferd | tritt Pfade und Rinnen durch Ufer und Sumpf | **Flusspfad:** Sprünge zu Fluss-Lichtungen kosten weniger (siehe unten) |
 | Kleiner Flughund | fliegt nachts weit, findet Früchte am Geruch | **Nachtflug:** findet Hinweise auf den Endling (siehe unten) |
 | Riesenlemur | markiert seine Wege mit Duft | **Duftmarke:** die Spur zum Endling bleibt warm (siehe unten) |
 
-**Säugetiere: Boni für die Spur zum Endling (entschieden 5. Dezember 2026, Andre; Zahlen Schätzwerte).** Ersetzen die früheren Ideen Furt, Nachtsicht und Laderaum-Platz. Jedes Säugetier hilft bei einem anderen Schritt der Spur (4.8): Hinweise finden, die Spur halten, zum Endling springen. Keine Überschneidung mit den Regeln der Endlinge selbst (Weitblick, Strömung). Wer einen Endling jagen will, nimmt einen Säugetierforscher mit.
+**Säugetiere (entschieden 5. Dezember 2026, Andre; Zahlen Schätzwerte):** Flughund und Lemur helfen bei der Spur zum Endling (4.8), das Flusspferd bei der Kartenwahl. Wer einen Endling jagen will, nimmt einen Säugetierforscher mit.
 
 | Art | Bonus | I | II | III |
 |---|---|---|---|---|
 | Kleiner Flughund | **Nachtflug:** Hinweise finden | bei 20 % der Wahlen an der Reling haben beide Karten einen Hinweis | 35 % | der Durchlauf startet mit 1 Hinweis |
 | Riesenlemur | **Duftmarke:** die Spur bleibt warm | mit leerem Tank bleibt die Hälfte der Hinweise für den nächsten Durchlauf | alle | alle und +1 |
-| Zwergflusspferd | **Flusspfad:** günstiger zum Endling | Sprung zum Endling −2 | −4 | kostenlos |
+| Zwergflusspferd | **Flusspfad:** günstiger an den Fluss | Sprung zu Fluss-Lichtungen −1 | −2 | −3 |
 
-- Wirken erst, wenn es den Endling gibt; bis dahin steht auf den Karten weiter „Arten-Bonus kommt später“ (oder schon der Text, der Effekt kommt mit dem Endling).
+- **Gebaut 9. Dezember 2026:** Werte in `SPECIES_BONUS`, Wirkung in `crewBoni` (`clueBoth`, `clueStart`, `warmKeep`, `warmPlus`, `endJump`). Nachtflug III = 35 % **und** Start mit 1 Hinweis. Flusspfad: Fluss-Karten zeigen „Flusspfad: Sprung N“, „Hinfliegen“ prüft die Kosten je Karte (`costOf`), der Durchlauf ist erst vorbei, wenn auch ein Fluss-Sprung nicht mehr geht (`minCost`); reicht die Energie nur noch dafür, liegt sicher eine Fluss-Karte an der Reling (`rollCards`). Duftmarke: beim Heimflug ohne Endling (Tank leer, Heimfliegen, Abbruch) merkt sich `endRun` (JumpScene) die Hinweise, `startRun` legt sie dazu.
+- **Flusspfad umgebaut (Andre, 9. Dezember 2026):** „Sprung zum Endling −2 / −4 / kostenlos“ war zu schwach (nach dem Endling verfällt übrige Energie ohnehin, hilft also nur, wenn es knapp ist; die Schildkröte gibt immer +2 / +4 / +6). Jetzt **jeder Sprung zu „Fluss & Mangrove“ −1 / −2 / −3**: wirkt in jedem Durchlauf und gibt der Kartenwahl einen Grund. Gehört damit nicht mehr zur Spur. Nur der Fluss, nicht der Traumstrand mit Lagune.
+- **Ohne Lemur bleibt nichts (entschieden, Andre, 9. Dezember 2026):** ersetzt „ohne Lemur bleibt 1 Hinweis“. Lemur I: 1 bleibt, II: alle, III: alle +1 (höchstens 3). „Spur bleibt warm“ in 4.8 gibt es damit nur über den Lemur.
 - Flughund III und Lemur III zusammen bringen schnell in jedem Durchlauf eine Endling-Karte. Gewollt (Ziel einer guten Crew); falls zu stark, Flughund III auf 50 % statt Start-Hinweis.
-- Duftmarke setzt voraus, dass „Spur bleibt warm“ (4.8) kommt; ohne Lemur bleibt dort 1 Hinweis.
 
 **Seltenheit bestimmt Stufe und Nebeneigenschaften (Andre):** Jedes Tier ist individuell wie ein Item im Rollenspiel.
 - **normal:** Arten-Bonus Stufe I, 0–1 schwache Nebeneigenschaft
 - **selten:** Stufe II, 2 Nebeneigenschaften
 - **episch:** Stufe III, 3 Nebeneigenschaften, eine davon stark
 
-**Nebeneigenschaften (Vorschläge, alle auf Tank, Reling oder Beute):** *Bernsteinnase* (Bernstein gibt mehr), *Sanftmut* (sanfter Fang gibt mehr), *Glückspilz* (mehr Bernstein mit Insekt), *Strahlend* (seltene Tiere geben im Durchlauf mehr Energie), *Sonnenkind* (Sonne gibt zum Start der Lichtung Energie), *Prachtvoll* (mehr Faszination), *Zutraulich* (Freundschaft wächst schneller). Die Eigenschaft passt zum Charakter (5.9) und ist am Tier zu sehen.
+**Nebeneigenschaften (gebaut, Werte in 3b.12 B2):** Bernsteinnase, Glückspilz, Sanftmut, Gründlich, Strahlend, Wetterfest. Ideen für später: Sonnenkind, Zutraulich (Freundschaft wächst schneller).
 
 **Kein Aufaddieren (entschieden, vorerst):** Gleiche Arten-Boni zählen nur einmal, es gilt der stärkste. Später vielleicht ändern, je nachdem, ob es genug sinnvolle Boni gibt oder nur wenige, die man verbessern möchte.
 
 ### 3b.6 Jeder Fang zählt
 Auch normale Tiere sind nicht unbrauchbar:
-1. ~~Resonanz: Grundeinkommen an Zeitenergie.~~ Gestrichen (siehe 3b.1).
-2. **Partner-Zufluchten (Andre: gut):** Tiere an Schutzgebiete in aller Welt abgeben. Das bringt **Ansehen** (Faszination). Ansehen sorgt dafür, dass sich bessere Forscher bewerben, und hat vielleicht später weitere Effekte. Damit hat die Masse an normalen Tieren dauerhaft einen Nutzen.
-3. **Am Anfang die Crew:** Sie kosten nur 1 Punkt, verschiedene normale Tiere füllen die ersten Forscher.
-4. Ein normales Tier mit guter Nebeneigenschaft ist ein kleiner Glücksfund.
+1. **Partner-Zufluchten (Andre: gut):** Tiere an Schutzgebiete in aller Welt abgeben. Das bringt **Ansehen**. Ansehen sorgt dafür, dass sich bessere Forscher bewerben, und hat vielleicht später weitere Effekte. Damit hat die Masse an normalen Tieren dauerhaft einen Nutzen.
+2. **Am Anfang die Crew:** Sie kosten nur 1 Punkt, verschiedene normale Tiere füllen die ersten Forscher.
+3. Ein normales Tier mit guter Nebeneigenschaft ist ein kleiner Glücksfund.
 - Vorschlag für später: **Gruppenforschung** (der Bonus wird stärker, je mehr Artgenossen in der Zuflucht leben).
 - **Entschieden (5. Dezember 2026, Andre): nur das Abgeben bringt Ansehen**, siehe 3b.10.
-- ~~Offen bei den Partner-Zufluchten: Bringt jedes gerettete Tier schon etwas Ansehen oder nur das Abgeben? Was kommt zurück außer Ansehen (Postkarte mit Foto)? Vorschlag: Abgeben bringt deutlich mehr, ein abgegebenes seltenes oder episches Tier sehr viel. Dann ist es eine echte Entscheidung: das epische Tier für die Crew behalten oder für viel Ansehen abgeben.~~
 
 ### 3b.7 Im Spiel: Schritt 1, Tank und Tiefe (5. Dezember 2026, Schätzwerte)
-Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Bernstein → 3 Tiere als Items und Speichern (vorher Eigenschaften festlegen) → 4 Forscher und Crew. Die Säugetier-Boni kommen mit dem Endling (Nachtflug, Duftmarke, Flusspfad, 3b.5).
+Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Bernstein → 3 Tiere als Items und Speichern (vorher Eigenschaften festlegen) → 4 Forscher und Crew. Die Säugetier-Boni sind gebaut (3b.5).
 - **Kein festes Ende mehr:** Der Run startet mit **8 Zeitenergie**. Der Sprung zur n-ten Lichtung kostet **2,5 × n, gerundet** (3, 5, 8, 10, 13, 15 …), bezahlt bei der Wahl der Karte. Zuerst kostete er n, dann 1,5 × n; beides gab zu viel Energie (Andre schaffte mit 1,5 × n im ersten Anlauf 8 Lichtungen, ohne Bernstein zu suchen). **Ziel: etwa 4 Lichtungen zum Einstieg**, mehr erst mit besserer Ausrüstung (Forscher, Werkstatt). Belohnungen bleiben gleich. Reicht der Tank nicht für den nächsten Sprung, kommt die Schlusstafel „Der Tank ist leer“ mit erreichter Lichtung, Rekord und geretteten Tieren.
 - **Nachschub auf der Lichtung:** sanfter Fang **+1** (das Tier wurde vorher nie aufgeschreckt), Lichtung komplett **+1** (beim Hochfahren), seltenes Tier **+1**, episches **+2** (war +3, 7. Dezember 2026 gesenkt).
 - **Was als Aufschrecken zählt (`a.spooked`):** jede Reaktion auf Krach (außer den Lemur vom Baum zu holen, das ist seine Hürde), Skink flieht, Schildkröte zieht sich zurück, Lemur flüchtet zurück auf den Baum, Flusspferd erschrickt, Papageien-Alarm. Die Flucht der Ralle vor Ivy ist ihre Hürde und zählt nicht.
-- **Tiefe lohnt sich:** Die Chance auf seltene und epische Tiere steigt je Lichtung um 12 % (Faktor, `variantOdds`).
+- **Tiefe lohnt sich:** Die Chance auf seltene und epische Tiere steigt je Lichtung (Faktor, `variantOdds`; heute +8 %, 3b.12 A4).
 - **Tank oben rechts** (`src/ui/tank.js`): Bernstein-Symbol, Zahl, Balken mit einem Strich je Einheit und einer Marke für den nächsten Sprung (grün: reicht, Koralle: reicht nicht). Funken steigen am Tier auf („+1 sanft“) und fliegen in den Tank. Beim ersten sanften Fang erklärt Prof. Noah es einmal. Derselbe Tank steht auf der Kartenwahl, daneben der Rekord.
-- **Rekord** wird im Browser gespeichert (`localStorage`), sonst noch nichts.
+- **Rekord** wird gespeichert.
 - Rechnung (Kosten 2,5 × n, Start 8): Andres erster Lauf ergab etwa 7 Energie je Lichtung (fast alles sanft, ohne gezielte Bernsteinsuche); damit reicht es bis Lichtung 4. Etwa 4 je Lichtung (unsauber) reicht bis 3, etwa 9 (alles sanft und Bernstein) bis 5, mit Glück (epische Tiere, Bernstein mit Insekt) bis 6.
 - Testen: `?energy=20` setzt den Starttank. Werte in `src/expedition.js` (`START_ENERGY`, `jumpCost`, `GAIN`, `DEPTH_ODDS`).
 - **Seltenes am Anfang seltener (Andre, 7. Dezember 2026):** Im ersten frischen Durchlauf kamen 1 episches und 6–7 seltene Tiere, zu viele. Jetzt steigt der Anteil über die ersten 5 Lichtungen an (`RAMP` in `src/expedition.js`): selten 3,75 / 6,75 / 9,75 / 12,75 / 15 %, episch 0 / 0 / 1 / 2 / 3 %, danach wie bisher +8 % je Lichtung. Die Karte „seltenes Tier“ gibt es erst ab der 2. Lichtung, als episches erst ab der 3.
@@ -276,35 +254,25 @@ Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Ber
 ### 3b.9 Im Spiel: Schritt 3, Tiere als Items und Prof. Noah (5. Dezember 2026, Schätzwerte)
 - **Speichern:** Jedes gerettete Tier kommt beim Abschluss der Lichtung in die Sammlung (`localStorage`, `src/collection.js`), mit Art, Variante, Stufe (normal, selten, episch) und ausgewürfelten Nebeneigenschaften.
 - **Würfeln:** normal 50 % keine, 50 % eine schwache; selten 2 schwache; episch 3, davon eine stark; nie doppelt an einem Tier.
-- **Prof. Noah** ist der erste Forscher der Crew (auf der Arche), Generalist mit **vorerst 3 Punkten** (Andre: der erste Forscher mit 3, damit ein episches Tier passt). Tiere kosten 1 / 2 / 3 Punkte. Der garantierte Forscher nach dem ersten epischen Tier hat später mindestens 3 Punkte.
-- **Startteam (ergänzt 9. Dezember 2026, 8c.1):** Neben Prof. Noah leben von Anfang an **2 Forscher** in der Zuflucht (1–2 Punkte). Sie studieren die behaltenen Tiere und machen Wissen, gehören aber nie zur Crew und fahren nie mit. Weitere Crew-Mitglieder sind nur selbst eingestellte Bewerber (3b.10).
-- **Arten-Boni (I / II / III):** Schildkröte Tank +3 / +5 / +8; Skink Lichtung mit Sonne beim Ankommen +2 / +3 / +5; Dodo +1 Erdhügel / +1 und großer Bernstein +15 Prozentpunkte / +2; Ralle +1 / +2 Würfel / immer 3 Karten; Papagei +5 / +8 / +12 % seltene Tiere (zu 4/5 selten, 1/5 episch). Säugetiere: „Arten-Bonus kommt später“. Gleiche Art zählt nur einmal (der stärkste).
-- **Nebeneigenschaften (schwach / stark), zählen zusammen:** Bernsteinnase Bernstein +1 / +2; Glückspilz Insekt im Bernstein ×2 / ×3; Sanftmut jeder 2. / jeder sanfte Fang +1 (zwei schwache = jeder); Gründlich alle gerettet +1 / +3; Strahlend selten +1, episch +1 / selten +1, episch +2 (seit 7. Dezember 2026: zählt nicht zusammen, nur die stärkste); Wetterfest Regen oder Nebel beim Ankommen +1 / +2.
+- **Startteam (ergänzt 9. Dezember 2026, 8c.1):** Von Anfang an leben **2 Forscher** in der Zuflucht (1–2 Punkte). Sie studieren die behaltenen Tiere und machen Wissen, gehören aber nie zur Crew und fahren nie mit. Weitere Crew-Mitglieder sind nur selbst eingestellte Bewerber (3b.10).
+- **Arten-Boni (I / II / III):** Schildkröte Tank +2 / +4 / +6; Skink Lichtung mit Sonne beim Ankommen +1 / +2 / +3; Dodo +1 Erdhügel / +1 und großer Bernstein +15 Prozentpunkte / +2; Ralle +1 / +2 Würfel / immer 3 Karten; Papagei +3 / +5 / +8 % seltene Tiere (zu 4/5 selten, 1/5 episch). Säugetiere siehe 3b.5. Gleiche Art zählt nur einmal (der stärkste).
+- **Nebeneigenschaften:** Stufen 1–3, siehe 3b.12 B.
 - Der Papagei-Bonus „Karten zeigen versteckte seltene Tiere“ wurde verworfen (schwer zu erklären); stattdessen mehr Seltenes.
-- **Zuflucht-Tafel** (türkis, `src/ui/refugePanel.js`): vor jedem Durchlauf, sobald man Tiere hat (beim allerersten Mal geht es gleich los). Oben Prof. Noah mit Punkten und den gewählten Tieren, daneben die Boni (Tankgröße zuerst). Darunter alle Tiere als Karten (Bild, Stern, Name, Stufe, Arten-Bonus, Nebeneigenschaften, Kosten als Rauten). Antippen gibt ein Tier Prof. Noah oder nimmt es weg; passt es nicht mehr, wackelt die Karte. „Aufbrechen“ oder Enter. Die Schlusstafel des Durchlaufs führt mit „Zur Zuflucht“ dorthin.
 - Die Crew-Boni gelten fest für den ganzen Durchlauf (`exp.boni`). Die Funken zeigen die Summe (z. B. sanfter Fang mit Sanftmut +2); Skink und Wetterfest geben einen eigenen Funken beim Ankommen.
 - Testen: `?gift` schenkt einmal 8 Tiere (3 normal, 3 selten, 2 episch), `?wipe` vergisst die Sammlung.
-- Inzwischen: Karten zeigen das Bild der Variante, Rahmen in den Seltenheitsfarben (grün, blau, lila), Prof. Noah mit Porträt, Boni als Punkte in mehreren Spalten, die Tafel nutzt den ganzen Bildschirm.
-- Noch nicht: Namen für Tiere, weitere Forscher, Ansehen und Partner-Zufluchten (Schritt 4). Das Startteam (8c.1) ist eingebaut (9. Dezember 2026).
 
 ### 3b.10 Plan: Schritt 4, Partner-Zufluchten und Bewerbungen (entschieden 5. Dezember 2026, Andre)
 - **Ergänzt 9. Dezember 2026:** Startteam aus 2 Forschern (nur Zuflucht, nie Crew) und der erste Brief sofort bei der ersten Abgabe, siehe 8c.1.
 - **Geschichte:** Die Zuflucht liegt abgelegen und versteckt, damit die Tiere Ruhe haben. Die Welt erfährt nichts von ihnen. Erst wenn eine Partner-Zuflucht ein Tier zeigt (ein lebender Dodo in Mauritius), wird es zur Weltsensation, und Forscher wollen wissen, woher er kommt. **Deshalb bringt nur das Abgeben Ansehen**, nicht das Behalten. Ein Bewerber kann sich darauf beziehen („Ich habe Ihren Dodo in Mauritius gesehen …“).
-- **Gegengabe:** Vom Partner kommt eine Postkarte mit einem Foto des Tiers im neuen Zuhause. Abgeben soll sich nicht wie Verlieren anfühlen.
 - **Vorschlag:** Die erste Variante einer Art möchte in der Zuflucht bleiben (Sammlung), abgegeben werden vor allem doppelte.
-- ~~Gegengabe Postkarte, Pinnwand mit Zeitungsausschnitten~~ → ersetzt am 7. Dezember 2026, siehe 7.0 „Pinnwand in der Höhle“ (die Pinnwand zeigt die Bewerbungen).
-- ~~**Pinnwand statt Balken (alt):** Jedes abgegebene Tier wird ein Zeitungsausschnitt an der Pinnwand der Arche;~~ (gestrichen, die Pinnwand hängt in der Höhle der Zuflucht, 7.0) seltene und epische sind große Schlagzeilen und füllen mehr. Darunter klein „7 / 10“. Ist die Pinnwand voll, kommt ein Brief mit Bewerbungen, die Pinnwand wird frei.
 - **Ansehen je Tier (Schätzwerte):** normal 1, selten 4, episch 10.
-- **Schwellen steigen:** 8, 14, 22, 32, 45 …
+- **Schwellen steigen:** erster Brief bei 1 (8c.1), dann 12, 18, 26, 36, 50 … Die Pinnwand hängt in der Höhle und zeigt nur Bewerbungen (7.0).
 - **Wahl 1 aus 3:** Jeder Brief bringt 3 Bewerber, man nimmt einen, die anderen sind weg. Ab und zu eine Überraschung (seltener Forscher mit 5 Punkten). Die Seltenheit der Bewerber steigt mit der Zahl der Briefe.
-- **Forscher-Team:** Angenommene Forscher ziehen in die Zuflucht, das Team wächst. Auf der Arche ist Platz für 1 bis 3; vor jeder Expedition wählt man, wer mitfährt (noch eine kleine Entscheidung vor dem Durchlauf). Die Plätze auf der Arche sind ein späterer Ausbau.
+- **Forscher-Team:** Angenommene Forscher ziehen in die Zuflucht, das Team wächst. Die Zuflucht hat keine Grenze, die Arche begrenzte Plätze (3b.12 A2); vor jeder Expedition wählt man, wer mitfährt.
 - Das erste epische Tier bringt weiterhin garantiert einen Forscher seines Fachgebiets mit mindestens 3 Punkten (3b.3).
-- **Im Spiel (Übergangstafel, 5. Dezember 2026):** Die Zuflucht-Tafel hat zwei Reiter (Tasten 1 und 2). **Expedition:** 3 Plätze der Arche (zum Testen schon alle offen), je Forscher Porträt, Fachgebiet, Punkte und seine Tiere; darunter die Boni, dann alle Tiere. Tiere zieht man auf einen Forscher (Ablagen leuchten grün, passt das Fachgebiet oder reichen die Punkte nicht, Koralle mit kurzem Hinweis), zurück in die Liste oder Antippen des kleinen Bilds nimmt sie weg. **Team & Pinnwand:** Forscher auf die Plätze der Arche ziehen (tauschen) oder zurück in die Zuflucht (dann gibt er seine Tiere frei); Tiere aus der Liste „Abgeben“ auf die Pinnwand ziehen (selten und episch mit Rückfrage), Postkarten-Hinweis, Ansehen-Anzeige. Volle Pinnwand: Brief mit 3 Bewerbern (Tasten 1–3), einer hat das zuletzt abgegebene Tier gesehen und ist aus dessen Fachgebiet. Forscher: normal 3, selten 4, episch 5 Punkte; selten und episch werden mit jedem Brief häufiger. Andere Forscher haben vorerst Platzhalter-Porträts (Initialen, Tier des Fachgebiets). Ziehen auf Touch nach kurzem Halten (220 ms), sonst scrollt die Liste. Code: `src/collection.js`, `src/ui/refugePanel.js`. Testen: `?team` schenkt einmal 4 Forscher.
 
 ### 3b.11 Offen
-- Wodurch schaltet man den 2. und 3. Forscherplatz auf der Arche frei? Vorschlag: durch den ersten Fang eines Endlings (4.8). Neuer Vorschlag: mit Wissen in der Werkstatt (7.0).
-- Forscher-Seltenheiten und Punkte je Seltenheit, Fachgebiete der Bewerber (Säugetier-Boni stehen fest, wirken ab dem Endling, 3b.5).
-- Tiefe soll sich mehr lohnen: 4 Karten in Kapseln, Erschwernisse (3b.1). Endling siehe 4.8.
+- Tiefe soll sich mehr lohnen: 4 Karten in Kapseln.
 - Die Aufgaben der Tiere in der Zuflucht (Stationen) kommen später (Andre).
 - Wie viel Energie je Seltenheit, Sprungkosten, Tankgröße: beim Bauen ausprobieren.
 
@@ -324,16 +292,15 @@ Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Ber
 
 | Forscher | Punkte am Anfang (jetzt) | höchstens |
 |---|---|---|
-| Prof. Noah | 2 (3) | 5 |
 | normal | 2 (3) | 4 |
 | selten | 3 (4) | 5 |
 | episch | 4 (5) | 6 |
 
 - Schwellen in Lichtungen (gezählt über alle Fahrten): **+1 nach 5, +1 nach 15, +1 nach 30** (gekappt beim Höchstwert).
-- Folge: Ein episches Tier (3 Punkte) passt am Anfang nur zu einem seltenen oder epischen Forscher. Bei Prof. Noah passt es erst nach etwa 2 Durchläufen, und dann ist er voll.
+- Folge: Ein episches Tier (3 Punkte) passt am Anfang nur zu einem seltenen oder epischen Forscher.
 - Ein guter Forscher wird wertvoll, weil er Erfahrung hat. Es lohnt sich, ihn lange mitzunehmen.
 
-**A2. Plätze auf der Arche teurer** (Wissen bei Q): 2. Platz 25 → **45**, 3. Platz 60 → **120**. Der Zeitkern bleibt (15 / 40). **Geändert (Andre, 8. Dezember 2026):** Q baut nur noch den 2. Platz (45), den 3. bringt das erste Endling-Ei. Höchstens 3 Plätze; wer den 3. bei Q schon gebaut hatte, bekommt die 120 Wissen zurück.
+**A2. Plätze auf der Arche teurer** (Wissen bei Q): 2. Platz 25 → **45**, 3. Platz 60 → **120**. Der Zeitkern bleibt (15 / 40). **Geändert (Andre, 8. Dezember 2026):** Q baut nur noch den 2. Platz (45), den 3. bringt das erste Endling-Ei. Höchstens 3 Plätze; wer den 3. bei Q schon gebaut hatte, bekommt die 120 Wissen zurück. **Geändert (Andre, 9. Dezember 2026):** Q baut **keine Plätze mehr**, sie sind zu mächtig und entwerteten die Endlinge. Einer von Anfang an, **jeder Endling schaltet einen weiteren frei** (Elefantenvogel den 2., der Eiszeit-Endling den 3.). Wer den 2. bei Q gebaut hatte, bekommt die 45 Wissen zurück. Auf der Tafel ist der nächste Platz gesperrt zu sehen („Ein Endling schaltet ihn frei“).
 
 **A3. Stufe III flacher.** Die Stufen bleiben spürbar, aber Stufe III verdoppelt nicht mehr alles:
 
@@ -378,9 +345,9 @@ Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Ber
 **B4. Alte Spielstände:** schwach wird Stufe 1, stark wird Stufe 3. Forscher behalten ihre Punkte (A1 gilt nur für neue).
 
 #### Grobe Rechnung (Schätzung)
-- Durchlauf 1–3: Prof. Noah mit 2–3 Punkten, ein Platz. Die ersten epischen Tiere bringen Wissen, aber nur eins fährt mit.
-- Etwa Durchlauf 4–6: 2. Platz (45 Wissen), der erste Forscher aus einem Brief.
-- Etwa Durchlauf 10–14: 3. Platz (120 Wissen), Forscher auf 4–5 Punkten.
+- Durchlauf 1–3: ein Platz, der erste Forscher aus einem Brief.
+- Mit dem ersten Endling-Ei der 2. Platz, Forscher auf 3–4 Punkten.
+- Mit dem Eiszeit-Endling der 3. Platz.
 - Ab etwa Durchlauf 15–20: die Crew ist breit aufgestellt. Danach geht es um Tiere mit Stufe 3 und um den Endling (4.8).
 
 ### 3b.13 Erschwernis in der Tiefe: Die Schlange macht Lärm (entschieden 7. Dezember 2026, Andre; eingebaut, Zahlen geschätzt)
@@ -400,31 +367,13 @@ Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Ber
 ## 4. Die Expedition (Roguelite)
 
 ### 4.1 Ablauf eines Durchlaufs
-1. Start an der Reling ~~, die Bedrohung ist in der Ferne zu sehen (in der Einführung eine Feuerwand)~~ (Bedrohung gestrichen, 7. Dezember 2026; die Länge bestimmt die Zeitenergie)
-2. 3–4 Mal hintereinander:
-   - Zur Wahl stehen **zwei Lichtungen**. Man sieht vorher, welche Belohnung es dort gibt und wie gut sie ist.
-   - **Nur eine kann man spielen. Die andere geht verloren.** Das ist jedes Mal eine typische Roguelike-Entscheidung.
-   - Man spielt die Lichtung in Ruhe, führt die Tiere zum Aufzug und fährt hoch.
-   - ~~**Danach rückt die Bedrohung vor** und schluckt die andere Lichtung.~~ (gestrichen)
-3. Ganz am Ende gibt es eine **letzte Lichtung ohne Wahl** mit großer Belohnung (garantiert ein seltenes Tier oder ein Ei). Wer der Spur gefolgt ist, trifft dort einen **Endling** (siehe 4.8).
-4. Rückfahrt in die Gegenwart. Verlieren kann man nicht, man rettet höchstens weniger.
-
-**Im Spiel (4. Dezember 2026, erste Fassung, mit Andre):** Ohne `?map=` startet ein Durchlauf aus **4 Lichtungen**, noch ohne Endling, ohne Arche zwischen den Lichtungen und ohne Laderaum (kein Zuteilen auf Plätze).
-- **Vor jeder Lichtung** (auch der ersten) eine **türkise Tafel mit 2 Karten**: Antippen oder 1/2, neu würfeln mit R oder Knopf (dieselben 2 Würfel wie in der Kapsel). Oben 4 Rauten als Fortschritt, unten die bisher geretteten Tiere (selten/episch mit Stern).
-- **Jede Karte zeigt alles:** Belohnung oben, darunter Kartentyp, Wetter und beide Arten mit Anzahl.
-- **Jede Lichtung hat 2 Arten mit zusammen 4–6 Tieren** (Andre; ersetzt die 3–4 Arten aus 6c). Höchstzahlen je Karte und Art in `HABITAT` (`src/maps.js`); Flughunde zählen je Paar, Papageien als ein Schwarm mit 2 zu fangen.
-- **Belohnungen** (die 2 Karten haben immer verschiedene):
-  - **Garantiert (Wunsch-Art):** eine Art mit ihrer vollen Zahl, z. B. „3 Riesenlemuren“.
-  - **Seltenes Tier:** eine Art hat garantiert ein seltenes Tier, in 20 % der Fälle ein episches (nicht beim Papagei, weil einer des Schwarms davonfliegt). Welche Variante, sieht man erst auf der Lichtung; Prof. Noah kündigt es bei der Begrüßung an.
-  - **Versorgungskapsel:** nur noch mit dieser Karte, höchstens 2 je Durchlauf.
-- Die Begrüßung von Prof. Noah nimmt die erste Zeile der Karte und zählt dann die Tiere dieser Lichtung auf.
-- Kartentypen wiederholen sich nicht direkt hintereinander, und die 2 Karten einer Wahl liegen möglichst auf verschiedenen Kartentypen. Das Wetter wird je Karte aus den Wettern des Kartentyps gewürfelt.
-- **Früher zurück (Andre):** Steht Ivy auf der Plattform und es fehlen noch Tiere, fragt eine Tafel „Wirklich zurückkehren? Du hast noch nicht alle Tiere gefangen.“ (Weiter suchen / Hochfahren, Esc/Enter). Mit Ja fährt sie mit den Tieren hoch, die ihr folgen. Die Frage kommt einmal je Betreten der Plattform (`src/ui/confirm.js`).
-- Ist der Aufzug oben, geht es sofort weiter zur Wahl der nächsten Lichtung (keine Tafel „Lichtung geschafft“, kein Funk mehr; Andre). Wartende Funksprüche der alten Lichtung fallen weg.
-- Nach der 4. Lichtung kommt die Tafel „Expedition geschafft“ mit allen geretteten Tieren, dann „Neue Expedition“ (Boni und Würfel zurückgesetzt).
-- Damit 3 + 3 möglich ist, haben die Karten zusätzliche Plätze für Dodos und Schildkröten (`extraSpots`, eigener Zufall nach dem Verteilen; die übrige Karte bleibt gleich). Auf der Plattform ist Platz für 3 Schildkröten und 3 Rallen.
-- Code: `src/expedition.js` (Durchlauf, Karten würfeln), `src/ui/routePanel.js` (Tafeln), `clearingConfig` in `src/maps.js`, `init`/`nextRoute`/`introText` in `ClearingScene.js`.
-- Noch offen: die Arche zwischen den Lichtungen (Blick hinunter), ~~Bedrohung und Rauch~~ (gestrichen), die letzte Lichtung mit großer Belohnung und Endling, Laderaum, Qualität auf dem Schild, Überraschungen (4.4), Tageszeit.
+**Ablauf heute:** Aufbrechen am Abflug → Zeitsprung → an Deck → an der Reling 2 Karten (mit Ralle mehr), nur eine wird gespielt → Lichtung → mit dem Aufzug hoch an Deck → nächste Wahl, bis Tank und Bernstein nicht mehr reichen oder man heimfliegt. Nach drei Hinweisen liegt die Endling-Karte dabei (4.8). Verlieren kann man nicht.
+- **Jede Karte zeigt:** Belohnung oben, darunter Kartentyp, Wetter und beide Arten mit Anzahl; ab der 2. Lichtung trägt eine Karte einen Hinweis.
+- **Jede Lichtung hat 2 Arten mit zusammen 4–6 Tieren.** Höchstzahlen je Karte und Art in `HABITAT` (`src/maps.js`); Flughunde zählen je Paar, Papageien als ein Schwarm mit 2 zu fangen.
+- **Belohnungen** (die 2 Karten haben immer verschiedene): **Wunsch-Art** (eine Art mit voller Zahl), **seltenes Tier** (ab der 2. Lichtung, in 20 % episch ab der 3.; die Variante sieht man erst auf der Lichtung), **Versorgungskapsel** (höchstens 2 je Durchlauf).
+- Kartentypen wiederholen sich nicht direkt, die 2 Karten liegen möglichst auf verschiedenen Typen. Das Wetter wird je Karte gewürfelt.
+- **Früher zurück:** Fehlen noch Tiere, fragt die Plattform einmal „Wirklich zurückkehren?“ (`src/ui/confirm.js`).
+- Code: `src/expedition.js`, `src/ui/routePanel.js`, `clearingConfig` in `src/maps.js`.
 
 **Kleinere Karten (4. Dezember 2026, Probe Hochgras):** Mit 4–6 Tieren waren die Karten zu groß und zu leer: viel Laufen, kaum Wechselwirkungen. Mehr Tiere sind keine Lösung (wiederholt sich, zu viele Tiere für die Zuflucht). Deshalb:
 - **Etwa halbe Fläche:** Hochgras jetzt 40 statt 60 Kacheln (rund 680 statt 1300 Landkacheln), 3 kleine Plateaus, 3 Grasfelder, 1 Höhle, weniger Deko.
@@ -437,53 +386,27 @@ Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Ber
 - **Offen (Andre):** Weil die Tiere jetzt nah beieinander sind, findet man sie schnell; das entwertet den Robo-Papagei (Rundflug mit Pfeilen). Vorerst so lassen, weiter testen.
 - Testen: `?maps=grassland` bietet im Durchlauf nur diese Karte an, `?map=grassland` spielt sie einzeln.
 
-### 4.2 ~~Die Bedrohung rückt nur ZWISCHEN den Lichtungen vor~~ (gestrichen 7. Dezember 2026, Andre)
-Es gibt keine Bedrohung mehr, die Länge des Durchlaufs bestimmt die Zeitenergie. Gültig bleibt: kein Zeitdruck auf der Lichtung, und man beendet sie selbst mit der Fahrt nach oben.
-- **Während einer Lichtung bewegt sie sich nicht.** Es gibt keinen Zeitdruck, man kann in Ruhe beobachten, Rufe aufnehmen und Tiere führen.
-- Rauch am Horizont zeigt, dass sie da ist.
-- Das erklärt auch, warum ein Durchlauf nur wenige Lichtungen hat: Irgendwann ist kein Wald mehr übrig.
-- **Man beendet eine Lichtung selbst**, indem man mit allen folgenden Tieren auf den Aufzug geht und hochfährt.
-
 ### 4.3 Was man vor der Wahl sieht
 Über jeder Lichtung hängt ein Schild:
-- **Art der Belohnung** als Symbol: Tiere, seltenes Tier, Ei, neuer Ruf, **Supply Drop** (siehe 4.6), Zeitenergie ~~, Baumaterial für die Zuflucht~~ (Baumaterial gestrichen, 7.0)
-- **Qualität** über Farbe oder Rahmen: normal, gut, selten
-- **Tiere als Umrisse**, wie im Weltenmenü des Zoos
+- **Art der Belohnung:** Wunsch-Art, seltenes Tier, Versorgungskapsel (4.1), dazu der Hinweis-Aufkleber (4.8)
+- **Kartentyp, Wetter, Arten mit Anzahl**
 
-Damit die Wahl knifflig ist, bieten die beiden Lichtungen **verschiedene Arten** von Belohnung, nicht einfach mehr oder weniger. Beispiele: drei Dodos *oder* ein Supply Drop; ein seltenes Tier *oder* ein Ei.
-
-Der Durchlauf macht die Wahl zusätzlich interessant: Wer schon Leise-Sohlen hat, für den ist die Lichtung mit scheuen Tieren mehr wert. Ist der Aufzug fast voll, wird Energie attraktiver als weitere Tiere.
+Damit die Wahl knifflig ist, bieten die beiden Lichtungen **verschiedene Arten** von Belohnung, nicht einfach mehr oder weniger. Beispiele: drei Dodos *oder* ein Supply Drop; ein seltenes Tier *oder* ein Hinweis. Dazu kosten Fluss-Lichtungen mit dem Flusspferd weniger (3b.5).
 
 **Neu würfeln:** Gefallen einem beide Lichtungen nicht, kann man sie neu würfeln. Das geht höchstens 2× pro Durchlauf, zusammen mit dem Neuwürfeln in der Kapsel (siehe 4.6).
-
-### 4.3b ~~Laderaum: Platz für die ganze Expedition~~ (gestrichen)
-**Gestrichen (Andre, 7. Dezember 2026):** Die Arche hat keinen Laderaum. Begrenzt sind nur die Forscherplätze, die Tiere reisen bei den Forschern (3b). Der Rest des Abschnitts bleibt nur zur Erinnerung.
-
-- Die Arche hat einen **Laderaum mit festen Plätzen** (Start z. B. 6). Wer einmal oben ist, bleibt bis zur Rückkehr, niemand wird wieder abgegeben.
-- **Plätze statt Tiere:** klein (Dodo, Ralle, Taube) = 1, mittel (Riesenhirsch, Moa) = 2, groß (Mammut, Faultier) = 3–4. Herden belegen alle ihre Plätze.
-- **Auf der Lichtung alle einsammeln, am Ende gemeinsam hoch:** Gerufene Tiere folgen als Schlange mit eigenen Klangbändern. Es folgen nur so viele, wie im Laderaum noch frei ist (freie Plätze als kleine Punkte an der Antenne). Zum Schluss geht man mit allen zum Aufzug, **eine Fahrt pro Lichtung**.
-- **Tauschen auf der Lichtung:** Ein folgendes Tier antippen und loslassen (oder kleines Menü wie bei den Käfigen im Zoo). Das Klangband löst sich, das Tier trottet zurück. Unproblematisch, weil es noch nicht oben war.
-- **Planen in der Pause:** An der Reling sieht man die nächsten Lichtungen mit Belohnungen **und** die freien Laderaum-Plätze. Das ist die Roguelite-Spannung über die ganze Expedition: jetzt auffüllen oder Platz für das seltene Tier auf der nächsten Lichtung freihalten?
-- Optional später: Laderaum mit Abteilen (groß/klein, Arten, die sich nicht vertragen), zwischen den Lichtungen umsortieren, ohne jemanden abzugeben. Gut sortiert = glücklichere Tiere = mehr Zeitenergie.
 
 ### 4.4 Überraschungen
 - **„?“-Lichtungen**: Belohnung unbekannt, für Neugierige
 - **Verdeckte seltene Tiere**: Auf einer Lichtung ist mehr, als das Schild zeigt.
 - **Drei Lichtungen zur Wahl**, von denen zwei verloren gehen: selten und besonders spannend
-- ~~**Lichtung hinter einem Fluss**: Das Feuer braucht dort eine Runde länger, ausnahmsweise kann man beide nehmen.~~ (gestrichen, kein Feuer)
 - Vorschlag: Am Anfang sieht man alles, Überraschungen kommen erst in späteren Epochen dazu.
-
-### 4.5 ~~Was mit der verlorenen Lichtung passiert~~ (gestrichen 7. Dezember 2026)
-Die nicht gewählte Lichtung fällt einfach aus der Wahl, ohne eigene Szene.
-- **Kein Tier kommt zu Schaden.** Man sieht von oben, wie die Tiere ins Dickicht oder ins Wasser fliehen. Dort sind sie nicht mehr erreichbar.
-- Verloren ist nur die Chance in diesem Durchlauf, nie ein Tier.
 
 ### 4.6 Supply Drops und Boni
 Stand 4. Dezember 2026, entschieden mit Andre.
 
 **Zwei getrennte Pools** (im Zoo waren Camp-Karten und Kisten etwas doppelt):
 - **An der Reling (Schild der Lichtung):** Tierarten, garantiert seltene Tiere, Ei, Endling-Spur und als eigene Belohnung **„Supply Drop“**.
-- **In der Kapsel:** nur **Boni**, die **bis zum Ende des Durchlaufs** halten. Später kommen Materialien, Pflanzen und Baupläne dazu.
+- **In der Kapsel:** nur **Boni**, die **bis zum Ende des Durchlaufs** halten.
 - Etwa **höchstens 2 Supply Drops pro Durchlauf**.
 - **Am Ende des Durchlaufs sind die Boni weg, die Gadgets bleiben.** Dauerhafte Verbesserungen gibt es nur in der Werkstatt in der Gegenwart.
 
@@ -499,100 +422,72 @@ Stand 4. Dezember 2026, entschieden mit Andre.
 | **Begleiter-Boost** | Fähigkeit des Begleiters hält länger, kürzer aufladen |
 | **Köder** | auf jeder folgenden Lichtung ein Tier mehr |
 | **Ruhepuls** | aufgeschreckte Tiere beruhigen sich schneller |
-| **Frachtnetz** | +1 Laderaum-Platz |
-| **Solarsegel** | jedes gerettete Tier bringt gleich etwas Zeitenergie |
+| **Energiefang** (Name offen, „Solarsegel“ heißt schon der Skink-Bonus) | jedes gerettete Tier bringt gleich etwas Zeitenergie |
 
 **Regeln:**
 - **Nur Boni, die im Durchlauf nützen (entschieden):** Werkzeug-Boost nur für freigeschaltete Werkzeuge, Begleiter-Boost nur für den gewählten Begleiter.
 - **Doppelt = Stufe II (entschieden):** Bekommt man einen Bonus, den man schon hat, wird er stärker statt verschwendet. Weil es nur etwa 2 Kapseln pro Durchlauf gibt, wäre das reiner Zufall. Deshalb (entschieden): **Ab der zweiten Kapsel ist eine der 3 Karten immer die Stufe II eines Bonus, den man schon hat.** Die Wahl lautet also jedes Mal: ausbauen oder etwas Neues nehmen.
 - **Neu würfeln (entschieden):** kostet nichts, aber **höchstens 2× pro Durchlauf**, gemeinsam für die Lichtungs-Wahl an der Reling und die Karten in der Kapsel. Die übrigen Würfe sieht man an der Reling und in der Kapsel (z. B. 2 kleine Würfel).
-- Vorschlag: Die Qualität auf dem Schild (normal, gut, selten) gilt auch für die Kapsel, z. B. „selten“ = 4 Karten statt 3.
+- Vorschlag: tiefer im Durchlauf 4 Karten statt 3.
 - Optional später: Werkstatt-Upgrade, das einen dritten Supply Drop pro Durchlauf möglich macht.
 
-**Im Spiel (4. Dezember 2026, testweise):** Im Durchlauf kommt die Kapsel nur mit der Kapsel-Karte (siehe 4.1); auf den Testkarten (`?map=`) hat weiterhin jede Karte eine. 2,5 s nach dem Ankommen kommt der Funk (nach der Begrüßung), dann fällt sie (5 s, Fallschirm, weiße Rauchfahne, Schatten am Boden) an eine erreichbare Stelle (zum Testen nah vor der Plattform). Gelandet steigt Signalrauch auf, dazu gibt es einen Hinweis am Bildschirmrand. Dagegenlaufen öffnet sie: Der Deckel springt ab, das Spiel steht still, die Tafel zeigt 1 aus 3 (Antippen oder 1–3, Neuwürfeln mit R oder Knopf, 2 Würfel). Die gewählten Boni stehen unter der Tierliste. Drin sind die 6 Boni, die schon etwas bewirken: Flinke Schuhe, Echo, Futterbeutel-Boost, Leise-Sohlen-Boost, Papagei-Boost, Ruhepuls. Köder, Frachtnetz und Solarsegel fehlen noch, weil es dafür noch keinen Durchlauf, keinen Laderaum und keine Zeitenergie gibt. Solange es keinen Durchlauf gibt, gilt die offene Seite als Durchlauf: „Nochmal spielen“ behält Boni und Würfel, Neuladen fängt neu an. Code: `src/supply.js` (Daten, Regeln), `src/supplyDrop.js` (Kapsel), `src/ui/supplyPanel.js` (Tafel, Leiste).
+**Im Spiel (4. Dezember 2026, testweise):** Im Durchlauf kommt die Kapsel nur mit der Kapsel-Karte (siehe 4.1); auf den Testkarten (`?map=`) hat weiterhin jede Karte eine. 2,5 s nach dem Ankommen kommt der Funk (nach der Begrüßung), dann fällt sie (5 s, Fallschirm, weiße Rauchfahne, Schatten am Boden) an eine erreichbare Stelle (zum Testen nah vor der Plattform). Gelandet steigt Signalrauch auf, dazu gibt es einen Hinweis am Bildschirmrand. Dagegenlaufen öffnet sie: Der Deckel springt ab, das Spiel steht still, die Tafel zeigt 1 aus 3 (Antippen oder 1–3, Neuwürfeln mit R oder Knopf, 2 Würfel). Die gewählten Boni stehen unter der Tierliste. Drin sind die 6 Boni, die schon etwas bewirken: Flinke Schuhe, Echo, Futterbeutel-Boost, Leise-Sohlen-Boost, Papagei-Boost, Ruhepuls. Köder und Energiefang fehlen noch. Code: `src/supply.js` (Daten, Regeln), `src/supplyDrop.js` (Kapsel), `src/ui/supplyPanel.js` (Tafel, Leiste).
 - Optional: tägliche Expedition mit festem Seed
 
-### 4.7 ~~Bedrohungen je Epoche~~ (gestrichen 7. Dezember 2026, Andre)
-- **Einführung: Feuer.** Versteht jedes Kind ohne Erklärung. Ein Blitz, trockenes Gras, eine Feuerwand. Kantige Flammen in Koralle und Ocker, graue Rauchwand, verkohlte Kacheln dahinter. Bedrohlich, aber nicht gruselig.
-- Später zum Beispiel: Segelschiffe mit Ratten (Mauritius), schmelzendes Eis, das Schollen abtrennt (Eiszeit), Vulkanasche, ganz am Ende der Meteor (Kreidezeit)
-
 ### 4.8 Endlinge (Boss-Tiere) und die Spur
-Stand 3. Dezember 2026, Brainstorming. Entschieden: Endlinge, Ehrenplatz an Deck, Elefantenvogel als erster Endling der Inseln, Spuren auf den Lichtungen davor. Der Rest sind Vorschläge.
+Entschieden und gebaut für den Elefantenvogel (Inseln). Weitere Endlinge sind Vorschläge.
 
 **Die Idee:** Ein *Endling* ist das letzte Tier seiner Art (echter Fachbegriff; z. B. Martha, die letzte Wandertaube, 1914, und Benjamin, der letzte Beutelwolf, 1936). Er passt genau zur Regel des Professors. Ein Endling ist der Höhepunkt eines Durchlaufs: größer als normale Tiere (etwa 1,4-fach), mit eigenem Namen, eigener Tierbuch-Seite und **mehreren Phasen** wie ein Boss, aber ohne Kampf.
 
 **Die Spur (entschieden: Hinweise vorher):** Der Endling kündigt sich auf den Lichtungen davor an.
 - Auf einem Teil der Lichtungen liegt **ein Hinweis**. Das Schild über der Lichtung zeigt ihn als eigenes Symbol (Fußabdruck). Damit wird die Spur Teil der Roguelike-Wahl: die Lichtung mit dem Hinweis *oder* die mit der besseren Belohnung.
-- Vorschlag: Jedes Lichtungspaar hat mindestens eine Lichtung mit Hinweis, nie beide. Man kann der Spur also immer folgen, es kostet nur etwas.
+- **Gebaut:** Ab der 2. Lichtung trägt bei jeder Wahl genau eine Karte einen Hinweis (mit Flughund manchmal beide, 3b.5).
 - **Arten von Hinweisen** (vorhandene Mechaniken, keine neuen Rätsel):
-  - **Fußabdruck oder Fährte:** liegt sichtbar im Sand oder Gras; der Spurenscanner zeigt sie schon von weitem.
+  - **Fußabdruck oder Fährte:** liegt sichtbar im Sand oder Gras.
   - **Fundstück:** Feder, Haarbüschel, Eierschale; man läuft darüber und hebt es auf, wie ein Tier ohne Hürde.
-  - **Fernes Rufen:** An einer Stelle hört man den Endling von weit her. Man bleibt stehen und nimmt einen Rufschnipsel auf (wie das Aufnahme-Ritual).
 - **Hinweise muss man nicht suchen (entschieden 5. Dezember 2026, Andre):** Sonst sucht man jede Lichtung aus Angst ab, einen Hinweis zu übersehen (wie beim Bernstein, 3b.8). Die Entscheidung fällt an der Reling (Lichtung mit Fußabdruck oder die mit der besseren Belohnung), nicht beim Suchen.
-  - Beim Ankommen meldet der Scanner den Hinweis: Funk von Prof. Noah („Something big passed through here!“) und ein türkiser Pfeil am Bildschirmrand, bis man ihn erreicht.
-  - ~~**Vergrabene Hinweise gibt es nur mit dem Robo-Hund** (4.9).~~ Gestrichen (Andre, 8. Dezember 2026): Der Hund hat mit Hinweisen nichts zu tun.
+  - Beim Ankommen meldet Prof. Noah den Hinweis: Funk von Prof. Noah („Something big passed through here!“) und ein türkiser Pfeil am Bildschirmrand, bis man ihn erreicht.
 - **Was die Hinweise bewirken:**
   - **Ab 3 Hinweisen (entschieden 5. Dezember 2026, Andre)** liegt an der Reling zusätzlich die **Endling-Karte**: die Lichtung im Dunst. Die Kachel ist selbst eingefärbt und hebt sich von allen anderen Kacheln ab (entschieden). Sie bleibt ab dann bei jeder Wahl liegen.
   - **Der Spieler entscheidet, wann er den Endling holt.** Der Sprung kostet so viel wie ein normaler Sprung dieser Tiefe. Die Endling-Lichtung ist immer die **letzte**: Danach fährt die Arche heim, **übrige Energie im Tank verfällt (entschieden)**. Spannung: jetzt sicher zum Endling, oder noch eine Lichtung tiefer und hoffen, dass der Tank reicht?
   - Die Mindesttiefe ergibt sich aus den Hinweisen (etwa jede zweite Lichtung hat einen), eine feste Grenze braucht es nicht.
   - **Je tiefer man ihn holt, desto höher die Chance auf die seltene Variante** (Vorschlag).
-  - **Spur bleibt warm (Vorschlag):** Ist der Tank leer, bevor man den Endling geholt hat, startet der nächste Durchlauf mit 1 Hinweis. Man verliert nichts.
+  - **Spur bleibt warm:** nur mit dem Lemur (Duftmarke, 3b.5); ohne ihn beginnt jeder Durchlauf ohne Hinweise.
   - Ohne Spur gibt es keine Endling-Lichtung; der Durchlauf endet wie sonst mit leerem Tank.
   - **Jeder Hinweis zeigt mehr:** An der Reling liegt weit hinten eine Lichtung im Dunst. Mit jedem Hinweis wird ein Umriss darin klarer (erst „etwas Großes“, dann die Art, dann der Endling selbst). Prof. Noah rätselt mit („These footprints are HUGE!“).
   - **Der 3. Hinweis** erhöht die Chance auf die seltene Variante, und ein weißes Federchen verrät sie schon vorher.
-  - Die Hinweise landen im Tierbuch als **Seiten der Geschichte** des Endlings (kurz, Bildblasen, Fundstück als Bild).
 
 **Hinweis untersuchen: Animation und Funk (Andre, 3. Dezember 2026; Ablauf ist Vorschlag):**
 Jeder Hinweis bekommt einen kurzen, besonderen Moment (etwa 4 Sekunden, ohne Geschicklichkeit, ausgelöst mit E oder Antippen).
 1. **Heranzoomen:** Die Kamera zoomt leicht heran, die Umgebung wird etwas gedämpft. Ivy geht in die Hocke und zieht die Fliegerbrille herunter.
 2. **Untersuchen:**
    - **Lupe** bei Fundstücken (Feder, Eierschale): Ein runder Vergrößerungskreis zeigt das Fundstück groß und in mehr Einzelheiten. Er schwenkt einmal darüber, dann blitzt ein Detail auf (Farbe der Feder, Größe der Schale).
-   - **Spurenscanner** bei Fährten: Ein türkiser Scanstrahl fährt über den Abdruck, Linien vermessen ihn (Zahlen tickern hoch). Zum Schluss steht für einen Moment ein **türkiser Umriss** des Endlings in voller Größe über der Spur und verblasst wieder. Er zeigt so viel, wie man schon weiß (erst nur ein Bein und ein Schatten, beim letzten Hinweis das ganze Tier).
-   - **Rufschnipsel**: Die Antenne zeigt die Schallwelle des fernen Rufs, tief und langsam, in einer Farbe, die man noch nicht kennt.
-3. **Eintrag:** Der Hinweis fliegt als kleines Bild in den Rucksack, an der Antenne leuchtet ein Fußabdruck-Zähler (1/3, 2/3, 3/3).
+3. **Eintrag:** Der Hinweis fliegt als kleines Bild in die Zeile „Spur“ der Tank-Karte (gebaut).
 4. **Funk mit Prof. Noah:** ein kurzer, aufgeregter Wechsel (2–3 Zeilen, Ivy antwortet in einer Bildblase). Die Spannung steigt von Hinweis zu Hinweis. Beispiel Elefantenvogel:
    - 1. Hinweis: *„Ivy! That footprint is bigger than your head!“* → Ivy hält ihren Stiefel daneben. → *„Whatever made this… we need to find it!“*
    - 2. Hinweis: *„A feather as long as your arm! It's heading inland!“*
-   - 3. Hinweis: *„Oh my… the scanner says there's only ONE left. The very last one.“* → kurze Stille im Funk → *„Let's bring it home.“*
+   - 3. Hinweis: *„Oh my… there's only ONE left. The very last one.“* → kurze Stille im Funk → *„Let's bring it home.“*
    - Ist der Endling eine seltene Variante, verrät es der Funk beim passenden Hinweis: *„Wait… this feather is WHITE?!“*
-- **Ohne Spurenscanner (entschieden):** Ivy untersucht auch Fährten mit der Lupe. Den türkisen Umriss gibt es nur mit dem Scanner. Niemand bleibt stecken, und der Scanner lohnt sich.
+- Ivy untersucht alle Hinweise mit der Lupe (einen Spurenscanner gibt es nicht).
 - Beim allerersten Hinweis erklärt Prof. Noah zusätzlich in einem Satz, was ein Endling ist. Danach nur noch die kurzen Zeilen.
 - Die Texte sind wie immer kurz (Handy). Jeder Endling hat eigene Zeilen, die im Tierbuch als seine Geschichte stehen bleiben.
 
 **Die Phasen: Ruf in drei Teilen:**
 - Der Ruf eines Endlings hat drei Teile. Der Aufnahme-Ring über ihm ist in 3 Abschnitte geteilt. Das ist die Phasenanzeige, ohne Lebenspunkte.
 - **Jede Phase ist eine Hürde** (wie in 5.3b). Ist sie gelöst, ruft der Endling einen Teil, und ein Abschnitt füllt sich. Danach zieht er sichtbar an eine andere Stelle der Lichtung (Nest, Wasserstelle, offene Fläche).
-- Sind alle drei Teile aufgenommen, kommt der normale Fang (Antwortruf, Freudenreaktion, Klangband).
-- **Jede Phase braucht ein anderes Werkzeug.** Der Endling ist damit eine kleine Abschlussprüfung für alles, was man im Biom gelernt hat.
+- Sind alle drei Teile aufgenommen, bleibt der Endling draußen und gibt Ivy sein Ei mit (Umbau 8. Dezember 2026, unten).
+- **Jede Phase braucht etwas anderes** (folgen, Ei schieben, Leise-Sohlen). Der Endling ist damit eine kleine Abschlussprüfung für das Biom.
 - Ein aufgenommener Teil geht nie verloren (Regel aus 5.1). Ein Geduldsweg ohne Werkzeug ist schön, aber kein Muss (5.4).
-- ~~Die Bedrohung ist auf der Endling-Lichtung **sichtbar ganz nah** (z. B. Meteor am Himmel), bewegt sich aber trotzdem nicht (4.2).~~ (gestrichen, keine Bedrohung)
 - Die Endling-Lichtung ist von Hand gebaut (eine je Endling, nicht zufällig), mit wenigen oder keinen Nebentieren.
-
-**Ehrenplatz (verworfen 8. Dezember 2026: Endlinge fahren nicht mit, eigenes Gehege in der Zuflucht, siehe Schritt 6):** Der Endling kommt auf einen eigenen Ehrenplatz an Deck und belegt keinen Laderaum. Ein Modul aus „1 aus 3“ kann ihn aufwerten (z. B. ein Ei oder ein Junges des Endlings kommt mit).
-
-**Der Endling als Item (Vorschlag 5. Dezember 2026; verworfen 8. Dezember 2026, er fährt nicht mit; der zusätzliche Forscherplatz bleibt):**
-- **Kein Forscherplatz, sondern der Ehrenplatz:** Pro Durchlauf fährt **ein** gefangener Endling mit. Er kostet keine Forschungspunkte und hat kein Fachgebiet. Vor dem Durchlauf wählt man, welcher mitfährt (kleine Entscheidung vor dem Run).
-- Abgeben an Partner-Zufluchten geht nicht, er ist der letzte seiner Art.
-- **Sonderrolle statt größerer Zahlen:** Sonst wären die epischen Tiere nichts mehr wert. Jeder Endling bringt **eine Regel, die den Durchlauf verändert** (wie die legendären Segen in Hades), wie alle Boni an Tank, Reling oder Beute (3b.2):
-
-| Endling | Regel | Ort |
-|---|---|---|
-| Elefantenvogel | **Weitblick:** An der Reling sieht man auch die übernächste Wahl | Reling |
-| Mammut-Matriarchin | **Herde:** Jedes Tier einer Gruppe, das sanft gefangen wird, gibt +1 | Tank |
-| Beutelwolf Benjamin | **Nachtjäger:** Nacht-Lichtungen werden möglich und geben beim Ankommen Energie | Reling |
-| Stellersche Seekuh | **Strömung:** Ein Sprung pro Durchlauf ist kostenlos | Tank |
-
-- **Wiederholen lohnt sich:** Jeder weitere Fang desselben Endlings bringt ein **Erinnerungsstück**, das seine Regel verstärkt (Stufe I → II → III, wie bei den Tieren). Die seltene Variante hat eine eigene, abgewandelte Regel.
-- **Erster Fang = Meilenstein:** Der erste Fang jedes Endlings schaltet etwas Dauerhaftes frei. Elefantenvogel (erster Endling): **2. Forscherplatz auf der Arche** („Für so einen Gast brauchen wir mehr Leute an Bord.“). Weitere Endlinge: 3. Forscherplatz, größerer Tank, neuer Robo-Begleiter (Kolibri, 4.9). Damit beantwortet der Endling die offene Frage aus 3b.11.
 
 **Beispiele:**
 
 | Biom | Endling | Hinweise vorher | Phase 1 | Phase 2 | Phase 3 |
 |---|---|---|---|---|---|
-| Inseln | **Elefantenvogel** (3 m groß, erster Endling) | riesiger Fußabdruck, Federn, Stück Eierschale, tiefes Dröhnen | Folgen: Kopf über dem Hochgras, 3 Stationen (Scanner zeigt Umriss) | Ei zurück ins Nest bringen | Nacht, Leise-Sohlen: anschleichen, er findet Ivy am Geruch |
-| Eiszeit | ~~Mammut-Matriarchin~~ **das letzte Mammut** (Wrangelinsel, Vorschlag 6d.7) | Stoßzahn-Kratzer an Bäumen, Haarbüschel, Trompeten | Folgen zu den Orten der alten Herde | Trompeten, Ivy antwortet mit dem Rekorder | bleibt draußen, gibt Ivy etwas mit |
-| Tasmanien | **Benjamin, der letzte Beutelwolf** | nächtliche Pfotenspur, Gähnen aus dem Dickicht | Spur lesen (ohne Scanner, gestrichen; neu zu planen) | schläft tagsüber (ohne Traumlicht, gestrichen; neu zu planen) | Geduld, er kommt von selbst näher |
-| Kreidezeit | **Dino-Mutter am Nest** | Nestmulde, Federn, Eierschale | Tuch lenkt sie ab | Futter | Vertrauen; Belohnung auch die Eier (Prägung, 5.3) |
+| Inseln | **Elefantenvogel** (3 m groß, erster Endling) | riesiger Fußabdruck, Federn, Stück Eierschale, tiefes Dröhnen | Folgen: Kopf über dem Hochgras, nur beim Schrei herankommen | Ei zurück ins Nest bringen | Nacht, Leise-Sohlen: anschleichen, er findet Ivy am Geruch |
+| Eiszeit | **das letzte Mammut** (Wrangelinsel, Vorschlag 6d.7) | Stoßzahn-Kratzer an Bäumen, Haarbüschel, Trompeten | Folgen zu den Orten der alten Herde | Trompeten, Ivy antwortet mit dem Rekorder | bleibt draußen, gibt Ivy etwas mit |
+| Australien | offen (Beutelwolf Benjamin vorerst nicht) | | | | |
+| Kreidezeit | **Dino-Mutter am Nest** | Nestmulde, Federn, Eierschale | offen (ohne Locktuch) | Futter | Vertrauen; Belohnung die Eier (Prägung, 5.3) |
 
 Beim Elefantenvogel gibt es zusätzlich das **Riesenei**: Damit kommen Endling und Prägung zusammen.
 
@@ -601,60 +496,54 @@ Beim Elefantenvogel gibt es zusätzlich das **Riesenei**: Damit kommen Endling u
 - **Fakten, die wir nutzen:** Er konnte **nicht fliegen** (Laufvogel, nächster lebender Verwandter ist der Kiwi). Nach einer Studie von 2018 war er wahrscheinlich **nachtaktiv und fast blind** und verließ sich auf Geruch und Gehör. Sein Ei war das größte bekannte (etwa 10 Liter).
 - **Eigene Karte, von Hand gebaut (Madagaskar):** ein Meer aus hohem Gras in der Mitte, Affenbrotbäume und Fruchtbäume am Rand, eine Nestmulde auf einer kleinen Anhöhe, eine Wasserstelle, kaum Nebentiere. Die Tageszeit läuft mit den Phasen (Andre, 8. Dezember 2026): Ankunft und Phase 1 hell, Phase 2 leichte Abendstimmung (das Licht ändert sich langsam), Phase 3 Nacht. Gleich bei der Ankunft funkt Prof. Noah: „It'll be dark soon. We need to hurry!“ (nur Stimmung, es gibt keine Uhr).
 - **Ankunft:** Ivy fährt hinunter, ein riesiger Schatten zieht über sie (tiefe Morgensonne), sie dreht sich um und sieht nur noch Gras, das sich bewegt. Ein dumpfer Schritt. Prof. Noah leise: „…Ivy. Don't move.“
-- **Phase 1, Folgen (hell):** Er geht durch das Hochgras, man sieht nur Kopf, Hals und seinen langen Schatten; das Gras wogt, jeder Schritt dröhnt, die Kamera wackelt ganz leicht. Unterwegs ruft er ab und zu von weitem (Schallbögen, nur Stimmung, nicht aufnehmbar). Kommt Ivy nahe, geht er zur nächsten Station (Fruchtbaum, Wasserstelle). **An der 3. Station bleibt er**, frisst oder trinkt und ruft immer wieder, bis der Ruf aufgenommen ist (normales Ritual: still in der Nähe stehen). **Verpassen kann man nichts**, geht Ivy weg, bleibt der Ring so voll, wie er ist. Ohne Scanner folgt man frischen Fußabdrücken, mit Scanner sieht man ihn als türkisen Umriss durch das Gras.
+- **Phase 1, Folgen (hell):** Er geht durch das Hochgras, man sieht nur Kopf, Hals und seinen langen Schatten. Man folgt frischen Fußabdrücken und der platten Schneise. Ablauf wie gebaut (Schritt 3).
 - **Umsetzung in Schritten (7. Dezember 2026):** 1 Vogel mit allen Bewegungen · 2 Madagaskar-Lichtung mit Hochgras und Ankunft · 3 Phase 1 Folgen · 4 Phase 2 Ei · 5 Phase 3 Nacht · 6 Fang (Ehrenplatz, 2. Forscherplatz, Ei in die Zuflucht) · 7 Spur (Hinweise auf normalen Lichtungen) · 8 Endling-Karte an der Reling. **Schritt 1 gebaut (7. Dezember 2026):** `stil-tests/elephantbird.cjs` (stehen, laufen, von hinten, rufen mit Kehlsack, fressen, trinken, nervös, schnuppern auf Ivys Höhe, hinsetzen/aufstehen, brüten, Ei anstupsen, Freude; Riesenei mit Rollbildern), zum Ansehen `?endling` auf jeder Lichtung (`src/endling.js`, Vorführ-Runde; still neben ihm stehen → er schnuppert).
   **Schritt 2 gebaut (7. Dezember 2026):** Karte `maps/madagascar.cjs` (eine Insel, von Hand angeordnet: Grasmeer in der Mitte, zwei kleinere Grasflecken, Anhöhe mit Nestmulde im Südosten, Wasserstelle im Nordosten, Tamarinden im Südwesten und Osten als Stationen, elf Affenbrotbäume am Rand, roter Lateritboden, keine Nebentiere), Objekte in `stil-tests/madagascar.cjs`. Sehr hohes Savannengras (100 statt 34 hoch); Büschel vor Ivy werden durchsichtig. Ankunft (nach Andres Rückmeldung wie im Kino aufgebaut, etwa 15 s, Ivy steht so lange still): kurze Stille nach dem Aufsetzen, dann ferne dumpfe Schritte (tiefer Stein-Schritt, werden lauter, das Gras im Bild zittert bei jedem Schritt, die Kamera wackelt nur ganz leicht und erst in der Nähe), dann kriecht sein langer Morgenschatten (immer nach rechts oben) von links ins Bild und über die Plattform, erst dann taucht er langsam im westlichen Grasfleck auf, Ivy dreht sich zu ihm. Der Funk „…Ivy. Don't move.“ kommt gleich mit dem ersten fernen Schritt, solange man sich wirklich nicht bewegen kann (Andre). Er bleibt gut 300 entfernt und biegt ins Grasmeer, danach ist Ivy frei und Prof. Noah funkt den Rest. Danach zieht er bis Phase 1 zwischen den Stationen hin und her (fressen, trinken, rufen), Schneise nur hinter ihm (90 s platt), Fußabdrücke (2 Minuten sichtbar). Ivy kommt nicht durch ihn hindurch. Keine Versorgungskapsel auf der Endling-Lichtung. Testen: `?map=madagascar`. Noch nicht: Tageszeit (kommt mit Phase 2/3), Antenne ragt aus dem Gras (der durchsichtige Kreis reicht bisher).
-  **Schritt 3 gebaut (7. Dezember 2026), nach Andres Rückmeldung umgebaut (vorher war es nur Warten):** Phase 1 Folgen. Er zieht zwischen seinen Stationen umher (Tamarinde im Südwesten, Wasserstelle, Tamarinde im Osten; fressen, trinken). **Nicht zu nah:** Kommt Ivy näher als 180, bleibt er stehen und schaut sie böse an (neue Bewegung „glare“: Hals nach vorn gestreckt, böses Lid, Kehle gebläht, Stummelflügel abgespreizt, leises Grollen) und macht nicht weiter, bis sie zurückgeht (weiter als 220). Beim ersten Mal: „Too close! He doesn't like that. / Back off a little.“ **Der Schrei ist das Fenster:** Ab und zu, nicht vorhersehbar (alle 7–15 s), schreit er zweimal hintereinander (Sounds/Elefant Bird.mp3 → ebird_1/2, je 2,4 s, Fenster also knapp 5 s; nach Andres Test verlängert). Nur solange er schreit, darf Ivy an ihn heran (er wird dabei nicht böse): unter 165 erscheint „Ruf aufnehmen“, sie muss insgesamt 1,6 s mitschneiden. Hat sie einmal angefangen, schafft sie es auch: er schreit weiter, bis die Aufnahme fertig ist (nur weggehen bricht ab). Der Fortschritt bleibt, reicht ein Schrei nicht, geht es beim nächsten weiter. Hört er auf zu schreien und sie steht noch zu nah, wird er nach knapp 1 s böse. Beim ersten Schrei: „That's his call! / Only while he calls can you get close and record it.“ Aufnahme-Ring mit drei Abschnitten über seinem Rücken (erscheint, solange er schreit und Ivy in der Nähe ist), der erste füllt sich. Danach: „Part one of his call!“ und er geht nervös zur Anhöhe (Platzhalter bis Phase 2). Mit Spurenscanner im Gürtel sieht man ihn im hohen Gras als türkisen Umriss.
+  **Schritt 3 gebaut (7. Dezember 2026), nach Andres Rückmeldung umgebaut (vorher war es nur Warten):** Phase 1 Folgen. Er zieht zwischen seinen Stationen umher (Tamarinde im Südwesten, Wasserstelle, Tamarinde im Osten; fressen, trinken). **Nicht zu nah:** Kommt Ivy näher als 180, bleibt er stehen und schaut sie böse an (neue Bewegung „glare“: Hals nach vorn gestreckt, böses Lid, Kehle gebläht, Stummelflügel abgespreizt, leises Grollen) und macht nicht weiter, bis sie zurückgeht (weiter als 220). Beim ersten Mal: „Too close! He doesn't like that. / Back off a little.“ **Der Schrei ist das Fenster:** Ab und zu, nicht vorhersehbar (alle 7–15 s), schreit er zweimal hintereinander (Sounds/Elefant Bird.mp3 → ebird_1/2, je 2,4 s, Fenster also knapp 5 s; nach Andres Test verlängert). Nur solange er schreit, darf Ivy an ihn heran (er wird dabei nicht böse): unter 165 erscheint „Ruf aufnehmen“, sie muss insgesamt 1,6 s mitschneiden. Hat sie einmal angefangen, schafft sie es auch: er schreit weiter, bis die Aufnahme fertig ist (nur weggehen bricht ab). Der Fortschritt bleibt, reicht ein Schrei nicht, geht es beim nächsten weiter. Hört er auf zu schreien und sie steht noch zu nah, wird er nach knapp 1 s böse. Beim ersten Schrei: „That's his call! / Only while he calls can you get close and record it.“ Aufnahme-Ring mit drei Abschnitten über seinem Rücken (erscheint, solange er schreit und Ivy in der Nähe ist), der erste füllt sich. Danach: „Part one of his call!“ und er geht nervös zur Anhöhe (Platzhalter bis Phase 2).
   **Schritt 4 gebaut (8. Dezember 2026):** Phase 2 das Ei. Nach dem ersten Teil („Look below the hill… his egg rolled out of the nest!“) liegt das Riesenei (1,5-mal so groß gezeichnet, sonst wirkt es wie ein Stein) westlich unter der Anhöhe im Gras; eine platte Spur führt von der Rampe hin, um das Ei ist das Gras platt. Das Licht wird langsam wärmer (leichte Abendstimmung). Ivy schiebt es, indem sie dagegenläuft (trifft sie es schräg, rollt es schräg weg; sie ist dabei langsamer, 0,55). Kanten, Bäume, Steine und der Vogel halten es auf, hinauf geht es nur über die Rampe im Süden. Wo es rollt, wird das Gras platt. Im Umkreis von 38 ums Nest rutscht es von selbst hinein („It's back in the nest! / Look, here he comes.“). Der Vogel wartet derweil nervös hinter dem Ei im Grasmeer (Kopf schaut heraus, ab und zu leises Dröhnen), kommt dann über die Rampe, stupst das Ei an, setzt sich darauf und ruft alle 3–5 s im Sitzen (neue Bewegung sitCall); beim Brüten wird er nicht böse, aufnehmen geht bis 230. Danach „Part two! / Let's wait until dark. He's calmer at night.“ (Platzhalter bis Phase 3: er brütet weiter). Nestmulde liegt flach am Boden (Ei und Vogel immer davor). Orte in maps/madagascar.cjs: egg, lane, watch, ramp.
   **Schritt 5 gebaut (8. Dezember 2026):** Phase 3 Nacht (Andre: nur mit Leise-Sohlen; aufnehmen mit E wie immer). Nach dem 2. Teil brütet er noch 4 s, dann steht er auf und geht über die Rampe durchs Grasmeer zur Wasserstelle, dabei wird es in 8 s Nacht (dunkelblaue Schicht, Abendlicht blendet aus). Hell sind nur ein weicher Lichtkreis um Ivy und schwaches Mondlicht mitten auf der Wasserstelle (Andre: um ihn herum darf es nicht hell sein, die Nacht ist sehr dunkel, 90 %). Er ist nachts nur ein dunkler Umriss mit zwei gelben Augen weit oben (nur gelb, kein Schein) (Andre: er soll nicht leuchten, auch nicht im Mondlicht); erst nah an Ivys Lichtkreis sieht man ihn richtig. Angekommen: „It's dark. He's gone to the waterhole.“ Er trinkt und lauscht. Läuft Ivy ohne Leise-Sohlen näher als 300, hört er sie: dröhnt und weicht ein Stück aus (bleibt sichtbar, geht nach 7 s zurück ans Wasser); beim ersten Mal „He can't see you, but he hears everything! / Use your quiet soles.“ Mit Sohlen leise heran („Now stand still…“), steht sie näher als 150 gut 1 s still, kommt er zu ihr, senkt den Kopf und schnuppert 3 s: „He smells his egg on your hands! / He knows you now.“ Danach ruft er alle 2,5–4 s, aufnehmen mit E (bis 230). Dritter Teil: Freude, „All three parts! / His whole call…“ (Platzhalter bis Schritt 6 Fang).
   **Nach Andres Test (8. Dezember 2026):** kein Mondlicht mehr, auch die Wasserstelle ist dunkel; Bäume bleiben von seinem Platz am Ufer weg. Augen: zwei gelbe Punkte ohne Schein, die genau mit dem Kopf gehen (Lage je Bild aus art.json, eyes, beim Bauen der Bilder gesammelt). Fühlt er sich gestört (hört Ivy), steht 3 s ein „!“ über ihm (wie bei den anderen Tieren). Das Grummeln ist sein eigener Ruf tiefer und leise (das stark verstimmte Nilpferd klang wie ein Störgeräusch). Anschleichen braucht jetzt eine Aktion: nah bei ihm (unter 150) erscheint die Aktionskarte „Hand hinhalten“ (E, eigenes Handsymbol); Ivy streckt die Hand aus, er kommt, senkt den Kopf und schnuppert; geht sie vorher weg, geht er zurück ans Wasser. Funk beim ersten Mal nah: „Now… hold out your hand.“
-  Warnlaut nachts derselbe wie in Phase 1 (tiefes Grollen); Bäume halten mehr Abstand zur Wasserstelle. **Schritt 6 begonnen (8. Dezember 2026):** Nach dem dritten Teil Freude, „All three parts! / He'll follow you now. Take him to the lift!“, dann folgt er Ivy auf ihrer Spur (etwas schneller als sie, kein Hindernis mehr) und stellt sich auf die Plattform; erst wenn er darauf steht, fährt der Aufzug hoch (er fährt mit, der Lichtkreis auch). Solange er ihr folgt, fragt das Spiel nicht „Head back up?“. **Fang fertig (Andre, 8. Dezember 2026), ersetzt Ehrenplatz und „Endling als Item“:** Steht Ivy mit ihm auf der Plattform, funkt Prof. Noah „We're gonna need a bigger deck.“ Der Elefantenvogel fährt **nie auf der Arche mit** (dort ist kein Platz). Die Expedition ist nach dem Endling zu Ende: oben geht es **nicht mehr an Deck, sondern gleich heim in die Zuflucht** („Straight home with him! He gets his own enclosure in the valley.“), Zeitsprung, Anlegen, Ankunft auf dem Felsvorsprung; übrige Energie verfällt. Er kommt in die Sammlung (jeden Endling gibt es nur einmal), auf der Rückkehr-Tafel steht er als „Endling“ ohne Abgeben-Knopf („Bleibt“). In der Zuflucht hat er **ein eigenes Gehege**: die Elefantenvogel-Wiese links neben der Halle zum Aufzug im Tal (Tor in deren Scheibe, Holo-Tafel davor, kein Ausbau bei Q). Er macht dort erst einmal nichts Besonderes: bringt **Wissen** (8, Schätzwert; Fachgebiet Vögel zählt doppelt), man kann ihn streicheln, füttern, mit ihm spielen (Hand hinhalten, er schnuppert, freut sich) und ihn benennen wie alle Tiere. Keinem Forscher zu geben, nicht abzugeben. **Er schaltet einen weiteren Forscherplatz frei** (insgesamt 4: einer von Anfang an, zwei von Q, einer vom Elefantenvogel). Beim ersten Mal funkt Prof. Noah „The last elephant bird. Welcome home! / With him, one more researcher can join the ark.“ **Offen:** was er bringt, wenn Forscher ihn gezielt studieren. **Beim Anlegen am Berg (Andre):** Weil er so groß ist, ragen Hals und Kopf vorn am Bug aus der Arche, neben der Ballonspitze; er wippt mit und nickt ab und zu (`public/art/ark-ebird.svg`, testen mit `?transit=dock&endling`). Kein eigenes Ächzen des Aufzugs (Andre: solche Töne findet man kaum). Noch nicht: Ei in die Zuflucht. Dabei hängt die Arche vorn etwas tiefer (4 Grad Bug nach unten), so schwer ist er; Seile und Plattform hängen senkrecht. **Zweiter Fang (entschieden 8. Dezember 2026, Andre):** Der Vogel ist schon zu Hause, diesmal kommt **das Riesenei** mit (das aus Phase 2). Es liegt in seinem Gehege und schlüpft später zu einem Küken. Jeder weitere Fang bringt wieder ein Ei, **bis zu 4 Küken** (Andre, 8. Dezember 2026); danach gibt es nur noch Wissen und Ansehen (8 Wissen, 10 Ansehen, Schätzwerte). **Gebaut (8. Dezember 2026):** Küken Variante B „Streifenküken“ (`stil-tests/ebchick.cjs`, Entwürfe in `ebchick-varianten.png`: sandfarbener Flaum mit dunklen Streifen, hellblauer Kopf). Funk beim Heimfahren je nach Fang („…and his egg comes too!“ oder „The partner refuges will hear about this.“). Das Ei steht auf der Rückkehr-Tafel („Schlüpft nach der nächsten Expedition“, bleibt), kommt nicht mit auf die Plattform, liegt gleich im Gehege; die Mutter sitzt darauf und brütet (keine Wünsche, geht nicht zu Hilde). Bei der nächsten Rückkehr schlüpft es (Funk „The elephant bird egg has hatched!“). Küken sind Tiere wie alle anderen: Wissen wie normal, streicheln, füttern, spielen (Ball rollen, es rennt hinterher und hüpft), benennen; nicht abzugeben, keinem Forscher zu geben. Testen: `?room=valley&eb=3` (Vogel, 2 Küken, 1 Ei). **Gehege ausgestattet (Andre, 8. Dezember 2026):** Erdhügel mit Nest hinten links (dort brütet sie auf den Eiern), kleines Wasserloch mit Schilf und Fußspuren vorn rechts, eine Tamarinde wie auf Madagaskar, drei helle Steine; die Tiere laufen um Hügel, Wasser und Baum herum. Testen: `?map=madagascar` (nach dem Fang geht es auch dort in die Zuflucht).
-  **Umbau: er bleibt draußen, nur sein Ei kommt mit (Andre, 8. Dezember 2026, ersetzt den Fang oben).** Logikloch: Ist der Letzte seiner Art in der Zuflucht, warum trifft man ihn draußen wieder? Und einen Endboss, den man nur einmal spielen kann, will Andre nicht (Roguelikes leben vom Wiederholen). Deshalb: **Man trifft immer denselben Vogel, er kommt nie mit.** Nach dem dritten Teil („All three parts! / Look, he's going back to his nest.“) geht er zu seinem Nest und stupst sein Ei zu Ivy hin („He's giving you his egg! / He stays here, the last of his kind. Let's take it home.“). Dann **ein Schnitt** (Andre: das Ei nicht bis zum Aufzug tragen): abblenden, Ivy und das Ei stehen schon auf der Plattform, aufblenden, es fährt hoch, und es geht gleich heim in die Zuflucht („Straight home with his egg!“), übrige Energie verfällt. Das Ei kommt ins Nest seines Geheges („giants“ im Tal) und schlüpft bei der nächsten Rückkehr zu einem Küken (Streifenküken). **Jede Endling-Jagd bringt ein Ei, Küken ohne Obergrenze.** Das erste Ei bringt den zusätzlichen Forscherplatz (insgesamt 4). Die Jagd ist vorerst immer gleich; seltene Endlinge oder andere Abläufe durch Wetter kommen später. **Weggefallen:** „We're gonna need a bigger deck“, der Kopf aus der Arche und die Neigung beim Anlegen (Code in `TransitScene.js` bleibt ungenutzt, `?transit=dock&endling`), der erwachsene Vogel in der Zuflucht, die Grenze von 4 Küken und Wissen/Ansehen danach. **Idee für Säugetier-Endlinge (später):** Statt eines Eis vertraut er Ivy ein halbwüchsiges Junges an.
-  **Schritt 7 gebaut (8. Dezember 2026, nicht committet): die Spur.** Drei Hinweise, immer in dieser Reihenfolge: **Feder** (lang, schwarz mit blauem Schimmer, steckt im Boden), **Fußabdruck** (drei Zehen, tief, Wasser darin), **Eierschale** (aufgebrochene Eihälfte mit Zickzack-Rand, Deckel daneben); Bilder aus `stil-tests/endling-hinweise.cjs` (Andre: so gut). Ab der 2. Lichtung trägt bei jeder Wahl genau eine Karte einen Hinweis (Aufkleber „Hinweis“ mit dem Bild des nächsten oben rechts an der Karte), bis alle 3 gefunden sind. Auf der Lichtung liegt er offen (ohne Robo-Hund nichts Vergrabenes), weiter weg vom Tor und nicht bei den Fundstellen, glitzert türkis; beim Ankommen funkt Prof. Noah (beim allerersten Mal: „Maybe an Endling, the last of its kind.“), ein Randpfeil mit seinem Bild zeigt hin. Nah dran: Aktionskarte „Untersuchen“ (E, Lupe), Ivy streckt die Hand aus, ein türkiser Lupenkreis wandert darüber (1,8 s), dann fliegt das Bild in die Spur-Anzeige und Prof. Noah funkt eine Zeile je Hinweis, nach dem dritten „The trail leads to Madagascar.“ **Anzeige:** im Tank-Kärtchen oben rechts unter dem Bernstein die Zeile „Spur“ mit 3 runden Feldern (gefunden: Bild mit türkisem Ring); sie erscheint auf der ersten Lichtung mit Hinweis und bleibt (auch an Deck). Tank und Heimfliegen stehen jetzt in einer Spalte, der Knopf rutscht mit, wenn der Tank wächst. Code: `src/clue.js`, `exp.clues`, `rollCards`. Testen: `?map=grassland&clue` (Hinweis und Tank auf der Testkarte), `&clues=2` (startet mit 2). **Schritt 8 gebaut (8. Dezember 2026, nicht committet): die Endling-Karte.** Sind alle 3 Hinweise gefunden, liegt an der Reling bei jeder Wahl zusätzlich die Endling-Karte (auch nach Neu würfeln; Taste 1–4): nachtblau mit türkisem Rand, der Umriss des Elefantenvogels mit türkisem Schein, „Endling · Der letzte Elefantenvogel“, „Madagaskar“ mit den 3 Hinweisen, „Letzte Lichtung, danach geht es heim“; im Wolkenloch Madagaskar von oben. Beim ersten Öffnen der Reling danach funkt Prof. Noah „Three clues, Ivy! The trail leads to Madagascar. / That's our last stop: after him we fly home. You choose when.“ Der Sprung kostet wie ein normaler. Auf der Lichtung keine Fundstellen und keine Kapsel; der Tank zeigt „Letzte Lichtung“ statt des nächsten Sprungs. Mit dem Ei geht es heim (Rückkehr-Tafel: Ei „Bleibt“), übrige Energie verfällt. Fährt man ohne Ei hoch, geht der Durchlauf weiter und die Karte bleibt liegen. Code: `endlingCard()` in `src/expedition.js`, `routePanel.js`. Testen: `?ark=deck&clues=3`, dann an die Reling.
-- **Hochgras (entschieden 7. Dezember 2026, Andre):** Das Gras ist etwa 1,5-mal so hoch wie Ivy (bis zum Rücken des Vogels), damit nur Kopf und Hals herausschauen. Damit Ivy nicht verschwindet: (1) Um Ivy ist ein Kreis, in dem das Gras durchsichtig wird oder sich zur Seite biegt (wie die Baumkronen), ihre Antenne schaut immer oben heraus. (2) Wo der Vogel geht, liegt das Gras flach: Die Schneise mit seinen Fußabdrücken ist die Spur ohne Scanner, darin sieht man Ivy ganz. Die Hürde ist, ihn aus den Augen zu verlieren, nicht Ivy.
+  Warnlaut nachts derselbe wie in Phase 1 (tiefes Grollen); Bäume halten mehr Abstand zur Wasserstelle.
+  **Umbau: er bleibt draußen, nur sein Ei kommt mit (Andre, 8. Dezember 2026, ersetzt den Fang oben).** Logikloch: Ist der Letzte seiner Art in der Zuflucht, warum trifft man ihn draußen wieder? Und einen Endboss, den man nur einmal spielen kann, will Andre nicht (Roguelikes leben vom Wiederholen). Deshalb: **Man trifft immer denselben Vogel, er kommt nie mit.** Nach dem dritten Teil („All three parts! / Look, he's going back to his nest.“) geht er zu seinem Nest und stupst sein Ei zu Ivy hin („He's giving you his egg! / He stays here, the last of his kind. Let's take it home.“). Dann **ein Schnitt** (Andre: das Ei nicht bis zum Aufzug tragen): abblenden, Ivy und das Ei stehen schon auf der Plattform, aufblenden, es fährt hoch, und es geht gleich heim in die Zuflucht („Straight home with his egg!“), übrige Energie verfällt. Das Ei kommt ins Nest seines Geheges („giants“ im Tal) und schlüpft bei der nächsten Rückkehr zu einem Küken (Streifenküken). **Jede Endling-Jagd bringt ein Ei, Küken ohne Obergrenze.** Das erste Ei bringt den zusätzlichen Forscherplatz (insgesamt 4). Die Jagd ist vorerst immer gleich; seltene Endlinge oder andere Abläufe durch Wetter kommen später. **Weggefallen:** „We're gonna need a bigger deck“, der Kopf aus der Arche und die Neigung beim Anlegen (Code in `TransitScene.js` bleibt ungenutzt), der erwachsene Vogel in der Zuflucht, die Grenze von 4 Küken. **Idee für Säugetier-Endlinge (später):** Statt eines Eis vertraut er Ivy ein halbwüchsiges Junges an.
+  **Schritt 7 gebaut (8. Dezember 2026): die Spur.** Drei Hinweise, immer in dieser Reihenfolge: **Feder** (lang, schwarz mit blauem Schimmer, steckt im Boden), **Fußabdruck** (drei Zehen, tief, Wasser darin), **Eierschale** (aufgebrochene Eihälfte mit Zickzack-Rand, Deckel daneben); Bilder aus `stil-tests/endling-hinweise.cjs` (Andre: so gut). Ab der 2. Lichtung trägt bei jeder Wahl genau eine Karte einen Hinweis (Aufkleber „Hinweis“ mit dem Bild des nächsten oben rechts an der Karte), bis alle 3 gefunden sind. Auf der Lichtung liegt er offen (ohne Robo-Hund nichts Vergrabenes), weiter weg vom Tor und nicht bei den Fundstellen, glitzert türkis; beim Ankommen funkt Prof. Noah (beim allerersten Mal: „Maybe an Endling, the last of its kind.“), ein Randpfeil mit seinem Bild zeigt hin. Nah dran: Aktionskarte „Untersuchen“ (E, Lupe), Ivy streckt die Hand aus, ein türkiser Lupenkreis wandert darüber (1,8 s), dann fliegt das Bild in die Spur-Anzeige und Prof. Noah funkt eine Zeile je Hinweis, nach dem dritten „The trail leads to Madagascar.“ **Anzeige:** im Tank-Kärtchen oben rechts unter dem Bernstein die Zeile „Spur“ mit 3 runden Feldern (gefunden: Bild mit türkisem Ring); sie erscheint auf der ersten Lichtung mit Hinweis und bleibt (auch an Deck). Tank und Heimfliegen stehen jetzt in einer Spalte, der Knopf rutscht mit, wenn der Tank wächst. Code: `src/clue.js`, `exp.clues`, `rollCards`. Testen: `?map=grassland&clue` (Hinweis und Tank auf der Testkarte), `&clues=2` (startet mit 2). **Schritt 8 gebaut (8. Dezember 2026): die Endling-Karte.** Sind alle 3 Hinweise gefunden, liegt an der Reling bei jeder Wahl zusätzlich die Endling-Karte (auch nach Neu würfeln; Taste 1–4): nachtblau mit türkisem Rand, der Umriss des Elefantenvogels mit türkisem Schein, „Endling · Der letzte Elefantenvogel“, „Madagaskar“ mit den 3 Hinweisen, „Letzte Lichtung, danach geht es heim“; im Wolkenloch Madagaskar von oben. Beim ersten Öffnen der Reling danach funkt Prof. Noah „Three clues, Ivy! The trail leads to Madagascar. / That's our last stop: after him we fly home. You choose when.“ Der Sprung kostet wie ein normaler. Auf der Lichtung keine Fundstellen und keine Kapsel; der Tank zeigt „Letzte Lichtung“ statt des nächsten Sprungs. Mit dem Ei geht es heim (Rückkehr-Tafel: Ei „Bleibt“), übrige Energie verfällt. Fährt man ohne Ei hoch, geht der Durchlauf weiter und die Karte bleibt liegen. Code: `endlingCard` in `src/expedition.js`, `routePanel.js`. Testen: `?ark=deck&clues=3`, dann an die Reling.
+- **Hochgras (entschieden 7. Dezember 2026, Andre):** Das Gras ist etwa 1,5-mal so hoch wie Ivy (bis zum Rücken des Vogels), damit nur Kopf und Hals herausschauen. Damit Ivy nicht verschwindet: (1) Um Ivy ist ein Kreis, in dem das Gras durchsichtig wird oder sich zur Seite biegt (wie die Baumkronen), ihre Antenne schaut immer oben heraus. (2) Wo der Vogel geht, liegt das Gras flach: Die Schneise mit seinen Fußabdrücken ist die Spur, darin sieht man Ivy ganz. Die Hürde ist, ihn aus den Augen zu verlieren, nicht Ivy.
 - **Phase 2, das Ei (Abendstimmung):** Ein Riesenei ist aus dem Nest den Hang hinunter ins Gras gerollt. Ivy **geht langsam mit dem Ei**: Läuft sie dagegen, rollt es vor ihr her, sie ist dabei etwas langsamer. Bleibt sie stehen, bleibt es liegen; es rollt nie von selbst weg und zerbricht nicht, Kanten halten es auf. Die Nestmulde ist ein Trichter, die letzten Schritte rutscht es von selbst hinein. Der Vogel steht nervös in der Nähe und dröhnt leise. Liegt das Ei im Nest, kommt er, stupst es an, setzt sich darauf und ruft den zweiten Teil. Das ist **die eine neue Aktion** dieses Endlings.
-- **Phase 3, Nacht:** Die Karte wird dunkel. Hell sind nur der Lichtkreis um Ivys Antenne und Mondlicht auf der Wasserstelle. Vom Vogel sieht man zuerst seinen langen Schatten und **zwei Augen, die weit oben glänzen**. (Kein Umriss vor dem Mond: von oben sieht man den Mond nicht.)
+- **Phase 3, Nacht:** Die Karte wird dunkel. Hell ist nur der Lichtkreis um Ivys Antenne (kein Mondlicht). Vom Vogel sieht man zuerst seinen langen Schatten und **zwei Augen, die weit oben glänzen**. (Kein Umriss vor dem Mond: von oben sieht man den Mond nicht.)
   - **Ohne Leise-Sohlen** hört er jeden Schritt: hebt den Kopf, dröhnt, geht ein paar Schritte weg, bleibt aber sichtbar. Keine Strafe. Prof. Noah: „He can't see you, but he hears everything!“
   - **Mit Leise-Sohlen** hört er Ivy nicht. Sie bleibt in seiner Nähe still stehen; weil er fast nichts sieht, **findet er sie am Geruch**: Der riesige Kopf senkt sich und schnuppert an ihr. **Er riecht sein Ei an ihren Händen** (Phase 2), erkennt sie und ruft den letzten Teil.
 - **So hängen die Phasen zusammen:** folgen, das Ei zurückbringen, deshalb vertraut er einem am Ende.
-- **Der Fang:** große Freudenreaktion (tiefes Dröhnen, Schlagen mit den Stummelflügeln), er geht Ivy hinterher zum Aufzug, der Aufzug ächzt, die Arche sackt beim Einladen spürbar ab. Prof. Noah: „We're gonna need a bigger deck.“ Das Riesenei kommt mit in die Zuflucht (Kinderstube, 7.1).
 
-**Seltene Endlinge:** nur natürliche Farben (helles Gefieder, weiße Matriarchin). Ob es eine seltene Variante ist, sieht man erst beim Ankommen (Jubel von Prof. Noah) oder an einem besonderen Hinweis. Spätestens beim 6.–8. Mal kommt sie garantiert (gegen Frust). Kommt wie alle Varianten erst später (6b).
+**Seltene Endlinge:** nur natürliche Farben (helles Gefieder, weiße Matriarchin). Ob es eine seltene Variante ist, sieht man erst beim Ankommen (Jubel von Prof. Noah) oder an einem besonderen Hinweis. Spätestens beim 6.–8. Mal kommt sie garantiert (gegen Frust). Noch nicht gebaut; „je tiefer, desto eher selten“ wäre der Weg dahin.
 
-**In der Zuflucht:** Der Endling lebt als Wahrzeichen in seinem Epochen-Gebiet, die Tiere seiner Art sammeln sich um ihn. ~~Er bringt mehr Zeitenergie.~~ Jeden Endling und jede Variante gibt es nur einmal; ~~ein weiterer Durchlauf bringt dann Zeitenergie und eine neue Seite im Tierbuch~~ ein weiterer Fang bringt ein Erinnerungsstück und eine neue Seite im Tierbuch (Zeitenergie ist nur noch Treibstoff, 3b.1).
+**In der Zuflucht:** Der Endling selbst bleibt draußen; sein Ei schlüpft im Gehege „giants“ an der Außenstation (7.0).
 
 **Noch offen:**
-- Welche Farbe die eingefärbte Endling-Kachel bekommt (grün, blau, lila sind Seltenheiten, Gold ist Bernstein und Energie).
-- Endet jeder Durchlauf mit einer Spur, oder nur manche? Vorschlag: Ab der zweiten Expedition in einem Biom gibt es immer eine Spur. Die erste ist Lernen.
 - Wie viele Endlinge gibt es je Biom (einer oder mehrere im Wechsel)?
-- Wie man den ersten Hinweis erklärt (Funk von Prof. Noah beim ersten Fußabdruck).
+- Seltene Endlinge, andere Abläufe je Wetter.
 
 ### 4.9 Robo-Begleiter
-Stand 3. Dezember 2026. Entschieden: kleine Roboter-Begleiter mit viel Persönlichkeit; **vor jedem Durchlauf wählt man genau einen** (kleine Entscheidung vor dem Run, gut für die Wiederspielbarkeit); der Hund findet Endling-Spuren. Der Rest sind Vorschläge.
+Stand 3. Dezember 2026. Entschieden: kleine Roboter-Begleiter mit viel Persönlichkeit; **vor jedem Durchlauf wählt man genau einen** (kleine Entscheidung vor dem Run). Gebaut: Robo-Papagei und Robo-Hund mit Stufen bei Q.
 
 **Abgrenzung zu den Werkzeugen:** Werkzeuge wirken am **Tier** (lösen die Hürde). Begleiter wirken auf die **Lichtung** (Überblick, Spuren, Wege). Ein Begleiter fängt nie ein Tier, erschreckt keins und ist nie ein Schlüssel, nur ein Bonus.
 
 **Bedienung:** eigener Knopf neben dem Gürtel (Taste F). Danach lädt er sich wieder auf (Solarpaneel auf dem Rücken, füllt sich als Ring). Keine Ladungen, die man sich aufsparen muss.
 
-**Wahl (entschieden):** **in der Zuflucht**, bevor man aufbricht (nicht an der Reling). Der gewählte Begleiter ist **für den ganzen Durchlauf fest**, unterwegs wird nicht gewechselt. Die Wahl gibt es erst nach der Einführung. Module aus „1 aus 3“ verbessern den gewählten Begleiter (länger, schneller aufgeladen). Neue Begleiter baut Prof. Noah in der Werkstatt. Die Wahl erscheint erst, wenn man zwei Begleiter hat.
+**Wahl (entschieden):** **in der Zuflucht**, bevor man aufbricht (nicht an der Reling). Der gewählte Begleiter ist **für den ganzen Durchlauf fest**, unterwegs wird nicht gewechselt. Die Wahl gibt es erst nach der Einführung. Module aus „1 aus 3“ verbessern den gewählten Begleiter (länger, schneller aufgeladen). Neue Begleiter baut Q in der Werkstatt. Die Wahl erscheint erst, wenn man zwei Begleiter hat.
 
 | Begleiter | Fähigkeit | Charme |
 |---|---|---|
 | **Robo-Papagei** (der erste) | **Rundflug:** steigt auf, 5 Sekunden lang zeigen Pfeile am Bildrand, wo die Tiere sind (mit Bild, wie im Zoo) | plappert aufgenommene Rufe blechern und schief nach, macht Prof. Noah nach („Nooooah!“) |
-| **Robo-Hund** | **Spürnase:** schnüffelt, läuft ein Stück in Richtung des nächsten Endling-Hinweises und zeigt mit erhobener Pfote. Zusätzlich findet nur er **vergrabene Hinweise** auf Lichtungen ohne Hinweis-Symbol (buddelt sie aus). Mit dem Hund ist man bei der Wahl der Lichtung also freier, weil man die Spur auch auf der anderen Lichtung finden kann. | Antennenschwanz wedelt, schnüffelt an jedem Tier, das folgt, legt sich hin, wenn Ivy still steht; Vierbeiner-Test fürs Bein-Gerüst |
+| **Robo-Hund** | **Spürnase:** Pfeile zu den Fundstellen, buddelt einmal je Lichtung Bernstein aus (siehe unten) | Antennenschwanz wedelt, schnüffelt an jedem Tier, das folgt, legt sich hin, wenn Ivy still steht; Vierbeiner-Test fürs Bein-Gerüst |
 | Robo-Kolibri (später) | **Zwitschern:** neugierige Tiere in der Nähe drehen sich zu Ivy und kommen ein paar Schritte heran | – |
 | Robo-Glühwürmchen (später) | **Leuchten:** großer heller Kreis bei Nacht und Nebel (größer als der Lichtkreis um Ivys Antenne) | – |
 
 **Begleiter als langfristiges Ziel (Andre, 3. Dezember 2026; Ausgestaltung ist Vorschlag):** Begleiter freispielen und verbessern ist ein eigenes Ziel neben dem Sammeln der Tiere.
-- **Neue Begleiter freispielen über Meilensteine**, nicht kaufen. Beispiele: der Hund nach der Einführung, der Kolibri nach dem ersten Endling, das Glühwürmchen nach der ersten Nacht-Lichtung. Jeder neue Begleiter ist ein kleines Ereignis in der Werkstatt (Prof. Noah schraubt, es funkt, der Neue wacht auf).
-- **Dauerhafte Stufen in der Werkstatt** (Zeitenergie), 3 Stufen je Begleiter. Jede Stufe ändert, *was* er kann, nicht nur Zahlen. Module aus „1 aus 3“ bleiben der Bonus für einen Durchlauf.
-  - Papagei: 1 Pfeile zu den Tieren · 2 seltene Varianten leuchten golden · 3 er zeigt zusätzlich kurz das Versteck versteckter Tiere (Busch, Loch, Baumkrone)
-  - ~~Hund: 1 zeigt die Richtung zum Hinweis · 2 buddelt vergrabene Hinweise aus · 3 bringt den Hinweis apportierend zu Ivy~~ (ersetzt, siehe Robo-Hund unten)
-- **Jede Stufe sieht man am Roboter:** größerer Propeller, neue Nase, glänzendere Teile, wie die Arche, die sichtbar mitwächst.
+- **Neue Begleiter** baut Q mit Wissen (der Hund für 40). **Dauerhafte Stufen bei Q** sind gebaut (Tabelle beim Robo-Hund); Module aus „1 aus 3“ bleiben der Bonus für einen Durchlauf.
+- **Jede Stufe sieht man am Roboter (Idee):** größerer Propeller, neue Nase, glänzendere Teile, wie die Arche, die sichtbar mitwächst.
 - **Zierteile aus den Epochen** (zum Sammeln): Jeder Endling bringt ein Teil mit, das man einem Begleiter anstecken kann, z. B. ein Federbüschel vom Elefantenvogel für den Papagei oder ein Mammut-Haarbüschel als Hundeschwanz. Diese Teile sind nur zur Zierde, und an ihnen sieht man, wo man schon war.
 
 **Robo-Hund (entschieden, Andre, 8. Dezember 2026; ersetzt die Zeile in der Tabelle oben):**
-- **Bekommen:** Q baut ihn in der Werkstatt, **40 Wissen** (etwa nach 3 Durchläufen, ungefähr gleichzeitig mit dem 2. Platz, 45). Vor jedem Aufbruch wählt man Papagei oder Hund (siehe oben).
+- **Bekommen:** Q baut ihn in der Werkstatt, **40 Wissen** (etwa nach 3 Durchläufen). Vor jedem Aufbruch wählt man Papagei oder Hund (siehe oben).
 - **Spürnase (Taste F, wie der Rundflug):** Er schnüffelt, 5 s lang zeigen Pfeile am Bildrand zu allen noch nicht ausgegrabenen Fundstellen, Fundstellen im Bild leuchten kurz auf. Danach 30 s aufladen.
 - **Buddeln, einmal je Lichtung:** Auf jeder Lichtung gibt es eine **versteckte Stelle**, die nur der Hund kennt; die Spürnase zeigt sie mit einem eigenen Pfeil (Pfote). Dort erscheint die Aktionskarte „Buddeln lassen“ (E), kein neuer Knopf. Der Hund gräbt, heraus kommt **immer kleiner Bernstein (+1)**. Begründung: Eine normale Fundstelle bringt im Schnitt etwa 1,4 Energie, mit der normalen Tabelle wäre der Hund fast ein Sprung mehr je Durchlauf und viel stärker als der Papagei (der keine Energie bringt). So sind es etwa +4 je Durchlauf.
 - **Keine Hinweise:** Der Hund hat mit der Spur zum Endling nichts zu tun.
@@ -667,8 +556,15 @@ Stand 3. Dezember 2026. Entschieden: kleine Roboter-Begleiter mit viel Persönli
 | 2 | Pfeile 5 → 8 s | Pfeile 5 → 8 s |
 | 3 | Aufladen 22 → 15 s | Buddeln mit der normalen Bernstein-Tabelle (auch groß und mit Insekt) |
 
-  Die Stufen sind dauerhaft und kleiner als der Boost aus der Versorgungskapsel, der für einen Durchlauf obendrauf kommt. Die früheren Stufen-Ideen (Papagei: goldene Seltene, Verstecke) bleiben als spätere Möglichkeit.
-- **Aussehen:** 4 Entwürfe in `stil-tests/robo-dog-varianten.png` (`robo-dog-varianten.cjs`). **Gewählt (Andre, 8. Dezember 2026): C, der Bruder des Papageis** (creme mit Gürtel in Koralle, türkiser Kopf mit Drehknopf-Auge, kleine türkise Spitzohren, Schnauze mit Lüftungsschlitzen und Nase in Koralle, Solarpaneel auf dem Rücken, Antennenschwanz mit Lämpchen). **Bewegungen gezeichnet (8. Dezember 2026, noch nicht im Spiel):** stehen (48), laufen (12), traben (12, diagonale Paare), Spürnase (24, Nase am Boden, Zeiger kreist, Lämpchen blinkt), buddeln (24, Erde fliegt durch die Beine nach hinten; das Loch zeichnet das Spiel), Freude (24, Hüpfer), liegen/dösen (48), von hinten stehen (48) und laufen (12). `stil-tests/robo-dog.cjs`, rendern mit `stil-tests/robo-dog-anim.sh`, Vorschau `robo-hund-*-gross.gif` und `robo-hund-bewegungen.png`. Spielgröße etwa 1,2-mal die Zeichnung (Ivy bis knapp zum Knie bzw. zur Hüfte). **Im Spiel (8. Dezember 2026, nicht committet):** `src/robodog.js` (gleiche Schnittstelle wie der Papagei), Q baut ihn (40), Wahl des Begleiters am Holo-Globus und am Abflug (Zeile „Begleiter“, erst wenn der Hund gebaut ist; nicht auf der Übungsinsel). Er fährt neben Ivy auf der Plattform hinunter, läuft auf der Lichtung zu Plätzen vor oder neben ihr (nie bei den folgenden Tieren), schnüffelt oder schaut, trabt hinterher, döst, wenn sie lange steht, freut sich bei jedem Fang. Spürnase (F, Knopf mit Hundekopf): Pfeile zu den Hügeln und mit Pfote zur versteckten Stelle, Hügel glitzern auf; Pfotenspuren zeigen die Stelle danach. Dort „Buddeln lassen“ (E): er trabt hin, buddelt 2,4 s, kleiner Bernstein (+1), Freude. Erste Lichtung mit ihm: nach 6 s schnüffelt er einmal von selbst, Prof. Noah erklärt die Pfotenspuren. Stufen bei Q noch nicht gebaut. Testen: `?dog`.
+  **Gebaut (Andre, 9. Dezember 2026):** Preise **20 / 35 / 100** (Stufe 3 bewusst teuer). Papagei Stufe 3 ist jetzt **„Radarauge“: zeigt alle Tiere immer**, kein Knopf, kein Aufladen (so stark wie das Buddeln des Hundes; sein Boost kommt dann nicht mehr aus der Kapsel). Stufe 1 und 2 wie in der Tabelle; mit Kapsel-Boost gilt jeweils der bessere Wert. In der Werkstatt steht je Begleiter nur die nächste Stufe, beim Hund erst, wenn er gebaut ist; Gebautes verschwindet. Code: `INVENTIONS`, `buddyLevel` in `src/collection.js`.
+
+  Die Stufen sind dauerhaft und kleiner als der Boost aus der Versorgungskapsel, der für einen Durchlauf obendrauf kommt.
+- **Aussehen:** 4 Entwürfe in `stil-tests/robo-dog-varianten.png` (`robo-dog-varianten.cjs`). **Gewählt (Andre, 8. Dezember 2026): C, der Bruder des Papageis** (creme mit Gürtel in Koralle, türkiser Kopf mit Drehknopf-Auge, kleine türkise Spitzohren, Schnauze mit Lüftungsschlitzen und Nase in Koralle, Solarpaneel auf dem Rücken, Antennenschwanz mit Lämpchen). **Bewegungen gezeichnet (8. Dezember 2026, noch nicht im Spiel):** stehen (48), laufen (12), traben (12, diagonale Paare), Spürnase (24, Nase am Boden, Zeiger kreist, Lämpchen blinkt), buddeln (24, Erde fliegt durch die Beine nach hinten; das Loch zeichnet das Spiel), Freude (24, Hüpfer), liegen/dösen (48), von hinten stehen (48) und laufen (12). `stil-tests/robo-dog.cjs`, rendern mit `stil-tests/robo-dog-anim.sh`, Vorschau `robo-hund-*-gross.gif` und `robo-hund-bewegungen.png`. Spielgröße etwa 1,2-mal die Zeichnung (Ivy bis knapp zum Knie bzw. zur Hüfte). **Im Spiel (8. Dezember 2026):** `src/robodog.js` (gleiche Schnittstelle wie der Papagei), Q baut ihn (40), Wahl des Begleiters am Holo-Globus und am Abflug (Zeile „Begleiter“, erst wenn der Hund gebaut ist; nicht auf der Übungsinsel). Er fährt neben Ivy auf der Plattform hinunter, läuft auf der Lichtung zu Plätzen vor oder neben ihr (nie bei den folgenden Tieren), schnüffelt oder schaut, trabt hinterher, döst, wenn sie lange steht, freut sich bei jedem Fang. Spürnase (F, Knopf mit Hundekopf): Pfeile zu den Hügeln und mit Pfote zur versteckten Stelle, Hügel glitzern auf; Pfotenspuren zeigen die Stelle danach. Dort „Buddeln lassen“ (E): er trabt hin, buddelt 2,4 s, kleiner Bernstein (+1), Freude. Erste Lichtung mit ihm: nach 6 s schnüffelt er einmal von selbst, Prof. Noah erklärt die Pfotenspuren. Testen: `?dog`.
+
+**Robo-Katze (Idee, Andre, 9. Dezember 2026; noch nicht entschieden):** ein weiterer Begleiter, den man vor dem Aufbruch statt Papagei oder Hund wählt.
+- **Fähigkeit: angeln lassen.** Man schickt die Katze los. Sie läuft zu einem Fischschatten (5.7), angelt selbst und schleppt den Fisch zu Ivy. Man bekommt Fische, ohne selbst zu angeln.
+- Der Fang zählt wie ein eigener: gleiche Meldung, Eintrag ins Fischbuch, Wissen, seltene Fische kommen ins Aquarium.
+- Noch offen: wie oft je Lichtung (Aufladen wie die anderen Begleiter oder einmal je Schatten), ob sie andere Fische bringt als Ivy (z. B. leichter seltene), Stufen bei Q, Aussehen (4 Entwürfe, Bruder von Papagei und Hund).
 
 **Individualisieren: Farben und Formen (Andre, 3. Dezember 2026; Ausgestaltung ist Vorschlag):**
 - **Grundregel: Das Aussehen ändert nie die Fähigkeit.** Ein Robo-Vogel bleibt der „Rundflug“-Begleiter, egal welche Form er hat.
@@ -681,8 +577,8 @@ Stand 3. Dezember 2026. Entschieden: kleine Roboter-Begleiter mit viel Persönli
 - Spricht nur in Piepsern und kleinen Bildblasen mit Symbolen, ohne Text.
 - Reagiert auf alles: Freude bei jedem Fang, Aufregung bei einem Hinweis (ist als Erster dort), Angst vor großen Tieren, Langeweile, wenn lange nichts passiert, schläft ein, wenn Ivy still steht.
 - Ein bisschen kaputt (aus Schrott gebaut): eine lockere Schraube, ab und zu ein Wackelkontakt.
-- **Folgt nicht frei hinterher (entschieden, Andre, 4. Dezember 2026):** Mit mehreren folgenden Tieren wird es sonst zu unruhig. Er ist nie in der Schlange. **Verhalten (entschieden): Mischung.** Er sitzt phasenweise auf Ivys Schulter und schwirrt zwischendurch ein Stück um sie herum. Ausgestaltung (Vorschlag), damit es ruhig bleibt: Schwirren nur in einem kleinen Kreis um Ivy (etwa eine Körperlänge), langsam schwebend am Propeller, nie hinter ihr über der Schlange; Phasen: meist Schulter (z. B. 15–25 s), dann ein kurzer Ausflug (4–8 s), dann zurück; je mehr Tiere folgen, desto seltener und kürzer die Ausflüge, beim Fangen, beim Ruf-Aufnehmen und beim Laufen mit vielen Tieren bleibt er sitzen; Rundflug (F) startet immer von der Schulter und endet dort; Reaktionen (Bildblasen, Freude) zeigt er auf der Schulter; steht Ivy lange still, schwirrt er öfter (Langeweile) und döst irgendwann auf der Schulter. Frühere Skizze mit drei Möglichkeiten: `stil-tests/robo-parrot-verhalten.png` (Rucksack, Sitzwarte, Aufzug). Der Hund braucht noch eine eigene Lösung.
-- Aussehen: 4 Entwürfe in `stil-tests/robo-parrot-varianten.png` (A Blechdose, B Schrottvogel, C Mini-Heli, D Kofferradio). **Entschieden (4. Dezember 2026): C (Mini-Heli mit Propeller, schwebt ruhig) mit dem Drehknopf-Auge von D, ganz kleine Flügel (flatternde Flügel wären zu unruhig), Solarpaneel auf dem Körper statt daneben.** Gewählt: **E4** = zweifarbig, Kopf türkis mit Drehknopf-Auge, Körper creme mit Gürtel in Koralle, Solarpaneel flach auf dem Rücken, Stummelflügel darunter (E5, also E2 mit E4-Augen, wurde verworfen). Bild `stil-tests/robo-parrot-varianten-E5-E4.png`. **Bewegungen gezeichnet (4. Dezember 2026, noch nicht im Spiel):** sitzen (Propeller dreht langsam wie ein Windrad), schweben, abheben/landen, plappern, Freude, dösen, Umschauen beim Rundflug, dazu sitzen und schweben von hinten (`stil-tests/robo-parrot.cjs`, Vorschau `robo-papagei-*-gross.gif`, Szenen `robo-papagei-schulter-szene.gif` und `robo-papagei-laufen-szene.gif`, alles mit `stil-tests/robo-parrot-anim.sh`). Ivys Figur liefert je Bild den Schulterpunkt (`girl.HAND.shoulder`), damit er beim Laufen mitwippt. **Im Spiel (4. Dezember 2026, `src/robo.js`, Knopf `src/ui/companion.js`):** sitzt auf der Schulter (auch beim Hinunterfahren), Ausflüge alle 15–25 s für 4–8 s auf einer flachen Ellipse um Ivy (mit mehr folgenden Tieren seltener und kürzer, ab 3 Tieren beim Laufen gar nicht, nie bei Aufnehmen/Vorspielen/Fangen), steht sie still: öfter, nach 35 s döst er; nach jedem Fang Freude und er plappert den Ruf nach (Note der Art); 3,Knopf F (über dem Gürtel, Ladering 30 s) von Anfang an (Andre, 4. Dezember 2026); nur im Tutorial (Übungsinsel): hat man ihn bis zum ersten Fang nie losgeschickt, fliegt er 3,5 s danach einmal von selbst; Rundflug: steigt über Ivy, kreist, Pfeile mit Tierbild zu allen Tieren, die noch nicht folgen. Noch offen: Töne (Piepser, blechernes Nachplappern), Bildblasen, Angst vor großen Tieren, Stufen und Module.
+- **Folgt nicht frei hinterher (entschieden, Andre, 4. Dezember 2026):** Mit mehreren folgenden Tieren wird es sonst zu unruhig. Er ist nie in der Schlange. **Verhalten (entschieden): Mischung.** Er sitzt phasenweise auf Ivys Schulter und schwirrt zwischendurch ein Stück um sie herum. Ausgestaltung (Vorschlag), damit es ruhig bleibt: Schwirren nur in einem kleinen Kreis um Ivy (etwa eine Körperlänge), langsam schwebend am Propeller, nie hinter ihr über der Schlange; Phasen: meist Schulter (z. B. 15–25 s), dann ein kurzer Ausflug (4–8 s), dann zurück; je mehr Tiere folgen, desto seltener und kürzer die Ausflüge, beim Fangen, beim Ruf-Aufnehmen und beim Laufen mit vielen Tieren bleibt er sitzen; Rundflug (F) startet immer von der Schulter und endet dort; Reaktionen (Bildblasen, Freude) zeigt er auf der Schulter; steht Ivy lange still, schwirrt er öfter (Langeweile) und döst irgendwann auf der Schulter. Frühere Skizze mit drei Möglichkeiten: `stil-tests/robo-parrot-verhalten.png` (Rucksack, Sitzwarte, Aufzug).
+- Aussehen: 4 Entwürfe in `stil-tests/robo-parrot-varianten.png` (A Blechdose, B Schrottvogel, C Mini-Heli, D Kofferradio). **Entschieden (4. Dezember 2026): C (Mini-Heli mit Propeller, schwebt ruhig) mit dem Drehknopf-Auge von D, ganz kleine Flügel (flatternde Flügel wären zu unruhig), Solarpaneel auf dem Körper statt daneben.** Gewählt: **E4** = zweifarbig, Kopf türkis mit Drehknopf-Auge, Körper creme mit Gürtel in Koralle, Solarpaneel flach auf dem Rücken, Stummelflügel darunter (E5, also E2 mit E4-Augen, wurde verworfen). Bild `stil-tests/robo-parrot-varianten-E5-E4.png`. **Bewegungen gezeichnet (4. Dezember 2026, noch nicht im Spiel):** sitzen (Propeller dreht langsam wie ein Windrad), schweben, abheben/landen, plappern, Freude, dösen, Umschauen beim Rundflug, dazu sitzen und schweben von hinten (`stil-tests/robo-parrot.cjs`, Vorschau `robo-papagei-*-gross.gif`, Szenen `robo-papagei-schulter-szene.gif` und `robo-papagei-laufen-szene.gif`, alles mit `stil-tests/robo-parrot-anim.sh`). Ivys Figur liefert je Bild den Schulterpunkt (`girl.HAND.shoulder`), damit er beim Laufen mitwippt. **Im Spiel (4. Dezember 2026, `src/robo.js`, Knopf `src/ui/companion.js`):** sitzt auf der Schulter (auch beim Hinunterfahren), Ausflüge alle 15–25 s für 4–8 s auf einer flachen Ellipse um Ivy (mit mehr folgenden Tieren seltener und kürzer, ab 3 Tieren beim Laufen gar nicht, nie bei Aufnehmen/Vorspielen/Fangen), steht sie still: öfter, nach 35 s döst er; nach jedem Fang Freude und er plappert den Ruf nach (Note der Art); 3,Knopf F (über dem Gürtel, Ladering 30 s) von Anfang an (Andre, 4. Dezember 2026); nur im Tutorial (Übungsinsel): hat man ihn bis zum ersten Fang nie losgeschickt, fliegt er 3,5 s danach einmal von selbst; Rundflug: steigt über Ivy, kreist, Pfeile mit Tierbild zu allen Tieren, die noch nicht folgen. Noch offen: Töne (Piepser, blechernes Nachplappern), Bildblasen, Angst vor großen Tieren.
 
 **In der ersten Minute (Andre: das Coole muss sofort da sein, ohne zu überfordern):**
 Grundsatz: **Alles Coole ist von Anfang an zu sehen, aber es gibt immer nur eine neue Sache zu tun.** Jeder neue Knopf erscheint erst in dem Moment, in dem man ihn braucht (wie schon der Gürtel bei der Schildkröte).
@@ -690,7 +586,7 @@ Grundsatz: **Alles Coole ist von Anfang an zu sehen, aber es gibt immer nur eine
 2. **Nach dem ersten Fang** plappert er den Dodo-Ruf blechern nach. Das ist der erste Lacher, und man versteht nebenbei, was der Rekorder getan hat.
 3. **Erste Fähigkeit als Vorführung:** Wenn das nächste Tier außer Sicht ist („There are more animals on this island!“), fliegt der Papagei einmal **von selbst** hoch, und die Pfeile erscheinen. Erst danach taucht der Knopf auf und pulsiert. Zeigen statt erklären.
 4. **Im Einführungs-Durchlauf ist nur der Papagei dabei (entschieden).** Der Hund kommt **nach der Einführung** dazu (Prof. Noah hat ihn in der Werkstatt gebaut, er wartet in der Zuflucht). Ab dann wählt man vor jedem Aufbruch in der Zuflucht. Die Wahl ist beim ersten Mal **nicht** auf den Hund voreingestellt (entschieden).
-5. **Beim Hund gilt dasselbe Muster (entschieden):** erst nur da, dann setzt er sich einmal von selbst ein. In seinem ersten Durchlauf läuft er nur mit und schnüffelt herum. ~~Auf der ersten Lichtung mit einem Hinweis schlägt er von selbst an und führt Ivy hin~~ Vorschlag (8. Dezember 2026): Auf seiner ersten Lichtung schlägt er einmal von selbst an, läuft zu seiner versteckten Stelle und buddelt, erst danach erscheint sein Knopf.
+5. **Beim Hund gilt dasselbe Muster (entschieden):** erst nur da, dann setzt er sich einmal von selbst ein. In seinem ersten Durchlauf läuft er nur mit und schnüffelt herum. Gebaut: nach 6 s schnüffelt er einmal von selbst. Vorschlag: Auf seiner ersten Lichtung schlägt er einmal von selbst an, läuft zu seiner versteckten Stelle und buddelt, erst danach erscheint sein Knopf.
 
 ---
 
@@ -723,11 +619,10 @@ Grundsatz: **Alles Coole ist von Anfang an zu sehen, aber es gibt immer nur eine
 - Idee: Bei manchen Arten gehört der richtige Moment zum Aufnehmen schon zur Hürde (Vögel singen bei Sonnenaufgang, Wölfe heulen nachts, Herden rufen beim Sammeln).
 
 **Der Fang (jedes Mal, ca. 2 Sekunden)** (Test mit Aufnahme-Ritual: `stil-tests/fang-szene.gif`):
-1. ~~Ruf aufnehmen~~ → nur beim ersten Tier einer Art, siehe Ritual oben.
-2. **Ruf abspielen**: Sie streckt die Hand aus, türkise Wellen kommen aus der Antenne.
-3. **Antwortruf statt Herz**: Das Tier antwortet in **Türkis** (ihre Gerätefarbe = „gleiche Wellenlänge“), eine türkise Doppelnote springt auf, dazu die **eigene Freudenreaktion** des Tiers (Dodo: Hüpfer mit Flügelflattern und zugekniffenen Augen).
-4. **Klangband**: Solange ein Tier folgt, verbindet eine gepunktete türkise Spur die Antenne mit dem Tier, die Punkte wandern zum Tier. Zeigt im Spiel auf einen Blick, wer folgt.
-5. **Aufzug**: Die Plattform steht seit dem Ankommen am Landeplatz. Zum Schluss führt man alle folgenden Tiere gemeinsam hinauf und fährt hoch.
+1. **Ruf abspielen**: Sie streckt die Hand aus, türkise Wellen kommen aus der Antenne.
+2. **Antwortruf statt Herz**: Das Tier antwortet in **Türkis** (ihre Gerätefarbe = „gleiche Wellenlänge“), eine türkise Doppelnote springt auf, dazu die **eigene Freudenreaktion** des Tiers (Dodo: Hüpfer mit Flügelflattern und zugekniffenen Augen).
+3. **Klangband**: Solange ein Tier folgt, verbindet eine gepunktete türkise Spur die Antenne mit dem Tier, die Punkte wandern zum Tier. Zeigt im Spiel auf einen Blick, wer folgt.
+4. **Aufzug**: Die Plattform steht seit dem Ankommen am Landeplatz. Zum Schluss führt man alle folgenden Tiere gemeinsam hinauf und fährt hoch.
 
 ### 5.4 Werkzeuge (Gadgets) des Professors (statt Lasso und Kescher)
 Stand 3. Dezember 2026 (ersetzt die erste Gadget-Liste).
@@ -738,7 +633,7 @@ Stand 3. Dezember 2026 (ersetzt die erste Gadget-Liste).
 
 **Regeln:**
 - **Werkzeuge sind Prinzipien mit Schnittmengen**, möglichst keine Werkzeuge für nur ein Tier. Jedes wirkt bei mehreren Arten, viele Arten haben zwei Wege.
-- **Kein Gürtel-Limit:** Alle freigeschalteten Werkzeuge sind immer dabei. Neue gibt es in der Werkstatt von Prof. Noah (auf einer Karte kann ein Werkzeug auch zum ersten Mal freigeschaltet werden, wie die Leise-Sohlen auf dem Vulkan). Eine Begrenzung mit Auswahl vor der Lichtung wurde verworfen: Sonst trifft man Tiere, die man nicht holen kann, oder es gibt nur noch passende Tiere, und das wird eintönig.
+- **Kein Gürtel-Limit:** Alle freigeschalteten Werkzeuge sind immer dabei. Neue baut Q (auf einer Karte kann ein Werkzeug auch zum ersten Mal freigeschaltet werden, wie die Leise-Sohlen auf dem Vulkan). Eine Begrenzung mit Auswahl vor der Lichtung wurde verworfen: Sonst trifft man Tiere, die man nicht holen kann, oder es gibt nur noch passende Tiere, und das wird eintönig.
 - **Weg ohne Werkzeug: schön, aber kein Muss** (geändert 3. Dezember 2026; vorher „jedes Tier auch ohne Werkzeug“, das galt schon beim Flughund nicht). Wichtig ist nur: **Kein Werkzeug dient nur einer einzigen Art.** Manche Tiere haben einen Geduldsweg (Schildkröte: still stehen; Skink: warten, bis er döst), andere brauchen ihr Werkzeug (Flughund: Futter; Lemur: Leise-Sohlen).
 - **Falsches Werkzeug** wird nie bestraft, es gibt eine kleine Reaktion (später; z. B. die Schildkröte guckt das Tuch an und zieht sich trotzdem zurück) und das Tierbuch füllt sich.
 - **Wählen:** Werkzeuggürtel unten rechts (Q oder antippen, Zahlen 1–5), noch nicht freigeschaltete Werkzeuge ausgegraut mit Schloss. Beim ersten Tier, das ein Werkzeug braucht, erklärt Prof. Noah den Gürtel und der Knopf pulsiert.
@@ -776,7 +671,7 @@ Jede Epoche mischt 4–6 Tiere mit **unterschiedlichen** Typen. Ein Tier pro Kar
 Stand 3. Dezember 2026. **Ziel:** Nach dem 3. oder 4. Fang soll es nicht nur Einsammeln sein, auch für Erwachsene. Tiefe soll aus Abwechslung und Reihenfolge-Entscheidungen kommen, nicht aus Geschicklichkeit. Leichtes Timing mit Ansage ist als Abkürzung erlaubt (wie Löwe, Panda und Orang-Utan im Zoo; an deren Mini-Aufgaben dürfen wir uns bedienen).
 
 **Regeln (damit es übersichtlich bleibt und die Arbeit pro Tier überschaubar):**
-- ~~Höchstens eine Wechselwirkung pro Tier.~~ Ersetzt (3. Dezember 2026): Wechselwirkungen laufen über fünf gemeinsame Signale (6c). Jede Art legt fest, was sie sendet und worauf sie reagiert.
+- Wechselwirkungen laufen über fünf gemeinsame Signale (6c). Jede Art legt fest, was sie sendet und worauf sie reagiert.
 - **Wetter und Tageszeit sind nur Stellschrauben:** Sie entscheiden nie, ob ein Tier da ist, nur wie es sich verhält, wie lange eine Hürde dauert und wie viele es gibt (6c). Es gibt keinen eigenen Fangweg je Wetter.
 - **Erst erleben, dann erklären:** Prof. Noah kündigt nichts vorher an. Die Wirkung zeigt sich selbst (Schallwelle, Futterblase, Symbol). Erst danach kommt höchstens ein Satz, und nur beim ersten Mal. Man wird nicht zugetextet.
 - **Feste Maps:** Die Karten bleiben ein fester Pool (Insel-Baukasten). Pro Durchlauf werden nur Wetter, Tiere und Störenfriede ausgewürfelt. Das Gelände gehört fest zur Map. Jede Lichtung hat nur 2–3 dieser Merkmale, das Schild davor zeigt sie.
@@ -831,12 +726,25 @@ Stand 3. Dezember 2026. Angeln gehört zu einem Cozy-Spiel dazu.
 - **Blasenangel statt Haken:** Prof. Noah hat sie gebaut. An der Pose hängt eine Köderkapsel; beißt ein Fisch, umhüllt ihn eine Wasserblase, Ivy holt die Blase ein.
 - **Untersuchen und freilassen:** Häufige Fische sind heutige Arten. Ivy vermisst sie (Art, Größe, Rekord ins Fischbuch), dann platzt die Blase am Ufer und der Fisch schwimmt davon.
 - **Ausgestorbene Fische nimmt man mit:** Seltene und sehr seltene Fische sind ausgestorbene oder urzeitliche Arten. Ihre Blase schwebt neben Ivy her und fährt mit dem Aufzug nach oben.
-- **Aquarium im Bauch der Arche, ohne Grenze.** Fische belegen keine Laderaum-Plätze.
+- **Mitgenommene Fische kommen ins Aquarium der Zuflucht**, ohne Grenze.
 - **Fische sind endlich pro Durchlauf:** Sie kommen auf den Maps nicht nach. Jede Lichtung hat eine feste Zahl Fischschatten. Was darin schwimmt, wird beim Ankommen ausgewürfelt. Angeln ist damit eine kleine Wahl unter vielen, kein endloses Sammeln.
+- **Fische bringen Wissen** (9. Dezember 2026): erster Fang einer Art +1, dazu selten +2, sehr selten +4. Gespeichert gleich beim Fang (wie Bernstein).
+- **Angeln ist Nebensache** (9. Dezember 2026): Auf jeder Lichtung gibt es Fische, kein Fischsymbol bei der Kartenwahl. Der Schatten zeigt nur groß oder klein, **Art und Seltenheit werden erst beim Fang gewürfelt**. Eine Fangmeldung wie im Zoo zeigt Name, Bild, Größe und ein Schild mit der Seltenheit (Rahmen und Schein in grün / blau / lila), darunter kurz „Neue Art!“, „Neuer Rekord!“, „Ausgestorben! Kommt mit“ und das Wissen (`src/ui/fishToast.js`).
+- **Blasenangel von Anfang an** (9. Dezember 2026), nicht erst bei Q.
+- **Aquarium in der Zuflucht** (9. Dezember 2026): Am Aquarium öffnet man direkt das Fischbuch (Seite „Fische“). Ort (9. Dezember 2026): **eigener Raum an der Beobachtungshöhle** (Innen-Gehege), Tür in deren linker Wand. Form: Grotte hinter Glas, die ganze Rückwand ist eine Scheibe, vorne Steg, Bänke und das Fisch-Pult (E öffnet die Seite „Fische“). Entwürfe `stil-tests/zuflucht-berg.cjs aquarium` (A Meer | Fluss hell, B ein Becken, C wie A tiefblau mit Leuchtpflanzen): **gewählt C**, das Licht passt am besten in die Höhle. Im Becken schwimmen nur die mitgebrachten ausgestorbenen Fische, links Meer, rechts Fluss. **Gebaut** (9. Dezember 2026: Abschnitt `aquarium` in `stil-tests/zuflucht-berg.cjs` (Tür „Aquarium ▸“ vorne in der linken Wand des Habitats, neben dem Höhlengang), lebende Fische in `src/aquarium.js` (höchstens 16, jede Art reihum, die größten zuerst; schwimmen waagerecht hin und her, wechseln die Höhe, nahe an der Scheibe, damit man sie sieht), Pult = Stelle `fishbook` (E öffnet das Buch auf „Fische“). Ohne Fische bleibt das Becken leer. Test: `?room=aquarium&fish`.
+- **Alle Fische entworfen** (9. Dezember 2026, `stil-tests/fische.cjs`, ein Entwurf je Fisch im Stil von Quastenflosser A, **abgenommen und eingebaut** 9. Dezember 2026: der Grafik-Bau macht daraus `art/fish-<id>.svg`, gezeigt in der Blase, in der Fangmeldung und im Fischbuch): Papageifisch (türkis, rosa Schuppenränder, Schnabel), Doktorfisch (puderblau, schwarzes Gesicht, gelbe Rückenflosse), Riffbarsch (gelber Rücken, fünf schwarze Streifen), Dapedium (fast rund, Rautenschuppen), Aal, Grundel (Augen oben), Urzeit-Lungenfisch (Paddelflossen, Speerschwanz), Panzerfisch (Knochenpanzer, Arme). Spielgröße: Quastenflosser ~ Ivys Größe, die anderen nach Wurzel der Länge (kleine nicht winzig).
+- **Fischbuch = eigene Seite im Tierbuch** (Reiter „Fische“, 9. Dezember 2026): je Gewässer alle Arten, gefangene mit Bild, Seltenheit, Zahl und größtem Fisch, ausgestorbene mit der Zahl im Aquarium; ungefangene als Umriss.
+- **Großes Aquarium in der Zuflucht** (9. Dezember 2026): Dort schwimmen die seltensten Fische, man sieht sie von der Seite (wie im Zoo-Spiel). Fische werden deshalb in der Seitenansicht gezeichnet.
+- **Logik gebaut** (9. Dezember 2026, `src/fishing.js`, noch ohne Fisch-Grafiken und Angel-Pose): neues Werkzeug **Blasenangel** (`rod`) im Gürtel auf jeder Lichtung außer Übungsinsel und Endling-Lichtung. 3–5 Schatten je Lichtung, 2–3 Kacheln vor dem Ufer (am schmalen Fluss direkt am Ufer); groß = ein Fisch, klein = Schwarm aus 2–3. Seltenheit 82 / 15 / 3 (sehr selten gibt es noch nicht, fällt auf selten zurück). Pool je Gewässer: Fluss (Kacheln mit Strömung) Aal, Grundel / Urzeit-Lungenfisch, sonst Meer und Lagune: Papageifisch, Doktorfisch, Riffbarsch / Quastenflosser. Seltene kleine Fische (9. Dezember 2026, Seltenheiten noch nicht fest, Andre): Meer Dapedium (Schuppenfisch der Jurazeit), Fluss Panzerfisch (Bothriolepis); so kann auch ein Schwarm einen seltenen bringen. Sehr selten: Kreissägenhai (Meer), Hyneria (Fluss). Ablauf: in Wurfweite (175) E = Auswerfen, Fisch schwimmt zur Pose (1,4–3,6 s), Pose zuckt mit „!“, 2,8 s Zeit für E = Einholen, sonst „Weg!“. Weggehen holt die Schnur ein (vor dem Biss ohne Verlust). Vermessen (Name und cm, „Neuer Rekord!“), häufige platzen am Ufer, seltene schweben als Blase über Ivy mit. Gespeichert beim Hochfahren: `coll.fish.book` (je Art Zahl und größter Fisch) und `coll.fish.tank` (mitgenommene, fürs Aquarium), dazu `exp.fish` für den Durchlauf. Noch offen: sehr seltene Fische, Fische schwimmen noch nicht (Standbilder).
+- **Super seltene Fische: 2 je Biom** (Andre, 9. Dezember 2026), Stufe „Sehr selten“ (lila, +4 Wissen), je einer im Meer und einer im Fluss. Arten (Vorschlag, nur die Inseln gezeichnet):
+  - Inseln: **Kreissägenhai** (Helicoprion, Meer, ~300 cm, Zahnspirale im Unterkiefer) und **Hyneria** (Fluss, ~250 cm, riesiger Quastenflosser-Räuber mit Fangzähnen). Entwürfe in `stil-tests/fische.cjs` (`node stil-tests/fische.cjs super` → `fische-super.png`, alle 8 gezeichnet). **Im Spiel** (9. Dezember 2026: Stufe „Sehr selten“ (3 %), nur aus großen Schatten (Schwärme bringen höchstens „Selten“), ausgestorben, kommen ins Aquarium. Im Aquarium gleiten Fische jetzt an Rückwand und Scheibe entlang, wenn sie anstoßen, damit auch große Platz haben.
+  - Eiszeit: Säbelzahnlachs (Fluss), Megalodon-Jungtier (Meer).
+  - Australien: Dunkleosteus (Meer, Riesen-Panzerfisch), Gogonasus (Fluss).
+  - Kreidezeit: Xiphactinus (Meer, Raubfisch mit Fangzähnen), Onchopristis (Fluss, Riesen-Sägerochen).
+- **Ivys Angel-Pose** (9. Dezember 2026): 4 Entwürfe in `stil-tests/angel-pose.cjs`, **gewählt B „Lässig“** (eine Hand am Griff, Angel flach über dem Wasser, leicht zurückgelehnt, anderer Arm locker). Gebaut: Bögen `girl-fishCast` (14), `fishWait` (48), `fishBite` (12, Spitze ruckt nach unten), `fishReel` (24, Angel hochreißen), je auch `…Back` (Angel nach oben links); Angel mit türkisem Griff, Rolle, Blasenring vorn (`rod` in `stil-tests/girl.cjs`). Die Schnur setzt an der Spitze je Bild an (`tips` im Bogen).
+- Erster Fisch: Quastenflosser, 4 Entwürfe in `stil-tests/fisch-varianten.cjs` (9. Dezember 2026), gewählt: **A Klassisch** (stahlblau, weiße Flecken, Lappenflossen, Schwanz mit drittem Lappen; erst D, dann doch A). Im Aquarium etwas kleiner als Ivy groß ist (Spielspaß vor Genauigkeit, echt wäre er fast 2 m lang).
 
 **Vorschläge (noch offen):**
-- Das Schild über einer Lichtung zeigt ein Fischsymbol, wenn dort ein ausgestorbener Fisch schwimmt (welcher Schatten es ist, bleibt geheim).
-- In der Zuflucht gibt es später einen großen See, in dem man die geretteten Fische schwimmen sieht.
 - Fisch-Beispiele (Spielspaß vor Genauigkeit):
 
 | Biom / Gewässer | häufig (freilassen) | selten / sehr selten (mitnehmen) |
@@ -860,18 +768,14 @@ Stand 3. Dezember 2026. Im Zoo war die Unterwasserwelt ein Höhepunkt.
 |---|---|---|
 | Futterbeutel | Futterkapsel (Tang, Muscheln), sinkt langsam ab | locken, Spur |
 | Leise-Sohlen | Leise-Flossen | scheue Tiere fliehen später |
-| Traumlicht | Taucherlampe | wecken, in dunklen Höhlen und Spalten zusätzlich Licht |
-| Spurenscanner | Sonar mit Ping-Ringen | Verstecktes finden |
-| Locktuch | Glitzerköder | Neugierige herauslocken |
 | Ruf-Rekorder | Unterwasser-Mikrofon | Ruf aufnehmen und abspielen (Walgesänge, Robbenrufe) |
 
 - **Strömungen** als eigene Mechanik nur unter Wasser: Sie tragen Ivy, Futterkapseln und Tiere in eine Richtung. Man kann sie nutzen (Futter zu einem Tier treiben lassen) oder muss sie umschwimmen. Gehört zu Gelände und Wetter (5.6).
 
 **Vorschläge (noch offen):**
 - **Ivy taucht** mit einem Taucherhelm von Prof. Noah (Glaskugel mit Schläuchen, aus Schrott gebaut). Sie schwimmt wie sie läuft, die Ränder blockieren.
-- **Kein Luftvorrat:** Er wäre Zeitdruck (gegen 4.2).
+- **Kein Luftvorrat:** Er wäre Zeitdruck (5.1).
 - **Der Aufzug wird zur Tauchglocke:** Die Plattform sinkt als Glaskuppel an den Seilen unter Wasser, die Tiere schwimmen hinein, sie fährt hoch.
-- **In der Arche** leben Meerestiere in Wasserbecken und belegen normale Laderaum-Plätze.
 - **Begleiter** kommen mit: Der Robo-Vogel bekommt eine kleine Taucherglocke, sein Rundflug wird zur Schwimmrunde.
 - Tiere (Spielspaß vor Genauigkeit):
 
@@ -931,7 +835,7 @@ Die Welten unterscheiden sich nach Ort *und* Zeit. Das Weltenmenü ist eine Zeit
 **Mauritius, um 1680 (Einführung)** – ausführlich im Biom „Inseln im Indischen Ozean“ (6b)
 - Dodo: neugierig, folgt dem Ruf (gebaut)
 - Mauritius-Riesenschildkröte: zieht sich in den Panzer zurück, Futter lockt sie heraus (gebaut)
-- Rotralle: versteckt sich im hohen Gras (zurückgestellt: sieht dem Dodo zu ähnlich)
+- Rotralle: versteckt sich im hohen Gras (gebaut)
 - Mauritius-Blautaube: sitzt im Baum, Futter lockt sie herunter
 - Breitschnabelpapagei: Schwarm
 
@@ -975,7 +879,7 @@ Nebenbei lernen Kinder, dass auch Menschen Tiere ausgerottet haben. Das ist sanf
 - **Das 2. Biom (Eiszeit) kommt nach etwa 4 Durchläufen**, das 3. deutlich später, die Kreidezeit als echtes Fernziel. Die genauen Schwellen ergeben sich aus dem Wissen pro Durchlauf.
 - Nur diese eine Sperre: keine zusätzliche Energie-Hürde für ältere Epochen.
 
-**Gebaut (8. Dezember 2026, noch nicht im Git):** Biomwahl vor jedem Aufbruch (`src/ui/biomePanel.js`), auch beim allerersten Start. In der Zuflucht: Abflug → Tafel mit „Weiter“ → Biomwahl → grüner Knopf „Aufbrechen“ (rot sah aus wie Abbrechen, Andre). Moodbilder aus `stil-tests/biomwahl.cjs` (`art/biome-<id>.svg`, gesperrt `-locked`): frei mit Tier, gesperrt nur Landschaft mit Spur und großem Schloss dort, wo sonst das Tier steht (Umrisse verrieten zu viel, Andre). Gesammeltes Wissen in `coll.wissenTotal` (alte Spielstände: Kontostand + bei Q Ausgegebenes), Schwellen in `BIOMES` (`src/collection.js`): Eiszeit 40, Australien 150, Kreidezeit 400 (geschätzt, im Spiel einstellen). Freigeschaltet, aber noch nicht gebaut: Bild mit Tier und „Kommt bald“, nicht wählbar. Testen: `?known=55`.
+**Gebaut (8. Dezember 2026:** Biomwahl vor jedem Aufbruch (`src/ui/biomePanel.js`), auch beim allerersten Start. In der Zuflucht: Abflug → Tafel mit „Weiter“ → Biomwahl → grüner Knopf „Aufbrechen“ (rot sah aus wie Abbrechen, Andre). Moodbilder aus `stil-tests/biomwahl.cjs` (`art/biome-<id>.svg`, gesperrt `-locked`): frei mit Tier, gesperrt nur Landschaft mit Spur und großem Schloss dort, wo sonst das Tier steht (Umrisse verrieten zu viel, Andre). Gesammeltes Wissen in `coll.wissenTotal` (alte Spielstände: Kontostand + bei Q Ausgegebenes), Schwellen in `BIOMES` (`src/collection.js`): Eiszeit 40, Australien 150, Kreidezeit 400 (geschätzt, im Spiel einstellen). Freigeschaltet, aber noch nicht gebaut: Bild mit Tier und „Kommt bald“, nicht wählbar. Testen: `?known=55`.
 
 ---
 
@@ -1116,7 +1020,7 @@ Gebaut sind 5 Arten: Dodo, Riesenschildkröte, Riesenskink, Kleiner Flughund und
 - **Stand Ebenholzwald (3. Dezember 2026):** Kartentyp gebaut (`maps/forest.cjs`, `?map=forest`, Objekte in `stil-tests/forest.cjs`): dichter Wald aus Ebenholzbäumen (3 Formen, fast schwarzer Stamm, dunkle kantige Krone) auf dunklem Waldboden, helle Lichtungen mit Blumen und etwas hohem Gras, ein felsiger Hügel, Palmen an der Küste (Flughunde), Farne, Büsche, verstreut junge Bäume, Baumstümpfe und umgestürzte Stämme. Je Lemur (2 Plätze, `spots.lemur`) ein großer Ebenholzbaum mit zwei niedrigen Plätzen auf verschiedenen Seiten (Sitzhöhe je Art: Stumpf 16, Stamm 15, junger Baum 34) und einem Ring aus **Laub** drumherum (knackt wie Geröll, eigener Look: Blätter und Zweige, `screeLeaves`; Funk „Knack! Trockenes Laub.“). Tiere bisher: 2 Dodos, 2 Schildkröten (eine auf dem Hügel), 1 Flughund-Paar. - **Lemur animiert (3. Dezember 2026):** `stil-tests/lemur.cjs`, im Grafik-Bau als `lemur-*`. Sitzen (48, atmet, schaut sich um, Schwanzspitze zuckt) und Rückansicht; geduckt und wachsam auf dem niedrigen Platz (48, Kopf ruckt hin und her); am Stamm klammern (48, Stamm hinter dem Körper, Ursprung = Stammmitte); Klettern (12, rückwärts abgespielt hinunter); Laufen auf allen vieren im Kreuzgang (12, auch von hinten; ersetzt den Tanzsprung); Sonnenbad mit ausgebreiteten Armen, Augen zu (48); Rufen mit offenem Maul (24); Freude mit zwei Hüpfern (24). Vorschau: `lemur-bewegungen.png`, `lemur-*-gross.gif`. HUD-Bild: sitzend mit hoch aufgestelltem Ringelschwanz (Andre: der Schwanz ist das Erkennungszeichen und darf im Bild nicht fehlen).
 - **Lemur im Spiel (3. Dezember 2026, Ebenholzwald):** `updateLemur` in `ClearingScene.js`. Klammert am Stamm seines Baums (oben, nicht zu holen, Schritte stören ihn nicht). Krach in Hörweite (Laub, jeder andere Krach) → klettert hinab und läuft zu dem seiner zwei niedrigen Plätze, der weiter vom Krach weg liegt, hüpft hinauf und sitzt geduckt (bereit). Bewegt man sich ohne aktive Leise-Sohlen näher als etwa 90 heran oder macht weiteren Krach, läuft er mit „!“ zurück und klettert hinauf; nach 10 s unten klettert er von selbst zurück (die Zeit steht während der Aufnahme). Funk: beim ersten Nahekommen („Way up in that ebony tree“), beim ersten Herunterkommen (Krach hat ihn heruntergescheucht, Leise-Sohlen), beim ersten Verscheuchen (Gürtel pulsiert), beim ersten Fang. In der Schlange läuft er hinterher. Rufe in Bernstein (`#D98A2B`).
 - **Dabei mitgebaut:** Baumkronen werden durchsichtig, wenn Ivy oder ein Tier in ihrer Nähe dahinter steht (sonst verschwindet man im dichten Wald). Tierliste oben links in zwei Spalten (mit vier Arten verdeckte das Funkfenster die vierte). HUD-Bilder mit genauem Umriss, alle gleich groß (Andre: Größenverhältnisse egal); Flughund hängend.
-- **Waldstücke auf anderen Karten (gebaut 2026-12-03):** Strand und Hochgras haben je ein kleines Ebenholz-Wäldchen mit einem Lemur: Lemur-Baum, zwei niedrige Plätze, bis zu 5 weitere Ebenholzbäume und ein Laubring (`grove()` in maps/island.cjs, am Ende von populate, damit alle anderen Plätze bleiben). Im Hochgras liegt es auf einer freien Fläche ohne hohes Gras in der Nähe. Laub knackt auf jeder Karte (Bodenart je Kachel: 1 Geröll, 2 Laub). Der Vulkan hat dafür 3 kleine Flecken hohes Gras in den Farnwiesen.
+- **Waldstücke auf anderen Karten (gebaut 2026-12-03):** Strand und Hochgras haben je ein kleines Ebenholz-Wäldchen mit einem Lemur: Lemur-Baum, zwei niedrige Plätze, bis zu 5 weitere Ebenholzbäume und ein Laubring (`grove` in maps/island.cjs, am Ende von populate, damit alle anderen Plätze bleiben). Im Hochgras liegt es auf einer freien Fläche ohne hohes Gras in der Nähe. Laub knackt auf jeder Karte (Bodenart je Kachel: 1 Geröll, 2 Laub). Der Vulkan hat dafür 3 kleine Flecken hohes Gras in den Farnwiesen.
 - **Scheu und Platz-Affe (gebaut 2026-12-04):** Wurde er zurückgescheucht, bleibt er nach dem Hinaufklettern 6 s oben, auch bei Krach (`LEM_SHY`, sonst pendelt er nur). An etwa jedem dritten Lemur (Zufall 1/3 je Besuch, nur auf Karten mit Makaken, `?seatmonkey` erzwingt ihn) hockt ein **Makak auf einem der niedrigen Plätze**. Solange er dort sitzt (oder auf dem Rückweg nah ist), kommt der Lemur bei Krach nicht herunter: Er klettert ein Stück hinab, sieht den Affen, „!“, und klettert zurück. Funk beim ersten Mal: „Da sitzt ein Affe auf seinem Platz! … Lock den Affen mit Futter weg oder warte, bis er geht.“ Der Makak sitzt 20–30 s, wird unruhig (Ansage wie beim Palmenwechsel) und zieht zu einem Platz 380–520 weiter weg, nach 35–50 s kommt er wieder (nur, wenn der Lemur oben ist). Eine Frucht bis 230 um seinen Platz lockt ihn sofort weg: Er schnappt sie und frisst sie drüben, erst danach läuft die Wartezeit.
 - **Größe (2026-12-03):** 25 % kleiner als zuerst (SIZE 0.9): größer als ein normaler Lemur, aber deutlich kleiner als die Forscherin. Bildzellen nach gemessenen Umrissen aller Bilder, nichts wird abgeschnitten.
 - **Werkzeuge:** Futter und Leise-Sohlen gibt es jetzt auf jeder Karte (auch Strand und Hochgras), nicht mehr je Karte festgelegt.
@@ -1208,7 +1112,7 @@ Nacht: gebaut (siehe „Stand Nacht“ unten). Das Kanu kommt später (hat noch 
 - Hochgras: 2 Dodos, 2 Schildkröten, 1 Flughund-Paar, 2 Rallen, 1 Lemur (Waldstück), 2 Skinke am Fuß der Kalkplateaus (Spalte und Sonnenplatte aus hellem Kalk; ohne Wetter liegt er immer draußen, „warm auch ohne Sonne“ kommt mit dem Wetter-Durchgang).
 - Offen: Die Begrüßungen von Prof. Noah zählen noch feste Arten auf; mit der Würfel-Verteilung müssen sie allgemein werden oder aus der Tierliste entstehen.
 
-~~Pro Lichtung werden aus dieser Liste 3–4 Arten ausgewürfelt.~~ Geändert am 4. Dezember 2026: 2 Arten mit zusammen 4–6 Tieren (siehe 4.1). Der Flughund ist der Generalist. Jede Karte hat mindestens zwei Arten, die man auch woanders trifft.
+Pro Lichtung werden 2 Arten mit zusammen 4–6 Tieren (siehe 4.1). Der Flughund ist der Generalist. Jede Karte hat mindestens zwei Arten, die man auch woanders trifft.
 
 ### Wechselwirkungen zwischen den Arten
 
@@ -1266,7 +1170,7 @@ Pro Lichtung werden Tageszeit und Wetter ausgewürfelt (meist Tag, etwa jede vie
 
 **Stand Nebel (4. Dezember 2026):** `Fog` in `src/weather.js`, auf Wald und Vulkan (`?weather=fog`). Aussehen: um Ivy ein klares, flaches Oval (etwa 95 weit klar, ab 245 dicht, Deckkraft 0,88), dahinter heller grauer Nebel, Tiere dort nur als Umrisse; weiche Nebelbänke ziehen langsam nach rechts; keine Möwen, keine Wolkenschatten. Hinweise (Noten, „!“, Ringe) liegen über dem Nebel. Funk beim Start: „Nebel, Ivy! …“. Gebaut je Art (×0,7 = `FOG_SEE`): Schildkröte scheut später, Skink kommt heraus, döst nicht und flieht später (mit Leise-Sohlen fangbar), Ralle flieht später und raschelt seltener (5–9 s), Flusspferd sieht Bewegung erst ab 50, Papagei: Vorspielen nur bis 70 vom Baum, Makaken sehen Futter später, Dodos wandern weiter und rufen alle 6–11 s (Note über dem Nebel). Lemur: nichts zu ändern (sein Sehen zählt nur für den ersten Funkspruch), Flughund: keine Nebelwirkung.
 
-**Stand Nacht (9. Dezember 2026, nicht committet):** Die Nacht ist ein eigenes Wetter (`night` in `WEATHERS`, auf allen fünf Karten, `?weather=night`). Im Durchlauf ist etwa jede vierte Karte eine Nacht (`NIGHT_CHANCE`), nie die erste Lichtung; die Karte zeigt einen Mond, das Loch an der Reling ist dunkelblau. Aussehen (`Night` in `src/weather.js`): dunkelblaue Schicht (Deckkraft 0,72), weicher Lichtkreis um Ivys Antenne (150), wilde Tiere außerhalb nur als dunkle Umrisse, Glühwürmchen; Noten, Rufe, „!“ und Blasen liegen darüber und leuchten; keine Möwen, Vogelgezwitscher leiser. Funk beim Start: „Nacht, Ivy! …“. Für alle: Fluchtradien ×0,8 (`NIGHT_SEE`). Schlafende Tiere zeigen ein stillstehendes Bild und kleine „z“ (noch keine eigenen Schlafbilder). Gebaut je Art (Werte `*_NIGHT_*` in `ClearingScene.js`):
+**Stand Nacht (9. Dezember 2026:** Die Nacht ist ein eigenes Wetter (`night` in `WEATHERS`, auf allen fünf Karten, `?weather=night`). Im Durchlauf ist etwa jede vierte Karte eine Nacht (`NIGHT_CHANCE`), nie die erste Lichtung; die Karte zeigt einen Mond, das Loch an der Reling ist dunkelblau. Aussehen (`Night` in `src/weather.js`): dunkelblaue Schicht (Deckkraft 0,72), weicher Lichtkreis um Ivys Antenne (150), wilde Tiere außerhalb nur als dunkle Umrisse, Glühwürmchen; Noten, Rufe, „!“ und Blasen liegen darüber und leuchten; keine Möwen, Vogelgezwitscher leiser. Funk beim Start: „Nacht, Ivy! …“. Für alle: Fluchtradien ×0,8 (`NIGHT_SEE`). Schlafende Tiere zeigen ein stillstehendes Bild und kleine „z“ (noch keine eigenen Schlafbilder). Gebaut je Art (Werte `*_NIGHT_*` in `ClearingScene.js`):
 - Dodo: schläft in Grüppchen unter Palmen und Bäumen, ruft nicht, frisst nicht; läuft Ivy heran (95), wacht er gähnend auf, dann wie immer. Läuft weder der Ralle noch dem Flusspferd hinterher, solange er schläft (der Ralle nachts gar nicht).
 - Schildkröte: schläft im Panzer; nur Futter in ihrer Nähe weckt sie (Riechweite ×0,55), oder 25 s still bei ihr stehen (dann grast sie).
 - Skink: kommt nach kurzer Pause heraus und döst gleich, ohne wachsame Phase; man sieht ihn nur im Lichtkreis.
@@ -1283,9 +1187,7 @@ Pro Lichtung werden Tageszeit und Wetter ausgewürfelt (meist Tag, etwa jede vie
 2. **Breitschnabelpapagei** (Wald, Vulkan): Alarm und Nachplappern, macht das Krach-System zur Kettenreaktion.
 3. **Fluss & Mangrove + Zwergflusspferd:** Der Fluss im Baukasten, Schilf und Trampelpfade sind der größte Umbau.
 4. **Tageszeit und Wetter für alle:** Nacht (Lichtkreis um die Antenne), Regen, Nebel und die Tabelle oben. Das geht erst zuletzt, wenn alle acht Verhaltensweisen stehen.
-5. ~~**Spurenscanner** zusammen mit Schritt 3 oder 4.~~ (gestrichen)
 6. **Testrunde:** Durchläufe mit ausgewürfelten Lichtungen. Wo ist es zu viel, wo zu wenig?
-
 
 ## 6d. Biom 2: Eiszeit (Plan vom 9. Dezember 2026, Andre)
 
@@ -1421,12 +1323,11 @@ Ersetzt die Mammut-Matriarchin in 4.8 (deren Herde haben jetzt die normalen Mamm
 - **Karte:** eigene Karte wie Madagaskar beim Elefantenvogel: kahle Tundra-Insel, Treibeis, Spätsommer, Nebel.
 - **Phasen (Idee):** 1 folgen: Sie zieht zu Orten ihrer früheren Herde (alte Knochen, Kratzspuren) und bleibt dort stehen. 2 Vertrauen: Sie trompetet, niemand antwortet; Ivy antwortet mit dem Rekorder, sie wendet sich ihr zu. 3 Sie bleibt selbst draußen (wie der Elefantenvogel) und gibt Ivy etwas mit (ein letztes Junges oder ein Haarbüschel).
 
-
 ## 7. Die Zuflucht (Gegenwart)
 
 **Grundsatz (Andre, 6. Dezember 2026):** Das meiste spielt sich **in der Welt** ab, nicht in Menüs und Tafeln. Die Zuflucht ist lebendig: Forscher arbeiten, Tiere tun etwas. Es gibt einen echten Grund, die Habitate zu besuchen und mit den Tieren etwas zu machen (streicheln, füttern, spielen).
 
-**Frühere Fassung (ersetzt):** ~~Großes Tal, in dem die Arche ankert; Gebiete nach Epochen; glückliche Tiere erzeugen Zeitenergie; Gebiete mit Baumaterial ausbauen; optional Besucher (Schulklassen).~~ Zeitenergie ist nur noch Treibstoff (3b.1), Baumaterial ist gestrichen, Besucher passen nicht zur versteckten Zuflucht (3b.10), die Forscher ersetzen sie.
+Zeitenergie ist nur noch Treibstoff (3b.1), Baumaterial ist gestrichen, Besucher passen nicht zur versteckten Zuflucht (3b.10), die Forscher ersetzen sie.
 
 ### 7.0 Aufbau und Leben (Stand 6. Dezember 2026)
 
@@ -1442,7 +1343,7 @@ Ersetzt die Mammut-Matriarchin in 4.8 (deren Herde haben jetzt die normalen Mamm
   - **Feedback zum ersten Stil-Test (Andre):** Die Richtung stimmt. **Vorne die Höhle**, wo man Prof. Noah antrifft: dunkler und geheimnisvoller, Höhle gepaart mit Sci-Fi-Einrichtung (Richtung Bat-Höhle), keine helle Krankenstation. **Werkstatt und Labor deutlich größer**, gern nur ein Ausschnitt des Raums sichtbar; im Eingangsbereich steht der Q-Typ. Außen passt die Aufteilung, die Felswand soll schöner werden. **Das Tal der Habitate ist nicht offen**, sondern total verwachsen und verwinkelt, keine große Wiese.
   - **Zweite Runde (Andre, 6. Dezember 2026):** Genau so vorgestellt. Statt der Pinnwand in der Werkstatt eine **Vitrine in Felsnischen**: gebaute Erfindungen leuchten, offene zeigen einen gestrichelten Umriss mit „?“. **Aufenthaltsbereich im Glaskorridor** gefällt; die Korridore sind **breite, hohe Glashallen mit großen Scheiben**, keine engen Röhren (`zuflucht-berg-korridor`). Dazu kommt ein **größerer Innenraum im Stil der Höhle**, der hinter einer großen Glasscheibe in ein **Habitat mit mehreren Gehegen** übergeht. Das Habitat liegt halb noch in der Höhle und öffnet sich hinten ins Tageslicht. Drinnen stehen die Forscher und beobachten (`zuflucht-berg-habitat`: Flughunde in der dunklen Höhle, Lemuren im Übergang, Flusspferde und Schildkröten im Licht).
   - **Dritte Runde (Andre, 6. Dezember 2026):** Beide Bilder passen, die Optik ist so richtig. Die **Gehege in der Höhle dürfen größer** werden als im Bild. **Holo-Tafel für jede Tierart:** durchsichtiger Bildschirm mit dem Tier darauf, entweder auf einer Säule oder an der Wand. Daran wird man später interagieren, zum Beispiel ein Tier benennen (noch nicht festgelegt).
-- **Gebaut (6. Dezember 2026, noch nicht im Git):** Die Zuflucht ist begehbar, fünf Abschnitte mit Türen dazwischen: **Felsvorsprung** (Landefläche der Arche, Abflug → Aufbruch, Aufzug ins Tal), **Höhle** (Kommandostand mit Prof. Noah, Holo-Globus zum Planen, Pinnwand, unterirdischer See), **Werkstatt** (Q), **Habitat** (halb in der Höhle, Glaswand, Forscher beobachten) und **Tal** (zwei Glashallen, Pavillon, Außengehege).
+- **Gebaut (6. Dezember 2026:** Die Zuflucht ist begehbar, fünf Abschnitte mit Türen dazwischen: **Felsvorsprung** (Landefläche der Arche, Abflug → Aufbruch, Aufzug ins Tal), **Höhle** (Kommandostand mit Prof. Noah, Holo-Globus zum Planen, Pinnwand, unterirdischer See), **Werkstatt** (Q), **Habitat** (halb in der Höhle, Glaswand, Forscher beobachten) und **Tal** (zwei Glashallen, Pavillon, Außengehege).
   - **Tiere (Andre):** Nilpferde **draußen** im Tal mit großem Teich und Schlammrand; Dodos und Rallen auf der Lichtung im Tal; **Kattas** und Papageien im Wald hinter der rechten Glashalle. **Drinnen** im Habitat: Flughunde (Ast zum Schlafen), Skinke (warme Steine, Wärmelampen), Schildkröten (Schlammsuhle), alle etwas kleiner.
   - **Holo-Tafel je Art:** an jedem Gehege, solange die Art fehlt, mit Fragezeichen. Benennen und andere Aktionen daran folgen später.
   - **Vierte Runde (Andre, 6. Dezember 2026), umgesetzt:** Holo-Globus statt Arche über dem Holo-Tisch; kein Lichtschein am Boden unter den Bildschirmen; eigene Erwachsenen-Figuren ohne Nase, ohne Rucksack, Antenne und Fliegerbrille (das ist Ivys Ausrüstung), Prof. Noah wie im Funkbild (Halbglatze, weiße Büschel, runde Brille, Headset, großer Schnauzer über dem Mund); Regale mit Tiefe; Werkstatt-Wand nur Deko (Baupläne, Werkzeugwand, Pinnwand), **Erfindungen und Upgrades im Menü beim Q-Typ**; Infosäule im Tal entfernt; **Schleusentüren** an den Übergängen (Hälften fahren zur Seite, wenn Ivy kommt) mit **Schild** zum Ziel wie im Zoo-Spiel, der Höhlendurchgang zum Felsvorsprung bleibt offen; **Gehege begehbar** über Glastore (Lichtung, Flusspferde, Wald, Flughunde, Skinke, Schildkröten), drinnen läuft Ivy hinter dem Glas; Namen über Leuten, die man ansprechen kann (vorerst nur Q).
@@ -1461,12 +1362,12 @@ Ersetzt die Mammut-Matriarchin in 4.8 (deren Herde haben jetzt die normalen Mamm
   - **Alles ist beschriftet (Andre):** jedes Ding, mit dem man etwas tun kann, und jede Tafel trägt ein Schild oder eine Überschrift (Türen mit Ziel, Leute zum Ansprechen mit Namen, Holo-Globus, Abflug, Pinnwand). **Ausnahme Holo-Tafeln:** davon stehen zu viele in einem Raum, die Schilder würden alles zudecken; dort reicht der Aktionsknopf.
   - **Zwei Arten von Beschriftung (Andre, 7. Dezember 2026):** (1) **Zum Benutzen**: helles Schild, davor die Taste **E** (auf Touch ohne Taste): Holo-Globus, Abflug, Pinnwand, „Q · Erfindungen“ (bei Leuten steht die Aufgabe dabei, sonst liest sich „E Q“ wie zwei Tasten). Türen behalten ihr dunkles Schild mit ▸. (2) **Nur Namen**: Schrift mit dunklem Rand, ohne Kasten, folgt der Figur, nicht antippbar: über eingestellten Forschern („Dr. Tanaka“) und über benannten Tieren (Feld `name` am Tier, kommt mit dem Benennen in Schritt 4). Testen: `?names` gibt jedem zweiten Tier einen Namen.
   - **Leute in der Zuflucht (Andre, später):** Wer angesprochen werden kann, hat den Namen über dem Kopf (vorerst nur Q). **Prof. Noah ist vorerst nicht ansprechbar** (Andre, 7. Dezember 2026): erstmal keine Story-Dialoge und keine Dialoge, die wenig bringen; später spricht er Ivy oft von sich aus an. Alle anderen gehen einer Arbeit nach: **Deko-Leute** machen einfache Routinen in ihren Räumen; **eingestellte Forscher** laufen umher, erforschen die Tiere und erzeugen Wissen (siehe Forscher-Szenen oben).
-  - **Deko-Leute gebaut (7. Dezember 2026, noch nicht im Git):** bewegliche Erwachsene (stil-tests/worker.cjs: Laufen von vorn und hinten, Ruhe, Schrauben, Werkbank, ins Regal greifen, Kiste tragen, Tablet), je Aussehen nur die nötigen Bögen (`w<Aussehen>-<Bewegung>`). Abläufe stehen in den Abschnittsdaten (`workers`: hinlaufen mit Wegsuche, dann eine Weile arbeiten, in Schleife). Steht Ivy im Weg, warten sie kurz und gehen dann an ihr vorbei. Nicht ansprechbar, ohne Namen.
+  - **Deko-Leute gebaut (7. Dezember 2026:** bewegliche Erwachsene (stil-tests/worker.cjs: Laufen von vorn und hinten, Ruhe, Schrauben, Werkbank, ins Regal greifen, Kiste tragen, Tablet), je Aussehen nur die nötigen Bögen (`w<Aussehen>-<Bewegung>`). Abläufe stehen in den Abschnittsdaten (`workers`: hinlaufen mit Wegsuche, dann eine Weile arbeiten, in Schleife). Steht Ivy im Weg, warten sie kurz und gehen dann an ihr vorbei. Nicht ansprechbar, ohne Namen.
     - **Werkstatt (3):** Mechanikerin (Overall petrol, Dutt) schraubt am Robo-Hund, holt Teile aus dem Regal und trägt sie als Kiste zurück; Mechaniker (Overall rostbraun, Brille) arbeitet an beiden Werkbänken und schaut dem 3D-Drucker zu; Technikerin (Kittel) mit Tablet an der Testkammer, an der Pinnwand und am Roboterarm. Q bleibt an seinem Ausgabetisch stehen.
     - **Arche-Anleger (1):** Arche-Crew (Overall dunkelblau, Warnweste, graue Haare) tippt am Pult und prüft den Landekreis von zwei Seiten mit dem Tablet.
     - **Habitate bleiben vorerst leer** (Andre): dort laufen später nur die eingestellten Forscher und die Tierpflegerin herum. Die stehenden Forscher-Figuren im Tal und im Habitat sind noch Platzhalter.
   - **Leben in der Zuflucht, Reihenfolge (Andre, 7. Dezember 2026):** 1. Forscher studieren → Wissen, 2. Q und die ersten Erfindungen (zusammen mit 1, damit Wissen gleich etwas wert ist), 3. Tierpflegerin mit Futtereimer, 4. Ivy mit den Tieren (streicheln, füttern, spielen, Bedürfnisse, Freundschaft, Entdeckungen, Benennen), 5. Ankunftsszene am Aufzug, 6. Events und „Komm schnell!“.
-  - **Schritt 1+2 gebaut (7. Dezember 2026, noch nicht im Git):**
+  - **Schritt 1+2 gebaut (7. Dezember 2026:**
     - **Forscher in den Habitaten:** jeder eingestellte Forscher (nicht Prof. Noah) lebt im Tal oder im Habitat in der Höhle, dort, wo die meisten Tiere seines Fachgebiets sind (sonst abwechselnd). Sechs Aussehen im Kittel (stil-tests/worker.cjs `rA`–`rF`, nach der id). Sie gehen zu einem Platz neben einer Holo-Tafel (`study` in den Abschnittsdaten, zwei je Art), schauen durchs Glas und studieren: Notizbuch, Kamera mit Blitz oder Fernglas, ein paar Sekunden, dann weiter. Lieber zu Arten, die noch Wissen bringen; nicht zwei am selben Platz. Die stehenden Platzhalter-Figuren im Tal und im Habitat sind entfernt.
     - **Wissen:** Anzeige oben rechts wie der Tank, beschriftet. Nach dem Studieren fliegt ein Zettel „+3 Wissen“ vom Forscher in die Anzeige. Fester Vorrat je Rückkehr wie geplant (jedes Tier einmal: normal 1, selten 3, episch 6; Fachgebiet passt doppelt). Was beim Aufbruch übrig ist, kommt bei der nächsten Rückkehr als ein Zettel dazu. Glückliches Tier +1 kommt mit der Tierpflegerin.
     - **Q:** E vor seinem Ausgabetisch („Erfindungen“) öffnet „Qs Werkstatt“: Zeitkern (Tank +2, 15), zweiter Platz auf der Arche (25), Zeitkern II (Tank +2, 40, nach dem ersten), dritter Platz (60, nach dem zweiten). Karten zeigen Wirkung, Preis, Zustand (gebaut, zuerst …, zu wenig Wissen). Robo-Hund und weitere folgen, wenn es sie gibt. **Stand 8. Dezember 2026:** 2. Platz 45, kein 3. Platz mehr bei Q (kommt mit dem Endling-Ei), Robo-Hund 40, Begleiter-Stufen (4.9).
@@ -1479,7 +1380,7 @@ Ersetzt die Mammut-Matriarchin in 4.8 (deren Herde haben jetzt die normalen Mamm
 - **Aufteilung der Habitate: offen (Andre).** Je Lebensraum (Biom aus 6b: Inselwald, Fluss und Sumpf, Strand) ergibt Sinn, aber auch Häuser für Gruppen: eine **große Voliere für alle Vögel**, ein **Affenhaus**. Vorschlag zum Abwägen: eine Mischung, offene Biom-Habitate für Bodentiere, dazu Häuser je Tiergruppe, die passen zu den Fachgebieten (Vögel in der Voliere, dort arbeitet der Vogelkundler). Spätere Epochen bekommen neue Habitate am äußeren Ring, der Ring wächst sichtbar mit.
 - Habitate ohne enge Zäune: natürliche Grenzen (Bach, Felsen, Hecke) wie im Wildpark des Zoos.
 - **Ankunft der Geretteten:** Der Aufzug setzt an der Ablegestelle auf, die neuen Tiere steigen aus und laufen selbst in ihr Habitat. Ein Forscher läuft schon mit dem Notizbuch hinterher. Das ist der schöne Moment jeder Rückkehr.
-- ~~Hauptgebäude im Stil der Arche: aus alten Teilen umgebaut.~~ **Entschieden (Andre, 6. Dezember 2026): eine echte Forschungsstation**, nicht aus Holzteilen zusammengebaut. Wissenschaftler in Kitteln, ein Labor, eine Hightech-Werkstatt. Darf etwas rustikal wirken (benutzt, Pflanzen, Natursteinsockel), ist aber gepflegt, keine Bruchbude. Gewächshaus-Kuppel, Funkmast und Rohre zur Werkstatt passen weiter, damit Arche und Zuflucht zusammengehören.
+- **Entschieden (Andre, 6. Dezember 2026): eine echte Forschungsstation**, nicht aus Holzteilen zusammengebaut. Wissenschaftler in Kitteln, ein Labor, eine Hightech-Werkstatt. Darf etwas rustikal wirken (benutzt, Pflanzen, Natursteinsockel), ist aber gepflegt, keine Bruchbude. Gewächshaus-Kuppel, Funkmast und Rohre zur Werkstatt passen weiter, damit Arche und Zuflucht zusammengehören.
 
 **Wissen (entschieden, Andre): die zweite Ressource**
 - Die Forscher **studieren die Tiere** in den Habitaten: machen Notizen, fotografieren, beobachten mit dem Fernglas. Dabei entsteht **Wissen**, so wie im Zoo die Besucher Herzen bringen.
@@ -1514,16 +1415,16 @@ Ersetzt die Mammut-Matriarchin in 4.8 (deren Herde haben jetzt die normalen Mamm
   Seltene und epische Varianten haben eine eigene Szene. Dazu ein paar ohne Tier: Forscher zeigen einander Fotos, diskutieren vor einem Habitat, tragen Kisten ins Labor.
 - **Fester Vorrat:** Nach jeder Expedition kann **jedes Tier einmal Wissen bringen** (normal 1, selten 3, episch 6; Fachgebiet passt doppelt; glückliches Tier +1). Diese Szenen laufen live ab, wenn man da ist. Bricht man vorher auf, wird der Rest bei der nächsten Rückkehr gutgeschrieben (ein Notizbuch-Stapel im Labor). **Zusehen ist schön, aber nie Pflicht.**
 - Ist der Vorrat aufgebraucht, wuseln die Forscher weiter (Szenen ohne Zettel), die Zuflucht bleibt lebendig.
-- **Später, mit dem Event-System (siehe unten): „Komm schnell!“** Ein paar Mal je Rückkehr (Schätzwert 2–3) wird eine Szene zu einem besonderen Moment: Der Forscher winkt Ivy heran (Ausrufezeichen über dem Kopf, Pfeil am Rand, wenn weit weg). Kommt Ivy rechtzeitig (etwa 30 Sekunden, großzügig), sieht sie etwas Seltenes, ~~macht selbst ein Foto fürs Tierbuch~~ (keine Fotos im Tierbuch, 7b) und es gibt einen Extra-Schub Wissen. Verpasst man ihn, ist nichts verloren, der normale Zettel kommt trotzdem. Die Zahl ist begrenzt, also lohnt langes Herumstehen nicht.
+- **Später, mit dem Event-System (siehe unten): „Komm schnell!“** Ein paar Mal je Rückkehr (Schätzwert 2–3) wird eine Szene zu einem besonderen Moment: Der Forscher winkt Ivy heran (Ausrufezeichen über dem Kopf, Pfeil am Rand, wenn weit weg). Kommt Ivy rechtzeitig (etwa 30 Sekunden, großzügig), sieht sie etwas Seltenes, und es gibt einen Extra-Schub Wissen. Verpasst man ihn, ist nichts verloren, der normale Zettel kommt trotzdem. Die Zahl ist begrenzt, also lohnt langes Herumstehen nicht.
 - So belohnt Zeit in der Zuflucht etwas, ohne dass man warten muss: Wer gleich weiterwill, bekommt fast alles; wer herumläuft, sieht die Szenen und holt die Extra-Momente.
 
 **Die Tierpflegerin (entschieden, Andre, 6. Dezember 2026):** Wie im Zoo läuft eine Tierpflegerin mit Futtereimer durch die Habitate und füttert. **Die Tiere flippen aus, wenn sie sie schon von Weitem sehen:** laufen zum Zaun oder zu ihr hin, hüpfen, rufen, drängeln (Dodos watscheln im Pulk, der Papagei kreischt, das Flusspferd reißt das Maul auf). Reines Leben in der Welt, wie `KeeperFeeder` im Zoo. Vorschläge: Sie ruft benannte Tiere beim Namen; gefütterte Tiere sind danach glücklich (beim Studieren +1). Eine Figur, kein NPC zum Ansprechen (keine Menüs), Name und Aussehen offen.
-- **Gebaut (7. Dezember 2026, nicht committet):** Aussehen **Entwurf D** (Andre): ältere Frau, grauer Dutt, Brille, blauer Overall, grüne Schürze, Futtereimer (`stil-tests/pflegerin-varianten.cjs`, Look `keeper` in `stil-tests/worker.cjs`). Name vorläufig **Hilde** (`keeperName`), steht klein über ihr. Runde (`setupKeeper`/`planKeeper` in `RefugeScene`): in Tal und Habitat an jedes Gehege mit geretteten Tieren an die Glaswand (gleiche Plätze wie die Forscher, nie wo einer steht), wirft Futter im Bogen hinüber (`feedBack`), dann durch die Tür ins andere Habitat (25–45 s nicht zu sehen). Beim Betreten ist sie mal mitten in der Runde, mal weg. Die Tiere der Art laufen (Papageien fliegen) ans Glas, sobald sie losgeht, und hüpfen dort, bis gefüttert ist; danach fressen sie. Gefütterte Arten sind in diesem Besuch glücklich: **+1 Wissen** beim Studieren (`markFed` in `collection.js`). Flughunde schlafen weiter. **Rufen:** Beim Füttern ruft sie die benannten Tiere des Geheges (höchstens 2) in einer kleinen Sprechblase („Juno, Fern! Futter!“); ohne Namen ruft sie nicht. **Geändert (Andre, 7. Dezember 2026):** Hilde wirft nicht mehr von außen, sie geht durchs Glastor **ins Gehege** (ein paar Schritte hinter dem Tor, `feedPoint`) und füttert mitten unter den Tieren; die Futterstücke landen rings um sie. Die Tiere des Geheges laufen (Papageien fliegen) schon zu dieser Stelle, **sobald sie losgeht**, und warten im Kreis um sie. Ein Gehege mit zwei Arten (Lichtung, Wald) füttert sie auf einmal. Die Glastore gehen für sie auf.
-- **Gehege und Ausbau (entschieden und gebaut 7. Dezember 2026, Andre, nicht committet):** Man behält **beliebig viele** Tiere, es gibt keine Zwangsabgabe. Jedes Gehege zeigt je Art nur die **besten** (benannt, episch, selten, Variante, dann die ältesten; `shownOf` in `collection.js`): erst **4**, Q baut jedes Gehege zweimal aus (**6** für 8 Wissen, **8** für 20). In Qs Werkstatt gibt es dafür die Reihe „Gehege“ (eine Karte je Gehege mit geretteten Tieren). **Im Tal wächst das Gehege sichtbar:** Lichtung, Flusspferd-Teich und Wald werden größer, der Dschungel dazwischen weicht (Pflanzen mit `cond.below`, heller Boden der Lichtung mit `cond.min`, Umriss je Stufe `polys`). **In der Höhle** füllen die Gehege schon den Raum, dort kommt Einrichtung dazu (Skinke: Wärmestein und Lampe, Flughunde: Leuchtpilze und Tropfsteine, Schildkröten: zweite Suhle, Palme, Farne). In der Arten-Tafel stehen die Tiere im Gehege zuerst, die übrigen mit „Nicht im Gehege“, dazu „6 von 9 sind im Gehege zu sehen. Q kann es ausbauen.“ Testen: `?pens=2` (alle Gehege auf Stufe 2), `?fill=9` (9 Tiere je Art).
-- **Wo die übrigen Tiere wohnen (Setting, Andre 8. Dezember 2026, ändert keine Mechanik):** Die Zuflucht ist eigentlich ein **riesiges, verstecktes Tal**, ein Schutzgebiet wie das Naturreservat im Zoo-Spiel. Dort leben alle geretteten Tiere frei. Was man begehbar sieht, ist nur der **Forschungskomplex** am Rand. In dessen Gehegen sind nur die Tiere, die **gerade untersucht** werden, und das sind immer die seltensten und die benannten (genau die Auswahl von `shownOf`). Alle anderen sind nicht „weg“ oder „eingelagert“, sondern leben draußen im großen Tal. Das betrifft nur die Texte: „Nicht im Gehege“ wird zu so etwas wie „Lebt draußen im Tal“, der Ausbau bei Q heißt eher „mehr Platz zum Forschen“. **Umgesetzt (Andre, 8. Dezember 2026, nicht committet):** Der begehbare Abschnitt heißt jetzt **„Außenstation“** (en „Field Station“), „Tal“ meint nur noch das große Schutzgebiet. Texte in `text.js`: `room_valley` (Schleusenschild), `endlingHome` („eigenes Gehege an der Außenstation“), `hiddenLine` („6 von 9 werden gerade erforscht. Q kann mehr Platz schaffen.“), `notShown` („Lebt draußen im Tal“). Im Code heißt der Abschnitt weiter `valley`.
-- **Bedürfnisse (entschieden und gebaut 7. Dezember 2026, Andre, nicht committet):** Ab und zu wünscht sich ein sichtbares Tier etwas, als Blase über ihm (Herz = streicheln, bunte Futterstücke = füttern), höchstens eins je Gehege, nicht bei schlafenden Flughunden, im Wasser oder während Hilde füttert. Das Tier bleibt dann stehen. Ivy geht ins Gehege, E („Streicheln“/„Füttern“): sie greift hin, das Tier hüpft, Herzen steigen auf (beim Füttern fliegen Stücke hinüber, es frisst). **+1 Wissen**; beim ersten Mal je Art und Bedürfnis eine **Erkenntnis** (+3 mehr, Zettel oben „Neue Erkenntnis: Dodos lassen sich gern am Hals kraulen.“, auf der Holo-Tafel abgehakt). Jedes Tier höchstens **einmal je Rückkehr** (`needLeft`), ein Wunsch vergeht nach einer Minute ohne Folgen. **Danach fragt Ivy am Tier „Ein neuer Freund! Namen geben?“** (Andre: so lernt man das Benennen kennen, wie im Zoo durch die Blasen), E öffnet das Namensfeld direkt am Tier, „Später“ fragt in dieser Rückkehr nicht wieder; nur solange die Art noch keinen Namen hat. Code: `updateNeeds`/`doNeed`/`askName` in `RefugeScene`, `fulfillNeed` in `collection.js`. Testen: `?needs` (alle Tiere dürfen wieder, Erkenntnisse zurückgesetzt). Vielleicht schaltet später die letzte Erkenntnis einer Art etwas für die Expedition frei.
-- **Spielen (entschieden und gebaut 7. Dezember 2026, Andre, nicht committet):** dritte Blase (blauer Ball), E „Spielen“. Je Art ein eigenes kleines Spiel aus vorhandenen Bewegungen, Spielzeug wird im Spiel gezeichnet: **Dodo** watschelt einer gerollten Frucht nach und pickt sie auf; **Ralle** spielt Fangen (rennt im Bogen um Ivy, hechelt); **Schildkröte** Verstecken (in den Panzer, Ivy klopft zweimal, sie schaut heraus); **Skink** jagt einen Lichtfleck vom Spiegel und springt darauf; **Lemur** Sonnentanz (macht Ivy nach, hüpft um sie herum); **Flusspferd** holt einen Ball aus dem Teich (taucht ab, kommt mit dem Ball auf dem Kopf hoch; nur mit Teich im Gehege); **Papagei** pfeift Ivys Rekorder-Melodie nach (Noten). Flughunde spielen nicht (schlafen). Danach wie bei den anderen Bedürfnissen: Freude (eigene Bewegung), +1 Wissen, erste Erkenntnis, Namensfrage. Holo-Tafel: drei Erkenntnisse je Art. Code: `playWith` in `RefugeScene`.
-- **Ankunft (gebaut 7. Dezember 2026, nicht committet):** Zurück von einer Expedition senkt sich die Plattform der Arche mit Ivy und den geretteten Tieren auf den Landekreis des Felsvorsprungs (die Tiere im Kreis um Ivy; Flughunde flattern, Papageien sitzen). Ein Forscher aus dem Team kommt aus der Tür zum Tal und stellt sich vor den Kreis. Die Tiere hüpfen und schauen sich um, dann kommt die Rückkehr-Tafel (behalten oder abgeben). Danach laufen die **behaltenen** Tiere hintereinander durch die Tür zum Tal (sie geht für sie auf), der Forscher hinterher; die **abgegebenen** fahren mit der Plattform wieder hinauf zur Arche (auf dem Weg zur Partner-Zuflucht). Ivy kann sich erst nach der Tafel bewegen. Code: `setupArrival`/`arrivalGo`/`updateArrival` in `RefugeScene`. Offen: die Tiere tauchen im Tal und im Habitat gleich im Gehege auf (kein Weg durch die Abschnitte).
+- **Gebaut (7. Dezember 2026:** Aussehen **Entwurf D** (Andre): ältere Frau, grauer Dutt, Brille, blauer Overall, grüne Schürze, Futtereimer (`stil-tests/pflegerin-varianten.cjs`, Look `keeper` in `stil-tests/worker.cjs`). Name vorläufig **Hilde** (`keeperName`), steht klein über ihr. Runde (`setupKeeper`/`planKeeper` in `RefugeScene`): in Tal und Habitat an jedes Gehege mit geretteten Tieren an die Glaswand (gleiche Plätze wie die Forscher, nie wo einer steht), wirft Futter im Bogen hinüber (`feedBack`), dann durch die Tür ins andere Habitat (25–45 s nicht zu sehen). Beim Betreten ist sie mal mitten in der Runde, mal weg. Die Tiere der Art laufen (Papageien fliegen) ans Glas, sobald sie losgeht, und hüpfen dort, bis gefüttert ist; danach fressen sie. Gefütterte Arten sind in diesem Besuch glücklich: **+1 Wissen** beim Studieren (`markFed` in `collection.js`). Flughunde schlafen weiter. **Rufen:** Beim Füttern ruft sie die benannten Tiere des Geheges (höchstens 2) in einer kleinen Sprechblase („Juno, Fern! Futter!“); ohne Namen ruft sie nicht. **Geändert (Andre, 7. Dezember 2026):** Hilde wirft nicht mehr von außen, sie geht durchs Glastor **ins Gehege** (ein paar Schritte hinter dem Tor, `feedPoint`) und füttert mitten unter den Tieren; die Futterstücke landen rings um sie. Die Tiere des Geheges laufen (Papageien fliegen) schon zu dieser Stelle, **sobald sie losgeht**, und warten im Kreis um sie. Ein Gehege mit zwei Arten (Lichtung, Wald) füttert sie auf einmal. Die Glastore gehen für sie auf.
+- **Gehege und Ausbau (entschieden und gebaut 7. Dezember 2026, Andre:** Man behält **beliebig viele** Tiere, es gibt keine Zwangsabgabe. Jedes Gehege zeigt je Art nur die **besten** (benannt, episch, selten, Variante, dann die ältesten; `shownOf` in `collection.js`): erst **4**, Q baut jedes Gehege zweimal aus (**6** für 8 Wissen, **8** für 20). In Qs Werkstatt gibt es dafür die Reihe „Gehege“ (eine Karte je Gehege mit geretteten Tieren). **Im Tal wächst das Gehege sichtbar:** Lichtung, Flusspferd-Teich und Wald werden größer, der Dschungel dazwischen weicht (Pflanzen mit `cond.below`, heller Boden der Lichtung mit `cond.min`, Umriss je Stufe `polys`). **In der Höhle** füllen die Gehege schon den Raum, dort kommt Einrichtung dazu (Skinke: Wärmestein und Lampe, Flughunde: Leuchtpilze und Tropfsteine, Schildkröten: zweite Suhle, Palme, Farne). In der Arten-Tafel stehen die Tiere im Gehege zuerst, die übrigen mit „Nicht im Gehege“, dazu „6 von 9 sind im Gehege zu sehen. Q kann es ausbauen.“ Testen: `?pens=2` (alle Gehege auf Stufe 2), `?fill=9` (9 Tiere je Art).
+- **Wo die übrigen Tiere wohnen (Setting, Andre 8. Dezember 2026, ändert keine Mechanik):** Die Zuflucht ist eigentlich ein **riesiges, verstecktes Tal**, ein Schutzgebiet wie das Naturreservat im Zoo-Spiel. Dort leben alle geretteten Tiere frei. Was man begehbar sieht, ist nur der **Forschungskomplex** am Rand. In dessen Gehegen sind nur die Tiere, die **gerade untersucht** werden, und das sind immer die seltensten und die benannten (genau die Auswahl von `shownOf`). Alle anderen sind nicht „weg“ oder „eingelagert“, sondern leben draußen im großen Tal. Das betrifft nur die Texte: „Nicht im Gehege“ wird zu so etwas wie „Lebt draußen im Tal“, der Ausbau bei Q heißt eher „mehr Platz zum Forschen“. **Umgesetzt (Andre, 8. Dezember 2026:** Der begehbare Abschnitt heißt jetzt **„Außenstation“** (en „Field Station“), „Tal“ meint nur noch das große Schutzgebiet. Texte in `text.js`: `room_valley` (Schleusenschild), `endlingHome` („eigenes Gehege an der Außenstation“), `hiddenLine` („6 von 9 werden gerade erforscht. Q kann mehr Platz schaffen.“), `notShown` („Lebt draußen im Tal“). Im Code heißt der Abschnitt weiter `valley`.
+- **Bedürfnisse (entschieden und gebaut 7. Dezember 2026, Andre:** Ab und zu wünscht sich ein sichtbares Tier etwas, als Blase über ihm (Herz = streicheln, bunte Futterstücke = füttern), höchstens eins je Gehege, nicht bei schlafenden Flughunden, im Wasser oder während Hilde füttert. Das Tier bleibt dann stehen. Ivy geht ins Gehege, E („Streicheln“/„Füttern“): sie greift hin, das Tier hüpft, Herzen steigen auf (beim Füttern fliegen Stücke hinüber, es frisst). **+1 Wissen**; beim ersten Mal je Art und Bedürfnis eine **Erkenntnis** (+3 mehr, Zettel oben „Neue Erkenntnis: Dodos lassen sich gern am Hals kraulen.“, auf der Holo-Tafel abgehakt). Jedes Tier höchstens **einmal je Rückkehr** (`needLeft`), ein Wunsch vergeht nach einer Minute ohne Folgen. **Danach fragt Ivy am Tier „Ein neuer Freund! Namen geben?“** (Andre: so lernt man das Benennen kennen, wie im Zoo durch die Blasen), E öffnet das Namensfeld direkt am Tier, „Später“ fragt in dieser Rückkehr nicht wieder; nur solange die Art noch keinen Namen hat. Code: `updateNeeds`/`doNeed`/`askName` in `RefugeScene`, `fulfillNeed` in `collection.js`. Testen: `?needs` (alle Tiere dürfen wieder, Erkenntnisse zurückgesetzt). Vielleicht schaltet später die letzte Erkenntnis einer Art etwas für die Expedition frei.
+- **Spielen (entschieden und gebaut 7. Dezember 2026, Andre:** dritte Blase (blauer Ball), E „Spielen“. Je Art ein eigenes kleines Spiel aus vorhandenen Bewegungen, Spielzeug wird im Spiel gezeichnet: **Dodo** watschelt einer gerollten Frucht nach und pickt sie auf; **Ralle** spielt Fangen (rennt im Bogen um Ivy, hechelt); **Schildkröte** Verstecken (in den Panzer, Ivy klopft zweimal, sie schaut heraus); **Skink** jagt einen Lichtfleck vom Spiegel und springt darauf; **Lemur** Sonnentanz (macht Ivy nach, hüpft um sie herum); **Flusspferd** holt einen Ball aus dem Teich (taucht ab, kommt mit dem Ball auf dem Kopf hoch; nur mit Teich im Gehege); **Papagei** pfeift Ivys Rekorder-Melodie nach (Noten). Flughunde spielen nicht (schlafen). Danach wie bei den anderen Bedürfnissen: Freude (eigene Bewegung), +1 Wissen, erste Erkenntnis, Namensfrage. Holo-Tafel: drei Erkenntnisse je Art. Code: `playWith` in `RefugeScene`.
+- **Ankunft (gebaut 7. Dezember 2026:** Zurück von einer Expedition senkt sich die Plattform der Arche mit Ivy und den geretteten Tieren auf den Landekreis des Felsvorsprungs (die Tiere im Kreis um Ivy; Flughunde flattern, Papageien sitzen). Ein Forscher aus dem Team kommt aus der Tür zum Tal und stellt sich vor den Kreis. Die Tiere hüpfen und schauen sich um, dann kommt die Rückkehr-Tafel (behalten oder abgeben). Danach laufen die **behaltenen** Tiere hintereinander durch die Tür zum Tal (sie geht für sie auf), der Forscher hinterher; die **abgegebenen** fahren mit der Plattform wieder hinauf zur Arche (auf dem Weg zur Partner-Zuflucht). Ivy kann sich erst nach der Tafel bewegen. Code: `setupArrival`/`arrivalGo`/`updateArrival` in `RefugeScene`. Offen: die Tiere tauchen im Tal und im Habitat gleich im Gehege auf (kein Weg durch die Abschnitte).
 - **Benennen (vorgezogen aus Schritt 4, gebaut 7. Dezember 2026, Andre):** kostenlos, aber **nur ein Tier je Art** trägt einen Namen. In der Tafel der Holo-Tafel (Tiere einer Art) hat jedes Tier „Benennen“; ist eins benannt, hat nur dieses „Umbenennen“ (leer lassen = Name weg). Höchstens 12 Zeichen. Der Name steht auf der Tierkarte („Pip · Dodo“) und klein über dem Tier. `nameAnimal`/`namedOf` in `collection.js`; Test: `?names` (je Art das erste Tier).
 
 **Später: Tiere benennen (Andre, 6. Dezember 2026)**
@@ -1531,14 +1432,29 @@ Ersetzt die Mammut-Matriarchin in 4.8 (deren Herde haben jetzt die normalen Mamm
 - Wie im Zoo **nur ein Tier je Art**. Der Name ist damit etwas Besonderes, und dieses eine Tier ist „dein“ Dodo.
 - Die Stufe, ab der man benennen darf, ist noch offen.
 
+**Freundschaftsstufen des benannten Tiers (entschieden 9. Dezember 2026, gebaut 9. Dezember 2026**
+- Nur das benannte Tier einer Art levelt. Freundschaft wächst über die Bedürfnis-Blasen (streicheln, füttern, spielen); da jedes Tier nur einmal je Rückkehr einen Wunsch hat, wächst sie mit den Durchläufen, kein Warten, kein Grinden.
+- **Keine Seltenheit erhöhen, kein Neuwürfeln** der Eigenschaften: das würde die Jagd nach besseren Tieren entwerten („▲ Besser“, das perfekte Tier als seltener Glücksfund, 3b.12).
+- Stufen (Vorschlag):
+  1. Benennen (wie jetzt)
+  2. Begrüßung: betritt Ivy den Abschnitt, läuft das Tier ans Glas, hüpft, ruft
+  3. Folgt Ivy im Gehege, solange sie drin ist (wie die Prägung beim Küken)
+  4. **Darf mit auf die Arche:** vor dem Abflug wählt man **einen** Freund als Passagier, er läuft auf dem Deck herum und folgt Ivy (kleine Wahl vor dem Lauf)
+  5. Als Passagier ist **eine seiner Nebeneigenschaften für den Durchlauf eine Stufe stärker** (höchstens Stufe 3)
+- **Stufe sichtbar als kleine Herzen am Namen (entschieden, Andre, 9. Dezember 2026), wie im Zoo:** Das Namensschild über dem Tier zeigt „Pip ♥♥“, ein Herz je Stufe. Ebenso auf der Tierkarte (Holo-Tafel, Arche) neben dem Namen. Im Zoo (`levelHearts` in `src/world/friends.js`) wird das Schild ab Stufe 3 golden und der beste Freund bekommt einen Stern statt Herzen; ob das hier auch so kommt (z. B. goldenes Schild ab Stufe 4 = Arche-Passagier), ist offen.
+- **Wechsel des Namens auf ein anderes Tier derselben Art (entschieden, Andre, 9. Dezember 2026): Variante A**, das neue Tier fängt bei Stufe 1 an. Echte Abwägung („alter Dodo auf Stufe 5 oder der neue epische?“), der Name bedeutet etwas.
+- **Gebaut (9. Dezember 2026):** Freundschaft steht am Tier (`bond`, 1 je erfülltem Wunsch des benannten Tiers), Stufen ab **2 / 5 / 9 / 14** erfüllten Wünschen (`FRIEND_STEPS`, Schätzwerte; ein Wunsch je Tier und Rückkehr, der benannte Freund bekommt die Blase öfter, 60 %). Name entfernen löscht die Freundschaft. Schild über dem Tier „Pip ♥♥“ (Herzen koralle), **ab Stufe 4 golden** (Andre), Herzen auch auf der Tierkarte, auf der Holo-Tafel „noch N Wünsche bis zur nächsten Stufe“. Aufstieg: Herzen und Zettel oben („Pip · Freunde Stufe 3“ + was neu ist). Stufe 2: 0,9 s nach dem Betreten läuft der Freund zu Ivy bis ans Glas (Papagei fliegt), hüpft, Herzen, ruft. Stufe 3: folgt Ivy, solange sie in seinem Gehege ist. Stufe 4: **Passagier-Wahl in der Biomwahl** (Leiste unten links, „Keiner“ möglich, bleibt gewählt), an Deck folgt er Ivy (Flughunde nicht an Deck). Stufe 5: als Passagier ist seine stärkste Nebeneigenschaft unter Stufe 3 eine Stufe stärker; trägt ihn ein Forscher, wird sie dort stärker, sonst bringt er nur diese eine mit (kein Arten-Bonus). Code: `friendLevel`/`passenger`/`boostTrait` in `collection.js`, `friendTag`/`updateFriend`/`friendUp` in `RefugeScene`, `passHtml` in `src/ui/biomePanel.js`. Test: `?names&friend=4` (alle benannten auf Stufe 4).
+- Hinweis: Gold ist sonst nur Bernstein und Energie vorbehalten; das goldene Freundesschild ist die bewusste Ausnahme (Andre, 9. Dezember 2026).
+
 **Später: Events zwischen den Durchläufen (Andre, 6. Dezember 2026, erst wenn das Grundgerüst steht)**
 - Wie in Hades: **Jeder Besuch in der Zuflucht ist etwas anders.** Zwischen den Runs laufen kleine Events ab oder es gibt kleine Mini-Aufgaben, die unter bestimmten Bedingungen auslösen (z. B. erstes episches Tier, neue Art eingezogen, Endling gefangen, Freundschaftsstufe erreicht, bestimmter Forscher im Team).
 - Dazu gehört „Komm schnell!“ (oben): ein Forscher winkt Ivy zu einem besonderen Moment.
+- **Erstes Event: das Küken schlüpft (entschieden und gebaut 9. Dezember 2026, Andre).** Nur beim **allerersten Elefantenvogel-Ei**. Nach der Landung, wenn die Tafeln zu sind, kommt ein Forscher aus der Tür zum Tal angerannt: „Kommen Sie schnell, Ivy! Das müssen Sie sehen!“ Er geht voraus ins Tal und wartet mit „!“, wenn Ivy zurückbleibt; **Ivy läuft selbst** (kein Schnitt). Am Nest stehen schon **alle Forscher** links vom Nest (die Seite zum Tor bleibt frei, niemand verdeckt das Ei). Kommt Ivy nah, wackelt das Ei dreimal, reißt und platzt; die Forscher fotografieren und machen Notizen, dann hüpfen sie vor Freude, **jeder bringt Wissen** (+2, Fachgebiet Vögel +4, Schätzwerte). **Prägung:** Das Küken sieht Ivy zuerst, hüpft vom Hügel, läuft zu ihr, Herzen, Frage nach dem Namen, dann folgt es ihr etwa 9 Sekunden im Gehege. Danach gehen die Forscher wieder an ihre Arbeit. **Jedes weitere Ei:** Prof. Noah funkt bei der Landung „Das Elefantenvogel-Ei wackelt! / Schnell, zum Nest im Tal.“, es schlüpft, wenn Ivy ans Nest kommt (ohne Forscher, ohne Wissen, mit Prägung). Eier schlüpfen nie mehr unbemerkt: sie sind bei der Rückkehr nur „so weit“ und warten auf Ivy. Code: `RefugeScene.js` (setupHatch, callGuide, updateGuide, hatch, followIvy), `collection.js` (readyEggs, hatchEgg). Testen: `?transit=dock&eb=1&hatch&team` (Landung mit Bote), `?room=valley&eb=1&hatch&team` (gleich am Nest), `?eb=2&hatch` (ein weiteres Ei).
 
 - Die Forscher auf der Arche zählen in der Zuflucht genauso mit.
 
 **Vorschlag: der Grund, mit den Tieren etwas zu machen: Entdeckungen**
-- Jede Art hat **3 Entdeckungen**, eine je Handlung: **streicheln, füttern, spielen**. Sie passieren nur, wenn Ivy das selbst mit einem Tier macht. Ein Forscher in der Nähe ruft „Hast du das gesehen?!“ und macht ein Foto. Dafür gibt es einen **großen Schub Wissen** (Schätzwert 10, Fachgebiet passt: 20) ~~und eine neue Seite mit Foto im Tierbuch~~ (keine Fotos im Tierbuch, 7b).
+- Jede Art hat **3 Entdeckungen**, eine je Handlung: **streicheln, füttern, spielen**. Sie passieren nur, wenn Ivy das selbst mit einem Tier macht. Ein Forscher in der Nähe ruft „Hast du das gesehen?!“ und macht ein Foto. Dafür gibt es einen **großen Schub Wissen** (Schätzwert 10, Fachgebiet passt: 20).
 - **Freundschaft öffnet die Entdeckungen nacheinander:** Stufe 1 die beim Streicheln, Stufe 2 beim Füttern, Stufe 3 beim Spielen. Freundschaft wächst durch dieselben Handlungen (wie im Zoo). Die Nebeneigenschaft *Zutraulich* bekommt damit einen echten Sinn.
 - **Bedürfnis-Blasen wie im Zoo:** Ab und zu wünscht sich ein Tier etwas (Streicheln, Futter, Spielzeug). Erfüllt man es, ist es glücklich (mehr Wissen beim Studieren, siehe oben) und die Freundschaft wächst.
 - Seltene und epische Varianten haben **eine Entdeckung mehr** (besonderes Verhalten, passt zu ihrem Charakter aus 5.9).
@@ -1586,7 +1502,7 @@ Ersetzt die Mammut-Matriarchin in 4.8 (deren Herde haben jetzt die normalen Mamm
 4. Werkstatt mit dem Ansprechpartner und den ersten Erfindungen (Tank, 2. Platz, Robo-Hund).
 5. Tierpflegerin, die füttert.
 6. Streicheln, füttern, spielen, Bedürfnisse, Entdeckungen.
-7. Später: Events und Mini-Aufgaben zwischen den Durchläufen (mit „Komm schnell!“).
+7. Später: Events und Mini-Aufgaben zwischen den Durchläufen (mit „Komm schnell!“). Das erste ist gebaut: das Küken schlüpft (9. Dezember 2026, siehe oben).
 
 ### 7.0b Freundschaftsstufen (gewünscht 9. Dezember 2026, Andre; noch nicht gebaut)
 - Tiere in der Zuflucht bekommen **Freundschaftsstufen nach dem Vorbild von My Little Zoo** (dort: Punkte durch Streicheln und Füttern, Pause zwischen den Besuchen, Fortschrittsbalken am Namensschild, Stufen 1–4 mit bestem Freund; Desktop/Henrik Spiel/docs/plan-freundschaft.md).
@@ -1598,25 +1514,23 @@ Die Zuflucht ist auch ein Ort, an dem man sich kreativ ausleben kann.
 
 **Entschieden:**
 - **Schön von Anfang an, gestalten statt bauen müssen:** Das Tal ist fertig gestaltet (Wege, Bach, Bäume, die Arche darüber). Man ergänzt nur. Deko gibt es nur in der Palette des jeweiligen Epochen-Gebiets, alles rastet ein, Wege bleiben frei, man kann es nicht hässlich machen. Platzieren wie im Zoo (frei verschieben, auf dem Tablet ziehen, lange drücken).
-- **Die Tiere benutzen die Deko:** Jede Art hat ein **Lieblingsding** (Skink: Sonnenstein, Schildkröte: Schlammloch, Dodos: Nestmulde, verspielte Tiere: umgestürzter Baumstamm). Steht es im Gebiet, sind die Tiere glücklicher und bringen mehr Zeitenergie. Alles andere ist reine Zierde. Die Tiere zeigen dort ihre Ruheanimationen (5.9).
+- **Die Tiere benutzen die Deko:** Jede Art hat ein **Lieblingsding** (Skink: Sonnenstein, Schildkröte: Schlammloch, Dodos: Nestmulde, verspielte Tiere: umgestürzter Baumstamm). Steht es im Gebiet, sind die Tiere glücklicher und bringen mehr Wissen. Alles andere ist reine Zierde. Die Tiere zeigen dort ihre Ruheanimationen (5.9).
 - **Stationen mit einer echten Aufgabe**, je 3 sichtbare Ausbaustufen. **Als erste kommt die Kinderstube** (Eier schlüpfen, Prägung, Jungtiere wachsen auf; passt zum Riesenei des ersten Endlings).
-- ~~**Besucher und Buden kommen ganz zum Schluss.**~~ Keine Besucher, die Zuflucht ist geheim; die Forscher beleben sie (7.0).
+- Keine Besucher, die Zuflucht ist geheim; die Forscher beleben sie (7.0).
 
 **Weitere Stationen (Vorschlag):**
 
 | Station | Aufgabe | Verbindung |
 |---|---|---|
 | Kinderstube / Brutstation (zuerst) | Eier schlüpfen, Prägung, Jungtiere | Riesenei, Dino-Nester (5.3) |
-| Krankenstation | Gerettete kommen erschöpft und rußig an, werden gewaschen und ruhen sich aus, dann schneller glücklich (liebevoll, nicht traurig) | Bedrohung (4.7) |
-| Labor | Prof. Noah untersucht Fundstücke und Endling-Hinweise: Tierbuch, neue Module, Lockfarben | Spur (4.8) |
+| Labor | Bernstein mit Insekt: Erbgut (Idee) | 3b.1b |
 | Gewächshaus / Beete | Urzeitpflanzen wachsen (siehe 7.2) | Futterbeutel (5.4) |
-| Werkstatt | Werkzeuge, Begleiter, Arche | 4.9 |
-| See / Aquarium | geangelte Fische | 5.7 |
+| Aquarium (gebaut) | geangelte Fische | 5.7 |
 
 Daraus entsteht der Kreislauf: Was man auf Reisen findet, baut die Zuflucht aus, und die Zuflucht macht die nächste Reise besser.
 
 - **Ivys Baumhaus** (Vorschlag, wie das Haupthaus im Zoo): Vitrinen für Erinnerungsstücke der Endlinge, Fundstücke und Zierteile der Begleiter.
-- ~~**Noch offen:** Womit baut man (Baumaterial, Zeitenergie oder beides)?~~ **Entschieden (6. Dezember 2026, Andre):** Stationen und Erfindungen kosten Wissen, Baumaterial gibt es nicht. Deko kostet nichts, die Lieblingsdinge werden durch Entdeckungen freigeschaltet (7.0).
+- **Entschieden (6. Dezember 2026, Andre):** Stationen und Erfindungen kosten Wissen, Baumaterial gibt es nicht. Deko kostet nichts, die Lieblingsdinge werden durch Entdeckungen freigeschaltet (7.0).
 
 ### 7.2 Was es auf den Lichtungen außer Tieren gibt (Stand 3. Dezember 2026)
 Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
@@ -1628,15 +1542,15 @@ Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
 
 | Fundstelle | Aktion | häufig | selten | episch |
 |---|---|---|---|---|
-| Erdhügel | buddeln | Erde, Steine (Baumaterial) | Samen | seltener Samen (z. B. Dodobaum) |
+| Erdhügel | buddeln | Bernstein (gebaut) | Samen | seltener Samen (z. B. Dodobaum) |
 | Felsader | abbauen | Basalt, Korallenkalk | Bernstein | Bernstein mit Insekt |
 | Sandstelle am Strand | buddeln | Muscheln, Treibholz | Samen | Fundstück aus der Geschichte |
 | Pflanzenstelle | ausgraben | Ableger | seltener Ableger | Urzeitpflanze |
 
 - Pro Lichtung nur wenige Fundstellen (etwa 3–5), sie kommen nicht nach. Das Schild der Lichtung zeigt grob, was es dort gibt.
-- **Fundstücke aus der Geschichte** (Vorschlag): Logbuchseite über Dodos, verlorener Kompass eines Seefahrers. Sie kommen ~~ins Tierbuch oder~~ in Ivys Baumhaus (keine Geschichte im Tierbuch, 7b) und erzählen die Geschichte sanft weiter.
+- **Fundstücke aus der Geschichte** (Vorschlag): Logbuchseite über Dodos, verlorener Kompass eines Seefahrers. Sie kommen in Ivys Baumhaus (keine Geschichte im Tierbuch, 7b) und erzählen die Geschichte sanft weiter.
 
-~~**Baumaterial (entschieden):**~~ **Gestrichen (6. Dezember 2026, Andre).** ~~passt zum Biom (Ebenholz, Korallenkalk, Basalt, Treibholz, Muscheln; später Mammut-Elfenbein). Daraus wird Deko im Stil der Epoche. Kommt in den Rucksack, belegt keinen Laderaum.~~ Fundstellen bringen stattdessen Bernstein, Samen und Fundstücke.
+**Baumaterial gestrichen (6. Dezember 2026, Andre).** Fundstellen bringen Bernstein, später vielleicht Samen und Fundstücke.
 
 **Urzeitpflanzen, schlank (entschieden):**
 - Samen und Ableger aus Fundstellen, in der Zuflucht ins Beet oder Gewächshaus pflanzen.
@@ -1650,10 +1564,9 @@ Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
 
 ---
 
-## 7b. Das Tierbuch (entschieden 9. Dezember 2026, Andre; gebaut 9. Dezember 2026, nicht committet)
+## 7b. Das Tierbuch (entschieden 9. Dezember 2026, Andre; gebaut 9. Dezember 2026
 
 **Im Spiel:** `src/ui/book.js` (Knopf unten links neben dem Vollbild-Knopf, Taste I, die laufenden Szenen pausieren), Daten in `coll.book` (`src/collection.js`: `bookFound`, `bookCall`, `bookTool`, `bookClue`; `syncBook` zählt beim Laden mindestens die vorhandenen Tiere, auch die der Test-Schalter). Gesehen = Art im Bild und näher als 420 px; ein Werkzeug gilt als ausprobiert, wenn beim Benutzen eine wilde Tierart näher als 320 px ist; was wirkt, steht in `TOOL_WORKS` (wie in ClearingScene programmiert: Futter bei Dodo, Schildkröte, Flughund; Sohlen bei Schildkröte, Skink, Ralle, Lemur; Papagei und Zwergflusspferd keins). Je Art 5 Varianten (normal, 2 selten, 2 episch), Vollständigkeit 9 Punkte. Rote Punkte am Knopf und an den Reitern, „Neu“ an den Karten. Endling-Seite: Bild als Schatten bis zum ersten Ei, die 3 Hinweise mit ihrer Funkzeile, Eier heimgebracht, Ruf, Fakt.
-
 
 Vorbild ist das Tierbuch im Zoo (Reiter, Karten je Art, Neues leuchtet und steht vorne, Filter). Der Unterschied: In Unextinct kann man **unendlich viele Tiere** haben. Darum zeigt das Tierbuch **die Sammlung und wie vollständig sie ist**, keine Liste einzelner Tiere. Einzelne Tiere (ansehen, benennen, abgeben) gibt es nur an der Holo-Tafel ihrer Art.
 
@@ -1679,20 +1592,6 @@ Vorbild ist das Tierbuch im Zoo (Reiter, Karten je Art, Neues leuchtet und steht
 - keine Fotos (auch nicht von Entdeckungen oder „Komm schnell!“)
 - keine Geschichte (Zeitungsseiten, Fundstücke, Zeichnungen des Professors)
 - keine Statistik (abgegebene Tiere, Ansehen, Wissen), keine Aufgaben, keine Trophäen
-
----
-
-## 8. Der Einstieg (ohne lange Erklärungen)
-
-**Grundsatz:** Zeigen statt erzählen. Spielen nach 10 Sekunden.
-
-1. **Erstes Bild:** Das Luftschiff bricht aus einem Wolkenwirbel über einer Tropeninsel hervor, dann der Titel. Dieses Bild erklärt „Zeitmaschine“ und „Luftschiff“.
-2. **Man steht schon auf der Lichtung.** Der Professor winkt von der Reling und zeigt in einer Bildblase auf einen Dodo und den Ruf-Rekorder. Der Robo-Papagei sitzt von Anfang an auf Ivys Schulter, zunächst nur als Figur ohne Knopf (siehe 4.9).
-3. ~~**Das Warum steht im Bild:** Rauch eines Feuers in der Ferne.~~ (gestrichen, keine Bedrohung)
-4. Ruf aufnehmen, Dodos zum Aufzug führen, hochfahren.
-5. ~~**Von der Reling sieht man**, wie das Feuer die Lichtung erreicht, auf der man gerade noch stand. Dieser eine Blick erklärt das ganze Spielprinzip.~~ (gestrichen)
-6. In der Zuflucht ziehen die Dodos ein, die Energieanzeige am Rucksack füllt sich, und der Hebel für die nächste Reise leuchtet.
-7. Die Geschichte kommt später in kleinen Stücken: ~~Fotos im Tierbuch~~ (7b), eine Zeitungsseite „Dodo ausgestorben“, Zeichnungen des Professors.
 
 ---
 
@@ -1761,7 +1660,7 @@ Unextinct muss sich noch mehr erst entfalten als der Zoo. Die Systeme müssen in
 
 ## 8c. Tutorial: der erste Lauf (Plan vom 9. Dezember 2026, Andre: „ganz gut“)
 
-Erst das Staunen, dann eine Handlung nach der anderen, jedes System erst, wenn man es braucht. Der erste Lauf ist das Tutorial und endet nach ca. 6–8 Minuten in der Zuflucht. Jede Phase ist ein eigener Messpunkt im Trichter (8b.3). Ersetzt die Abfolge in 8, wo sie sich widersprechen.
+Erst das Staunen, dann eine Handlung nach der anderen, jedes System erst, wenn man es braucht. Der erste Lauf ist das Tutorial und endet nach ca. 6–8 Minuten in der Zuflucht. Jede Phase ist ein eigener Messpunkt im Trichter (8b.3).
 
 1. **Kaltstart (0–10 s):** Logo mit Tier, „Play“. Die Arche bricht aus dem Zeitwirbel über der Insel, Ivy wird herabgelassen. Kein Text.
 2. **Erste Rettung, garantiert (10–40 s):** Gleich nach der Landung funkt Prof. Noah einmal: **„Der Zeitsprung hat geklappt, Ivy! Jetzt kann es losgehen.“** (damit klar ist, dass das eine Zeitreise war). Ein Dodo steht direkt neben dem Landeplatz. Nur zwei Dinge lernen: laufen und Ruf aufnehmen (Knopf leuchtet). Er folgt sofort, Aufzug, hoch, Funken in den Tank. Scheitern unmöglich.
@@ -1782,7 +1681,7 @@ Problem: Neue Spieler behalten ihre Tiere (die ersten sind alle neu). Kämen For
 - **Die erste Abgabe bringt sofort den ersten Brief**, egal wie viel Ansehen. Dazu die Zeitungsseite „Lebender Dodo in Mauritius!“ (die Weltsensation aus 3b.10), dann hängt der Brief an der Pinnwand. Ab dem zweiten Brief gelten die normalen, steigenden Schwellen.
 - Die Pinnwand zeigt von Anfang an den nächsten Brief als leere Karten, beim ersten „0 / 1“.
 - „Nur Abgeben bringt Ansehen“ bleibt unverändert.
-- **Im Spiel (9. Dezember 2026, nicht committet):** Startteam Dr. Brandt (Vögel, 1 Punkt) und Dr. Lindqvist (Reptilien, 2 Punkte), `home` in `src/collection.js`. Sie studieren je Rückkehr höchstens 2 × Punkte Tiere (andere 6) und finden Notizen wie alle; auf den Tafeln „Bleibt in der Zuflucht“, in der Platzwahl der Arche fehlen sie. Alte Spielstände bekommen das Startteam dazu. Erster Brief: Schwelle 1 (danach 12 / 18 / …; wer schon Briefe hatte, behält seine Schwellen). Zeitungsseite `src/ui/news.js` vor der Pinnwand. „Doppelte abgeben“: ab der 2. Rückkehr, solange noch kein Brief kam, einmalig; doppelte normale Tiere tragen „Doppelt“, ihr Abgeben-Knopf pulsiert (`dupHint`).
+- **Im Spiel (9. Dezember 2026:** Startteam Dr. Brandt (Vögel, 1 Punkt) und Dr. Lindqvist (Reptilien, 2 Punkte), `home` in `src/collection.js`. Sie studieren je Rückkehr höchstens 2 × Punkte Tiere (andere 6) und finden Notizen wie alle; auf den Tafeln „Bleibt in der Zuflucht“, in der Platzwahl der Arche fehlen sie. Alte Spielstände bekommen das Startteam dazu. Erster Brief: Schwelle 1 (danach 12 / 18 / …; wer schon Briefe hatte, behält seine Schwellen). Zeitungsseite `src/ui/news.js` vor der Pinnwand. „Doppelte abgeben“: ab der 2. Rückkehr, solange noch kein Brief kam, einmalig; doppelte normale Tiere tragen „Doppelt“, ihr Abgeben-Knopf pulsiert (`dupHint`).
 
 ---
 
@@ -1847,68 +1746,8 @@ Problem: Neue Spieler behalten ihre Tiere (die ersten sind alle neu). Kämen For
 
 - **Isometrisch wie My Little Zoo** (Raster 64×32, Bildstreifen pro Tier, Ansicht etwa 360 Weltpixel hoch), damit möglichst viel Code wiederverwendet werden kann
 - **Wiederverwendbar aus dem Zoo:** Raster und Kamera, Fang-Verhalten (Herden, Verstecke, Zonen), Freundschaft, Bedürfnisse, Pfleger, Wünsche, Tierbuch, Speichern, Atlas-Bau, Expeditions-System mit „1 aus 3“, Oberfläche, Portal-Build
-- **Neu:** alle Grafiken, Geschichte, Ansicht der Arche, Ruf-Rekorder, Aufzug, ~~Bedrohung zwischen den Lichtungen~~, Zuflucht
+- **Neu:** alle Grafiken, Geschichte, Ansicht der Arche, Ruf-Rekorder, Aufzug, Zuflucht
 - **Eigenes Repo**, Dateien nie mit Zoo oder Fairy House mischen
 - Wie im Zoo: Texte kurz halten (Handy), Bildblasen statt Text wo möglich, Spieler mit „du“ ansprechen
 
 ---
-
-## 11. Offene Fragen
-
-- Arbeitstitel und Name des Spiels
-- Aussehen und Name des Professors
-- Wie viele Epochen zum Start, und in welcher Reihenfolge?
-- Wie genau entsteht die Zeitenergie (pro Tier, pro Freundschaftsstufe, pro erfülltem Bedürfnis)?
-- Wie groß ist der Aufzug am Anfang, und wie wächst er?
-- Rückansicht der Forscherin, Laufanimation
-- ~~Wie sieht die Zuflucht konkret aus (ein großes Tal mit Gebieten oder mehrere Täler)?~~ Hauptgebäude in der Mitte, Habitate im Kreis (7.0).
-
----
-
-## 12. Nächste Schritte
-
-1. ~~Bewegungstest~~ erledigt: Dodo und Forscherin laufen und ruhen, in allen vier Schrägrichtungen (Vorder- und Rückansicht, die anderen gespiegelt; `runde-alle-richtungen.gif`). Offen: Fressen/Schlafen, Vierbeiner (Mammut-Junges) als Test für das Bein-Gerüst
-2. **Den Professor gestalten**, nach denselben Regeln wie die Forscherin
-3. **Die Arche zeichnen**, mit Außenansicht und Lichtungen zwischen den Wolken
-4. **Eiszeit-Szene mit Mammut**, um zu prüfen, ob zwei Epochen wie ein einziges Spiel wirken
-5. ~~Erste spielbare Lichtung~~ gebaut am 2. Dezember 2026 (Vite + Phaser, eigener Code statt Zoo-Kopie, siehe 13)
-
----
-
-## 13. Stand des Spiels
-
-**Erste spielbare Lichtung (Mauritius)**, `npm run dev` → http://localhost:5176
-- Aufzug fährt mit Ivy herunter, Funk von Prof. Noah („Two dodos, right next to you!“)
-- Laufen mit WASD/Pfeilen oder Tippen/Halten; Tippen auf einen Dodo läuft neben ihn
-- Figuren und Tiere im Spiel auf 80 % (`CS` in ClearingScene.js), Raster und Umgebung unverändert
-- **Aufnahme-Ritual nur bewusst:** nahe beim Dodo pulsiert ein leerer Aufnahme-Ring, gestartet wird mit der Aktionstaste (E/Leertaste) oder durch Antippen des Dodos (Dodo ruft dreimal, Ring füllt sich, blaue Note), dann Ruf abspielen → Freudensprung, Klangband, er folgt als Schlange. Weglaufen bricht ab, der Fortschritt bleibt.
-- **Ab dem zweiten Dodo genügt Dagegenlaufen** (Aktionstaste und Antippen gehen auch). Der Hinweis darauf ist Teil des Lobs beim ersten Dodo (keine eigene, verzögerte Meldung mehr); bei Schildkröte und Skink genauso.
-- **Aktions-Hinweis unten rechts** (Taste E, auf Touch-Geräten der Knopf selbst) erscheint nur, wenn bei einem Tier gerade etwas geht. Der Ruf-Rekorder ist kein Werkzeug in der Hand, er steckt im Rucksack und ist immer dabei, seine Aktionen sind Kontext-Aktionen.
-- **Werkzeuge in der Hand, Rekorder als Kontext-Aktion:** umgesetzt, siehe 5.4. Später: Bei mehreren Arten nennt die Aktionskarte die Art („Dodo-Ruf aufnehmen“).
-- **Riesenschildkröte + Werkzeuggürtel** (3. Dezember 2026): Die Schildkröte ruht im Palmenschatten und zieht sich zurück, wenn man zu nah kommt. Prof. Noah erklärt beim ersten Treffen den Gürtel (Q bzw. antippen), der Knopf pulsiert, bis der Futterbeutel genommen ist. Mit dem Futterbeutel legt E eine Frucht hin (höchstens 3). Sie riecht sie, kommt heraus, stapft hin und frisst; solange sie frisst, lässt sie sich aufnehmen und fangen. Mehrere Früchte frisst sie nacheinander (Spur). Ohne Werkzeug: etwa 15 s still in ihrer Nähe stehen, dann grast sie von selbst. Gefangen folgt sie langsam, auf der Plattform steht sie hinten links.
-- **Werkzeuge = Prinzipien mit Schnittmengen**, möglichst keine Werkzeuge für nur ein Tier: Futterbeutel (Schildkröte, Flughund, Blautaube; später Bison, Mammut, Seekuh, Moa), Locktuch/Lockfarben (Rotralle, Schildkröte; später Sittiche, gefiederte Dinos), Traumlicht (Flughund; später Riesenfaultier, Höhlenbär, Beutelwolf), Leise-Sohlen (Rotralle; später Riesenhirsch, Moa, Quagga), Spurenscanner (Rotralle; später Beutelwolf, Löwenjunge, Nester).
-- **Keine Gürtel-Begrenzung:** Alle freigeschalteten Werkzeuge sind immer dabei (neue gibt es in der Werkstatt). Ein Weg ohne Werkzeug ist schön, aber kein Muss (5.4). Die Roguelite-Wahl bleibt bei Lichtung, Belohnung, Laderaum und Modulen.
-- **E tut, was passt:** Bereites Tier in der Nähe → Ruf-Rekorder (aufnehmen/abspielen, immer dabei); sonst das Werkzeug in der Hand. Falsches Werkzeug wird nie bestraft (kleine Reaktion, später).
-- **Große Insel** (3. Dezember 2026, `maps/mauritius.cjs`): 58×58 Kacheln, rund 1300 Landkacheln (Zoo-Größe), aus Code mit festem Zufall: unregelmäßige Küste mit Buchten und Halbinsel, Strand und Wiesen im Wechsel, rund 60 Palmen (4 Arten, versetzte Windphase), Buschgruppen, Steine am Ufer, Dodo-Nester, Grasbüschel. Plattform am Nordrand, 3 Dodos (ein Paar und ein einzelner) und 2 Schildkröten im Palmenschatten. Boden in Stücken zu 1024 Weltpixeln (Tablet-Speicher). Standardkarte; die kleine Insel ist `?map=tutorial` und wird später das Tutorial.
-- **Höhenstufe** (`maps/terrain.cjs`): eine niedrige Stufe (16 Weltpixel). Zwei Plateaus im Inneren mit Klippenwänden wie an der Küste, etwas hellerer Oberfläche und Schattenlinie an der hinteren Kante. Rampen sind glatte Schrägen, 2–4 Kacheln breit, nur auf der sichtbaren Südseite. Hinauf und hinunter nur über Rampen (auch für Tiere und die Wegsuche, mit Abstand zu Kanten). Eine Schildkröte lebt auf einem Plateau, der einzelne Dodo auf dem anderen; die Schildkröte riecht nur Futter auf ihrer Höhe.
-- **Leben auf der Karte:** Flachwasser-Saum am Ufer schwingt in Wellen (kantig wie die Kacheln, unter dem Land gezeichnet), Blumen (Trochetia rot, dazu weiß und gelb), Schmetterlinge an den Blumen, Mückenschwärme an Büschen, ab und zu ein Möwenzug mit Schatten am Boden.
-- **Werkzeug in der Hand:** Ivy trägt den gewählten Futterbeutel in der vorderen Hand (Hand-Position je Bild aus dem Bau); beim Aufnehmen ist er weg.
-- **HUD oben links:** Tierarten der Karte mit Bild und „gerettet / vorhanden“.
-- **Wegsuche beim Antippen:** Ivy läuft um Büsche, Palmen, Steine und die Reling herum (über die Rampe).
-- **Plattform** am Nordrand jeder Karte (Seile gehen übers Wasser), Reling ringsum, Rampe als Tor zur Insel.
-- Offen: Wie startet das Ritual bei Tieren, die mit Gadgets oder von Hand gefangen werden, und bei schnelleren Tieren? Erst lösen, wenn wir an eine Grenze stoßen.
-- Funk beim ersten Dodo, Hinweis, wenn beide folgen; wer zu früh auf die Plattform geht, hört „One dodo is still down there“
-- Alle auf der Plattform, kurz still stehen → Aufzug fährt hoch, Funk, Tafel „Clearing complete“ mit „Play again“
-- Dodos wandern um ihren Platz und schauen neugierig zu Ivy; Palmen wiegen sich im Wind
-- Texte Englisch und Deutsch (nach Browser, `?lang=de`)
-
-**Technik**
-- `tools/build-art.cjs` baut alle Bildbögen als SVG aus den Skripten in `stil-tests/` (`public/art/`, nicht im Git, läuft vor `dev` und `build` automatisch). Phaser rastert sie beim Laden in passender Auflösung.
-- `stil-tests/scene.cjs` liefert jetzt auch die Insel fürs Spiel (Boden, Objekte mit Art und Werten). Ändert man die Insel dort, ändert sie sich im Spiel.
-- `src/scenes/ClearingScene.js`: ganze Lichtung (Laufen, Kanten blockieren, Hindernisse, Aufnehmen, Fangen, Schlange, Aufzug, Effekte)
-- `src/ui/radio.js`: Funkfenster als HTML über dem Spiel, Porträt als Bildbogen (sprechen, ruhig, blinzeln)
-- `tools/screenshot.cjs`: Test-Bilder auf Port 5186, auch ganze Abläufe (siehe CLAUDE.md)
-
-**Funk:** Meldungen kommen nacheinander, überholte fallen weg, doppelte werden verworfen, die Box wächst mit langen Texten. Prof. Noah erklärt beim ersten Mal: Begrüßung je Karte, Gürtel/Futter (Schildkröte), Sonne und Aufscheuchen (Skink), Lob beim ersten Tier jeder Art.
-
-**Noch offen für diese Lichtung:** Töne (Dodo-Ruf, Rekorder, Funk-Knistern), Rauch am Horizont, Blick von der Reling danach, Steuerungs-Hinweis für neue Spieler, schärfere Darstellung auf Handys mit hoher Pixeldichte, Schrift Barlow einbinden

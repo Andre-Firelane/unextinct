@@ -10,6 +10,8 @@
 // - Fängt nie ein Tier und erschreckt keins.
 
 import { bonus } from './supply.js';
+import { buddyLevel, BUDDY } from './collection.js';
+import { exp } from './expedition.js';
 import { sfx } from './sound.js';
 
 const SCALE = 1.2;                  // Größe im Verhältnis zu Ivy (Zeichnung in Ivys Maßstab)
@@ -27,8 +29,9 @@ const AUTO_AFTER = 6;               // erste Lichtung mit dem Hund: so lange nac
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const scanT = () => bonus('robo')?.round ?? SCAN_T;      // Boost aus der Versorgungskapsel gilt auch für ihn
-const chargeT = () => bonus('robo')?.charge ?? CHARGE_T;
+// Boost aus der Versorgungskapsel gilt auch für ihn, dazu seine Stufen bei Q: es gilt jeweils das Bessere
+const scanT = () => Math.max(bonus('robo')?.round ?? 0, buddyLevel('dog') >= 2 ? BUDDY.round : SCAN_T);
+const chargeT = () => Math.min(bonus('robo')?.charge ?? Infinity, buddyLevel('dog') >= 1 ? BUDDY.charge : CHARGE_T);
 
 export class Dog {
   constructor(scene, CS, FPS) {
@@ -167,9 +170,14 @@ export class Dog {
       s.finds.digging(this.spot, dt);
       if (this.digT >= DIG_T) {
         const f = this.spot;
-        s.finds.openSmall(f);
         sfx('pop_2', { group: 'pop' });
-        s.time.delayedCall(500, () => s.addAmber({ x: f.x, y: f.y - f.e + 10 }, 1, 'amber'));
+        if (buddyLevel('dog') >= 3) {   // Stufe 3 bei Q: wie Ivys Graben, auch großer Bernstein und mit Insekt
+          const found = s.finds.open(f, exp.boni);
+          s.time.delayedCall(500, () => s.addAmber({ x: f.x, y: f.y - f.e + 10 }, found.n + exp.boni.amberPlus + (found.kind === 'amber' ? 0 : exp.boni.amberBigPlus), found.kind));
+        } else {
+          s.finds.openSmall(f);
+          s.time.delayedCall(500, () => s.addAmber({ x: f.x, y: f.y - f.e + 10 }, 1, 'amber'));
+        }
         this.mode = 'joy'; this.anim = 'joy'; this.frame = 0;
       }
     } else if (this.mode === 'joy') {

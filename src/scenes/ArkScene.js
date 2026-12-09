@@ -10,10 +10,10 @@
 // Der Durchlauf ist nur im Speicher (src/expedition.js): Welche Tiere an Bord sind, sagt exp.saved.
 import Phaser from 'phaser';
 import { RefugeScene, D, CS, FPS, SPX, toW, toT, inPoly, rand } from './RefugeScene.js';
-import { exp, nextCost, startClearing, throwAmber, runOver, refreshBoni, CLUE_MAX } from '../expedition.js';
+import { exp, nextCost, minCost, startClearing, throwAmber, runOver, refreshBoni, CLUE_MAX } from '../expedition.js';
 import { pickIsle } from '../maps.js';
 import { sfx } from '../sound.js';
-import { coll, rById, crewHint } from '../collection.js';
+import { coll, rById, crewHint, passenger, friendLevel } from '../collection.js';
 import { openRefuge } from '../ui/refugePanel.js';
 import { Tank } from '../ui/tank.js';
 import { openRoute } from '../ui/routePanel.js';
@@ -81,7 +81,14 @@ export class ArkScene extends RefugeScene {
       return out;
     }
     const deck = sec.pens.find((q) => q.room);
-    return list.filter((a) => !held.has(a.id) && a.sp !== 'flyingfox').slice(-DECK_MAX).map((a) => ({ ...a, pen: deck }));
+    const out = list.filter((a) => !held.has(a.id) && a.sp !== 'flyingfox').slice(-DECK_MAX).map((a) => ({ ...a, pen: deck }));
+    // Passagier (Freundschaftsstufe 4, plan.md): der benannte Freund fährt mit und läuft Ivy an Deck hinterher
+    const pa = passenger();
+    if (pa && pa.sp !== 'flyingfox') {
+      const v = pa.variant && art.variants[pa.sp] && art.variants[pa.sp][pa.variant];
+      out.push({ id: pa.id, name: pa.name, lv: friendLevel(pa), sp: pa.sp, vk: v ? pa.sp + pa.variant : pa.sp, size: v ? v.size || 1 : 1, tier: pa.tier, pen: deck });
+    }
+    return out;
   }
   // Crew an Bord (die Forscher auf den Sitzen, ohne Prof. Noah)
   crew() { return coll.seats.filter((id) => id && id !== 'ez').map(rById).filter(Boolean); }
@@ -116,7 +123,7 @@ export class ArkScene extends RefugeScene {
   }
   // Prof. Noah: beim ersten Mal die Arche; reicht der Tank nicht für den nächsten Sprung, der Hinweis auf den Zeitkern
   hello() {
-    if (exp.energy < nextCost() && !runOver()) this.time.delayedCall(500, () => radio(t('arkLow')));
+    if (exp.energy < minCost() && !runOver()) this.time.delayedCall(500, () => radio(t('arkLow')));
     else if (this.first && tellOnce('arkStart')) this.time.delayedCall(700, () => radio(t('arkStart')));
     else if (tellOnce('arkHello')) this.time.delayedCall(500, () => radio(t('arkHello')));
     else if (this.secId === 'deck' && crewHint() && tellOnce('arkCrew')) this.time.delayedCall(500, () => radio(t('arkCrew')));
@@ -366,7 +373,7 @@ export class ArkScene extends RefugeScene {
   openRail() {
     this.panelOpen = true; this.target = null;
     setAction(null); clearRadio();
-    if (exp.energy < nextCost()) this.time.delayedCall(400, () => radio(t('arkLow')));   // jedes Mal: weiter nur mit Bernstein, sonst heim
+    if (exp.energy < minCost()) this.time.delayedCall(400, () => radio(t('arkLow')));   // jedes Mal: weiter nur mit Bernstein, sonst heim
     else if (exp.clues >= CLUE_MAX && !exp.toldEndCard) { exp.toldEndCard = true; this.time.delayedCall(400, () => radio(t('arkEndling'))); }   // Endling-Karte liegt dabei
     const g = this.girl; g.back = true; g.mirror = false;
     const H = this.sec.hole, cam = this.cameras.main;

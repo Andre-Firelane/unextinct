@@ -12,17 +12,19 @@ import { radio, clearRadio } from '../ui/radio.js';
 import { lookOf as lookOfR } from '../looks.js';
 import { setAction, removeAction } from '../ui/actionHint.js';
 import { t } from '../text.js';
-import { arrivals, byId, coll, ensureVariants, FIELD, study, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, randomName, NAME_MAX, takeLevelUps, rById, isEndling, takeHatched, pendingNews, markNews } from '../collection.js';
+import { arrivals, byId, coll, ensureVariants, FIELD, study, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, randomName, NAME_MAX, takeLevelUps, rById, isEndling, readyEggs, firstHatch, hatchEgg, gainWissen, pendingNews, markNews, friendLevel, friendHearts, FRIEND_GREET, FRIEND_FOLLOW, FRIEND_ARK } from '../collection.js';
 import { openNews } from '../ui/news.js';
 import { ICONS } from '../ui/icons.js';
 import { openRefuge, openArrivals, openSpecies } from '../ui/refugePanel.js';
 import { openBiomes } from '../ui/biomePanel.js';
 import { tellOnce } from '../told.js';
 import { WissenHud } from '../ui/wissen.js';
-import { preloadSounds, loadBigSounds, step, stepAt, Loop, callAt, ANIMAL_SOUND } from '../sound.js';
+import { preloadSounds, loadBigSounds, step, stepAt, Loop, callAt, ANIMAL_SOUND, sfx } from '../sound.js';
 import { openWorkshop } from '../ui/qPanel.js';
 import { stickDir } from '../ui/touch.js';
 import { trackTextures } from '../texMem.js';
+import { Aquarium, tankShown } from '../aquarium.js';
+import { openBook } from '../ui/book.js';
 
 const FPS = 25, SPEED = 72, CADENCE = 1.9, CS = 0.8, WORKER_SPEED = 42, NAME_Y = 94;   // NAME_Y: Name über dem Kopf
 const D = { clouds: -1.1e6, bg: -1e6, pen0: -5e5, penMid: -5e5 + 1.5e4, pen2: -5e5 + 2e4, glass: -3e5, front: 5e5 };
@@ -69,6 +71,12 @@ function researchersIn(art, secId) {
   });
 }
 const lookOf = (art, r) => lookOfR(r);   // src/looks.js: dasselbe Aussehen wie das Porträt auf den Tafeln
+// Schlüpf-Event (plan.md 7.0): beim allerersten Ei holt ein Forscher Ivy vom Landeplatz zum Nest. lead: er ist unterwegs
+// und wartet in jedem Abschnitt (Felsvorsprung, Tal) auf sie, bis sie am Nest ist
+const HATCH = { lead: false };
+const team = () => coll.team.filter((r) => r.id !== 'ez');
+const guideR = () => team()[1] || team()[0] || null;   // nicht der, der die Tiere abholt (wenn es zwei gibt)
+const rName = (r) => (r ? `Dr. ${r.name.split(' ').slice(-1)[0]}` : t('keeperName'));
 
 export class RefugeScene extends Phaser.Scene {
   constructor(key = 'refuge') { super(key); }   // die Arche (src/scenes/ArkScene.js) baut auf dieser Szene auf
@@ -76,7 +84,11 @@ export class RefugeScene extends Phaser.Scene {
   secs() { return this.registry.get('art').refuge; }
   // Aussehen der Leute in diesem Abschnitt (ihre Bögen werden geladen)
   looksHere(art, sec) {
-    return [...(sec.workers || []).map((w) => w.look), ...researchersIn(art, this.secId).map((r) => lookOf(art, r)), ...(sec.study && sec.study.length ? ['keeper'] : [])];
+    const out = [...(sec.workers || []).map((w) => w.look), ...researchersIn(art, this.secId).map((r) => lookOf(art, r)), ...(sec.study && sec.study.length ? ['keeper'] : [])];
+    // Schlüpfen: alle Forscher am Nest, der Bote auf dem Felsvorsprung
+    if (this.hatchHere()) out.push(...team().map((r) => lookOf(art, r)));
+    if (this.hatchHere() || HATCH.lead || (this.secId === 'ledge' && this.arrive && firstHatch() && this.eggsReady().length)) out.push(guideR() ? lookOf(art, guideR()) : 'keeper');
+    return [...new Set(out)];
   }
 
   // data.section: welcher Abschnitt; data.from: aus welchem Abschnitt man kommt (dann an dessen Tür);
@@ -89,6 +101,7 @@ export class RefugeScene extends Phaser.Scene {
     this.grid = null;                     // Phaser nutzt die Szene beim Abschnittswechsel weiter: Wegraster neu
     this.letterMark = null;
     this.panelOpen = false;
+    this.guideW = null; this.nest = null; this.hatchCall = false;
   }
 
   // Tiere dieses Abschnitts: je Gehege die geretteten Tiere seiner Arten (mit Variante, wenn es ihre Bilder gibt)
@@ -98,7 +111,7 @@ export class RefugeScene extends Phaser.Scene {
     for (const pen of sec.pens) for (const sp of pen.sp) {
       shownOf(sp).forEach((a) => {
         const v = a.variant && art.variants[sp] && art.variants[sp][a.variant];
-        out.push({ id: a.id, name: a.name, sp, pen, vk: v ? sp + a.variant : sp, size: v ? v.size || 1 : 1 });
+        out.push({ id: a.id, name: a.name, lv: friendLevel(a), sp, pen, vk: v ? sp + a.variant : sp, size: v ? v.size || 1 : 1 });
       });
     }
     return out;
@@ -113,7 +126,7 @@ export class RefugeScene extends Phaser.Scene {
     const sheets = new Set(['girl-idle', 'girl-idleBack', 'girl-walk', 'girl-walkBack', 'girl-reach', 'girl-record']);
     const looks = this.looksHere(art, sec);
     for (const lk of looks) for (const k of Object.keys(art.sheets)) if (k.startsWith(`w${lk}-`)) sheets.add(k);
-    if (this.eggsHere().length) sheets.add('elephantbird-eggRoll');
+    if (this.eggsHere().length) { sheets.add('elephantbird-eggRoll'); for (const k of ['idle', 'idleBack', 'walk', 'walkBack', 'eat', 'joy']) sheets.add(`ebchick-${k}`); }
     for (const a of this.animalsHere()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', ...(ANIMS[a.sp] || [])]) sheets.add(`${a.vk}-${k}`);
     // Ankunft auf dem Felsvorsprung: die neu geretteten Tiere (und ein Forscher, der sie abholt)
     if (this.arriveScene()) {
@@ -121,8 +134,10 @@ export class RefugeScene extends Phaser.Scene {
       for (const k of ['walk', 'walkBack', 'idle', 'idleBack']) sheets.add(`w${this.pickupLook()}-${k}`);
     }
     for (const k of sheets) if (art.sheets[k] && !this.textures.exists(k)) this.load.svg(k, `art/${k}.svg`, { scale: RES });
-    for (const L of sec.layers) for (const c of L.chunks) if (!this.textures.exists(c.key)) this.load.svg(c.key, `art/${c.key}.svg`, { scale: Math.min(RES, 2) });
+    for (const L of sec.layers) for (const c of this.chunksOf(sec, L)) if (!this.textures.exists(c.key)) this.load.svg(c.key, `art/${c.key}.svg`, { scale: Math.min(RES, 2) });
     for (const s of sec.sprites) if (this.showSprite(s) && !this.textures.exists(s.key)) this.load.svg(s.key, `art/${s.key}.svg`, { scale: RES });
+    // Aquarium: Bilder der Fische im Becken
+    if (sec.tank) for (const id of new Set(tankShown(coll.fish.tank).map((f) => f.id))) if (!this.textures.exists(`fish-${id}`)) this.load.svg(`fish-${id}`, `art/fish-${id}.svg`, { scale: RES });
     const bar = document.getElementById('loading');
     if (bar) {
       if (bar.classList.contains('gone')) nextPet();          // jeder neue Ladebildschirm: ein anderes Tier auf dem Logo
@@ -134,6 +149,17 @@ export class RefugeScene extends Phaser.Scene {
       this.load.once('complete', () => { this.load.off('progress', set); set(1); bar.classList.add('gone'); });
       if (!this.load.list.size) bar.classList.add('gone');
     }
+  }
+  // Bildkacheln einer Ebene, die man sehen kann: in der Zuflucht nur die, die den Kamerabereich (sec.bounds, etwas Rand,
+  // falls der Bildschirm breiter ist) berühren. Die Abflug-Plattform hat 28 Kacheln, sichtbar sind 4; alle zusammen waren
+  // fast 190 MB und froren das Tablet ein (9. Dezember 2026). Die Arche bewegt ihre Wolken, dort bleiben alle.
+  chunksOf(sec, L) {
+    const b = sec.bounds;
+    if (this.scene.key !== 'refuge' || !b) return L.chunks;
+    const W = window.innerWidth, H = window.innerHeight;
+    const ext = Math.max(W, H) / Math.min(viewZoom(), Math.min(H / 400, W / 360));   // auch nach dem Drehen
+    const m = Math.max(0, (ext - Math.min(b.w, b.h)) / 2) + 32;
+    return L.chunks.filter((c) => c.x < b.x + b.w + m && c.x + c.w > b.x - m && c.y < b.y + b.h + m && c.y + c.h > b.y - m);
   }
   // Abschnittsdaten mit den Gehegen in ihrer Ausbaustufe (polys: Umriss je Stufe)
   secNow() {
@@ -165,7 +191,7 @@ export class RefugeScene extends Phaser.Scene {
 
     // Ebenen und Bilder
     this.layerImgs = {};   // Bilder je Ebene (die Arche bewegt ihre Wolkendecke)
-    for (const L of sec.layers) for (const c of L.chunks) (this.layerImgs[L.name] = this.layerImgs[L.name] || []).push(this.add.image(c.x, c.y, c.key).setOrigin(0, 0).setScale(1 / Math.min(R, 2)).setDepth(D[L.name] ?? D.bg));
+    for (const L of sec.layers) for (const c of this.chunksOf(sec, L)) (this.layerImgs[L.name] = this.layerImgs[L.name] || []).push(this.add.image(c.x, c.y, c.key).setOrigin(0, 0).setScale(1 / Math.min(R, 2)).setDepth(D[L.name] ?? D.bg));
     this.room = [];
     this.penFoot = [];
     this.roostDepth = D.pen0;
@@ -188,6 +214,7 @@ export class RefugeScene extends Phaser.Scene {
     // Ausnahme Holo-Tafeln: davon stehen zu viele in einem Raum, die Schilder würden alles zudecken
     for (const s of this.room) if (s.tag === 'plan') this.sign(s.x + s.w / 2, s.y - 8, t('lblPlan'), 'act');
     for (const sp of sec.spots || []) if (sp.sign) { const w = toW(...sp.sign.at); sp.signObj = this.sign(w.x, w.y - sp.sign.z, t(sp.sign.key), 'act'); }
+    this.aquarium = sec.tank ? new Aquarium(this, sec.tank, coll.fish.tank, D.pen0) : null;
     for (const sp of sec.spots || []) if (sp.board) { const [at, u0, u1, , z1] = sp.board, w = toW(at, (u0 + u1) / 2); this.sign(w.x, w.y - z1 - 44, t('actPin'), 'act'); }
 
     // Ivy: an der Tür, durch die sie kommt; nach der Reise auf der Ablegestelle; sonst am Startpunkt
@@ -205,6 +232,7 @@ export class RefugeScene extends Phaser.Scene {
     this.setupWorkers();
     this.setupResearchers();
     this.setupKeeper();
+    this.setupHatch();
     this.setupHud();
 
     // Kamera folgt einem Punkt etwas über Ivy
@@ -245,7 +273,7 @@ export class RefugeScene extends Phaser.Scene {
       removeAction();
       this.hud.destroy();
       // Bilder dieses Abschnitts wieder freigeben (Tablet-Speicher); Figuren-Bögen bleiben
-      for (const L of sec.layers) for (const c of L.chunks) this.textures.remove(c.key);
+      for (const L of sec.layers) for (const c of L.chunks) if (this.textures.exists(c.key)) this.textures.remove(c.key);
       for (const s of sec.sprites) if (this.textures.exists(s.key)) this.textures.remove(s.key);
     });
     window.__state = this;
@@ -270,9 +298,12 @@ export class RefugeScene extends Phaser.Scene {
   }
   // was nach dem Betreten zuerst passiert
   intro() {
-    // Eier vom letzten Mal sind geschlüpft (beginStay): Prof. Noah sagt es an, nach dem Übrigen
-    const hatched = this.arrive ? takeHatched() : 0;
-    if (hatched) this.time.delayedCall(1500, () => radio(t('ebHatched', hatched)));
+    this.time.delayedCall(900, () => this.greetFriends());
+    // Eier sind so weit (beginStay): beim allerersten holt ein Forscher Ivy, wenn die Tafeln zu sind; später funkt Prof. Noah
+    const ready = this.arrive ? readyEggs().length : 0;
+    this.hatchCall = !!ready && firstHatch();
+    if (ready && !this.hatchCall) this.time.delayedCall(1500, () => radio(t('ebReady', ready)));
+    if (this.hatchCall && !this.arriveScene() && !coll.arrivals.length) this.time.delayedCall(900, () => this.callGuide());
     if (this.arriveScene()) this.setupArrival();
     else if (coll.arrivals.length) this.time.delayedCall(300, () => this.openArrivals());
     else if (coll.levelUps.length) this.time.delayedCall(400, () => this.tellLevelUps());
@@ -353,7 +384,7 @@ export class RefugeScene extends Phaser.Scene {
   // Forscher: wie die Deko-Leute, aber die Schritte plant planStudy immer neu (hingehen, studieren, kurz verweilen)
   setupResearchers() {
     const R = this.RES, spots = this.sec.study || [];
-    if (!spots.length) return;
+    if (!spots.length || this.hatchHere()) return;   // Schlüpfen: alle stehen am Nest (setupHatch)
     for (const r of researchersIn(this.art, this.secId)) {
       const look = lookOf(this.art, r), sp = spots[Math.floor(Math.random() * spots.length)], p = toW(...sp.at);
       const w = { look, researcher: r, steps: [['do', 'idleBack', 0.5 + Math.random() * 3, sp.face]], x: p.x, y: p.y, i: -1, t: 0, route: [],
@@ -799,14 +830,17 @@ export class RefugeScene extends Phaser.Scene {
   }
   setupEggs() {
     const eggs = this.eggsHere();
+    this.eggImgs = [];
     if (!eggs.length) return;
     // im Nest auf dem Erdhügel (pen.nest: Mitte, Höhe), sonst in der Mitte des Geheges
     const pen = eggs[0].pen, xs = pen.poly.map((q) => q[0]), ys = pen.poly.map((q) => q[1]);
     const c = pen.nest ? toW(pen.nest[0], pen.nest[1]) : toW((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2);
     const H = pen.nest ? pen.nest[2] : 0, base = (pen.layer === 2 ? D.pen2 : D.pen0), m = this.S['elephantbird-eggRoll'];
-    eggs.forEach((e, i) => {
+    this.nest = { c, H, pen, tile: pen.nest ? [pen.nest[0], pen.nest[1]] : [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2] };
+    this.eggImgs = eggs.map((e, i) => {
       const x = c.x + (i - (eggs.length - 1) / 2) * 15, y = c.y + 12 + (i % 2) * 3;   // vor ihr (Tiefe), oben im Nest (Bild)
-      this.add.image(x, y - H, 'elephantbird-eggRoll', 0).setScale(1.5 * CS / this.RES).setOrigin(m.FX / m.CW, m.FY / m.CH).setDepth(base + y);
+      const img = this.add.image(x, y - H, 'elephantbird-eggRoll', 0).setScale(1.5 * CS / this.RES).setOrigin(m.FX / m.CW, m.FY / m.CH).setDepth(base + y);
+      return { id: e.id, ready: !!e.ready, img, x, y, depth: base + y };
     });
     // die Mutter sitzt darauf (Eier schauen vorn heraus); hop hebt sie auf den Hügel
     const mom = this.animals.find((a) => a.sp === 'elephantbird');
@@ -820,11 +854,30 @@ export class RefugeScene extends Phaser.Scene {
         const r = pen.roosts[i % pen.roosts.length], k = Math.floor(i / pen.roosts.length);
         p = { x: r[0] + k * 9, y: r[1] + k * 3 };
       } else p = this.randomIn(a, pen) || toW(...pen.poly[0]);
-      const img = this.add.image(p.x, p.y, `${a.vk}-idle`, 0).setScale(CS / this.RES * a.size);
-      return { ...a, S, x: p.x, y: p.y, img, mode: S.roost ? 'roost' : 'idle', t: rand(0.5, 4), frame: Math.random() * 48, walkAcc: 0,
-        back: Math.random() < 0.3, mirror: Math.random() < 0.5, anim: S.roost ? 'sleep' : S.fly ? 'idleGround' : 'idle', hop: 0,
-        nameTag: a.name ? this.sign(p.x, p.y, a.name, 'name') : null };
+      return this.makeAnimal(a, p);
     });
+  }
+  makeAnimal(a, p) {
+    const S = SPX[a.sp] || { v: 18 };
+    const img = this.add.image(p.x, p.y, `${a.vk}-idle`, 0).setScale(CS / this.RES * a.size);
+    return { ...a, S, x: p.x, y: p.y, img, mode: S.roost ? 'roost' : 'idle', t: rand(0.5, 4), frame: Math.random() * 48, walkAcc: 0,
+      back: Math.random() < 0.3, mirror: Math.random() < 0.5, anim: S.roost ? 'sleep' : S.fly ? 'idleGround' : 'idle', hop: 0,
+      nameTag: this.friendTag(a.name, a.lv) };
+  }
+  // Namensschild eines Tiers: Name und daneben die Freundschaftsstufe als kleine Herzen (wie im Zoo: „Pip ♥♥“);
+  // ab Stufe 4 (darf mit auf die Arche) golden
+  friendTag(name, lv = 0) {
+    if (!name) return null;
+    if (!lv) return this.sign(0, 0, name, 'name');
+    const font = { fontFamily: 'Bahnschrift, Barlow, Segoe UI, sans-serif', fontStyle: 'bold', resolution: 4 };
+    const gold = lv >= FRIEND_ARK;
+    const nm = this.add.text(0, 0, name, { ...font, fontSize: '9px', color: gold ? '#2C3A44' : '#FFF7EA', ...(gold ? {} : { stroke: '#2C3A44', strokeThickness: 2 }) }).setOrigin(0, 0.5);
+    const hr = this.add.text(0, 0, friendHearts(lv), { ...font, fontSize: '8px', color: gold ? '#C0493A' : '#E9876D', ...(gold ? {} : { stroke: '#2C3A44', strokeThickness: 2 }) }).setOrigin(0, 0.5);
+    const gap = 2, w = nm.width + gap + hr.width;
+    nm.setX(-w / 2); hr.setX(-w / 2 + nm.width + gap);
+    const parts = [nm, hr];
+    if (gold) parts.unshift(this.add.graphics().fillStyle(0xF2C14E, 0.95).fillRoundedRect(-w / 2 - 4, -7, w + 8, 14, 4));
+    return this.add.container(0, 0, parts).setDepth(D.front + 9).setAlpha(gold ? 1 : 0.85);
   }
   okFor(a, x, y) {
     const { tx, ty } = toT(x, y), pen = a.pen;
@@ -946,6 +999,7 @@ export class RefugeScene extends Phaser.Scene {
     }
     this.updateNeeds(dt);
     this.updateGates(dt);
+    if (this.aquarium) this.aquarium.update(dt);
     if (moved <= 0.05) {
       if (g.hold) { g.frame = g.loop ? g.frame + dt * FPS : Math.min(g.frame + dt * FPS, (this.S[`girl-${g.anim}`] || { N: 1 }).N - 1); }
       else {
@@ -958,15 +1012,17 @@ export class RefugeScene extends Phaser.Scene {
     this.camPt.setPosition(g.x, g.y - 40);
 
     for (const w of this.workers) {
-      this.updateWorker(w, dt);
+      if (w.guide) this.updateGuide(w, dt); else this.updateWorker(w, dt);
       this.show(w.img, `w${w.look}-${w.anim}`, w.frame, w.mirror);
       const wp = this.penOf(w);   // wer im Gehege ist (Pflegerin, Forscher), steht hinter dem Glas
-      w.img.setPosition(w.x + (w.img.flipOff || 0), w.y).setDepth(wp ? (wp.layer === 2 ? D.pen2 : D.pen0) + w.y : this.roomDepth(w));
-      if (w.nameTag) w.nameTag.setPosition(w.x, w.y - NAME_Y);
+      w.img.setPosition(w.x + (w.img.flipOff || 0), w.y + (w.jy || 0)).setDepth(wp ? (wp.layer === 2 ? D.pen2 : D.pen0) + w.y : this.roomDepth(w));
+      if (w.nameTag) w.nameTag.setPosition(w.x, w.y - NAME_Y + (w.jy || 0));
+      if (w.bub) w.bub.setPosition(w.x, w.y - NAME_Y - 10 + (w.jy || 0) + (w.bub.bob ? Math.sin(time / 180) * 2 : 0));
     }
+    this.checkHatch();
     if (this.arr) this.updateArrival(dt);
     for (const a of this.animals) {
-      this.updateAnimal(a, dt);
+      if (a.follow) this.followIvy(a, dt); else if (!this.updateFriend(a, dt)) this.updateAnimal(a, dt);
       // Tiere im Gehege rufen ab und zu (alle 12–30 s, leiser je weiter weg; Schildkröte nicht)
       const snd = a.sp !== 'tortoise' && ANIMAL_SOUND[a.sp];
       if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6 }); a.sndT = (a.sp === 'elephantbird' ? 40 : 12) + Math.random() * 18; }
@@ -1029,6 +1085,7 @@ export class RefugeScene extends Phaser.Scene {
   // Stelle aus sec.spots benutzen (Q, Abflug, Pinnwand)
   useSpot(near) {
     if (near.tag === 'q') this.openQ();
+    else if (near.tag === 'fishbook') openBook(3);
     else this.openPlan(near.tag === 'pin' ? 'board' : near.tag);
   }
   // Tiefe eines Tiers: in seinem Gehege (Ebene 0 oder 2), Flughunde am Ast
@@ -1045,7 +1102,9 @@ export class RefugeScene extends Phaser.Scene {
       if (this.animals.some((a) => a.need && a.pen.id === pen.id) || Math.random() < 0.35) continue;
       const list = this.animals.filter((a) => a.pen.id === pen.id && !a.S.roost && a.mode !== 'brood' && !a.excited && a.mode !== 'fly' && !this.inWater(a) && needOpen(a.id));
       if (!list.length) continue;
-      const a = list[Math.floor(Math.random() * list.length)];
+      // der benannte Freund wünscht sich öfter etwas (so wächst die Freundschaft, plan.md Freundschaftsstufen)
+      const friend = list.find((x) => x.name);
+      const a = friend && Math.random() < 0.6 ? friend : list[Math.floor(Math.random() * list.length)];
       // Spielen: Flusspferd nur mit Teich im Gehege
       const kinds = NEEDS.filter((k) => k !== 'play' || a.sp !== 'hippo' || a.pen.water);
       a.need = kinds[Math.floor(Math.random() * kinds.length)]; a.needT = 60;
@@ -1096,7 +1155,7 @@ export class RefugeScene extends Phaser.Scene {
   needDone(a, kind) {
     const g = this.girl, S = a.S;
     g.hold = false; g.loop = false; g.anim = 'idle'; g.frame = 0;
-    a.script = false; a.holdFrame = false; a.mode = 'idle'; a.frame = 0;
+    a.script = false; a.holdFrame = false; a.mode = 'idle'; a.frame = 0; a.joyT = 3;
     const water = this.inWater(a);
     if (kind === 'feed' && S.extra && S.extra !== 'sun' && S.extra !== 'doze') { a.anim = S.extra; a.t = rand(3, 5); }
     else if (!water && this.S[`${a.vk}-joy`]) { a.anim = 'joy'; a.t = 24 / FPS; }
@@ -1112,6 +1171,7 @@ export class RefugeScene extends Phaser.Scene {
       const cam = this.cameras.main, wv = cam.worldView;
       this.wissen.spark((a.x - wv.x) * cam.zoom, (a.y - 70 - wv.y) * cam.zoom, res.n);
       if (res.first) this.insightToast(a.sp, kind);
+      if (res.up) this.friendUp(a, res.up, res.first ? 1700 : 300);
     }
     this.time.delayedCall(res && res.first ? 1600 : 1000, () => {
       if (shouldAskName(a.sp) && this.animals.includes(a)) this.askName(a);
@@ -1290,6 +1350,78 @@ export class RefugeScene extends Phaser.Scene {
     setTimeout(() => el.classList.add('out'), 3400);
     setTimeout(() => el.remove(), 3900);
   }
+  // ---------- Freundschaftsstufen (plan.md) ----------
+  // Aufstieg: Herzen über dem Tier, neues Schild, Zettel oben wie bei einer Erkenntnis
+  friendUp(a, lv, delay = 300) {
+    this.time.delayedCall(delay, () => {
+      for (let n = 0; n < 6; n++) this.heart(a.x + rand(-14, 14), a.y - a.img.displayHeight * a.img.originY * 0.8, n * 110);
+      this.syncNames();
+      const el = document.createElement('div');
+      el.className = 'insight friend';
+      el.innerHTML = `<small>${t('friendUp', a.name, lv)} <i class="hearts">${friendHearts(lv)}</i></small><b>${t(`friendLv${lv}`, a.name)}</b>`;
+      document.getElementById('ui').append(el);
+      setTimeout(() => el.classList.add('out'), 3800);
+      setTimeout(() => el.remove(), 4300);
+    });
+  }
+  // Stufe 2: Betritt Ivy den Abschnitt, läuft der Freund zu ihr (bis ans Glas), hüpft und ruft.
+  greetFriends() {
+    for (const a of this.animals) if (a.name && a.lv >= FRIEND_GREET && !a.S.roost && a.mode !== 'brood') { a.greet = 5; a.greetDone = false; }
+  }
+  // Stufe 3: Folgt Ivy, solange sie in seinem Gehege ist (auf der Arche: an Deck). true: hat sich selbst bewegt
+  updateFriend(a, dt) {
+    if (!a.name || a.script || a.need || a.excited || a.mode === 'roost' || a.mode === 'brood' || a.mode === 'fly' || this.inWater(a)) return false;
+    if (a.joyT > 0) { a.joyT -= dt; return false; }   // freut sich gerade (Wunsch erfüllt): erst ausfreuen lassen
+    const g = this.girl, dx = g.x - a.x, dy = g.y - a.y, l = Math.hypot(dx, dy);
+    const follow = a.lv >= FRIEND_FOLLOW && (a.pen.room || (this.penOfGirl() || {}).id === a.pen.id);
+    const rest = a.S.fly ? 'idleGround' : 'idle';
+    if (a.greet > 0) {
+      a.greet -= dt;
+      if (!a.greetDone && l > 34 && !this.panelOpen && (a.S.fly ? this.flyTo(a, l) : this.stepTo(a, dx, dy, l, dt, 1.4))) return true;
+      if (!a.greetDone) this.cheer(a);
+      a.greetDone = true;
+      a.mode = 'idle'; a.anim = rest; a.back = false; a.mirror = dx < 0; a.frame += dt * FPS;
+      if (a.greet <= 0) a.t = rand(1, 3);
+      return true;
+    }
+    if (!follow) { if (a.wasFollow) { a.wasFollow = false; a.mode = 'idle'; a.t = rand(1, 3); } return false; }
+    a.wasFollow = true;
+    if (l > (a.S.fly ? 70 : 34) && !this.panelOpen && (a.S.fly ? this.flyTo(a, l) : this.stepTo(a, dx, dy, l, dt, 1.2))) return true;
+    a.mode = 'idle'; a.back = false; a.mirror = dx < 0; a.anim = rest; a.frame += dt * FPS;
+    return true;
+  }
+  // Vögel, die fliegen (Papagei): in einem Bogen neben Ivy (true: fliegt los; die Landung macht updateAnimal)
+  flyTo(a, l) {
+    const g = this.girl, k = Math.max(0, (l - 30) / l);
+    const p = { x: a.x + (g.x - a.x) * k, y: a.y + (g.y - a.y) * k };
+    for (let f = 1; f > 0.2; f -= 0.2) {
+      const q = { x: a.x + (p.x - a.x) * f, y: a.y + (p.y - a.y) * f };
+      if (dist(a, q) < 20 || !this.okFor(a, q.x, q.y)) continue;
+      a.mode = 'fly'; a.from = { x: a.x, y: a.y }; a.to = q; a.ft = 0; a.fd = Math.max(0.6, dist(a, q) / 110);
+      a.back = q.y < a.y; a.mirror = a.back ? q.x < a.x : q.x > a.x; a.frame = 0;
+      return true;
+    }
+    return false;
+  }
+  // ein Schritt auf Ivy zu (false: geht nicht weiter, z. B. am Glas)
+  stepTo(a, dx, dy, l, dt, k = 1) {
+    const v = Math.min(l - 32, Math.max(52, a.S.v * 2.2) * k * dt), nx = a.x + dx / l * v, ny = a.y + dy / l * v;
+    if (v <= 0 || !this.okFor(a, nx, ny)) return false;
+    a.x = nx; a.y = ny; a.mode = 'walk'; a.goal = { x: nx, y: ny }; a.route = null;
+    a.back = dy < -0.01 * l ? true : dy > 0.01 * l ? false : a.back;
+    a.mirror = a.back ? dx < 0 : dx > 0;
+    a.anim = a.back ? 'walkBack' : 'walk';
+    a.walkAcc += v / (((this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40) * CS / 12); a.frame = a.walkAcc;
+    return true;
+  }
+  // Freude: zwei Hüpfer, Herzen, ruft
+  cheer(a) {
+    const o = { k: 0 };
+    this.tweens.add({ targets: o, k: 2, duration: 640, onUpdate: () => { a.hop = -Math.abs(Math.sin(Math.PI * o.k)) * 8; }, onComplete: () => { a.hop = 0; } });
+    for (let n = 0; n < 3; n++) this.heart(a.x + rand(-10, 10), a.y - a.img.displayHeight * a.img.originY * 0.7, n * 140);
+    const snd = ANIMAL_SOUND[a.sp];
+    if (snd) callAt(this, snd, a);
+  }
   // Nach dem Erfüllen: Namen geben? (nur, solange die Art keinen hat; „Später“ fragt in dieser Rückkehr nicht wieder)
   askName(a) {
     markAsked(a.sp);
@@ -1344,6 +1476,264 @@ export class RefugeScene extends Phaser.Scene {
     };
     window.addEventListener('keydown', onKey, true);
     ask(); place();
+  }
+
+  // ---------- Schlüpfen (plan.md 7.0, das erste Event) ----------
+  // Beim allerersten Elefantenvogel-Ei: Nach der Landung kommt ein Forscher angerannt („Kommen Sie schnell, Ivy!“) und führt
+  // sie ins Tal (er wartet, wenn sie zurückbleibt; sie läuft selbst). Am Nest stehen schon alle Forscher und schauen zu.
+  // Kommt Ivy nah, wackelt das Ei, reißt, das Küken schlüpft; die Forscher fotografieren und jubeln, jeder bringt Wissen.
+  // Das Küken sieht Ivy zuerst (Prägung): hüpft vom Hügel, läuft zu ihr, Name, dann folgt es ihr ein Stück.
+  // Jedes weitere Ei schlüpft nur, wenn Ivy ans Nest kommt (ohne Forscher, ohne Wissen).
+  eggsReady() { return coll.animals.filter((a) => a.egg && (a.ready || (this.arrive && coll.stayN + 1 >= a.laid + 2))); }
+  hatchHere() { return this.secId === 'valley' && firstHatch() && this.eggsReady().length > 0; }
+  // Blick zu einem Punkt (wie in updateWorker)
+  faceTo(w, p) { const dx = p.x - w.x, dy = p.y - w.y; w.back = dy < 0; w.mirror = w.back ? dx > 0 : dx < 0; }
+  person(look, r, p) {
+    const w = { look, researcher: r || undefined, steps: [['do', 'idle', 999, '+x']], x: p.x, y: p.y, i: -1, t: 0, route: [], anim: 'idle', frame: Math.random() * 24,
+      walkAcc: 0, back: false, mirror: false, jy: 0, img: this.add.image(p.x, p.y, `w${look}-idle`, 0).setScale(CS / this.RES), nameTag: this.sign(p.x, p.y - NAME_Y, rName(r), 'name') };
+    this.nextStep(w);
+    this.workers.push(w);
+    return w;
+  }
+  // Plätze links und rechts vom Nest, etwas davor (dann schauen alle von hinten aufs Ei, das Foto-Bild passt), aber nie
+  // vor dem Ei: wer davor stünde, verdeckt es (Bildabstand zur Mitte mindestens 44 px). Die Seite zum Tor bleibt für Ivy frei.
+  nestSpots(n) {
+    const [nx, ny] = this.nest.tile, c = this.nest.c, gate = (this.sec.gates || []).find((G) => G.pen === this.nest.pen.id);
+    const gw = gate ? toW((gate.link[0] + gate.link[2]) / 2, (gate.link[1] + gate.link[3]) / 2) : null;
+    const cand = [];
+    for (let r = 1.6; r <= 4.2; r += 0.3) for (let k = 0; k < 24; k++) {
+      const an = k / 24 * Math.PI * 2, tx = nx + Math.cos(an) * r, ty = ny + Math.sin(an) * r, p = toW(tx, ty);
+      const dx = p.x - c.x, dy = p.y - c.y;
+      if (Math.abs(dx) < 44 || dy < 4 || dy > 70) continue;
+      if (!this.walkable(p.x, p.y) || (this.penAt(tx, ty) || {}).id !== this.nest.pen.id) continue;
+      // die Seite zum Tor (Ivys Weg) nur, wenn auf der anderen kein Platz mehr ist
+      cand.push({ tx, ty, ...p, score: Math.abs(dx) + dy * 0.6 + (gw && Math.sign(gw.x - c.x) === Math.sign(dx) ? 1000 : 0) });
+    }
+    cand.sort((u, v) => u.score - v.score);
+    const out = [];
+    for (const q of cand) {
+      if (out.some((o) => Math.hypot(o.x - q.x, (o.y - q.y) * 2) < 34)) continue;
+      out.push(q);
+      if (out.length >= n) return out;
+    }
+    while (out.length < n) out.push(out[out.length - 1] || { ...toW(nx + 2.4, ny + 0.6), tx: nx + 2.4, ty: ny + 0.6 });
+    return out;
+  }
+  setupHatch() {
+    this.spect = []; this.hatching = false;
+    if (this.hatchHere() && this.nest) {
+      const g = guideR(), others = team().filter((r) => r !== g), spots = this.nestSpots(others.length + 1), egg = this.nest.c;
+      others.forEach((r, i) => { const w = this.person(lookOf(this.art, r), r, spots[i]); w.anim = 'idleBack'; this.faceTo(w, egg); w.nameTag.setVisible(false); this.spect.push(w); });
+      this.guideSpot = spots[others.length];
+      // Weiterspielen mitten im Event: der Bote steht schon am Nest
+      if (!HATCH.lead) { const w = this.person(g ? lookOf(this.art, g) : 'keeper', g, this.guideSpot); w.anim = 'idleBack'; this.faceTo(w, egg); w.nameTag.setVisible(false); this.spect.push(w); }
+    }
+    if (!HATCH.lead) return;
+    if (this.secId === 'valley' && this.hatchHere()) {
+      const door = this.from && this.sec.doors.find((d) => d.to === this.from);
+      this.spawnGuide(toW(...(door ? door.spawn : this.sec.start)), 'lead', this.guideSpot);
+    } else if (this.secId === 'ledge') {
+      const d = this.sec.doors.find((q) => q.to === 'valley');
+      this.spawnGuide(toW(d.spawn[0] + 0.8, d.spawn[1]), 'lead', toW((d.zone[0] + d.zone[2]) / 2, (d.zone[1] + d.zone[3]) / 2));
+    } else if (!this.hatchHere() && this.secId === 'valley') HATCH.lead = false;
+  }
+  spawnGuide(p, mode, goal) {
+    const r = guideR(), w = this.person(r ? lookOf(this.art, r) : 'keeper', r, p);
+    w.guide = true; w.mode = mode; w.goal = goal; w.route = mode === 'lead' ? this.findPath(w, goal) || [goal] : [];
+    this.guideW = w;
+    if (mode === 'lead') this.say(w, '!', 0);
+    return w;
+  }
+  // Landung, alle Tafeln zu: der Bote kommt aus der Tür zum Tal zu Ivy
+  callGuide() {
+    if (this.secId !== 'ledge' || HATCH.lead || this.guideW) return;
+    HATCH.lead = true;
+    const d = this.sec.doors.find((q) => q.to === 'valley'), g = this.girl;
+    const w = this.spawnGuide(toW(...d.spawn), 'come', toW((d.zone[0] + d.zone[2]) / 2, (d.zone[1] + d.zone[3]) / 2));
+    const near = { x: g.x + (w.x < g.x ? -34 : 34), y: g.y + 6 };
+    w.route = this.findPath(w, near) || [near];
+  }
+  // Sprechblase über dem Kopf; '!' bleibt (ms 0), bis die nächste kommt
+  say(w, text, ms = 4200) {
+    if (w.bub) w.bub.destroy();
+    const big = text === '!';
+    w.bub = this.add.text(w.x, w.y, text, { fontFamily: 'Bahnschrift, Barlow, Segoe UI, sans-serif', fontStyle: 'bold', resolution: 4,
+      fontSize: big ? '15px' : '11px', color: '#2C3A44', backgroundColor: '#FFF7EA', padding: { x: big ? 7 : 7, y: big ? 2 : 4 },
+      wordWrap: { width: 150 }, align: 'center' }).setOrigin(0.5, 1).setDepth(D.front + 12);
+    w.bub.bob = big;
+    if (ms) { const b = w.bub; this.time.delayedCall(ms, () => { if (w.bub === b) { b.destroy(); w.bub = null; if (w.mode === 'lead') this.say(w, '!', 0); } }); }
+  }
+  // ein Schritt des Boten zu goal; true, wenn er da ist
+  guideStep(w, goal, dt, v = 58) {
+    const dx = goal.x - w.x, dy = goal.y - w.y, d = Math.hypot(dx, dy), st = Math.min(d, v * dt);
+    if (d > 0.01) {
+      w.x += dx / d * st; w.y += dy / d * st;
+      w.back = dy < -0.05 * d ? true : dy > 0.05 * d ? false : w.back;
+      if (Math.abs(dx) > 0.05 * d) w.mirror = w.back ? dx > 0 : dx < 0;
+      w.anim = w.back ? 'walkBack' : 'walk';
+      w.walkAcc += st / (this.art.figs.worker.TRAVEL * CS / 12); w.frame = w.walkAcc;
+      const sn = Math.floor(w.walkAcc / 6);
+      if (sn !== w.stepN) { w.stepN = sn; stepAt(this, this.ground, w); }
+    }
+    return d - st < 0.5;
+  }
+  guideIdle(w, dt) { w.anim = w.back ? 'idleBack' : 'idle'; w.frame += dt * FPS; }
+  updateGuide(w, dt) {
+    const g = this.girl;
+    if (w.mode === 'gone') return;
+    if (w.mode === 'watch') { w.frame += dt * FPS; return; }
+    if (w.mode === 'come') {
+      if (w.route.length) { if (this.guideStep(w, w.route[0], dt, 70)) w.route.shift(); return; }
+      // bei Ivy: rufen, kurz warten, dann vorausgehen
+      w.mode = 'call'; this.faceTo(w, g); this.say(w, t('hatchCall'), 3600);
+      this.time.delayedCall(2600, () => { w.mode = 'lead'; w.route = this.findPath(w, w.goal) || [w.goal]; });
+    }
+    if (w.mode === 'call') { this.guideIdle(w, dt); return; }
+    // vorausgehen; bleibt Ivy zurück, wartet er und schaut zu ihr
+    const far = dist(w, g) > 170;
+    if (!w.route.length) {
+      if (this.secId === 'ledge') {
+        if (dist(w, g) < 120) { w.mode = 'gone'; w.img.setVisible(false); w.nameTag.setVisible(false); if (w.bub) { w.bub.destroy(); w.bub = null; } }
+        else { this.faceTo(w, g); this.guideIdle(w, dt); }
+      } else {   // am Nest angekommen: schaut mit zu
+        w.mode = 'watch'; w.anim = 'idleBack'; this.faceTo(w, this.nest.c); w.nameTag.setVisible(false); this.spect.push(w);
+        if (w.bub) { w.bub.destroy(); w.bub = null; }
+      }
+      return;
+    }
+    if (far) { this.faceTo(w, g); this.guideIdle(w, dt); return; }
+    if (this.guideStep(w, w.route[0], dt)) w.route.shift();
+  }
+  // Ivy nah am Nest: die Eier, die so weit sind, schlüpfen
+  checkHatch() {
+    if (this.hatching || this.panelOpen || this.leaving || !this.eggImgs || !this.eggImgs.some((e) => e.ready)) return;
+    const pen = this.penOfGirl();
+    if (!pen || pen.id !== this.nest.pen.id) return;
+    const { tx, ty } = toT(this.girl.x, this.girl.y);
+    if (Math.hypot(tx - this.nest.tile[0], ty - this.nest.tile[1]) < 3.3) this.hatch();
+  }
+  tw(cfg) { return new Promise((r) => this.tweens.add({ ...cfg, onComplete: r })); }
+  async hatch() {
+    this.hatching = true;
+    HATCH.lead = false;
+    const g = this.girl, first = firstHatch(), people = this.spect.slice();
+    // Ivy war schneller als ihr Bote: er bleibt stehen und schaut von dort zu
+    const gw = this.guideW;
+    if (gw && gw.guide && gw.mode !== 'gone' && !people.includes(gw)) {
+      gw.route = []; gw.mode = 'watch'; this.faceTo(gw, this.nest.c); people.push(gw);
+      if (gw.bub) { gw.bub.destroy(); gw.bub = null; }
+    }
+    this.panelOpen = true; this.target = null; this.route = []; setAction(null); clearRadio();
+    this.faceTo(g, this.nest.c); g.anim = g.back ? 'idleBack' : 'idle';
+    // alle zücken Kamera und Notizblock
+    people.forEach((w, i) => {
+      const a = ['photoBack', 'noteBack', 'binoBack'][i % 3];
+      w.anim = w.back && this.S[`w${w.look}-${a}`] ? a : w.back ? 'idleBack' : 'idle'; w.frame = Math.random() * 10;
+    });
+    const born = [];
+    for (const e of this.eggImgs.filter((q) => q.ready)) {
+      await this.wait(700);
+      const img = e.img, cr = this.add.graphics().setDepth(e.depth + 1);
+      const ch = img.displayHeight, cy = img.y - ch * img.originY + ch * 0.45;
+      const crack = (pts) => { cr.lineStyle(1.6, 0x5A4632, 1).strokePoints(pts.map(([x, y]) => ({ x: e.x + x, y: cy + y })), false); };
+      // dreimal wackeln, jedes Mal stärker; dazwischen Risse
+      for (const [k, deg] of [[0, 6], [1, 10], [2, 15]]) {
+        await this.tw({ targets: img, angle: { from: -deg, to: deg }, duration: 90 + k * 10, yoyo: true, repeat: 2 + k, ease: 'Sine.inOut' });
+        img.angle = 0;
+        if (k === 0) crack([[-5, -2], [-2, 1], [1, -2], [3, 1]]);
+        if (k === 1) crack([[3, 1], [6, -2], [8, 1], [9, -1]]);
+        if (k === 1) crack([[-5, -2], [-7, 1], [-9, -1]]);
+        await this.wait(k === 2 ? 150 : 650);
+      }
+      // aufplatzen: Schalensplitter fliegen, das Küken ist da
+      sfx('pop', { vol: 0.9 });
+      cr.destroy(); img.destroy();
+      for (let n = 0; n < 9; n++) {
+        const sh = this.add.graphics().fillStyle(n % 3 ? 0xE9DDC0 : 0xD6C59E, 1).fillTriangle(-2.2, 1.5, 2.2, 1.5, rand(-1.5, 1.5), -2.5);
+        sh.setPosition(e.x, cy).setDepth(e.depth + 2).setRotation(rand(0, 6));
+        const vx = rand(-34, 34), up = rand(14, 30), down = this.nest.H + rand(4, 14), o = { k: 0 };
+        this.tweens.add({ targets: o, k: 1, duration: 650, onUpdate: () => { sh.x = e.x + vx * o.k; sh.y = cy - up * Math.sin(Math.PI * o.k * 0.75) + down * o.k * o.k; sh.rotation += 0.15; } });
+        this.tweens.add({ targets: sh, alpha: 0, delay: 1200, duration: 700, onComplete: () => sh.destroy() });
+      }
+      const half = this.add.graphics().fillStyle(0xF1E6CC, 1).slice(0, 0, 9, 0, Math.PI, false).fillPath().lineStyle(1.4, 0x5A4632, 1)
+        .strokePoints([{ x: -9, y: 0 }, { x: -6, y: -3 }, { x: -3, y: 0 }, { x: 0, y: -3 }, { x: 3, y: 0 }, { x: 6, y: -3 }, { x: 9, y: 0 }], false);
+      half.setPosition(e.x, e.y - this.nest.H - 2).setDepth(e.depth - 1);
+      this.tweens.add({ targets: half, alpha: 0, delay: 9000, duration: 1500, onComplete: () => half.destroy() });
+      const c = hatchEgg(e.id);
+      e.ready = false;
+      const a = this.makeAnimal({ id: c.id, name: c.name, sp: 'ebchick', pen: this.nest.pen, vk: 'ebchick', size: 1 }, { x: e.x, y: e.y });
+      a.hop = -this.nest.H; a.script = true; a.back = false; a.mirror = g.x < e.x; a.anim = 'joy';
+      const sc = a.img.scaleX;
+      a.img.setScale(sc * 0.55);
+      this.tweens.add({ targets: a.img, scaleX: sc, scaleY: sc, duration: 420, ease: 'Back.out' });
+      this.animals.push(a);
+      sfx('ebird', { vol: 0.35, detune: 1200 });
+      for (let n = 0; n < 3; n++) this.heart(e.x + rand(-10, 10), e.y - this.nest.H - 30, 200 + n * 160);
+      born.push(a);
+      await this.playOnce(a, 'joy');
+      a.holdFrame = false;
+    }
+    this.eggImgs = this.eggImgs.filter((q) => q.img.active);
+    // Jubel: jeder Forscher hüpft und bringt Wissen (Fachgebiet Vögel doppelt)
+    if (first && people.length) {
+      let sum = 0;
+      const cam = this.cameras.main, wv = cam.worldView;
+      people.forEach((w, i) => {
+        const n = w.researcher && w.researcher.field === FIELD.ebchick ? 4 : 2;
+        sum += n;
+        w.anim = w.back ? 'idleBack' : 'idle';
+        this.tweens.add({ targets: w, jy: -8, duration: 150, yoyo: true, repeat: 2, delay: i * 90, ease: 'Sine.out' });
+        this.time.delayedCall(500 + i * 260, () => this.wissen.spark((w.x - wv.x) * cam.zoom, (w.y - 110 - wv.y) * cam.zoom, n));
+      });
+      gainWissen(sum);
+    }
+    await this.wait(500);
+    this.panelOpen = false;
+    // Prägung: hüpft vom Hügel und läuft zu Ivy, das Erste, was es sieht
+    for (const a of born) {
+      const toward = Math.atan2(g.y - a.y, g.x - a.x), q = this.spotNear(a, { x: a.x, y: a.y }, 34, 48, toward) || { x: a.x + 30, y: a.y + 14 };
+      const from = { x: a.x, y: a.y, h: a.hop }, o = { k: 0 };
+      a.anim = 'idle'; a.mirror = q.x < a.x;
+      await this.tw({ targets: o, k: 1, duration: 480, onUpdate: () => { a.x = from.x + (q.x - from.x) * o.k; a.y = from.y + (q.y - from.y) * o.k; a.hop = from.h * (1 - o.k) - Math.sin(Math.PI * o.k) * 14; } });
+      a.hop = 0;
+      a.follow = 9; a.followName = born.length === 1 || a === born[0];
+    }
+    // die Zuschauer gehen nach einer Weile wieder an ihre Arbeit
+    this.time.delayedCall(3500, () => {
+      for (const w of people) {
+        if (!this.scene.isActive()) return;
+        w.guide = false; w.mode = null; w.nameTag.setVisible(true);
+        if (w.researcher && this.sec.study && this.sec.study.length) { w.steps = [['do', 'idle', 0.1, '+x']]; w.i = 0; this.nextStep(w); }
+        else { const d = this.sec.doors.find((q) => q.to === 'ledge'); w.steps = [['go', ...d.spawn], ['away', 9999]]; w.i = -1; this.nextStep(w); }
+      }
+      this.spect = [];
+    });
+    this.hatching = false;
+  }
+  // Prägung: das Küken läuft Ivy ein Stück hinterher (nur im Gehege); beim ersten Ankommen fragt Ivy nach einem Namen
+  followIvy(a, dt) {
+    const g = this.girl;
+    if ((this.penOfGirl() || {}).id !== a.pen.id) a.follow = 0.01;
+    if (!this.panelOpen) a.follow = Math.max(0, a.follow - dt);
+    if (!a.follow) { a.script = false; a.mode = 'idle'; a.t = 2; a.anim = 'idle'; a.frame = 0; return; }
+    const dx = g.x - a.x, dy = g.y - a.y, l = Math.hypot(dx, dy);
+    if (l > 30 && !this.panelOpen) {
+      const v = Math.min(l - 28, 52 * dt), nx = a.x + dx / l * v, ny = a.y + dy / l * v;
+      if (this.okFor(a, nx, ny)) {
+        a.x = nx; a.y = ny;
+        a.back = dy < -0.01 * l ? true : dy > 0.01 * l ? false : a.back;
+        a.mirror = a.back ? dx < 0 : dx > 0;
+        a.anim = a.back ? 'walkBack' : 'walk';
+        a.walkAcc += v / (((this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40) * CS / 12); a.frame = a.walkAcc;
+        return;
+      }
+    }
+    a.back = false; a.mirror = dx < 0; a.anim = 'idle'; a.frame += dt * FPS;
+    if (a.followName && l <= 34) {
+      a.followName = false;
+      for (let n = 0; n < 3; n++) this.heart(a.x + rand(-8, 8), a.y - 30, n * 150);
+      if (shouldAskName(a.sp)) { this.panelOpen = true; this.target = null; setAction(null); this.askName(a); }
+    }
   }
 
   // ---------- Ankunft (plan.md 7.0, Schritt 5) ----------
@@ -1477,10 +1867,11 @@ export class RefugeScene extends Phaser.Scene {
   // Namen nach dem Benennen: Schilder über den Tieren neu
   syncNames() {
     for (const a of this.animals) {
-      const c = coll.animals.find((x) => x.id === a.id), n = c && c.name;
-      if (n === a.name) continue;
+      const c = coll.animals.find((x) => x.id === a.id), n = c && c.name, lv = friendLevel(c);
+      if (n === a.name && lv === (a.lv || 0)) continue;
       if (a.nameTag) a.nameTag.destroy();
-      a.name = n; a.nameTag = n ? this.sign(a.x, a.y, n, 'name') : null;
+      a.name = n; a.lv = lv; a.nameTag = this.friendTag(n, lv);
+      if (a.nameTag) a.nameTag.setPosition(a.x, a.y);
     }
   }
   // Zurück von einer Expedition: erst über die neuen Tiere entscheiden (behalten oder abgeben)
@@ -1494,6 +1885,7 @@ export class RefugeScene extends Phaser.Scene {
       const tell = () => {
         if (endling && tellOnce('endlingArrived')) radio(t('endlingArrived'));   // erster Endling: +1 Forscherplatz
         this.tellLevelUps();
+        if (this.hatchCall) this.time.delayedCall(1800, () => this.callGuide());
       };
       // durch die Abgaben kam ein neuer Brief: gleich danach die Pinnwand, damit man ihn nicht vergisst (Andre);
       // Prof. Noahs Ansagen erst, wenn sie zu ist

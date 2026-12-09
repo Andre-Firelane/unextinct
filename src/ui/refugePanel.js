@@ -11,7 +11,7 @@ import { t, LANG } from '../text.js';
 import { ICONS } from './icons.js';
 import { confirmBox } from './confirm.js';
 import { coll, ensureVariants, POINTS, FAME, crewBoni, speciesValue, traitValue, byId, rById, usedPoints, ownerOf, fits,
-  assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint } from '../collection.js';
+  assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint, friendLevel, friendHearts, friendNext, FRIEND_ARK } from '../collection.js';
 import { tankSize } from '../expedition.js';
 import { lookIndex, R_LOOKS } from '../looks.js';
 
@@ -52,7 +52,7 @@ function cardHtml(a, better = false, ark = false) {
     ${better ? `<span class="better" title="${t('betterTip')}">▲ ${t('better')}</span>` : ''}
     ${owner ? `<span class="who">${t('withR', short(owner))}</span>` : ark && coll.arrivals.includes(a.id) ? `<span class="who fresh">${t('freshTag')}</span>` : ''}
     <span class="pic"><img src="${iconSrc(a)}" alt="" draggable="false">${a.tier !== 'normal' ? '<i class="star">★</i>' : ''}</span>
-    <span class="nm">${a.name ? `${esc(a.name)} <small>· ${animalName(a)}</small>` : animalName(a)}</span>
+    <span class="nm">${a.name ? `${esc(a.name)} <i class="fh${friendLevel(a) >= FRIEND_ARK ? ' gold' : ''}" title="${t('friendUp', esc(a.name), friendLevel(a))}">${friendHearts(friendLevel(a))}</i> <small>· ${animalName(a)}</small>` : animalName(a)}</span>
     ${a.tier !== 'normal' ? `<span class="tier">${t(a.tier === 'epic' ? 'tierEpic' : 'tierRare')}</span>` : ''}
     ${sb}
     ${traits ? `<ul class="tr">${traits}</ul>` : ''}
@@ -75,6 +75,9 @@ function summary(b, ark = false) {
   if (b.gentleEvery) add('sumGentle', b.gentleEvery);
   if (b.completePlus) add('sumComplete', b.completePlus);
   if (b.rarePlus || b.epicPlus) add('sumRadiant', b.rarePlus, b.epicPlus);
+  if (b.clueBoth) add('sumClueBoth', Math.round(b.clueBoth * 100), b.clueStart);
+  if (b.warmKeep) add('sumWarm', b.warmKeep, b.warmPlus);
+  if (b.riverJump) add('sumRiver', b.riverJump);
   // an Bord: statt der Tankgröße (zählt erst beim nächsten Aufbruch) die Lichtung, ab der die Boni gelten
   return `<div class="tk">${ICONS.energy}<b>${ark ? t('crewFrom') : t('sumTank', tankSize(b))}</b></div>
     ${L.length ? `<ul>${L.join('')}</ul>` : `<p class="none">${t('sumNone')}</p>`}`;
@@ -443,7 +446,7 @@ export function openSpecies(sp, onBack) {
   // Benennen: nur ein Tier je Art (Andre); ist eins benannt, haben die anderen keinen Knopf dafür
   const nameRow = (a, named) => editing === a.id
     ? `<div class="kg nmrow"><input class="nmin" maxlength="${NAME_MAX}" value="${esc(a.name || randomName(a.sp))}" placeholder="${t('namePh')}" spellcheck="false"><button class="dice" title="${t('nameDice')}" aria-label="${t('nameDice')}">${ICONS.dice}</button><button class="nmok">${t('nameOk')}</button></div>`
-    : `<div class="kg">${!named || named === a ? `<button class="nmb" data-n="${a.id}">${t(a.name ? 'rename' : 'nameIt')}</button>` : ''}${isEndling(a) ? '' : `<button class="give" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button>`}</div>`;
+    : `${a.name ? `<div class="fnext">${friendNext(a) === null ? t('friendMax') : t('friendNext', friendNext(a))}</div>` : ''}<div class="kg">${!named || named === a ? `<button class="nmb" data-n="${a.id}">${t(a.name ? 'rename' : 'nameIt')}</button>` : ''}${isEndling(a) ? '' : `<button class="give" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button>`}</div>`;
   const render = () => {
     const shown = new Set(shownOf(sp).map((a) => a.id)), named = namedOf(sp);
     const all = sorted(coll.animals.filter((a) => a.sp === sp)), list = [...all.filter((a) => shown.has(a.id)), ...all.filter((a) => !shown.has(a.id))];   // erst die im Gehege

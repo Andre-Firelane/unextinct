@@ -7,7 +7,7 @@
 // „Nochmal spielen“ behält Boni und Würfel (so sieht man auch die Stufe II), Neuladen fängt von vorn an.
 // Jede Karte bekommt testweise eine Kapsel (nach dem ersten geretteten Tier).
 import { t } from './text.js';
-import { companion } from './collection.js';
+import { companion, buddyLevel } from './collection.js';
 
 export const REROLLS = 2;
 export const MAX_LEVEL = 2;
@@ -36,7 +36,9 @@ export function take(id) {
 
 // 3 Karten: { id, lv } (lv = Stufe, die man bekommt). tools: freigeschaltete Werkzeuge.
 export function rollCards(tools, n = 3) {
-  const ok = Object.keys(BONI).filter((id) => level(id) < MAX_LEVEL && (!BONI[id].tool || tools.includes(BONI[id].tool)));
+  // Papagei auf Stufe 3 zeigt die Tiere ohnehin immer: sein Boost wäre wertlos
+  const useless = (id) => id === 'robo' && companion() !== 'dog' && buddyLevel('parrot') >= 3;
+  const ok = Object.keys(BONI).filter((id) => level(id) < MAX_LEVEL && !useless(id) && (!BONI[id].tool || tools.includes(BONI[id].tool)));
   const owned = ok.filter((id) => level(id) > 0);
   const fresh = ok.filter((id) => level(id) === 0);
   const pick = (list) => {

@@ -1,0 +1,372 @@
+// Angeln (plan.md 5.7), eine Nebensache: auf jeder Lichtung gibt es Fische. Mechanik wie im Zoo-Spiel: Schatten im Wasser,
+// groß (ein Fisch) oder klein (Schwarm aus 2–3); der Schatten verrät nur die Größe. Art und Seltenheit werden erst beim
+// Fang gewürfelt (Andre, 9. Dezember 2026), eine Meldung zeigt Name und Seltenheit (src/ui/fishToast.js). Keine Geschicklichkeit: Ivy wirft die Blasenangel (Werkzeug „rod“)
+// zum nächsten Schatten aus, ein Fisch schwimmt zur Köderkapsel, die Pose zuckt, „!“, dann hat man BITE_T Sekunden;
+// zu spät heißt nur: der Fisch ist weg. Beißt er, umhüllt ihn eine Wasserblase und Ivy holt sie ein.
+// Häufige Fische (heutige Arten) werden vermessen (Größe, Rekord) und freigelassen. Seltene und sehr seltene (ausgestorbene)
+// nimmt Ivy mit: ihre Blase schwebt hinter ihr her und fährt mit dem Aufzug nach oben (Aquarium der Arche, ohne Grenze,
+// später das große Aquarium in der Zuflucht). Fische sind endlich: jede Lichtung hat SHADOWS Schatten, es kommt nichts nach.
+// Kein Müll. Wissen: erster Fang einer Art +1, selten +2, sehr selten +4 (src/collection.js, fishResult).
+// Fisch-Pool je Gewässer: Fluss (Kacheln mit Strömung, isl.flow) oder Meer/Lagune (alles andere Wasser).
+// Schatten, Schnur und Blasen mit Flächen gezeichnet; den Fisch in der Blase zeigt ein Bild (fish-<id>, stil-tests/fische.cjs).
+// Offen: Ivys Angel-Pose, sehr seltene Fische (die Stufe gibt es, Arten noch nicht).
+import { t as t2 } from './text.js';
+
+export const REACH = 175;                // so weit wirft Ivy (Weltpixel, Abstand zum Schatten)
+export const BITE_T = 2.8;               // so lange zuckt die Pose, bevor der Fisch weg ist
+const CAST_T = 0.55;                     // Flug der Pose
+const WAIT = [1.4, 3.6];                 // bis ein Fisch beißt (Sekunden)
+const REEL_T = 1.0;                      // Blase kommt zu Ivy
+const SHOW_T = 1.5;                      // Ivy hält die Blase hoch (vermessen)
+const SHADOWS = [3, 5];                  // Schatten je Lichtung
+const BIG_SHARE = 0.45;                  // so viele Schatten sind groß (ein Fisch), die anderen Schwärme
+const RARITY = { common: 82, rare: 15, veryRare: 3 };   // Gewichte; fehlt eine Stufe im Pool (Schwärme haben kein „sehr selten“), eine Stufe tiefer
+
+// Arten: pool (reef = Meer und Lagune, river = Fluss), tier, big (großer Schatten, allein) oder Schwarm, cm (Größe),
+// col/colD: Farbe des Umrisses in der Blase. Fische aus plan.md 5.7 (Spielspaß vor Genauigkeit).
+export const TIERS = ['common', 'rare', 'veryRare'];
+export const FISH = {
+  parrotfish: { pool: 'reef', tier: 'common', big: true, cm: [25, 60], col: 0x4FB3A0, colD: 0x2E7C74 },
+  surgeonfish: { pool: 'reef', tier: 'common', big: false, cm: [15, 35], col: 0x4F8FD6, colD: 0x2D5479 },
+  damselfish: { pool: 'reef', tier: 'common', big: false, cm: [5, 12], col: 0xE8B84E, colD: 0xC89436 },
+  coelacanth: { pool: 'reef', tier: 'rare', big: true, cm: [120, 190], col: 0x3F6E9A, colD: 0x2D5479, extinct: true },
+  dapedium: { pool: 'reef', tier: 'rare', big: false, cm: [20, 40], col: 0x6A7FA8, colD: 0x46597E, extinct: true },   // Schuppenfisch der Jurazeit
+  eel: { pool: 'river', tier: 'common', big: true, cm: [40, 110], col: 0x6E7A5A, colD: 0x4E5A3E, long: true },
+  goby: { pool: 'river', tier: 'common', big: false, cm: [4, 10], col: 0xB9A27A, colD: 0x8E7A56 },
+  lungfish: { pool: 'river', tier: 'rare', big: true, cm: [80, 140], col: 0x7A6A55, colD: 0x56493A, extinct: true },
+  bothriolepis: { pool: 'river', tier: 'rare', big: false, cm: [20, 35], col: 0x9A8A62, colD: 0x6E6244, extinct: true },   // Panzerfisch
+  // super selten (Andre, 9. Dezember 2026: 2 je Biom, je Meer und Fluss), nur aus großen Schatten
+  helicoprion: { pool: 'reef', tier: 'veryRare', big: true, cm: [240, 340], col: 0x5E7F96, colD: 0x3F5E74, extinct: true },   // Kreissägenhai
+  hyneria: { pool: 'river', tier: 'veryRare', big: true, cm: [200, 290], col: 0x6E7A4E, colD: 0x4E5A38, extinct: true },
+};
+// Seltenheitsfarben wie überall: normal grün, selten blau, episch (sehr selten) lila
+const TIER_COL = { common: 0x4FAE5E, rare: 0x4F8FD6, veryRare: 0x9A6FD0 };
+export const TIER_HEX = { common: '#4FAE5E', rare: '#4F8FD6', veryRare: '#9A6FD0' };
+export const keeps = (id) => FISH[id].tier !== 'common';
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+function rollTier() {
+  let r = Math.random() * (RARITY.common + RARITY.rare + RARITY.veryRare);
+  for (const k of ['common', 'rare', 'veryRare']) if ((r -= RARITY[k]) < 0) return k;
+  return 'common';
+}
+// Beim Fang: erst die Seltenheit, dann eine Art des Pools in der Größe des Schattens; gibt es keine, eine Stufe tiefer
+export function rollCatch(pool, big) {
+  const of = (tr) => Object.keys(FISH).filter((id) => FISH[id].pool === pool && FISH[id].tier === tr && FISH[id].big === big);
+  let k = TIERS.indexOf(rollTier());
+  while (k > 0 && !of(TIERS[k]).length) k--;
+  const list = of(TIERS[k]);
+  return list.length ? pick(list) : pick(Object.keys(FISH).filter((id) => FISH[id].pool === pool && FISH[id].tier === 'common'));
+}
+const sizeOf = (id) => Math.round(rnd(...FISH[id].cm));
+
+export class Fishing {
+  // scene: ClearingScene (onLand, walkable, inLift, girl, time_); CS: Figurengröße
+  constructor(scene, CS) {
+    this.s = scene;
+    this.CS = CS;
+    this.shadows = [];
+    this.kept = [];                      // mitgenommene Blasen { id, cm, x, y }
+    this.caught = [];                    // alle Fänge dieser Lichtung { id, cm, kept }
+    this.state = null;                   // null | cast | wait | bite | reel | show | miss
+    this.g = scene.add.graphics().setDepth(-9.5e4);       // Schatten (über dem Boden, unter allem anderen)
+    this.fx = scene.add.graphics().setDepth(9.03e4);      // Schnur, Pose, Wasser der Blasen
+    this.fxTop = scene.add.graphics().setDepth(9.032e4);  // Rand und Glanz der Blasen (über dem Fischbild)
+    this.imgs = [];                                        // Fischbilder in den Blasen (Vorrat)
+    this.tags = [];
+    this.place();
+  }
+
+  // Schatten verteilen: Wasserkacheln knapp vor dem Ufer (keine Landkachel direkt daneben, sonst liegt der Schatten unter der
+  // Uferkante; ein begehbares Landstück in 2–3 Kacheln), nicht an der Plattform,
+  // mit Abstand zueinander
+  place() {
+    const s = this.s, N = s.N, land = s.land;
+    const isl = s.isl, river = new Set((isl.flow || []).map((f) => `${f.x},${f.y}`));
+    const at = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 + 16 });
+    const cands = [];
+    for (let tx = 1; tx < N - 1; tx++) for (let ty = 1; ty < N - 1; ty++) {   // Rand ausgelassen (Nachbarn immer gültig)
+      if (land[tx * N + ty] === 1) continue;
+      const p = at(tx, ty);
+      if (s.inLift(p, 2.2)) continue;
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
+      const inRiver = river.has(`${p.x},${p.y}`);   // der Fluss ist schmal: dort auch direkt am Ufer
+      if (!inRiver && dirs.some(([dx, dy]) => land[(tx + dx) * N + ty + dy] === 1)) continue;
+      let shore = null;
+      for (let r = inRiver ? 1 : 2; r <= 3 && !shore; r++) for (const [dx, dy] of [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r], [r, -r], [-r, r]]) {
+        const i = tx + dx, j = ty + dy;
+        if (i < 0 || j < 0 || i >= N || j >= N || land[i * N + j] !== 1) continue;
+        const q = at(i, j);
+        if (s.walkable(q.x, q.y)) { shore = q; break; }
+      }
+      if (shore) cands.push({ ...p, shore, pool: inRiver ? 'river' : 'reef' });
+    }
+    const n = SHADOWS[0] + Math.floor(Math.random() * (SHADOWS[1] - SHADOWS[0] + 1));
+    const chosen = [];
+    for (let k = 0; k < 60 && chosen.length < n && cands.length; k++) {
+      const c = cands.splice(Math.floor(Math.random() * cands.length), 1)[0];
+      if (chosen.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 220)) continue;
+      chosen.push(c);
+    }
+    for (const c of chosen) {
+      const big = Math.random() < BIG_SHARE, n = big ? 1 : 2 + Math.floor(Math.random() * 2);
+      this.shadows.push({ home: { x: c.x, y: c.y }, x: c.x, y: c.y, pool: c.pool, big, n,
+        dir: Math.random() * Math.PI * 2, goal: null, t: 0, alpha: 0, gone: false,
+        mates: big ? [] : Array.from({ length: n }, (_, i) => ({ a: (i / n) * Math.PI * 2, r: 9 + i * 3 })) });
+    }
+  }
+
+  // nächster Schatten in Wurfweite (Ivy muss an Land stehen)
+  near(g) {
+    if (this.state || !this.s.onLand(g.x, g.y)) return null;
+    let best = null, bd = REACH;
+    for (const sh of this.shadows) {
+      if (sh.gone || !sh.n) continue;
+      const d = Math.hypot(sh.x - g.x, (sh.y - g.y) * 1.4);
+      if (d < bd) { bd = d; best = sh; }
+    }
+    return best;
+  }
+  busy() { return !!this.state; }
+  // Aktionskarte: was E gerade tut
+  action() {
+    if (this.state === 'bite') return { label: 'actReel', active: true, icon: 'rod' };
+    if (this.state === 'cast' || this.state === 'wait') return { label: 'actFishWait', active: false, icon: 'rod' };
+    if (this.state) return null;
+    return this.near(this.s.girl) ? { label: 'actCast', active: true, icon: 'rod' } : { label: 'actNoFish', active: false, icon: 'rod' };
+  }
+
+  // E gedrückt: auswerfen oder (wenn es zuckt) einholen
+  press() {
+    const g = this.s.girl;
+    if (this.state === 'bite') { this.state = 'reel'; this.t = 0; this.bubbleFrom = { x: this.bob.x, y: this.bob.y }; return true; }
+    if (this.state) return false;
+    const sh = this.near(g);
+    if (!sh) return false;
+    // Pose landet ein Stück vor dem Schatten (auf Ivys Seite), im Wasser
+    const d = Math.hypot(sh.x - g.x, sh.y - g.y) || 1;
+    let bx = sh.x - (sh.x - g.x) / d * 16, by = sh.y - (sh.y - g.y) / d * 8;
+    if (this.s.onLand(bx, by)) { bx = sh.x; by = sh.y; }
+    this.sh = sh;
+    this.bob = { x: bx, y: by, from: this.tip() };
+    this.state = 'cast'; this.t = 0;
+    g.back = by < g.y - 4; g.mirror = g.back ? bx > g.x : bx < g.x;
+    return true;
+  }
+  // Ivy bewegt sich: Schnur einholen (vor dem Biss verliert man nichts; beim Zucken ist der Fisch dann weg)
+  cancel() {
+    if (!this.state || this.state === 'reel' || this.state === 'show') return;
+    if (this.state === 'bite') this.lose();
+    this.state = null; this.sh = null; this.bob = null;
+  }
+  lose() {
+    const sh = this.sh;
+    sh.n--;
+    if (sh.mates.length) sh.mates.pop();
+    sh.flee = 1.2;                       // der Schatten huscht kurz weg
+    this.tag(t2('fishGone'), this.bob.x, this.bob.y - 10, '#2C3A44');
+  }
+
+  // Spitze der Angel: in den Angel-Bildern (girl-fish*, Pose B) steht sie je Bild im Bogen (tips), sonst schräg aus der Hand
+  tip() {
+    const g = this.s.girl, CS = this.CS, side = g.back ? (g.mirror ? 1 : -1) : (g.mirror ? -1 : 1);
+    const sh = this.s.S[`girl-${g.anim}`], tp = sh && sh.tips && sh.tips[((Math.floor(g.frame) % sh.N) + sh.N) % sh.N];
+    if (tp) return { x: g.x + (g.mirror ? -tp[0] : tp[0]) * CS, y: g.y + tp[1] * CS, sprite: true, side };
+    return { x: g.x + side * 30 * CS, y: g.y - (g.back ? 60 : 56) * CS, hand: { x: g.x + side * 9 * CS, y: g.y - 30 * CS }, side };
+  }
+
+  // Ivys Bild beim Angeln (aus idleGirl, nur wenn sie steht): Auswerfen und Einholen einmal, Warten und Biss als Schleife,
+  // beim Zeigen bleibt die Angel oben. false: kein Angeln, sie steht normal
+  pose(g, dt) {
+    const st = this.state;
+    if (!st) return false;
+    const B = g.back ? 'Back' : '', set = (a) => { if (g.anim !== a) { g.anim = a; g.frame = 0; } };
+    if (st === 'cast') { set('fishCast' + B); g.frame = Math.min(13, this.t * 25); }
+    else if (st === 'reel') { set('fishReel' + B); g.frame = Math.min(23, this.t / REEL_T * 24); }
+    else if (st === 'show') { set('fishReel' + B); g.frame = 23; }
+    else if (st === 'bite') { set('fishBite' + B); g.frame += dt * 25; }
+    else { set('fishWait' + B); g.frame += dt * 25; }
+    return true;
+  }
+
+  update(dt, held) {
+    const s = this.s;
+    // Schatten ziehen langsam um ihren Platz, nur im Wasser; frisch eingeblendet
+    for (const sh of this.shadows) {
+      sh.alpha = Math.min(sh.gone ? 0 : 1, sh.alpha + dt * (sh.gone ? -1 : 0.8));
+      if (sh.gone) continue;
+      if (this.sh === sh && (this.state === 'wait' || this.state === 'bite')) {
+        // zur Pose schwimmen und dort bleiben
+        const vx = this.bob.x - sh.x, vy = this.bob.y - sh.y, d = Math.hypot(vx, vy);
+        if (d > 3) { sh.x += vx / d * Math.min(d, 22 * dt); sh.y += vy / d * Math.min(d, 22 * dt); sh.dir = Math.atan2(vy, vx); }
+        continue;
+      }
+      if (sh.flee > 0) {
+        sh.flee -= dt;
+        const vx = sh.x - s.girl.x, vy = sh.y - s.girl.y, d = Math.hypot(vx, vy) || 1;
+        const nx = sh.x + vx / d * 60 * dt, ny = sh.y + vy / d * 30 * dt;
+        if (!s.onLand(nx, ny) && Math.hypot(nx - sh.home.x, ny - sh.home.y) < 70) { sh.x = nx; sh.y = ny; sh.dir = Math.atan2(vy, vx); }
+        if (!sh.n && sh.flee <= 0) sh.gone = true;
+        continue;
+      }
+      if (!sh.n) { sh.gone = true; continue; }
+      if (!sh.goal || Math.hypot(sh.goal.x - sh.x, sh.goal.y - sh.y) < 3) {
+        for (let k = 0; k < 6; k++) {
+          const a = Math.random() * Math.PI * 2, r = rnd(8, 34), q = { x: sh.home.x + Math.cos(a) * r, y: sh.home.y + Math.sin(a) * r * 0.5 };
+          if (!s.onLand(q.x, q.y)) { sh.goal = q; break; }
+        }
+        if (!sh.goal) sh.goal = { ...sh.home };
+      }
+      const vx = sh.goal.x - sh.x, vy = sh.goal.y - sh.y, d = Math.hypot(vx, vy) || 1, v = sh.big ? 9 : 14;
+      sh.x += vx / d * v * dt; sh.y += vy / d * v * dt;
+      const want = Math.atan2(vy, vx);
+      sh.dir += Math.atan2(Math.sin(want - sh.dir), Math.cos(want - sh.dir)) * Math.min(1, dt * 3);
+      for (const m of sh.mates) m.a += dt * 1.6;
+    }
+    // Ablauf
+    if (this.state) this.t += dt;
+    if (this.state === 'cast' && this.t >= CAST_T) { this.state = 'wait'; this.t = 0; this.waitFor = rnd(...WAIT); }
+    else if (this.state === 'wait' && this.t >= this.waitFor && Math.hypot(this.sh.x - this.bob.x, this.sh.y - this.bob.y) < 6) {
+      this.state = 'bite'; this.t = 0;
+    } else if (this.state === 'bite' && this.t >= BITE_T) { this.lose(); this.state = 'miss'; this.t = 0; }
+    else if (this.state === 'miss' && this.t >= 0.4) { this.state = null; this.sh = null; this.bob = null; }
+    else if (this.state === 'reel' && this.t >= REEL_T) this.land();
+    else if (this.state === 'show' && this.t >= SHOW_T) this.finish();
+    // Nicht mehr in der Hand: Schnur ist weg
+    if (held !== 'rod' && this.state && this.state !== 'reel' && this.state !== 'show') this.cancel();
+    // mitgenommene Blasen schweben hinter Ivy her (eine Kette, wie die Schlange)
+    let lead = { x: s.girl.x + 10, y: s.girl.y - 108 * this.CS };   // über dem Kopf, damit die Blasen Ivy nicht verdecken
+    this.kept.forEach((b, i) => {
+      const gap = i ? 20 : 0, vx = lead.x - b.x, vy = lead.y - b.y, d = Math.hypot(vx, vy);
+      if (d > gap + 0.5) { b.x += vx / d * (d - gap) * Math.min(1, dt * 4); b.y += vy / d * (d - gap) * Math.min(1, dt * 4); }
+      b.ph = (b.ph || i) + dt * 2;
+      lead = b;
+    });
+    for (const tg of this.tags) { tg.t += dt; tg.obj.setY(tg.y - tg.t * 14).setAlpha(tg.t > 1.4 ? Math.max(0, 1 - (tg.t - 1.4) / 0.4) : 1); }
+    this.tags = this.tags.filter((tg) => { if (tg.t < 1.8) return true; tg.obj.destroy(); return false; });
+  }
+
+  // Blase ist bei Ivy: jetzt erst zeigt sich, welcher Fisch es ist (Art und Seltenheit), vermessen, Meldung
+  land() {
+    const sh = this.sh, id = rollCatch(sh.pool, sh.big);
+    sh.n--;
+    if (sh.mates.length) sh.mates.pop();
+    if (!sh.n) sh.gone = true;
+    this.cur = { id, cm: sizeOf(id), kept: keeps(id) };
+    this.state = 'show'; this.t = 0;
+    if (this.s.onFish) this.s.onFish(this.cur);
+  }
+  // häufig: Blase platzt am Ufer, der Fisch springt zurück; selten: Blase reiht sich hinter Ivy ein
+  finish() {
+    const c = this.cur, k = keeps(c.id), g = this.s.girl;
+    this.caught.push({ ...c });
+    if (k) this.kept.push({ ...c, x: g.x, y: g.y - 60 * this.CS });
+    else this.pops = { x: this.bob.x, y: this.bob.y, t: 0, id: c.id };
+    this.state = null; this.sh = null; this.bob = null; this.cur = null;
+  }
+
+  tag(text, x, y, color) {
+    const obj = this.s.add.text(x, y, text, { fontFamily: 'Bahnschrift, Barlow, Segoe UI, sans-serif', fontSize: '11px', fontStyle: 'bold',
+      color, backgroundColor: '#F7EEDCDD', padding: { x: 4, y: 2 }, resolution: 4 }).setOrigin(0.5).setDepth(9.08e4);
+    this.tags.push({ obj, t: 0, y });
+  }
+
+  draw(held, hidden) {
+    const g = this.g, f = this.fx, s = this.s, CS = this.CS;
+    g.clear(); f.clear(); this.fxTop.clear();
+    this.used = 0;
+    const B = (x, y, r, id, ph, still) => this.bubble(x, y, r, id, ph, still);
+    for (const sh of this.shadows) {
+      if (sh.alpha <= 0.01) continue;
+      const k = sh.alpha * 0.32;
+      if (sh.big) fishShape(g, sh.x, sh.y, sh.dir, 15, 0x123040, k);
+      else for (const m of sh.mates) fishShape(g, sh.x + Math.cos(m.a) * m.r, sh.y + Math.sin(m.a) * m.r * 0.5, m.a + Math.PI / 2, 6, 0x123040, k);
+    }
+    if (hidden) { this.hideImgs(); return; }
+    const girl = s.girl;
+    // Angel in der Hand (Werkzeuge sieht man immer an Ivy)
+    if (held === 'rod') {
+      const tp = this.tip();
+      if (!tp.sprite) f.lineStyle(2, 0x6B4A2E, 1).lineBetween(tp.hand.x, tp.hand.y, tp.x, tp.y);
+      if (!tp.sprite) f.lineStyle(1.2, 0x3E9E9A, 1).lineBetween(tp.hand.x + (tp.x - tp.hand.x) * 0.15, tp.hand.y + (tp.y - tp.hand.y) * 0.15, tp.hand.x + (tp.x - tp.hand.x) * 0.3, tp.hand.y + (tp.y - tp.hand.y) * 0.3);
+      // Schnur und Pose (Köderkapsel)
+      const b = this.bob;
+      if (b && this.state !== 'reel' && this.state !== 'show') {
+        const p = this.state === 'cast' ? Math.min(1, this.t / CAST_T) : 1;
+        const bx = tp.x + (b.x - tp.x) * p, by = tp.y + (b.y - tp.y) * p - Math.sin(Math.PI * p) * 40;
+        const jig = this.state === 'bite' ? Math.sin(this.t * 38) * 2.2 : this.state === 'wait' ? Math.sin(this.t * 3) * 0.6 : 0;
+        f.lineStyle(0.8, 0xF7EEDC, 0.9);
+        sag(f, tp.x, tp.y, bx, by + jig, p >= 1 ? 10 : 2);
+        if (p >= 1) { f.lineStyle(1, 0xFFFFFF, 0.5); f.strokeEllipse(bx, by + 2, 12 + Math.sin(this.t * 4) * 2, 4); }
+        f.fillStyle(0x3E9E9A, 1).fillCircle(bx, by - 2 + jig, 3.2);
+        f.fillStyle(0xE9876D, 1).fillCircle(bx, by - 4.5 + jig, 1.6);
+        if (this.state === 'bite') {
+          const k = 0.5 + 0.5 * Math.sin(this.t * 10);
+          f.fillStyle(0xE8B84E, 1).fillRoundedRect(bx - 5, by - 26, 10, 14, 3);
+          f.fillStyle(0x2C3A44, 1).fillRect(bx - 1.2, by - 24, 2.4, 6.5).fillRect(bx - 1.2, by - 16.5, 2.4, 2.4);
+          f.lineStyle(1.5, 0xE8B84E, 1 - k).strokeCircle(bx, by, 6 + 8 * k);
+        }
+      }
+    }
+    // eingeholte Blase: fliegt von der Pose zu Ivy, dann hält sie sie hoch
+    if (this.state === 'reel' || this.state === 'show') {
+      const hold = { x: girl.x, y: girl.y - 104 * CS };   // über dem Kopf hochgehalten
+      const p = this.state === 'reel' ? easeInOut(Math.min(1, this.t / REEL_T)) : 1;
+      const x = this.bubbleFrom.x + (hold.x - this.bubbleFrom.x) * p, y = this.bubbleFrom.y + (hold.y - this.bubbleFrom.y) * p - Math.sin(Math.PI * p) * 30;
+      const id = this.state === 'show' ? this.cur.id : null;   // beim Einholen noch ein dunkler Umriss
+      B(x, y, 12, id, this.t, this.state === 'show');
+      if (held === 'rod') { const tp = this.tip(); f.lineStyle(0.8, 0xF7EEDC, 0.9).lineBetween(tp.x, tp.y, x, y - 12); }
+    }
+    for (const b of this.kept) B(b.x, b.y + Math.sin(b.ph) * 2, 11, b.id, b.ph, true);
+    // freigelassen: Blase platzt, kleine Spritzer
+    if (this.pops) {
+      const p = this.pops; p.t += 1 / 60;
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; f.fillStyle(0xFFFFFF, Math.max(0, 1 - p.t * 2)).fillCircle(p.x + Math.cos(a) * p.t * 30, p.y - 4 + Math.sin(a) * p.t * 15, 1.6); }
+      f.lineStyle(1, 0xFFFFFF, Math.max(0, 0.8 - p.t)).strokeEllipse(p.x, p.y, 10 + p.t * 40, 4 + p.t * 14);
+      if (p.t > 1) this.pops = null;
+    }
+    this.hideImgs();
+  }
+  hideImgs() { for (let i = this.used || 0; i < this.imgs.length; i++) this.imgs[i].setVisible(false); }
+
+  // Wasserblase mit dem Fisch darin (Bild, Blick nach links), Rand in der Seltenheitsfarbe; id null: dunkler Umriss
+  // (beim Einholen weiß man noch nicht, welcher es ist)
+  bubble(x, y, r, id, ph, still) {
+    const f = this.fx, top = this.fxTop;
+    f.fillStyle(0x8FD3E8, 0.35).fillCircle(x, y, r);
+    const fx = x + Math.sin(ph * 2) * 1.2;
+    if (!id) fishShape(f, fx, y, Math.PI, r * 0.7, 0x1E3A4A, 0.85);
+    else {
+      let img = this.imgs[this.used];
+      if (!img) { img = this.s.add.image(0, 0, `fish-${id}`).setDepth(9.031e4); this.imgs.push(img); }
+      this.used++;
+      if (img.texture.key !== `fish-${id}`) img.setTexture(`fish-${id}`);
+      const w = r * (FISH[id].big ? 1.75 : 1.45), RES = this.s.RES || 1;
+      img.setVisible(true).setPosition(fx, y).setScale(w / (108 * RES)).setRotation(still ? Math.sin(ph * 3) * 0.06 : 0);
+    }
+    top.lineStyle(1.4, id ? TIER_COL[FISH[id].tier] : 0xFFFFFF, 0.9).strokeCircle(x, y, r);
+    top.fillStyle(0xFFFFFF, 0.75).fillEllipse(x - r * 0.45, y - r * 0.5, r * 0.45, r * 0.25);
+  }
+
+  destroy() { this.g.destroy(); this.fx.destroy(); this.fxTop.destroy(); for (const i of this.imgs) i.destroy(); for (const tg of this.tags) tg.obj.destroy(); }
+}
+
+const easeInOut = (p) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
+function sag(g, x0, y0, x1, y1, drop) {
+  g.beginPath(); g.moveTo(x0, y0);
+  for (let i = 1; i <= 10; i++) { const u = i / 10; g.lineTo(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + Math.sin(Math.PI * u) * drop); }
+  g.strokePath();
+}
+// Fischumriss von oben/der Seite (Körper + Schwanz), Kopf in Richtung dir
+function fishShape(g, x, y, dir, L, col, a) {
+  const c = Math.cos(dir), s = Math.sin(dir) * 0.55;
+  const P = (u, v) => ({ x: x + c * u - Math.sin(dir) * v * 0.5, y: y + s * u + Math.cos(dir) * v * 0.5 });
+  g.fillStyle(col, a);
+  g.fillPoints([P(L, 0), P(L * 0.5, -L * 0.36), P(-L * 0.4, -L * 0.26), P(-L * 0.7, 0), P(-L * 0.4, L * 0.26), P(L * 0.5, L * 0.36)], true);
+  g.fillPoints([P(-L * 0.6, 0), P(-L * 1.05, -L * 0.34), P(-L * 0.95, 0), P(-L * 1.05, L * 0.34)], true);
+}
+
+// Bild eines Fischs für Meldung und Tierbuch (art/fish-<id>.svg aus stil-tests/fische.cjs); sil: dunkler Umriss (noch nicht gefangen)
+export const fishSvg = (id, sil = false, w = 64) => `<img class="fishimg${sil ? ' sil' : ''}" src="art/fish-${id}.svg" alt="" style="width:${w}px;max-height:${Math.round(w * 0.6)}px;object-fit:contain">`;
+export const FISH_IDS = Object.keys(FISH);

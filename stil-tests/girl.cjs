@@ -103,8 +103,34 @@ function trowel(hand, a, dirt) {
     '</g>';
 }
 
+// Arm, dessen Hand an einen festen Punkt greift (Angel): Ellbogen per IK, Faust. bend wie ik() (+1 Ellbogen rechts)
+function armTo(shoulder, hand, sleeveCol, skin, bend = 1) {
+  const elbow = ik(shoulder, hand, 10, 10.5, bend);
+  const sl = [shoulder[0] + (elbow[0] - shoulder[0]) * 0.8, shoulder[1] + (elbow[1] - shoulder[1]) * 0.8];
+  return bone(shoulder, elbow, 5, 4.8, skin) + `<circle cx="${f(elbow[0])}" cy="${f(elbow[1])}" r="2.4" fill="${skin}"/>` +
+    bone(elbow, hand, 4.8, 4.4, skin) + bone([shoulder[0], shoulder[1] - 1], sl, 6, 5.6, sleeveCol) +
+    `<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="2.9" fill="${skin}"/>`;
+}
+// Blasenangel (Werkzeug rod): Griff türkis, Rolle, Stock braun, vorn ein Blasenring. butt: Ende am Griff, a: Winkel in Grad
+// (0 = nach rechts, negativ = nach oben), len: Länge, bend: Biegung der Spitze nach unten (Biss). ROD.tip: Spitze (Figur-Koordinaten)
+const ROD = { tip: null };
+function rod(r) {
+  const a = r.a * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
+  const at = (k, b = 0) => [r.butt[0] + ux * k + nx * b, r.butt[1] + uy * k + ny * b];
+  const bend = r.bend || 0, L = r.len;
+  // Biegung nach unten: Spitze rutscht entlang der Normalen (nach unten, wenn die Angel nach rechts zeigt)
+  const tip = at(L, bend * (ux >= 0 ? 1 : -1)), mid = at(L * 0.6, bend * 0.25 * (ux >= 0 ? 1 : -1));
+  const g0 = at(0), g1 = at(11), reel = at(7, 2.6);
+  rod.lastTip = tip;
+  return `<path d="M${f(g1[0])} ${f(g1[1])} Q${f(mid[0])} ${f(mid[1])} ${f(tip[0])} ${f(tip[1])}" stroke="#6B4A2E" stroke-width="1.8" fill="none" stroke-linecap="round"/>` +
+    `<path d="M${f(g0[0])} ${f(g0[1])} L${f(g1[0])} ${f(g1[1])}" stroke="#3E9E9A" stroke-width="3.6" stroke-linecap="round"/>` +
+    `<circle cx="${f(reel[0])}" cy="${f(reel[1])}" r="2.6" fill="${C.cream}"/><circle cx="${f(reel[0])}" cy="${f(reel[1])}" r="1.1" fill="#3E9E9A"/>` +
+    `<circle cx="${f(tip[0])}" cy="${f(tip[1])}" r="2" fill="none" stroke="${C.lens}" stroke-width="1.1"/>`;
+}
+
 // o: bob, roll, near/far (Fußzustand), armNear/armFar, tail, ant, headRot, look, blink, glow, ear (0..1: Hand am Ohr),
-// tool: { a, dirt } Handschaufel in der hinteren (vorn liegenden) Hand
+// tool: { a, dirt } Handschaufel in der hinteren (vorn liegenden) Hand,
+// grip: { near, far, bendN, bendF } Hände an festen Punkten (Körper-Koordinaten), rod: Blasenangel (siehe rod())
 function pose(o) {
   const lx = o.look || 0;
   const eyes = o.blink
@@ -129,7 +155,7 @@ function pose(o) {
   ${leg(o.far, [4.5, -31.5 + o.bob], [4.5, -9], C.skinD, C.creamD, C.creamD, legLen(-31.5, [4.5, -9]))}
   ${leg(o.near, [-4.5, -29 + o.bob], [-4.5, -7], C.skin, C.cream, C.cream, legLen(-29, [-4.5, -7]))}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
-    ${arm(o.armFar, [12.6, -61.5], C.tealD, C.skinD)}${o.tool ? trowel(arm.last, o.tool.a, o.tool.dirt) : ''}
+    ${o.grip && o.grip.far ? armTo([12.6, -61.5], o.grip.far, C.tealD, C.skinD, o.grip.bendF ?? 1) : arm(o.armFar, [12.6, -61.5], C.tealD, C.skinD)}${o.tool ? trowel(arm.last, o.tool.a, o.tool.dirt) : ''}
     <path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -28 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
     <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="${C.shortsL}"/>
     <path d="M-10 -63 L10 -63 L11 -37 L-11 -37 Z" fill="${C.teal}"/>
@@ -138,7 +164,7 @@ function pose(o) {
     <path d="M-9.5 -49 L-3 -49 L-3 -43 L-9.5 -43 Z" fill="${C.ochreD}"/>
     <path d="M4.5 -49 L10 -49 L10 -43 L4.5 -43 Z" fill="#B07F2A"/>
     <path d="M-9 -63.5 L-6 -63.8 L-5 -46 L-8 -46 Z" fill="${C.coralD}"/>
-    ${o.ear ? '' : arm(o.armNear, [-12.8, -61.5], C.teal, C.skin)}${(HAND.near = o.ear ? null : bodyPt(arm.last, o)) ? '' : ''}
+    ${o.rod && !o.rodFront ? rod(o.rod) : ''}${o.ear ? '' : o.grip && o.grip.near ? armTo([-12.8, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? 1) : arm(o.armNear, [-12.8, -61.5], C.teal, C.skin)}${(HAND.near = o.ear || o.grip ? null : bodyPt(arm.last, o)) ? '' : ''}${o.rod && o.rodFront ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
     <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <g transform="rotate(${f(o.tail)} -11 -90)">
@@ -282,7 +308,7 @@ function poseBack(o) {
   ${legB(o.far, [4.5, -31.5 + o.bob], [4.5, -9], C.skinD, C.creamD, C.creamD, legLen(-31.5, [4.5, -9]))}
   ${legB(o.near, [-4.5, -29 + o.bob], [-4.5, -7], C.skin, C.cream, C.cream, legLen(-29, [-4.5, -7]))}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
-    ${armB(o.armFar, [12.6, -61.5], C.tealD, C.skinD)}
+    ${armB(o.armFar, [12.6, -61.5], C.tealD, C.skinD)}${o.rod ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
     <path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -27 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
     <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="${C.shortsL}"/>
     <path d="M-11 -63 L0 -64 L0 -36 L-11.5 -36 Z" fill="${C.ochre}"/>
@@ -299,7 +325,7 @@ function poseBack(o) {
       <circle cx="26.4" cy="-91" r="2.8" fill="${C.lens}"/>
       <circle cx="25.6" cy="-91.8" r="0.9" fill="${C.cream}"/>
     </g>
-    ${armB(o.armNear, [-12.6, -61.5], C.teal, C.skin)}${(HAND.near = bodyPt(armB.last, o)) ? '' : ''}
+    ${o.grip ? armTo([-12.6, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? -1) : armB(o.armNear, [-12.6, -61.5], C.teal, C.skin)}${(HAND.near = o.grip ? null : bodyPt(armB.last, o)) ? '' : ''}
     <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <circle cx="1" cy="-80" r="14" fill="${C.skin}"/>
@@ -346,5 +372,56 @@ function idleBack(p) {
   });
 }
 
-module.exports = { SHOES, shoeLayer, HAND, pose, walk, idle, listen, record, reach, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
-  CELL: { CW: 90, CH: 120, FX: 50, FY: 110 }, CELLS: { dig: { CW: 110, CH: 120, FX: 50, FY: 110 } } };
+// ---- Angeln mit der Blasenangel (plan.md 5.7), Pose B „Lässig“ (Andre, 9. Dezember 2026): eine Hand am Griff, Angel flach
+// über dem Wasser, leicht zurückgelehnt, der andere Arm locker. Von vorn zeigt die Angel nach rechts, von hinten nach oben links
+// (vom Betrachter weg, kürzer). ROD.tip je Bild: dort setzt das Spiel die Schnur an.
+const onRod = (r, k) => [r.butt[0] + Math.cos(r.a * Math.PI / 180) * k, r.butt[1] + Math.sin(r.a * Math.PI / 180) * k];
+const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, x)));
+// r: Angel { butt, a, len, bend }, o: Körper; vorn oder hinten
+function fishPose(back, r, o) {
+  const grip = { near: onRod(r, 3), bendN: back ? -1 : 1 };
+  return back ? poseBack({ near: STILL, far: STILL, armFar: -0.2, tail: 0, ant: 2, glow: 0.6, headRot: 0, ...o, rod: r, grip })
+    : pose({ near: STILL, far: STILL, armFar: -0.3, tail: 1, ant: 2, blink: false, glow: 0.6, look: 1.2, headRot: -2, ...o, rod: r, grip });
+}
+const ROD_F = { butt: [-1, -38], a: -20, len: 64 }, ROD_B = { butt: [-5, -41], a: -148, len: 50 };
+// Warten (Schleife, 48 Bilder): atmen, Angel wippt leicht, blinzeln
+function fishWaitAt(back, p) {
+  const br = Math.sin(TAU * p), R = back ? ROD_B : ROD_F;
+  return fishPose(back, { ...R, a: R.a + (back ? -1 : 1) * 1.2 * br, bend: 0.8 + 0.6 * Math.sin(TAU * p * 2) },
+    { bob: -0.3 - 0.6 * (0.5 + 0.5 * br), roll: (back ? 2 : -3) + 0.6 * Math.sin(TAU * p + 1), tail: 1 + 2.5 * Math.sin(TAU * p - 0.9),
+      ant: 2 * Math.sin(2 * TAU * p), headRot: (back ? 1 : -2) + 1.5 * Math.sin(TAU * p + 2), blink: p >= 0.4 && p < 0.44, armFar: -0.3 + 0.1 * br });
+}
+// Auswerfen (einmal, 14 Bilder): Angel über die Schulter nach hinten, dann nach vorn schnellen, zurück in die Ruhe
+function fishCastAt(back, p) {
+  const R = back ? ROD_B : ROD_F, s = back ? -1 : 1;
+  const up = ease(p / 0.45), fw = ease((p - 0.45) / 0.25), st = ease((p - 0.7) / 0.3);
+  const a = R.a - s * 85 * up + s * 95 * fw - s * 10 * st;          // nach hinten oben, nach vorn über die Ruhe hinaus, zurück
+  const lift = 9 * up - 9 * fw;
+  return fishPose(back, { ...R, butt: [R.butt[0] - s * 2 * up + s * 2 * fw, R.butt[1] - lift], a, bend: 3 * fw * (1 - st) },
+    { bob: -0.6 * up + 0.8 * fw * (1 - st), roll: (back ? 2 : -3) - s * 5 * up + s * 9 * fw * (1 - st), tail: 2 + 8 * fw * (1 - st), ant: -6 * up + 8 * fw * (1 - st),
+      headRot: (back ? 1 : -2) - 3 * up + 4 * fw * (1 - st), look: 1.4, armFar: -0.3 - 0.4 * up + 0.6 * fw });
+}
+// Biss (Schleife, 12 Bilder): Spitze ruckt nach unten, Ivy beugt sich vor, Antenne leuchtet
+function fishBiteAt(back, p) {
+  const R = back ? ROD_B : ROD_F, s = back ? -1 : 1, j = Math.abs(Math.sin(TAU * p));
+  return fishPose(back, { ...R, a: R.a + s * 3 * j, bend: 6 + 6 * j },
+    { bob: 0.6 + 0.5 * j, roll: (back ? 2 : -3) + s * (4 + 1.5 * j), tail: 6 + 3 * Math.sin(TAU * p), ant: 5 * Math.sin(TAU * p * 2),
+      headRot: (back ? 1 : -2) + 4, look: 1.7, glow: 1.6 + 0.4 * j, armFar: 0.1 });
+}
+// Einholen (einmal, 24 Bilder): Angel hochreißen, zurücklehnen, die Spitze federt aus
+function fishReelAt(back, p) {
+  const R = back ? ROD_B : ROD_F, s = back ? -1 : 1, e = ease(p / 0.55), out = ease((p - 0.55) / 0.45);
+  return fishPose(back, { ...R, butt: [R.butt[0] - s * 2 * e, R.butt[1] - 6 * e], a: R.a - s * 45 * e, bend: 9 * (1 - e) + 2 * Math.sin(Math.PI * out) },
+    { bob: -0.8 * e, roll: (back ? 2 : -3) - s * 6 * e, tail: 3 + 6 * e, ant: -5 * e + 4 * Math.sin(TAU * p * 2) * e,
+      headRot: (back ? 1 : -2) - 4 * e, look: 1.4, glow: 0.6 + out, armFar: -0.3 + 0.5 * e });
+}
+const fishWait = (p) => fishWaitAt(false, p), fishWaitBack = (p) => fishWaitAt(true, p);
+const fishCast = (p) => fishCastAt(false, p), fishCastBack = (p) => fishCastAt(true, p);
+const fishBite = (p) => fishBiteAt(false, p), fishBiteBack = (p) => fishBiteAt(true, p);
+const fishReel = (p) => fishReelAt(false, p), fishReelBack = (p) => fishReelAt(true, p);
+const FISH_CELL = { CW: 150, CH: 150, FX: 75, FY: 135 };
+
+module.exports = { SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
+  fishWait, fishWaitBack, fishCast, fishCastBack, fishBite, fishBiteBack, fishReel, fishReelBack,
+  CELL: { CW: 90, CH: 120, FX: 50, FY: 110 }, CELLS: { dig: { CW: 110, CH: 120, FX: 50, FY: 110 },
+    fishWait: FISH_CELL, fishWaitBack: FISH_CELL, fishCast: FISH_CELL, fishCastBack: FISH_CELL, fishBite: FISH_CELL, fishBiteBack: FISH_CELL, fishReel: FISH_CELL, fishReelBack: FISH_CELL } };

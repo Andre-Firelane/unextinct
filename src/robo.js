@@ -5,6 +5,7 @@
 // Bilder: stil-tests/robo-parrot.cjs (Variante E4), Sitzplatz je Bild aus dem Bau (art.json: girl-*.shoulders).
 
 import { bonus } from './supply.js';
+import { buddyLevel, BUDDY } from './collection.js';
 import { sfx } from './sound.js';
 
 const SCALE = 0.62;                 // Größe im Verhältnis zu Ivy
@@ -20,8 +21,9 @@ const DEMO_AFTER = 3.5;             // erste Vorführung: so lange nach dem erst
 
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 // Papagei-Boost aus der Versorgungskapsel: Pfeile länger, schneller geladen
-const roundT = () => bonus('robo')?.round ?? ROUND.T;
-const chargeT = () => bonus('robo')?.charge ?? CHARGE_T;
+// dazu die Stufen bei Q (src/collection.js): es gilt jeweils das Bessere
+const roundT = () => Math.max(bonus('robo')?.round ?? 0, buddyLevel('parrot') >= 2 ? BUDDY.round : ROUND.T);
+const chargeT = () => Math.min(bonus('robo')?.charge ?? Infinity, buddyLevel('parrot') >= 1 ? BUDDY.charge : CHARGE_T);
 
 export class Robo {
   constructor(scene, CS, FPS) {
@@ -53,9 +55,12 @@ export class Robo {
 
   get busy() { return this.state !== 'sit' || !!this.once; }
   get scanning() { return this.goal === 'round' && this.roundT > 0; }
+  // Stufe 3 bei Q: Pfeile zu allen Tieren immer, ohne Knopf und Aufladen (nicht auf der Übungsinsel)
+  get always() { return !this.tutorial && buddyLevel('parrot') >= 3; }
 
   // F / Knopf
   use() {
+    if (this.always) return true;
     if (this.charge < 1 || this.goal === 'round') return false;
     this.charge = 0;
     this.used = true;
@@ -189,7 +194,7 @@ export class Robo {
 
   // Ziele für die Pfeile am Bildrand während des Rundflugs: alle Tiere, die noch nicht folgen, mit ihrem Bild
   targets() {
-    if (!this.scanning || this.roundT < 1 || this.roundT > roundT() + 1) return [];
+    if (!this.always && (!this.scanning || this.roundT < 1 || this.roundT > roundT() + 1)) return [];
     const groups = new Set();      // Flughund-Paar (eine Palme) und Papageienschwarm: nur ein Pfeil je Gruppe
     return this.s.animals.filter((a) => a.state === 'wild' && !a.leaves)
       .filter((a) => { const g = a.palm || a.flock; return !g || (!groups.has(g) && groups.add(g)); })

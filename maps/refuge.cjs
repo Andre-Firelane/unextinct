@@ -58,7 +58,7 @@ function build(list = ZB.sections()) {
     for (const o of room) if (!o.decal) add(o, 'room');
     out[s.id] = {
       layers, sprites, sky: s.sky, walk: s.walk, doors: s.doors, gates: s.gates || [], names: s.names || [], spots: s.spots || [], workers: s.workers || [], study: s.study || [], start: s.start, pad: s.pad || null, bounds: s.bounds || null,
-      ...(s.side ? { side: s.side } : {}), ...(s.hatch ? { hatch: s.hatch } : {}), ...(s.hole ? { hole: s.hole } : {}), ...(s.core ? { core: s.core } : {}),
+      ...(s.side ? { side: s.side } : {}), ...(s.hatch ? { hatch: s.hatch } : {}), ...(s.hole ? { hole: s.hole } : {}), ...(s.core ? { core: s.core } : {}), ...(s.tank ? { tank: s.tank } : {}),
       pens: pens.map((q) => ({ id: q.id, sp: q.sp, poly: q.poly.map((p) => p.map(round)), layer: q.layer || 0, ...(q.polys ? { polys: q.polys.map((pl) => pl.map((p) => p.map(round))) } : {}),
         ...(q.water ? { water: q.water } : {}), ...(q.nest ? { nest: q.nest } : {}), ...(q.hole ? { hole: q.hole } : {}), ...(q.roosts ? { roosts: q.roosts.map((p) => p.map(round)) } : {}),
         ...(q.room ? { room: true } : {}), ...(q.gap ? { gap: q.gap } : {}) })),

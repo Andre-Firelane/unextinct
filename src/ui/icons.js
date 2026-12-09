@@ -41,6 +41,12 @@ export const ICONS = {
   scanner: svg(`<path d="M6 32 L10 30 M9 36 L13 34 M14 26 L18 24 M17 30 L21 28" stroke="#A06A36" stroke-width="2.4" stroke-linecap="round"/>
     <circle cx="24" cy="15" r="9" fill="#BFE3D6" stroke="#2C3A44" stroke-width="3"/><path d="M30.5 21.5 L36 27" stroke="#2C3A44" stroke-width="4" stroke-linecap="round"/>
     <path d="M19 12 A6 6 0 0 1 24 9" stroke="#F7EEDC" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+  // Blasenangel (plan.md 5.7): Rute schräg, Schnur, türkise Köderkapsel in einer Wasserblase
+  rod: svg(`<path d="M5 36 L30 5" stroke="#6B4A2E" stroke-width="2.6" stroke-linecap="round"/><path d="M8 32 L12 27" stroke="#3E9E9A" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="11" cy="31" r="2.6" fill="#2C3A44"/><path d="M30 5 Q34 14 31 23" fill="none" stroke="#2C3A44" stroke-width="1" opacity=".7"/>
+    <circle cx="30" cy="29" r="8" fill="#8FD3E8" opacity=".55" stroke="#4F8FD6" stroke-width="1.6"/>
+    <path d="M27 28 L30 24 L33 28 L30 32 Z" fill="#3E9E9A"/><circle cx="30" cy="24" r="1.6" fill="#E9876D"/>
+    <ellipse cx="26.5" cy="25.5" rx="2.4" ry="1.3" fill="#FFFFFF" opacity=".8"/>`),
   // Plattform (Aufzug): Holzboden schräg von oben an drei Seilen, vorn die Reling (für den Hinweis am Bildschirmrand)
   lift: svg(`<path d="M6 25 L13 4 M34 25 L27 4 M20 18 L20 3" stroke="#B8A888" stroke-width="1.6" stroke-linecap="round"/>
     <path d="M5 25 L20 32.5 L20 36 L5 28.5 Z" fill="#A06A36"/><path d="M35 25 L20 32.5 L20 36 L35 28.5 Z" fill="#8A5A2E"/>

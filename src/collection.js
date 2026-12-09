@@ -14,13 +14,16 @@ const KEY = 'unextinct.collection';
 const STAGE = { normal: 0, rare: 1, epic: 2 };
 export const POINTS = { normal: 1, rare: 2, epic: 3 };
 
-// Arten-Boni, Werte je Stufe [normal, selten, episch]. Säugetiere bekommen ihre später (Nacht, Furt, Laderaum).
+// Arten-Boni, Werte je Stufe [normal, selten, episch]. Säugetiere helfen bei der Spur zum Endling (plan.md 3b.5).
 export const SPECIES_BONUS = {
   tortoise: [2, 4, 6],                                            // Langlebiger Zeitkern: Tank größer (war 3/5/8, plan.md 3b.12)
   skink: [1, 2, 3],                                               // Sonnenspeicher: Sonne gibt beim Ankommen Energie
   dodo: [{ n: 1, big: 0 }, { n: 1, big: 15 }, { n: 2, big: 0 }],  // Spürsinn: mehr Erdhügel (big: großer Bernstein +15 Prozentpunkte)
   rail: [{ dice: 1 }, { dice: 2 }, { cards: 3 }],                 // Späherin: mehr Würfel, episch immer 3 Karten
   parrot: [0.03, 0.05, 0.08],                                     // Seltenheitsfänger: mehr seltene Tiere (war 5/8/12 %)
+  flyingfox: [{ both: 0.2 }, { both: 0.35 }, { both: 0.35, start: 1 }],   // Nachtflug: so oft tragen alle Karten einen Hinweis; III startet mit 1
+  lemur: [{ keep: 1 }, { keep: 3 }, { keep: 3, plus: 1 }],        // Duftmarke: so viele Hinweise bleiben ohne Endling für den nächsten Durchlauf
+  hippo: [1, 2, 3],                                               // Flusspfad: jeder Sprung zu einer Fluss-Lichtung billiger (Andre, 9. Dezember 2026)
 };
 
 // Nebeneigenschaften: Werte je Stufe [1, 2, 3] (plan.md 3b.12). Die Stufe wird je Tier ausgewürfelt (TRAIT_LV).
@@ -48,16 +51,18 @@ export const XP_STEPS = [5, 15, 30];
 export const maxPoints = (r) => (r.id === 'ez' ? EZ_MAX : R_MAX[r.tier]);
 // nächste Schwelle (null: schon am Höchstwert oder alle Schwellen erreicht)
 export const nextXp = (r) => (r.points >= maxPoints(r) ? null : XP_STEPS.find((s) => s > (r.xp || 0)) ?? null);
-export const SEATS = 3;                                   // Plätze auf der Arche: einer von Anfang an, einen baut Q (INVENTIONS), einer kommt mit dem ersten Endling-Ei (Andre, 8. Dezember 2026; vorher baute Q zwei)
+export const ENDLINGS = ['elephantbird'];
+// Plätze auf der Arche: einer von Anfang an, jeder weitere nur durch einen Endling (sein erstes Ei). Q baut keine Plätze mehr
+// (Andre, 9. Dezember 2026: Plätze sind mächtig, bei Q entwerteten sie die Endlinge; vorher baute Q den 2., davor den 2. und 3.)
+export const SEATS = 1 + ENDLINGS.length;
 // Endlinge (plan.md 4.8, Andre 8. Dezember 2026): der Letzte seiner Art bleibt draußen, man trifft ihn bei jeder Jagd wieder.
 // Hat er Ivy vertraut, gibt er ihr sein Ei mit. Es kommt ins Nest seines Geheges in der Zuflucht und schlüpft bei der nächsten
 // Rückkehr (laid = Besuch, in dem es ankam). Küken bleiben immer (nicht abgeben, keinem Forscher geben). Das erste Ei schaltet
 // einen weiteren Forscherplatz frei.
-export const ENDLINGS = ['elephantbird'];
 const YOUNG = { elephantbird: 'ebchick' };
 export const isEndling = (a) => !!a && (ENDLINGS.includes(a.sp) || Object.values(YOUNG).includes(a.sp));
 const hasYoung = (sp, c = coll) => c.animals.some((a) => a.sp === YOUNG[sp]);
-const endlingSeats = (c) => (hasYoung('elephantbird', c) ? 1 : 0);
+const endlingSeats = (c) => ENDLINGS.filter((sp) => hasYoung(sp, c)).length;   // je Endling ein Platz (Elefantenvogel der 2., der Eiszeit-Endling später der 3.)
 
 // Wissen (plan.md 7.0, umgebaut 8. Dezember 2026, Andre: Wissen soll sich langsam aufbauen): Die Forscher studieren die Tiere,
 // während Ivy unterwegs ist. Bei der Rückkehr bringt jeder Forscher sein Ergebnis mit: höchstens STUDY_CAP Tiere, je Tier
@@ -71,10 +76,20 @@ const studyGain = (a) => (a.egg ? 0 : STUDY[a.tier]);   // Eier bringen noch kei
 // Erfindungen bei Q (Werkstatt), bezahlt mit Wissen. needs: erst nach dieser. tank: Zeitkern +n, seat: Platz auf der Arche
 export const INVENTIONS = [
   { id: 'core1', price: 15, tank: 2 },
-  { id: 'seat2', price: 45, seat: 1 },                  // war 25 (plan.md 3b.12)
   { id: 'dog', price: 40, companion: 'dog' },           // Robo-Hund (plan.md 4.9): danach wählt man vor dem Aufbruch
   { id: 'core2', price: 40, tank: 2, needs: 'core1' },
+  // Stufen der Begleiter (plan.md 4.9, Andre 9. Dezember 2026): 1 schneller aufladen, 2 Pfeile länger, 3 teuer und stark:
+  // Papagei zeigt alle Tiere immer (kein Knopf, kein Aufladen), Hund buddelt wie Ivy (normale Bernstein-Tabelle)
+  { id: 'parrot1', price: 20, buddy: 'parrot' },
+  { id: 'parrot2', price: 35, buddy: 'parrot', needs: 'parrot1' },
+  { id: 'parrot3', price: 100, buddy: 'parrot', needs: 'parrot2' },
+  { id: 'dog1', price: 20, buddy: 'dog', needs: 'dog' },
+  { id: 'dog2', price: 35, buddy: 'dog', needs: 'dog1' },
+  { id: 'dog3', price: 100, buddy: 'dog', needs: 'dog2' },
 ];
+// Stufe eines Begleiters (0–3) und was Stufe 1 und 2 bringen (kleiner als der Boost aus der Versorgungskapsel)
+export const buddyLevel = (kind) => INVENTIONS.filter((v) => v.buddy === kind && coll.built.includes(v.id)).length;
+export const BUDDY = { charge: 22, round: 8 };
 // Gehege der Zuflucht (Abschnittsdaten in stil-tests/zuflucht-berg.cjs): je Art zeigt ein Gehege nur die besten Tiere,
 // erst 4, Q baut es zweimal aus (6, 8). Alle Tiere bleiben in der Sammlung. Im Tal wird das Gehege sichtbar größer
 // (Dschungel weicht), in der Höhle kommt Einrichtung dazu.
@@ -125,7 +140,7 @@ function load() {
 function fresh() {
   return { animals: [], next: 1, seats: Array(SEATS).fill(null), fame: 0, letterN: 0, letters: [], firstEpic: false, rid: 1, arrivals: [],
     wissen: 0, wissenTotal: 0, biome: 'islands', notesUsed: {}, built: [], needLeft: [], insights: {}, levelUps: [], amber: 0, stayN: 0,
-    team: startTeam(), startTeam: true, firstLetter: true, book: freshBook() };
+    team: startTeam(), startTeam: true, firstLetter: true, book: freshBook(), fish: freshFish() };
 }
 // alter Stand (Schritt 3): crew = Tiere bei Prof. Noah
 function migrate(c) {
@@ -146,6 +161,8 @@ function migrate(c) {
   if (!Array.isArray(c.built)) c.built = [];
   // dritter Platz bei Q gestrichen (8. Dezember 2026): wer ihn gebaut hat, bekommt das Wissen zurück
   if (c.built.includes('seat3')) { c.built = c.built.filter((id) => id !== 'seat3'); c.wissen += 120; }
+  // zweiter Platz bei Q gestrichen (9. Dezember 2026): ebenso das Wissen zurück
+  if (c.built.includes('seat2')) { c.built = c.built.filter((id) => id !== 'seat2'); c.wissen += 45; }
   if (c.seats.length > SEATS) c.seats.slice(SEATS).forEach((id) => { const r = c.team.find((x) => x.id === id); if (r) r.animals = []; }), c.seats = c.seats.slice(0, SEATS);
   // Nebeneigenschaften mit Stufe (plan.md 3b.12): schwach → 1, stark → 3. Forscher behalten ihre Punkte, Erfahrung ab 0
   for (const a of c.animals) for (const tr of a.traits || []) if (!tr.lv) { tr.lv = tr.strong ? 3 : 1; delete tr.strong; }
@@ -156,7 +173,7 @@ function migrate(c) {
   delete c.studyLeft;   // alter Vorrat zum Studieren (bis 8. Dezember 2026), jetzt Notizen je Forscher
   if (!c.notesUsed || typeof c.notesUsed !== 'object') c.notesUsed = {};
   // Plätze, die noch nicht gebaut sind, räumen (früher waren zum Testen alle drei offen)
-  const open = 1 + INVENTIONS.filter((v) => v.seat && c.built.includes(v.id)).length + endlingSeats(c);
+  const open = 1 + endlingSeats(c);
   for (let i = open; i < c.seats.length; i++) { const r = c.team.find((x) => x.id === c.seats[i]); if (r) r.animals = []; c.seats[i] = null; }
   // Startteam (plan.md 8c.1) auch für alte Spielstände; es sitzt nie auf der Arche
   if (!c.startTeam) { c.team = [...startTeam().filter((r) => !c.team.some((x) => x.id === r.id)), ...c.team]; c.startTeam = true; }
@@ -164,6 +181,7 @@ function migrate(c) {
   // erster Brief bei Ansehen 1 (plan.md 8c.1): wer schon Briefe hatte, behält seine Schwellen
   if (!c.firstLetter) { if (c.letterN > 0) c.letterN++; c.firstLetter = true; }
   if (!c.book) c.book = freshBook();   // Tierbuch (plan.md 7b), gefüllt von syncBook
+  if (!c.fish) c.fish = freshFish();   // Angeln (plan.md 5.7)
   return c;
 }
 export const coll = load();
@@ -226,6 +244,27 @@ export function bookProgress(sp, variantIds) {
   return [parts.filter(Boolean).length, parts.length];
 }
 function save() { coll.savedAt = Date.now(); setItem(KEY, JSON.stringify(coll)); }
+// Fische (plan.md 5.7, src/fishing.js): book = je Art Zahl der Fänge und größter Fisch (cm), auch freigelassene;
+// tank = mitgenommene ausgestorbene Fische { id, cm } (Aquarium der Arche, später das große Aquarium der Zuflucht, ohne Grenze).
+// Gespeichert gleich beim Fang (wie Bernstein: nichts geht verloren). Wissen (Andre, 9. Dezember 2026): erster Fang einer Art
+// +1, dazu selten +2, sehr selten +4.
+function freshFish() { return { book: {}, tank: [] }; }
+export const FISH_WISSEN = { first: 1, common: 0, rare: 2, veryRare: 4 };
+export const fishBest = (id) => (coll.fish.book[id] ? coll.fish.book[id].best : 0);
+// Was ein Fang bringt, ohne zu speichern: { first, record, wissen }; tier aus src/fishing.js
+export function fishResult(f, tier) {
+  const b = coll.fish.book[f.id], first = !b;
+  return { first, record: !first && f.cm > b.best, wissen: (first ? FISH_WISSEN.first : 0) + FISH_WISSEN[tier] };
+}
+export function addFish(f, tier) {
+  const r = fishResult(f, tier);
+  const b = coll.fish.book[f.id] || (coll.fish.book[f.id] = { n: 0, best: 0 });
+  b.n++; b.best = Math.max(b.best, f.cm);
+  if (f.kept) coll.fish.tank.push({ id: f.id, cm: f.cm });
+  if (r.wissen) addWissen(r.wissen);
+  save();
+  return r;
+}
 export const saveNow = save;   // Knopf „Speichern“ im Spielmenü (src/ui/gameMenu.js)
 // Hauptmenü: Sammlung neu laden (nach „Neues Spiel“ oder im Test-Spiel leer); coll bleibt dasselbe Objekt
 export function reloadColl() { for (const k of Object.keys(coll)) delete coll[k]; Object.assign(coll, load()); syncBook(); }
@@ -335,6 +374,8 @@ if (params.has('eb') && !coll.animals.some((a) => a.sp === 'ebchick')) {
   for (let i = 0; i < n; i++) coll.animals.push({ id: coll.next++, sp: 'ebchick', variant: null, tier: 'normal', traits: [], at: Date.now(), ...(i === n - 1 ? { egg: true, laid: coll.stayN } : {}) });
   save();
 }
+// ?hatch: alle Eier sind so weit (Schlüpf-Event testen; mit ?eb=1 das allererste, mit ?eb=2 ein weiteres)
+if (params.has('hatch')) { for (const a of coll.animals) if (a.egg) a.ready = true; save(); }
 // ?dog: Robo-Hund gebaut und als Begleiter gewählt (zum Testen)
 if (params.has('dog')) { if (!coll.built.includes('dog')) coll.built.push('dog'); coll.companion = 'dog'; save(); }
 if (params.has('wissen')) { coll.wissen = +params.get('wissen') || 0; save(); }
@@ -379,9 +420,9 @@ export const byId = (id) => coll.animals.find((a) => a.id === id);
 export const rById = (id) => coll.team.find((r) => r.id === id);
 export const seated = () => coll.seats.slice(0, openSeats()).map(rById).filter(Boolean);
 export const built = (id) => coll.built.includes(id);
-export const openSeats = () => 1 + INVENTIONS.filter((v) => v.seat && built(v.id)).length + endlingSeats(coll);
-// Plätze, die man überhaupt sieht: die von Q und, sobald gefangen, der des Elefantenvogels
-export const seatSlots = () => SEATS - 1 + endlingSeats(coll);
+export const openSeats = () => 1 + endlingSeats(coll);
+// Plätze, die man sieht: die offenen und der nächste gesperrte (den schaltet ein Endling frei)
+export const seatSlots = () => Math.min(SEATS, openSeats() + 1);
 // Begleiter (plan.md 4.9): der Papagei immer; den Hund baut Q. Gewählt wird vor dem Aufbruch (Holo-Globus, Abflug).
 export const companions = () => ['parrot', ...(built('dog') ? ['dog'] : [])];
 export const companion = () => (coll.companion === 'dog' && built('dog') ? 'dog' : 'parrot');
@@ -432,14 +473,28 @@ export function fulfillNeed(id, kind) {
   if (first) coll.insights[a.sp] = [...(coll.insights[a.sp] || []), kind];
   const n = NEED_GAIN + (first ? INSIGHT_GAIN : 0);
   addWissen(n);
+  // Freundschaft (plan.md 7.0, Freundschaftsstufen): nur das benannte Tier wächst, 1 je erfülltem Wunsch
+  let up = 0;
+  if (a.name) { const before = friendLevel(a); a.bond = (a.bond || 0) + 1; if (friendLevel(a) > before) up = friendLevel(a); }
   save();
-  return { n, first };
+  return { n, first, up };
 }
 export const shouldAskName = (sp) => !namedOf(sp) && !askedName.has(sp);
 export const markAsked = (sp) => askedName.add(sp);
 export const markFed = (sp) => fedSp.add(sp);
-// geschlüpfte Küken seit dem letzten Mal (Prof. Noah sagt es an)
-export function takeHatched() { const n = coll.hatched || 0; coll.hatched = 0; save(); return n; }
+// Schlüpfen (plan.md 7.0, erstes Event): Eier, die so weit sind, schlüpfen, wenn Ivy ans Nest kommt. Das allererste Küken
+// mit dem ganzen Event (ein Forscher holt Ivy, alle schauen zu, Wissen), alle weiteren nur am Nest.
+export const readyEggs = () => coll.animals.filter((a) => a.egg && a.ready);
+export const firstHatch = () => !coll.animals.some((a) => a.sp === 'ebchick' && !a.egg);
+export function hatchEgg(id) {
+  const a = byId(id);
+  if (!a || !a.egg) return null;
+  delete a.egg; delete a.ready;
+  save();
+  return a;
+}
+// Wissen aus dem Schlüpfen: jeder Forscher, der zuschaut
+export function gainWissen(n) { addWissen(n); save(); }
 export const isFed = (sp) => fedSp.has(sp);
 // Bernstein (plan.md 3b.1b): ein Vorrat, der immer mitreist (Rucksack = Vorrat), gleich gespeichert
 // Höchstens so viel Bernstein im Rucksack (Andre, 9. Dezember 2026: sonst sammelt man über viele Durchläufe zu viel an).
@@ -448,9 +503,10 @@ export const AMBER_MAX = 20;
 export function setAmber(n) { coll.amber = Math.max(0, n); save(); }
 export function beginStay() {
   fedSp.clear();
-  // Eier vom vorletzten Besuch schlüpfen jetzt (die eben angekommenen erst bei der nächsten Rückkehr)
+  // Eier vom vorletzten Besuch sind jetzt so weit (die eben angekommenen erst bei der nächsten Rückkehr). Sie schlüpfen
+  // aber erst, wenn Ivy am Nest steht (Schlüpf-Event, plan.md 7.0, RefugeScene.hatch)
   coll.stayN++;
-  for (const a of coll.animals) if (a.egg && coll.stayN >= a.laid + 2) { delete a.egg; coll.hatched = (coll.hatched || 0) + 1; }
+  for (const a of coll.animals) if (a.egg && coll.stayN >= a.laid + 2) a.ready = true;
   const reports = studyAway();
   addWissen(reports.reduce((s, x) => s + x.n, 0));
   coll.notesUsed = {};
@@ -578,9 +634,38 @@ export function nameAnimal(id, name) {
   const n = String(name || '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
   const other = namedOf(a.sp);
   if (n && other && other !== a) return false;
-  if (n) a.name = n; else delete a.name;
+  // Name weg = Freundschaft weg (Andre, Variante A): ein anderes Tier der Art fängt wieder bei Stufe 1 an
+  if (n) a.name = n; else { delete a.name; delete a.bond; if (coll.passenger === a.id) coll.passenger = null; }
   save();
   return true;
+}
+// ---------- Freundschaftsstufen (plan.md, „Freundschaftsstufen des benannten Tiers“) ----------
+// Nur das benannte Tier einer Art hat eine Stufe: 1 mit dem Namen, dann je erfülltem Wunsch (bond) bis 5.
+// 2 begrüßt Ivy, 3 folgt ihr im Gehege, 4 darf als Passagier mit auf die Arche (goldenes Schild), 5 als Passagier ist seine
+// stärkste Nebeneigenschaft eine Stufe stärker. Am Namen als kleine Herzen, wie im Zoo.
+export const FRIEND_STEPS = [2, 5, 9, 14];        // so viele erfüllte Wünsche für Stufe 2, 3, 4, 5
+export const FRIEND_MAX = 5, FRIEND_GREET = 2, FRIEND_FOLLOW = 3, FRIEND_ARK = 4, FRIEND_BOOST = 5;
+export const friendLevel = (a) => (a && a.name ? 1 + FRIEND_STEPS.filter((s) => (a.bond || 0) >= s).length : 0);
+export const friendHearts = (lv) => '♥'.repeat(lv);
+// noch so viele Wünsche bis zur nächsten Stufe (null: höchste Stufe)
+export const friendNext = (a) => { const s = FRIEND_STEPS[friendLevel(a) - 1]; return s === undefined ? null : s - (a.bond || 0); };
+export const friendsForArk = () => coll.animals.filter((a) => friendLevel(a) >= FRIEND_ARK);
+export const passenger = () => { const a = byId(coll.passenger); return a && friendLevel(a) >= FRIEND_ARK ? a : null; };
+export function setPassenger(id) { coll.passenger = id || null; save(); }
+// Duftmarke (Lemur, plan.md 3b.5): Hinweise, die für den nächsten Durchlauf bleiben (ohne Lemur keine)
+export function setWarmClues(n) { coll.warmClues = n; save(); }
+export function takeWarmClues() { const n = coll.warmClues || 0; if (n) { coll.warmClues = 0; save(); } return n; }
+// ?friend=4: alle benannten Tiere auf diese Freundschaftsstufe (zum Testen; mit ?names haben alle Arten eins)
+if (params.has('friend')) {
+  const lv = Math.max(1, Math.min(FRIEND_MAX, +params.get('friend') || FRIEND_MAX));
+  for (const a of coll.animals) if (a.name) a.bond = lv > 1 ? FRIEND_STEPS[lv - 2] : 0;
+  save();
+}
+// die Nebeneigenschaft, die als Passagier stärker wird: die stärkste, die noch nicht auf Stufe 3 ist
+export function boostTrait(a) {
+  if (!a || friendLevel(a) < FRIEND_BOOST) return null;
+  const list = a.traits.filter((tr) => tr.lv < 3).sort((p, q) => q.lv - p.lv);
+  return list[0] || null;
 }
 export function giveAway(id, place = randomPlace()) {
   const a = byId(id);
@@ -657,11 +742,21 @@ export const traitValue = (tr) => TRAITS[tr.id][(tr.lv || 1) - 1];
 // Alle Boni der Crew für eine Expedition
 export function crewBoni() {
   const b = { tank: 0, sun: 0, mounds: 0, bigAmber: 0, dice: 0, cards: 2, luck: 0,
-    amberPlus: 0, amberBigPlus: 0, insectMul: 1, gentleK: 0, completePlus: 0, rarePlus: 0, epicPlus: 0, weatherPlus: 0 };
+    amberPlus: 0, amberBigPlus: 0, insectMul: 1, gentleK: 0, completePlus: 0, rarePlus: 0, epicPlus: 0, weatherPlus: 0,
+    clueBoth: 0, clueStart: 0, warmKeep: 0, warmPlus: 0, riverJump: 0 };
   const best = {};
-  for (const a of seated().flatMap((r) => r.animals.map(byId)).filter(Boolean)) {
-    if (SPECIES_BONUS[a.sp] && (best[a.sp] === undefined || STAGE[a.tier] > best[a.sp])) best[a.sp] = STAGE[a.tier];
-    for (const tr of a.traits) {
+  // Passagier auf Stufe 5: seine stärkste Nebeneigenschaft zählt eine Stufe stärker. Trägt ihn ein Forscher, wird sie dort
+  // stärker; sonst bringt er nur diese eine mit (keinen Arten-Bonus)
+  const crew = seated().flatMap((r) => r.animals.map(byId)).filter(Boolean).map((a) => ({ a, traits: a.traits }));
+  const pa = passenger(), bt = boostTrait(pa);
+  if (bt) {
+    const up = (tr) => (tr === bt ? { ...tr, lv: tr.lv + 1 } : tr);
+    const own = crew.find((x) => x.a === pa);
+    if (own) own.traits = own.traits.map(up); else crew.push({ a: null, traits: [up(bt)] });
+  }
+  for (const { a, traits } of crew) {
+    if (a && SPECIES_BONUS[a.sp] && (best[a.sp] === undefined || STAGE[a.tier] > best[a.sp])) best[a.sp] = STAGE[a.tier];
+    for (const tr of traits) {
       const v = traitValue(tr);
       if (tr.id === 'amberNose') { b.amberPlus += v.all; b.amberBigPlus += v.big; }
       else if (tr.id === 'insectLuck') b.insectMul += v - 1;
@@ -678,6 +773,9 @@ export function crewBoni() {
     else if (sp === 'dodo') { b.mounds += v.n; b.bigAmber += v.big; }
     else if (sp === 'rail') { b.dice += v.dice || 0; if (v.cards) b.cards = v.cards; }
     else if (sp === 'parrot') b.luck += v;
+    else if (sp === 'flyingfox') { b.clueBoth = v.both; b.clueStart = v.start || 0; }
+    else if (sp === 'lemur') { b.warmKeep = v.keep; b.warmPlus = v.plus || 0; }
+    else if (sp === 'hippo') b.riverJump = v;
   }
   // Sanftmut: Stufen zählen zusammen (zwei auf Stufe 1 = Stufe 2), höchstens 3 = jeder sanfte Fang
   b.gentleEvery = b.gentleK ? TRAITS.gentle[Math.min(3, b.gentleK) - 1] : 0;

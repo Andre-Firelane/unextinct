@@ -55,7 +55,9 @@ function loadAllBig() {
   const seq = async (list) => { for (const n of list) await one(n).catch((e) => console.warn('Ton', n, e)); };
   const all = names.filter((n) => BIG.test(n));
   const amb = seq(all.filter((n) => !n.startsWith('music_')));
-  big = { amb, music: amb.then(() => seq(all.filter((n) => n.startsWith('music_')))) };
+  // die Musik wird nicht entpackt, sondern gestreamt (startMusic): entpackt lag sie mit 75 MB im Speicher, das brachte mit den
+  // Bildern der Abflug-Plattform das Tablet zum Einfrieren (9. Dezember 2026)
+  big = { amb, music: amb };
   return big;
 }
 export function loadBigSounds(scene, done) {
@@ -163,9 +165,25 @@ export function callAt(scene, key, p, { range = 520, vol = 1 } = {}) {
 const MUSIC = 'music_treetops';
 let music = null;
 function startMusic() {
-  if (music || !ready(MUSIC) || new URLSearchParams(location.search).has('nomusic')) return;
-  music = new Loop(MUSIC);
-  music.to(1, 6);
+  const g = game(), ctx = g && g.sound.context;
+  if (music || !ctx || !names.includes(MUSIC) || new URLSearchParams(location.search).has('nomusic')) return;
+  // gestreamt über ein Audio-Element, aber durch Phasers Lautstärke und Stummschaltung (g.sound.destination)
+  const el = new Audio(`sounds/${MUSIC}.mp3`);
+  el.loop = true; el.preload = 'auto';
+  const gain = ctx.createGain();
+  gain.gain.value = 0;
+  ctx.createMediaElementSource(el).connect(gain);
+  gain.connect(g.sound.destination);
+  const goal = VOL[MUSIC] ?? 0.5;
+  music = { el, gain, v: 0 };
+  const play = () => { const p = el.play(); if (p && p.catch) p.catch(() => {}); };
+  play();
+  // im Hintergrund (App gewechselt) anhalten, danach weiter
+  document.addEventListener('visibilitychange', () => { if (document.hidden) el.pause(); else play(); });
   let last = performance.now();
-  game().events.on('step', () => { const now = performance.now(); music.update(Math.min(0.1, (now - last) / 1000)); last = now; });
+  g.events.on('step', () => {
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (music.v < goal) { music.v = Math.min(goal, music.v + goal * dt / 6); gain.gain.value = music.v; }   // in 6 s einblenden
+    if (el.paused && !document.hidden && ctx.state === 'running') play();   // erst nach der ersten Berührung erlaubt
+  });
 }

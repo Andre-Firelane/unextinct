@@ -6,6 +6,7 @@
 //   dir 'home': Mauritius → „Die Zuflucht · Gegenwart“, weiter zur Ankunft in der Zuflucht
 // Antippen oder eine Taste überspringt. data.next = [Szene, Daten].
 import Phaser from 'phaser';
+import { endRun } from '../expedition.js';
 import { bakeTex, bakedImage, frontCloud } from '../bake.js';
 import { t } from '../text.js';
 import { sfx, preloadSounds, loadBigSounds, Loop } from '../sound.js';
@@ -31,6 +32,7 @@ export class JumpScene extends Phaser.Scene {
   constructor() { super('jump'); }
   init(data) {
     this.dir = data.dir === 'home' ? 'home' : 'out';
+    if (this.dir === 'home') endRun();   // Spur: Duftmarke merkt sich Hinweise für den nächsten Durchlauf (plan.md 3b.5)
     // heim: erst das Anlegen am Berg von außen (src/scenes/TransitScene.js), dann die Ankunft auf dem Felsvorsprung
     this.next = data.next || (this.dir === 'home' ? ['transit', { mode: 'dock', next: ['refuge', { section: 'ledge', arrive: true }] }] : ['ark', { section: 'deck', first: true }]);
     this.t = 0; this.done = false; this.warped = false;

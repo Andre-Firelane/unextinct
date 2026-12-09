@@ -49,7 +49,8 @@ function sheet(name, N, cell, draw, defs = DEFS) {
 
 // ---- Figuren ----
 const ANIMS = {
-  girl: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, dig: 24 },
+  girl: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, dig: 24,
+    fishCast: 14, fishCastBack: 14, fishWait: 48, fishWaitBack: 48, fishBite: 12, fishBiteBack: 12, fishReel: 24, fishReelBack: 24 },   // Angeln (Pose B)
   dodo: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, call: 24, joy: 24, eat: 24 },
   tortoise: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, hide: 12, eat: 24, call: 24, joy: 24 },
   skink: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, doze: 48, call: 24, joy: 24 },
@@ -70,8 +71,9 @@ for (const [fig, anims] of Object.entries(ANIMS)) {
     const cell = (M.CELLS && M.CELLS[kind]) || M.CELL;
     const hands = [], shoulders = [];
     const r1 = (v) => v && v.map((x) => +x.toFixed(1));
-    const eyes = [];
-    sheet(`${fig}-${kind}`, N, cell, (p) => { const s = M[kind](p); if (M.HAND) { hands.push(r1(M.HAND.near)); shoulders.push(r1(M.HAND.shoulder)); } if (M.EYE) eyes.push(r1(M.EYE.at)); return s; });
+    const eyes = [], tips = [];
+    sheet(`${fig}-${kind}`, N, cell, (p) => { const s = M[kind](p); if (M.HAND) { hands.push(r1(M.HAND.near)); shoulders.push(r1(M.HAND.shoulder)); } if (M.EYE) eyes.push(r1(M.EYE.at)); if (M.ROD) tips.push(r1(M.ROD.tip)); return s; });
+    if (tips.some((x) => x)) meta.sheets[`${fig}-${kind}`].tips = tips;   // Spitze der Blasenangel je Bild (Schnur)
     if (M.EYE) meta.sheets[`${fig}-${kind}`].eyes = eyes;   // Auge je Bild (Elefantenvogel: Augen bei Nacht)
     // Hand: Werkzeug in der Hand; Schulter: Sitzplatz des Robo-Papageis
     if (M.HAND) { meta.sheets[`${fig}-${kind}`].hands = hands; meta.sheets[`${fig}-${kind}`].shoulders = shoulders; }
@@ -344,6 +346,8 @@ for (const [sp, [x, y, w, h]] of Object.entries(ICON_BOX)) {
     meta.clues[c.k] = { box: b };
   }
 }
+// Fische (plan.md 5.7, stil-tests/fische.cjs): Seitenansicht, Blick nach links, für Blase, Fangmeldung und Fischbuch
+for (const [name, svg] of require(path.join(ST, 'fische.cjs')).files()) fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);
 // Biomwahl vor jedem Aufbruch (plan.md 6a, src/ui/biomePanel.js): Moodbild je Biom, frei (mit Tier) und gesperrt (Schloss)
 for (const [name, svg] of require(path.join(ST, 'biomwahl.cjs')).files()) fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);
 fs.writeFileSync(path.join(OUT, 'art.json'), JSON.stringify(meta));

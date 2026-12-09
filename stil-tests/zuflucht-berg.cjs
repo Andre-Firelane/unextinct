@@ -835,14 +835,22 @@ const korridor = (draw = true) => {
     return cutEdge(at(0, long ? d : w, 0), at(len, long ? d : w, 0), long ? C.glass : C.glassD);
   };
   walls += hall(RA, 'back') + hall(LA, 'back');
-  // Ende der Hallen: Glastür (rechts zur Beobachtungshöhle, links zum Aufzug auf den Felsvorsprung)
+  // Ende der Hallen: Glastür rechts zur Beobachtungshöhle; links (am Elefantenvogel vorbei) eine geschlossene, bereifte Tür
+  // zu den späteren Schneegehegen (Eiszeit, plan.md 6d). Der Aufzug zum Felsvorsprung steht seit 9. Dezember 2026 mitten im
+  // Pavillon (vordere Ecke zur rechten Halle; Andre: man kam zuerst am Elefantenvogel vorbei und erst spät zu den Dodos)
   const endDoor = (pts4, glow) => { const [a0, a1, b1, b0] = pts4;   // unten links, unten rechts, oben rechts, oben links
     return (draw ? poly(pts4, '#9FD8A8', ' fill-opacity="0.45"') : '') + poly(pts4, 'none', ` stroke="${C.steel}" stroke-width="6" stroke-linejoin="round"`) +
       (draw ? line([(a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2], [(b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2], C.steel, 2) : '') + line([b0[0], b0[1] + 6], [b1[0], b1[1] + 6], glow, 3); };
   const RE = RA.x + RA.w, LE = LA.y + LA.d;
-  const ends = endDoor([P(RE, RA.y + RA.d, 0), P(RE, RA.y, 0), P(RE, RA.y, 100), P(RE, RA.y + RA.d, 100)], C.glow) +
-    endDoor([P(LA.x, LE, 0), P(LA.x + LA.w, LE, 0), P(LA.x + LA.w, LE, 100), P(LA.x, LE, 100)], C.warm);
-  const hallFront = hall(RA, 'front') + hall(LA, 'front') + cutEdge(P(LA.x + LA.w, Y), P(X, Y), C.glass) + cutEdge(P(X, Y), P(X, RA.y + RA.d), C.glassD) + ends;
+  const EL = [RA.y + RA.d + 0.15, Y - 0.15];   // Aufzug in der vorderen Scheibe x = X
+  const snow = (() => { const q = [P(LA.x, LE, 0), P(LA.x + LA.w, LE, 0), P(LA.x + LA.w, LE, 100), P(LA.x, LE, 100)];
+    let o = poly(q, '#E4F3FA', ' fill-opacity="0.82"') + poly([P(LA.x, LE, 0), P(LA.x + LA.w, LE, 0), P(LA.x + LA.w, LE, 14), P(LA.x, LE, 14)], '#FFFFFF', ' fill-opacity="0.7"');
+    for (const [u, z, r] of [[0.7, 70, 7], [2.6, 46, 9], [1.6, 24, 6], [3.0, 84, 5]]) { const [x, y] = P(LA.x + u, LE, z);
+      o += `<path d="M${x - r} ${y} L${x + r} ${y} M${x - r / 2} ${y - r * 0.85} L${x + r / 2} ${y + r * 0.85} M${x - r / 2} ${y + r * 0.85} L${x + r / 2} ${y - r * 0.85}" stroke="#B9DDEE" stroke-width="1.6" stroke-linecap="round"/>`; }
+    return o + endDoor(q, '#9ED8F5'); })();
+  const ends = endDoor([P(RE, RA.y + RA.d, 0), P(RE, RA.y, 0), P(RE, RA.y, 100), P(RE, RA.y + RA.d, 100)], C.glow) + snow +
+    endDoor([P(X, Y - 0.05, 0), P(X, RA.y + RA.d + 0.05, 0), P(X, RA.y + RA.d + 0.05, 100), P(X, Y - 0.05, 100)], C.warm);
+  const hallFront = hall(RA, 'front') + hall(LA, 'front') + cutEdge(P(LA.x + LA.w, Y), P(X, Y), C.glass) + ends;
   // Einrichtung in den Hallen: Bänke an der hinteren Scheibe, Pflanzkästen, Forscherin unterwegs
   F.putAbs(X + 2.4, RA.y + 0.2, box(X + 2.4, RA.y + 0.2, 3.2, 0.7, 0, 12, '#B9874F', '#9A6E3E', '#7F5A32') + box(X + 2.5, RA.y + 0.3, 3.0, 0.5, 12, 5, '#57B3AE', C.teal, C.tealD), box2(X + 2.4, RA.y, X + 5.6, RA.y + 0.9));
   F.putAbs(X + 7.4, RA.y + 0.2, box(X + 7.4, RA.y + 0.2, 2.2, 0.6, 0, 16, '#8C6440', '#7F5A32', '#6F4E31'), box2(X + 7.4, RA.y, X + 9.6, RA.y + 0.8));
@@ -869,7 +877,7 @@ const korridor = (draw = true) => {
   F.putT(4.8, 7.0, `${shadow(16)}<path d="M-16 0 C-18 -14 -6 -20 4 -18 C16 -16 18 -4 14 0 Z" fill="${C.ochre}"/><path d="M-16 0 C-18 -14 -6 -20 4 -18 C-2 -14 -6 -6 -4 0 Z" fill="#F2D27E"/>`);
   // Pflanzen in Kübeln an den Ecken
   F.putT(0.6, 7.2, bigPlant(1.0, '#9A6E3E', '#7F5A32'));
-  F.putT(10.5, 7.5, bigPlant(1.0, '#9A6E3E', '#7F5A32'));
+  F.putT(6.3, 7.4, bigPlant(1.0, '#9A6E3E', '#7F5A32'));
   // Holo-Tafeln der Arten in den Gehegen hinter dem Glas
   holo(F, 7.0, 0.9, 'dodo'); holo(F, 10.7, 0.5, 'rail'); holo(F, 0.9, 6.0, 'hippo');
   // Figuren: Ivy an der Scheibe, Forscher mit Klemmbrett, einer am Fernrohr
@@ -883,7 +891,7 @@ const korridor = (draw = true) => {
   return { id: 'valley', study, sky: '#557F4C', bg: g, jungle: B.items(), glass: walls, room: F.items(), front: hallFront + FF.svg(), pens,
     walk: { rects: [[0.35, 0.35, X - 0.15, Y - 0.15], [X - 0.5, RA.y + 0.4, RE - 0.2, RA.y + RA.d - 0.15], [LA.x + 0.4, Y - 0.5, LA.x + LA.w - 0.15, LE - 0.2]], holes: [] },
     doors: [{ id: 'observe', to: 'observe', zone: [RE - 0.9, RA.y, RE, RA.y + RA.d], spawn: [RE - 1.8, RA.y + RA.d / 2], gate: { plane: 'x', at: RE, u0: RA.y, u1: RA.y + RA.d, h: 100, kind: 'glass', front: true } },
-      { id: 'ledge', to: 'ledge', zone: [LA.x, LE - 0.9, LA.x + LA.w, LE], spawn: [LA.x + LA.w / 2, LE - 1.8], gate: { plane: 'y', at: LE, u0: LA.x, u1: LA.x + LA.w, h: 100, kind: 'glass', front: true } }],
+      { id: 'ledge', to: 'ledge', zone: [X - 0.9, EL[0], X, EL[1]], spawn: [X - 1.9, (EL[0] + EL[1]) / 2], gate: { plane: 'x', at: X, u0: EL[0], u1: EL[1], h: 100, kind: 'glass', front: true } }],
     // Tore in die Gehege (Andre: Gehege begehbar): Schiebetür im Glas, link = Durchgang (Kacheln), Gehegeseite: Koordinate < at
     gates: [{ plane: 'y', at: 0, u0: 7.75, u1: 9.65, h: 88, kind: 'glass', frame: true, pen: 'clearing', link: [7.85, -2.8, 9.55, 0.45] },
       { plane: 'x', at: 0, u0: HG[0], u1: HG[1], h: 88, kind: 'glass', frame: true, pen: 'hippos', link: [-1.3, HG[0] + 0.1, 0.45, HG[1] - 0.1] },
@@ -1085,6 +1093,10 @@ const habitat = (draw = true) => {
   const door = [atL(15.4, 0), atL(17.8, 0), atL(17.8, 92), atL(17.2, 104), atL(16.0, 104), atL(15.4, 92)];
   back += poly(door, C.warmD) + poly([atL(15.7, 0), atL(17.5, 0), atL(17.5, 86), atL(15.7, 86)], C.warm) + poly(door, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
   back += poly([P(0, 15.4), P(0, 17.8), P(2.6, 18.6), P(2.6, 16.2)], C.warm, ' opacity="0.14"');
+  // Tür zum Aquarium (plan.md 5.7), bläuliches Licht
+  { const aq = [atL(13.45, 0), atL(15.05, 0), atL(15.05, 86), atL(14.65, 96), atL(13.85, 96), atL(13.45, 86)];
+    back += poly(aq, '#1E3A52') + poly([atL(13.65, 0), atL(14.85, 0), atL(14.85, 80), atL(13.65, 80)], '#3E7FA8') + poly(aq, 'none', ` stroke="${C.steelL}" stroke-width="6" stroke-linejoin="round"`);
+    back += poly([P(0, 13.45), P(0, 15.05), P(2.0, 15.7), P(2.0, 14.1)], '#7FD3E8', ' opacity="0.12"'); }
   back += line(atL(0.4, 200), atL(18.6, 204), C.steelD, 7) + line(atL(0.4, 198), atL(18.6, 202), C.steelL, 2);
 
   const roosts = [];   // Hängeplätze der Flughunde (Weltpunkte am Ast)
@@ -1215,8 +1227,126 @@ const habitat = (draw = true) => {
     walk: { rects: [[0.4, GY + 0.5, X - 0.3, Y]], holes: [] },
     gates: HGT.map(([a, b, pen]) => ({ plane: 'y', at: GY, u0: a, u1: b, h: 92, kind: 'glass', frame: true, pen, link: [a + 0.1, GY - 1.0, b - 0.1, GY + 0.6] })),
     doors: [{ id: 'cave', to: 'cave', zone: [0, 15.6, 0.6, 17.6], spawn: [1.3, 16.6], gate: { plane: 'x', at: 0, u0: 15.7, u1: 17.5, h: 86, kind: 'metal' } },
+      { id: 'aquarium', to: 'aquarium', zone: [0, 13.6, 0.6, 14.9], spawn: [1.3, 14.25], gate: { plane: 'x', at: 0, u0: 13.65, u1: 14.85, h: 80, kind: 'metal' } },
       { id: 'valley', to: 'valley', zone: [X - 0.8, GY + 1.5, X, GY + 3.5], spawn: [X - 1.6, GY + 2.5], gate: { plane: 'x', at: X - 0.25, u0: GY + 1.4, u1: GY + 3.6, h: 96, kind: 'glass', front: true } }], start: [10.6, GY + 1.4] };
 };
 
-module.exports = { sections: () => [hoehle(false), werkstatt(false), balkon(false), korridor(false), habitat(false)], P, person, profEZ, qType };
-if (require.main === module) { hoehle(); werkstatt(); balkon(); korridor(); habitat(); console.log('ok'); }
+// =====================================================================
+// Bild 6: Aquarium (plan.md 5.7), eigener Raum an der Beobachtungshöhle (Tür in deren linker Wand). Dunkler Höhlenraum,
+// die ganze Rückseite ist eine Scheibe in eine Unterwasser-Grotte. Darin schwimmen die mitgenommenen ausgestorbenen Fische
+// in Seitenansicht (stil-tests/fische.cjs), vorne Steg, Bank und das Fisch-Pult (öffnet das Fischbuch).
+// Varianten: A Meer | Fluss getrennt durch einen Felsrücken, B ein großes Becken für alle, C wie A, aber tiefblau mit Leuchtpflanzen.
+// =====================================================================
+const aquarium = (v = 'A', draw = true) => {
+  seed = 91;
+  const FI = require('./fische.cjs').FISH, GIRL = require('./girl.cjs');
+  const T = ROCK.cave, X = 16, Y = 14, WH = 230, GY = 7.5, WL = 170;   // WL: Wasserhöhe
+  const deep = v === 'C';
+  const split = v !== 'B', RX = 9.6;   // Felsrücken zwischen Meer (links) und Fluss (rechts)
+  const W = deep ? { sea: '#1E4F7A', river: '#244F4A', surf: '#3E7FA8', sand: '#6E7F86', ray: '#7FD3E8' }
+    : { sea: '#2F86A8', river: '#3F7F6A', surf: '#8FD3E8', sand: '#D9C79E', ray: '#E8FAFF' };
+  const sh = roomShell(X, Y, WH, T, { stalactites: true, band: 46, moss: 0.1 });
+  let back = sh.s;
+  const { atL, atR } = sh;
+  // Boden: Fels vorne, im Becken Sand (Meer) und Kies (Fluss)
+  back += poly([P(0, 0), P(X, 0), P(X, Y), P(0, Y)], T.floor);
+  back += poly([P(0, 0), P(split ? RX : X, 0), P(split ? RX : X, GY), P(0, GY)], W.sand);
+  if (split) back += poly([P(RX, 0), P(X, 0), P(X, GY), P(RX, GY)], deep ? '#4E5A52' : '#9A9478');
+  for (let i = 0; i < 260; i++) { const tx = rnd() * X, ty = rnd() * GY, river = split && tx > RX;
+    back += poly(isoCircle(tx, ty, 0.12 + rnd() * 0.25, 0, 6), river ? (rnd() < 0.5 ? '#7E7A62' : '#6A6A58') : (deep ? '#5E6E76' : rnd() < 0.5 ? '#E8D9B2' : '#C9B68A')); }
+  // Lichtmuster auf dem Grund
+  for (let i = 0; i < 40; i++) { const tx = rnd() * X, ty = rnd() * GY, [x, y] = P(tx, ty);
+    back += `<path d="M${x - 14} ${y} Q${x - 6} ${y - 4} ${x} ${y} T${x + 14} ${y}" stroke="${W.ray}" stroke-width="1.4" fill="none" opacity="${deep ? 0.15 : 0.35}"/>`; }
+  // Wasser hinten (über Wänden und Grund im Becken)
+  const vol = (u0, u1, col, op) => poly([P(u0, GY, 0), P(u1, GY, 0), P(u1, 0, 0), P(u1, 0, WL), P(u0, 0, WL), P(u0, GY, WL)], col, ` opacity="${op}"`);
+  back += split ? vol(0, RX, W.sea, 0.5) + vol(RX, X, W.river, 0.5) : vol(0, X, W.sea, 0.5);
+  // linke Beckenwand (Wasser bis WL) etwas dunkler
+  back += poly([atL(0, 0), atL(GY, 0), atL(GY, WL), atL(0, WL)], deep ? '#0E2A40' : '#1F5A74', ' opacity="0.35"');
+
+  // ---- im Becken: Deko und Fische, nach Fußpunkt ----
+  const U = scene();
+  const rockT = { base: deep ? '#3E4650' : '#5E6A70', alt: deep ? '#46505A' : '#6C787E', ledge: deep ? '#56606A' : '#86929A' };
+  const boulder = (s = 1) => `<g transform="scale(${s})"><path d="M-24 0 L-22 -18 L-10 -30 L8 -32 L22 -20 L24 0 Z" fill="${rockT.base}"/><path d="M-22 -18 L-10 -30 L8 -32 L4 -22 L-12 -16 Z" fill="${rockT.ledge}"/><path d="M24 0 L22 -20 L8 -32 L4 -22 L8 0 Z" fill="${rockT.alt}"/></g>`;
+  const kelp = (h, col = '#4E8F5E', colL = '#6AA873') => { let s = ''; for (let k = 0; k < 3; k++) { const dx = (k - 1) * 6;
+    s += `<path d="M${dx} 0 C${dx - 8} ${-h * 0.3} ${dx + 8} ${-h * 0.6} ${dx - 2} ${-h * (0.8 + k * 0.08)}" stroke="${k === 1 ? colL : col}" stroke-width="5" fill="none" stroke-linecap="round"/>`; } return s; };
+  const coral = (kind, col, colD) => kind === 'branch'
+    ? `<path d="M0 0 L-2 -14 L-12 -26 M-2 -14 L6 -30 M6 -30 L2 -40 M6 -30 L14 -38 M-12 -26 L-16 -36" stroke="${col}" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M0 0 L-2 -14 L6 -30" stroke="${colD}" stroke-width="2.4" fill="none"/>`
+    : kind === 'brain' ? `<path d="M-16 0 C-16 -16 16 -16 16 0 Z" fill="${col}"/><path d="M-12 -4 C-6 -10 0 -2 6 -9 M-8 -9 C-2 -13 6 -12 10 -6" stroke="${colD}" stroke-width="1.6" fill="none"/>`
+    : `<path d="M-10 0 L-14 -22 L-6 -10 L-4 -30 L2 -12 L6 -28 L8 -10 L14 -20 L10 0 Z" fill="${col}"/><path d="M-4 -30 L2 -12 L-1 0 L-6 -10 Z" fill="${colD}"/>`;
+  const root = () => `<path d="M0 0 C-10 -20 -30 -30 -40 -60 M-12 -24 C-20 -30 -30 -32 -36 -28 M0 0 C10 -16 24 -22 30 -44" stroke="#5E4A34" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0 0 C-10 -20 -30 -30 -40 -60" stroke="#7A6248" stroke-width="2" fill="none"/>`;
+  const glowPlant = () => `<path d="M0 0 C-4 -14 4 -22 0 -34" stroke="#4FBFB4" stroke-width="3" fill="none"/><circle cx="0" cy="-34" r="4" fill="#9FF0E0"/><circle cx="0" cy="-34" r="12" fill="#9FF0E0" opacity="0.18"/><circle cx="-4" cy="-18" r="2.4" fill="#7FE0D6"/>`;
+  const reefLeft = split ? RX - 0.4 : X - 0.4;
+  // Felsen an der Rückwand, Steine im Sand
+  for (let u = 0.6; u < X - 0.4; u += 1.1 + rnd() * 1.4) U.putT(u, 0.5 + rnd() * 0.8, boulder(1.2 + rnd() * 1.3));
+  for (let i = 0; i < 6; i++) U.putT(0.4 + rnd() * 1.0, 1.5 + rnd() * (GY - 2.5), boulder(0.9 + rnd() * 0.8));
+  if (split) for (let ty = 0.6; ty < GY - 0.3; ty += 0.6 + rnd() * 0.3) U.putT(RX + (rnd() - 0.5) * 0.4, ty, boulder(1.1 + rnd() * 0.6), rnd() < 0.5);
+  if (!split) { // Felsbogen in der Mitte
+    U.putAbs(11.5, 3.2, `<path d="${(() => { const a = P(9.4, 2.6), b = P(13.6, 2.6); return `M${a[0]} ${a[1]} L${a[0] + 6} ${a[1] - 90} Q${(a[0] + b[0]) / 2} ${a[1] - 150} ${b[0] - 6} ${b[1] - 90} L${b[0]} ${b[1]} L${b[0] - 22} ${b[1]} L${b[0] - 26} ${b[1] - 80} Q${(a[0] + b[0]) / 2} ${a[1] - 118} ${a[0] + 26} ${a[1] - 80} L${a[0] + 22} ${a[1]} Z`; })()}" fill="${rockT.base}"/>`); }
+  // Meer: Korallen und Tang
+  const CORALS = deep ? [['branch', '#9A6FD0', '#7A4FB0'], ['brain', '#4FBFB4', '#2E7C74'], ['fan', '#5F8FD6', '#3A6FAE']]
+    : [['branch', '#E9876D', '#C96B53'], ['brain', '#E8B84E', '#C89436'], ['fan', '#D97AA0', '#B85C7E'], ['branch', '#F2A285', '#E9876D']];
+  for (let i = 0; i < 16; i++) { const c = CORALS[i % CORALS.length]; U.putT(0.8 + rnd() * (reefLeft - 1.2), 1.2 + rnd() * (GY - 2.2), `<g transform="scale(${1 + rnd() * 0.6})">${coral(...c)}</g>`, rnd() < 0.5); }
+  for (let i = 0; i < 7; i++) U.putT(0.8 + rnd() * (reefLeft - 1.2), 0.9 + rnd() * (GY - 1.6), kelp(90 + rnd() * 70, deep ? '#2F6448' : '#4E8F5E', deep ? '#3F7F5A' : '#6AA873'));
+  // Fluss: Wurzeln, Wasserpflanzen
+  if (split) { for (let i = 0; i < 4; i++) U.putT(RX + 1.2 + rnd() * (X - RX - 2), 0.8 + rnd() * 2.5, `<g transform="scale(${1.2 + rnd() * 0.8})">${root()}</g>`, rnd() < 0.5);
+    for (let i = 0; i < 9; i++) U.putT(RX + 0.8 + rnd() * (X - RX - 1.4), 1 + rnd() * (GY - 1.8), kelp(50 + rnd() * 60, '#5B7A3A', '#7A9A4A')); }
+  if (deep) for (let i = 0; i < 12; i++) U.putT(0.6 + rnd() * (X - 1.2), 0.8 + rnd() * (GY - 1.4), glowPlant(), rnd() < 0.5);
+  // Fische (nur die ausgestorbenen leben hier): Größe wie im Spiel (Quastenflosser etwa so lang wie Ivy groß ist)
+  const len = (cm) => 82 * Math.sqrt(cm / 150);
+  const fishAt = (id, tx, ty, z, right) => { const k = len(FI[id].cm || 30) / 100, [x, y] = P(tx, ty, z);
+    U.putAbs(tx, ty, `<g transform="translate(${(x - 50 * k * (right ? -1 : 1)).toFixed(1)} ${y.toFixed(1)}) scale(${right ? -k : k} ${k})">${FI[id].draw()}</g>`); };
+  const SEA = [['coelacanth', 2.4, 4.4, 110, false], ['coelacanth', 6.4, 3.0, 56, true], ['dapedium', 3.8, 6.2, 136, true], ['dapedium', 4.6, 6.5, 122, true], ['dapedium', 7.6, 5.4, 34, false]];
+  const RIV = [['lungfish', 12.6, 4.0, 60, false], ['bothriolepis', 11.0, 6.2, 16, true], ['bothriolepis', 14.2, 5.6, 100, false]];
+  if (draw) for (const [id, tx, ty, z, r] of split ? [...SEA, ...RIV] : [...SEA, ...RIV.map(([i, a, b, c, d]) => [i, a - 1, b, c, d])]) fishAt(id, tx, ty, z, r);
+  // Bläschen
+  for (let i = 0; i < 26; i++) { const [x, y] = P(rnd() * X, rnd() * GY, 20 + rnd() * (WL - 30)); U.putAbs(GY, GY, `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.2 + rnd() * 2).toFixed(1)}" fill="none" stroke="#E8FAFF" stroke-width="1" opacity="0.6"/>`); }
+  // Wasser vorne (leicht) und Lichtstrahlen von oben
+  let front = split ? vol(0, RX, W.sea, 0.14) + vol(RX, X, W.river, 0.14) : vol(0, X, W.sea, 0.14);
+  for (const [u, w] of [[1.5, 1.2], [5, 0.9], [8, 1.4], [12, 1.0]]) front += poly([P(u, 0, WL), P(u + w, 0, WL), P(u + w + 2, GY, 0), P(u + 2, GY, 0)], W.ray, ` opacity="${deep ? 0.05 : 0.1}"`);
+  // Wasseroberfläche
+  front += poly([P(0, 0, WL), P(X, 0, WL), P(X, GY, WL), P(0, GY, WL)], W.surf, ' opacity="0.28"');
+  for (let i = 0; i < 18; i++) { const [x, y] = P(rnd() * X, rnd() * GY, WL); front += `<path d="M${x - 12} ${y} Q${x} ${y - 3} ${x + 12} ${y}" stroke="#E8FAFF" stroke-width="1.2" fill="none" opacity="0.5"/>`; }
+  // Scheibe mit Rahmen
+  let glass = box(0, GY - 0.12, X, 0.24, 0, 8, C.steelL, C.steel, C.steelD);
+  glass += poly([P(0, GY, 8), P(X, GY, 8), P(X, GY, WL + 14), P(0, GY, WL + 14)], C.glass, ' fill-opacity="0.12"');
+  for (const u of [2.2, 6.6, 11.4]) glass += poly([P(u, GY, 30), P(u + 0.6, GY, 30), P(u + 1.8, GY, 170), P(u + 1.2, GY, 170)], C.glassL, ' opacity="0.2"');
+  for (let u = 0; u <= X + 0.01; u += X / 5) glass += box(u - 0.08, GY - 0.08, 0.16, 0.16, 8, WL + 6, C.steelL, C.steel, C.steelD);
+  glass += box(0, GY - 0.2, X, 0.4, WL + 14, 12, C.steelL, C.steel, C.steelD);
+  for (let u = 1.6; u < X; u += 3.2) { const [x, y] = P(u, GY - 0.2, WL + 14); glass += `<rect x="${x - 4}" y="${y - 2}" width="8" height="4" fill="${C.screen}"/>`; }
+  // Schilder Meer / Fluss am Fuß der Scheibe
+  if (split) for (const [u, col] of [[4.0, '#4F8FD6'], [12.0, '#6E9A5E']]) glass += poly([P(u, GY + 0.13, 12), P(u + 1.6, GY + 0.13, 12), P(u + 1.6, GY + 0.13, 26), P(u, GY + 0.13, 26)], col);
+  // ---- Innen: Steg, Bank, Fisch-Pult, Tür zur Beobachtungshöhle ----
+  let inner = poly([P(0, GY), P(X, GY), P(X, GY + 1.8), P(0, GY + 1.8)], C.steel);
+  for (let i = 1; i < X; i += 1.3) inner += line(P(i, GY), P(i, GY + 1.8), C.steelD, 1);
+  inner += line(P(0, GY + 1.8), P(X, GY + 1.8), C.screen, 2, ' opacity="0.7"');
+  // bläuliches Licht vom Becken auf dem Boden
+  inner += poly([P(0, GY + 1.8), P(X, GY + 1.8), P(X, GY + 5), P(0, GY + 5.4)], deep ? '#3E7FA8' : '#8FD3E8', ' opacity="0.1"');
+  const door = [atL(9.6, 0), atL(11.8, 0), atL(11.8, 92), atL(11.2, 104), atL(10.2, 104), atL(9.6, 92)];
+  inner += poly(door, C.warmD) + poly([atL(9.9, 0), atL(11.5, 0), atL(11.5, 86), atL(9.9, 86)], C.warm) + poly(door, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
+  inner += poly([P(0, 9.6), P(0, 11.8), P(2.4, 12.6), P(2.4, 10.4)], C.warm, ' opacity="0.14"');
+  const I = scene();
+  // Fisch-Pult: schräger Bildschirm mit Fischumriss (E öffnet das Fischbuch)
+  { const x = 7.0, y = GY + 0.5; let d = box(x, y, 2.0, 0.7, 0, 28, C.steelL, C.steel, C.steelD);
+    d += poly([P(x + 0.15, y + 0.2, 30), P(x + 1.85, y + 0.2, 30), P(x + 1.85, y + 0.2, 54), P(x + 0.15, y + 0.2, 54)], C.screenD);
+    const [fx, fy] = P(x + 1.0, y + 0.2, 42); d += `<g transform="translate(${fx - 18} ${fy}) scale(0.36)">${FI.coelacanth.draw()}</g>`;
+    I.putAbs(x + 2.0, y + 0.7, d, box2(x, y, x + 2.0, y + 0.7)); }
+  // Bänke zur Scheibe
+  for (const bx of [2.6, 11.0]) I.putAbs(bx + 3.0, GY + 3.6, box(bx, GY + 3.0, 3.0, 0.6, 0, 12, C.steelL, C.steel, C.steelD) + box(bx + 0.1, GY + 3.1, 2.8, 0.4, 12, 4, '#57B3AE', C.teal, C.tealD), box2(bx, GY + 3.0, bx + 3.0, GY + 3.6));
+  I.putT(14.8, 12.8, bigPlant(1.0, C.steel, C.steelD)); I.putT(1.4, 13.2, stalagmite(T, 1.1)); I.putT(15.2, 9.8, stalagmite(T, 0.8));
+  if (draw) I.putT(5.0, GY + 0.8, fig(GIRL.idleBack(0)), false, SKIP);
+  const c = P(8, 7);
+  if (draw) finish(`zuflucht-berg-aquarium-${v}`, [c[0], c[1] - 100, 1000, 562], T.cut,
+    back + U.svg() + front + glass + inner + I.svg() + roomCut(X, Y, WH, T),
+    { A: 'Aquarium A: Meer und Fluss getrennt (Felsrücken)', B: 'Aquarium B: ein großes Becken für alle', C: 'Aquarium C: wie A, tiefblau mit Leuchtpflanzen' }[v]);
+  // Spieldaten: Becken (tank) für die lebenden Fische: Meer links, Fluss rechts; das Pult öffnet das Fischbuch
+  return { id: 'aquarium', X, Y, sky: T.cut, bg: back + U.svg() + inner, penMid: front, glass, room: I.items(), front: roomCut(X, Y, WH, T),
+    tank: { sea: [0.7, RX - 0.5], river: [RX + 0.5, X - 0.6], ty: [GY - 3.4, GY - 0.6], z: [16, 96] },
+    walk: { rects: [[0.4, GY + 0.5, X - 0.3, Y]], holes: [] },
+    spots: [{ tag: 'fishbook', at: [8.0, GY + 1.7], r: 1.8, label: 'actFishBook', icon: 'rod' }],
+    doors: [{ id: 'observe', to: 'observe', zone: [0, 9.8, 0.6, 11.6], spawn: [1.3, 10.7], gate: { plane: 'x', at: 0, u0: 9.9, u1: 11.5, h: 86, kind: 'metal' } }], start: [8.0, GY + 2.6] };
+};
+
+module.exports = { sections: () => [hoehle(false), werkstatt(false), balkon(false), korridor(false), habitat(false), aquarium('C', false)], P, person, profEZ, qType };
+// node zuflucht-berg.cjs aquarium: nur die Aquarium-Entwürfe
+if (require.main === module && process.argv[2] === 'aquarium') { for (const v of ['A', 'B', 'C']) aquarium(v); console.log('ok'); }
+else if (require.main === module) { hoehle(); werkstatt(); balkon(); korridor(); habitat(); console.log('ok'); }

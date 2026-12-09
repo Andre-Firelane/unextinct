@@ -80,6 +80,8 @@ async function start() {
     game.registry.set('depart', depart);
     // mit geretteten Tieren in die begehbare Zuflucht (src/scenes/RefugeScene.js), ?room=cave usw. startet in einem Abschnitt
     const room = new URLSearchParams(location.search).get('room');
+    // &fish: das Aquarium mit ein paar ausgestorbenen Fischen füllen (zum Testen, plan.md 5.7)
+    if (new URLSearchParams(location.search).has('fish') && !coll.fish.tank.length) coll.fish.tank.push({ id: 'coelacanth', cm: 170 }, { id: 'coelacanth', cm: 130 }, { id: 'dapedium', cm: 34 }, { id: 'dapedium', cm: 28 }, { id: 'dapedium', cm: 22 }, { id: 'lungfish', cm: 120 }, { id: 'bothriolepis', cm: 30 }, { id: 'bothriolepis', cm: 24 }, { id: 'helicoprion', cm: 310 }, { id: 'hyneria', cm: 260 });
     // ?ark=hold oder ?ark=deck: gleich auf die Arche, mit ein paar geretteten Tieren (zum Testen; die letzten 3 kommen gerade an)
     const ark = new URLSearchParams(location.search).get('ark');
     // ?jump=out oder ?jump=home: nur den Zeitsprung ansehen (danach weiter wie im Spiel)

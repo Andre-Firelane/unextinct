@@ -4,7 +4,21 @@
 // Antippen oder 1–4 wählt, Enter/E bricht auf (grüner Knopf), Esc geht zurück (wenn es ein Zurück gibt).
 import { edge } from '../view.js';
 import { t } from '../text.js';
-import { coll, BIOMES, biomeOpen, setBiome } from '../collection.js';
+import { coll, BIOMES, biomeOpen, setBiome, friendsForArk, passenger, setPassenger, friendLevel, friendHearts, boostTrait } from '../collection.js';
+
+// Passagier (Freundschaftsstufe 4, plan.md): ein benannter Freund darf mit auf die Arche; Stufe 5 macht eine Eigenschaft stärker
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function passHtml() {
+  const list = friendsForArk();
+  if (!list.length) return '';
+  const cur = passenger();
+  const chip = (a) => {
+    const bt = boostTrait(a);
+    return `<button class="pchip${cur === a ? ' sel' : ''}" data-p="${a.id}"><img src="art/icon-${a.sp}${a.variant || ''}.svg" alt="">
+      <span><b>${esc(a.name)} <i class="fh">${friendHearts(friendLevel(a))}</i></b>${bt ? `<small>${t('passBoost', t(`tr_${bt.id}`))}</small>` : ''}</span></button>`;
+  };
+  return `<div class="pass"><b class="ph">${t('passTitle')}</b>${list.map(chip).join('')}<button class="pchip none${cur ? '' : ' sel'}" data-p="0">${t('passNone')}</button></div>`;
+}
 
 const playable = (b) => b.built && biomeOpen(b);
 
@@ -28,7 +42,7 @@ export function openBiomes(onGo, onBack = null) {
     el.innerHTML = `<div class="biomes-in">
       <h1>${t('biomeTitle')}</h1><p class="line">${t('biomeLine')}</p>
       <div class="bcards">${BIOMES.map(card).join('')}</div>
-      <div class="bfoot">${onBack ? `<button class="back">${t('back')}<kbd>Esc</kbd></button>` : ''}<button class="go">${t('depart')}<kbd>↵</kbd></button></div></div>`;
+      <div class="bfoot">${passHtml()}${onBack ? `<button class="back">${t('back')}<kbd>Esc</kbd></button>` : ''}<button class="go">${t('depart')}<kbd>↵</kbd></button></div></div>`;
     fit();
   };
   const fit = () => {
@@ -59,6 +73,8 @@ export function openBiomes(onGo, onBack = null) {
   el.addEventListener('pointerdown', (e) => {
     const c = e.target.closest('.bcard');
     if (c) { e.preventDefault(); pick(c.dataset.id); return; }
+    const pc = e.target.closest('.pchip');
+    if (pc) { e.preventDefault(); setPassenger(+pc.dataset.p); render(); return; }
     if (e.target.closest('.go')) { e.preventDefault(); close(onGo); return; }
     if (e.target.closest('.back')) { e.preventDefault(); close(onBack); }
   });

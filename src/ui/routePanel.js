@@ -6,7 +6,7 @@ import { edge } from '../view.js';
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { run, REROLLS } from '../supply.js';
-import { exp, rollCards, nextCost } from '../expedition.js';
+import { exp, rollCards, nextCost, costOf, RIVER } from '../expedition.js';
 import { tankHtml } from './tank.js';
 import { CLUES } from '../clue.js';
 import { askAbort } from './abort.js';
@@ -43,7 +43,7 @@ function cardHtml(c, i) {
   return `<button class="rcard r-${c.reward}${c.tier ? ` t-${c.tier}` : ''}${c.clue ? ' has-clue' : ''}" data-i="${i}"><kbd>${i + 1}</kbd>${clue}
     ${rewardHtml(c)}
     <div class="place"><b>${t(`map_${c.map}`)}</b><span class="wx">${ICONS[c.weather] || ''}${t(`weather_${c.weather}`)}</span></div>
-    <div class="beasts">${beasts}</div></button>`;
+    <div class="beasts">${beasts}</div>${c.map === RIVER && exp.boni.riverJump ? `<div class="rpath">${t('riverPath', costOf(c))}</div>` : ''}</button>`;
 }
 
 function savedHtml() {
@@ -85,6 +85,13 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     sel = i;
     el.querySelectorAll('.rcard').forEach((b) => b.classList.toggle('sel', +b.dataset.i === i));
     onSelect(cards[i]);
+    // Flusspfad: der Sprung zum Endling kann billiger sein als die anderen, also je Karte prüfen
+    const go = el.querySelector('.go');
+    if (go) {
+      const short = exp.energy < costOf(cards[i]);
+      go.disabled = short;
+      go.innerHTML = short ? t('routeShort') : `${t('routeGo')}<kbd>Enter</kbd>`;
+    }
   };
   const render = () => {
     el.classList.toggle('three', cards.length === 3);   // Neu würfeln nach dem Umstecken kann die Zahl ändern
@@ -94,8 +101,7 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     const rerollBtn = `<button class="reroll"${run.rerolls > 0 ? '' : ' disabled'}><span class="dice">${dice}</span>${t('reroll')}<kbd>R</kbd></button>`;
     el.innerHTML = (rail ? `<div class="route-in">
       <div class="rcards">${cards.map(cardHtml).join('')}</div>
-      <div class="rbar">${rerollBtn}${exp.energy < nextCost() ? `<button class="go" disabled>${t('routeShort')}</button>`
-        : `<button class="go">${t('routeGo')}<kbd>Enter</kbd></button>`}</div></div>` : `<div class="route-in">
+      <div class="rbar">${rerollBtn}<button class="go">${t('routeGo')}<kbd>Enter</kbd></button></div></div>` : `<div class="route-in">
       <div class="steps">${dots}</div>
       <h1>${t('routeTitle', exp.step + 1)}</h1><p>${t('routePick')}</p>
       <div class="rtank"><div class="tank in">${tankHtml(exp.energy, nextCost(), exp.amber)}</div>
@@ -127,7 +133,7 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
   };
   const pick = (i) => {
     const c = cards[i];
-    if (!c || (rail && exp.energy < nextCost())) return;   // an der Reling: erst Bernstein in den Zeitkern
+    if (!c || (rail && exp.energy < costOf(c))) return;   // an der Reling: erst Bernstein in den Zeitkern
     exp.offer = null;
     close();
     onPick(c);

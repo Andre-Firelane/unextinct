@@ -10,7 +10,7 @@ import { HABITAT } from './maps.js';
 import { WEATHERS, NIGHT_CHANCE } from './weather.js';
 import { run, REROLLS } from './supply.js';
 import { getItem, setItem } from './store.js';
-import { crewBoni, addAnimals, coreBonus, gainXp, coll, setAmber } from './collection.js';
+import { crewBoni, addAnimals, coreBonus, gainXp, coll, setAmber, setWarmClues, takeWarmClues } from './collection.js';
 
 export const MAX_DROPS = 2;
 // Spur zum Endling (plan.md 4.8): ab der 2. Lichtung hat bei jeder Wahl genau eine Karte einen Hinweis, bis alle 3 gefunden
@@ -52,13 +52,14 @@ export const exp = {
   offer: null,                           // Karten an der Reling { step, cards }: bleiben, wenn man die Tafel schließt
   clues: CLUES_START,                    // gefundene Hinweise auf den Endling (plan.md 4.8, src/clue.js), 0–3
   toldEndCard: false,                    // Prof. Noah hat die Endling-Karte an der Reling angesagt
+  fish: [],                              // Fänge dieses Durchlaufs { id, cm, kept } (src/fishing.js)
 };
 // Bernstein im Rucksack (plan.md 3b.1b) ist der Vorrat der Zuflucht: der ganze Vorrat reist immer mit (Andre, 7. Dezember 2026),
 // am Zeitkern der Arche wirft man ein, was man braucht. Gespeichert wird sofort (nichts geht verloren, wenn die Seite zugeht).
 Object.defineProperty(exp, 'amber', { get: () => coll.amber, set: (v) => setAmber(v), enumerable: true });
 
 export function resetRun() {
-  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, clues: CLUES_START, toldEndCard: false });
+  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, clues: CLUES_START, toldEndCard: false, fish: [], ended: false });
   Object.assign(run, { boni: {}, rerolls: REROLLS, drops: 0 });
 }
 
@@ -66,6 +67,8 @@ export function resetRun() {
 export function startRun() {
   resetRun();
   exp.boni = crewBoni();
+  // Spur (plan.md 3b.5): Duftmarke vom letzten Durchlauf, Nachtflug III startet mit einem Hinweis
+  exp.clues = Math.min(CLUE_MAX, exp.clues + takeWarmClues() + exp.boni.clueStart);
   exp.energy = START_ENERGY + exp.boni.tank + coreBonus();   // Zeitkern aus Qs Werkstatt
   run.rerolls = REROLLS + exp.boni.dice;
   run.maxRerolls = run.rerolls;
@@ -98,10 +101,10 @@ function rollCounts(map, fix) {
   return pairs.length ? pick(pick(pairs)) : null;
 }
 
-function makeCard(reward, avoidMaps) {
+function makeCard(reward, avoidMaps, only = null) {
   for (let tries = 0; tries < 40; tries++) {
     const fresh = MAP_IDS.filter((m) => !avoidMaps.includes(m));
-    const map = pick(fresh.length && Math.random() < 0.85 ? fresh : MAP_IDS);
+    const map = only || pick(fresh.length && Math.random() < 0.85 ? fresh : MAP_IDS);
     const H = HABITAT[map];
     let counts, sp = null, tier = null;
     if (reward === 'animals') {
@@ -144,8 +147,17 @@ export function rollCards() {
     const c = makeCard(r, [...last, ...cards.map((x) => x.map)]);
     if (c) cards.push(c);
   }
+  // Flusspfad (Flusspferd): reicht die Energie nur noch für einen Fluss-Sprung, liegt sicher eine Fluss-Karte dabei
+  if (exp.boni.riverJump && cards.length && !cards.some((c) => c.map === RIVER) && exp.energy + exp.amber < nextCost() && exp.energy + exp.amber >= riverCost()) {
+    const c = makeCard(cards[0].reward, [], RIVER);
+    if (c) cards[0] = c;
+  }
   // eine Karte mit Hinweis, nie alle: der Spur folgen kostet die andere Belohnung
-  if (exp.step >= CLUE_FROM && exp.clues < CLUE_MAX && cards.length) cards[Math.floor(Math.random() * cards.length)].clue = true;
+  if (exp.step >= CLUE_FROM && exp.clues < CLUE_MAX && cards.length) {
+    // Nachtflug (Flughund): manchmal tragen alle Karten einen Hinweis
+    if (exp.boni.clueBoth && Math.random() < exp.boni.clueBoth) cards.forEach((c) => { c.clue = true; });
+    else cards[Math.floor(Math.random() * cards.length)].clue = true;
+  }
   // alle Hinweise gefunden: die Endling-Karte liegt ab jetzt bei jeder Wahl dabei (plan.md 4.8, Schritt 8)
   if (exp.clues >= CLUE_MAX) cards.push(endlingCard());
   return cards;
@@ -159,6 +171,21 @@ export function endlingCard() {
 
 // Kosten des nächsten Sprungs (zur Lichtung exp.step + 1)
 export const nextCost = () => jumpCost(exp.step + 1);
+// Flusspfad (Flusspferd, plan.md 3b.5): jeder Sprung zu einer Fluss-Lichtung kostet 1 / 2 / 3 weniger
+export const RIVER = 'river';
+export const riverCost = () => Math.max(0, nextCost() - (exp.boni.riverJump || 0));
+export const costOf = (card) => (card && card.map === RIVER ? riverCost() : nextCost());
+// der billigste mögliche nächste Sprung (mit Flusspfad kommt dann sicher eine Fluss-Karte, rollCards)
+export const minCost = () => (exp.boni.riverJump ? riverCost() : nextCost());
+// Durchlauf vorbei (Heimfliegen, Tank leer, Abbruch): ohne Endling bleiben mit der Duftmarke (Lemur) Hinweise für den
+// nächsten Durchlauf, ohne Lemur keine (Andre, 9. Dezember 2026). Mit Endling fängt die Spur neu an.
+export function endRun() {
+  if (exp.ended || (!exp.card && !exp.played.length)) return;   // schon gezählt, oder gar kein Durchlauf
+  const caught = exp.played.some((c) => c.reward === 'endling');
+  const b = exp.boni, n = caught || !exp.clues ? 0 : Math.min(CLUE_MAX, Math.min(exp.clues, b.warmKeep || 0) + (b.warmKeep ? b.warmPlus || 0 : 0));
+  setWarmClues(n);
+  exp.ended = true;
+}
 export const gain = (n) => { exp.energy += n; };
 
 // Seltene und epische Tiere werden mit jeder Lichtung häufiger. Am Anfang deutlich weniger (Andre, 7. Dezember 2026: im ersten
@@ -171,14 +198,16 @@ export const variantOdds = (base) => {
 };
 
 export function startClearing(card) {
-  exp.energy -= nextCost();
+  exp.energy -= costOf(card);
   exp.card = card;
   if (card.reward === 'drop') exp.dropCards++;
 }
 
 // Lichtung geschafft: Tiere merken, weiter zur nächsten
-export function finishClearing(animals) {
+// fish: Fänge der Lichtung (src/fishing.js; gespeichert sind sie schon beim Fang)
+export function finishClearing(animals, fish = []) {
   exp.saved.push(...animals);
+  exp.fish.push(...fish);
   addAnimals(animals);                   // gleich speichern: auch wenn der Durchlauf abbricht, sind sie gerettet
   gainXp();                              // Forscher auf der Arche sammeln Erfahrung (plan.md 3b.12)
   exp.played.push(exp.card);
@@ -199,6 +228,6 @@ export function refreshBoni() {
 }
 
 // Vorbei, wenn der Tank den nächsten Sprung nicht mehr schafft, auch nicht mit dem Bernstein im Rucksack
-export const runOver = () => exp.energy + exp.amber < nextCost();
+export const runOver = () => exp.energy + exp.amber < minCost();
 // Bernstein aus dem Rucksack in den Zeitkern: 1 Bernstein = 1 Energie
 export function throwAmber() { if (exp.amber <= 0) return false; exp.amber--; exp.energy++; return true; }
