@@ -9,6 +9,13 @@ import { TEST_MAP, pickIsle } from './maps.js';
 import { startRun, exp, rollCards, startClearing } from './expedition.js';
 import { coll, addAnimals, INVENTIONS, seat, built } from './collection.js';
 import { loadSoundList, initUiSounds } from './sound.js';
+import { openBiomes } from './ui/biomePanel.js';
+import { setupTouch } from './ui/touch.js';
+import { setupFps } from './ui/fps.js';
+import { openMainMenu, wantsMenu } from './ui/mainMenu.js';
+import { startLogoPet } from './ui/logoPet.js';
+
+startLogoPet(document.getElementById('loading'));   // Tier auf dem Logo, solange geladen wird
 
 // Die SVG-Bögen werden in der Auflösung RES gerastert, Figuren dann mit 1/RES skaliert,
 // damit sie bei der Kamera-Vergrößerung scharf bleiben.
@@ -17,7 +24,11 @@ async function start() {
   const art = await (await fetch('art/art.json')).json();
   await loadSoundList();
   initUiSounds();
-  const RES = Math.min(3, Math.max(1, Math.ceil(viewZoom() * 2) / 2));
+  // Tablet und Handy (Finger-Bedienung): höchstens 1,5, sonst ruckelt es (bei 2,5 auf Andres Tablet, 8. Dezember 2026);
+  // ?res=… legt die Auflösung zum Testen fest
+  const resQ = Number(new URLSearchParams(location.search).get('res'));
+  const autoRes = Math.min(matchMedia('(pointer: coarse)').matches ? 1.5 : 3, Math.max(1, Math.ceil(viewZoom() * 2) / 2));
+  const RES = resQ >= 0.5 && resQ <= 3 ? resQ : autoRes;
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
@@ -29,6 +40,8 @@ async function start() {
   game.registry.set('art', art);
   game.registry.set('RES', RES);
   window.__game = game;
+  setupTouch(game);
+  if (new URLSearchParams(location.search).has('fps')) setupFps(game, RES);
   // ?map=… spielt eine einzelne Testkarte; sonst beginnt ein Durchlauf mit der Wahl der ersten Lichtung
   // Testkarte: die übrigen Szenen trotzdem anmelden (nach dem Endling geht es von dort direkt in die Zuflucht)
   if (TEST_MAP) {
@@ -88,8 +101,15 @@ async function start() {
       }
       if (new URLSearchParams(location.search).has('low')) { exp.energy = 3; if (exp.amber < 4) exp.amber = 4; }   // &low: Tank reicht nicht, Bernstein im Rucksack
       game.scene.start('ark', { section: ark === 'deck' ? 'deck' : 'hold', arrive: ark !== 'deck', fresh: 3 });
-    } else if (coll.animals.length || room) game.scene.start('refuge', { section: room || 'ledge', arrive: !room });
-    else depart();
+    } else {
+      // mit geretteten Tieren in die Zuflucht, sonst (allererster Start) gleich die Biomwahl (plan.md 6a)
+      const go = () => {
+        if (coll.animals.length || room) game.scene.start('refuge', { section: room || 'ledge', arrive: !room });
+        else openBiomes(depart);
+      };
+      // Hauptmenü (Weiterspielen, Neues Spiel, Test-Spiel); Test-Schalter in der Adresse starten direkt
+      if (wantsMenu()) openMainMenu(go); else go();
+    }
   }
   window.__game = game;
 }

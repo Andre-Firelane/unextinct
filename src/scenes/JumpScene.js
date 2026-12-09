@@ -6,6 +6,7 @@
 //   dir 'home': Mauritius → „Die Zuflucht · Gegenwart“, weiter zur Ankunft in der Zuflucht
 // Antippen oder eine Taste überspringt. data.next = [Szene, Daten].
 import Phaser from 'phaser';
+import { bakeTex, bakedImage, frontCloud } from '../bake.js';
 import { t } from '../text.js';
 import { sfx, preloadSounds, loadBigSounds, Loop } from '../sound.js';
 
@@ -42,17 +43,25 @@ export class JumpScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height;
     this.u = Math.min(W / 1600, H / 900);
     this.sky = this.add.graphics();
-    this.sun = this.add.graphics().setDepth(1);
-    for (let r = 240; r > 62; r -= 12) this.sun.fillStyle(0xFFE6B0, 0.035).fillCircle(0, 0, r);   // weicher Schein
-    this.sun.fillStyle(0xFFF4D6, 0.95).fillCircle(0, 0, 58);
+    // alles Feste einmal zu Bildern gebacken (src/bake.js), sonst ruckelt es auf dem Tablet; Maßstab dann durch .k teilen
+    const u = this.u;
+    this.sunTex = bakeTex(this, 'jump-sun', [-240, -240, 480, 480], u * 1.4, (g) => {
+      for (let r = 240; r > 62; r -= 12) g.fillStyle(0xFFE6B0, 0.035).fillCircle(0, 0, r);   // weicher Schein
+      g.fillStyle(0xFFF4D6, 0.95).fillCircle(0, 0, 58);
+    });
+    this.sun = bakedImage(this, this.sunTex).setDepth(1);
     // Wirbel: 4 Arme aus Wolkenbuckeln, außen weiß, innen lila und türkis, in der Mitte golden
-    this.glow = this.add.graphics();
-    for (const [r, col, a] of [[1, 0x8E7CC3, 0.18], [0.75, 0x8E7CC3, 0.22], [0.5, 0xF2C14E, 0.3], [0.3, 0xFFE7A0, 0.5], [0.15, 0xFFF4D0, 0.8]]) this.glow.fillStyle(col, a).fillEllipse(0, 0, 840 * r, 600 * r);
+    this.glowTex = bakeTex(this, 'jump-glow', [-420, -300, 840, 600], u, (g) => {
+      for (const [r, col, a] of [[1, 0x8E7CC3, 0.18], [0.75, 0x8E7CC3, 0.22], [0.5, 0xF2C14E, 0.3], [0.3, 0xFFE7A0, 0.5], [0.15, 0xFFF4D0, 0.8]]) g.fillStyle(col, a).fillEllipse(0, 0, 840 * r, 600 * r);
+    });
+    this.glow = bakedImage(this, this.glowTex);
+    const puffTex = TONES.map((tone, i) => bakeTex(this, `jump-puff${i}`, [-66, -24, 132, 58], u * 1.5,
+      (g) => g.fillStyle(tone[1], 1).fillEllipse(0, 6, 128, 52).fillStyle(tone[0], 1).fillEllipse(-4, -2, 108, 40)));
+    this.puffK = u * 1.5;
     this.puffs = [];
     for (let arm = 0; arm < 4; arm++) for (let k = 0; k < 24; k++) {
-      const f = k / 24, tone = TONES[Math.min(4, Math.floor(f * 5))], s = 1.5 - f * 1.1;
-      const g = this.add.graphics();
-      g.fillStyle(tone[1], 1).fillEllipse(0, 6, 128, 52).fillStyle(tone[0], 1).fillEllipse(-4, -2, 108, 40);
+      const f = k / 24, s = 1.5 - f * 1.1;
+      const g = bakedImage(this, puffTex[Math.min(4, Math.floor(f * 5))]);
       this.puffs.push({ g, arm, f, s });
     }
     this.puffs.sort((a, b) => b.s - a.s).forEach((p, i) => p.g.setDepth(10 + i * 0.01));
@@ -61,7 +70,7 @@ export class JumpScene extends Phaser.Scene {
     this.ark = this.add.image(0, 0, 'ark-side').setDepth(20);
     // vorbeiziehende Wolken vorn, für Tiefe
     this.front = [0, 1, 2].map((i) => {
-      const g = this.add.graphics().setDepth(30);   // Farben je Bild in draw (Wolken der Epoche)
+      const g = frontCloud(this, u * 2.3, 0xFFFFFF, 0xFFFFFF).setDepth(30);   // Farben je Bild in draw (Wolken der Epoche)
       return { g, x: [0.08, 0.7, 0.4][i], y: [0.95, 0.9, 0.12][i], v: [0.035, 0.05, 0.02][i], s: [1.2, 1.4, 0.7][i] };
     });
     this.flash = this.add.rectangle(0, 0, W, H, 0xFFFFFF, 0).setOrigin(0).setDepth(40);
@@ -94,7 +103,7 @@ export class JumpScene extends Phaser.Scene {
   }
   update(time, deltaMs) {
     if (this.done) return;
-    const dt = Math.min(0.05, deltaMs / 1000);
+    const dt = Math.min(0.12, deltaMs / 1000);   // auch bei wenigen Bildern pro Sekunde (Tablet) etwa in Echtzeit
     this.t += dt;
     this.draw();
     const GONE = 4.0, k = this.t > GONE - 0.25 && this.t < GONE + 0.7 ? 0 : 0.7;
@@ -113,23 +122,18 @@ export class JumpScene extends Phaser.Scene {
     const C = (key) => mix(from[key], to[key], k);
     const top = C('top'), mid = C('mid'), bot = C('bot');   // über eine helle Mitte, sonst wird Türkis zu Pfirsich grünlich
     this.sky.clear().fillGradientStyle(top, top, mid, mid, 1).fillRect(0, 0, W, H * 0.55).fillGradientStyle(mid, mid, bot, bot, 1).fillRect(0, H * 0.55 - 1, W, H * 0.45 + 1);
-    this.sun.setPosition(W * 0.8, H * 0.2).setScale(u * 1.4).setAlpha(from.sun + (to.sun - from.sun) * k);
+    this.sun.setPosition(W * 0.8, H * 0.2).setScale(u * 1.4 / this.sunTex.k).setAlpha(from.sun + (to.sun - from.sun) * k);
     const light = C('light'), shade = C('shade');
-    for (const c of this.front) {
-      const g = c.g.clear();
-      for (let q = 0; q < 5; q++) g.fillStyle(shade, 1).fillCircle(q * 46, -14 - Math.sin(q * 1.3) * 12, 34 + (q % 2) * 10);
-      for (let q = 0; q < 5; q++) g.fillStyle(light, 1).fillCircle(q * 46 - 3, -20 - Math.sin(q * 1.3) * 12, 30 + (q % 2) * 10);
-      g.fillStyle(light, 1).fillRect(0, -16, 184, 16);
-    }
+    for (const c of this.front) c.g.tint(light, shade);
     // Wirbel: öffnet sich, dreht ruhig, beim Hineinsaugen immer schneller, schließt sich hinter der Arche
     const open = seg(t, 0, 1.2) * (1 - seg(t, GONE + 0.8, GONE + 2.0)), rush = seg(t, SUCK - 0.8, GONE) ** 2;
     const spin = t * 0.5 + rush * 4.5 + Math.max(0, t - GONE) * 4.5 * (1 - seg(t, GONE, GONE + 2));
     const S = u * (0.4 + 0.6 * open);
-    this.glow.setPosition(cx, cy).setScale(S).setAlpha(open);
+    this.glow.setPosition(cx, cy).setScale(S / this.glowTex.k).setAlpha(open);
     for (const p of this.puffs) {
       const ang = p.arm * Math.PI / 2 + p.f * 4.2 + spin, r = 470 * (1 - p.f) + 40;
       p.g.setPosition(cx + Math.cos(ang) * r * S, cy + Math.sin(ang) * r * 0.66 * S).setRotation(ang + Math.PI / 2)
-        .setScale(p.s * S).setAlpha(open);
+        .setScale(p.s * S / this.puffK).setAlpha(open);
     }
     // Arche: langsam von links heran (leichtes Schaukeln), dann beschleunigt hinein (Saugen, dreht sich mit dem Strudel),
     // bricht dann groß nach rechts heraus
@@ -156,7 +160,7 @@ export class JumpScene extends Phaser.Scene {
     if (!this.warped && t > GONE - 0.85) { this.warped = true; sfx('warp', { vol: 1.5 }); }
     // Lichtblitz beim Durchgang
     this.flash.setFillStyle(0xFFFFFF, seg(t, GONE - 0.3, GONE) * (1 - seg(t, GONE, GONE + 0.6)) * 0.85 + seg(t, T_END - 0.4, T_END));
-    for (const c of this.front) c.g.setPosition(((c.x + t * c.v) % 1.3 - 0.15) * W, c.y * H).setScale(c.s * u * 1.6);
+    for (const c of this.front) c.g.setPosition(((c.x + t * c.v) % 1.3 - 0.15) * W, c.y * H).setScale(c.s * u * 1.6 / c.g.k);
     // Ort und Zeit, Buchstabe für Buchstabe
     const [pl, yr] = this.words, n = Math.max(0, Math.floor((t - 5.2) / 0.07));
     this.place.setText(pl.slice(0, n));

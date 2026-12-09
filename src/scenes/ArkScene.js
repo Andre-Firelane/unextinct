@@ -2,7 +2,7 @@
 // aus maps/ark.cjs, gebaut wie die Zuflucht und mit derselben Szene als Grundlage (Laufen, Wege, Türen, Schilder, Tiere).
 //
 // Ablauf: Nach einer Lichtung kommt der Aufzug durch die Luke im Unterdeck hoch, mit Ivy und den eben geretteten Tieren.
-// Seltene und epische ziehen in die Boxen (Flughunde an die Sitzstange), die übrigen gehen durch den Durchgang in den
+// Die seltensten ziehen in die Boxen (Flughunde an die Sitzstange), die übrigen gehen durch den Durchgang in den
 // Nebenraum (nur angedeutet, man geht nicht hinein). Über die Treppe geht es aufs Deck: Dort laufen ein paar der übrigen
 // Tiere herum, die Crew arbeitet, Prof. Noah steht am Steuer. An der Reling (E) öffnet sich oben ein Loch in den Wolken,
 // unten liegen die Karten der nächsten Lichtung (src/ui/routePanel.js, Reling-Form); die ausgewählte Karte zeigt sich im
@@ -10,7 +10,7 @@
 // Der Durchlauf ist nur im Speicher (src/expedition.js): Welche Tiere an Bord sind, sagt exp.saved.
 import Phaser from 'phaser';
 import { RefugeScene, D, CS, FPS, SPX, toW, toT, inPoly, rand } from './RefugeScene.js';
-import { exp, nextCost, startClearing, throwAmber, runOver, refreshBoni } from '../expedition.js';
+import { exp, nextCost, startClearing, throwAmber, runOver, refreshBoni, CLUE_MAX } from '../expedition.js';
 import { pickIsle } from '../maps.js';
 import { sfx } from '../sound.js';
 import { coll, rById, crewHint } from '../collection.js';
@@ -26,6 +26,7 @@ import { lookOf } from '../looks.js';
 const PAD = 0.14;
 const RISE = 150;                          // so tief unter dem Boden beginnt der Aufzug
 const DECK_MAX = 4;                        // so viele der übrigen Tiere laufen an Deck herum
+const PER_BOX = 3;                         // so viele Tiere einer Art in einer Box (und Flughunde an der Stange)
 export class ArkScene extends RefugeScene {
   constructor() { super('ark'); }
   secs() { return this.registry.get('art').ark; }
@@ -44,28 +45,43 @@ export class ArkScene extends RefugeScene {
   }
 
   // Tiere an Bord: im Unterdeck die seltensten in den Boxen (je Art eine Box, Flughunde an der Stange) und die eben
-  // geretteten übrigen auf dem Weg in den Nebenraum; an Deck ein paar der übrigen
+  // geretteten übrigen auf dem Weg in den Nebenraum; an Deck ein paar der übrigen.
+  // Boxen (Andre, 8. Dezember 2026): sobald man Tiere hat, sind sie nie leer, nach absteigender Seltenheit (episch, selten,
+  // normal): die Arten mit den seltensten Tieren bekommen eine Box, darin bis zu PER_BOX ihrer besten Tiere.
+  holdPens(list) {
+    const sec = this.secs().hold;
+    const stalls = sec.pens.filter((q) => q.id.startsWith('stall')), perch = sec.pens.find((q) => q.id === 'perch');
+    const rank = (a) => (a.tier === 'epic' ? 2 : a.tier === 'rare' ? 1 : 0);
+    const sorted = list.map((a, i) => ({ a, i })).sort((p, q) => rank(q.a) - rank(p.a) || p.i - q.i).map((p) => p.a);
+    const pens = new Map(), order = [], count = {};
+    for (const a of sorted) {
+      if (a.sp === 'flyingfox') {
+        if ((count.ff = (count.ff || 0) + 1) <= PER_BOX) pens.set(a.id, perch);
+        continue;
+      }
+      if (!order.includes(a.sp)) { if (order.length >= stalls.length) continue; order.push(a.sp); }
+      if ((count[a.sp] = (count[a.sp] || 0) + 1) <= PER_BOX) pens.set(a.id, stalls[order.indexOf(a.sp)]);
+    }
+    return pens;
+  }
   animalsHere() {
     const art = this.registry.get('art'), sec = this.secNow(), n = exp.saved.length;
     const list = exp.saved.map((a, i) => {
       const v = a.variant && art.variants[a.sp] && art.variants[a.sp][a.variant];
       return { id: 9000 + i, name: null, sp: a.sp, vk: v ? a.sp + a.variant : a.sp, size: v ? v.size || 1 : 1, tier: v ? a.tier : null, fresh: i >= n - this.fresh };
     });
+    const held = this.holdPens(list);
     if (this.secId === 'hold') {
-      const stalls = sec.pens.filter((q) => q.id.startsWith('stall')), perch = sec.pens.find((q) => q.id === 'perch');
       const side = { id: 'side', sp: [], layer: 0, poly: [[3.0, 0.15], [5.2, 0.15], [5.2, 0.9], [3.0, 0.9]] };
-      const order = [], out = [];
+      const out = [];
       for (const a of list) {
-        if (a.tier) {
-          if (a.sp === 'flyingfox') { out.push({ ...a, pen: perch }); continue; }
-          if (!order.includes(a.sp)) order.push(a.sp);
-          out.push({ ...a, pen: stalls[order.indexOf(a.sp) % stalls.length] });
-        } else if (a.fresh) out.push({ ...a, pen: side, leave: true });
+        if (held.has(a.id)) out.push({ ...a, pen: held.get(a.id) });
+        else if (a.fresh) out.push({ ...a, pen: side, leave: true });
       }
       return out;
     }
     const deck = sec.pens.find((q) => q.room);
-    return list.filter((a) => !a.tier && a.sp !== 'flyingfox').slice(-DECK_MAX).map((a) => ({ ...a, pen: deck }));
+    return list.filter((a) => !held.has(a.id) && a.sp !== 'flyingfox').slice(-DECK_MAX).map((a) => ({ ...a, pen: deck }));
   }
   // Crew an Bord (die Forscher auf den Sitzen, ohne Prof. Noah)
   crew() { return coll.seats.filter((id) => id && id !== 'ez').map(rById).filter(Boolean); }
@@ -81,7 +97,7 @@ export class ArkScene extends RefugeScene {
     }
   }
 
-  setupHud() { this.hud = new Tank(exp.energy, nextCost(), exp.amber); }
+  setupHud() { this.hud = new Tank(exp.energy, nextCost(), exp.amber, exp.clues); }   // + Spur, sobald ein Hinweis gefunden ist
   // überall auf der Arche brummen Schrauben und Maschinen (unten gedämpfter), an Deck dazu der Wind
   soundsHere() {
     const deck = this.secId === 'deck';
@@ -162,10 +178,11 @@ export class ArkScene extends RefugeScene {
     const dx = Math.sin(W.t * 0.05) * 140 + Math.sin(W.t * 0.13) * 20, dy = Math.sin(W.t * 0.037 + 1) * 40;
     imgs.forEach((o, i) => o.setPosition(W.base[i].x + dx, W.base[i].y + dy));
   }
-  updateAction() {
-    const c = (this.sec.spots || []).find((q) => q.tag === 'core');
-    if (c) c.label = exp.amber > 0 ? 'actCore' : 'actCoreEmpty';
-    super.updateAction();
+  // An Deck nur, was gerade etwas tut (Andre): Kartentisch nur mit Crew an Bord, Zeitkern nur mit Bernstein
+  spotOff(sp) {
+    if (sp.tag === 'crew') return !this.crew().length;
+    if (sp.tag === 'core') return !(exp.amber > 0);
+    return false;
   }
   throwIn() {
     if (!this.core || !throwAmber()) return;
@@ -350,6 +367,7 @@ export class ArkScene extends RefugeScene {
     this.panelOpen = true; this.target = null;
     setAction(null); clearRadio();
     if (exp.energy < nextCost()) this.time.delayedCall(400, () => radio(t('arkLow')));   // jedes Mal: weiter nur mit Bernstein, sonst heim
+    else if (exp.clues >= CLUE_MAX && !exp.toldEndCard) { exp.toldEndCard = true; this.time.delayedCall(400, () => radio(t('arkEndling'))); }   // Endling-Karte liegt dabei
     const g = this.girl; g.back = true; g.mirror = false;
     const H = this.sec.hole, cam = this.cameras.main;
     // Kamera: Loch oben im Bild, unten Platz für die Karten
@@ -433,6 +451,12 @@ export class ArkScene extends RefugeScene {
     cam.zoomTo(cam.zoom * 3, 1300, 'Sine.easeIn');
     this.time.delayedCall(800, () => cam.fadeOut(500, 255, 255, 255));
     // von außen: Ivy wird auf der Plattform vom Rumpf hinuntergelassen (src/scenes/TransitScene.js), dann die Lichtung
-    cam.once('camerafadeoutcomplete', () => this.scene.start('transit', { mode: 'lower', isle: card.isle, next: ['clearing', { card }] }));
+    // nach echter Zeit, nicht nach Spielzeit: bei sehr wenigen Bildern pro Sekunde (Tablet) läuft Phaser in Zeitlupe, das
+    // Abblenden käme dann kaum voran und es sähe aus, als hinge das Spiel an der Reling
+    let gone = false;
+    const go = () => { if (gone) return; gone = true; this.scene.start('transit', { mode: 'lower', isle: card.isle, next: ['clearing', { card }] }); };
+    cam.once('camerafadeoutcomplete', go);
+    const fallback = setTimeout(() => { if (this.scene.isActive()) go(); }, 2600);
+    this.events.once('shutdown', () => clearTimeout(fallback));
   }
 }

@@ -24,7 +24,7 @@ const terrain = require(path.join(__dirname, '..', 'maps', 'terrain.cjs'));
 const amb = require(path.join(ST, 'ambient.cjs'));
 const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join(ST, 'dodo.cjs')), tortoise: require(path.join(ST, 'tortoise.cjs')), skink: require(path.join(ST, 'skink.cjs')), macaque: require(path.join(ST, 'macaque.cjs')),
   flyingfox: require(path.join(ST, 'flyingfox.cjs')), rail: require(path.join(ST, 'rail.cjs')), lemur: require(path.join(ST, 'lemur.cjs')), hippo: require(path.join(ST, 'hippo.cjs')),
-  parrot: require(path.join(ST, 'parrot.cjs')), robo: require(path.join(ST, 'robo-parrot.cjs')),
+  parrot: require(path.join(ST, 'parrot.cjs')), robo: require(path.join(ST, 'robo-parrot.cjs')), dog: require(path.join(ST, 'robo-dog.cjs')),
   elephantbird: require(path.join(ST, 'elephantbird.cjs')), ebchick: require(path.join(ST, 'ebchick.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -61,6 +61,7 @@ const ANIMS = {
   ebchick: figs.ebchick.ANIMS,             // Küken des Elefantenvogels (ab dem 2. Fang, Variante B Streifenküken)
   elephantbird: figs.elephantbird.ANIMS,   // erster Endling (plan.md 4.8), Variante C Helmvogel
   robo: figs.robo.ANIMS,                // Robo-Papagei (Begleiter, plan.md 4.9)
+  dog: figs.dog.ANIMS,                  // Robo-Hund (Begleiter, plan.md 4.9, Entwurf C)
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
@@ -331,6 +332,20 @@ for (const [sp, [x, y, w, h]] of Object.entries(ICON_BOX)) {
   }
   }
 }
+// Hinweise auf den Endling (plan.md 4.8, stil-tests/endling-hinweise.cjs): Bild auf der Lichtung (Fußpunkt aus dem Ausschnitt)
+// und das kleine Bild für Spur-Anzeige und Lichtungskarte
+{
+  const H = require(path.join(ST, 'endling-hinweise.cjs'));
+  meta.clues = {};
+  for (const c of H.CLUES) {
+    const b = H.BOX[c.k];
+    fs.writeFileSync(path.join(OUT, `clue-${c.k}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.join(' ')}" width="${b[2]}" height="${b[3]}"><defs>${DEFS}</defs>${c.draw()}</svg>`);
+    fs.writeFileSync(path.join(OUT, `icon-clue-${c.k}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${H.ICONS[c.k]}</svg>`);
+    meta.clues[c.k] = { box: b };
+  }
+}
+// Biomwahl vor jedem Aufbruch (plan.md 6a, src/ui/biomePanel.js): Moodbild je Biom, frei (mit Tier) und gesperrt (Schloss)
+for (const [name, svg] of require(path.join(ST, 'biomwahl.cjs')).files()) fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);
 fs.writeFileSync(path.join(OUT, 'art.json'), JSON.stringify(meta));
 // Inseln von oben für das Wolkenloch an der Reling (nur neu, wenn sich eine Insel geändert hat)
 // Die Arche von der Seite für den Zeitsprung (src/scenes/JumpScene.js): die entschiedene Holz-Arche (stil-tests/arche-varianten.cjs)

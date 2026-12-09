@@ -7,7 +7,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #3A968F; tou
 #loading { position: fixed; inset: 0; z-index: 50; background: #3A968F; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 26px; transition: opacity .35s; }
 #loading.gone { opacity: 0; pointer-events: none; }
-#loading .t { color: #FBF3E4; font-size: 44px; font-weight: 700; letter-spacing: 6px; transform: rotate(-2deg); }
+#loading .logo { font-size: min(60px, 11vw); }
+
+/* Logo (Ladebildschirm und Hauptmenü): helle Tafel, türkiser „UN“-Stempel, EXTINCT, darauf ein zufälliges Tier */
+.logo { display: flex; justify-content: center; padding-top: 1.3em; }
+.logo .lg-card { display: flex; align-items: center; gap: .2em; padding: .3em .36em .26em .26em; background: #FBF3E4;
+  box-shadow: .12em .12em 0 #2E7C74; transform: rotate(-2deg); }
+.logo .lg-un { font-weight: 700; line-height: 1; color: #FFF7EA; background: #3FB3AC; padding: .1em .14em .04em;
+  box-shadow: .07em .08em 0 #2E7C74; outline: .04em solid #FFF7EA; outline-offset: -.1em; transform: rotate(-7deg); }
+.logo .lg-ex { position: relative; font-weight: 700; line-height: 1; color: #2C3A44; letter-spacing: -.01em; }
+.logo .lg-pet { position: absolute; background-repeat: no-repeat; pointer-events: none; }   /* Tier: src/ui/logoPet.js */
 #loading .track { position: relative; width: min(420px, 70vw); height: 30px; }
 #loading .shadow { position: absolute; left: 8px; top: 8px; right: -8px; bottom: -8px; background: #2E7C74; transform: rotate(1deg); }
 #loading .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(-1deg); padding: 6px; box-sizing: border-box; }
@@ -41,7 +50,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #3A968F; tou
   color: #2C3A44; transform: rotate(-1.2deg); }
 .done h1 { margin: 0; font-size: 34px; letter-spacing: 1px; }
 .done p { margin: 8px 0 22px; font-size: 22px; opacity: .85; }
-.done button { font: inherit; font-weight: 700; font-size: 22px; letter-spacing: 1px; color: #FFF7EA; background: #E9876D; border: 0;
+.done button { font: inherit; font-weight: 700; font-size: 22px; letter-spacing: 1px; color: #FFF7EA; background: #4FAE5E; border: 0;
   padding: 10px 26px 12px; transform: rotate(-2deg); box-shadow: 5px 5px 0 #2C3A44; cursor: pointer; }
 .done button:active { transform: rotate(-2deg) translate(3px, 3px); box-shadow: 2px 2px 0 #2C3A44; }
 
@@ -79,7 +88,7 @@ body.touch .action { height: 66px; }
   background: #2C3A44; transform: rotate(-4deg); }
 body.touch .belt kbd { display: none; }
 .belt.hint .btn { animation: action-pulse 0.9s ease-in-out infinite; }
-.belt.hint .btn .shadow { background: #E9876D; }
+.belt.hint .btn .shadow { background: #4FAE5E; }
 .belt .slots { position: absolute; right: 0; bottom: 78px; display: flex; flex-direction: column; gap: 12px; align-items: flex-end;
   opacity: 0; transform: translateY(14px); transition: opacity .18s, transform .18s; pointer-events: none; }
 .belt.open .slots { opacity: 1; transform: none; }
@@ -243,7 +252,7 @@ body.touch .supply kbd, body.touch .route kbd { display: none; }
 .route .saved .sv.rare::after, .route .saved .sv.epic::after { content: '★'; position: absolute; right: -3px; top: -6px; font-size: 14px; color: #7FB3EA; }
 .route .saved .sv.epic::after { color: #B98AE0; }
 .route .end .saved { margin: 4px auto 26px; }
-.route .go { font: inherit; font-weight: 700; font-size: 22px; letter-spacing: 1px; color: #FFF7EA; background: #E9876D; border: 0;
+.route .go { font: inherit; font-weight: 700; font-size: 22px; letter-spacing: 1px; color: #FFF7EA; background: #4FAE5E; border: 0;
   padding: 10px 26px 12px; transform: rotate(-2deg); box-shadow: 5px 5px 0 #2C3A44; cursor: pointer; }
 .route .go:active { transform: rotate(-2deg) translate(3px, 3px); box-shadow: 2px 2px 0 #2C3A44; }
 
@@ -253,11 +262,17 @@ body.touch .supply kbd, body.touch .route kbd { display: none; }
 .confirm .btns { display: flex; gap: 18px; }
 .confirm button { position: relative; }
 .confirm button.no { background: #E3D6BC; color: #2C3A44; }
+/* Rot nur für Abbrechen (Andre): Rot ist Warnfarbe, alle anderen Hauptknöpfe grün */
+.confirm button.yes.danger { background: #D9573F; }
 .confirm kbd { position: absolute; right: -9px; top: -11px; font: inherit; font-weight: 700; font-size: 13px; padding: 0 6px 1px;
   color: #FFF7EA; background: #2C3A44; transform: rotate(-3deg); }
 body.touch .confirm kbd { display: none; }
 
 /* Tank der Arche: Zeitenergie oben rechts (src/ui/tank.js), Funken fliegen hinein */
+/* rechte Spalte oben (src/ui/tank.js hudRight): Tank, darunter Abbrechen; wächst der Tank (Spur), rutscht der Knopf mit */
+.hud-r { position: absolute; z-index: 5; right: 20px; top: 18px; display: flex; flex-direction: column; align-items: flex-end; gap: 16px; pointer-events: none; }
+.hud-r > * { position: relative !important; right: auto !important; top: auto !important; }
+@media (max-height: 500px) { .hud-r { right: 12px; top: 10px; zoom: .8; } .hud-r .tank, .hud-r .abort { zoom: 1 !important; } }
 .tank { position: absolute; z-index: 5; right: 20px; top: 18px; width: 136px; padding: 6px 12px 7px; pointer-events: none; color: #2C3A44;
   background: #FBF3E4; box-shadow: 6px 6px 0 #2E7C74; transform: rotate(1.2deg); }
 .tank.in { position: relative; right: auto; top: auto; transform: rotate(-1deg); display: inline-block; text-align: left; }
@@ -279,6 +294,18 @@ body.touch .confirm kbd { display: none; }
 .tank .tk-cost { margin-top: 4px; font-size: 14px; font-weight: 700; color: #C9563C; }
 .tank .tk-cost.ok { color: #3A8A48; }
 .tank.pop .num { animation: roster-pop .5s ease-out; display: inline-block; }
+/* Spur zum Endling (plan.md 4.8): 3 Felder, gefundene Hinweise mit Bild; erscheint mit dem ersten Hinweis im Durchlauf */
+.tank .tk-clue { display: flex; align-items: center; gap: 4px; margin-top: 6px; padding-top: 6px; border-top: 2px dashed #E3D6BC; }
+.tank .tk-clue small { flex: 1; font-size: 12px; font-weight: 700; opacity: .75; }
+.tank .tk-clue i { width: 26px; height: 26px; border-radius: 50%; background: #E3DCCB; display: flex; align-items: center; justify-content: center; }
+.tank .tk-clue i.on { background: #FFF7EA; box-shadow: 0 0 0 2px #3FC1B0; }
+.tank .tk-clue i img { width: 22px; height: 22px; }
+.tank .tk-clue i.pop { animation: roster-pop .5s ease-out; }
+.clue-fly { position: absolute; z-index: 30; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: #FFF7EA;
+  box-shadow: 0 0 0 3px #3FC1B0, 4px 4px 0 3px #2E7C74; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  animation: clue-in .35s ease-out; transition: left .7s ease-in, top .7s ease-in, width .7s, height .7s, margin .7s; }
+.clue-fly img { width: 80%; height: 80%; }
+@keyframes clue-in { from { transform: scale(.2); } to { transform: scale(1); } }
 @media (max-height: 500px) { .tank:not(.in) { right: 12px; top: 10px; zoom: .8; } }
 /* Durchlauf abbrechen (src/ui/abort.js): unter dem Tank, auf der Kartenwahl oben rechts */
 .abort { position: absolute; z-index: 5; right: 20px; top: 150px; pointer-events: auto; cursor: pointer; font: inherit; font-weight: 700;
@@ -288,10 +315,25 @@ body.touch .confirm kbd { display: none; }
   color: #FFF7EA; background: #2C3A44; transform: rotate(-3deg); }
 body.touch .abort kbd { display: none; }
 .route .abort { position: fixed; top: 18px; z-index: 20; }
+/* Hinweis auf den Endling (plan.md 4.8): Aufkleber oben rechts an der Karte mit dem Bild des nächsten Hinweises */
+.route .rclue { position: absolute; right: -12px; top: -14px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 3px 4px;
+  font-size: 14px; font-weight: 700; color: #2E7C74; background: #FFF7EA; border: 2px solid #3FC1B0; box-shadow: 3px 3px 0 #2E7C74; transform: rotate(3deg); }
+.route .rclue img { width: 24px; height: 24px; }
 /* an der Reling der Arche: Karten als Leiste unten, oben sieht man das Wolkenloch; ausgewählte Karte hebt sich */
 .route.rail { background: none; pointer-events: none; }
 .route.rail .route-in { top: auto; bottom: 10px; transform-origin: 50% 100%; width: 700px; pointer-events: auto; }
 .route.rail.three .route-in { width: 980px; }
+.route.rail.four .route-in { width: 1240px; }
+/* Endling-Karte (plan.md 4.8): selbst eingefärbt, Nachtblau im Dunst, sein Umriss mit türkisem Schein, die 3 Hinweise */
+.route .rcard.r-endling { color: #FFF7EA; background: linear-gradient(170deg, #31506A 0%, #233449 70%); border-color: #3FC1B0; box-shadow: 6px 6px 0 #16222F; }
+.route .rcard.r-endling:hover { background: linear-gradient(170deg, #37597A 0%, #283B52 70%); }
+.route .rcard.r-endling .rw { border-bottom-color: #3F5A72; }
+.route .rcard.r-endling .rw .tag { background: #3FC1B0; color: #16222F; }
+.route .rcard.r-endling .rw img.ghost { filter: brightness(0) invert(.15) drop-shadow(0 0 6px #3FC1B0) drop-shadow(0 0 2px #3FC1B0); }
+.route .rcard.r-endling .eclues { display: inline-flex; gap: 3px; }
+.route .rcard.r-endling .eclues img { width: 24px; height: 24px; background: #FFF7EA; border-radius: 50%; padding: 1px; box-shadow: 0 0 0 2px #3FC1B0; }
+.route .rcard.r-endling .elast { font-size: 14px; font-weight: 700; text-align: center; color: #BFE9E2; }
+.route .rcard.r-endling kbd { background: #3FC1B0; color: #16222F; }
 .route.rail .rcard { gap: 6px; padding: 10px 12px 9px; transition: translate .15s, box-shadow .15s; }
 .route.rail .rw { flex-direction: row; justify-content: center; gap: 10px; padding-bottom: 6px; }
 .route.rail .rw .big, .route.rail .rw .big img { width: 64px; height: 50px; }
@@ -308,7 +350,7 @@ body.touch .abort kbd { display: none; }
   color: #FFF7EA; background: #2C3A44; transform: rotate(3deg); }
 body.touch .route.rail .go kbd { display: none; }
 .route.rail .abort, .route.rail .back { pointer-events: auto; }
-.route.rail .abort { top: 150px; }
+.route.rail .abort { top: 150px; }   /* genau: unter dem Tank (routePanel.js fit) */
 /* an der Reling der Arche: Tafel schließen, weiter an Deck */
 .route .back { position: fixed; left: 20px; top: 18px; z-index: 20; pointer-events: auto; cursor: pointer; font: inherit; font-weight: 700;
   font-size: 16px; padding: 5px 14px 6px; color: #2C3A44; background: #FBF3E4; border: 0; box-shadow: 4px 4px 0 #2E7C74; transform: rotate(1deg); }
@@ -337,6 +379,7 @@ body.touch .route .back kbd { display: none; }
 
 /* Kartenwahl mit 3 Karten (Ralle, episch) */
 .route.three .route-in { width: 920px; }
+.route.four .route-in { width: 1180px; }
 
 /* Zuflucht (src/ui/refugePanel.js): Reiter Expedition (3 Plätze der Arche, Boni, Tierkarten) und Team & Pinnwand */
 .route .ref { width: 1100px; }   /* Breite und Höhe des unteren Teils (.fill) setzt refugePanel.js nach dem Bildschirm */
@@ -384,6 +427,14 @@ body.touch .ref .tabs kbd, body.touch .ref .appl kbd { display: none; }
 .ref .pts i.on { background: #E8B84E; }
 /* Plätze der Arche (Reiter Expedition): Rahmen in der Seltenheit des Forschers */
 .ref .seats { display: flex; gap: 18px; justify-content: center; margin-bottom: 14px; }
+.ref .comps { display: flex; gap: 12px; justify-content: center; align-items: center; margin-bottom: 12px; }
+.ref .comps h4 { margin: 0 6px 0 0; font-size: 15px; color: #2C3A44; }
+.ref .comp { display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border: 2px solid transparent; border-radius: 8px; background: #FFF7EA;
+  box-shadow: 0 2px 6px rgba(44, 58, 68, .18); font: inherit; color: #2C3A44; text-align: left; cursor: pointer; }
+.ref .comp .ico svg { width: 34px; height: 34px; display: block; }
+.ref .comp b { display: block; font-size: 14px; }
+.ref .comp small { display: block; font-size: 12px; opacity: .75; }
+.ref .comp.on { border-color: #4FAE5E; background: #EEF7E6; }
 .ref .seat { flex: 1 1 0; max-width: 380px; display: grid; grid-template-columns: 78px 1fr; gap: 8px 12px; align-items: center; padding: 10px 12px 10px;
   color: #2C3A44; background: #FFF7EA; border: 3px solid #4FAE5E; box-shadow: 5px 5px 0 #3A8A48; }
 .ref .seat.t-rare { border-color: #4F8FD6; box-shadow: 5px 5px 0 #3A6FAE; }
@@ -537,12 +588,12 @@ body.touch .ref .tabs kbd, body.touch .ref .appl kbd { display: none; }
 .ref .kg button:nth-child(2) { transform: rotate(1deg); }
 .ref .kg button:active { translate: 2px 2px; box-shadow: 1px 1px 0 #2C3A44; }
 .ref .kg button.on { background: #6FBF7A; color: #FFF7EA; }
-.ref .kg button.give.on { background: #E9876D; }
+.ref .kg button.give.on { background: #4FAE5E; }
 .acard .nm small { font-weight: 400; font-size: 0.8em; color: #5C6B75; }
 .acard .nm small::first-letter { text-transform: uppercase; }
 .ref .kg.nmrow input { flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 700; padding: 5px 8px; color: #2C3A44; background: #FFF7EA; border: 3px solid #2C3A44; outline: none; transform: rotate(-1deg); }
-.ref .kg.nmrow button { flex: 0 0 auto; padding: 6px 14px 7px; background: #6FBF7A; color: #FFF7EA; }
-/* Tafel einer Art (Holo-Tafel): größere Karten, Abgeben koralle (wie „Weiter“), Benennen hell */
+.ref .kg.nmrow button { flex: 0 0 auto; padding: 6px 14px 7px; background: #4FAE5E; color: #FFF7EA; }
+/* Tafel einer Art (Holo-Tafel): größere Karten, Abgeben grün (wie „Weiter“), Benennen hell */
 .species .ref-grid { gap: 26px 22px; padding-top: 18px; }
 .species .acard { width: 250px; padding: 12px 12px 14px; gap: 5px; }
 .species .acard .pic img { width: 92px; height: 72px; }
@@ -552,9 +603,9 @@ body.touch .ref .tabs kbd, body.touch .ref .appl kbd { display: none; }
 .species .acard .tr { font-size: 14.5px; }
 .species .acard .cost i { width: 11px; height: 11px; }
 .species .ref .kg button { font-size: 17px; padding: 8px 6px 9px; }
-.species .ref .kg button.give, .species .ref .kg button.give:only-child { background: #E9876D; color: #FFF7EA; box-shadow: 3px 3px 0 #2C3A44; }
+.species .ref .kg button.give, .species .ref .kg button.give:only-child { background: #4FAE5E; color: #FFF7EA; box-shadow: 3px 3px 0 #2C3A44; }
 .species .ref .line { font-size: 17px; }
-.ref .kg button.give:only-child { background: #FFF7EA; color: #C96B53; box-shadow: inset 0 0 0 2px #E9876D; }
+.ref .kg button.give:only-child { background: #FFF7EA; color: #3E8A4B; box-shadow: inset 0 0 0 2px #4FAE5E; }
 .ref .arr-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 .ref .arr-foot .fame { flex: 1; margin: 0; }
 .route .ref .arr-foot .back, .route .ref .arr-foot .go { margin: 0; position: relative; }
@@ -621,20 +672,95 @@ body.touch .route .ref .go kbd { display: none; }
 .insight b { font-size: 17px; }
 .insight.out { opacity: 0; transform: translateX(-50%) translateY(-8px) rotate(-1.5deg); }
 @keyframes insIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px) rotate(-1.5deg); } }
-.askname { position: absolute; z-index: 30; transform: translate(-50%, -100%) rotate(-1.5deg); padding: 10px 14px 12px; background: #FFF7EA; color: #2C3A44;
+.askname { position: absolute; z-index: 30; pointer-events: auto; transform: translate(-50%, -100%) rotate(-1.5deg); padding: 10px 14px 12px; background: #FFF7EA; color: #2C3A44;
   box-shadow: 4px 4px 0 #2C3A44; text-align: center; }
 .askname p { margin: 0 0 8px; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .askname .kg { display: flex; gap: 10px; justify-content: center; }
 .askname button { font: inherit; font-size: 15px; font-weight: 700; padding: 5px 12px 6px; border: 0; cursor: pointer; color: #2C3A44; background: #E3D6BC;
   box-shadow: 3px 3px 0 #2C3A44; transform: rotate(-1.5deg); position: relative; }
-.askname button.yes { background: #E9876D; color: #FFF7EA; }
+.askname button.yes { background: #4FAE5E; color: #FFF7EA; }
 .askname button:nth-child(2) { transform: rotate(1deg); }
 .askname button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #2C3A44; }
 .askname button kbd { position: absolute; top: -9px; right: -8px; font-size: 10px; padding: 1px 4px; background: #2C3A44; color: #FFF7EA; transform: rotate(4deg); }
 body.touch .askname button kbd { display: none; }
 .askname .nmrow input { font: inherit; font-size: 16px; width: 150px; padding: 5px 8px; border: 3px solid #2C3A44; background: #FFF; transform: rotate(-1deg); }
 .askname .nmrow .nmok { background: #4FAE5E; color: #FFF7EA; }
+/* Namen würfeln (wie im Zoo): kleiner heller Knopf mit Würfel zwischen Feld und OK */
+.ref .kg.nmrow button.dice, .askname .nmrow button.dice { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 2px 5px; background: #E3D6BC; color: #2C3A44; }
+.nmrow button.dice svg { width: 26px; height: 26px; display: block; }
 .species .insrow { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 4px; font-size: 15px; color: #2C3A44; }
 .species .insrow b { color: #FFF7EA; }
 .species .insrow span { padding: 3px 10px; background: #E3D6BC; opacity: .7; transform: rotate(-1deg); }
 .species .insrow span.got { background: #FFF7EA; opacity: 1; box-shadow: 3px 3px 0 #2E7C74; }
+
+/* Biomwahl vor jedem Aufbruch (src/ui/biomePanel.js): dunkler Grund, 4 Karten mit Moodbild, grüner Aufbruch-Knopf */
+.biomes { position: absolute; inset: 0; z-index: 22; pointer-events: auto; background: #26323B;
+  background-image: linear-gradient(rgba(63, 193, 176, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(63, 193, 176, .05) 1px, transparent 1px);
+  background-size: 40px 40px; }
+.biomes-in { position: absolute; left: 50%; top: 50%; width: 1480px; transform-origin: 50% 50%; color: #FBF3E4; }
+.biomes h1 { display: inline-block; margin: 0 0 0 6px; padding: 8px 22px 10px; font-size: 34px; color: #2C3A44; background: #FFF7EA;
+  box-shadow: 6px 6px 0 #2E7C74; transform: rotate(-1.5deg); }
+.biomes .line { display: inline-block; margin: 0 0 0 26px; font-size: 18px; color: #C9D6DC; }
+.biomes .bcards { display: flex; gap: 40px; margin-top: 34px; }
+.biomes .bcard { position: relative; flex: 0 0 330px; padding: 0; border: 0; font: inherit; text-align: left; color: #2C3A44; background: #FFF7EA;
+  box-shadow: 8px 9px 0 #2E7C74; cursor: pointer; transform: rotate(-1.2deg); outline: 6px solid transparent; outline-offset: 5px; }
+.biomes .bcard:nth-child(2) { transform: rotate(0.9deg); }
+.biomes .bcard:nth-child(3) { transform: rotate(-0.7deg); }
+.biomes .bcard:nth-child(4) { transform: rotate(1.1deg); }
+.biomes .bcard.sel { outline-color: #4FAE5E; box-shadow: 8px 9px 0 #3A8A48; }
+.biomes .bcard.off { cursor: default; background: #FBF3E4; }
+.biomes .bcard img { display: block; width: 330px; height: 430px; }
+.biomes .bcard .lbl { display: flex; flex-direction: column; gap: 2px; height: 112px; padding: 14px 18px 0; box-sizing: border-box; }
+.biomes .bcard .lbl b { font-size: 30px; line-height: 1.05; }
+.biomes .bcard .lbl small { font-size: 16px; color: #5D6F7A; }
+.biomes .bcard .need { margin-top: 10px; font-size: 13px; font-weight: 700; }
+.biomes .bcard .bar { display: block; height: 12px; background: #E3D6BC; }
+.biomes .bcard .bar i { display: block; height: 100%; background: #2E7C74; }
+.biomes .bcard .soon { align-self: flex-start; margin-top: 10px; padding: 2px 10px 3px; font-size: 15px; font-weight: 700; color: #FFF7EA; background: #2C3A44; transform: rotate(-2deg); }
+.biomes .bcard kbd { position: absolute; left: -10px; top: -12px; z-index: 1; font: inherit; font-weight: 700; font-size: 14px; padding: 1px 7px 2px;
+  color: #FFF7EA; background: #2C3A44; transform: rotate(-4deg); }
+.biomes .bfoot { display: flex; justify-content: flex-end; gap: 18px; margin-top: 40px; }
+.biomes .go, .biomes .back { position: relative; font: inherit; font-weight: 700; border: 0; cursor: pointer; }
+.biomes .go { font-size: 28px; padding: 12px 34px 14px; color: #FFF7EA; background: #4FAE5E; box-shadow: 6px 7px 0 #3A8A48; transform: rotate(-2deg); }
+.biomes .go:active { translate: 3px 3px; box-shadow: 2px 2px 0 #3A8A48; }
+.biomes .back { font-size: 20px; align-self: center; padding: 9px 22px 10px; color: #2C3A44; background: #E3D6BC; box-shadow: 4px 4px 0 #2E7C74; }
+.biomes .go kbd, .biomes .back kbd { position: absolute; right: -10px; top: -12px; font: inherit; font-weight: 700; font-size: 13px; padding: 0 6px 1px;
+  color: #FFF7EA; background: #2C3A44; transform: rotate(-3deg); }
+body.touch .biomes kbd { display: none; }
+
+/* Tablet: Joystick in der linken Hälfte (src/ui/touch.js), nur wenn der Bildschirm berührt wurde */
+#stick-zone { display: none; }
+body.touch #stick-zone { display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 50%; pointer-events: auto; touch-action: none; }
+#stick { position: fixed; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%;
+  background: rgba(251, 243, 228, .22); border: 3px solid rgba(251, 243, 228, .7); pointer-events: none; opacity: 0; transition: opacity .15s; }
+#stick.show { opacity: 1; }
+#stick i { position: absolute; left: 32px; top: 32px; width: 60px; height: 60px; border-radius: 50%;
+  background: #FBF3E4; box-shadow: 4px 5px 0 #2E7C74; }
+body.touch #game { touch-action: none; }
+/* Vollbild an/aus, unten links (src/ui/touch.js) */
+.fullbtn { position: absolute; left: 20px; bottom: 20px; width: 48px; height: 48px; pointer-events: auto; cursor: pointer; z-index: 4; }
+.fullbtn .shadow { position: absolute; left: 6px; top: 6px; right: -5px; bottom: -6px; background: #2E7C74; transform: rotate(1.4deg); }
+.fullbtn .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(-1.2deg); }
+.fullbtn .ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.fullbtn svg { display: block; }
+@media (max-height: 500px) { .fullbtn { left: 12px; bottom: 12px; zoom: .85; } }
+
+/* Hauptmenü beim Start (src/ui/mainMenu.js): wie der Ladebalken, Knöpfe als leicht schiefe Kästen */
+#menu { position: fixed; inset: 0; z-index: 25; pointer-events: auto; background: #3A968F; display: flex; align-items: center; justify-content: center;
+  transition: opacity .35s; }
+#menu.gone { opacity: 0; pointer-events: none; }
+#menu .menu-in { width: 420px; display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
+#menu .logo { font-size: 64px; }
+#menu .sub { color: #FBF3E4; opacity: .85; font-size: 20px; text-align: center; margin: -4px 0 14px; transform: rotate(-2deg); }
+#menu .mbtn { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 18px 15px;
+  color: #2C3A44; background: #FBF3E4; border: 0; box-shadow: 7px 7px 0 #2E7C74; cursor: pointer; transform: rotate(-1deg); }
+#menu .mbtn:nth-of-type(2) { transform: rotate(0.8deg); }
+#menu .mbtn span { font-weight: 700; font-size: 26px; letter-spacing: 1px; }
+#menu .mbtn small { font-size: 16px; opacity: .75; }
+#menu .mbtn.go { color: #FFF7EA; background: #4FAE5E; box-shadow: 7px 7px 0 #2C6E3A; }
+#menu .mbtn.go small { opacity: .9; }
+#menu .mbtn:disabled { color: #2C3A44; background: #CFE3DC; box-shadow: 7px 7px 0 #2E7C74; opacity: .6; cursor: default; }
+#menu .mbtn.test { margin-top: 14px; padding: 9px 14px 10px; background: transparent; color: #FBF3E4; box-shadow: none;
+  outline: 3px dashed rgba(251, 243, 228, .6); transform: none; }
+#menu .mbtn.test span { font-size: 20px; }
+#menu .mbtn:not(:disabled):hover { filter: brightness(1.05); }

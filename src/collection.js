@@ -7,6 +7,9 @@
 //
 // Testen: ?wipe vergisst die Sammlung, ?gift schenkt einmal 8 Tiere (normal, selten, episch gemischt), ?team einmal 4 Forscher.
 
+import { LANG } from './text.js';
+import { getItem, setItem, removeItem } from './store.js';
+
 const KEY = 'unextinct.collection';
 const STAGE = { normal: 0, rare: 1, epic: 2 };
 export const POINTS = { normal: 1, rare: 2, epic: 3 };
@@ -45,7 +48,7 @@ export const XP_STEPS = [5, 15, 30];
 export const maxPoints = (r) => (r.id === 'ez' ? EZ_MAX : R_MAX[r.tier]);
 // nächste Schwelle (null: schon am Höchstwert oder alle Schwellen erreicht)
 export const nextXp = (r) => (r.points >= maxPoints(r) ? null : XP_STEPS.find((s) => s > (r.xp || 0)) ?? null);
-export const SEATS = 4;                                   // Plätze auf der Arche: einer von Anfang an, zwei baut Q (INVENTIONS), einer kommt mit dem ersten Endling-Ei
+export const SEATS = 3;                                   // Plätze auf der Arche: einer von Anfang an, einen baut Q (INVENTIONS), einer kommt mit dem ersten Endling-Ei (Andre, 8. Dezember 2026; vorher baute Q zwei)
 // Endlinge (plan.md 4.8, Andre 8. Dezember 2026): der Letzte seiner Art bleibt draußen, man trifft ihn bei jeder Jagd wieder.
 // Hat er Ivy vertraut, gibt er ihr sein Ei mit. Es kommt ins Nest seines Geheges in der Zuflucht und schlüpft bei der nächsten
 // Rückkehr (laid = Besuch, in dem es ankam). Küken bleiben immer (nicht abgeben, keinem Forscher geben). Das erste Ei schaltet
@@ -56,17 +59,21 @@ export const isEndling = (a) => !!a && (ENDLINGS.includes(a.sp) || Object.values
 const hasYoung = (sp, c = coll) => c.animals.some((a) => a.sp === YOUNG[sp]);
 const endlingSeats = (c) => (hasYoung('elephantbird', c) ? 1 : 0);
 
-// Wissen (plan.md 7.0): Forscher studieren die Tiere der Zuflucht. Fester Vorrat je Rückkehr: jedes Tier bringt einmal
-// Wissen (normal 1, selten 3, episch 6; passt das Fachgebiet des Forschers, doppelt). Was beim Aufbruch übrig ist, wird bei
-// der nächsten Rückkehr gutgeschrieben (Notizbuch-Stapel).
+// Wissen (plan.md 7.0, umgebaut 8. Dezember 2026, Andre: Wissen soll sich langsam aufbauen): Die Forscher studieren die Tiere,
+// während Ivy unterwegs ist. Bei der Rückkehr bringt jeder Forscher sein Ergebnis mit: höchstens STUDY_CAP Tiere, je Tier
+// normal 1, selten 3, episch 6, im eigenen Fachgebiet doppelt; er nimmt die, die ihm am meisten bringen, jedes Tier zählt je
+// Rückkehr nur einmal. Studiert werden die Tiere, die schon vor dieser Rückkehr in der Zuflucht waren (nicht die eben
+// angekommenen). Ohne Forscher gibt es kein Studien-Wissen, und nichts wird übertragen. In der Zuflucht findet jeder Forscher
+// sichtbar höchstens NOTES Notizen je Aufenthalt (+1, gefütterte Art +2), damit Warten nichts bringt.
 export const STUDY = { normal: 1, rare: 3, epic: 6 };
+export const STUDY_CAP = 6, NOTES = 2;
 const studyGain = (a) => (a.egg ? 0 : STUDY[a.tier]);   // Eier bringen noch kein Wissen, Küken wie normale Tiere
 // Erfindungen bei Q (Werkstatt), bezahlt mit Wissen. needs: erst nach dieser. tank: Zeitkern +n, seat: Platz auf der Arche
 export const INVENTIONS = [
   { id: 'core1', price: 15, tank: 2 },
   { id: 'seat2', price: 45, seat: 1 },                  // war 25 (plan.md 3b.12)
+  { id: 'dog', price: 40, companion: 'dog' },           // Robo-Hund (plan.md 4.9): danach wählt man vor dem Aufbruch
   { id: 'core2', price: 40, tank: 2, needs: 'core1' },
-  { id: 'seat3', price: 120, seat: 1, needs: 'seat2' },  // war 60
 ];
 // Gehege der Zuflucht (Abschnittsdaten in stil-tests/zuflucht-berg.cjs): je Art zeigt ein Gehege nur die besten Tiere,
 // erst 4, Q baut es zweimal aus (6, 8). Alle Tiere bleiben in der Sammlung. Im Tal wird das Gehege sichtbar größer
@@ -96,8 +103,8 @@ const LAST = ['Okafor', 'Brandt', 'Mori', 'Reyes', 'Vidal', 'Nair', 'Weber', 'Li
 const params = new URLSearchParams(location.search);
 function load() {
   try {
-    if (params.has('wipe')) localStorage.removeItem(KEY);
-    const c = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (params.has('wipe')) removeItem(KEY);
+    const c = JSON.parse(getItem(KEY) || 'null');
     if (c && Array.isArray(c.animals)) return migrate({ ...fresh(), ...c });
   } catch { /* ohne Speicher eben leer */ }
   return fresh();
@@ -107,7 +114,7 @@ function load() {
 // arrivals: neu gerettete Tiere, über die man bei der Rückkehr noch entscheidet (behalten oder abgeben)
 function fresh() {
   return { animals: [], next: 1, team: [], seats: Array(SEATS).fill(null), fame: 0, letterN: 0, letters: [], firstEpic: false, rid: 1, arrivals: [],
-    wissen: 0, studyLeft: [], built: [], needLeft: [], insights: {}, levelUps: [], amber: 0 };
+    wissen: 0, wissenTotal: 0, biome: 'islands', notesUsed: {}, built: [], needLeft: [], insights: {}, levelUps: [], amber: 0 };
 }
 // alter Stand (Schritt 3): crew = Tiere bei Prof. Noah
 function migrate(c) {
@@ -120,23 +127,32 @@ function migrate(c) {
   while (c.seats.length < SEATS) c.seats.push(null);
   if (!Array.isArray(c.arrivals)) c.arrivals = [];
   if (typeof c.wissen !== 'number') c.wissen = 0;
+  // gesammeltes Wissen (Biome freischalten, plan.md 6a): alter Stand = Kontostand + was schon bei Q ausgegeben wurde
+  if (typeof c.wissenTotal !== 'number') c.wissenTotal = c.wissen + INVENTIONS.filter((v) => (c.built || []).includes(v.id)).reduce((s, v) => s + v.price, 0);
+  if (typeof c.biome !== 'string') c.biome = 'islands';
   if (typeof c.stayN !== 'number') c.stayN = 0;   // Zahl der Rückkehren (Schlüpfen der Eier)
   if (typeof c.amber !== 'number') c.amber = 0;   // Bernstein-Vorrat (plan.md 3b.1b)
   if (!Array.isArray(c.built)) c.built = [];
+  // dritter Platz bei Q gestrichen (8. Dezember 2026): wer ihn gebaut hat, bekommt das Wissen zurück
+  if (c.built.includes('seat3')) { c.built = c.built.filter((id) => id !== 'seat3'); c.wissen += 120; }
+  if (c.seats.length > SEATS) c.seats.slice(SEATS).forEach((id) => { const r = c.team.find((x) => x.id === id); if (r) r.animals = []; }), c.seats = c.seats.slice(0, SEATS);
   // Nebeneigenschaften mit Stufe (plan.md 3b.12): schwach → 1, stark → 3. Forscher behalten ihre Punkte, Erfahrung ab 0
   for (const a of c.animals) for (const tr of a.traits || []) if (!tr.lv) { tr.lv = tr.strong ? 3 : 1; delete tr.strong; }
   for (const r of c.team) if (typeof r.xp !== 'number') r.xp = 0;
   if (!Array.isArray(c.levelUps)) c.levelUps = [];
   if (!Array.isArray(c.needLeft)) c.needLeft = c.animals.map((a) => a.id);
   if (!c.insights || typeof c.insights !== 'object') c.insights = {};
-  if (!Array.isArray(c.studyLeft)) c.studyLeft = c.animals.map((a) => a.id);   // erster Besuch mit Wissen: alle Tiere bereit
+  delete c.studyLeft;   // alter Vorrat zum Studieren (bis 8. Dezember 2026), jetzt Notizen je Forscher
+  if (!c.notesUsed || typeof c.notesUsed !== 'object') c.notesUsed = {};
   // Plätze, die noch nicht gebaut sind, räumen (früher waren zum Testen alle drei offen)
   const open = 1 + INVENTIONS.filter((v) => v.seat && c.built.includes(v.id)).length + endlingSeats(c);
   for (let i = open; i < c.seats.length; i++) { const r = c.team.find((x) => x.id === c.seats[i]); if (r) r.animals = []; c.seats[i] = null; }
   return c;
 }
 export const coll = load();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(coll)); } catch { /* egal */ } }
+function save() { coll.savedAt = Date.now(); setItem(KEY, JSON.stringify(coll)); }
+// Hauptmenü: Sammlung neu laden (nach „Neues Spiel“ oder im Test-Spiel leer); coll bleibt dasselbe Objekt
+export function reloadColl() { for (const k of Object.keys(coll)) delete coll[k]; Object.assign(coll, load()); }
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -204,7 +220,6 @@ if (params.has('gift') && !coll.animals.some((a) => a.gift)) {
   for (const tier of ['normal', 'normal', 'normal', 'rare', 'rare', 'rare', 'epic', 'epic']) {
     const id = coll.next++;
     coll.animals.push({ id, sp: pick(sps), variant: null, tier, traits: rollTraits(tier), at: Date.now(), gift: true });
-    coll.studyLeft.push(id);
   }
   save();
 }
@@ -217,7 +232,6 @@ if (params.has('fill')) {
     for (let k = coll.animals.filter((a) => a.sp === sp).length; k < (+params.get('fill') || 3); k++) {
       const tier = k === 1 ? 'rare' : 'normal', id = coll.next++;
       coll.animals.push({ id, sp, variant: null, tier, traits: rollTraits(tier), at: Date.now(), gift: true });
-      coll.studyLeft.push(id);
     }
   }
   const need = ['reptiles', 'birds', 'mammals', null];
@@ -231,7 +245,7 @@ if (params.has('fill')) {
 if (params.has('needs')) { coll.needLeft = coll.animals.map((a) => a.id); coll.insights = {}; save(); }
 // ?pens=2: alle Gehege auf diese Stufe (zum Testen)
 if (params.has('pens')) { const n = +params.get('pens') || 0; coll.built = coll.built.filter((id) => !id.startsWith('pen_')); for (const v of INVENTIONS) if (v.pen && v.lv <= n) coll.built.push(v.id); save(); }
-// ?wissen=50: so viel Wissen (Erfindungen bei Q testen); ?study: alle Tiere bringen wieder Wissen
+// ?wissen=50: so viel Wissen (Erfindungen bei Q testen); ?study: die Forscher finden wieder Notizen
 // ?names: je Art bekommt das erste Tier zum Testen einen Namen (Namensschild, Hilde ruft ihn)
 if (params.has('names')) {
   const N = ['Pip', 'Moss', 'Kiki', 'Bo', 'Fern', 'Juno', 'Tilly', 'Rex'], seen = new Set();
@@ -244,8 +258,12 @@ if (params.has('eb') && !coll.animals.some((a) => a.sp === 'ebchick')) {
   for (let i = 0; i < n; i++) coll.animals.push({ id: coll.next++, sp: 'ebchick', variant: null, tier: 'normal', traits: [], at: Date.now(), ...(i === n - 1 ? { egg: true, laid: coll.stayN } : {}) });
   save();
 }
+// ?dog: Robo-Hund gebaut und als Begleiter gewählt (zum Testen)
+if (params.has('dog')) { if (!coll.built.includes('dog')) coll.built.push('dog'); coll.companion = 'dog'; save(); }
 if (params.has('wissen')) { coll.wissen = +params.get('wissen') || 0; save(); }
-if (params.has('study')) { coll.studyLeft = coll.animals.map((a) => a.id); save(); }
+// ?known=60: so viel gesammeltes Wissen (Biomwahl testen)
+if (params.has('known')) { coll.wissenTotal = +params.get('known') || 0; save(); }
+if (params.has('study')) { coll.notesUsed = {}; save(); }
 // ?demo: vorbereiteter Spielstand (ersetzt den eigenen!): je Art 2–3 Tiere (ein seltener Dodo heißt Pip), 4 Forscher,
 // etwas Wissen, und gerade zurück von einer Expedition mit 5 neuen Tieren (Ankunft auf dem Felsvorsprung)
 if (params.has('demo')) {
@@ -258,7 +276,6 @@ if (params.has('demo')) {
   add('dodo', 'rare', 'Pip'); add('dodo'); add('dodo');
   for (const sp of ['rail', 'tortoise', 'skink', 'lemur', 'hippo', 'parrot', 'flyingfox']) { add(sp); add(sp); }
   for (const f of ['reptiles', 'birds', 'mammals', undefined]) coll.team.push(newResearcher(f));
-  coll.studyLeft = coll.animals.map((a) => a.id);
   coll.arrivals = [add('dodo'), add('rail', 'rare'), add('parrot'), add('tortoise', 'epic'), add('lemur')];
   coll.needLeft = coll.animals.map((a) => a.id);
   coll.wissen = 12;
@@ -287,6 +304,12 @@ export const built = (id) => coll.built.includes(id);
 export const openSeats = () => 1 + INVENTIONS.filter((v) => v.seat && built(v.id)).length + endlingSeats(coll);
 // Plätze, die man überhaupt sieht: die von Q und, sobald gefangen, der des Elefantenvogels
 export const seatSlots = () => SEATS - 1 + endlingSeats(coll);
+// Begleiter (plan.md 4.9): der Papagei immer; den Hund baut Q. Gewählt wird vor dem Aufbruch (Holo-Globus, Abflug).
+export const companions = () => ['parrot', ...(built('dog') ? ['dog'] : [])];
+export const companion = () => (coll.companion === 'dog' && built('dog') ? 'dog' : 'parrot');
+export function setCompanion(id) { coll.companion = id; save(); }
+// Der Hund war schon einmal auf einer Lichtung (seine erste Spürnase macht er von selbst)
+export function dogFirstTime() { if (coll.dogUsed) return false; coll.dogUsed = true; save(); return true; }
 export const coreBonus = () => INVENTIONS.filter((v) => v.tank && built(v.id)).reduce((s, v) => s + v.tank, 0);
 // 'built', 'locked' (erst die vorige), 'poor' (zu wenig Wissen) oder 'ok'
 export const inventionState = (v) => (built(v.id) ? 'built' : v.needs && !built(v.needs) ? 'locked' : coll.wissen < v.price ? 'poor' : 'ok');
@@ -298,6 +321,19 @@ export function build(id) {
   save();
   return true;
 }
+// Wissen kommt dazu: Kontostand (für Q) und gesammeltes Wissen (schaltet Biome frei, wird nie ausgegeben)
+function addWissen(n) { coll.wissen += n; coll.wissenTotal += n; }
+// Biome (plan.md 6a): beim Aufbrechen wählt man immer eins (src/ui/biomePanel.js). need: so viel gesammeltes Wissen.
+// built: schon spielbar; ein freigeschaltetes, noch nicht gebautes Biom zeigt „bald“. Schwellen geschätzt (Eiszeit nach etwa
+// 4 Durchläufen), werden im Spiel eingestellt.
+export const BIOMES = [
+  { id: 'islands', need: 0, built: true },
+  { id: 'iceage', need: 40 },
+  { id: 'australia', need: 150 },
+  { id: 'cretaceous', need: 400 },
+];
+export const biomeOpen = (b) => coll.wissenTotal >= b.need;
+export function setBiome(id) { coll.biome = id; save(); }
 // Zurück in der Zuflucht: Übriges aus dem letzten Besuch gutschreiben, dann bringt jedes Tier wieder einmal Wissen
 // Von der Tierpflegerin gefütterte Arten (nur in diesem Besuch): glückliche Tiere bringen beim Studieren +1 Wissen
 const fedSp = new Set();
@@ -306,7 +342,7 @@ const fedSp = new Set();
 // einmal je Rückkehr (needLeft), ignorieren kostet nichts. Danach fragt Ivy, ob es einen Namen bekommt (askedName: je Art
 // nur einmal je Rückkehr, und nur solange die Art noch keinen Namen hat).
 export const NEEDS = ['pet', 'feed', 'play'];
-export const NEED_GAIN = 1, INSIGHT_GAIN = 3;
+export const NEED_GAIN = 1, INSIGHT_GAIN = 1;   // Erkenntnis war +3 (Andre, 8. Dezember 2026: Wissen langsamer)
 const askedName = new Set();
 export const needOpen = (id) => coll.needLeft.includes(id);
 export const hasInsight = (sp, kind) => (coll.insights[sp] || []).includes(kind);
@@ -317,7 +353,7 @@ export function fulfillNeed(id, kind) {
   const first = !hasInsight(a.sp, kind);
   if (first) coll.insights[a.sp] = [...(coll.insights[a.sp] || []), kind];
   const n = NEED_GAIN + (first ? INSIGHT_GAIN : 0);
-  coll.wissen += n;
+  addWissen(n);
   save();
   return { n, first };
 }
@@ -334,25 +370,40 @@ export function beginStay() {
   // Eier vom vorletzten Besuch schlüpfen jetzt (die eben angekommenen erst bei der nächsten Rückkehr)
   coll.stayN++;
   for (const a of coll.animals) if (a.egg && coll.stayN >= a.laid + 2) { delete a.egg; coll.hatched = (coll.hatched || 0) + 1; }
-  const left = coll.studyLeft.map(byId).filter(Boolean).reduce((s, a) => s + studyGain(a), 0);
-  coll.wissen += left;
-  coll.studyLeft = coll.animals.map((a) => a.id);
+  const reports = studyAway();
+  addWissen(reports.reduce((s, x) => s + x.n, 0));
+  coll.notesUsed = {};
   coll.needLeft = coll.animals.map((a) => a.id);
   askedName.clear();
   save();
-  return left;
+  return reports;
 }
-// Ein Forscher hat ein Tier dieser Art studiert: eins aus dem Vorrat (zufällig), Wissen gutschreiben. null: Vorrat leer
-export const studyLeftOf = (sp) => coll.studyLeft.map(byId).filter((a) => a && a.sp === sp);
+// Was die Forscher in der Abwesenheit studiert haben: [{ r, n }] je Forscher mit Ergebnis. Reihum wählt jeder das Tier,
+// das ihm am meisten bringt (so verteilt sich das Fachgebiet), bis jeder STUDY_CAP hat oder nichts mehr übrig ist.
+function studyAway() {
+  const pool = coll.animals.filter((a) => !coll.arrivals.includes(a.id) && studyGain(a) > 0);
+  const team = coll.team.map((r) => ({ r, n: 0, k: 0 }));
+  const worth = (r, a) => studyGain(a) * (r.field && r.field === FIELD[a.sp] ? 2 : 1);
+  for (let round = 0; round < STUDY_CAP; round++) {
+    for (const x of team) {
+      if (!pool.length) break;
+      let best = 0;
+      for (let i = 1; i < pool.length; i++) if (worth(x.r, pool[i]) > worth(x.r, pool[best])) best = i;
+      x.n += worth(x.r, pool[best]); x.k++;
+      pool.splice(best, 1);
+    }
+  }
+  return team.filter((x) => x.n > 0);
+}
+// Notiz in der Zuflucht: ein Forscher hat eine gerettete Art beobachtet, höchstens NOTES je Aufenthalt. null: keine mehr
+export const notesLeft = (r) => NOTES - (coll.notesUsed[r.id] || 0);
 export function study(sp, r) {
-  const list = studyLeftOf(sp);
-  if (!list.length) return null;
-  const a = pick(list);
-  coll.studyLeft = coll.studyLeft.filter((x) => x !== a.id);
-  const n = studyGain(a) * (r.field && r.field === FIELD[a.sp] ? 2 : 1) + (fedSp.has(a.sp) ? 1 : 0);
-  coll.wissen += n;
+  if (notesLeft(r) <= 0 || !coll.animals.some((a) => a.sp === sp && studyGain(a) > 0)) return null;
+  coll.notesUsed[r.id] = (coll.notesUsed[r.id] || 0) + 1;
+  const n = fedSp.has(sp) ? 2 : 1;
+  addWissen(n);
   save();
-  return { a, n };
+  return { n };
 }
 export const usedPoints = (r) => r.animals.map(byId).filter(Boolean).reduce((s, a) => s + POINTS[a.tier], 0);
 export const ownerOf = (id) => coll.team.find((r) => r.animals.includes(id));
@@ -412,6 +463,32 @@ export const randomPlace = () => pick(PLACES);
 // Benennen (Andre): kostenlos, aber nur ein Tier je Art trägt einen Namen; leer = Name weg
 export const NAME_MAX = 12;
 export const namedOf = (sp) => coll.animals.find((a) => a.sp === sp && a.name);
+// Namen für den Würfel (wie im Zoo): je Sprache eine Liste, dazu ein paar passende je Art. Nicht Ivy oder Noah.
+const NAMES = {
+  de: ['Lotta', 'Bruno', 'Fiete', 'Mia', 'Kalle', 'Smilla', 'Paul', 'Emmi', 'Juri', 'Lilli', 'Oskar', 'Frieda', 'Momo', 'Pünktchen', 'Krümel', 'Hugo',
+    'Ella', 'Theo', 'Nala', 'Rudi', 'Polly', 'Socke', 'Kiki', 'Benni', 'Luna', 'Pepe', 'Tilda', 'Fips', 'Mats', 'Ida', 'Motte', 'Bommel', 'Zora', 'Fridolin'],
+  en: ['Lottie', 'Bruno', 'Finn', 'Mia', 'Charlie', 'Daisy', 'Paul', 'Emmy', 'Jules', 'Lily', 'Oscar', 'Freddie', 'Momo', 'Dotty', 'Cookie', 'Hugo',
+    'Ella', 'Theo', 'Nala', 'Rudy', 'Polly', 'Socks', 'Kiki', 'Benny', 'Luna', 'Pepe', 'Tilly', 'Pip', 'Max', 'Biscuit', 'Moth', 'Bobble', 'Zara', 'Pebble'],
+};
+const SPECIES_NAMES = {
+  dodo: { de: ['Watschel', 'Dodo', 'Pummel'], en: ['Waddles', 'Dodo', 'Chubby'] },
+  tortoise: { de: ['Methusalem', 'Panzer', 'Schnecke'], en: ['Shelly', 'Methuselah', 'Speedy'] },
+  skink: { de: ['Bronze', 'Sonni', 'Flitz'], en: ['Bronze', 'Sunny', 'Zippy'] },
+  flyingfox: { de: ['Mango', 'Flatter', 'Kopfüber'], en: ['Mango', 'Flutter', 'Batty'] },
+  rail: { de: ['Flitzer', 'Rotkäppchen', 'Sprinti'], en: ['Dash', 'Rusty', 'Sprinty'] },
+  lemur: { de: ['Kletter', 'Ringel', 'Mondauge'], en: ['Climber', 'Moony', 'Ringo'] },
+  hippo: { de: ['Pummelchen', 'Blubb', 'Matsch'], en: ['Bubbles', 'Puddle', 'Squish'] },
+  parrot: { de: ['Schnabel', 'Krakeel', 'Kiwi'], en: ['Beaky', 'Squawk', 'Kiwi'] },
+  ebchick: { de: ['Streifi', 'Riesenbaby', 'Ei'], en: ['Stripes', 'Big Baby', 'Eggy'] },
+};
+// zufälliger Name, der in der Sammlung noch nicht vergeben ist (und nicht der gerade angezeigte)
+export function randomName(sp, current = '') {
+  const used = new Set(coll.animals.map((a) => a.name).filter(Boolean));
+  const pool = [...(SPECIES_NAMES[sp]?.[LANG] || []), ...NAMES[LANG]].filter((n) => n !== current && n.length <= NAME_MAX);
+  const free = pool.filter((n) => !used.has(n));
+  const list = free.length ? free : pool;
+  return list[Math.floor(Math.random() * list.length)];
+}
 export function nameAnimal(id, name) {
   const a = byId(id);
   if (!a) return false;

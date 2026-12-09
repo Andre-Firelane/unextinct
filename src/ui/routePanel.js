@@ -7,11 +7,16 @@ import { t } from '../text.js';
 import { run, REROLLS } from '../supply.js';
 import { exp, rollCards, nextCost } from '../expedition.js';
 import { tankHtml } from './tank.js';
+import { CLUES } from '../clue.js';
 import { askAbort } from './abort.js';
 
 const animalImg = (sp, cls = '') => `<img class="${cls}" src="art/icon-${sp}.svg" alt="">`;
 
 function rewardHtml(c) {
+  if (c.reward === 'endling') {   // Endling: sein Umriss im Dunst, darunter die 3 gefundenen Hinweise
+    return `<div class="rw endling"><div class="big">${animalImg(c.sp, 'ghost')}</div>
+      <span class="tag">${t('rewardEndling')}</span><small>${t('endlingCardName')}</small></div>`;
+  }
   if (c.reward === 'drop') {
     return `<div class="rw drop"><div class="big">${ICONS.drop}</div><span class="tag">${t('rewardDrop')}</span><small>${t('rewardDropText')}</small></div>`;
   }
@@ -24,8 +29,17 @@ function rewardHtml(c) {
 }
 
 function cardHtml(c, i) {
+  if (c.reward === 'endling') {
+    const clues = CLUES.map((k) => `<img src="art/icon-clue-${k}.svg" alt="">`).join('');
+    return `<button class="rcard r-endling" data-i="${i}"><kbd>${i + 1}</kbd>
+    ${rewardHtml(c)}
+    <div class="place"><b>${t(`map_${c.map}`)}</b><span class="eclues">${clues}</span></div>
+    <div class="elast">${t('endlingLast')}</div></button>`;
+  }
   const beasts = Object.entries(c.counts).map(([sp, n]) => `<span class="beast" title="${t(`name_${sp}`)}">${animalImg(sp)}<b>×${n}</b></span>`).join('');
-  return `<button class="rcard r-${c.reward}${c.tier ? ` t-${c.tier}` : ''}" data-i="${i}"><kbd>${i + 1}</kbd>
+  // Hinweis auf den Endling (plan.md 4.8): Bild des nächsten Hinweises in der Ecke
+  const clue = c.clue ? `<span class="rclue"><img src="art/icon-clue-${CLUES[Math.min(exp.clues, CLUES.length - 1)]}.svg" alt="">${t('clueTag')}</span>` : '';
+  return `<button class="rcard r-${c.reward}${c.tier ? ` t-${c.tier}` : ''}${c.clue ? ' has-clue' : ''}" data-i="${i}"><kbd>${i + 1}</kbd>${clue}
     ${rewardHtml(c)}
     <div class="place"><b>${t(`map_${c.map}`)}</b><span class="wx">${ICONS[c.weather] || ''}${t(`weather_${c.weather}`)}</span></div>
     <div class="beasts">${beasts}</div></button>`;
@@ -42,6 +56,9 @@ function fitter(el, w, h, bottom = false) {
   const fit = () => {
     const k = Math.min(1, (window.innerWidth - 16) / w, (window.innerHeight - 16) / h);
     el.querySelector('.route-in').style.transform = `translate(-50%, ${bottom ? 0 : -50}%) scale(${k})`;
+    // an der Reling: Heimfliegen unter den Tank der Arche (er wächst mit der Spur)
+    const tk = bottom && document.querySelector('#ui > .hud-r .tank'), ab = el.querySelector('.abort');
+    if (tk && ab) ab.style.top = `${(tk.getBoundingClientRect().bottom + 16) / (+getComputedStyle(ab).zoom || 1)}px`;
   };
   window.addEventListener('resize', fit);
   return { fit, off: () => window.removeEventListener('resize', fit) };
@@ -61,7 +78,7 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
   el.className = rail ? 'route rail' : 'route';
   document.getElementById('ui').append(el);
   const wide = cards.length > 2;          // Ralle (episch): 3 Karten (nach den Karten selbst: unterwegs umgesteckt zählt erst ab der nächsten Wahl)
-  const { fit, off } = rail ? fitter(el, wide ? 1000 : 720, 360, true) : fitter(el, wide ? 940 : 660, 640);
+  const { fit, off } = rail ? fitter(el, cards.length > 3 ? 1260 : wide ? 1000 : 720, 360, true) : fitter(el, cards.length > 3 ? 1200 : wide ? 940 : 660, 640);
   const select = (i) => {
     if (!cards[i]) return;
     sel = i;
@@ -69,7 +86,8 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     onSelect(cards[i]);
   };
   const render = () => {
-    el.classList.toggle('three', cards.length > 2);   // Neu würfeln nach dem Umstecken kann die Zahl ändern
+    el.classList.toggle('three', cards.length === 3);   // Neu würfeln nach dem Umstecken kann die Zahl ändern
+    el.classList.toggle('four', cards.length > 3);     // Ralle (episch) und Endling-Karte
     const dots = Array.from({ length: exp.step + 1 }, (_, i) => `<i class="${i < exp.step ? 'past' : 'now'}"></i>`).join('');
     const dice = Array.from({ length: run.maxRerolls || REROLLS }, (_, i) => `<span class="${i < run.rerolls ? '' : 'used'}">${ICONS.die}</span>`).join('');
     const reroll = `<button class="reroll"${run.rerolls > 0 ? '' : ' disabled'}><span class="dice">${dice}</span>${t('reroll')}<kbd>R</kbd></button>`;
@@ -120,7 +138,7 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
   const onKey = (e) => {
     if (e.code === 'Escape' && onClose) { e.stopPropagation(); e.preventDefault(); close(); onClose(); return; }
     if (e.code === 'Escape' && onAbort) { e.stopPropagation(); e.preventDefault(); abort(); return; }
-    const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
+    const n = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
     if (n !== undefined) { if (rail) select(n); else pick(n); }
     else if (rail && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space')) pick(sel);
     else if (e.code === 'KeyR') reroll();

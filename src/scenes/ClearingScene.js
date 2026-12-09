@@ -8,12 +8,14 @@ import { Roster } from '../ui/roster.js';
 import { EdgeMarkers } from '../ui/edgeMarkers.js';
 import { CompanionButton } from '../ui/companion.js';
 import { Robo } from '../robo.js';
+import { Dog } from '../robodog.js';
 import { ElephantBird, ENDLING_TEST } from '../endling.js';
 import { MAPS, TEST_MAP, TEST_ISLE, clearingConfig, pickIsle } from '../maps.js';
 import { exp, startClearing, finishClearing, runOver, startRun, variantOdds, gain, GAIN, jumpCost } from '../expedition.js';
-import { addAnimals } from '../collection.js';
+import { addAnimals, companion, dogFirstTime } from '../collection.js';
 import { Tank } from '../ui/tank.js';
 import { Finds, DIG_T } from '../finds.js';
+import { Clue, CLUES, LOOK_T } from '../clue.js';
 import { showRunDone } from '../ui/routePanel.js';
 import { confirmBox } from '../ui/confirm.js';
 import { AbortButton, askAbort } from '../ui/abort.js';
@@ -23,6 +25,8 @@ import { toldMap, tellOnce } from '../told.js';
 import { SupplyDrop } from '../supplyDrop.js';
 import { LineNoise } from '../lineNoise.js';
 import { openSupply, BoniBar } from '../ui/supplyPanel.js';
+import { stickDir } from '../ui/touch.js';
+import { trackTextures } from '../texMem.js';
 import { preloadSounds, loadBigSounds, sfx, step, Loop, callAt, ANIMAL_SOUND } from '../sound.js';
 
 // Lichtung auf Mauritius (Karte aus src/maps.js: kleine Übungsinsel oder große Insel). Aufzug fährt herunter. Ruf aufnehmen,
@@ -227,6 +231,7 @@ const easeOut = (x) => 1 - Math.pow(1 - x, 2.2);
 const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 const FINDS_N = [0, 3];                 // Fundstellen je Lichtung (im Durchlauf; Andre: mehr Zufall, auch mal keine)
 const FINDS_FORCE = new URLSearchParams(location.search).get('finds');   // ?finds=3: so viele (zum Testen)
+const CLUE_TEST = new URLSearchParams(location.search).has('clue');      // ?clue: Hinweis auf den Endling auch auf der Testkarte (mit Tank)
 
 export class ClearingScene extends Phaser.Scene {
   constructor() { super('clearing'); }
@@ -244,9 +249,13 @@ export class ClearingScene extends Phaser.Scene {
     // an der Reling schon ausgesucht (card.isle: die Insel, die man im Wolkenloch gesehen hat)
     this.isleId = this.card ? (this.card.isle && maps[this.card.isle] ? this.card.isle : pickIsle(maps, this.card, exp.isles)) : maps[TEST_ISLE] ? TEST_ISLE : this.mapId;
     if (this.card) exp.isles.push(this.isleId);
+    // Hinweis auf den Endling (src/clue.js): der nächste der Reihe, wenn die Karte einen zeigt
+    const clue = (this.card ? this.card.clue : CLUE_TEST) && !this.cfg.endling && exp.clues < CLUES.length;
+    this.clueKind = clue ? CLUES[exp.clues] : null;
   }
 
   preload() {
+    trackTextures(this);                   // Bilder beim Verlassen freigeben (src/texMem.js)
     const art = this.registry.get('art');
     const RES = this.registry.get('RES');
     const cfg = this.cfg, md = art.maps[this.isleId];
@@ -257,7 +266,7 @@ export class ClearingScene extends Phaser.Scene {
     for (const a of ANIMALS) rolls[a.sp] = (rolls[a.sp] || 0) + 1;
     if (cfg.bats) rolls.flyingfox = cfg.bats;
     if (cfg.parrots) rolls.parrot = cfg.parrots * PAR_N;
-    const kinds = new Set(['girl', 'robo', 'fx', 'tile', 'prop', 'prof', ...Object.keys(rolls)]);
+    const kinds = new Set(['girl', this.mapId !== 'tutorial' && companion() === 'dog' ? 'dog' : 'robo', 'fx', 'tile', 'prop', 'prof', ...Object.keys(rolls)]);
     if (cfg.monkeys) kinds.add('macaque');
     if (ENDLING_TEST || cfg.endling) kinds.add('elephantbird');   // Endling (src/endling.js), ?endling: zum Ansehen auf jeder Lichtung
     this.variantQueue = null;
@@ -286,6 +295,8 @@ export class ClearingScene extends Phaser.Scene {
       this.load.svg(name, `art/${name}.svg`, { scale: RES });
     }
     for (const c of md.chunks) if (!this.textures.exists(c.key)) this.load.svg(c.key, `art/${c.key}.svg`, { scale: Math.min(RES, 2) });
+    const ck = this.clueKind && `clue-${this.clueKind}`;
+    if (ck && !this.textures.exists(ck)) this.load.svg(ck, `art/${ck}.svg`, { scale: RES });
     // Ladebalken (DOM, liegt schon seit dem Seitenaufruf da, siehe index.html)
     const bar = document.getElementById('loading');
     if (bar) {
@@ -368,13 +379,14 @@ export class ClearingScene extends Phaser.Scene {
     // Forscherin
     this.girl = { x: G_START.x, y: G_START.y, back: false, mirror: false, anim: 'idle', frame: 0, walkAcc: 0, still: 0,
       img: this.sprite('girl-idle', 0, G_START.x, G_START.y).setScale(CS / this.RES), trail: [{ x: G_START.x, y: G_START.y }] };
-    // Robo-Papagei (Begleiter): sitzt auf ihrer Schulter, schon beim Hinunterfahren (src/robo.js)
+    // Begleiter: Robo-Papagei sitzt auf ihrer Schulter, schon beim Hinunterfahren (src/robo.js); oder der Robo-Hund, wenn er
+    // vor dem Aufbruch gewählt wurde (src/robodog.js, nicht auf der Übungsinsel)
     this.species = (sp) => SPECIES[sp];
-    this.robo = new Robo(this, CS, FPS);
+    this.robo = this.mapId !== 'tutorial' && companion() === 'dog' ? new Dog(this, CS, FPS) : new Robo(this, CS, FPS);
     this.robo.tutorial = this.mapId === 'tutorial';
     this.endling = this.cfg.endling ? new ElephantBird(this, CS, FPS, this.isl.spots.endling) : ENDLING_TEST ? new ElephantBird(this, CS, FPS) : null;
     // Tiere
-    this.animals = ANIMALS.map((a, i) => this.withVariant({
+    this.animals = ANIMALS.map((a) => a.tree || a.rock ? a : { ...a, ...this.outOfShadow(a) }).map((a, i) => this.withVariant({
       i, sp: a.sp, S: SPECIES[a.sp], x: a.x, y: a.y, home: { x: a.x, y: a.y }, state: 'wild', back: false, mirror: !!a.mirror,
       walkAcc: 0, wander: null, nextWander: 2 + 2.5 * i, trail: [{ x: a.x, y: a.y }],
       mode: a.sp === 'skink' ? 'hidden' : a.sp === 'rail' ? 'hide' : a.sp === 'lemur' ? 'up' : a.sp === 'hippo' ? 'float' : 'rest', hideT: 0, calmT: 0, eatT: 0, fruit: null, patience: 0,
@@ -446,7 +458,7 @@ export class ClearingScene extends Phaser.Scene {
     this.tools = this.cfg.tools || ['food', 'soles'];
     this.belt = new Belt((held) => this.onTool(held), this.tools);   // alle Werkzeuge auf jeder Karte
     // Knopf des Begleiters über dem Gürtel (F)
-    this.companion = new CompanionButton(() => this.useRobo());
+    this.companion = new CompanionButton(() => this.useRobo(), this.robo.kind === 'dog' ? 'dog' : 'robo');
     this.companion.show(false);
     // Wetter: Sonne ist normal; „wechselhaft“ = ab und zu Wolken (beginnt bewölkt, damit man den ersten Sonnenmoment sieht)
     // Regen (src/weather.js): bedeckt, Tropfen, Pfützen; Krach reicht nur halb so weit
@@ -471,14 +483,27 @@ export class ClearingScene extends Phaser.Scene {
     this.boniBar = new BoniBar(this.roster.el);
     // Tank der Arche oben rechts (nur im Durchlauf): Zeitenergie und die Kosten des nächsten Sprungs
     this.lineNoise = new LineNoise(this, { ALERT_T, CS, RAIN_NOISE });   // die Schlange macht Lärm (src/lineNoise.js)
-    this.tank = this.card ? new Tank(exp.energy, jumpCost(exp.step + 2), exp.amber) : null;   // + Bernstein im Rucksack   // exp.step + 1 ist diese Lichtung
+    this.tank = this.card || CLUE_TEST ? new Tank(exp.energy, this.cfg.endling ? null : jumpCost(exp.step + 2), exp.amber, exp.clues) : null;   // + Bernstein im Rucksack, Spur   // exp.step + 1 ist diese Lichtung
     // Durchlauf abbrechen (src/ui/abort.js), jederzeit: Knopf unter dem Tank oder Esc
     this.abortBtn = this.card ? new AbortButton(() => this.askAbort()) : null;
     // Fundstellen mit Bernstein (nur im Durchlauf, dort zählt die Energie): 0–3 Erdhügel
-    const nFinds = FINDS_FORCE !== null ? +FINDS_FORCE
+    const nFinds = this.cfg.endling ? 0 : FINDS_FORCE !== null ? +FINDS_FORCE   // auf der Endling-Lichtung keine Fundstellen
       : FINDS_N[0] + Math.floor(Math.random() * (FINDS_N[1] - FINDS_N[0] + 1)) + exp.boni.mounds;   // + Dodo (Spürsinn)
     this.finds = this.card ? new Finds(this, this.placeFinds(nFinds)) : null;
     this.findNear = null;
+    // Robo-Hund: eine versteckte Stelle je Lichtung, die nur er kennt (nicht auf der Endling-Lichtung)
+    if (this.robo.kind === 'dog' && !this.cfg.endling) {
+      if (!this.finds) this.finds = new Finds(this, []);
+      const q = this.placeFinds(1, 150, this.finds.list)[0];
+      if (q) this.robo.setSpot(this.finds.addHidden(q));
+      if (dogFirstTime()) this.robo.firstTime();
+    }
+    this.dogNear = false;
+    // Hinweis auf den Endling: liegt offen, weiter weg vom Tor, nicht bei den Fundstellen; die Spur-Zeile erscheint gleich
+    const cs = this.clueKind && (this.placeFinds(1, 260, this.finds ? this.finds.list : [])[0] || this.placeFinds(1)[0]);
+    this.clue = cs ? new Clue(this, cs, this.clueKind, CS) : null;
+    this.clueNear = false;
+    if (this.clue && this.tank) { this.tank.clueRow = true; this.tank.render(); }
     // Hinweise am Bildschirmrand (heute: die Plattform, damit man sie am Ende nicht sucht)
     this.edgeMarkers = new EdgeMarkers();
 
@@ -509,6 +534,7 @@ export class ClearingScene extends Phaser.Scene {
       if (this.tank) this.tank.destroy();
       if (this.abortBtn) this.abortBtn.destroy();
       if (this.finds) this.finds.destroy();
+      if (this.clue) this.clue.destroy();
       this.edgeMarkers.destroy();
       for (const c of this.isl.chunks) this.textures.remove(c.key);
     });
@@ -595,6 +621,23 @@ export class ClearingScene extends Phaser.Scene {
     if (r === 'y') return this.E * Math.max(0, Math.min(1, 0.5 - (fy - ty)));
     return 0;
   }
+  // Unten direkt hinter einer Stufe (im Bild knapp über der Plateaukante): dort verdeckt die Kante ein Tier, und ein
+  // Klick dorthin zählt als Klick aufs Plateau. Wilde Tiere stehen und laufen dort nicht hin.
+  behindHigh(x, y) {
+    if (!this.height || this.elev(x, y)) return false;
+    const a = (y - 16) / 16, b = x / 32, tx = Math.round((a + b) / 2), ty = Math.round((a - b) / 2), N = this.N;
+    const hi = (i, j) => i >= 0 && j >= 0 && i < N && j < N && (this.height[i * N + j] === 1 || this.rampMap.has(i * N + j));
+    return hi(tx + 1, ty) || hi(tx, ty + 1) || hi(tx + 1, ty + 1);
+  }
+  // Startplatz eines wilden Tiers aus dem Streifen hinter einer Stufe herausrücken (nächste freie Stelle)
+  outOfShadow(p) {
+    if (!this.behindHigh(p.x, p.y)) return p;
+    for (let r = 12; r <= 120; r += 12) for (let k = 0; k < 16; k++) {
+      const an = Math.PI * 2 * k / 16, q = { x: p.x + Math.cos(an) * r, y: p.y + Math.sin(an) * r * 0.5 };
+      if (this.walkable(q.x, q.y, 7) && !this.elev(q.x, q.y) && !this.behindHigh(q.x, q.y)) return q;
+    }
+    return p;
+  }
   // Ende der Rampe unter p (oben oder unten, ein Stück darüber hinaus); null, wenn p auf keiner Rampe steht
   rampEnd(p, top) {
     const a = (p.y - 16) / 16, b = p.x / 32, fx = (a + b) / 2, fy = (a - b) / 2;
@@ -674,6 +717,8 @@ export class ClearingScene extends Phaser.Scene {
     for (const b of this.blocks) if (Math.hypot(x - b.x, (y - b.y) * 2) < b.r + pad) return false;
     // Stufe: kein Sprung in der Höhe (hinauf und hinunter nur über Rampen)
     if (who && Math.abs(this.elev(x, y) - this.elev(who.x, who.y)) > 6) return false;
+    // wilde Tiere nicht hinter eine Stufe (verdeckt; wer schon dort steht, darf hinaus)
+    if (who && who !== this.girl && who.state === 'wild' && this.behindHigh(x, y) && !this.behindHigh(who.x, who.y)) return false;
     // Reling der Plattform: hinein oder hinaus nur durchs Tor
     if (who === this.girl && this.inLift(who, 0.97) !== this.inLift({ x, y }, 0.97) && !this.atGate({ x, y }) && !this.atGate(who)) return false;
     // große Tiere (Schildkröte) sind ein Hindernis für Ivy, solange sie wild sind
@@ -715,8 +760,10 @@ export class ClearingScene extends Phaser.Scene {
     if (this.phase !== 'play') return;
     // offener Gürtel: Tippen ins Bild schließt ihn nur
     if (!drag && this.belt.isOpen) { this.belt.close(); this.beltClosedByTap = true; return; }
+    if (p.wasTouch) return;            // Tablet: laufen nur mit dem Joystick, wie im Zoo (Andre, 8. Dezember 2026)
     let w = this.cameras.main.getWorldPoint(p.x, p.y);
     w = { x: w.x, y: w.y };
+    const raw = w;
     if (this.height) {
       const up = { x: w.x, y: w.y + this.E };
       if (this.elev(up.x, up.y) > this.E * 0.5) w = up;            // auf ein Plateau (oder den oberen Teil einer Rampe) getippt
@@ -725,7 +772,9 @@ export class ClearingScene extends Phaser.Scene {
     if (!drag) {
       // auf ein Tier getippt: hinlaufen. Ist es bereit, gilt das Ankommen wie die Aktionstaste;
       // ist der Ruf schon aufgenommen, läuft sie bis zu ihm (das fängt es).
-      const a = this.animals.find((a) => a.state === 'wild' && Math.hypot(w.x - a.x, w.y - (a.y - this.elev(a.x, a.y) + (w.y - w.y) - a.S.tapH * CS)) < a.S.tapR + this.E);
+      // (gegen den Klickpunkt selbst und den aufs Plateau verschobenen: ein Tier unten an der Kante bleibt treffbar)
+      const hits = (q, a) => Math.hypot(q.x - a.x, q.y - (a.y - this.elev(a.x, a.y) - a.S.tapH * CS)) < a.S.tapR + this.E;
+      const a = this.animals.find((a) => a.state === 'wild' && (hits(w, a) || hits(raw, a)));
       if (a) {
         const g = this.girl, l = Math.max(1, dist(g, a));
         const stop = this.recorded[a.sp] && this.isReady(a) ? a.S.touch * 0.4 : a.S.near * 0.65;
@@ -850,6 +899,8 @@ export class ClearingScene extends Phaser.Scene {
     let x = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
     let y = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
     if (x || y) { this.target = null; this.route = []; this.tapAnimal = null; const l = Math.hypot(x, y); return { x: x / l, y: y / l }; }
+    const st = stickDir();                 // Joystick am Tablet (src/ui/touch.js)
+    if (st) { this.target = null; this.route = []; this.tapAnimal = null; return st; }
     if (this.target) {
       const dx = this.target.x - this.girl.x, dy = this.target.y - this.girl.y, l = Math.hypot(dx, dy);
       if (l < 3) {
@@ -944,7 +995,8 @@ export class ClearingScene extends Phaser.Scene {
         // Versorgungskapsel gleich zu Beginn (Funk kommt nach der Begrüßung): im Durchlauf nur mit der Kapsel-Karte
         if ((!this.card || this.card.reward === 'drop') && !this.cfg.endling) this.dropT = DROP_AFTER;   // nicht auf der Endling-Lichtung
         // Endling-Lichtung: die Ankunftsszene (src/endling.js) funkt selbst, zu ihrer Zeit
-        this.time.delayedCall(150, () => { if (!this.cfg.endling) radio(this.introText()); if (this.rain && tellOnce('rain')) radio(t('rain')); if (this.fog && tellOnce('fog')) radio(t('fog')); });
+        this.time.delayedCall(150, () => { if (!this.cfg.endling) radio(this.introText()); if (this.rain && tellOnce('rain')) radio(t('rain')); if (this.fog && tellOnce('fog')) radio(t('fog'));
+          if (this.clue) radio(t(tellOnce('clueFirst') ? 'clueArriveFirst' : 'clueArrive')); });   // Hinweis auf den Endling: Scanner meldet ihn
         // Wetter-Boni der Crew beim Ankommen: Skink bei Sonne, Wetterfest bei Regen oder Nebel
         if (this.tank) {
           const b = exp.boni, sunny = this.wid === 'sun' || this.wid === 'changeable';
@@ -988,6 +1040,7 @@ export class ClearingScene extends Phaser.Scene {
     this.drop.update(dt);
     this.drop.draw();
     if (this.finds) { this.finds.update(dt); this.finds.draw(); }
+    if (this.clue) this.clue.update(dt);
     this.companion.show(this.phase === 'play' && this.robo.unlocked);
     this.companion.set(this.robo.charge, this.robo.goal === 'round');
     this.updateGrass(dt);
@@ -1005,11 +1058,15 @@ export class ClearingScene extends Phaser.Scene {
     const targets = [{ id: 'lift', x: LIFT.x, y: LIFT.y, icon: 'lift', state: all ? 'ready' : 'calm' }, ...this.robo.targets()];
     const drop = this.drop.target();
     if (drop) targets.push(drop);
+    if (this.clue && this.clue.state === 'lying') targets.push({ id: 'clue', x: this.clue.x, y: this.clue.y - 20, img: `art/icon-clue-${this.clue.kind}.svg`, state: 'calm' });
     const avoid = [this.roster.el, this.belt.btn, document.querySelector('.action.show')];   // Funk nicht: Pfeile dürfen darunter liegen
     this.edgeMarkers.update(this.cameras.main, targets, avoid);
   }
 
-  // Rundflug des Robo-Papageis (F oder Knopf); noch nicht geladen: Knopf wackelt
+  // Spürnase des Robo-Hunds hat seine versteckte Stelle aufgedeckt (src/robodog.js): beim ersten Mal sagt Prof. Noah, was zu tun ist
+  dogScanned() { if (this.robo.spot && this.robo.spot.state === 'full' && tellOnce('dogSpot')) radio(t('dogSpot')); }
+
+  // Rundflug des Robo-Papageis bzw. Spürnase des Robo-Hunds (F oder Knopf); noch nicht geladen: Knopf wackelt
   useRobo() {
     if (this.phase !== 'play' || !this.robo.unlocked) return;
     if (!this.robo.use()) this.companion.nope();
@@ -1034,7 +1091,9 @@ export class ClearingScene extends Phaser.Scene {
       else if (this.endling && this.endling.canOffer()) st = { label: 'actOffer', active: true, icon: 'hand' };          // Endling bei Nacht
       else if (this.parrotStage()) st = { label: 'actPlayFor', active: true, icon: 'recorder' };
       else if (this.parrotStage(true)) st = { label: 'actNeedCall', active: false, icon: 'recorder' };   // noch kein Ruf zum Vorspielen
+      else if (this.clueNear) st = { label: 'actInspect', active: true, icon: 'lens' };
       else if (this.findNear) st = { label: 'actDig', active: true, icon: 'dig' };
+      else if (this.dogNear) st = { label: 'actDogDig', active: true, icon: 'paw' };
       else if (this.belt.held === 'food') st = { label: 'actFood', active: true, icon: 'food' };
       else if (this.belt.held === 'soles') {
         const q = this.solesState();
@@ -1140,8 +1199,12 @@ export class ClearingScene extends Phaser.Scene {
       const arrived = this.tapAnimal && !this.target && near === this.tapAnimal;
       let a = null;
       const stage = !near && this.parrotStage();
-      const spot = !near && this.finds ? this.finds.near(g) : null;
+      const clueHere = !near && !!this.clue && this.clue.near(g);
+      this.clueNear = clueHere;
+      const spot = !near && !clueHere && this.finds ? this.finds.near(g) : null;
       this.findNear = spot;
+      const dogHere = !near && !clueHere && !spot && this.robo.kind === 'dog' && this.robo.digNear(g);
+      this.dogNear = dogHere;
       if (this.finds && !exp.toldFind && this.phase === 'play' && this.finds.closeTo(g, 110)) { exp.toldFind = true; radio(t('findIntro')); }
       if (touched) a = touched;                                   // Ruf schon aufgenommen: dagegenlaufen genügt
       else if (near && (action || arrived)) a = near;             // sonst bewusst: Aktionstaste oder antippen
@@ -1155,6 +1218,13 @@ export class ClearingScene extends Phaser.Scene {
         this.seq = { type: 'endOffer', t: 0 };
         return;
       }
+      else if (clueHere && action) {                              // Hinweis auf den Endling: mit der Lupe untersuchen
+        this.target = null; this.tapAnimal = null; this.route = [];
+        this.seq = { type: 'clue', t: 0 };
+        this.clueNear = false;
+        return;
+      }
+      else if (dogHere && action) { this.robo.dig(); this.dogNear = false; return; }   // versteckte Stelle: der Robo-Hund buddelt
       else if (spot && action) {                                  // Fundstelle: graben
         this.target = null; this.tapAnimal = null; this.route = [];
         this.seq = { type: 'dig', f: spot, t: 0 };
@@ -1181,9 +1251,34 @@ export class ClearingScene extends Phaser.Scene {
     this.readyNear = null;
     this.nearHint = null;
     this.findNear = null;
+    this.clueNear = false;
+    this.dogNear = false;
     const s = this.seq, a = s.a;
     s.t += dt;
     const k = s.t * FPS;                // in Bildern, wie in catch.py
+    if (s.type === 'clue') {
+      // untersuchen: Ivy streckt die Hand mit der Lupe hin, ein türkiser Kreis wandert über den Fund; dann fliegt er in die Spur
+      const c = this.clue;
+      this.faceGirlTo(c);
+      if (g.anim !== 'reach') { g.anim = 'reach'; g.frame = 0; }
+      g.frame = Math.min(14, g.frame + dt * FPS);
+      c.looking(Math.min(1, s.t / LOOK_T));
+      if (s.t >= LOOK_T) {
+        this.seq = null;
+        g.anim = 'idle'; g.frame = 0;
+        c.take();
+        exp.clues++;
+        const n = exp.clues, line = () => radio(t(`clueFound_${c.kind}`));
+        sfx('pop_2', { group: 'pop' });
+        if (this.tank) {
+          const cam = this.cameras.main, wv = cam.worldView;
+          this.tank.addClue((c.x - wv.x) * cam.zoom, (c.y - c.e - 40 - wv.y) * cam.zoom, c.kind);
+        }
+        line();
+        if (n >= CLUES.length) radio(t('clueAll'));
+      }
+      return;
+    }
     if (s.type === 'dig') {
       // graben: Ivy hockt sich hin und sticht mit der Handschaufel (girl-dig, ein Stich je 24 Bilder), Erde fliegt;
       // dann steigt der Fund auf
@@ -1372,13 +1467,14 @@ export class ClearingScene extends Phaser.Scene {
 
   // Fundstellen verteilen: freie Stellen an Land, weg von der Plattform, von Tieren und voneinander, nicht im hohen Gras,
   // und Ivy muss hinkommen (Wegsuche vom Tor aus, über Rampen)
-  placeFinds(n) {
+  // minGate: so weit mindestens vom Tor, avoid: weitere Stellen, von denen Abstand bleibt (Hinweis: weg von den Fundstellen)
+  placeFinds(n, minGate = 150, avoid = []) {
     const b = this.isl.bounds, gate = { x: (GATE[0].x + GATE[1].x) / 2, y: (GATE[0].y + GATE[1].y) / 2 };
     const out = [];
     for (let i = 0; i < 600 && out.length < n; i++) {
       const q = { x: b.x + Math.random() * b.w, y: b.y + Math.random() * b.h };
-      if (!this.walkable(q.x, q.y, 18) || this.inLift(q, 2.2) || this.tallAt(q.x, q.y) || dist(q, gate) < 150) continue;
-      if (out.some((o) => dist(o, q) < 240)) continue;
+      if (!this.walkable(q.x, q.y, 18) || this.inLift(q, 2.2) || this.tallAt(q.x, q.y) || dist(q, gate) < minGate) continue;
+      if (out.some((o) => dist(o, q) < 240) || avoid.some((o) => dist(o, q) < 120)) continue;
       if (this.animals.some((a) => dist(a, q) < 70) || (this.isl.spots && ANIMALS.some((a) => a.x !== undefined && dist(a, q) < 60))) continue;
       const path = this.findPath(gate, q);
       if (path && dist(path[path.length - 1], q) < 12) out.push(q);
@@ -2073,7 +2169,7 @@ export class ClearingScene extends Phaser.Scene {
         else for (let n = 0; n < 8; n++) {
           const an = Math.random() * Math.PI * 2, r = home !== d.home ? 6 + Math.random() * 14 : this.fog ? 20 + Math.random() * 60 : 12 + Math.random() * 36;
           const p = { x: home.x + Math.cos(an) * r, y: home.y + Math.sin(an) * r * 0.6 };
-          if (this.walkable(p.x, p.y, 4) && dist(p, g) > 50) { d.wander = p; break; }
+          if (this.walkable(p.x, p.y, 4) && !this.behindHigh(p.x, p.y) && dist(p, g) > 50) { d.wander = p; break; }
         }
       }
     }
@@ -2408,7 +2504,7 @@ export class ClearingScene extends Phaser.Scene {
     for (const c of cands) {
       const hit = blockers.find((b) => segD(from, c, b) < b.r);
       if (hit) { if (hit.animal) this.railByAnimals = true; continue; }
-      let ok = true;
+      let ok = !this.behindHigh(c.x, c.y);
       const n = Math.ceil(dist(from, c) / 14);
       for (let i = 1; i <= n && ok; i++) {
         const x = from.x + (c.x - from.x) * i / n, y = from.y + (c.y - from.y) * i / n;
@@ -2624,7 +2720,7 @@ export class ClearingScene extends Phaser.Scene {
       const ang = Math.PI * 2 * k / 16;
       for (const r of [40, 54]) {
         const q = { x: tr.x + Math.cos(ang) * r, y: tr.y + 12 + Math.sin(ang) * r * 0.5 };
-        if (!this.walkable(q.x, q.y, 6) || (avoid && dist(q, avoid) < 46)) continue;
+        if (!this.walkable(q.x, q.y, 6) || this.behindHigh(q.x, q.y) || (avoid && dist(q, avoid) < 46)) continue;
         if (avoid && Math.abs(q.x - avoid.x) < 30 && q.y < avoid.y && q.y > avoid.y - 90) continue;   // hinter ihr: verdeckt
         const sc = (avoid ? dist(q, avoid) : 0) - side * (q.x - tr.x) * 0.3;
         if (!best || sc < best.sc) best = { x: q.x, y: q.y, sc };
@@ -3183,7 +3279,7 @@ export class ClearingScene extends Phaser.Scene {
     }
 
     // Robo-Papagei auf der Schulter oder in der Luft
-    this.robo.draw(off(g));
+    this.robo.draw(off(g), off);
 
     // Tiere
     for (const a of this.animals) {

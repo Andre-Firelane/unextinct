@@ -11,12 +11,16 @@ import { radio, clearRadio } from '../ui/radio.js';
 import { lookOf as lookOfR } from '../looks.js';
 import { setAction, removeAction } from '../ui/actionHint.js';
 import { t } from '../text.js';
-import { arrivals, byId, coll, ensureVariants, FIELD, study, studyLeftOf, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, NAME_MAX, takeLevelUps, rById, isEndling, takeHatched } from '../collection.js';
+import { arrivals, byId, coll, ensureVariants, FIELD, study, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, randomName, NAME_MAX, takeLevelUps, rById, isEndling, takeHatched } from '../collection.js';
+import { ICONS } from '../ui/icons.js';
 import { openRefuge, openArrivals, openSpecies } from '../ui/refugePanel.js';
+import { openBiomes } from '../ui/biomePanel.js';
 import { tellOnce } from '../told.js';
 import { WissenHud } from '../ui/wissen.js';
 import { preloadSounds, loadBigSounds, step, stepAt, Loop, callAt, ANIMAL_SOUND } from '../sound.js';
 import { openWorkshop } from '../ui/qPanel.js';
+import { stickDir } from '../ui/touch.js';
+import { trackTextures } from '../texMem.js';
 
 const FPS = 25, SPEED = 72, CADENCE = 1.9, CS = 0.8, WORKER_SPEED = 42, NAME_Y = 94;   // NAME_Y: Name über dem Kopf
 const D = { clouds: -1.1e6, bg: -1e6, pen0: -5e5, penMid: -5e5 + 1.5e4, pen2: -5e5 + 2e4, glass: -3e5, front: 5e5 };
@@ -97,6 +101,7 @@ export class RefugeScene extends Phaser.Scene {
   }
 
   preload() {
+    trackTextures(this);                   // Bilder beim Verlassen freigeben (src/texMem.js)
     const art = this.registry.get('art'), RES = this.registry.get('RES');
     ensureVariants(art.variants);
     preloadSounds(this);
@@ -177,7 +182,7 @@ export class RefugeScene extends Phaser.Scene {
     // alles, womit man etwas tun kann, ist beschriftet (Andre): Holo-Globus (planen), Abflug (Landekreis), Pinnwand.
     // Ausnahme Holo-Tafeln: davon stehen zu viele in einem Raum, die Schilder würden alles zudecken
     for (const s of this.room) if (s.tag === 'plan') this.sign(s.x + s.w / 2, s.y - 8, t('lblPlan'), 'act');
-    for (const sp of sec.spots || []) if (sp.sign) { const w = toW(...sp.sign.at); this.sign(w.x, w.y - sp.sign.z, t(sp.sign.key), 'act'); }
+    for (const sp of sec.spots || []) if (sp.sign) { const w = toW(...sp.sign.at); sp.signObj = this.sign(w.x, w.y - sp.sign.z, t(sp.sign.key), 'act'); }
     for (const sp of sec.spots || []) if (sp.board) { const [at, u0, u1, , z1] = sp.board, w = toW(at, (u0 + u1) / 2); this.sign(w.x, w.y - z1 - 44, t('actPin'), 'act'); }
 
     // Ivy: an der Tür, durch die sie kommt; nach der Reise auf der Ablegestelle; sonst am Startpunkt
@@ -242,11 +247,14 @@ export class RefugeScene extends Phaser.Scene {
     this.phase = 'play';
     this.intro();
   }
-  // Wissen: Anzeige oben rechts; zurück von einer Expedition: Übriges vom letzten Besuch gutschreiben, Vorrat neu
+  // Wissen: Anzeige oben rechts; zurück von einer Expedition: jeder Forscher bringt mit, was er in der Abwesenheit studiert
+  // hat, ein Zettel je Forscher fliegt nacheinander in die Anzeige
   setupHud() {
-    const away = this.arrive ? beginStay() : 0;
-    this.hud = this.wissen = new WissenHud(coll.wissen - away);
-    if (away) this.time.delayedCall(900, () => this.wissen.spark(this.scale.width / 2, this.scale.height * 0.4, away));
+    const reports = this.arrive ? beginStay() : [];
+    const sum = reports.reduce((s, x) => s + x.n, 0);
+    this.hud = this.wissen = new WissenHud(coll.wissen - sum);
+    reports.forEach((x, i) => this.time.delayedCall(900 + i * 450, () =>
+      this.wissen.spark(this.scale.width / 2 + (i - (reports.length - 1) / 2) * 60, this.scale.height * 0.4, x.n)));
   }
   // Töne: Schritte je nach Boden (Gänge im Berg hallen, Felsvorsprung Stein, Habitat außen Holzdeck); draußen Vögel (src/sound.js);
   // gerade mit der Arche gelandet: ihr Propeller-Brummen klingt langsam aus
@@ -350,18 +358,18 @@ export class RefugeScene extends Phaser.Scene {
       this.workers.push(w);
     }
   }
-  // Nächster Platz: lieber eine Art, die noch Wissen bringt, dann eine gerettete Art, sonst irgendeiner; nicht wo schon jemand steht
+  // Nächster Platz: lieber eine gerettete Art, sonst irgendeiner; nicht wo schon jemand steht
   planStudy(w) {
     const spots = this.sec.study, taken = new Set(this.workers.filter((o) => o !== w && o.spot !== undefined).map((o) => o.spot));
     const free = spots.map((q, i) => i).filter((i) => !taken.has(i) && i !== w.spot);
-    const tiers = [free.filter((i) => studyLeftOf(spots[i].sp).length), free.filter((i) => owned(spots[i].sp)), free];
+    const tiers = [free.filter((i) => owned(spots[i].sp)), free];
     const pool = tiers.find((l) => l.length) || [0];
     const i = pool[Math.floor(Math.random() * pool.length)], q = spots[i];
     w.spot = i;
     const anim = ['noteBack', 'photoBack', 'binoBack'][Math.floor(Math.random() * 3)];
     return [['go', ...q.at], ['do', anim, 4.5 + Math.random() * 3, q.face, { study: q.sp }], ['do', 'idleBack', 1 + Math.random() * 2, q.face]];
   }
-  // Fertig studiert: ein Tier dieser Art aus dem Vorrat, Zettel fliegt in die Wissen-Anzeige
+  // Fertig studiert: hat der Forscher noch Notizen übrig (collection.js NOTES), fliegt ein Zettel in die Wissen-Anzeige
   studied(w, sp) {
     const res = owned(sp) && study(sp, w.researcher);
     if (!res) return;
@@ -628,6 +636,7 @@ export class RefugeScene extends Phaser.Scene {
   // Drei Arten von Beschriftung (Andre):
   //   'door': Übergang (dunkel, mit ▸), 'act': damit kann man etwas tun (hell, davor die Taste E; auf Touch ohne Taste),
   //   'name': nur ein Name über einer Figur (Forscher, später benannte Tiere): Schrift mit Rand, ohne Kasten, nicht antippbar
+  spotOff() { return false; }
   sign(x, y, text, kind = 'door') {
     const font = { fontFamily: 'Bahnschrift, Barlow, Segoe UI, sans-serif', fontStyle: 'bold', resolution: 4 };
     if (kind === 'name') {
@@ -661,7 +670,7 @@ export class RefugeScene extends Phaser.Scene {
 
   // ---------- Steuerung ----------
   pointTo(q) {
-    if (this.panelOpen || this.leaving) return;
+    if (this.panelOpen || this.leaving || q.wasTouch) return;   // Tablet: laufen nur mit dem Joystick, wie im Zoo
     const w = this.cameras.main.getWorldPoint(q.x, q.y);
     this.setTarget({ x: w.x, y: w.y });
   }
@@ -734,6 +743,8 @@ export class RefugeScene extends Phaser.Scene {
     const x = (k.D.isDown || k.RIGHT.isDown ? 1 : 0) - (k.A.isDown || k.LEFT.isDown ? 1 : 0);
     const y = (k.S.isDown || k.DOWN.isDown ? 1 : 0) - (k.W.isDown || k.UP.isDown ? 1 : 0);
     if (x || y) { this.target = null; this.route = []; const l = Math.hypot(x, y); return { x: x / l, y: y / l }; }
+    const st = stickDir();                 // Joystick am Tablet (src/ui/touch.js)
+    if (st) { this.target = null; this.route = []; return st; }
     if (this.target) {
       const dx = this.target.x - this.girl.x, dy = this.target.y - this.girl.y, l = Math.hypot(dx, dy);
       if (l < 3) { this.target = this.route.length ? this.route.shift() : null; return this.target ? this.inputDir() : null; }
@@ -958,7 +969,7 @@ export class RefugeScene extends Phaser.Scene {
     this.target = null;
     removeAction();
     this.cameras.main.fadeOut(220, 0, 0, 0);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ section: d.to, from: this.secId }));
+    this.cameras.main.once('camerafadeoutcomplete', () => { this.keepTextures = true; this.scene.restart({ section: d.to, from: this.secId }); });
   }
 
   // Aktion: am Holo-Globus planen (Höhle); Abflug und Pinnwand sind Stellen (sec.spots), der Abflug ist der Landekreis
@@ -974,7 +985,12 @@ export class RefugeScene extends Phaser.Scene {
     const plan = this.room.find((o) => o.tag === 'plan');
     if (near) { /* Wunsch geht vor */ } else
     if (plan) { const f = plan.foot, cx = (f[0] + f[2]) / 2, cy = (f[1] + f[3]) / 2; if (Math.hypot(tx - cx, ty - cy) < 2.4) near = { tag: 'plan', label: 'actPlan', icon: 'scanner' }; }
-    for (const sp of this.sec.spots || []) if (!near && Math.hypot(tx - sp.at[0], ty - sp.at[1]) < sp.r) near = sp;
+    // Stellen ohne etwas zu tun (spotOff, z. B. Kartentisch ohne Crew): weder Schild noch Aktion
+    for (const sp of this.sec.spots || []) {
+      const off = this.spotOff(sp);
+      if (sp.signObj && sp.signObj.visible === off) sp.signObj.setVisible(!off);
+      if (!off && !near && Math.hypot(tx - sp.at[0], ty - sp.at[1]) < sp.r) near = sp;
+    }
     // Holo-Tafel einer geretteten Art: Tiere ansehen, einzelne abgeben
     for (const h of this.room) {
       if (near || !h.tag || !h.tag.startsWith('holo-') || !h.cond || !h.cond.owned || !h.foot) continue;
@@ -1268,8 +1284,10 @@ export class RefugeScene extends Phaser.Scene {
     };
     const edit = () => {
       mode = 'edit';
-      el.innerHTML = `<div class="kg nmrow"><input class="nmin" maxlength="${NAME_MAX}" placeholder="${t('namePh')}" spellcheck="false"><button class="nmok">${t('nameOk')}</button></div>`;
+      el.innerHTML = `<div class="kg nmrow"><input class="nmin" maxlength="${NAME_MAX}" placeholder="${t('namePh')}" spellcheck="false"><button class="dice" title="${t('nameDice')}" aria-label="${t('nameDice')}">${ICONS.dice}</button><button class="nmok">${t('nameOk')}</button></div>`;
       const inp = el.querySelector('.nmin');
+      inp.value = randomName(a.sp);                       // Vorschlag wie im Zoo, der Würfel holt einen neuen
+      el.querySelector('.dice').addEventListener('click', () => { inp.value = randomName(a.sp, inp.value.trim()); inp.focus(); inp.select(); });
       // Tippen gehört dem Feld: nicht ans Spiel weitergeben (WASD, E)
       inp.addEventListener('keydown', (e) => {
         e.stopPropagation();
@@ -1277,7 +1295,7 @@ export class RefugeScene extends Phaser.Scene {
         if (e.code === 'Escape') { e.preventDefault(); close(); }
       });
       el.querySelector('.nmok').addEventListener('click', save);
-      setTimeout(() => inp.focus(), 0);
+      setTimeout(() => { inp.focus(); inp.select(); }, 0);
     };
     const save = () => {
       const v = el.querySelector('.nmin').value;
@@ -1427,7 +1445,10 @@ export class RefugeScene extends Phaser.Scene {
   openHolo(sp) {
     this.panelOpen = true; this.target = null;
     setAction(null); clearRadio();
-    openSpecies(sp, () => { this.panelOpen = false; this.markLetters(); this.syncNames(); });
+    openSpecies(sp, (letter) => {
+      this.panelOpen = false; this.markLetters(); this.syncNames();
+      if (letter) this.openPlan('board', null, t('newMail'));   // neuer Brief durch die Abgabe: gleich die Pinnwand (Andre)
+    });
   }
   // Namen nach dem Benennen: Schilder über den Tieren neu
   syncNames() {
@@ -1443,10 +1464,17 @@ export class RefugeScene extends Phaser.Scene {
     this.panelOpen = true; this.target = null;
     setAction(null);
     const endling = arrivals().some(isEndling);
-    openArrivals(() => {
+    openArrivals((res) => {
       this.panelOpen = false; this.markLetters();
-      if (endling && tellOnce('endlingArrived')) radio(t('endlingArrived'));   // erster Endling: +1 Forscherplatz
-      this.tellLevelUps(); if (this.arr) this.arrivalGo();
+      if (this.arr) this.arrivalGo();
+      const tell = () => {
+        if (endling && tellOnce('endlingArrived')) radio(t('endlingArrived'));   // erster Endling: +1 Forscherplatz
+        this.tellLevelUps();
+      };
+      // durch die Abgaben kam ein neuer Brief: gleich danach die Pinnwand, damit man ihn nicht vergisst (Andre);
+      // Prof. Noahs Ansagen erst, wenn sie zu ist
+      if (res && res.letter) this.openPlan('board', tell, t('newMail'));
+      else tell();
     });
   }
   // Forscher aufgestiegen (Erfahrung, plan.md 3b.12): Prof. Noah sagt es an
@@ -1457,13 +1485,16 @@ export class RefugeScene extends Phaser.Scene {
     }
   }
   // mode: 'plan' (Holo-Globus, ohne Aufbruch), 'go' (Abflug draußen, mit Aufbruch), 'board' (Pinnwand)
-  openPlan(mode = 'plan') {
+  // after: nach dem Schließen (ohne Aufbruch); notice: kurze Meldung beim Öffnen
+  openPlan(mode = 'plan', after = null, notice = '') {
     this.panelOpen = true;
     this.target = null;
     setAction(null);
     clearRadio();
     const depart = this.registry.get('depart');
-    openRefuge(() => { this.panelOpen = false; depart(); }, () => { this.panelOpen = false; this.markLetters(); }, mode);
+    const back = () => { this.panelOpen = false; this.markLetters(); if (after) after(); };
+    // vor jedem Aufbruch die Biomwahl (plan.md 6a); Zurück dort schließt alles wie Zurück auf der Tafel
+    openRefuge(() => openBiomes(() => { this.panelOpen = false; depart(); }, back), back, mode, notice);
   }
 }
 

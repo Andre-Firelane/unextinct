@@ -9,9 +9,15 @@
 import { HABITAT } from './maps.js';
 import { WEATHERS } from './weather.js';
 import { run, REROLLS } from './supply.js';
+import { getItem, setItem } from './store.js';
 import { crewBoni, addAnimals, coreBonus, gainXp, coll, setAmber } from './collection.js';
 
 export const MAX_DROPS = 2;
+// Spur zum Endling (plan.md 4.8): ab der 2. Lichtung hat bei jeder Wahl genau eine Karte einen Hinweis, bis alle 3 gefunden
+// sind. ?clue legt schon auf die erste Wahl einen, ?clues=2 startet mit 2 gefundenen (zum Testen).
+export const CLUE_MAX = 3;
+const CLUE_FROM = new URLSearchParams(location.search).has('clue') ? 0 : 1;
+const CLUES_START = Math.min(CLUE_MAX, +new URLSearchParams(location.search).get('clues') || 0);
 
 // Zeitenergie (plan.md 3b.1, Schätzwerte, werden im Spiel ausprobiert): Der Run startet mit START_ENERGY im Tank. Der Sprung
 // zur n-ten Lichtung kostet jumpCost(n). Reicht der Tank nicht mehr, ist der Run vorbei. Auf der Lichtung gibt es Nachschub (GAIN):
@@ -22,7 +28,8 @@ export const jumpCost = (n) => Math.round(n * 2.5);   // 3, 5, 8, 10, 13, 15 …
 export const GAIN = { gentle: 1, complete: 1, rare: 1, epic: 2 };   // episch war 3 (zu viel mit Strahlend, Andre 7. Dezember 2026)
 const DEPTH_ODDS = 0.08;                 // je Lichtung tiefer: so viel mehr Chance auf seltene und epische Tiere (Faktor; war 0.12, plan.md 3b.12)
 const RECORD_KEY = 'unextinct.record';
-const loadRecord = () => { try { return +localStorage.getItem(RECORD_KEY) || 0; } catch { return 0; } };
+const loadRecord = () => +getItem(RECORD_KEY) || 0;
+export const reloadRecord = () => { exp.record = loadRecord(); };
 const EPIC_CHANCE = 0.2;                 // Karte „seltenes Tier“: so oft ist es sogar ein episches
 const TOTAL = [4, 6];                    // Tiere je Lichtung
 
@@ -43,13 +50,15 @@ export const exp = {
   boni: crewBoni(),                      // Boni der Crew (src/collection.js), fest für den ganzen Durchlauf
   gentleN: 0,                            // sanfte Fänge in diesem Durchlauf (für Sanftmut)
   offer: null,                           // Karten an der Reling { step, cards }: bleiben, wenn man die Tafel schließt
+  clues: CLUES_START,                    // gefundene Hinweise auf den Endling (plan.md 4.8, src/clue.js), 0–3
+  toldEndCard: false,                    // Prof. Noah hat die Endling-Karte an der Reling angesagt
 };
 // Bernstein im Rucksack (plan.md 3b.1b) ist der Vorrat der Zuflucht: der ganze Vorrat reist immer mit (Andre, 7. Dezember 2026),
 // am Zeitkern der Arche wirft man ein, was man braucht. Gespeichert wird sofort (nichts geht verloren, wenn die Seite zugeht).
 Object.defineProperty(exp, 'amber', { get: () => coll.amber, set: (v) => setAmber(v), enumerable: true });
 
 export function resetRun() {
-  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null });
+  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, clues: CLUES_START, toldEndCard: false });
   Object.assign(run, { boni: {}, rerolls: REROLLS, drops: 0 });
 }
 
@@ -131,7 +140,17 @@ export function rollCards() {
     const c = makeCard(r, [...last, ...cards.map((x) => x.map)]);
     if (c) cards.push(c);
   }
+  // eine Karte mit Hinweis, nie alle: der Spur folgen kostet die andere Belohnung
+  if (exp.step >= CLUE_FROM && exp.clues < CLUE_MAX && cards.length) cards[Math.floor(Math.random() * cards.length)].clue = true;
+  // alle Hinweise gefunden: die Endling-Karte liegt ab jetzt bei jeder Wahl dabei (plan.md 4.8, Schritt 8)
+  if (exp.clues >= CLUE_MAX) cards.push(endlingCard());
   return cards;
+}
+
+// Endling-Karte: die Madagaskar-Lichtung mit dem Elefantenvogel (MAPS.madagascar). Kostet wie ein normaler Sprung, ist immer
+// die letzte Lichtung: danach geht es heim, übrige Energie verfällt.
+export function endlingCard() {
+  return { map: 'madagascar', isle: 'madagascar', weather: 'sun', counts: {}, reward: 'endling', sp: 'elephantbird', tier: null };
 }
 
 // Kosten des nächsten Sprungs (zur Lichtung exp.step + 1)
@@ -163,7 +182,7 @@ export function finishClearing(animals) {
   if (exp.step > exp.record) {
     exp.record = exp.step;
     exp.newRecord = true;
-    try { localStorage.setItem(RECORD_KEY, String(exp.step)); } catch { /* ohne Speicher eben ohne Rekord */ }
+    setItem(RECORD_KEY, String(exp.step));
   }
 }
 

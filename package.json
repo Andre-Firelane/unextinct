@@ -10,7 +10,8 @@
     "dev": "vite --port 5176 --strictPort",
     "prebuild": "node tools/build-art.cjs",
     "build": "vite build",
-    "preview": "vite preview --port 5176"
+    "preview": "vite preview --port 5176",
+    "tablet": "npm run build && vite preview --host --port 5177 --strictPort"
   },
   "dependencies": {
     "phaser": "^3.90.0"

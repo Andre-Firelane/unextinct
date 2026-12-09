@@ -1,13 +1,13 @@
-// Knopf des Begleiters (Robo-Papagei, plan.md 4.9) über dem Gürtel: F oder Antippen startet den Rundflug.
+// Knopf des Begleiters (plan.md 4.9) über dem Gürtel: F oder Antippen startet den Rundflug (Papagei) bzw. die Spürnase (Hund).
 // Danach lädt er sich über das Solarpaneel wieder auf: eine dunkle Fläche über dem Knopf gibt ihn im Uhrzeigersinn wieder
 // frei (eckig wie der Knopf). Keine Ladungen zum Aufsparen.
 import { ICONS } from './icons.js';
 
 export class CompanionButton {
-  constructor(onUse) {
+  constructor(onUse, icon = 'robo') {
     const el = document.createElement('div');
     el.className = 'companion';
-    el.innerHTML = `<div class="shadow"></div><div class="box"></div><div class="ico">${ICONS.robo}</div><div class="cd"></div><kbd>F</kbd>`;
+    el.innerHTML = `<div class="shadow"></div><div class="box"></div><div class="ico">${ICONS[icon]}</div><div class="cd"></div><kbd>F</kbd>`;
     el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); onUse(); });
     document.getElementById('ui').append(el);
     this.el = el;

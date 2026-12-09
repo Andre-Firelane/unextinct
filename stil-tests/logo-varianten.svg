@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900"><defs>
+  <path id="dfBody" d="M-16 -26 C-17 -40 -4 -46 8 -44 C20 -42 26 -32 24 -22 C22 -12 12 -7 2 -7 C-8 -7 -15 -14 -16 -26 Z"/>
+  <clipPath id="dfClip"><use href="#dfBody"/></clipPath>
+  <clipPath id="dfBeak"><path d="M-6 -55 C-15 -57 -24 -55 -28 -51 C-31 -48 -30 -43 -27 -42 C-26 -44 -25 -45 -23 -45 C-17 -42 -11 -42 -6 -44 Z"/></clipPath>
+  <path id="dbBody" d="M-21 -23 C-22 -36 -11 -45 2 -45 C16 -45 24 -35 22 -23 C21 -13 12 -7 0 -7 C-12 -7 -21 -13 -21 -23 Z"/>
+  <clipPath id="dbClip"><use href="#dbBody"/></clipPath>
+  <clipPath id="beakUp"><rect x="-40" y="-70" width="40" height="24.5"/></clipPath>
+  <clipPath id="beakLow"><rect x="-40" y="-45.5" width="40" height="20"/></clipPath><filter id="silD"><feFlood flood-color="#7A4E1E"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs><g transform="translate(0 0)"><rect width="800" height="450" fill="#FBF3E4"/><g transform="translate(118 268) rotate(-8)">
+<rect x="-6" y="-92" width="150" height="104" fill="#2E7C74" transform="translate(6 7)"/>
+<rect x="-6" y="-92" width="150" height="104" fill="#3FB3AC"/>
+<rect x="2" y="-84" width="134" height="88" fill="none" stroke="#FFF7EA" stroke-width="3"/>
+<text x="69" y="-6" text-anchor="middle" font-family="Bahnschrift, Barlow, sans-serif" font-weight="700" font-size="96" fill="#FFF7EA">UN</text></g><text x="272" y="272" font-family="Bahnschrift, Barlow, sans-serif" font-weight="700" font-size="120" fill="#2C3A44" letter-spacing="-2">EXTINCT</text><g transform="translate(672 190) scale(2.1)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.19 -13.26 L7.92 -9.43 L12.04 -13.08 L8.81 -18.24 Z" fill="#5F7187"/><circle cx="9.98" cy="-11.26" r="2.6" fill="#C89436"/><path d="M7.69 -12.28 L4.67 -4.32 L8.33 -2.68 L12.26 -10.23 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.18 -13.26 L-3.15 -8.70 L1.51 -11.62 L-0.82 -17.24 Z" fill="#7D8FA3"/><circle cx="-0.82" cy="-10.16" r="2.6" fill="#E8B84E"/><path d="M-3.07 -11.24 L-6.30 -3.37 L-2.70 -1.63 L1.43 -9.08 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="rotate(0.00 17 -27)">
+      <path d="M16 -30 C22 -40 30 -42 32 -38 C26 -38 22 -34 20 -28 Z" fill="#F7EEDC"/>
+      <path d="M18 -25 C26 -32 34 -30 34 -26 C28 -27 24 -24 21 -21 Z" fill="#F7EEDC"/></g>
+    <use href="#dfBody" fill="#7D8FA3"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#5F7187"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#9AAABA"/>
+      
+    </g>
+    <g transform="rotate(-0.75 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#4C5D72"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(0.00 -4 -34)">
+      
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#7D8FA3"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#9AAABA"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#DCD3C0"/>
+      <g clip-path="url(#dfBeak)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g><text x="276" y="318" font-family="Bahnschrift, Barlow, sans-serif" font-size="22" fill="#2E7C74" letter-spacing="6">RESCUE THROUGH TIME</text><text x="24" y="430" font-family="Bahnschrift, Barlow, sans-serif" font-size="16" fill="#8A949B">A · Stempel</text></g><g transform="translate(800 0)"><rect width="800" height="450" fill="#FBF3E4"/><polygon points="562.2,272.3 471.3,363.2 342.7,363.2 251.8,272.3 251.8,143.7 342.7,52.8 471.3,52.8 562.2,143.7" fill="#2C3A44" opacity="0.18"/><polygon points="555.2,264.3 464.3,355.2 335.7,355.2 244.8,264.3 244.8,135.7 335.7,44.8 464.3,44.8 555.2,135.7" fill="#E8B84E"/><polygon points="538.6,257.4 457.4,338.6 342.6,338.6 261.4,257.4 261.4,142.6 342.6,61.4 457.4,61.4 538.6,142.6" fill="#2E7C74"/><polygon points="538.6,257.4 457.4,338.6 342.6,338.6 261.4,257.4 261.4,142.6 400,200" fill="#3FB3AC" opacity="0.35"/><line x1="526" y1="200" x2="546" y2="200" stroke="#FFF7EA" stroke-width="4" opacity="0.7"/><line x1="531.4" y1="235.2" x2="541" y2="237.8" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="517.8" y1="268" x2="526.4" y2="273" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="496.2" y1="296.2" x2="503.2" y2="303.2" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="468" y1="317.8" x2="473" y2="326.4" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="435.2" y1="331.4" x2="437.8" y2="341" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="400" y1="326" x2="400" y2="346" stroke="#FFF7EA" stroke-width="4" opacity="0.7"/><line x1="364.8" y1="331.4" x2="362.2" y2="341" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="332" y1="317.8" x2="327" y2="326.4" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="303.8" y1="296.2" x2="296.8" y2="303.2" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="282.2" y1="268" x2="273.6" y2="273" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="268.6" y1="235.2" x2="259" y2="237.8" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="274" y1="200" x2="254" y2="200" stroke="#FFF7EA" stroke-width="4" opacity="0.7"/><line x1="268.6" y1="164.8" x2="259" y2="162.2" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="282.2" y1="132" x2="273.6" y2="127" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="303.8" y1="103.8" x2="296.8" y2="96.8" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="332" y1="82.2" x2="327" y2="73.6" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="364.8" y1="68.6" x2="362.2" y2="59" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="400" y1="74" x2="400" y2="54" stroke="#FFF7EA" stroke-width="4" opacity="0.7"/><line x1="435.2" y1="68.6" x2="437.8" y2="59" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="468" y1="82.2" x2="473" y2="73.6" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="496.2" y1="103.8" x2="503.2" y2="96.8" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="517.8" y1="132" x2="526.4" y2="127" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><line x1="531.4" y1="164.8" x2="541" y2="162.2" stroke="#FFF7EA" stroke-width="2" opacity="0.7"/><ellipse cx="400" cy="266" rx="60" ry="12" fill="#2C3A44" opacity="0.25"/><g transform="translate(406 266) scale(2.6)">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.19 -13.26 L7.92 -9.43 L12.04 -13.08 L8.81 -18.24 Z" fill="#5F7187"/><circle cx="9.98" cy="-11.26" r="2.6" fill="#C89436"/><path d="M7.69 -12.28 L4.67 -4.32 L8.33 -2.68 L12.26 -10.23 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.18 -13.26 L-3.15 -8.70 L1.51 -11.62 L-0.82 -17.24 Z" fill="#7D8FA3"/><circle cx="-0.82" cy="-10.16" r="2.6" fill="#E8B84E"/><path d="M-3.07 -11.24 L-6.30 -3.37 L-2.70 -1.63 L1.43 -9.08 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="rotate(0.00 17 -27)">
+      <path d="M16 -30 C22 -40 30 -42 32 -38 C26 -38 22 -34 20 -28 Z" fill="#F7EEDC"/>
+      <path d="M18 -25 C26 -32 34 -30 34 -26 C28 -27 24 -24 21 -21 Z" fill="#F7EEDC"/></g>
+    <use href="#dfBody" fill="#7D8FA3"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#5F7187"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#9AAABA"/>
+      
+    </g>
+    <g transform="rotate(-0.75 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#4C5D72"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(0.00 -4 -34)">
+      
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#7D8FA3"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#9AAABA"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#DCD3C0"/>
+      <g clip-path="url(#dfBeak)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g><polygon points="170,296 222,296 222,358 170,358 190,327" fill="#C96B53"/><polygon points="630,296 578,296 578,358 630,358 610,327" fill="#C96B53"/><polygon points="210,284 590,284 598,342 202,342" fill="#E9876D"/><text x="400" y="328" text-anchor="middle" font-family="Bahnschrift, Barlow, sans-serif" font-weight="700" font-size="54" fill="#FFF7EA" letter-spacing="3">UNEXTINCT</text><text x="24" y="430" font-family="Bahnschrift, Barlow, sans-serif" font-size="16" fill="#8A949B">B · Abzeichen</text></g><g transform="translate(0 450)"><rect width="800" height="450" fill="#26323B"/><rect x="0" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="40" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="80" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="120" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="160" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="200" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="240" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="280" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="320" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="360" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="400" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="440" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="480" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="520" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="560" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="600" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="640" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="680" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="720" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect x="760" width="1" height="450" fill="#3FC1B0" opacity="0.05"/><rect y="0" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><rect y="40" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><rect y="80" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><rect y="120" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><rect y="160" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><rect y="200" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><rect y="240" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><rect y="280" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><rect y="320" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><rect y="360" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><rect y="400" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><rect y="440" width="800" height="1" fill="#3FC1B0" opacity="0.05"/><g transform="translate(560 300) scale(3.1)">
+  <ellipse cx="0" cy="0" rx="18.80" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M2.80 -14.74 L6.79 -10.15 L11.48 -13.02 L9.20 -18.66 Z" fill="#5F7187"/><circle cx="9.13" cy="-11.58" r="2.6" fill="#C89436"/><path d="M6.75 -12.36 L4.60 -4.12 L8.40 -2.88 L11.51 -10.81 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.51 -14.88 L-4.45 -9.62 L0.69 -11.56 L-0.49 -17.52 Z" fill="#7D8FA3"/><circle cx="-1.88" cy="-10.59" r="2.6" fill="#E8B84E"/><path d="M-4.26 -11.36 L-6.40 -3.12 L-2.60 -1.88 L0.50 -9.82 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -1.20) rotate(0.00 0 -8)">
+    <g transform="rotate(8.00 17 -27)">
+      <path d="M16 -30 C22 -40 30 -42 32 -38 C26 -38 22 -34 20 -28 Z" fill="#F7EEDC"/>
+      <path d="M18 -25 C26 -32 34 -30 34 -26 C28 -27 24 -24 21 -21 Z" fill="#F7EEDC"/></g>
+    <use href="#dfBody" fill="#7D8FA3"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#5F7187"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#9AAABA"/>
+      
+    </g>
+    <g transform="rotate(-5.00 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#4C5D72"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(15.00 -4 -34)">
+      
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#7D8FA3"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#9AAABA"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#DCD3C0"/>
+      <path d="M-8 -45.5 L-25 -45.5 L-23.53 -38.59 Z" fill="#7A3E36"/>
+      <g clip-path="url(#dfBeak)"><g clip-path="url(#beakUp)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g></g>
+      <g transform="rotate(-24.00 -8 -45.5)"><g clip-path="url(#dfBeak)"><g clip-path="url(#beakLow)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g></g></g>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g><polygon points="90,200 716,186 730,318 80,330" fill="#2E7C74"/><polygon points="80,192 708,178 720,306 72,320" fill="#FFF7EA"/><g transform="rotate(-1.3 400 250)">
+<text x="104" y="296" font-family="Bahnschrift, Barlow, sans-serif" font-weight="700" font-size="100" fill="#2C3A44">UNE</text>
+<text x="410" y="296" font-family="Bahnschrift, Barlow, sans-serif" font-weight="700" font-size="100" fill="#2C3A44">TINCT</text></g><g transform="translate(360 256) rotate(-1.3)">
+<polygon points="-34,-44 -18,-46 34,42 18,44" fill="#E8B84E"/><polygon points="-34,-44 -18,-46 0,-1" fill="#F6D27A"/>
+<polygon points="18,-46 34,-44 -18,44 -34,42" fill="#C89436"/><polygon points="18,-46 34,-44 0,-1" fill="#E8B84E"/>
+<polygon points="-6,-4 0,-10 6,-4 0,4" fill="#F6D27A"/></g><text x="400" y="380" text-anchor="middle" font-family="Bahnschrift, Barlow, sans-serif" font-size="20" fill="#C9D6DC" letter-spacing="8">RESCUE THROUGH TIME</text><text x="24" y="430" font-family="Bahnschrift, Barlow, sans-serif" font-size="16" fill="#8A949B">C · Hervorlugen</text></g><g transform="translate(800 450)"><rect width="800" height="450" fill="#FBF3E4"/><polygon points="106,158 156,88 230,98 260,178 226,282 136,294 90,228" fill="#2C3A44" opacity="0.18"/><polygon points="100,150 150,80 224,90 254,170 220,274 130,286 84,220" fill="#E8B84E"/><polygon points="100,150 150,80 224,90 180,160" fill="#F6D27A"/><polygon points="254,170 220,274 130,286 180,220" fill="#C89436"/><g transform="translate(176 246) scale(1.9)" filter="url(#silD)" opacity="0.55">
+  <ellipse cx="0" cy="0" rx="19.75" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M3.19 -13.26 L7.92 -9.43 L12.04 -13.08 L8.81 -18.24 Z" fill="#5F7187"/><circle cx="9.98" cy="-11.26" r="2.6" fill="#C89436"/><path d="M7.69 -12.28 L4.67 -4.32 L8.33 -2.68 L12.26 -10.23 Z" fill="#C89436"/><g transform="translate(6.50 -3.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.18 -13.26 L-3.15 -8.70 L1.51 -11.62 L-0.82 -17.24 Z" fill="#7D8FA3"/><circle cx="-0.82" cy="-10.16" r="2.6" fill="#E8B84E"/><path d="M-3.07 -11.24 L-6.30 -3.37 L-2.70 -1.63 L1.43 -9.08 Z" fill="#E8B84E"/><g transform="translate(-4.50 -2.50) rotate(0.00)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -0.25) rotate(0.00 0 -8)">
+    <g transform="rotate(0.00 17 -27)">
+      <path d="M16 -30 C22 -40 30 -42 32 -38 C26 -38 22 -34 20 -28 Z" fill="#F7EEDC"/>
+      <path d="M18 -25 C26 -32 34 -30 34 -26 C28 -27 24 -24 21 -21 Z" fill="#F7EEDC"/></g>
+    <use href="#dfBody" fill="#7D8FA3"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#5F7187"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#9AAABA"/>
+      
+    </g>
+    <g transform="rotate(-0.75 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#4C5D72"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(0.00 -4 -34)">
+      
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#7D8FA3"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#9AAABA"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#DCD3C0"/>
+      <g clip-path="url(#dfBeak)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g>
+      <path d="M-25 -45.5 C-20 -45 -14 -45 -8 -45.5" fill="none" stroke="#2C3A44" stroke-width="0.9" stroke-linecap="round"/>
+      <circle cx="-9" cy="-51" r="2.4" fill="#F7EEDC"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="#2C3A44"/>
+    </g>
+  </g></g><polygon points="120,140 140,104 148,110 128,146" fill="#FFFFFF" opacity="0.5"/><polygon points="266,134 282,120 288,142" fill="#E8B84E"/><polygon points="266,134 282,120 277,138" fill="#F6D27A"/><polygon points="274,194 294,184 290,204" fill="#C89436"/><polygon points="274,194 294,184 282,199" fill="#E8B84E"/><g transform="translate(336 286) scale(2.2)">
+  <ellipse cx="0" cy="0" rx="12.39" ry="6.4" fill="#2C3A44" opacity="0.16"/>
+  <path d="M2.26 -22.82 L3.71 -16.92 L9.20 -17.33 L9.74 -23.39 Z" fill="#5F7187"/><circle cx="6.45" cy="-17.13" r="2.6" fill="#C89436"/><path d="M3.95 -17.11 L4.50 -7.29 L8.50 -7.31 L8.95 -17.14 Z" fill="#C89436"/><g transform="translate(6.50 -7.30) rotate(-22.83)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#C89436"/></g>
+  <path d="M-7.75 -22.56 L-6.67 -16.57 L-1.17 -16.65 L-0.25 -22.66 Z" fill="#7D8FA3"/><circle cx="-3.92" cy="-16.61" r="2.6" fill="#E8B84E"/><path d="M-6.41 -16.75 L-6.50 -6.42 L-2.50 -6.19 L-1.42 -16.47 Z" fill="#E8B84E"/><g transform="translate(-4.50 -6.30) rotate(-22.83)"><path d="M3 0.5 L1.5 -1.5 L-3.5 -1.8 L-8.5 -3 L-9 -1.8 L-4.5 -0.4 L-11 0.6 L-10.8 2 L-4.5 1.8 L-8.5 3.8 L-7.4 4.6 L-2.5 2.6 L2.2 2.4 Z" fill="#E8B84E"/></g>
+  <g transform="translate(0 -7.61) rotate(0.00 0 -8)">
+    <g transform="rotate(-9.40 17 -27)">
+      <path d="M16 -30 C22 -40 30 -42 32 -38 C26 -38 22 -34 20 -28 Z" fill="#F7EEDC"/>
+      <path d="M18 -25 C26 -32 34 -30 34 -26 C28 -27 24 -24 21 -21 Z" fill="#F7EEDC"/></g>
+    <use href="#dfBody" fill="#7D8FA3"/>
+    <g clip-path="url(#dfClip)">
+      <path d="M-20 -15 C-4 -6 14 -10 26 -26 L30 0 L-20 0 Z" fill="#5F7187"/>
+      <path d="M-20 -40 C-12 -34 -12 -20 -4 -7 L-24 -7 Z" fill="#9AAABA"/>
+      
+    </g>
+    <g transform="rotate(-15.28 7 -33)">
+      <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="#4C5D72"/>
+    </g>
+    <g transform="translate(0.00 0.00) rotate(8.09 -4 -34)">
+      
+      <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="#7D8FA3"/>
+      <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="#9AAABA"/>
+      <ellipse cx="-10" cy="-50" rx="6.5" ry="5.5" fill="#DCD3C0"/>
+      <path d="M-8 -45.5 L-25 -45.5 L-24.32 -40.73 Z" fill="#7A3E36"/>
+      <g clip-path="url(#dfBeak)"><g clip-path="url(#beakUp)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g></g>
+      <g transform="rotate(-16.28 -8 -45.5)"><g clip-path="url(#dfBeak)"><g clip-path="url(#beakLow)"><rect x="-34" y="-58" width="30" height="20" fill="#E9D58E"/><path d="M-34 -58 L-24 -58 C-26 -52 -26 -47 -25 -38 L-34 -38 Z" fill="#C98A48"/></g></g></g>
+      <path d="M-11.6 -50 Q-9 -53.4 -6.4 -50" fill="none" stroke="#2C3A44" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+  </g></g><text x="418" y="226" font-family="Bahnschrift, Barlow, sans-serif" font-weight="700" font-size="66" fill="#2C3A44">UN<tspan fill="#E9876D">EXTINCT</tspan></text><rect x="420" y="246" width="330" height="5" fill="#E8B84E"/><text x="421" y="282" font-family="Bahnschrift, Barlow, sans-serif" font-size="17" fill="#2E7C74" letter-spacing="6">RESCUE THROUGH TIME</text><text x="24" y="430" font-family="Bahnschrift, Barlow, sans-serif" font-size="16" fill="#8A949B">D · Bernstein</text></g>
+<rect x="799" width="2" height="900" fill="#C9C2B4"/><rect y="449" width="1600" height="2" fill="#C9C2B4"/></svg>

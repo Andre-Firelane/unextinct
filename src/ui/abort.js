@@ -3,10 +3,11 @@
 // gespeichert (finishClearing), die Tiere der laufenden Lichtung bleiben zurück, die Energie im Tank verfällt.
 import { t } from '../text.js';
 import { confirmBox } from './confirm.js';
+import { hudRight } from './tank.js';
 
 // Rückfrage; onYes bricht ab, onNo spielt weiter. inClearing: Text erwähnt die Tiere dieser Lichtung
 export function askAbort(inClearing, onYes, onNo) {
-  confirmBox({ title: t('abortTitle'), text: t(inClearing ? 'abortText' : 'abortTextRoute'), yes: t('abortYes'), no: t('abortNo') }, onYes, onNo);
+  confirmBox({ title: t('abortTitle'), text: t(inClearing ? 'abortText' : 'abortTextRoute'), yes: t('abortYes'), no: t('abortNo'), danger: true }, onYes, onNo);
 }
 
 export class AbortButton {
@@ -15,7 +16,7 @@ export class AbortButton {
     el.className = 'abort';
     el.innerHTML = `${t('abortBtn')}<kbd>Esc</kbd>`;
     el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); onUse(); });
-    document.getElementById('ui').append(el);
+    hudRight().append(el);   // unter dem Tank
     this.el = el;
   }
   destroy() { this.el.remove(); }

@@ -10,7 +10,7 @@ import { t, LANG } from '../text.js';
 import { ICONS } from './icons.js';
 import { confirmBox } from './confirm.js';
 import { coll, ensureVariants, POINTS, FAME, crewBoni, speciesValue, traitValue, byId, rById, usedPoints, ownerOf, fits,
-  assign, unassign, seat, unseat, isBest, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots } from '../collection.js';
+  assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion } from '../collection.js';
 import { tankSize } from '../expedition.js';
 import { lookIndex, R_LOOKS } from '../looks.js';
 
@@ -135,7 +135,7 @@ const nextHtml = () => `<div class="bgroup next"><h4>${t('nextAppl', coll.fame, 
 
 // onBack: Tafel schließen ohne Aufbruch (Esc); mode 'plan' (Holo-Globus in der Höhle, ohne Aufbruch),
 // 'go' (Abflug draußen auf der Plattform, mit Aufbruch) oder 'board' (Pinnwand, ohne Aufbruch)
-export function openRefuge(onGo, onBack = null, mode = 'plan') {
+export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
   const art = window.__game && window.__game.registry.get('art');
   if (art) ensureVariants(art.variants);
   const el = document.createElement('div');
@@ -163,8 +163,14 @@ export function openRefuge(onGo, onBack = null, mode = 'plan') {
   const planHtml = () => `
     <div class="seats">${ark ? (seated().map((r) => seatHtml(r, coll.seats.indexOf(r.id))).join('') || `<div class="seat free"><span>${t('crewNone')}</span></div>`)
       : coll.seats.slice(0, seatSlots()).map((id, i) => seatHtml(id && rById(id), i)).join('')}</div>
+    ${!ark && companions().length > 1 ? compHtml() : ''}
     <div class="sum">${summary(crewBoni(), ark)}</div>
     <div class="ref-grid fill sc" data-sc="grid" data-drop="grid">${sorted((ark ? boardAnimals() : coll.animals).filter((a) => !isEndling(a))).map((a) => cardHtml(a, false, ark)).join('')}</div>`;
+
+  // Begleiter wählen (plan.md 4.9), erst sobald Q den Robo-Hund gebaut hat: gilt für die ganze Expedition
+  const compHtml = () => `<div class="comps"><h4>${t('companionTitle')}</h4>${companions().map((id) =>
+    `<button class="comp${companion() === id ? ' on' : ''}" data-comp="${id}"><span class="ico">${ICONS[id === 'dog' ? 'dog' : 'robo']}</span>
+      <span><b>${t(`comp_${id}`)}</b><small>${t(`compEff_${id}`)}</small></span></button>`).join('')}</div>`;
 
   const boardHtml = () => {
     const team = coll.team.map((r) => rcardHtml(r, coll.seats.includes(r.id) ? `<span class="aboard">${t('onArk')}</span>` : '')).join('');
@@ -198,10 +204,11 @@ export function openRefuge(onGo, onBack = null, mode = 'plan') {
       <h1 class="ref-h">${t(ark ? 'crewTitle' : plan ? 'tabExp' : 'pinboard')}</h1>
       <p class="line">${t(ark ? 'crewLine' : plan ? 'planLine' : 'boardLine')}</p>
       ${plan ? planHtml() : boardHtml()}
-      ${onBack ? `<button class="back">${t('back')}<kbd>Esc</kbd></button>` : ''}${canGo ? `<button class="go">${t('depart')}<kbd>↵</kbd></button>` : plan && !ark ? `<p class="go-hint">${t('goHint')}</p>` : ''}
+      ${onBack ? `<button class="back">${t('back')}<kbd>Esc</kbd></button>` : ''}${canGo ? `<button class="go">${t('toBiomes')}<kbd>↵</kbd></button>` : plan && !ark ? `<p class="go-hint">${t('goHint')}</p>` : ''}
       ${plan ? pickHtml() : ''}</div>
       <div class="ref-toast"></div>`;
     el.querySelectorAll('.sc').forEach((s) => { s.scrollTop = scroll[s.dataset.sc] || 0; });
+    el.querySelectorAll('[data-comp]').forEach((b) => b.addEventListener('click', () => { setCompanion(b.dataset.comp); render(); }));
     el.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { const [li, i] = b.dataset.pick.split(':'); pickApplicant(+li, +i); }));
     el.querySelectorAll('[data-seat]').forEach((b) => b.addEventListener('click', () => { const v = b.dataset.seat; if (v === '-') unseat(coll.seats[picking]); else seat(v, picking); picking = -1; render(); }));
     const cancel = el.querySelector('.picker .cancel');
@@ -348,6 +355,7 @@ export function openRefuge(onGo, onBack = null, mode = 'plan') {
   };
   window.addEventListener('keydown', onKey, true);
   render();
+  if (notice) toast(notice);                              // z. B. „Neue Bewerbungen“, wenn die Pinnwand nach einer Abgabe aufgeht
 }
 
 // ---------- Rückkehr und Holo-Tafel ----------
@@ -430,7 +438,7 @@ export function openSpecies(sp, onBack) {
   let toastT = 0, editing = null;
   // Benennen: nur ein Tier je Art (Andre); ist eins benannt, haben die anderen keinen Knopf dafür
   const nameRow = (a, named) => editing === a.id
-    ? `<div class="kg nmrow"><input class="nmin" maxlength="${NAME_MAX}" value="${esc(a.name || '')}" placeholder="${t('namePh')}" spellcheck="false"><button class="nmok">${t('nameOk')}</button></div>`
+    ? `<div class="kg nmrow"><input class="nmin" maxlength="${NAME_MAX}" value="${esc(a.name || randomName(a.sp))}" placeholder="${t('namePh')}" spellcheck="false"><button class="dice" title="${t('nameDice')}" aria-label="${t('nameDice')}">${ICONS.dice}</button><button class="nmok">${t('nameOk')}</button></div>`
     : `<div class="kg">${!named || named === a ? `<button class="nmb" data-n="${a.id}">${t(a.name ? 'rename' : 'nameIt')}</button>` : ''}${isEndling(a) ? '' : `<button class="give" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button>`}</div>`;
   const render = () => {
     const shown = new Set(shownOf(sp).map((a) => a.id)), named = namedOf(sp);
@@ -452,6 +460,7 @@ export function openSpecies(sp, onBack) {
         if (e.code === 'Escape') { e.preventDefault(); editing = null; render(); }
       });
       el.querySelector('.nmok').addEventListener('click', saveName);
+      el.querySelector('.dice').addEventListener('click', () => { inp.value = randomName(sp, inp.value.trim()); inp.focus(); inp.select(); });
       inp.focus(); inp.select();
     }
     el.querySelector('.back').addEventListener('click', close);
@@ -467,17 +476,20 @@ export function openSpecies(sp, onBack) {
     tt.textContent = msg; tt.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(() => tt.classList.remove('on'), 2400);
   };
-  let asking = false;
+  let asking = false, letter = false;                     // letter: durch eine Abgabe kam ein neuer Brief (→ Pinnwand geht danach auf)
   const ask = (a) => {
     if (!a) return;
-    const doIt = () => { asking = false; const r = giveAway(a.id); render(); if (r) toast(t('gaveTo', animalName(a), t(`place_${r.place}`), r.fame)); };
+    const doIt = () => {
+      asking = false; const r = giveAway(a.id); render();
+      if (r) { letter = letter || r.letter; toast(t('gaveTo', animalName(a), t(`place_${r.place}`), r.fame) + (r.letter ? ` · ${t('newMail')}` : '')); }
+    };
     if (a.tier === 'normal') doIt();
     else { asking = true; confirmBox({ title: t('giveAsk'), text: t('giveAskText', animalName(a), FAME[a.tier]), yes: t('giveYes'), no: t('giveNo') }, doIt, () => { asking = false; }); }
   };
   const close = (e) => {
     if (e && e.preventDefault) e.preventDefault();
     window.removeEventListener('keydown', onKey, true);
-    off(); el.remove(); onBack();
+    off(); el.remove(); onBack(letter);
   };
   const onKey = (e) => {
     if (asking || document.querySelector('.done.confirm') || e.target.classList.contains('nmin')) return;

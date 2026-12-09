@@ -17,11 +17,11 @@ export function openWorkshop(onBack) {
   let toastT = 0;
   const card = (v) => {
     const st = inventionState(v), name = t(`inv_${v.id}`);
-    const eff = v.tank ? t('invTank', v.tank) : t('invSeat');
+    const eff = v.tank ? t('invTank', v.tank) : v.companion ? t('invDog') : t('invSeat');
     const foot = st === 'built' ? `<span class="tag built">${t('invBuilt')}</span>`
       : st === 'locked' ? `<span class="tag">${t('invNeeds', t(`inv_${v.needs}`))}</span>`
         : `<button class="go small" data-b="${v.id}"${st === 'poor' ? ' disabled' : ''}>${t('invBuild')}</button>${st === 'poor' ? `<small>${t('invPoor')}</small>` : ''}`;
-    return `<div class="inv s-${st}"><span class="ico">${ICONS[v.tank ? 'energy' : 'lift']}</span><b>${name}</b><span class="eff">${eff}</span>
+    return `<div class="inv s-${st}"><span class="ico">${ICONS[v.tank ? 'energy' : v.companion ? 'dog' : 'lift']}</span><b>${name}</b><span class="eff">${eff}</span>
       <span class="price">${ICONS.wissen}<b>${v.price}</b></span><div class="ifoot">${foot}</div></div>`;
   };
   // Gehege-Ausbau: je Gehege mit geretteten Tieren eine Karte mit der nächsten Stufe

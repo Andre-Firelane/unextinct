@@ -1,5 +1,5 @@
 // Wissen in der Zuflucht (plan.md 7.0): Anzeige oben rechts wie der Tank auf den Lichtungen, beschriftet.
-// Studiert ein Forscher ein Tier, steigt über ihm ein Zettel „+3 Wissen“ auf und fliegt in die Anzeige.
+// Bringt ein Forscher Wissen (bei der Rückkehr oder als Notiz am Gehege), steigt ein Zettel „+n Wissen“ auf und fliegt in die Anzeige.
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { coll } from '../collection.js';

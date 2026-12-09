@@ -68,8 +68,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   page.on('console', (m) => { if (m.type() === 'error' || m.text().startsWith('[shot]')) console.log('[console]', m.text()); });
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
   try {
-    await page.goto(`http://localhost:${opt.port}/?lang=${opt.lang}${opt.map ? `&map=${opt.map}` : ''}${opt.weather ? `&weather=${opt.weather}` : ''}${opt.params ? `&${opt.params}` : ''}`);
-    await page.waitForFunction(() => (window.__state && window.__state.phase === 'play') || document.querySelector('.route'), null, { timeout: 30000 });
+    await page.goto(`http://localhost:${opt.port}/?lang=${opt.lang}&direct${opt.map ? `&map=${opt.map}` : ''}${opt.weather ? `&weather=${opt.weather}` : ''}${opt.params ? `&${opt.params}` : ''}`);
+    await page.waitForFunction(() => (window.__state && window.__state.phase === 'play') || document.querySelector('.route') || document.querySelector('.biomes'), null, { timeout: 30000 });
     for (const s of opt.steps) {
       if (s.eval) { const r = await page.evaluate(s.eval); if (r !== undefined) console.log('[eval]', JSON.stringify(r)); continue; }
       const k = s.key;

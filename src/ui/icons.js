@@ -48,6 +48,15 @@ export const ICONS = {
     <path d="M9.5 22.8 L24.5 30.3 M15.5 19.8 L30.5 27.3" stroke="#A06A36" stroke-width="0.9" opacity="0.6"/>
     <path d="M5 21 L20 28.5 L35 21" fill="none" stroke="#8A5A2E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M5 21 L5 25 M20 28.5 L20 32.5 M35 21 L35 25 M12.5 24.8 L12.5 28.8 M27.5 24.8 L27.5 28.8" stroke="#8A5A2E" stroke-width="1.8"/>`),
+  // Robo-Hund (Begleiter): türkiser Kopf mit Drehknopf-Auge, Spitzohr, cremefarbene Schnauze mit Nase in Koralle
+  dog: svg(`<path d="M24 12 L28 2 L32 13 Z" fill="#3E9E9A"/><path d="M28 2 L32 13 L29.5 12.5 Z" fill="#2E7C74"/>
+    <circle cx="23" cy="21" r="12" fill="#3E9E9A"/><path d="M35 21 A12 12 0 0 1 23 33 C29 29 31 22 29 10.5 A12 12 0 0 1 35 21 Z" fill="#2E7C74"/>
+    <path d="M13 22 L4 23.5 C1.5 24 1.5 30 4 30.4 L17 31.5 Z" fill="#F7EEDC"/><path d="M5 26 L13 26 M5.5 28.4 L13.5 28.4" stroke="#E3D6BC" stroke-width="1.2"/>
+    <circle cx="3.4" cy="24.6" r="2.8" fill="#E9876D"/>
+    <circle cx="21" cy="19" r="5.4" fill="#F7EEDC"/><circle cx="21" cy="19" r="3.9" fill="#2C3A44"/><path d="M21 19 L18.2 16.6" stroke="#8FD3CC" stroke-width="1.6" stroke-linecap="round"/>`),
+  // Pfote: versteckte Stelle des Robo-Hunds (Randpfeil bei der Spürnase)
+  paw: svg(`<ellipse cx="20" cy="25" rx="8" ry="6.5" fill="#2E7C74"/><ellipse cx="11" cy="15" rx="3" ry="3.8" fill="#2E7C74"/>
+    <ellipse cx="17" cy="11" rx="3" ry="3.8" fill="#2E7C74"/><ellipse cx="23" cy="11" rx="3" ry="3.8" fill="#2E7C74"/><ellipse cx="29" cy="15" rx="3" ry="3.8" fill="#2E7C74"/>`),
   // Robo-Papagei (Begleiter): türkiser Kopf mit Drehknopf-Auge, Hakenschnabel, Propeller
   robo: svg(`<path d="M20 4 L20 10" stroke="#7E8B95" stroke-width="2"/><path d="M20 5 L6 3.4 L6 6.2 Z M20 5 L34 6.6 L34 3.8 Z" fill="#E9876D"/>
     <circle cx="20" cy="5" r="1.8" fill="#2C3A44"/>
@@ -98,6 +107,9 @@ export const ICONS = {
   hand: svg(`<path d="M6 26 C10 22 16 22 20 23 L33 22 C35 22 35 25 33 25.5 L24 26.5 L31 27 C33.5 27.2 33.5 30.2 31 30.2 L20 31 C14 31 9 30 6 30 Z" fill="#E9B08F"/>
     <path d="M6 30 C9 30 14 31 20 31 L31 30.2 C32.6 30.2 33.3 29 33 28 C31 29.6 22 29.4 20 29.4 C14 29.4 9 28.6 6 28 Z" fill="#C98E70"/>
     <path d="M2 24 L7 24 L7 32 L2 32 Z" fill="#3E9E9A"/>`),
+  // Lupe (Hinweis untersuchen): türkiser Ring, Glas, Griff
+  lens: svg(`<path d="M24 24 L35 35" stroke="#A06A36" stroke-width="5" stroke-linecap="round"/><circle cx="17" cy="17" r="11" fill="#CDEFEA"/>
+    <circle cx="17" cy="17" r="11" fill="none" stroke="#3FC1B0" stroke-width="4"/><path d="M11 14 C12 11 14 10 17 9.5" stroke="#FFFFFF" stroke-width="2.2" fill="none" stroke-linecap="round"/>`),
   dig: svg(`<path d="M4 34 L12 26 L22 24 L32 27 L37 34 Z" fill="#B98A57"/><path d="M22 24 L32 27 L37 34 L26 34 Z" fill="#94683D"/>
     <path d="M24 4 L27 5 L21 23 L18 22 Z" fill="#A06A36"/><path d="M15 20 L24 23 L21 31 L13 28 Z" fill="#9AAAB4"/>
     <path d="M15 20 L19.5 21.5 L17 29.5 L13 28 Z" fill="#C3CDD3"/><path d="M22 3 L29 5.4 L28.4 7.4 L21.4 5 Z" fill="#2C3A44"/>`),
@@ -112,6 +124,9 @@ export const ICONS = {
     <path d="M10 15 L16 16 M10 19 L16 20 M10 23 L14 23.6 M24 16 L30 15 M24 20 L30 19 M24 24 L28 23.4" stroke="#7D8FA3" stroke-width="1.2"/>`),
   wrench: svg(`<path d="M11 31 L24 18" stroke="#5D6F7A" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="14" r="7" fill="#5D6F7A"/>
     <path d="M27 14 L33 8" stroke="#F7EEDC" stroke-width="4.5" stroke-linecap="round"/><circle cx="11" cy="31" r="2" fill="#E8B84E"/>`),
+  // Namen würfeln (flacher Würfel, schräg)
+  dice: `<svg viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" fill="#FFF7EA" stroke="#2C3A44" stroke-width="3" transform="rotate(-8 20 20)"/>`
+    + [[14, 14], [26, 14], [20, 20], [14, 26], [26, 26]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#2C3A44" transform="rotate(-8 20 20)"/>`).join('') + '</svg>',
   heart: `<svg viewBox="0 0 40 40"><circle cx="14" cy="15" r="8" fill="#E9876D"/><circle cx="26" cy="15" r="8" fill="#E9876D"/><path d="M6.5 18 L33.5 18 L20 33 Z" fill="#E9876D"/><circle cx="12" cy="13" r="2.6" fill="#F7B9A6"/></svg>`,
   ball: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#4A90C8"/><rect x="7" y="17" width="26" height="5" fill="#FFF7EA"/><circle cx="20" cy="19.5" r="4" fill="#E8B84E"/></svg>`,
   lock: `<svg viewBox="0 0 20 20" width="18" height="18"><path d="M6 9 L6 6 A4 4 0 0 1 14 6 L14 9" fill="none" stroke="#2C3A44" stroke-width="2"/><rect x="4" y="9" width="12" height="9" fill="#2C3A44"/></svg>`,

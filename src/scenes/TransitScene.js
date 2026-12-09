@@ -11,6 +11,7 @@
 import Phaser from 'phaser';
 import { SKY, mix } from './JumpScene.js';
 import { preloadSounds, loadBigSounds, Loop } from '../sound.js';
+import { bakeLayer, frontCloud, cloudShade, cloudLight } from '../bake.js';
 
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const seg = (t, a, b) => ease((t - a) / (b - a));
@@ -49,6 +50,7 @@ export class TransitScene extends Phaser.Scene {
     const past = this.mode === 'lower';
     this.pal = past ? SKY.past : SKY.now;
     this.camY = 0;
+    this.u = Math.min(this.scale.width / 1600, this.scale.height / 900);   // schon hier: die festen Teile werden passend gebacken
     this.root = this.add.container(0, 0);
     this.sky = this.add.graphics();
     this.root.add(this.sky);
@@ -65,7 +67,7 @@ export class TransitScene extends Phaser.Scene {
     if (this.cloudFront) this.root.add(this.cloudFront);
     // vorbeiziehende Wolken vorn, im Bildschirm (wie im Zeitsprung)
     this.front = [0, 1, 2].map((i) => {
-      const g = this.cloud(this.add.graphics(), this.pal.light, this.pal.shade);
+      const g = frontCloud(this, this.u * 2.3, this.pal.light, this.pal.shade);
       return { g, x: [0.05, 0.72, 0.42][i], y: [0.97, 0.93, 0.1][i], v: [0.03, 0.045, 0.018][i], s: [1.2, 1.4, 0.7][i] };
     });
     this.flash = this.add.rectangle(0, 0, 10, 10, 0xFFFFFF, 0).setOrigin(0);
@@ -90,16 +92,16 @@ export class TransitScene extends Phaser.Scene {
     this.flash.setSize(W, H);
   }
   // Wolkenbuckel (wie im Zeitsprung): Schatten unten, hell oben, flacher Boden
-  cloud(g, light, shade) {
-    for (let q = 0; q < 5; q++) g.fillStyle(shade, 1).fillCircle(q * 46, -14 - Math.sin(q * 1.3) * 12, 34 + (q % 2) * 10);
-    for (let q = 0; q < 5; q++) g.fillStyle(light, 1).fillCircle(q * 46 - 3, -20 - Math.sin(q * 1.3) * 12, 30 + (q % 2) * 10);
-    return g.fillStyle(light, 1).fillRect(0, -16, 184, 16);
+  cloud(g, light, shade) { return cloudLight(cloudShade(g, shade), light); }
+  // sichtbarer Ausschnitt in Bildeinheiten (1600 × 900 in der Mitte, breitere Bildschirme mehr), von y0 bis y1 (Kamera fährt mit)
+  view(y0, y1) {
+    const hw = this.scale.width / this.u / 2 + 20;
+    return [800 - hw, y0, hw * 2, y1 - y0];
   }
 
   // ---------- Der Berg mit dem Felsvorsprung (von der Seite) ----------
   buildMountain() {
     const far = this.add.graphics(), valley = this.add.graphics(), rock = this.add.graphics();
-    this.root.add([far, valley, rock]);
     // ferne Berge rechts, bläulich im Dunst
     far.fillStyle(0xA9B5BF, 1).fillPoints(this.P([[700, 760], [980, 470], [1150, 560], [1380, 400], [1640, 540], [1900, 430], [2600, 620], [2600, 800], [700, 800]]), true);
     far.fillStyle(0x97A5B0, 1).fillPoints(this.P([[1180, 760], [1420, 560], [1560, 640], [1760, 520], [2050, 680], [2600, 640], [2600, 800], [1180, 800]]), true);
@@ -147,17 +149,21 @@ export class TransitScene extends Phaser.Scene {
     rock.fillStyle(0xD8D4CC, 1).fillEllipse(PAD_X, y0 - 6, 220, 14).fillStyle(0xF4F1EA, 1).fillEllipse(PAD_X, y0 - 8, 206, 11);
     rock.lineStyle(3, 0xE07A5F, 1).strokeEllipse(PAD_X, y0 - 8, 84, 5);
     for (const x of [450, 840]) for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * 0.45; rock.lineStyle(4, 0x5C9A4C, 1).lineBetween(x, y0 - 10, x + Math.cos(a) * 34, y0 - 10 + Math.sin(a) * 26); }
+    // alles Feste in ein Bild (src/bake.js), sonst ruckelt es auf dem Tablet
+    const hh = this.scale.height / this.u / 2 + 20;
+    this.root.add(bakeLayer(this, [far, valley, rock], this.view(450 - hh, 450 + hh), this.u));
     // Glasgeländer an der Vorderkante: vor der Plattform
-    this.rail = this.add.graphics();
+    const rail = this.add.graphics();
+    this.rail = rail;
     this.rail.fillStyle(0xBFE3E0, 0.45).fillRect(LEDGE_X0 + 110, y0 - 34, LEDGE_X1 - LEDGE_X0 - 124, 30);
     this.rail.lineStyle(3, 0x8FB8B6, 1).lineBetween(LEDGE_X0 + 110, y0 - 34, LEDGE_X1 - 14, y0 - 34);
     for (let x = LEDGE_X0 + 110; x <= LEDGE_X1 - 14; x += 60) this.rail.lineStyle(3, 0x8FB8B6, 1).lineBetween(x, y0 - 34, x, y0 - 4);
+    this.rail = bakeLayer(this, [rail], [LEDGE_X0 + 100, y0 - 40, LEDGE_X1 - LEDGE_X0 - 100, 40], this.u);
   }
 
   // ---------- Über der Insel: Wolkenmeer, darunter Meer und die gewählte Insel ----------
   buildIsland() {
-    const g = this.add.graphics(), P = SKY.past;
-    this.root.add(g);
+    const g = this.add.graphics(), P = SKY.past, back = [g];
     // unter den Wolken: dunstig, dann Meer
     // (das Inselbild hat genau dieses Meer als Hintergrund, 0x3A968F: ab seiner Oberkante muss es schon so sein)
     g.fillGradientStyle(P.bot, P.bot, 0x9FD8D0, 0x9FD8D0, 1).fillRect(-1000, 860, 3600, 120);
@@ -168,7 +174,7 @@ export class TransitScene extends Phaser.Scene {
     if (key && this.textures.exists(key)) {
       const img = this.add.image(800, 1560, key), w = 1000;
       img.setDisplaySize(w, w * img.height / img.width);
-      this.root.add(img);
+      back.push(img);
     } else g.fillStyle(0xE9D3A0, 1).fillEllipse(800, 1560, 760, 300).fillStyle(0x5C9A4C, 1).fillEllipse(800, 1545, 660, 250);
     // Wolkenmeer: oben Buckel, unten eine gewellte Unterseite im Schatten. Die hintere Schicht liegt hinter der
     // Plattform, die vordere davor (die Plattform taucht hindurch, die vordere kommt in create nach der Plattform dazu).
@@ -181,14 +187,17 @@ export class TransitScene extends Phaser.Scene {
       for (let x = -1200, i = 0; x < 2800; x += 150, i++) c.add(this.cloud(this.add.graphics(), light, shade).setPosition(x + ((i * seed) % 60), y0 + 4).setScale(1.2 + ((i * seed) % 5) * 0.1));
       return c;
     };
-    this.root.add(layer(790, 50, mix(P.light, P.shade, 0.35), P.shade, 3));
-    this.cloudFront = layer(880, 70, P.light, P.shade, 5);
+    back.push(layer(790, 50, mix(P.light, P.shade, 0.35), P.shade, 3));
+    // fest: in zwei Bilder backen (src/bake.js), hinten bis ganz unten (die Kamera fährt bis etwa 1000 hinunter), vorn das Wolkenband
+    const hh = this.scale.height / this.u / 2 + 20;
+    this.root.add(bakeLayer(this, back, this.view(660, 1460 + hh), this.u));
+    this.cloudFront = bakeLayer(this, [layer(880, 70, P.light, P.shade, 5)], this.view(760, 1000), this.u);
   }
   P(a) { return a.map(([x, y]) => new Phaser.Math.Vector2(x, y)); }
 
   update(time, deltaMs) {
     if (this.done) return;
-    const dt = Math.min(0.05, deltaMs / 1000);
+    const dt = Math.min(0.12, deltaMs / 1000);   // auch bei wenigen Bildern pro Sekunde (Tablet) etwa in Echtzeit
     this.t += dt;
     this.draw();
     for (const l of [this.hum, this.wind, this.winch]) l.update(dt);
@@ -241,7 +250,7 @@ export class TransitScene extends Phaser.Scene {
     const r = this.ropes.clear();
     for (const o of ROPES) { const q = rot(p.x + p.dir * LIFT_X * s + o * s, p.y + ROPE_Y * s); r.lineStyle(Math.max(1, 1.4 * s), 0x5A4632, 1).lineBetween(q.x, q.y, lx + o * s, ly - DECK * s); }
     if (p.winch !== this.winchOn) { this.winchOn = p.winch; this.winch.to(p.winch ? 1 : 0, p.winch ? 0.3 : 0.6); }
-    for (const c of this.front) c.g.setPosition(((c.x + t * c.v) % 1.3 - 0.15) * W, c.y * H).setScale(c.s * u * 1.6);
+    for (const c of this.front) c.g.setPosition(((c.x + t * c.v) % 1.3 - 0.15) * W, c.y * H).setScale(c.s * u * 1.6 / c.g.k);
     const end = T_END[this.mode];
     this.flash.setFillStyle(0xFFFFFF, seg(t, end - 0.5, end));
   }

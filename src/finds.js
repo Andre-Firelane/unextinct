@@ -41,18 +41,41 @@ export class Finds {
     for (const f of this.list) this.drawSpot(f);
   }
 
+  // Versteckte Stelle des Robo-Hunds (src/robodog.js): unsichtbar, kein Glitzern, Ivy gräbt dort nicht selbst. Die
+  // Spürnase deckt sie auf (Pfotenspuren), dann buddelt der Hund dort.
+  addHidden(p) {
+    const e = this.s.elev(p.x, p.y);
+    const f = { x: p.x, y: p.y, e, g: this.s.add.graphics().setDepth(this.s.depthOf(p) - 6), state: 'full', hidden: true, shown: false, glintT: 99, glint: 0, t: 0 };
+    this.list.push(f);
+    this.drawSpot(f);
+    return f;
+  }
+  reveal(f) { f.shown = true; this.drawSpot(f); }
+  // Spürnase: alle sichtbaren Hügel glitzern gleich auf
+  flash() { for (const f of this.list) if (f.state === 'full' && !f.hidden) { f.glint = 0.0001; f.glintT = 2.5 + Math.random() * 2.5; } }
+  // Der Hund hat ausgebuddelt: immer kleiner Bernstein (plan.md 4.9, Balance)
+  openSmall(f) {
+    f.state = 'dug';
+    this.drawSpot(f);
+    this.gems.push({ x: f.x, y: f.y - f.e, a: AMBER[0], t: 0 });
+    for (let i = 0; i < 8; i++) {
+      const w = Math.PI * 2 * i / 8;
+      this.puffs.push({ x: f.x, y: f.y - f.e - 2, vx: Math.cos(w) * 30, vy: Math.sin(w) * 12 - 20, r: 2.4, t: 0, life: 0.5, col: COL.soil });
+    }
+  }
+
   // nächster ungegrabener Hügel in Reichweite
   near(g) {
     let best = null, bd = NEAR;
     for (const f of this.list) {
-      if (f.state !== 'full') continue;
+      if (f.state !== 'full' || f.hidden) continue;
       const d = Math.hypot(g.x - f.x, (g.y - f.y) * 1.6);
       if (d < bd) { bd = d; best = f; }
     }
     return best;
   }
   // irgendein Hügel in der Nähe (für die erste Erklärung)
-  closeTo(g, r) { return this.list.some((f) => f.state === 'full' && Math.hypot(g.x - f.x, g.y - f.y) < r); }
+  closeTo(g, r) { return this.list.some((f) => f.state === 'full' && !f.hidden && Math.hypot(g.x - f.x, g.y - f.y) < r); }
 
   // Graben läuft: Erdbrocken fliegen
   digging(f, dt) {
@@ -79,6 +102,7 @@ export class Finds {
   update(dt) {
     for (const f of this.list) {
       if (f.state !== 'full') continue;
+      if (f.hidden) { f.glint = 0; continue; }
       f.glintT -= dt;
       if (f.glintT <= 0) { f.glint = 0.0001; f.glintT = 2.5 + Math.random() * 2.5; }
       if (f.glint > 0) { f.glint += dt / 0.7; if (f.glint >= 1) f.glint = 0; }
@@ -115,6 +139,16 @@ export class Finds {
     const g = f.g, x = 0, y = 0;
     g.setPosition(f.x, f.y - f.e).setScale(SPOT_K);
     g.clear();
+    if (f.hidden && f.state === 'full') {
+      // versteckt: nichts; aufgedeckt: zwei Pfotenspuren (Ballen und vier Zehen), wo er buddeln will
+      if (!f.shown) return;
+      for (const [px, py] of [[-6, 1], [5, -3]]) {
+        g.fillStyle(COL.holeRim, 0.85);
+        g.fillEllipse(px, py + 1, 5, 3.6);
+        for (const [tx, ty] of [[-2.6, -2.2], [-0.9, -3.2], [0.9, -3.2], [2.6, -2.2]]) g.fillEllipse(px + tx, py + ty, 1.6, 1.3);
+      }
+      return;
+    }
     if (f.state === 'full') {
       // Erdhügel: helle Oberseite, dunkle rechte Seite, ein paar Kiesel
       g.fillStyle(COL.soil, 1);
