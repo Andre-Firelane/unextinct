@@ -4,6 +4,7 @@ import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { sfx } from '../sound.js';
 import { CLUES } from '../clue.js';
+import { AMBER_MAX } from '../collection.js';
 
 // rechte Spalte oben: Tank, darunter der Knopf Abbrechen (src/ui/abort.js), damit er mitrutscht, wenn der Tank wächst
 export function hudRight() {
@@ -12,19 +13,25 @@ export function hudRight() {
   return el;
 }
 
+// Wie steht es um den nächsten Sprung? ok: Tank reicht · amber: nur mit dem Bernstein im Rucksack (an der Reling einwerfen)
+// · short: auch mit Bernstein nicht, diese Lichtung ist die letzte, außer es kommt noch genug Energie dazu
+export const jumpState = (energy, cost, amber = 0) => (energy >= cost ? 'ok' : energy + amber >= cost ? 'amber' : 'short');
+
 // cost null: kein weiterer Sprung (Endling-Lichtung, danach geht es heim)
-export function tankHtml(energy, cost) {
+export function tankHtml(energy, cost, amber = 0) {
   if (cost === null) {
     return `<div class="tk-head"><span class="ico">${ICONS.energy}</span><b class="num">${energy}</b></div>
     <div class="tk-bar" style="--u:${100 / (energy + 2)}%"><i class="fill" style="width:${(100 * energy) / (energy + 2)}%"></i></div>
     <div class="tk-cost ok">${t('tankLast')}</div>`;
   }
   const max = Math.max(energy, cost) + 2;
-  const ok = energy >= cost;
+  const st = jumpState(energy, cost, amber), ok = st === 'ok';
+  const line = st === 'short' ? `<b>${t('tankLastRun')}</b><small>${t('tankMissing', cost - energy - amber)}</small>`
+    : st === 'amber' ? `${t('tankJump', cost)}<small>${t('tankWithAmber')}</small>` : t('tankJump', cost);
   return `<div class="tk-head"><span class="ico">${ICONS.energy}</span><b class="num">${energy}</b></div>
     <div class="tk-bar" style="--u:${100 / max}%"><i class="fill" style="width:${(100 * energy) / max}%"></i>
       <i class="mark${ok ? ' ok' : ''}" style="left:${(100 * cost) / max}%"></i></div>
-    <div class="tk-cost${ok ? ' ok' : ''}">${t('tankJump', cost)}</div>`;
+    <div class="tk-cost ${st}">${line}</div>`;
 }
 
 // amber: Bernstein im Rucksack (plan.md 3b.1b), darunter mit eigenem Zeichen; Funken von Fundstellen fliegen dorthin
@@ -43,8 +50,10 @@ export class Tank {
     this.render();
   }
   render() {
-    this.el.innerHTML = tankHtml(this.shown, this.cost) + (this.amber === null ? ''
-      : `<div class="tk-amber"><span class="ico">${ICONS.amber}</span><b>${this.amber}</b><small>${t('amberName')}</small></div>`)
+    // letzte Lichtung: der Tank leuchtet koralle, bis genug Energie dazukommt
+    this.el.classList.toggle('short', this.cost !== null && jumpState(this.shown, this.cost, this.amber || 0) === 'short');
+    this.el.innerHTML = tankHtml(this.shown, this.cost, this.amber || 0) + (this.amber === null ? ''
+      : `<div class="tk-amber"><span class="ico">${ICONS.amber}</span><b>${this.amber}<i>/${AMBER_MAX}</i></b><small>${t('amberName')}</small></div>`)
       + (!this.clues && !this.clueRow ? '' : `<div class="tk-clue"><small>${t('clueName')}</small>${CLUES.map((k, i) => (i < this.clues
         ? `<i class="on"><img src="art/icon-clue-${k}.svg" alt=""></i>` : '<i></i>')).join('')}</div>`);
   }

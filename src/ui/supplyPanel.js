@@ -1,10 +1,12 @@
 // Tafel der Versorgungskapsel: 1 aus 3 Boni (Karte antippen oder 1–3), neu würfeln (Knopf oder R) solange Würfel übrig sind.
 // Das Spiel steht still, solange die Tafel offen ist. Dazu die kleine Leiste der Boni unter der Tierliste.
+import { edge } from '../view.js';
+import { companion } from '../collection.js';
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { BONI, run, REROLLS, level, rollCards, cardText, take } from '../supply.js';
 
-const iconOf = (id) => `${ICONS[BONI[id].icon]}${BONI[id].boost ? '<i class="up"></i>' : ''}`;
+const iconOf = (id) => `${ICONS[id === 'robo' && companion() === 'dog' ? 'dog' : BONI[id].icon]}${BONI[id].boost ? '<i class="up"></i>' : ''}`;
 
 export function openSupply(tools, onDone) {
   let cards = rollCards(tools);
@@ -12,7 +14,7 @@ export function openSupply(tools, onDone) {
   el.className = 'supply';
   document.getElementById('ui').append(el);
   const fit = () => {
-    const k = Math.min(1, (window.innerWidth - 24) / 640, (window.innerHeight - 24) / 380);
+    const k = Math.min(1, (window.innerWidth - 24 - edge()) / 640, (window.innerHeight - 24 - edge()) / 380);
     el.style.transform = `translate(-50%, -50%) scale(${k})`;
   };
   const render = () => {

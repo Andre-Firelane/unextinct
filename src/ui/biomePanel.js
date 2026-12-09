@@ -2,6 +2,7 @@
 // Je Biom eine Karte mit Moodbild (art/biome-<id>.svg aus stil-tests/biomwahl.cjs): frei mit Tier, gesperrt nur die Landschaft
 // mit Schloss in der Mitte und darunter das gesammelte Wissen bis zur Freischaltung. Frei, aber noch nicht gebaut: „bald“.
 // Antippen oder 1–4 wählt, Enter/E bricht auf (grüner Knopf), Esc geht zurück (wenn es ein Zurück gibt).
+import { edge } from '../view.js';
 import { t } from '../text.js';
 import { coll, BIOMES, biomeOpen, setBiome } from '../collection.js';
 
@@ -33,7 +34,7 @@ export function openBiomes(onGo, onBack = null) {
   const fit = () => {
     const box = el.querySelector('.biomes-in');
     if (!box) return;
-    const k = Math.min(1, (window.innerWidth - 24) / 1560, (window.innerHeight - 24) / 800);
+    const k = Math.min(1, (window.innerWidth - 24 - edge()) / 1560, (window.innerHeight - 24 - edge()) / 800);
     box.style.transform = `translate(-50%, -50%) scale(${k})`;
   };
   const pick = (id) => {

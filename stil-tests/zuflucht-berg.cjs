@@ -672,9 +672,11 @@ const korridor = (draw = true) => {
   const B = scene(), F = scene();   // B: hinter den Glaswänden, F: davor und innen
   let g = poly([P(-40, -40), P(50, -40), P(50, 50), P(-40, 50)], '#557F4C');
   for (let i = 0; i < 520; i++) { const tx = -18 + rnd() * 44, ty = -18 + rnd() * 44, r = 0.4 + rnd() * 1.1; g += poly(isoCircle(tx, ty, r, 0, 7), ['#4A7344', '#5E8A52', '#4F7A47', '#64904F'][i % 4]); }
-  // Gehege hinter der Glaswand: Lichtung mit Nestern, Weg vom Tor
-  g += poly(isoCircle(6.2, -4.6, 4.4, 0, 30, 3.0), '#7FA86B');
-  for (let i = 0; i < 30; i++) { const a = rnd() * 6.28, r = rnd(); g += poly(isoCircle(6.2 + Math.cos(a) * 3.6 * r, -4.6 + Math.sin(a) * 2.4 * r, 0.3 + rnd() * 0.4, 0, 6), '#8DB678'); }
+  // Gehege hinter der Glaswand: Lichtung mit Nestern, Weg vom Tor. CL: Mitte und Halbachsen der drei Ausbaustufen
+  // (größer seit 9. Dezember 2026, Andre: Dodos und Rallen wirkten gequetscht; nach hinten und links, rechts ist der Wald)
+  const CL = [[5.6, -5.2, 5.0, 3.3], [5.4, -5.9, 5.8, 4.0], [5.2, -6.5, 6.5, 4.6]];
+  g += poly(isoCircle(CL[0][0], CL[0][1], CL[0][2] + 0.4, 0, 30, CL[0][3] + 0.4), '#7FA86B');
+  for (let i = 0; i < 30; i++) { const a = rnd() * 6.28, r = rnd(); g += poly(isoCircle(CL[0][0] + Math.cos(a) * CL[0][2] * 0.9 * r, CL[0][1] + Math.sin(a) * CL[0][3] * 0.92 * r, 0.3 + rnd() * 0.4, 0, 6), '#8DB678'); }
   g += poly([P(8.0, 0), P(9.4, 0), P(9.2, -2.6), P(8.2, -2.6)], '#C9B48E');
   for (const [tx, ty] of [[4.0, -4.4], [8.2, -5.6]]) { const [x, y] = P(tx, ty); g += `<ellipse cx="${x}" cy="${y - 3}" rx="16" ry="7" fill="${C.trunk}"/><ellipse cx="${x}" cy="${y - 5}" rx="11" ry="4" fill="#8E5E32"/><ellipse cx="${x + 2}" cy="${y - 9}" rx="5" ry="6.5" fill="${C.cream}"/>`; }
   // Elefantenvogel-Wiese: Erdhügel mit Nest (Mitte, Höhe), Wasserloch (Mitte, Halbachsen). Ohne rnd(), damit der übrige
@@ -707,7 +709,7 @@ const korridor = (draw = true) => {
   // Gehege (Kachel-Vielecke): Dodos und Rallen auf der Lichtung, Skinke am Teich, Papageien hinter der rechten Halle
   const ell = (cx, cy, rx, ry, n = 14) => Array.from({ length: n }, (_, i) => [cx + rx * Math.cos(i / n * 6.283), cy + ry * Math.sin(i / n * 6.283)]);
   const pens = [
-    { id: 'clearing', sp: ['dodo', 'rail'], polys: [ell(6.2, -4.6, 4.0, 2.6), ell(5.9, -5.1, 4.9, 3.1), ell(5.7, -5.6, 5.7, 3.6)], layer: 0 },
+    { id: 'clearing', sp: ['dodo', 'rail'], polys: CL.map(([cx, cy, rx, ry]) => ell(cx, cy, rx, ry, 18)), layer: 0 },
     { id: 'hippos', sp: ['hippo'], polys: [[[-10.0, 0.6], [-0.8, 0.6], [-0.8, 7.4], [-10.0, 7.4]], [[-12.6, -0.4], [-0.8, -0.4], [-0.8, 8.8], [-12.6, 8.8]],
       [[-15.2, -1.6], [-0.8, -1.6], [-0.8, 10.2], [-15.2, 10.2]]], water: { e: [-4.6, 4.0, 3.1, 2.6] }, layer: 0 },
     // Endling (plan.md 4.8): eigene Wiese des Elefantenvogels links neben der Halle zum Aufzug, Tor in deren Scheibe; kein Ausbau
@@ -754,9 +756,9 @@ const korridor = (draw = true) => {
     (behind(tx, ty) ? B : FF).putT(tx, ty, svg, rnd() < 0.5, go ? { cond: { pen: ring.q.id, below: ring.k } } : undefined);
   }
   // Lichtung: heller Boden wächst mit (Ring um die vorige Stufe, flach)
-  { const st = [[6.2, -4.6, 4.4, 3.0], [5.9, -5.1, 5.3, 3.5], [5.7, -5.6, 6.1, 4.0]].map(([cx, cy, r, ry]) => isoCircle(cx, cy, r, 0, 30, ry));
+  { const st = CL.map(([cx, cy, rx, ry]) => [cx, cy, rx + 0.4, ry + 0.4]).map(([cx, cy, r, ry]) => isoCircle(cx, cy, r, 0, 30, ry));
     for (let k = 1; k < st.length; k++) { let o = `<path d="M${pts(st[k])}Z M${pts(st[k - 1])}Z" fill="#7FA86B" fill-rule="evenodd"/>`;
-      for (let i = 0; i < 14; i++) { const a = rnd() * 6.28, [cx, cy, r, ry] = [[5.9, -5.1, 5.0, 3.3], [5.7, -5.6, 5.8, 3.8]][k - 1]; o += poly(isoCircle(cx + Math.cos(a) * r * 0.92, cy + Math.sin(a) * ry * 0.92, 0.3 + rnd() * 0.4, 0, 6), '#8DB678'); }
+      for (let i = 0; i < 14; i++) { const a = rnd() * 6.28, [cx, cy, r, ry] = CL.slice(1).map(([x, y, rx, ry2]) => [x, y, rx + 0.1, ry2 + 0.2])[k - 1]; o += poly(isoCircle(cx + Math.cos(a) * r * 0.92, cy + Math.sin(a) * ry * 0.92, 0.3 + rnd() * 0.4, 0, 6), '#8DB678'); }
       B.putAbs(0, 0, o, { decal: true, foot: null, cond: { pen: 'clearing', min: k } }); } }
   // Elefantenvogel-Wiese: Erdhügel mit Nest (sortiert mit den Tieren; die Mutter sitzt im Spiel darauf), Schilf am Wasser,
   // eine Tamarinde wie auf Madagaskar, ein paar Steine

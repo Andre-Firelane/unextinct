@@ -157,6 +157,7 @@ Tiere in der Zuflucht ──Resonanz──► Zeitenergie (Vorrat)
 - **Nur Energie:** Bernstein kauft nichts anderes. Q bleibt beim Wissen, die Währungen bleiben getrennt.
 - **Anzeigen:** im Durchlauf Tank und Bernstein, in der Zuflucht Wissen und Bernstein-Vorrat.
 - **Beim Testen beobachten:** Horten darf sich nicht dauerhaft lohnen (immer sparen = kurze, langweilige Runs). Es bremst sich etwas selbst, weil tiefe Lichtungen bessere Tiere und Forscher-Erfahrung bringen; sonst nachjustieren (z. B. Höchstmenge beim Überladen).
+- **Höchstmenge 20 (entschieden 9. Dezember 2026, Andre: sonst sammelt man vor allem mit Boni ganz schön viel an).** Anzeige „x/20“ im Durchlauf und in der Zuflucht. Bei vollem Rucksack findet man weiter Bernstein, er geht aber gleich als Energie in den Tank (Funke „Rucksack voll: in den Tank“); Finden bleibt belohnend, nur das Horten über viele Durchläufe hört auf. Wer schon mehr hat, behält es, bis er es verbraucht. Später vielleicht: Q baut einen größeren Rucksack (20 → 30) für Wissen.
 - **Idee für später (Andre, 7. Dezember 2026):** Im Labor der Zuflucht etwas mit Bernstein anstellen, z. B. aus dem Insekt im Bernstein urzeitliches Erbgut gewinnen und so Tiere ausbrüten, die man nicht retten kann (bis hin zu Dinos). Dann wäre Bernstein mit Insekt doch etwas Besonderes, und die Regel „nur Energie“ bekäme eine Ausnahme. Noch offen, passt zum Ziel Kreidezeit (3).
 - Folgen für andere Stellen: Bernsteinnase und Glückspilz (3b.12) erhöhen weiter die Menge; „Ist der Tank leer, fährt die Arche heim“ gilt erst, wenn man auch keinen Bernstein mehr einwerfen will. Gebaut: Der Durchlauf endet erst, wenn Tank und Bernstein zusammen nicht für den nächsten Sprung reichen; sonst geht es auf die Arche, und wer nicht einwerfen will, bricht an der Reling ab.
 ### 3b.2 Boni müssen spürbar sein (entschieden)
@@ -275,7 +276,8 @@ Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Ber
 ### 3b.9 Im Spiel: Schritt 3, Tiere als Items und Prof. Noah (5. Dezember 2026, Schätzwerte)
 - **Speichern:** Jedes gerettete Tier kommt beim Abschluss der Lichtung in die Sammlung (`localStorage`, `src/collection.js`), mit Art, Variante, Stufe (normal, selten, episch) und ausgewürfelten Nebeneigenschaften.
 - **Würfeln:** normal 50 % keine, 50 % eine schwache; selten 2 schwache; episch 3, davon eine stark; nie doppelt an einem Tier.
-- **Prof. Noah** ist der einzige Forscher, Generalist mit **vorerst 3 Punkten** (Andre: der erste Forscher mit 3, damit ein episches Tier passt). Tiere kosten 1 / 2 / 3 Punkte. Der garantierte Forscher nach dem ersten epischen Tier hat später mindestens 3 Punkte.
+- **Prof. Noah** ist der erste Forscher der Crew (auf der Arche), Generalist mit **vorerst 3 Punkten** (Andre: der erste Forscher mit 3, damit ein episches Tier passt). Tiere kosten 1 / 2 / 3 Punkte. Der garantierte Forscher nach dem ersten epischen Tier hat später mindestens 3 Punkte.
+- **Startteam (ergänzt 9. Dezember 2026, 8c.1):** Neben Prof. Noah leben von Anfang an **2 Forscher** in der Zuflucht (1–2 Punkte). Sie studieren die behaltenen Tiere und machen Wissen, gehören aber nie zur Crew und fahren nie mit. Weitere Crew-Mitglieder sind nur selbst eingestellte Bewerber (3b.10).
 - **Arten-Boni (I / II / III):** Schildkröte Tank +3 / +5 / +8; Skink Lichtung mit Sonne beim Ankommen +2 / +3 / +5; Dodo +1 Erdhügel / +1 und großer Bernstein +15 Prozentpunkte / +2; Ralle +1 / +2 Würfel / immer 3 Karten; Papagei +5 / +8 / +12 % seltene Tiere (zu 4/5 selten, 1/5 episch). Säugetiere: „Arten-Bonus kommt später“. Gleiche Art zählt nur einmal (der stärkste).
 - **Nebeneigenschaften (schwach / stark), zählen zusammen:** Bernsteinnase Bernstein +1 / +2; Glückspilz Insekt im Bernstein ×2 / ×3; Sanftmut jeder 2. / jeder sanfte Fang +1 (zwei schwache = jeder); Gründlich alle gerettet +1 / +3; Strahlend selten +1, episch +1 / selten +1, episch +2 (seit 7. Dezember 2026: zählt nicht zusammen, nur die stärkste); Wetterfest Regen oder Nebel beim Ankommen +1 / +2.
 - Der Papagei-Bonus „Karten zeigen versteckte seltene Tiere“ wurde verworfen (schwer zu erklären); stattdessen mehr Seltenes.
@@ -283,9 +285,10 @@ Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Ber
 - Die Crew-Boni gelten fest für den ganzen Durchlauf (`exp.boni`). Die Funken zeigen die Summe (z. B. sanfter Fang mit Sanftmut +2); Skink und Wetterfest geben einen eigenen Funken beim Ankommen.
 - Testen: `?gift` schenkt einmal 8 Tiere (3 normal, 3 selten, 2 episch), `?wipe` vergisst die Sammlung.
 - Inzwischen: Karten zeigen das Bild der Variante, Rahmen in den Seltenheitsfarben (grün, blau, lila), Prof. Noah mit Porträt, Boni als Punkte in mehreren Spalten, die Tafel nutzt den ganzen Bildschirm.
-- Noch nicht: Namen für Tiere, weitere Forscher, Ansehen und Partner-Zufluchten (Schritt 4).
+- Noch nicht: Namen für Tiere, weitere Forscher, Ansehen und Partner-Zufluchten (Schritt 4). Das Startteam (8c.1) ist eingebaut (9. Dezember 2026).
 
 ### 3b.10 Plan: Schritt 4, Partner-Zufluchten und Bewerbungen (entschieden 5. Dezember 2026, Andre)
+- **Ergänzt 9. Dezember 2026:** Startteam aus 2 Forschern (nur Zuflucht, nie Crew) und der erste Brief sofort bei der ersten Abgabe, siehe 8c.1.
 - **Geschichte:** Die Zuflucht liegt abgelegen und versteckt, damit die Tiere Ruhe haben. Die Welt erfährt nichts von ihnen. Erst wenn eine Partner-Zuflucht ein Tier zeigt (ein lebender Dodo in Mauritius), wird es zur Weltsensation, und Forscher wollen wissen, woher er kommt. **Deshalb bringt nur das Abgeben Ansehen**, nicht das Behalten. Ein Bewerber kann sich darauf beziehen („Ich habe Ihren Dodo in Mauritius gesehen …“).
 - **Gegengabe:** Vom Partner kommt eine Postkarte mit einem Foto des Tiers im neuen Zuhause. Abgeben soll sich nicht wie Verlieren anfühlen.
 - **Vorschlag:** Die erste Variante einer Art möchte in der Zuflucht bleiben (Sammlung), abgegeben werden vor allem doppelte.
@@ -587,8 +590,8 @@ Jeder Hinweis bekommt einen kurzen, besonderen Moment (etwa 4 Sekunden, ohne Ges
 | Biom | Endling | Hinweise vorher | Phase 1 | Phase 2 | Phase 3 |
 |---|---|---|---|---|---|
 | Inseln | **Elefantenvogel** (3 m groß, erster Endling) | riesiger Fußabdruck, Federn, Stück Eierschale, tiefes Dröhnen | Folgen: Kopf über dem Hochgras, 3 Stationen (Scanner zeigt Umriss) | Ei zurück ins Nest bringen | Nacht, Leise-Sohlen: anschleichen, er findet Ivy am Geruch |
-| Eiszeit | **Mammut-Matriarchin** | Stoßzahn-Kratzer an Bäumen, Haarbüschel, Trompeten | Herde schützt das Junge, Abstand halten | Futterspur (Gras) zieht sie aus der Herde | Ruf: die ganze Familie folgt |
-| Tasmanien | **Benjamin, der letzte Beutelwolf** | nächtliche Pfotenspur, Gähnen aus dem Dickicht | Scanner: Spur lesen | Traumlicht (schläft tagsüber) | Geduld, er kommt von selbst näher |
+| Eiszeit | ~~Mammut-Matriarchin~~ **das letzte Mammut** (Wrangelinsel, Vorschlag 6d.7) | Stoßzahn-Kratzer an Bäumen, Haarbüschel, Trompeten | Folgen zu den Orten der alten Herde | Trompeten, Ivy antwortet mit dem Rekorder | bleibt draußen, gibt Ivy etwas mit |
+| Tasmanien | **Benjamin, der letzte Beutelwolf** | nächtliche Pfotenspur, Gähnen aus dem Dickicht | Spur lesen (ohne Scanner, gestrichen; neu zu planen) | schläft tagsüber (ohne Traumlicht, gestrichen; neu zu planen) | Geduld, er kommt von selbst näher |
 | Kreidezeit | **Dino-Mutter am Nest** | Nestmulde, Federn, Eierschale | Tuch lenkt sie ab | Futter | Vertrauen; Belohnung auch die Eier (Prägung, 5.3) |
 
 Beim Elefantenvogel gibt es zusätzlich das **Riesenei**: Damit kommen Endling und Prägung zusammen.
@@ -640,7 +643,7 @@ Stand 3. Dezember 2026. Entschieden: kleine Roboter-Begleiter mit viel Persönli
 | **Robo-Papagei** (der erste) | **Rundflug:** steigt auf, 5 Sekunden lang zeigen Pfeile am Bildrand, wo die Tiere sind (mit Bild, wie im Zoo) | plappert aufgenommene Rufe blechern und schief nach, macht Prof. Noah nach („Nooooah!“) |
 | **Robo-Hund** | **Spürnase:** schnüffelt, läuft ein Stück in Richtung des nächsten Endling-Hinweises und zeigt mit erhobener Pfote. Zusätzlich findet nur er **vergrabene Hinweise** auf Lichtungen ohne Hinweis-Symbol (buddelt sie aus). Mit dem Hund ist man bei der Wahl der Lichtung also freier, weil man die Spur auch auf der anderen Lichtung finden kann. | Antennenschwanz wedelt, schnüffelt an jedem Tier, das folgt, legt sich hin, wenn Ivy still steht; Vierbeiner-Test fürs Bein-Gerüst |
 | Robo-Kolibri (später) | **Zwitschern:** neugierige Tiere in der Nähe drehen sich zu Ivy und kommen ein paar Schritte heran | – |
-| Robo-Glühwürmchen (später) | **Leuchten:** großer heller Kreis bei Nacht und Nebel (Abstand zum Traumlicht beachten) | – |
+| Robo-Glühwürmchen (später) | **Leuchten:** großer heller Kreis bei Nacht und Nebel (größer als der Lichtkreis um Ivys Antenne) | – |
 
 **Begleiter als langfristiges Ziel (Andre, 3. Dezember 2026; Ausgestaltung ist Vorschlag):** Begleiter freispielen und verbessern ist ein eigenes Ziel neben dem Sammeln der Tiere.
 - **Neue Begleiter freispielen über Meilensteine**, nicht kaufen. Beispiele: der Hund nach der Einführung, der Kolibri nach dem ersten Endling, das Glühwürmchen nach der ersten Nacht-Lichtung. Jeder neue Begleiter ist ein kleines Ereignis in der Werkstatt (Prof. Noah schraubt, es funkt, der Neue wacht auf).
@@ -752,6 +755,7 @@ Stand 3. Dezember 2026 (ersetzt die erste Gadget-Liste).
 | **Traumlicht** (Laterne) | weckt Schlafende sanft | Flughund (schläft tagsüber), Eule, Erdferkel | Riesenfaultier, Höhlenbär, Beutelwolf (tagsüber) |
 | **Spurenscanner** | zeigt Versteckte und Fährten | Skink im Loch bei Wolken, Erdferkel | Beutelwolf, Höhlenlöwen-Junge, Nester mit Eiern |
 
+**Stand 9. Dezember 2026 (Andre): Es bleibt bei zwei Werkzeugen, Futterbeutel und Leise-Sohlen.** Die anderen Zeilen der Tabelle sind nur noch Ideen; die Eiszeit kommt ohne sie aus (6d.1).
 Idee: Die Wärmelampe der Eiszeit wird mit dem Traumlicht zu **einer Laterne** zusammengelegt (wärmt und weckt sanft).
 **„Wecken“ ist fürs Riesenfaultier reserviert** (passte nicht zur Schildkröte).
 
@@ -764,7 +768,7 @@ Jede Epoche mischt 4–6 Tiere mit **unterschiedlichen** Typen. Ein Tier pro Kar
 - **Nur in einer Zone zu holen** (wie der Frosch an Land)
 - **Schläft** und muss geweckt werden
 - **Schwarm**, den man mit Futter lenkt
-- **Nachtaktiv**, nur mit Scanner oder zu bestimmten Zeiten
+- **Nachtaktiv**, nur zu bestimmten Zeiten
 - **Nest mit Ei**, schlüpft in der Zuflucht
 - **Elterntier passt auf**: Vertrauen gewinnen, dann folgt die ganze Familie
 
@@ -894,7 +898,7 @@ Stand 3. Dezember 2026. Varianten stärken den Sammeltrieb; anders als im Zoo si
 - **Riesenlemur (gewählt 4. Dezember 2026, `stil-tests/lemur-varianten-selten.cjs`):** selten **Halskrausen-Lemur** (S1, weiße Halskrause, bräunliches Grau) und **Pinselohr-Lemur** (S2, große dunkle Ohrpinsel, rotbraun); episch **Blauaugen-Lemur** (E1, fast schwarz, blaue Augen, Ohrpinsel, ungeringelter Schwanz) und **Gold-Lemur** (E3, goldgelb, orange Kappe, gold geringelter Schwanz). `LOOK` in `lemur.cjs` nutzt die Formteile der ersten Entwürfe (Ohren, Halskrause, Kappe, Maske, Ringe, Schwanzlänge, Fülle), dazu Größe und Farbe der Ohrpinsel.
 - **Zwergflusspferd (gewählt 4. Dezember 2026, `stil-tests/hippo-varianten-selten.cjs`):** selten **Schiefer-Flusspferd** (S1, schiefergrau, Schnurrhaare, etwas länger) und **Schlamm-Flusspferd** (S2, braungrau mit Schlammspritzern); episch **rosa Flusspferd** (E1, ganz rosa, roter Schweiß) und **geschecktes Flusspferd** (E2, schiefergrau mit großen hellen Flecken). `LOOK` in `hippo.cjs`: Farben, Maße, Schlamm, dazu Ohrgröße, Hauer, Schnurrhaare, Pinselschwanz, Flecken, Schweiß.
 - **Breitschnabelpapagei (gewählt 4. Dezember 2026, `stil-tests/parrot-varianten-selten.cjs`):** selten **Langschwanz-Papagei** (S2, sehr langer Schwanz, olivgrau) und **Bürstenkopf-Papagei** (S4, kurze Bürstenhaube, größerer Schnabel, hellgrauer Kopf); episch **grüner Papagei** (E2, grün, gelber Bauch, rote Haube) und **Weißkopf-Papagei** (E3, weißer Kopf und Haube, dunkler Körper). Im Schwarm würfelt jeder Vogel für sich. `LOOK` in `parrot.cjs`: Farben, Haube (Länge, Federzahl, Farbe), Schwanz, Schnabel, Kopf, Augenring, Gesicht, dazu Wangenfleck.
-- **Im Spiel (4. Dezember 2026):** Varianten stehen als `RARE` im Figuren-Skript; `tools/build-art.cjs` baut je Variante eigene Bögen (`dodoE1-walk` …) und Bildchen (`icon-dodoE1`). Beim Erscheinen würfelt `rollVariant` (ClearingScene, `VARIANT_ODDS`: selten 15 %, episch 3 %), der Größenfaktor skaliert Bild und Kopfposition. Beim Fang meldet sich Prof. Noah („Moment… ein brauner Dodo? Der ist selten!“, episch: „Davon habe ich bisher nur gelesen!“). Zum Testen `?variant=E1` (oder `none`). Die Tierliste oben links zeigt bewusst **keine** Varianten (Andre, 4. Dezember 2026), nur die Art. Flughund-Paare bekommen dieselbe Variante, im Papageienschwarm würfelt jeder Vogel für sich. Noch offen: Anzeige im Tierbuch (kommt später).
+- **Im Spiel (4. Dezember 2026):** Varianten stehen als `RARE` im Figuren-Skript; `tools/build-art.cjs` baut je Variante eigene Bögen (`dodoE1-walk` …) und Bildchen (`icon-dodoE1`). Beim Erscheinen würfelt `rollVariant` (ClearingScene, `VARIANT_ODDS`: selten 15 %, episch 3 %), der Größenfaktor skaliert Bild und Kopfposition. Beim Fang meldet sich Prof. Noah („Moment… ein brauner Dodo? Der ist selten!“, episch: „Davon habe ich bisher nur gelesen!“). Zum Testen `?variant=E1` (oder `none`). Die Tierliste oben links zeigt bewusst **keine** Varianten (Andre, 4. Dezember 2026), nur die Art. Flughund-Paare bekommen dieselbe Variante, im Papageienschwarm würfelt jeder Vogel für sich. Anzeige im Tierbuch: siehe 7b.
 - **Ladezeit (Problem, später lösen; Andre, 4. Dezember 2026):** Jede Variante hat eigene Bildbögen (alle Animationen), dadurch sind es jetzt 502 Bögen statt rund 200. `preload` in ClearingScene lädt und rastert beim Start **alle** Bögen aus `art.sheets`, auch die Varianten (und Arten), die auf der Lichtung gar nicht vorkommen. Auf dem Tablet kostet das Ladezeit und Grafikspeicher. Ideen: erst würfeln, dann nur die Bögen der gewürfelten Varianten und der Arten der Karte laden (Varianten vorab je Lichtung festlegen, z. B. in `init` oder im Expeditionsplan); oder Varianten nicht als eigene Bögen, sondern beim Laden aus dem Grundbogen umfärben (geht nur für reine Farbvarianten, nicht für Formteile).
 - Unterscheiden dürfen sie sich in Farbe, Muster, Form (Teile tauschen: Federschopf, Schnabel, Hörner, Schwanz) und Größe. Nur natürliche Farben.
 - **Seltene und epische Varianten sind zunächst gleich schwer zu fangen** wie die häufigen. Man sieht sie auf der Lichtung direkt an Farbe und Form.
@@ -931,14 +935,7 @@ Die Welten unterscheiden sich nach Ort *und* Zeit. Das Weltenmenü ist eine Zeit
 - Mauritius-Blautaube: sitzt im Baum, Futter lockt sie herunter
 - Breitschnabelpapagei: Schwarm
 
-**Eiszeit**
-- Mammut: Herde, Familie
-- Wollnashorn: stürmt kurz los und beruhigt sich wieder, Abstand halten genügt
-- Höhlenbär: Winterschlaf in der Höhle
-- Riesenhirsch: sehr scheu, Leise-Sohlen
-- Höhlenlöwen-Junge: versteckt in Felsen
-- Steppenbison: Herde mit Futterspur
-- Säbelzahnkatze (Amerika)
+**Eiszeit:** siehe 6d (Plan vom 9. Dezember 2026: Mammut, Wollnashorn, Höhlenbär, Riesenhirsch, Säbelzahnkatze, Riesenbiber, Höhlenlöwen-Junges, Riesenalk; Steppenbison gestrichen)
 
 **Weitere Stationen**
 - Nordatlantik, 1844: Riesenalk auf Felsen am Meer (nur an Land zu holen)
@@ -1034,7 +1031,7 @@ Andere große Insel-Säugetiere (Karibische Mönchsrobbe, Falklandwolf, Beutelwo
 |---|---|---|---|---|---|
 | Dodo | Vogel | keine (Lerntier), neugierig, wandert um seinen Platz | – | – | gebaut |
 | Riesenschildkröte | Reptil | zieht sich in den Panzer zurück, wenn man zu nah kommt; frisst = bereit; langsam, viele Laderaum-Plätze | Futterbeutel (Leise-Sohlen: später scheu) | ca. 15 s still in ihrer Nähe stehen, dann grast sie | gebaut (Strand, Vulkan) |
-| Riesenskink | Reptil | wohnt in einer Felsspalte, nur bei Sonne auf seinem Sonnenfelsen; erst wachsam (flitzt ins Loch, wenn man zu nah kommt), dann döst er = bereit; bei Wolken zurück | Leise-Sohlen (flieht nicht, schon wachsam fangbar); Spurenscanner zeigt bei Wolken, in welchem Loch einer sitzt | warten, bis er döst | gebaut (Vulkan) |
+| Riesenskink | Reptil | wohnt in einer Felsspalte, nur bei Sonne auf seinem Sonnenfelsen; erst wachsam (flitzt ins Loch, wenn man zu nah kommt), dann döst er = bereit; bei Wolken zurück | Leise-Sohlen (flieht nicht, schon wachsam fangbar) | warten, bis er döst | gebaut (Vulkan) |
 | Kleiner Flughund | Säugetier | hängt zu zweit kopfüber in einer Palme und schläft; Futterneid (siehe Wechselwirkungen) | Futterbeutel, mit Timing | – | gebaut (Strand); folgt fliegend über der Schlange |
 | Zwergflusspferd (Madagaskar) | Säugetier | im Wasser, kommt nur ans Ufer, wenn … (offen) | Futterbeutel (Wasserpflanzen) | offen | geplant (Fluss, Lagune) |
 | Riesenlemur (Madagaskar) | Säugetier | lebt in Bäumen, scheu | Leise-Sohlen | offen | geplant (Wald, Fluss) |
@@ -1188,7 +1185,7 @@ Wirkung: meist nur Charakter; nebenbei landen Dodos woanders, manchmal näher be
 **Stand Fluss (4. Dezember 2026):** Karte gebaut (`maps/river.cjs`, `?map=river`). Der Fluss entspringt am Fuß eines Plateaus und läuft in Schlingen quer über die Insel zum Meer (im Baukasten `maps/island.cjs` als `cfg.river`: Wasserkacheln wie die Lagune, eigener Zufall). Er teilt die Insel: hinüber kommt man über zwei natürliche Brücken (Andre, 4. Dezember 2026: statt Furten) – zwei umgestürzte Stämme nebeneinander und flache Felsplatten – oder oben um die Quelle herum. Unter den Brücken sieht man das Wasser fließen. Nach gut einem Drittel ein breites Becken, dort wohnt das Zwergflusspferd; ein Trampelpfad führt zu seiner Schilfweide. Schilf ist das hohe Gras dieser Karte (höher, blaugrün, mit Rohrkolben; `stil-tests/tallgrass.cjs` Farbe `reed`), in den größten Flecken sitzen die Rallen. Am Ufer ein feuchter, dunklerer Saum, zwei Schlammsuhlen, ein Saum aus Ebenholzbäumen (Papageien), ein Waldstück mit Lemur, Mangroven an der Mündung (`stil-tests/river.cjs`). Tiere: 2 Dodos, 1 Zwergflusspferd, 2 Rallen, 1 Lemur, Papageien, 1 Flughund-Paar, Makaken (Palme bei den Dodos). Wetter: Sonne (Voreinstellung zum Testen), Regen, Nebel.
 **Strömung (4. Dezember 2026):** helle Streifen (und ein paar dunkle) ziehen flussabwärts; das Muster hängt am Weg ab der Quelle, so laufen sie von Kachel zu Kachel weiter. Schmale Stellen fließen schneller, das Becken langsam (`FLOW_SPEED`, Daten `flow` je Flusskachel aus `maps/island.cjs`).
 **Quelle (4. Dezember 2026):** Der Fluss entspringt einem Felsspalt am Fuß der Plateauwand (immer an einer sichtbaren Wand, nicht an einer Rampe), mit Brocken davor und sprudelndem Schaum; an der Quelle ist er schmal. Die Stämme der Brücke zeigen nur vorn eine helle Schnittfläche.
-Offen: Nacht. Das Kanu kommt später (hat noch keine Funktion).
+Nacht: gebaut (siehe „Stand Nacht“ unten). Das Kanu kommt später (hat noch keine Funktion).
 
 ### Wer lebt wo (Zielbild)
 
@@ -1240,7 +1237,7 @@ Pro Lichtung werden Tageszeit und Wetter ausgewürfelt (meist Tag, etwa jede vie
 | | Wirkung auf alle | Aussehen |
 |---|---|---|
 | **Tag (Sonne / wechselhaft)** | Normalzustand (wechselhaft wie auf dem Vulkan gebaut) | wie jetzt |
-| **Nacht** | Tiere bemerken Ivy später (Fluchtradien ×0,8). Rufe und Noten leuchten. | dunkelblau, Lichtkreis um Ivys Laterne, Glühwürmchen |
+| **Nacht** | Tiere bemerken Ivy später (Fluchtradien ×0,8). Rufe und Noten leuchten. Ivy sieht selbst nur nah: Tiere außerhalb des Lichtkreises nur als dunkle Umrisse. | dunkelblau, Lichtkreis um Ivys Antenne (wie in der Endling-Nacht, keine Laterne), Glühwürmchen |
 | **Regen** | Krach reicht nur halb so weit (Regen übertönt ihn). Pfützen entstehen. | Regenschleier, dunkler Boden, Tropfenringe auf dem Wasser |
 | **Nebel** | Tiere sehen Ivy spät (Fluchtradien ×0,7), hören aber normal (Leise-Sohlen bleiben wichtig). **Ivy sieht selbst wenig:** um sie herum klar, weiter weg dichter Nebel, Tiere dort nur als graue Umrisse oder gar nicht; Rufe und Geräusche helfen beim Suchen. | Nebelbänke, die langsam ziehen |
 
@@ -1252,7 +1249,7 @@ Pro Lichtung werden Tageszeit und Wetter ausgewürfelt (meist Tag, etwa jede vie
 |---|---|---|---|---|
 | Dodo | Schläft in Grüppchen unter Büschen. Ein schlafender Dodo wacht beim Anlaufen gähnend auf (1 s) und ist dann wie immer. Läuft der Ralle nicht hinterher. | Stellt sich zu anderen unter Palmen. Grüppchen sind leicht zu finden. | Wandert weiter umher und ruft ab und zu (Note verrät ihn). | – |
 | Riesenschildkröte | Schläft im Panzer. Wacht nur auf, wenn Futter in ihrer Nähe liegt (kürzere Riechweite), der Geduldsweg dauert länger. | Kommt heraus und wandert zu Pfützen (nur Bewegung, Grasen im Regen ist **nicht** bereit). Zieht sich erst später zurück (kleinerer Radius, wie mit Leise-Sohlen), der Geduldsweg dauert etwa 8 s statt 15 s. | Zieht sich später zurück (sieht spät). | Döst bei Sonne im Schatten (wie jetzt). |
-| Riesenskink | Sitzt an warmen Plätzen (Dampfspalte, Kalkfels) und döst gleich, ohne wachsame Phase. Er ist aber schwer zu sehen: Spurenscanner oder Laterne nötig. | Statt der Sonne kündigt der Kopf an: Er schaut erst aus dem Loch, dann kommt er auf den Fels (auch an warmen Plätzen). Er döst nur kurz (etwa 8 s), kriecht zurück, und es dauert eine Weile bis zum nächsten Mal. Man muss also in der Nähe warten. (Regen gibt es nur im Hochgras, auf dem Vulkan nicht.) | **Liegt draußen, döst aber nicht** (zu kühl), bleibt die ganze Zeit wachsam. Ohne Sohlen flitzt er erst später ins Loch (×0,7), **mit Leise-Sohlen** ist er wachsam fangbar. Man sieht ihn auf dem Fels erst aus der Nähe. | gebaut |
+| Riesenskink | Sitzt an warmen Plätzen (Dampfspalte, Kalkfels) und döst gleich, ohne wachsame Phase. Er ist aber schwer zu sehen: erst, wenn Ivy nah genug ist, dass er im Lichtkreis ihrer Antenne liegt. | Statt der Sonne kündigt der Kopf an: Er schaut erst aus dem Loch, dann kommt er auf den Fels (auch an warmen Plätzen). Er döst nur kurz (etwa 8 s), kriecht zurück, und es dauert eine Weile bis zum nächsten Mal. Man muss also in der Nähe warten. (Regen gibt es nur im Hochgras, auf dem Vulkan nicht.) | **Liegt draußen, döst aber nicht** (zu kühl), bleibt die ganze Zeit wachsam. Ohne Sohlen flitzt er erst später ins Loch (×0,7), **mit Leise-Sohlen** ist er wachsam fangbar. Man sieht ihn auf dem Fels erst aus der Nähe. | gebaut |
 | Kleiner Flughund | **Aktiv:** ein Paar mehr. Die Paare fliegen zwischen den Palmen umher und hängen nur kurz. Futter lockt beide sofort, ohne Weckzeit; man braucht zwei Früchte an verschiedenen Stellen, sonst gibt es Zank. Zieht bei Krach nicht um, er fliegt ohnehin. | Wickelt sich eng in die Flügel. Wacht nur von Futter auf, das nah liegt (kleinere Riechweite). Zieht bei Krach nicht um. | – (riecht Futter, der Geruch ändert sich im Nebel nicht) | – |
 | Rotralle | Sitzt länger still (flieht erst bei 70) und ruft ab und zu aus dem Gras (Note zeigt, in welchem Fleck sie sitzt). | **Kurze Sprints (Andre, 4. Dezember 2026):** Sie läuft nicht gern im Regen. Weiterhin 2 Fluchten bis außer Puste, aber jede ist kürzer: nur 1 Teilstrecke statt 1–2, etwa 110–180 weit statt 110–300 (sie bleibt in benachbarten Flecken). Ihr Sprint scheucht weniger weit, weil Krach im Regen nur halb so weit reicht. | **Schwer zu finden (Andre, 4. Dezember 2026):** Man sieht sie schlechter (das Gras wackelt seltener, Schnabel und Schwanz schauen kaum heraus), und sie flieht erst, wenn man relativ nah ist (Radius kleiner als 92). Man muss mehr suchen. | – |
 | Riesenlemur | Schläft hoch im Baum. Krach weckt ihn erst beim zweiten Mal. Unten ist er müde und bleibt länger sitzen (15 s statt 10 s). | Krach muss näher sein (Regen übertönt). Unten sitzt er kürzer, er will zurück ins Trockene (6 s statt 10 s). | Sieht Ivy von oben erst spät. Unten hört er Schritte wie sonst, die Sohlen braucht man weiter. | Bei Sonnenmoment: sonnt sich auf einer Lichtung, ist bereit. |
@@ -1262,20 +1259,167 @@ Pro Lichtung werden Tageszeit und Wetter ausgewürfelt (meist Tag, etwa jede vie
 
 **Offen (Nebel):** Ralle und Flusspferd leben am Strand und im Hochgras, dort gibt es keinen Nebel. Ihre Nebel-Einträge gelten erst mit der Flusskarte, oder das Hochgras bekommt auch Nebel.
 **Wetter je Karte:** Strand: Sonne, Regen, Nacht. Wald: wechselhaft, Nebel, Regen, Nacht. Vulkan: wechselhaft, Nebel, Nacht. Hochgras: Sonne, wechselhaft, Regen, Nacht. Fluss: Regen, Nebel, Nacht.
-**Werkzeuge bleiben bei 3:** Futterbeutel, Leise-Sohlen und **Spurenscanner** (neu: zeigt Versteckte, also Skink im Loch, Ralle im Gras und Flusspferd unter Wasser). Die Laterne ist kein Werkzeug, Ivy hat sie nachts von selbst dabei. Locktuch und Traumlicht kommen mit späteren Arten.
+**Werkzeuge bleiben bei 2:** Futterbeutel und Leise-Sohlen. **Spurenscanner und Laterne sind gestrichen** (Andre); nachts leuchtet nur der Lichtkreis um Ivys Antenne. Locktuch und Traumlicht sind nur noch Ideen (5.4).
 **Wind** kommt später (Duft und Wittern), damit der erste Rundgang überschaubar bleibt.
 
 **Stand Regen (4. Dezember 2026):** `src/weather.js` (Wetter je Karte `WEATHERS`, zum Testen `?weather=rain`, im Screenshot-Werkzeug `--weather rain`; noch kein Auswürfeln, das kommt mit den Durchläufen). Aussehen: kühler, dunkler Schleier, schräg fallende Tropfen (Wind von links), Spritzer an Land, Ringe auf dem Meer und in Pfützen; Pfützen an festen Plätzen auf ebenem Boden (nicht im hohen Gras), sie wachsen in etwa 28 s. Krach reicht nur halb so weit (`makeNoise`). Funk beim Start: „Regen! …“. Gebaut je Art (Werte als `*_RAIN_*` in `ClearingScene.js`): Schildkröte (Rückzug ×0,7, Geduld 8 s, stapft alle 18–30 s zu einer Pfütze), Skink (nach 9–16 s Pause schaut der Kopf 2 s aus dem Loch, dann wie sonst heraus, döst nur 8 s), Ralle (eine Teilstrecke bis 180), Flusspferd (grast 25 s, treibt 3–5 s, taucht erschreckt 5 s ab), Lemur (sitzt unten 6 s), Flughund (riecht Futter nur bis 110, zieht bei Krach nicht um), Makaken (klauen nur bis 120), Dodos (stellen sich zu zweit oder dritt unter eine Palme oder einen großen Baum in bis zu 420 Entfernung, nur auf freier gerader Linie; nach Gänsemarsch oder Neugier gehen sie zurück), Flughund (eigenes Bild `flyingfox-sleepRain`: schmaler gewickelt, ein Flügel als Kapuze über Hinterkopf und Ohren, Tropfen auf den Flügeln, einer fällt von der Flügelspitze), Papagei (Krach löst keinen Alarm aus, einer kommt schon nach 10 s Stillstehen herunter statt nach 20 s). **Ton** kommt später für das ganze Spiel.
 
 **Stand Nebel (4. Dezember 2026):** `Fog` in `src/weather.js`, auf Wald und Vulkan (`?weather=fog`). Aussehen: um Ivy ein klares, flaches Oval (etwa 95 weit klar, ab 245 dicht, Deckkraft 0,88), dahinter heller grauer Nebel, Tiere dort nur als Umrisse; weiche Nebelbänke ziehen langsam nach rechts; keine Möwen, keine Wolkenschatten. Hinweise (Noten, „!“, Ringe) liegen über dem Nebel. Funk beim Start: „Nebel, Ivy! …“. Gebaut je Art (×0,7 = `FOG_SEE`): Schildkröte scheut später, Skink kommt heraus, döst nicht und flieht später (mit Leise-Sohlen fangbar), Ralle flieht später und raschelt seltener (5–9 s), Flusspferd sieht Bewegung erst ab 50, Papagei: Vorspielen nur bis 70 vom Baum, Makaken sehen Futter später, Dodos wandern weiter und rufen alle 6–11 s (Note über dem Nebel). Lemur: nichts zu ändern (sein Sehen zählt nur für den ersten Funkspruch), Flughund: keine Nebelwirkung.
 
+**Stand Nacht (9. Dezember 2026, nicht committet):** Die Nacht ist ein eigenes Wetter (`night` in `WEATHERS`, auf allen fünf Karten, `?weather=night`). Im Durchlauf ist etwa jede vierte Karte eine Nacht (`NIGHT_CHANCE`), nie die erste Lichtung; die Karte zeigt einen Mond, das Loch an der Reling ist dunkelblau. Aussehen (`Night` in `src/weather.js`): dunkelblaue Schicht (Deckkraft 0,72), weicher Lichtkreis um Ivys Antenne (150), wilde Tiere außerhalb nur als dunkle Umrisse, Glühwürmchen; Noten, Rufe, „!“ und Blasen liegen darüber und leuchten; keine Möwen, Vogelgezwitscher leiser. Funk beim Start: „Nacht, Ivy! …“. Für alle: Fluchtradien ×0,8 (`NIGHT_SEE`). Schlafende Tiere zeigen ein stillstehendes Bild und kleine „z“ (noch keine eigenen Schlafbilder). Gebaut je Art (Werte `*_NIGHT_*` in `ClearingScene.js`):
+- Dodo: schläft in Grüppchen unter Palmen und Bäumen, ruft nicht, frisst nicht; läuft Ivy heran (95), wacht er gähnend auf, dann wie immer. Läuft weder der Ralle noch dem Flusspferd hinterher, solange er schläft (der Ralle nachts gar nicht).
+- Schildkröte: schläft im Panzer; nur Futter in ihrer Nähe weckt sie (Riechweite ×0,55), oder 25 s still bei ihr stehen (dann grast sie).
+- Skink: kommt nach kurzer Pause heraus und döst gleich, ohne wachsame Phase; man sieht ihn nur im Lichtkreis.
+- Flughund: wach (Bild „schnuppern“), ein Paar mehr (steht im Durchlauf schon auf der Karte), das Paar zieht alle 14–24 s in eine andere Palme; Futter lockt ohne Weckzeit, der zweite neidet sofort, eine zweite Frucht an anderer Stelle holt er sich selbst. Zieht bei Krach nicht um.
+- Ralle: flieht erst bei 70, ruft alle 7–13 s aus dem Gras (Note über der Nacht).
+- Lemur: schläft oben, erst der zweite Krach holt ihn herunter; unten sitzt er 15 s.
+- Papageien: schlafen im Baum, kein Alarm, kein Vorspielen, nur der Geduldsweg (Erklärung dann ohne Vorspielen).
+- Flusspferd: sieht Bewegung erst ab ×0,8, treibt nur 2–4 s, grast 20 s (öfter und länger an Land; die Weide liegt noch nicht weiter weg).
+- Makaken: schlafen in ihren Palmen und klauen nichts; Platz-Makaken gibt es nachts nicht.
+- Crew-Bonus Wetterfest gilt nur bei Regen oder Nebel, nicht nachts.
+
 ### Reihenfolge (Vorschlag)
 1. **Ebenholzwald + Riesenlemur:** baut nur auf dem Krach-System auf und braucht kein neues Gelände außer Laub und niedrigen Plätzen.
 2. **Breitschnabelpapagei** (Wald, Vulkan): Alarm und Nachplappern, macht das Krach-System zur Kettenreaktion.
 3. **Fluss & Mangrove + Zwergflusspferd:** Der Fluss im Baukasten, Schilf und Trampelpfade sind der größte Umbau.
-4. **Tageszeit und Wetter für alle:** Nacht (Licht, Laterne), Regen, Nebel und die Tabelle oben. Das geht erst zuletzt, wenn alle acht Verhaltensweisen stehen.
-5. **Spurenscanner** zusammen mit Schritt 3 oder 4.
+4. **Tageszeit und Wetter für alle:** Nacht (Lichtkreis um die Antenne), Regen, Nebel und die Tabelle oben. Das geht erst zuletzt, wenn alle acht Verhaltensweisen stehen.
+5. ~~**Spurenscanner** zusammen mit Schritt 3 oder 4.~~ (gestrichen)
 6. **Testrunde:** Durchläufe mit ausgewürfelten Lichtungen. Wo ist es zu viel, wo zu wenig?
+
+
+## 6d. Biom 2: Eiszeit (Plan vom 9. Dezember 2026, Andre)
+
+Ersetzt die alte Eiszeit-Liste in 6. Farben: Weiß, Eisblau, Steppengelb, flaches graues Licht (6a). Noch nichts gebaut.
+
+### 6d.1 Werkzeuge: Es bleibt bei zweien (entschieden)
+- **Nur Futterbeutel und Leise-Sohlen.** Sie tragen schon die Inseln und reichen auch für die Eiszeit. Locktuch, Traumlicht/Laterne und Spurenscanner kommen vorerst nicht (in 5.4 nur noch Ideen); ob die Laterne in Australien kommt (Nacht, Schlafende), entscheiden wir dort.
+- **Das Neue der Eiszeit ist das Gelände, nicht ein Werkzeug:** Spuren im Schnee zeigen von selbst, wohin ein Tier gelaufen ist (kein Scanner nötig), Eisschollen lassen sich schieben, Harsch knirscht.
+- **Begleiter sind nie der Schlüssel:** Der Begleiter ist für den ganzen Durchlauf fest (4.9). Eine Art darf deshalb höchstens auf *beide* Begleiter gleich reagieren, und es braucht immer einen Weg ohne Begleiter.
+- **Futter im Beutel passt zur Karte** (5.4): Gras (Steppe, Tal), Beeren (Wald, Höhlenberg), Fisch (Küste).
+
+### 6d.2 Die acht Arten
+Mammut ist Pflicht (zu ikonisch, Andre). Der Steppenbison ist gestrichen, weil er dasselbe täte wie das Mammut (Herde, Futterspur, Steppe). Viele Hürden sind aus dem Zoo übernommen (Quelle steht dabei), aber keine ist eine Kopie: Die Rentiere funktionieren nur, weil sie schneller sind als man selbst; das langsame Mammut bekommt deshalb nicht ihren Pfad (Andre). „Mit jedem Mal mutiger“ (Okapi) hat schon die Rotralle.
+
+| Art | Größe | Hürde / Verhalten | Werkzeug | ohne Werkzeug | Vorbild im Zoo |
+|---|---|---|---|---|---|
+| **Mammut** | groß (3–4 Plätze) | Herde. Läuft Ivy hinein, bilden sie den **Kreis** (Stoßzähne nach außen, Junge in der Mitte, Trompeten): dann geht nichts. Eine Futterspur zieht eins aus der Herde; frisst es weit genug von den anderen entfernt, ist es bereit. Mit dem Rüssel greift es Gras schon aus Abstand, die Portionen dürfen weiter auseinanderliegen. **Familie:** Ist es eine Mutter, läuft ihr Junges hinterher und kommt mit (Bonus, kein Muss). | Futter (Gras) | offen | Wildschwein (Bache mit Frischlingen) |
+| **Wollnashorn** | groß | Kommt man zu nah, senkt es den Kopf und scharrt (Ansage), dann stürmt es kurz los, an Ivy vorbei (nie umrennen), danach steht es schnaufend da = bereit. Mit Futter frisst es ruhig = bereit, ohne Sturm. Entscheidung: sanft mit Futter, oder schnell provozieren, aber der Sturm ist Krach (6d.3). | Futter (Gras) | provozieren, warten, bis es schnauft | – |
+| **Höhlenbär** | groß | Liegt bei seiner Höhle. Futter hinlegen und zurückgehen: Er frisst eine Weile; kommt man in seinen Ring, hört er auf. Satt rollt er sich ein und schläft = bereit, dann hingehen. | Futter (Beeren) | offen | Eisbär |
+| **Riesenhirsch** | groß | sehr scheu, flieht früh; Geweih 3,5 m | Leise-Sohlen | offen | – |
+| **Säbelzahnkatze** | mittel | Man sieht sie nicht gleich, aber ihre **Pfotenspuren im Schnee**. Sie führen zu einem Felsen, auf dem sie döst. Anschleichen. Generalist (4 Karten), wie der Flughund auf den Inseln. | Leise-Sohlen | den Spuren folgen, langsam nähern (offen: wie nah ohne Sohlen) | Schneeleopard |
+| **Riesenbiber** | mittel | Seine Burg hat mehrere **Eislöcher**. Kommt man nah, taucht er ab und an einem anderen Loch wieder auf. Eisschollen auf die Löcher schieben, bis nur eins offen ist, dort warten. Kein Reaktionstest. | – | ja (das ist der Weg) | Schneehase (Bau mit Löchern) |
+| **Höhlenlöwen-Junges** | klein | Duckt sich in einen Felsspalt. **Verspielt:** Kommt der Begleiter vorbei, springt es heraus und spielt (jagt den Papagei, balgt mit dem Hund) = bereit. Wirkt bei beiden Begleitern gleich. | – | still in Sichtweite stehen, irgendwann schaut es heraus und kommt | – |
+| **Riesenalk** | klein | Kolonie auf Felsen am Wasser. Ein **Wächter** schaut in eine Richtung und dreht sich ab und zu (Ansage). Wer in seinen Blick läuft, vor dem springt die Kolonie ins Meer (kommt nach einer Weile zurück). Von hinten anschleichen. Sohlen: Im Rücken darf man näher, ohne dass der knirschende Kies ihn umdrehen lässt. | Leise-Sohlen | ja, von hinten | Erdmännchen (Wächter), Pinguin |
+
+Gruppen: 6 Säugetiere, 1 Vogel (Alk); ein zweiter Vogel wäre schön (offen, Reserve unten). Größen: 2 klein, 2 mittel, 4 groß.
+
+**Reserve:** Elasmotherium („Sibirisches Einhorn“, ein Nashorn mit einem einzigen meterlangen Horn; Ersatz fürs Wollnashorn, nicht zusätzlich), Höhlenhyäne (Rudel, würde Futter klauen: nein, siehe 6c „keine neue Art klaut Futter“), Schreckwolf (zu nah am Beutelwolf), Stellersche Seekuh (braucht eine Kelpwald-Karte).
+
+### 6d.3 Wechselwirkungen (entschieden)
+Läuft über die fünf Signale (6c) und **ein neues: Raubtier.**
+- **Raubtier:** Die Säbelzahnkatze (wild auf der Pirsch oder in der Schlange) wird gesehen und gerochen, nicht gehört. Leise-Sohlen helfen nicht, nur Abstand. Das macht die Reihenfolge spannend: zuerst geholt, scheucht sie in der Schlange alle Beutetiere; zuletzt geholt, pirscht sie auf der Lichtung herum.
+
+**Alarmbereitschaft statt Flucht (Andre):** In der Eiszeit erschrecken Tiere in zwei Stufen.
+1. **Ruhig:** die Hürde gilt wie sonst.
+2. **Alarmbereit:** ein Auslöser (Tabelle unten) setzt das Tier in seine Alarm-Pose. Solange ist es nicht zu holen; ein Ring läuft ab wie bei der Schildkröte im Panzer, danach beruhigt es sich. **Das kostet nur Zeit, nicht den sanften Fang.**
+3. **Flucht:** Erst wer einem alarmbereiten Tier trotzdem zu nahe kommt, verscheucht es (Wollnashorn: stürmt los). Erst das kostet den sanften Fang.
+
+So sieht man den Fehler kommen, bevor er etwas kostet. Ob die Inseltiere später auch eine Alarmstufe bekommen, ist offen.
+
+| Art | Alarm-Pose |
+|---|---|
+| Mammut | Kreis: Stoßzähne nach außen, Junge in der Mitte, trompetet |
+| Wollnashorn | Kopf gesenkt, scharrt; kommt man näher, stürmt es |
+| Riesenhirsch | Kopf hoch, Geweih aufgestellt, stampft |
+| Riesenbiber | richtet sich am Eisloch auf, bereit abzutauchen |
+| Riesenalk | Kolonie rückt zusammen, alle schauen zur Gefahr: jetzt sind alle Wächter, von hinten geht es nicht mehr |
+| Höhlenbär | wacht auf, richtet sich brummend auf |
+| Löwen-Junges | duckt sich tiefer in den Spalt, nur die Augen schauen heraus |
+| Säbelzahnkatze | Ohren angelegt, faucht |
+
+**Wer wen alarmiert:**
+
+| Auslöser | Signal | Wer reagiert |
+|---|---|---|
+| Wollnashorn stürmt (auch provoziert) | Krach + Schneewolke | Riesenhirsch, Mammuts (Kreis) |
+| Mammuts bilden den Kreis | Trompeten = Krach, große Reichweite | Wollnashorn (scharrt, stürmt bei Nähe), Riesenhirsch, alle anderen in Reichweite. Die Mammuts sind die **Alarmanlage der Steppe** (wie die Papageien auf den Inseln). Nashorn und Mammut schaukeln sich gegenseitig hoch; die Sperrzeit (6c) verhindert die Endlosschleife. |
+| Riesenbiber erschrickt | Schwanzklatscher aufs Wasser, taucht ab = Krach | Riesenhirsch, Riesenalke |
+| Säbelzahnkatze in der Nähe | Raubtier | Riesenhirsch, Riesenalke, Biber, Mammuts (Kreis) |
+| Löwen-Junges in der Schlange | laut (maunzt, tapst) | weckt den satt schlafenden Höhlenbär: erst den Bären holen, dann das Junge |
+
+**Tiere helfen (nicht alles ist Stören):**
+- **Mammut-Pfade:** Harsch knirscht wie das Geröll auf dem Vulkan. Wo die Herde gelaufen ist, ist er festgetrampelt und still: In Mammut-Spuren schleicht Ivy auch ohne Sohlen.
+- **Biber-Damm:** Hinter dem Damm friert der Bach zu, eine Eisbrücke führt auf die andere Seite.
+
+**In der Schlange (3b.13):** laut: Mammut, Wollnashorn, Löwen-Junges, Riesenalk (gackert). Scheu: Riesenhirsch, Riesenbiber. Eigene Rolle: Säbelzahnkatze (Raubtier), Höhlenbär (scheu nur, solange er schläft).
+
+### 6d.4 Kartentypen (Vorschlag, 5 wie die Inseln)
+
+| Kartentyp | Landschaft | Gelände-Merkmale |
+|---|---|---|
+| **Mammutsteppe** | weite steppengelbe Ebene, Schneeflecken, Findlinge, Zwergweiden, Mammut-Trampelpfade | Harsch (knirscht), stille Mammut-Pfade, Felsspalten in Findlingsgruppen |
+| **Nadelwald & Bach** (Taiga) | Lärchen und Fichten, Lichtungen, zugefrorener Bach mit Biberburg und Damm, Beerensträucher | Eislöcher und Schollen, Eisbrücke hinter dem Damm, Schnee unter Bäumen (Spuren) |
+| **Höhlenberg** | Felsterrassen mit Rampen (Höhenstufe), Höhleneingänge, Geröllhalden, Beerenhänge | Höhlen (Bär), Felsspalten (Löwen-Junges), Geröll (knirscht), Plateaus |
+| **Gletscherküste** | blauweiße Gletscherzunge, Kiesstrand, Vogelfelsen, Eisschollen im Meer, Bachmündung | Vogelfelsen mit Wächter-Kolonie, knirschender Kies, Eislöcher an der Mündung |
+| **Schmelzwassertal** | breites Tal mit verzweigten Bächen, Kiesbänken, Wollgras, kleinen Seen, Nebel am Morgen | viele flache Bäche und Eislöcher, Harsch auf den Bänken, Mammut-Tränken |
+
+**Wer lebt wo** (je Lichtung werden wie auf den Inseln 2 Arten mit 4–6 Tieren ausgewürfelt, 4.1):
+
+| Art | Steppe | Wald | Höhlenberg | Küste | Tal |
+|---|---|---|---|---|---|
+| Mammut | ✓ | | | | ✓ |
+| Wollnashorn | ✓ | | ✓ | ✓ | |
+| Höhlenbär | | ✓ | ✓ | | |
+| Riesenhirsch | | ✓ | | | ✓ |
+| Säbelzahnkatze | ✓ | ✓ | ✓ | | ✓ |
+| Riesenbiber | | ✓ | | ✓ | ✓ |
+| Höhlenlöwen-Junges | ✓ | | ✓ | | |
+| Riesenalk | | | | ✓ | |
+
+Jede Karte hat 3–4 Arten zur Auswahl, jede Art außer dem Alk lebt auf mindestens 2 Karten (Grundsatz „möglichst viele Kombinationen“, 6b). Der Alk ist der Spezialist der Küste.
+
+Tageszeit und Wetter: siehe 6d.5.
+
+### 6d.5 Wetter und Tageszeit (entschieden 9. Dezember 2026, Andre)
+**Kein Regen in der Eiszeit, dafür Schnee.** Wie überall: Wetter verändert nur Verhalten, Radien und Zeiten, es entscheidet nie, ob ein Tier da ist (5.6).
+
+| Wetter | Karten | Allgemein |
+|---|---|---|
+| **Klar** (normal) | alle | wie gewohnt |
+| **Schneefall** | Steppe, Wald, Höhlenberg, Tal | **leiser:** Krach reicht halb so weit (wie Regen auf den Inseln); **Neuschnee deckt den Harsch zu**, er knirscht nicht mehr; **Futter duftet weniger weit** (eingeschneit); Spuren verwehen, nur frische sind zu sehen |
+| **Nebel** | Tal, Küste, Wald | wie auf den Inseln: Tiere nur als Umrisse, scheue sehen Ivy später |
+| **Klarer Frost** | Steppe, Küste, Höhlenberg | **lauter:** Krach reicht weiter, Harsch knirscht lauter; **Atemwolken** steigen über Tieren hinter Felsen auf und verraten sie |
+| **Nacht** (Polarlicht) | alle | Licht nur um Ivy; Beutetiere ruhiger, Raubtiere aktiver |
+
+| Art | Schneefall | Nebel | Klarer Frost | Nacht |
+|---|---|---|---|---|
+| **Mammut** | Gras knapp: Futter lockt schneller aus der Herde; Herde dicht, Rücken zum Wind | eins trompetet alle paar Sekunden (so findet man sie) | hört Ivy früher, Kreis kommt schneller | schläft im Stehen, Kreis und Futterspur wirken langsamer |
+| **Wollnashorn** | Tiefschnee bremst: stürmt kürzer, Krach reicht weniger weit | sieht Ivy spät, stürmt aus kürzerem Abstand, Ansage kürzer | scharrt länger, Ansage deutlicher | döst, Ansage länger |
+| **Höhlenbär** | müde, schläft schneller ein, Ring kleiner | – | wacht leichter auf | schläft fest: ein Löwen-Junges in der Schlange weckt ihn nicht |
+| **Riesenhirsch** | sieht im Schneetreiben schlecht, flieht später | flieht später | hört alles, flieht früher (Sohlen wichtiger) | kommt zum Grasen ins Offene |
+| **Säbelzahnkatze** | **schwerer:** Spuren verwehen, nur das letzte Stück ist frisch; döst dafür länger | pirscht näher, Raubtier-Reichweite kleiner | Atemwolke verrät den Felsen | **schwerer:** pirscht zwischen den Felsen statt zu dösen; Spuren immer frisch |
+| **Riesenbiber** | **leichter:** Eislöcher frieren von selbst zu | – | Löcher frieren zu, aber er bricht neue auf | sitzt öfter draußen am Ufer und nagt |
+| **Höhlenlöwen-Junges** | schnappt nach Flocken, schaut öfter heraus (Geduldsweg schneller) | – | bleibt tiefer im Spalt | Augen leuchten im Spalt (leichter zu finden) |
+| **Riesenalk** | Kolonie rückt zusammen, Wächter schaut in den Wind und dreht sich seltener | Wächter sieht nur nah | hört den Kies weiter | Wächter döst ab und zu ein (Augen zu = sicheres Fenster) |
+
+**Charakter:** Schneefall ist das gemütliche Wetter (leise, weich, mehrere Arten leichter; schwerer nur Säbelzahnkatze und Futter). Klarer Frost ist das Gegenstück (laut, alle hören gut, dafür verraten Atemwolken die Verstecke). Die Nacht dreht die Raubtier-Seite um (Beute ruhig, Säbelzahnkatze wach).
+
+**Aussehen:** Schneefall mit Flocken und einer dünnen weißen Schicht auf Tieren und Felsen; Frost mit hartem Licht, glitzernden Eiskristallen und Atemwolken bei allen Tieren; Nacht mit grünem Polarlicht am Himmel.
+
+### 6d.6 Winterkleidung (entschieden 9. Dezember 2026, Andre; Aussehen noch offen)
+**Ivy und die Crew tragen in der Eiszeit dicke Winterkleidung.**
+- **Wann:** auf allen Eiszeit-Lichtungen und an Bord der Arche während eines Eiszeit-Durchlaufs (Forscher an Deck, am Kartentisch, beim Ankommen). In der Zuflucht (Gegenwart) normale Kleidung; Prof. Noah bleibt dort und zieht sich nicht um.
+- **Ivy bleibt erkennbar** (Vorschlag): Parka in Ocker statt der Weste (gleiche Farbe), Kapuze mit Fellrand oder Strickmütze, der Pferdeschwanz mit Korallen-Gummi schaut heraus, **Fliegerbrille** oben auf Mütze oder Kapuze, türkiser Schal (statt des türkisen Shirts), gefütterte Schneestiefel, Fäustlinge. Der **Rucksack mit Antenne** sitzt über dem Parka. Werkzeuge bleiben sichtbar (Futterbeutel in der Hand, Leise-Sohlen als Filzschuhe über den Stiefeln).
+- **Crew:** jeder Forscher-Look (rA–rF, `src/looks.js`) bekommt eine Winterfassung in seiner Hauptfarbe (Parka/Mantel, Mütze, Schal), damit man ihn wiedererkennt. Auch die Porträts bekommen eine Winterfassung.
+- **Vorgehen:** erst 4 Entwürfe für Ivy als Bild, Andre wählt; dann Bewegungen (Stehen, Laufen, alle Richtungen); dann die Crew.
+
+### 6d.7 Endling: das letzte Mammut (Vorschlag)
+Ersetzt die Mammut-Matriarchin in 4.8 (deren Herde haben jetzt die normalen Mammuts).
+- **Geschichte:** Die letzten Mammuts lebten auf der **Wrangelinsel** im Nordpolarmeer, noch etwa 4000 Jahre nach der Eiszeit, als in Ägypten schon die Pyramiden standen.
+- **Allein statt Herde:** Normale Mammuts trifft man immer in der Gruppe; das letzte ist eine alte Kuh, die allein über die Insel zieht. Gerade der Unterschied zur Herde macht es besonders.
+- **Aussehen:** sehr alt, graubraun bis silbrig, riesige eingerollte Stoßzähne, einer abgebrochen. Nicht weiß (das bleibt die seltene Variante der normalen Mammuts).
+- **Karte:** eigene Karte wie Madagaskar beim Elefantenvogel: kahle Tundra-Insel, Treibeis, Spätsommer, Nebel.
+- **Phasen (Idee):** 1 folgen: Sie zieht zu Orten ihrer früheren Herde (alte Knochen, Kratzspuren) und bleibt dort stehen. 2 Vertrauen: Sie trompetet, niemand antwortet; Ivy antwortet mit dem Rekorder, sie wendet sich ihr zu. 3 Sie bleibt selbst draußen (wie der Elefantenvogel) und gibt Ivy etwas mit (ein letztes Junges oder ein Haarbüschel).
 
 
 ## 7. Die Zuflucht (Gegenwart)
@@ -1370,7 +1514,7 @@ Pro Lichtung werden Tageszeit und Wetter ausgewürfelt (meist Tag, etwa jede vie
   Seltene und epische Varianten haben eine eigene Szene. Dazu ein paar ohne Tier: Forscher zeigen einander Fotos, diskutieren vor einem Habitat, tragen Kisten ins Labor.
 - **Fester Vorrat:** Nach jeder Expedition kann **jedes Tier einmal Wissen bringen** (normal 1, selten 3, episch 6; Fachgebiet passt doppelt; glückliches Tier +1). Diese Szenen laufen live ab, wenn man da ist. Bricht man vorher auf, wird der Rest bei der nächsten Rückkehr gutgeschrieben (ein Notizbuch-Stapel im Labor). **Zusehen ist schön, aber nie Pflicht.**
 - Ist der Vorrat aufgebraucht, wuseln die Forscher weiter (Szenen ohne Zettel), die Zuflucht bleibt lebendig.
-- **Später, mit dem Event-System (siehe unten): „Komm schnell!“** Ein paar Mal je Rückkehr (Schätzwert 2–3) wird eine Szene zu einem besonderen Moment: Der Forscher winkt Ivy heran (Ausrufezeichen über dem Kopf, Pfeil am Rand, wenn weit weg). Kommt Ivy rechtzeitig (etwa 30 Sekunden, großzügig), sieht sie etwas Seltenes, macht selbst ein Foto fürs Tierbuch und es gibt einen Extra-Schub Wissen. Verpasst man ihn, ist nichts verloren, der normale Zettel kommt trotzdem. Die Zahl ist begrenzt, also lohnt langes Herumstehen nicht.
+- **Später, mit dem Event-System (siehe unten): „Komm schnell!“** Ein paar Mal je Rückkehr (Schätzwert 2–3) wird eine Szene zu einem besonderen Moment: Der Forscher winkt Ivy heran (Ausrufezeichen über dem Kopf, Pfeil am Rand, wenn weit weg). Kommt Ivy rechtzeitig (etwa 30 Sekunden, großzügig), sieht sie etwas Seltenes, ~~macht selbst ein Foto fürs Tierbuch~~ (keine Fotos im Tierbuch, 7b) und es gibt einen Extra-Schub Wissen. Verpasst man ihn, ist nichts verloren, der normale Zettel kommt trotzdem. Die Zahl ist begrenzt, also lohnt langes Herumstehen nicht.
 - So belohnt Zeit in der Zuflucht etwas, ohne dass man warten muss: Wer gleich weiterwill, bekommt fast alles; wer herumläuft, sieht die Szenen und holt die Extra-Momente.
 
 **Die Tierpflegerin (entschieden, Andre, 6. Dezember 2026):** Wie im Zoo läuft eine Tierpflegerin mit Futtereimer durch die Habitate und füttert. **Die Tiere flippen aus, wenn sie sie schon von Weitem sehen:** laufen zum Zaun oder zu ihr hin, hüpfen, rufen, drängeln (Dodos watscheln im Pulk, der Papagei kreischt, das Flusspferd reißt das Maul auf). Reines Leben in der Welt, wie `KeeperFeeder` im Zoo. Vorschläge: Sie ruft benannte Tiere beim Namen; gefütterte Tiere sind danach glücklich (beim Studieren +1). Eine Figur, kein NPC zum Ansprechen (keine Menüs), Name und Aussehen offen.
@@ -1394,7 +1538,7 @@ Pro Lichtung werden Tageszeit und Wetter ausgewürfelt (meist Tag, etwa jede vie
 - Die Forscher auf der Arche zählen in der Zuflucht genauso mit.
 
 **Vorschlag: der Grund, mit den Tieren etwas zu machen: Entdeckungen**
-- Jede Art hat **3 Entdeckungen**, eine je Handlung: **streicheln, füttern, spielen**. Sie passieren nur, wenn Ivy das selbst mit einem Tier macht. Ein Forscher in der Nähe ruft „Hast du das gesehen?!“ und macht ein Foto. Dafür gibt es einen **großen Schub Wissen** (Schätzwert 10, Fachgebiet passt: 20) und eine neue Seite mit Foto im Tierbuch.
+- Jede Art hat **3 Entdeckungen**, eine je Handlung: **streicheln, füttern, spielen**. Sie passieren nur, wenn Ivy das selbst mit einem Tier macht. Ein Forscher in der Nähe ruft „Hast du das gesehen?!“ und macht ein Foto. Dafür gibt es einen **großen Schub Wissen** (Schätzwert 10, Fachgebiet passt: 20) ~~und eine neue Seite mit Foto im Tierbuch~~ (keine Fotos im Tierbuch, 7b).
 - **Freundschaft öffnet die Entdeckungen nacheinander:** Stufe 1 die beim Streicheln, Stufe 2 beim Füttern, Stufe 3 beim Spielen. Freundschaft wächst durch dieselben Handlungen (wie im Zoo). Die Nebeneigenschaft *Zutraulich* bekommt damit einen echten Sinn.
 - **Bedürfnis-Blasen wie im Zoo:** Ab und zu wünscht sich ein Tier etwas (Streicheln, Futter, Spielzeug). Erfüllt man es, ist es glücklich (mehr Wissen beim Studieren, siehe oben) und die Freundschaft wächst.
 - Seltene und epische Varianten haben **eine Entdeckung mehr** (besonderes Verhalten, passt zu ihrem Charakter aus 5.9).
@@ -1444,6 +1588,11 @@ Pro Lichtung werden Tageszeit und Wetter ausgewürfelt (meist Tag, etwa jede vie
 6. Streicheln, füttern, spielen, Bedürfnisse, Entdeckungen.
 7. Später: Events und Mini-Aufgaben zwischen den Durchläufen (mit „Komm schnell!“).
 
+### 7.0b Freundschaftsstufen (gewünscht 9. Dezember 2026, Andre; noch nicht gebaut)
+- Tiere in der Zuflucht bekommen **Freundschaftsstufen nach dem Vorbild von My Little Zoo** (dort: Punkte durch Streicheln und Füttern, Pause zwischen den Besuchen, Fortschrittsbalken am Namensschild, Stufen 1–4 mit bestem Freund; Desktop/Henrik Spiel/docs/plan-freundschaft.md).
+- Freundschaft wächst durch das, was Ivy mit den Tieren schon tut: streicheln, füttern, spielen, Bedürfnis-Blasen erfüllen.
+- **Was die Stufen bringen, ist noch offen.** Ideen aus diesem Plan, nicht entschieden: Entdeckungen nacheinander öffnen (7.0), Benennen erst ab einer Stufe, *Zutraulich* lässt Freundschaft schneller wachsen (3b.3), Events „Freundschaftsstufe erreicht“ (7.0).
+
 ### 7.1 Gestalten (Stand 3. Dezember 2026)
 Die Zuflucht ist auch ein Ort, an dem man sich kreativ ausleben kann.
 
@@ -1485,7 +1634,7 @@ Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
 | Pflanzenstelle | ausgraben | Ableger | seltener Ableger | Urzeitpflanze |
 
 - Pro Lichtung nur wenige Fundstellen (etwa 3–5), sie kommen nicht nach. Das Schild der Lichtung zeigt grob, was es dort gibt.
-- **Fundstücke aus der Geschichte** (Vorschlag): Logbuchseite über Dodos, verlorener Kompass eines Seefahrers. Sie kommen ins Tierbuch oder in Ivys Baumhaus und erzählen die Geschichte sanft weiter.
+- **Fundstücke aus der Geschichte** (Vorschlag): Logbuchseite über Dodos, verlorener Kompass eines Seefahrers. Sie kommen ~~ins Tierbuch oder~~ in Ivys Baumhaus (keine Geschichte im Tierbuch, 7b) und erzählen die Geschichte sanft weiter.
 
 ~~**Baumaterial (entschieden):**~~ **Gestrichen (6. Dezember 2026, Andre).** ~~passt zum Biom (Ebenholz, Korallenkalk, Basalt, Treibholz, Muscheln; später Mammut-Elfenbein). Daraus wird Deko im Stil der Epoche. Kommt in den Rucksack, belegt keinen Laderaum.~~ Fundstellen bringen stattdessen Bernstein, Samen und Fundstücke.
 
@@ -1501,6 +1650,38 @@ Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
 
 ---
 
+## 7b. Das Tierbuch (entschieden 9. Dezember 2026, Andre; gebaut 9. Dezember 2026, nicht committet)
+
+**Im Spiel:** `src/ui/book.js` (Knopf unten links neben dem Vollbild-Knopf, Taste I, die laufenden Szenen pausieren), Daten in `coll.book` (`src/collection.js`: `bookFound`, `bookCall`, `bookTool`, `bookClue`; `syncBook` zählt beim Laden mindestens die vorhandenen Tiere, auch die der Test-Schalter). Gesehen = Art im Bild und näher als 420 px; ein Werkzeug gilt als ausprobiert, wenn beim Benutzen eine wilde Tierart näher als 320 px ist; was wirkt, steht in `TOOL_WORKS` (wie in ClearingScene programmiert: Futter bei Dodo, Schildkröte, Flughund; Sohlen bei Schildkröte, Skink, Ralle, Lemur; Papagei und Zwergflusspferd keins). Je Art 5 Varianten (normal, 2 selten, 2 episch), Vollständigkeit 9 Punkte. Rote Punkte am Knopf und an den Reitern, „Neu“ an den Karten. Endling-Seite: Bild als Schatten bis zum ersten Ei, die 3 Hinweise mit ihrer Funkzeile, Eier heimgebracht, Ruf, Fakt.
+
+
+Vorbild ist das Tierbuch im Zoo (Reiter, Karten je Art, Neues leuchtet und steht vorne, Filter). Der Unterschied: In Unextinct kann man **unendlich viele Tiere** haben. Darum zeigt das Tierbuch **die Sammlung und wie vollständig sie ist**, keine Liste einzelner Tiere. Einzelne Tiere (ansehen, benennen, abgeben) gibt es nur an der Holo-Tafel ihrer Art.
+
+**Öffnen:** ein Tierbuch-Knopf **überall** (Lichtung, Arche, Zuflucht), dazu die Taste I wie im Zoo.
+
+**Reiter:**
+1. **Arten:** eine Karte je Art, Filter nach Biom. Oben die Summe: „7 von 8 Arten · 18 von 24 Varianten · 1 von 1 Endling“.
+2. **Rufe:** alle aufgenommenen Rufe zum Anhören (5.2). Ein einmal aufgenommener Ruf bleibt im Buch, auch wenn er im nächsten Durchlauf neu aufgenommen werden muss.
+3. **Endlinge:** eine Seite je Endling, solange er fehlt nur der Umriss. Darauf die 3 Hinweise als Bilder, seine Funkzeilen, die Variante und die Stufe der Erinnerungsstücke (4.8).
+
+**Die Karte einer Art:**
+- Bild, Name, Biom. Noch nicht gefundene Arten als Schatten mit „?“.
+- **Zahlen nur zusammengefasst:** gerettet insgesamt und je Variante (×19, ×4, –).
+- **Varianten** als 3 Umrisse in den Raritätsfarben (grün, blau, lila), gefüllt ab dem ersten Fang (5.9).
+- **Ruf:** „anhören“, sobald einmal aufgenommen.
+- **Wirkt:** die Werkzeuge und Lockmittel, die bei dieser Art wirken. Sie erscheinen erst, wenn man sie an der Art ausprobiert hat, auch das falsche Werkzeug füllt das Buch (5.4).
+- **Name** des benannten Tiers (es gibt nur eins je Art, 7.0).
+- **Fakt:** ein echter Fakt in ein paar Sätzen (die langen Texte, die beim Fang im Funk keinen Platz haben, Abschnitt 2).
+- **Vollständigkeit** als Punkte oben rechts (z. B. 4/5): Art gefunden, Ruf aufgenommen, jede Variante einmal, alle wirksamen Werkzeuge entdeckt. **Die Zahl der Tiere zählt nicht mit**, sonst wird eine Art nie fertig. Ist eine Art vollständig, bekommt die Karte einen grünen Rahmen.
+
+**Bewusst nicht im Tierbuch:**
+- keine Liste einzelner Tiere (Holo-Tafel)
+- keine Fotos (auch nicht von Entdeckungen oder „Komm schnell!“)
+- keine Geschichte (Zeitungsseiten, Fundstücke, Zeichnungen des Professors)
+- keine Statistik (abgegebene Tiere, Ansehen, Wissen), keine Aufgaben, keine Trophäen
+
+---
+
 ## 8. Der Einstieg (ohne lange Erklärungen)
 
 **Grundsatz:** Zeigen statt erzählen. Spielen nach 10 Sekunden.
@@ -1511,7 +1692,7 @@ Die Lichtungen sollen mehr bieten als Tiere und Endling-Hinweise.
 4. Ruf aufnehmen, Dodos zum Aufzug führen, hochfahren.
 5. ~~**Von der Reling sieht man**, wie das Feuer die Lichtung erreicht, auf der man gerade noch stand. Dieser eine Blick erklärt das ganze Spielprinzip.~~ (gestrichen)
 6. In der Zuflucht ziehen die Dodos ein, die Energieanzeige am Rucksack füllt sich, und der Hebel für die nächste Reise leuchtet.
-7. Die Geschichte kommt später in kleinen Stücken: Fotos im Tierbuch, eine Zeitungsseite „Dodo ausgestorben“, Zeichnungen des Professors.
+7. Die Geschichte kommt später in kleinen Stücken: ~~Fotos im Tierbuch~~ (7b), eine Zeitungsseite „Dodo ausgestorben“, Zeichnungen des Professors.
 
 ---
 
@@ -1575,6 +1756,33 @@ Unextinct muss sich noch mehr erst entfalten als der Zoo. Die Systeme müssen in
 - Beschreibung in einem Satz, z. B. *„A cozy animal-rescue adventure with roguelite expeditions through time.“*
 - Tags: Animals, Collecting, Exploration, Roguelite (vor dem Einreichen gegen die aktuelle Liste von CrazyGames prüfen).
 - **Titelbild und Video zeigen das spätere Spiel** (Arche, Zeitsprung, Endling, Zuflucht), damit die Erwartung schon vor dem Klick stimmt.
+
+---
+
+## 8c. Tutorial: der erste Lauf (Plan vom 9. Dezember 2026, Andre: „ganz gut“)
+
+Erst das Staunen, dann eine Handlung nach der anderen, jedes System erst, wenn man es braucht. Der erste Lauf ist das Tutorial und endet nach ca. 6–8 Minuten in der Zuflucht. Jede Phase ist ein eigener Messpunkt im Trichter (8b.3). Ersetzt die Abfolge in 8, wo sie sich widersprechen.
+
+1. **Kaltstart (0–10 s):** Logo mit Tier, „Play“. Die Arche bricht aus dem Zeitwirbel über der Insel, Ivy wird herabgelassen. Kein Text.
+2. **Erste Rettung, garantiert (10–40 s):** Gleich nach der Landung funkt Prof. Noah einmal: **„Der Zeitsprung hat geklappt, Ivy! Jetzt kann es losgehen.“** (damit klar ist, dass das eine Zeitreise war). Ein Dodo steht direkt neben dem Landeplatz. Nur zwei Dinge lernen: laufen und Ruf aufnehmen (Knopf leuchtet). Er folgt sofort, Aufzug, hoch, Funken in den Tank. Scheitern unmöglich.
+3. **Rest der ersten Lichtung (1–3 min):** Jedes weitere Tier bringt genau eine neue Sache (etwas scheues Tier: langsam nähern; glitzernder Erdhügel: graben, Bernstein). Hilfe in Stufen, wenn man ~20 s festhängt: erst pulsierender Hinweis, dann kommt das Tier selbst näher.
+4. **Reling und erste Wahl (3–5 min):** Zwei feste Karten, beide gut. Erst jetzt rückt der Tank ins Bild (Sprung kostet Energie). Zweite, kleine Lichtung.
+5. **Heimkehr als Höhepunkt (5–7 min):** Tank bewusst leer (Tank im ersten Lauf knapp). Zeitsprung zurück, „Present Day“, der Berg öffnet sich, Plattform senkt sich, die Tiere ziehen ein. Nebenbei sichtbar, was kommt: gesperrte Türen, dunkle Biome am Holo-Globus, Umriss des Elefantenvogels.
+6. **Eine Sache in der Zuflucht (7–8 min):** Ein Forscher des Startteams studiert ein Tier → Wissen → erste Erfindung von Q (z. B. größerer Tank): „Beim nächsten Mal kommst du weiter.“ Der Felsvorsprung leuchtet. Tutorial vorbei, wenn der Spieler den zweiten Lauf selbst startet.
+7. **Danach Lauf für Lauf:** Lauf 2 die erste Hinweis-Karte (Spur); Begleiterwahl, Biom-Wahl (nach Wissen), Partner-Zufluchten nach und nach; nach drei Hinweisen der Endling als erster großer Meilenstein.
+
+**Durchgehend:** keine Texttafeln, Funk nur als Bildblasen (bis auf den einen Satz in 2). „Neues Spiel“ startet das Tutorial immer, wer schon gespielt hat, kann es überspringen.
+
+### 8c.1 Startteam und erster Brief (entschieden 9. Dezember 2026, Andre)
+Problem: Neue Spieler behalten ihre Tiere (die ersten sind alle neu). Kämen Forscher nur übers Abgeben (3b.10), startet der Kreislauf nicht: keine Forscher in der Zuflucht, kein Wissen, keine Atmosphäre.
+- **Startteam: 2 Forscher** aus Noahs altem Team leben schon beim ersten Ankommen in der Zuflucht (zusammen mit Hilde). Nicht erzählt, sie sind einfach da und arbeiten.
+- Sie studieren die **behaltenen** Tiere und machen Wissen, ganz ohne Abgeben. Schwach (1–2 Punkte), damit Bewerber ein Ziel bleiben.
+- **Nur Zuflucht, keine Crew:** Das Startteam fährt nie mit. Auf der Arche sitzen nur selbst eingestellte Forscher (aus Briefen).
+- **Abgeben erst einführen, wenn es nichts kostet:** Nach Lauf 2–3 (doppelte normale Tiere) markiert die Rückkehr-Tafel einmalig „Doppelte abgeben“.
+- **Die erste Abgabe bringt sofort den ersten Brief**, egal wie viel Ansehen. Dazu die Zeitungsseite „Lebender Dodo in Mauritius!“ (die Weltsensation aus 3b.10), dann hängt der Brief an der Pinnwand. Ab dem zweiten Brief gelten die normalen, steigenden Schwellen.
+- Die Pinnwand zeigt von Anfang an den nächsten Brief als leere Karten, beim ersten „0 / 1“.
+- „Nur Abgeben bringt Ansehen“ bleibt unverändert.
+- **Im Spiel (9. Dezember 2026, nicht committet):** Startteam Dr. Brandt (Vögel, 1 Punkt) und Dr. Lindqvist (Reptilien, 2 Punkte), `home` in `src/collection.js`. Sie studieren je Rückkehr höchstens 2 × Punkte Tiere (andere 6) und finden Notizen wie alle; auf den Tafeln „Bleibt in der Zuflucht“, in der Platzwahl der Arche fehlen sie. Alte Spielstände bekommen das Startteam dazu. Erster Brief: Schwelle 1 (danach 12 / 18 / …; wer schon Briefe hatte, behält seine Schwellen). Zeitungsseite `src/ui/news.js` vor der Pinnwand. „Doppelte abgeben“: ab der 2. Rückkehr, solange noch kein Brief kam, einmalig; doppelte normale Tiere tragen „Doppelt“, ihr Abgeben-Knopf pulsiert (`dupHint`).
 
 ---
 

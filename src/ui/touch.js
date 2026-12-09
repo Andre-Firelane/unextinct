@@ -88,8 +88,11 @@ export function setupTouch(g) {
     base.classList.remove('show');
     knob.style.transform = '';
   };
+  // Ein neuer Finger übernimmt immer: ging das Loslassen des alten verloren (Vollbild-Wechsel, Fenster drüber), hing
+  // der Joystick sonst für immer und Ivy lief nicht mehr (Tablet, 9. Dezember 2026)
+  const reset = () => { id = null; stick.x = 0; stick.y = 0; base.classList.remove('show'); knob.style.transform = ''; };
   zone.addEventListener('pointerdown', (e) => {
-    if (id !== null) return;
+    if (id !== null) { try { zone.releasePointerCapture(id); } catch { /* schon weg */ } reset(); }
     e.preventDefault();
     id = e.pointerId;
     zone.setPointerCapture(id);
@@ -103,6 +106,9 @@ export function setupTouch(g) {
   zone.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });
   zone.addEventListener('pointerup', release);
   zone.addEventListener('pointercancel', release);
+  zone.addEventListener('lostpointercapture', (e) => { if (e.pointerId === id) reset(); });
+  document.addEventListener('visibilitychange', reset);
+  document.addEventListener('fullscreenchange', () => { if (id !== null && !stick.x && !stick.y) reset(); });
 }
 
 // Kurzes Tippen in der Joystick-Hälfte: an die laufende Szene weitergeben wie ein Tippen ins Bild (schließt den Gürtel)

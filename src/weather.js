@@ -1,22 +1,25 @@
+import Phaser from 'phaser';
 // Wetter je Lichtung. Später würfelt der Durchlauf das Wetter aus (Schild vor der Wahl, plan.md „Tageszeit und Wetter“);
-// bis dahin gilt die Voreinstellung der Karte, zum Testen erzwingt ?weather=rain|fog|sun|changeable eins.
+// bis dahin gilt die Voreinstellung der Karte, zum Testen erzwingt ?weather=rain|fog|sun|changeable|night eins.
 // Grundregel: Regen = Tiere hören schlechter, Nebel = Tiere sehen schlechter.
 // Regen: Regenschleier, dunkleres Bild, Tropfen mit Spritzern, Ringe auf dem Wasser, Pfützen, die langsam entstehen.
 // Spielwirkung für alle: Krach reicht nur halb so weit (RAIN_NOISE, in makeNoise).
 // Nebel: um Ivy herum klar, weiter weg dichter Nebel (Tiere dort nur als graue Umrisse), Nebelbänke ziehen langsam.
 // Hinweise (Noten, „!“, Ringe) liegen über dem Nebel. Spielwirkung: Tiere sehen Ivy später (FOG_SEE).
 
-// welches Wetter auf welcher Karte vorkommen kann (Nacht kommt später dazu)
+// welches Wetter auf welcher Karte vorkommen kann; die Nacht zählt als eigenes Wetter (plan.md 6c „Tageszeit und Wetter“)
 export const WEATHERS = {
   tutorial: ['sun'],
-  mauritius: ['sun', 'rain'],                 // Strand
-  forest: ['changeable', 'rain', 'fog'],
-  volcano: ['changeable', 'fog'],             // kein Regen auf dem Vulkan
-  grassland: ['sun', 'changeable', 'rain'],
-  river: ['sun', 'rain', 'fog'],              // laut Plan Regen, Nebel, Nacht; Sonne als Voreinstellung zum Testen
+  mauritius: ['sun', 'rain', 'night'],        // Strand
+  forest: ['changeable', 'rain', 'fog', 'night'],
+  volcano: ['changeable', 'fog', 'night'],    // kein Regen auf dem Vulkan
+  grassland: ['sun', 'changeable', 'rain', 'night'],
+  river: ['sun', 'rain', 'fog', 'night'],     // laut Plan Regen, Nebel, Nacht; Sonne als Voreinstellung zum Testen
 };
 export const RAIN_NOISE = 0.5;                // so weit reicht Krach im Regen
 export const FOG_SEE = 0.7;                   // so weit sehen Tiere im Nebel (Fluchtradien)
+export const NIGHT_SEE = 0.8;                 // nachts bemerken die Tiere Ivy später (Fluchtradien)
+export const NIGHT_CHANCE = 0.25;             // etwa jede vierte Lichtung ist Nacht (src/expedition.js)
 
 export function pickWeather(mapId, def) {
   const q = new URLSearchParams(location.search).get('weather');
@@ -266,5 +269,84 @@ export class Fog {
 
   destroy() {
     for (const o of [this.hole, this.rim, ...this.bankImgs]) o.destroy();
+  }
+}
+
+// ---------- Nacht ----------
+// Dunkelblaue Schicht über der Karte mit einem weichen Lichtkreis um Ivys Antenne (wie in der Endling-Nacht, keine Laterne).
+// Tiere außerhalb des Lichtkreises sind nur dunkle Umrisse. Hinweise (Noten, Rufe, „!“, Blasen) liegen darüber und leuchten
+// so. Dazu Glühwürmchen. Spielwirkung: Tiere bemerken Ivy später (NIGHT_SEE); je Art in ClearingScene.js (NIGHT_*).
+const NIGHT_A = 0.72, NIGHT_COL = 0x0B1430, NIGHT_RGB = '11,20,48';   // Deckkraft und Farbe der Nacht
+const NIGHT_LAMP = 150;                       // Lichtkreis um die Antenne
+const NIGHT_LIT = [80, 190];                  // Tiere: ganz hell bis hier, ab hier ganz dunkler Umriss
+const FLY_GRID = 260;                         // etwa ein Glühwürmchen je Feld dieser Größe
+
+export class Night {
+  constructor(scene) {
+    this.s = scene;
+    this.t = 0;
+    const tx = scene.textures;
+    // wie beim Nebel: ein Bild mit weichem Loch (innen klar, außen ganz dunkel), drumherum dunkle Flächen (kein Radieren)
+    if (!tx.exists('night-hole')) {
+      const N = 256, c = tx.createCanvas('night-hole', N, N), x = c.getContext();
+      const gr = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+      gr.addColorStop(0, `rgba(${NIGHT_RGB},0)`); gr.addColorStop(0.45, `rgba(${NIGHT_RGB},0.15)`); gr.addColorStop(1, `rgba(${NIGHT_RGB},1)`);
+      x.fillStyle = gr; x.fillRect(0, 0, N, N); c.refresh();
+    }
+    this.hole = scene.add.image(0, 0, 'night-hole').setDepth(8.5e4).setAlpha(NIGHT_A);
+    this.rim = scene.add.graphics().setDepth(8.5e4);
+    this.flyG = scene.add.graphics().setDepth(8.6e4).setBlendMode(Phaser.BlendModes.ADD);
+    // Glühwürmchen: fest über die Insel verteilt, schweben langsam und blinken
+    const b = scene.isl.bounds;
+    let seed = 41;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    this.flies = [];
+    for (let y = b.y; y < b.y + b.h; y += FLY_GRID) for (let x = b.x; x < b.x + b.w; x += FLY_GRID) {
+      const p = { x: x + rnd() * FLY_GRID, y: y + rnd() * FLY_GRID };
+      if (scene.onLand(p.x, p.y)) this.flies.push({ ...p, ph: rnd() * 6.3, sp: 0.6 + rnd() * 0.8 });
+    }
+  }
+
+  // Tiere: hell im Lichtkreis, sonst dunkler Umriss (Tönung zum Nachtblau)
+  darkAt(o) {
+    const g = this.s.girl, d = Math.hypot(o.x - g.x, o.y - g.y);
+    return Math.max(0, Math.min(1, (d - NIGHT_LIT[0]) / (NIGHT_LIT[1] - NIGHT_LIT[0])));
+  }
+  tintOf(dark) { const mix = (a, b) => Math.round(a + (b - a) * dark); return (mix(255, 0x10) << 16) | (mix(255, 0x16) << 8) | mix(255, 0x26); }
+
+  update(dt) {
+    const s = this.s, v = s.cameras.main.worldView, pad = 60;
+    this.t += dt;
+    // Lichtkreis um die Antenne (fährt mit dem Aufzug mit)
+    const ant = s.antenna(), g = s.girl, lifted = s.phase === 'descend' || s.phase === 'rise' || s.phase === 'done';
+    const ge = s.elev(g.x, g.y) - (lifted && s.inLift(g, 1.05) ? s.liftH : 0);
+    const cx = ant.x, cy = ant.y - ge + 40, RX = NIGHT_LAMP, RY = NIGHT_LAMP * 0.78;
+    this.hole.setPosition(cx, cy).setDisplaySize(RX * 2, RY * 2);
+    const r = this.rim;
+    r.clear().fillStyle(NIGHT_COL, NIGHT_A);
+    const L = cx - RX, T = cy - RY, Rr = cx + RX, B = cy + RY;
+    if (L > v.x - pad) r.fillRect(v.x - pad, v.y - pad, L - v.x + pad, v.height + pad * 2);
+    if (Rr < v.right + pad) r.fillRect(Rr, v.y - pad, v.right + pad - Rr, v.height + pad * 2);
+    const x0 = Math.max(L, v.x - pad), x1 = Math.min(Rr, v.right + pad);
+    if (T > v.y - pad) r.fillRect(x0, v.y - pad, x1 - x0, T - v.y + pad);
+    if (B < v.bottom + pad) r.fillRect(x0, B, x1 - x0, v.bottom + pad - B);
+    // Tiere außerhalb des Lichtkreises als dunkle Umrisse (gefangene in der Schlange bleiben hell)
+    for (const a of s.animals) if (a.img) a.img.setTint(a.state === 'wild' ? this.tintOf(this.darkAt(a)) : 0xFFFFFF);
+    for (const m of s.monkeys || []) if (m.img) m.img.setTint(this.tintOf(this.darkAt({ x: m.drawX ?? m.x, y: m.drawY ?? m.y })));
+    // Glühwürmchen
+    const G = this.flyG;
+    G.clear();
+    for (const f of this.flies) {
+      const x = f.x + Math.sin(this.t * 0.4 * f.sp + f.ph) * 26, y = f.y - 14 + Math.sin(this.t * 0.55 * f.sp + f.ph * 1.7) * 10;
+      if (x < v.x - 10 || x > v.right + 10 || y < v.y - 10 || y > v.bottom + 10) continue;
+      const blink = Math.max(0, Math.sin(this.t * 1.3 * f.sp + f.ph));
+      if (blink < 0.05) continue;
+      G.fillStyle(0xD8F27A, 0.25 * blink).fillCircle(x, y, 5);
+      G.fillStyle(0xF4FFB0, 0.9 * blink).fillCircle(x, y, 1.6);
+    }
+  }
+
+  destroy() {
+    for (const o of [this.hole, this.rim, this.flyG]) o.destroy();
   }
 }

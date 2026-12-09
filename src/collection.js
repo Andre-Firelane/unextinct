@@ -95,9 +95,18 @@ export function shownOf(sp) {
 // Partner-Zufluchten: Ansehen je abgegebenem Tier, Schwellen der Pinnwand (danach je +15)
 export const FAME = { normal: 1, rare: 4, epic: 10 };
 const THRESH = [12, 18, 26, 36, 50];   // war 8/14/22/32/45: der erste Durchlauf brachte schon 2 Forscher (Andre, 7. Dezember 2026)
-export const threshold = (n = coll.letterN) => (n < THRESH.length ? THRESH[n] : THRESH[THRESH.length - 1] + 15 * (n - THRESH.length + 1));
+// Die erste Abgabe bringt sofort den ersten Brief (plan.md 8c.1): Schwelle 1, danach die normalen
+const thresh = (n) => (n < THRESH.length ? THRESH[n] : THRESH[THRESH.length - 1] + 15 * (n - THRESH.length + 1));
+export const threshold = (n = coll.letterN) => (n === 0 ? 1 : thresh(n - 1));
 export const PLACES = ['mauritius', 'madagascar', 'newzealand', 'costarica', 'borneo', 'kenya', 'iceland', 'japan', 'peru', 'tasmania'];   // Namen: place_… in text.js
 const FIRST = ['Amara', 'Lena', 'Kenji', 'Sofia', 'Tomás', 'Priya', 'Jonas', 'Mei', 'Felix', 'Nia', 'Oskar', 'Ines', 'Ravi', 'Hanna', 'Malik', 'Yuki', 'Elif', 'Leo', 'Ada', 'Bruno'];
+// Startteam (plan.md 8c.1): 2 Forscher aus Noahs altem Team leben von Anfang an in der Zuflucht. Sie studieren die behaltenen
+// Tiere (Wissen), fahren aber nie mit (home: nie auf einen Platz der Arche). Schwach: 1 und 2 Punkte, studieren je Rückkehr
+// höchstens 2 × Punkte Tiere (statt STUDY_CAP), damit Bewerber ein Ziel bleiben.
+const START_TEAM = [{ id: 'h1', name: 'Walter Brandt', field: 'birds', points: 1 }, { id: 'h2', name: 'Jonas Lindqvist', field: 'reptiles', points: 2 }];
+const startTeam = () => START_TEAM.map((r) => ({ ...r, tier: 'normal', xp: 0, animals: [], home: true }));
+export const isHome = (r) => !!r && !!r.home;
+const studyCap = (r) => (r.home ? 2 * r.points : STUDY_CAP);
 const LAST = ['Okafor', 'Brandt', 'Mori', 'Reyes', 'Vidal', 'Nair', 'Weber', 'Lindqvist', 'Hartmann', 'Mensah', 'Lund', 'Duarte', 'Kapoor', 'Berg', 'Haddad', 'Tanaka', 'Demir', 'Marchetti', 'Novak', 'Achebe'];
 
 const params = new URLSearchParams(location.search);
@@ -105,7 +114,8 @@ function load() {
   try {
     if (params.has('wipe')) removeItem(KEY);
     const c = JSON.parse(getItem(KEY) || 'null');
-    if (c && Array.isArray(c.animals)) return migrate({ ...fresh(), ...c });
+    // alte Stände: ohne die Merker des neuen Spiels, damit migrate Startteam und ersten Brief nachträgt
+    if (c && Array.isArray(c.animals)) { const f = fresh(); delete f.startTeam; delete f.firstLetter; return migrate({ ...f, ...c }); }
   } catch { /* ohne Speicher eben leer */ }
   return fresh();
 }
@@ -113,8 +123,9 @@ function load() {
 // fame: Ansehen seit dem letzten Brief; letterN: wie viele Briefe schon kamen; letters: ungeöffnete Briefe (je 3 Bewerber);
 // arrivals: neu gerettete Tiere, über die man bei der Rückkehr noch entscheidet (behalten oder abgeben)
 function fresh() {
-  return { animals: [], next: 1, team: [], seats: Array(SEATS).fill(null), fame: 0, letterN: 0, letters: [], firstEpic: false, rid: 1, arrivals: [],
-    wissen: 0, wissenTotal: 0, biome: 'islands', notesUsed: {}, built: [], needLeft: [], insights: {}, levelUps: [], amber: 0 };
+  return { animals: [], next: 1, seats: Array(SEATS).fill(null), fame: 0, letterN: 0, letters: [], firstEpic: false, rid: 1, arrivals: [],
+    wissen: 0, wissenTotal: 0, biome: 'islands', notesUsed: {}, built: [], needLeft: [], insights: {}, levelUps: [], amber: 0, stayN: 0,
+    team: startTeam(), startTeam: true, firstLetter: true, book: freshBook() };
 }
 // alter Stand (Schritt 3): crew = Tiere bei Prof. Noah
 function migrate(c) {
@@ -147,12 +158,77 @@ function migrate(c) {
   // Plätze, die noch nicht gebaut sind, räumen (früher waren zum Testen alle drei offen)
   const open = 1 + INVENTIONS.filter((v) => v.seat && c.built.includes(v.id)).length + endlingSeats(c);
   for (let i = open; i < c.seats.length; i++) { const r = c.team.find((x) => x.id === c.seats[i]); if (r) r.animals = []; c.seats[i] = null; }
+  // Startteam (plan.md 8c.1) auch für alte Spielstände; es sitzt nie auf der Arche
+  if (!c.startTeam) { c.team = [...startTeam().filter((r) => !c.team.some((x) => x.id === r.id)), ...c.team]; c.startTeam = true; }
+  c.seats = c.seats.map((id) => (isHome(c.team.find((r) => r.id === id)) ? null : id));
+  // erster Brief bei Ansehen 1 (plan.md 8c.1): wer schon Briefe hatte, behält seine Schwellen
+  if (!c.firstLetter) { if (c.letterN > 0) c.letterN++; c.firstLetter = true; }
+  if (!c.book) c.book = freshBook();   // Tierbuch (plan.md 7b), gefüllt von syncBook
   return c;
 }
 export const coll = load();
+
+// Tierbuch (plan.md 7b): nur die Sammlung, keine einzelnen Tiere. found: Arten, denen Ivy begegnet ist; calls: je einmal
+// aufgenommene Rufe (bleiben, auch wenn der Durchlauf sie vergisst); caught: gerettet je Art und Variante (N = normal,
+// zählt weiter, auch wenn Tiere abgegeben werden); tools: an der Art ausprobierte Werkzeuge (auch die, die nicht wirken);
+// clues: je gefundene Art von Hinweis; fresh: was seit dem letzten Aufschlagen neu ist (Punkt am Knopf, „Neu“ an der Karte)
+export const BOOK_SPECIES = ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'flyingfox', 'lemur', 'hippo'];
+export const BOOK_TOOLS = ['food', 'soles'];
+// welches Werkzeug bei welcher Art wirkt (so, wie es in ClearingScene programmiert ist)
+export const TOOL_WORKS = { dodo: ['food'], tortoise: ['food', 'soles'], skink: ['soles'], rail: ['soles'], parrot: [], flyingfox: ['food'], lemur: ['soles'], hippo: [] };
+function freshBook() { return { found: [], calls: [], caught: {}, tools: {}, clues: [], fresh: [] }; }
+// Das Buch zählt mindestens die Tiere, die gerade da sind (alte Stände, Geschenke der Test-Schalter, Varianten, die
+// ensureVariants nachträgt). Abgegebene fehlen bei alten Ständen. Wer eine Art hat, hat ihr begegnet und ihren Ruf aufgenommen.
+function syncBook() {
+  const b = coll.book, have = {};
+  for (const a of coll.animals) {
+    const sp = a.sp === YOUNG.elephantbird ? 'elephantbird' : a.sp, k = a.variant || 'N';
+    (have[sp] || (have[sp] = {}))[k] = (have[sp][k] || 0) + 1;
+  }
+  let changed = false;
+  for (const [sp, ks] of Object.entries(have)) {
+    const c = b.caught[sp] || (b.caught[sp] = {});
+    for (const [k, n] of Object.entries(ks)) if ((c[k] || 0) < n) { c[k] = n; changed = true; }
+    for (const list of [b.found, b.calls]) if (!list.includes(sp)) { list.push(sp); changed = true; }
+  }
+  if (changed) save();
+}
+function bookCount(b, sp, variant) {
+  const c = b.caught[sp] || (b.caught[sp] = {}), k = variant || 'N';
+  const isNew = !c[k];
+  c[k] = (c[k] || 0) + 1;
+  for (const list of [b.found, b.calls]) if (!list.includes(sp)) list.push(sp);
+  return isNew;
+}
+const fresh_ = (sp) => { if (!coll.book.fresh.includes(sp)) coll.book.fresh.push(sp); };
+export function bookFound(sp) {
+  if (coll.book.found.includes(sp)) return;
+  coll.book.found.push(sp); fresh_(sp); save();
+}
+export function bookCall(sp) {
+  if (coll.book.calls.includes(sp)) return;
+  coll.book.calls.push(sp); fresh_(sp); save();
+}
+export function bookTool(sp, tool) {
+  const list = coll.book.tools[sp] || (coll.book.tools[sp] = []);
+  if (list.includes(tool)) return;
+  list.push(tool); fresh_(sp); save();
+}
+export function bookClue(kind) {
+  if (coll.book.clues.includes(kind)) return;
+  coll.book.clues.push(kind); fresh_('elephantbird'); save();
+}
+export function bookSeen() { if (coll.book.fresh.length) { coll.book.fresh = []; save(); } }
+// Vollständigkeit einer Art: begegnet, Ruf, jede Variante einmal, jedes Werkzeug ausprobiert (die Zahl der Tiere zählt nicht)
+export function bookProgress(sp, variantIds) {
+  const b = coll.book, c = b.caught[sp] || {};
+  const parts = [b.found.includes(sp), b.calls.includes(sp), ...['N', ...variantIds].map((k) => !!c[k]), ...BOOK_TOOLS.map((tl) => (b.tools[sp] || []).includes(tl))];
+  return [parts.filter(Boolean).length, parts.length];
+}
 function save() { coll.savedAt = Date.now(); setItem(KEY, JSON.stringify(coll)); }
+export const saveNow = save;   // Knopf „Speichern“ im Spielmenü (src/ui/gameMenu.js)
 // Hauptmenü: Sammlung neu laden (nach „Neues Spiel“ oder im Test-Spiel leer); coll bleibt dasselbe Objekt
-export function reloadColl() { for (const k of Object.keys(coll)) delete coll[k]; Object.assign(coll, load()); }
+export function reloadColl() { for (const k of Object.keys(coll)) delete coll[k]; Object.assign(coll, load()); syncBook(); }
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -195,6 +271,7 @@ export function takeLevelUps() { const l = coll.levelUps; coll.levelUps = []; sa
 // gerettete Tiere aufnehmen: [{ sp, variant, tier }] (tier null = normal)
 export function addAnimals(list) {
   for (const a of list) {
+    if (bookCount(coll.book, a.sp, a.variant)) fresh_(a.sp);
     if (ENDLINGS.includes(a.sp)) {   // er selbst bleibt draußen: sein Ei kommt
       coll.arrivals.push(coll.next);
       coll.animals.push({ id: coll.next++, sp: YOUNG[a.sp], variant: null, tier: 'normal', traits: [], egg: true, laid: coll.stayN, at: Date.now() });
@@ -285,6 +362,7 @@ if (params.has('team') && !coll.team.some((r) => r.gift)) {
   for (let i = 0; i < 4; i++) coll.team.push({ ...newResearcher(), gift: true });
   save();
 }
+syncBook();
 
 // Seltene und epische Tiere ohne Variante (geschenkt mit ?gift) bekommen eine passende, damit man sie auch sieht
 export function ensureVariants(variants) {
@@ -294,7 +372,7 @@ export function ensureVariants(variants) {
     const ids = Object.keys(variants[a.sp]).filter((id) => variants[a.sp][id].tier === a.tier);
     if (ids.length) { a.variant = pick(ids); changed = true; }
   }
-  if (changed) save();
+  if (changed) { save(); syncBook(); }
 }
 
 export const byId = (id) => coll.animals.find((a) => a.id === id);
@@ -364,6 +442,9 @@ export const markFed = (sp) => fedSp.add(sp);
 export function takeHatched() { const n = coll.hatched || 0; coll.hatched = 0; save(); return n; }
 export const isFed = (sp) => fedSp.has(sp);
 // Bernstein (plan.md 3b.1b): ein Vorrat, der immer mitreist (Rucksack = Vorrat), gleich gespeichert
+// Höchstens so viel Bernstein im Rucksack (Andre, 9. Dezember 2026: sonst sammelt man über viele Durchläufe zu viel an).
+// Mehr gefunden geht gleich in den Tank (ClearingScene.addAmber). Wer schon mehr hat, behält es, bis er es verbraucht.
+export const AMBER_MAX = 20;
 export function setAmber(n) { coll.amber = Math.max(0, n); save(); }
 export function beginStay() {
   fedSp.clear();
@@ -387,6 +468,7 @@ function studyAway() {
   for (let round = 0; round < STUDY_CAP; round++) {
     for (const x of team) {
       if (!pool.length) break;
+      if (x.k >= studyCap(x.r)) continue;
       let best = 0;
       for (let i = 1; i < pool.length; i++) if (worth(x.r, pool[i]) > worth(x.r, pool[best])) best = i;
       x.n += worth(x.r, pool[best]); x.k++;
@@ -411,6 +493,7 @@ export const fieldFits = (r, a) => !r.field || r.field === FIELD[a.sp];
 // Passt das Tier zu diesem Forscher? 'ok', 'field' (falsches Fachgebiet) oder 'points'
 export function fits(r, a) {
   if (isEndling(a)) return 'endling';
+  if (isHome(r)) return 'home';
   if (!fieldFits(r, a)) return 'field';
   const mine = r.animals.includes(a.id) ? POINTS[a.tier] : 0;
   return usedPoints(r) - mine + POINTS[a.tier] <= r.points ? 'ok' : 'points';
@@ -430,7 +513,7 @@ export function unassign(id) {
 }
 // Forscher auf einen Platz der Arche (null: Platz leeren). Wer den Platz verlässt, gibt seine Tiere zurück.
 export function seat(rid, i) {
-  if (i >= openSeats()) return;
+  if (i >= openSeats() || isHome(rById(rid))) return;
   const from = rid ? coll.seats.indexOf(rid) : -1;
   const old = coll.seats[i];
   if (from >= 0) coll.seats[from] = old;                 // Tausch zwischen zwei Plätzen
@@ -515,24 +598,41 @@ function addFame(n, sp, place = randomPlace(), saw = null) {
   let letter = false;
   while (coll.fame >= threshold()) {
     coll.fame -= threshold();
+    // der allererste Brief: dazu die Zeitungsseite „Lebender Dodo in Mauritius!“ (plan.md 8c.1, 3b.10)
+    const news = coll.letterN === 0 ? { sp, variant: saw ? saw.variant : null, place } : null;
     coll.letterN++;
-    coll.letters.push({ why: 'board', sp, place, people: applicants(null, saw) });
+    coll.letters.push({ why: news ? 'first' : 'board', sp, place, people: applicants(null, saw), ...(news ? { news } : {}) });
     letter = true;
   }
   save();
   return letter;
 }
 
+// Zeitungsseite zum ersten Brief, die noch nicht gezeigt wurde (sonst null); markNews: gesehen
+export const pendingNews = () => { const L = coll.letters.find((x) => x.news && !x.newsSeen); return L ? L.news : null; };
+export function markNews() { for (const L of coll.letters) if (L.news) L.newsSeen = true; save(); }
+// Rückkehr-Tafel (plan.md 8c.1): ab der 2. Rückkehr, solange noch nie etwas abgegeben wurde, einmalig „Doppelte abgeben“
+// bei neuen normalen Tieren, von deren Art man schon eins hat. Liefert die ids (leer: kein Hinweis) und merkt sich das.
+export function dupHint() {
+  if (coll.dupHinted || coll.letterN > 0 || (coll.stayN || 0) < 2) return [];
+  const ids = arrivals().filter((a) => a.tier === 'normal' && !isEndling(a) && coll.animals.some((x) => x.sp === a.sp && x.id !== a.id && !coll.arrivals.includes(x.id))).map((a) => a.id);
+  if (ids.length) { coll.dupHinted = true; save(); }
+  return ids;
+}
 // Bewerber: Seltenheit steigt mit der Zahl der Briefe (Schätzwerte); field: einer sicher aus diesem Fachgebiet;
 // saw: einer hat dieses Tier im Partner-Zoo gesehen
-function newResearcher(field = pick(FIELDS)) {
+function newResearcher(field = pick(FIELDS), also = []) {
   const n = coll ? coll.letterN : 0;
   const r = Math.random();
   const tier = r < Math.min(0.05 + 0.04 * n, 0.3) ? 'epic' : r < Math.min(0.3 + 0.1 * n, 0.8) ? 'rare' : 'normal';
-  return { id: `r${coll ? coll.rid++ : Date.now()}`, name: `${pick(FIRST)} ${pick(LAST)}`, field, tier, points: R_POINTS[tier], xp: 0, animals: [] };
+  // Nachname nicht doppelt (im Team und in offenen Briefen; sonst gab es zwei „Dr. Haddad“ auf der Pinnwand)
+  const taken = new Set([...(coll ? [...coll.team, ...coll.letters.flatMap((L) => L.people)] : []), ...also].map((p) => p.name.split(' ').slice(-1)[0]));
+  const last = pick(LAST.filter((n) => !taken.has(n)).concat(taken.size >= LAST.length ? LAST : []));
+  return { id: `r${coll ? coll.rid++ : Date.now()}`, name: `${pick(FIRST)} ${last}`, field, tier, points: R_POINTS[tier], xp: 0, animals: [] };
 }
 function applicants(field, saw) {
-  const people = [newResearcher(field || undefined), newResearcher(), newResearcher()];
+  const people = [];
+  for (let i = 0; i < 3; i++) people.push(newResearcher(i === 0 ? field || undefined : undefined, people));
   if (saw) { people[0].field = FIELD[saw.sp]; people[0].saw = { sp: saw.sp, variant: saw.variant }; }
   return people;
 }

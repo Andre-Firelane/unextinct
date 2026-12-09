@@ -7,6 +7,7 @@
 // „Nochmal spielen“ behält Boni und Würfel (so sieht man auch die Stufe II), Neuladen fängt von vorn an.
 // Jede Karte bekommt testweise eine Kapsel (nach dem ersten geretteten Tier).
 import { t } from './text.js';
+import { companion } from './collection.js';
 
 export const REROLLS = 2;
 export const MAX_LEVEL = 2;
@@ -54,5 +55,7 @@ export function rollCards(tools, n = 3) {
 // Name und Text einer Karte (Stufe lv)
 export function cardText(id, lv) {
   const v = BONI[id].lv[lv - 1];
-  return { name: t(`bonus_${id}`), text: t(`bonusText_${id}`, v, lv) };
+  // Begleiter-Boost gilt für den, der mitkommt: mit dem Robo-Hund heißt er Hunde-Boost (Spürnase und Aufladen)
+  const k = id === 'robo' && companion() === 'dog' ? 'dog' : id;
+  return { name: t(`bonus_${k}`), text: t(`bonusText_${k}`, v, lv) };
 }

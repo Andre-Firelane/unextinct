@@ -6,11 +6,12 @@
 // - Rückkehr (openArrivals): je neu gerettetem Tier behalten oder abgeben (Ansehen); hier gibt man meistens ab.
 // - Holo-Tafel einer Art (openSpecies): die Tiere dieser Art, einzelne abgeben.
 // Ziehen: mit der Maus sofort, auf Touch nach kurzem Halten (sonst scrollt die Liste).
+import { edge } from '../view.js';
 import { t, LANG } from '../text.js';
 import { ICONS } from './icons.js';
 import { confirmBox } from './confirm.js';
 import { coll, ensureVariants, POINTS, FAME, crewBoni, speciesValue, traitValue, byId, rById, usedPoints, ownerOf, fits,
-  assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion } from '../collection.js';
+  assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint } from '../collection.js';
 import { tankSize } from '../expedition.js';
 import { lookIndex, R_LOOKS } from '../looks.js';
 
@@ -83,7 +84,7 @@ function summary(b, ark = false) {
 function seatHtml(r, i) {
   // noch nicht gebaut: gesperrt, mit Hinweis auf Q (beschriftet, nicht antippbar)
   if (i >= openSeats()) return `<div class="seat locked"><span class="lk">${ICONS.lock}</span><b>${t('seatLocked')}</b><span>${t('seatLockedText')}</span></div>`;
-  if (!r) return `<div class="seat free" data-tap="pick:${i}"><b>+ ${t('seatFree')}</b><span>${t(coll.team.length ? 'seatFreeText' : 'seatNoTeam')}</span></div>`;
+  if (!r) return `<div class="seat free" data-tap="pick:${i}"><b>+ ${t('seatFree')}</b><span>${t(coll.team.some((x) => !isHome(x)) ? 'seatFreeText' : 'seatNoTeam')}</span></div>`;
   const used = usedPoints(r);
   const slots = r.animals.map(byId).filter(Boolean)
     .map((a) => `<span class="slot t-${a.tier}" data-drag="a:${a.id}" data-tap="off:${a.id}"><img src="${iconSrc(a)}" alt="" draggable="false"></span>`).join('');
@@ -97,6 +98,7 @@ function seatHtml(r, i) {
 
 // Erfahrung des Forschers: Lichtungen bis zum nächsten Punkt (plan.md 3b.12)
 function xpHtml(r) {
+  if (isHome(r)) return `<span class="xp">${t('homeOnly')}</span>`;   // Startteam (plan.md 8c.1): fährt nie mit
   const n = nextXp(r);
   return `<span class="xp">${n === null ? t('xpMax') : t('xpLine', r.xp || 0, n)}</span>`;
 }
@@ -125,7 +127,7 @@ function letterHtml(L, li) {
     const v = s.variant && art && art.variants[s.sp] && art.variants[s.sp][s.variant];
     return v ? v.name[LANG] : t(`name_${s.sp}`);
   };
-  return `<div class="bgroup"><h4>${t(L.why === 'epic' ? 'letterEpic' : 'letterBoard')}</h4>
+  return `<div class="bgroup"><h4>${t(L.why === 'epic' ? 'letterEpic' : L.why === 'first' ? 'letterFirst' : 'letterBoard')}</h4>
     <div class="appl">${L.people.map((r, i) => `<button class="pick" data-pick="${li}:${i}">${rcardHtml(r,
       r.saw ? `<span class="saw">${t('saw', seen(r.saw))}</span>` : '')}${li === 0 ? `<kbd>${i + 1}</kbd>` : ''}</button>`).join('')}</div></div>`;
 }
@@ -147,7 +149,7 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
   // Die Tafel nutzt den ganzen Bildschirm: so breit wie möglich (bis 1240), der untere Teil (.fill) so hoch, wie Platz ist.
   // Nur auf kleinen Bildschirmen wird alles verkleinert (dann gilt die verkleinerte Fläche als Platz).
   const fit = () => {
-    const W = window.innerWidth - 24, H = window.innerHeight - 24;
+    const W = window.innerWidth - 24 - edge(), H = window.innerHeight - 24 - edge();
     k = Math.min(1, W / 900, H / 640);
     const box = el.querySelector('.route-in'), fill = el.querySelector('.fill');
     if (!box || !fill) return;
@@ -188,11 +190,11 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
   const pickHtml = () => {
     if (picking < 0) return '';
     const cur = coll.seats[picking];
-    const pool = coll.team.filter((r) => !coll.seats.includes(r.id));
+    const pool = coll.team.filter((r) => !coll.seats.includes(r.id) && !isHome(r));   // das Startteam fährt nie mit (plan.md 8c.1)
     const list = pool.map((r) => `<button class="pick" data-seat="${r.id}">${rcardHtml(r)}</button>`).join('');
     return `<div class="letter picker"><div class="lin">
       <h2>${t('pickTitle')}</h2>
-      <div class="appl wrap sc" data-sc="pick">${list || `<span class="empty dark">${t(coll.team.length ? 'pickNone' : 'pickNoTeam')}</span>`}</div>
+      <div class="appl wrap sc" data-sc="pick">${list || `<span class="empty dark">${t(coll.team.some((x) => !isHome(x)) ? 'pickNone' : 'pickNoTeam')}</span>`}</div>
       <div class="pick-foot">${cur ? `<button class="back leave" data-seat="-">${t('leaveSeat')}</button>` : ''}<button class="back cancel">${t('back')}<kbd>Esc</kbd></button></div>
     </div></div>`;
   };
@@ -306,16 +308,16 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
     const src = e.target.closest('[data-drag]');
     if (!src || e.button > 0 || el.querySelector('.letter') || mode === 'board') return;
     st = { data: src.dataset.drag, src, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, active: false, touch: e.pointerType !== 'mouse' };
-    if (st.touch) st.timer = setTimeout(begin, 220);
-    else e.preventDefault();                            // keine Textauswahl beim Ziehen mit der Maus
+    if (!st.touch) e.preventDefault();                  // keine Textauswahl beim Ziehen mit der Maus
   });
   const onMove = (e) => {
     if (!st) return;
     st.x = e.clientX; st.y = e.clientY;
     if (st.active) { move(); return; }
     const dist = Math.hypot(st.x - st.x0, st.y - st.y0);
-    if (st.touch && dist > 10) { clearTimeout(st.timer); st = null; }   // Finger bewegt sich: die Liste scrollt
-    else if (!st.touch && dist > 5) begin();
+    // Ziehen geht vor Scrollen (Andre, 9. Dezember 2026): auf einer Karte zieht der Finger sofort (touch-action: none in
+    // style.css), gescrollt wird über die freie Spur rechts neben den Karten und die Lücken
+    if (dist > (st.touch ? 8 : 5)) begin();
   };
   const onUp = () => end(true);
   const onCancel = () => end(false);
@@ -365,7 +367,7 @@ function frame(cls) {
   el.className = `route refuge ${cls}`;
   document.getElementById('ui').append(el);
   const fit = () => {
-    const W = window.innerWidth - 24, H = window.innerHeight - 24, k = Math.min(1, W / 900, H / 560);
+    const W = window.innerWidth - 24 - edge(), H = window.innerHeight - 24 - edge(), k = Math.min(1, W / 900, H / 560);
     const box = el.querySelector('.route-in'), fill = el.querySelector('.fill');
     if (!box || !fill) return;
     box.style.width = `${Math.min(1240, W / k)}px`;
@@ -378,7 +380,7 @@ function frame(cls) {
 }
 const fameHtml = (plus) => {
   const need = threshold(), now = Math.min(coll.fame, need), add = Math.max(0, Math.min(need - now, plus));
-  return `<div class="fame"><b>${t('fame')} ${coll.fame}${plus ? ` <em>+${plus}</em>` : ''} / ${need}</b><span class="bar"><i style="width:${Math.round(100 * now / need)}%"></i><i class="add" style="width:${Math.round(100 * add / need)}%"></i></span>${coll.fame + plus >= need ? `<span class="mail">${t('newMail')}</span>` : ''}</div>`;
+  return `<div class="fame"><b>${t('fame')} ${coll.fame}${plus ? ` <em>+${plus}</em>` : ''} / ${need}</b><span class="bar"><i style="width:${Math.round(100 * now / need)}%"></i><i class="add" style="width:${Math.round(100 * add / need)}%"></i></span>${coll.fame + plus >= need ? `<span class="mail">${t('newMail')}</span>` : `<small class="togo">${t('fameToGo', need - coll.fame - plus)}</small>`}</div>`;
 };
 
 // Rückkehr: neue Tiere; je Karte behalten oder abgeben (Standard behalten). onDone(Ergebnis) nach „Fertig“.
@@ -389,13 +391,15 @@ export function openArrivals(onDone) {
   const give = new Set();
   const best = new Set(list.filter(isBest).map((a) => a.id));   // „Besser“ als alle bisherigen dieser Art (plan.md 3b.12)
   const home = new Map(list.map((a) => [a.id, randomPlace()]));   // wohin es käme, steht gleich unter dem Knopf
+  const dup = new Set(dupHint());   // einmalig „Doppelte abgeben“ (plan.md 8c.1): diese Karten sind markiert
   const { el, fit, off } = frame('arrive');
   const render = () => {
     const sc = el.querySelector('.sc'), top = sc ? sc.scrollTop : 0;
     const plus = list.filter((a) => give.has(a.id)).reduce((s, a) => s + FAME[a.tier], 0);
     el.innerHTML = `<div class="route-in ref">
-      <h1 class="ref-h">${t('arrTitle')}</h1><p class="line">${t('arrLine')}</p>
-      <div class="ref-grid fill sc">${list.map((a) => `<div class="choice${give.has(a.id) ? ' out' : ''}">${cardHtml(a, best.has(a.id))}
+      <h1 class="ref-h">${t('arrTitle')}</h1><p class="line">${t(dup.size ? 'dupLine' : 'arrLine')}</p>
+      <div class="arr-why"><span><i class="ico">${ICONS.wissen}</i>${t('whyKeep')}</span><span><i class="ico">${ICONS.pin}</i>${t('whyGive')}</span></div>
+      <div class="ref-grid fill sc">${list.map((a) => `<div class="choice${give.has(a.id) ? ' out' : ''}${dup.has(a.id) && !give.has(a.id) ? ' dup' : ''}">${dup.has(a.id) ? `<span class="duptag">${t('dupTag')}</span>` : ''}${cardHtml(a, best.has(a.id))}
         ${isEndling(a) ? `<div class="kg"><button class="on">${t('endlingStays')}</button></div>` : `<div class="kg"><button class="${give.has(a.id) ? '' : 'on'}" data-k="${a.id}">${t('keep')}</button><button class="${give.has(a.id) ? 'on give' : 'give'}" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button></div>`}
         ${give.has(a.id) ? `<small class="home">${t('newHome', t(`place_${home.get(a.id)}`))}</small>` : ''}</div>`).join('')}</div>
       <div class="arr-foot">${fameHtml(plus)}

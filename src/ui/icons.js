@@ -96,6 +96,9 @@ export const ICONS = {
     <path d="M9 24 C3 24 3 16 9 15.5 C11 19 30 20 33 24 Z" fill="#7E8B95"/>
     <path d="M12 28 L10 34 M20 28 L18 36 M28 28 L26 34" stroke="#3E9E9A" stroke-width="2.4" stroke-linecap="round"/>`),
   fog: svg(`<path d="M5 12 L29 12 M10 19 L36 19 M4 26 L28 26 M12 33 L34 33" stroke="#9AAAB4" stroke-width="3.6" stroke-linecap="round"/>`),
+  night: svg(`<path d="M25 5 C15 6 8 13 8 22 C8 30 15 36 23 36 C29 36 33 33 36 28 C27 30 19 24 19 15 C19 11 21 7 25 5 Z" fill="#3D4F7C"/>
+    <path d="M25 5 C21 7 19 11 19 15 C19 24 27 30 36 28 C34 31 31 33 28 34 C20 33 14 26 15 17 C15 12 19 7 25 5 Z" fill="#2C3A60"/>
+    <path d="M31 9 L32 11.5 L34.5 12.5 L32 13.5 L31 16 L30 13.5 L27.5 12.5 L30 11.5 Z" fill="#E8B84E"/>`),
   // Bernstein (Rucksack und Vorrat, plan.md 3b.1b): runder Tropfen, honigfarben, mit Lichtpunkt
   amber: svg(`<path d="M20 4 C29 11 34 19 33 26 C32 33 26 37 20 37 C14 37 8 33 7 26 C6 19 11 11 20 4 Z" fill="#E0962E"/>
     <path d="M20 4 C29 11 34 19 33 26 C32 33 26 37 20 37 Z" fill="#C77A1E"/><ellipse cx="15" cy="21" rx="3.5" ry="6" fill="#F6CC7A" transform="rotate(20 15 21)"/>`),

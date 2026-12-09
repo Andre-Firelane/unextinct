@@ -5,11 +5,13 @@
 
 export const VOL = {
   step: 0.24, ui: 0.5, pop: 0.45, radio: 0.28, dodo: 0.55, lift: 0.35, ark: 0.5,
-  tortoise: 0.5, rail: 0.85, bat: 0.85, ebird: 0.6, lemur: 0.4, parrot: 0.4, hippo: 0.55,
+  tortoise: 0.5, rail: 0.85, bat: 0.85, ebird: 0.6, lemur: 0.2, parrot: 0.4, hippo: 0.55,
   dig: 0.45, ping: 0.35, warp: 0.45,
   amb_birds: 0.22, amb_rain: 0.32, amb_ark: 0.32, amb_wind: 0.26,
   music_treetops: 0.13,
 };
+// Grundverstimmung je Ton in Cent (Lemur: tiefer, Andre: zu hoch)
+export const PITCH = { lemur: -400 };
 // Ruf je Tierart (Skink hat keinen)
 export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird' };
 const BIG = /^(amb_|ark|lift|music_)/;     // erst nach dem Start nachladen
@@ -69,7 +71,7 @@ export function sfx(key, { vol = 1, detune = 0, group } = {}) {
   const n = pickName(key);
   if (!ready(n)) return;
   const base = VOL[group || key] ?? VOL[key.split('_')[0]] ?? 0.5;
-  game().sound.play(n, { volume: base * vol, detune });
+  game().sound.play(n, { volume: base * vol, detune: detune + (PITCH[group || key] ?? PITCH[key.split('_')[0]] ?? 0) });
 }
 
 // Schritt: etwas Zufall in Lautstärke und Tonhöhe, damit es nicht maschinell klingt
@@ -153,7 +155,7 @@ export function callAt(scene, key, p, { range = 520, vol = 1 } = {}) {
   if (!ready(n)) return;
   lastAt[key] = now;
   game().sound.play(n, { volume: (VOL[key] ?? 0.5) * vol * k ** 1.5, pan: Math.max(-0.7, Math.min(0.7, dx / range)),
-    detune: (Math.random() * 2 - 1) * 80 });
+    detune: (PITCH[key] ?? 0) + (Math.random() * 2 - 1) * 80 });
 }
 
 // Hintergrundmusik (erster Test: „Tree Tops“): läuft über alle Szenen weiter, startet, sobald sie geladen ist, und

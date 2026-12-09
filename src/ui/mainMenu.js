@@ -1,6 +1,7 @@
 // Hauptmenü beim Start (wie im Zoo-Spiel): Weiterspielen (nur mit Spielstand), Neues Spiel (mit Spielstand erst nach einer
 // Rückfrage, dann ist der alte Stand weg) und Test-Spiel (beginnt immer von vorn und speichert nie, der echte Stand bleibt
 // unberührt; src/store.js). Enter = der grüne Knopf. Mit Test-Schaltern in der Adresse (?gift, ?room …, ?direct) gibt es kein Menü.
+import { edge } from '../view.js';
 import { t, LANG } from '../text.js';
 import { store, KEYS, hasSave, removeItem } from '../store.js';
 import { coll, reloadColl } from '../collection.js';
@@ -41,7 +42,7 @@ export function openMainMenu(onStart) {
   startLogoPet(el);
   let busy = false;   // Rückfrage offen
   const fit = () => {
-    const k = Math.min(1, (window.innerWidth - 24) / 480, (window.innerHeight - 24) / 640);
+    const k = Math.min(1, (window.innerWidth - 24 - edge()) / 480, (window.innerHeight - 24 - edge()) / 640);
     el.querySelector('.menu-in').style.transform = `scale(${k})`;
   };
   const close = () => {

@@ -2,6 +2,7 @@
 // Wetter und beide Arten mit Anzahl. Antippen oder 1/2 wählt, R würfelt neu (dieselben Würfel wie in der Kapsel).
 // Oben der Tank (Zeitenergie) mit den Kosten dieses Sprungs, unten die bisher geretteten Tiere.
 // Dazu die Schlusstafel des Durchlaufs (Tank leer: erreichte Lichtung, Rekord).
+import { edge } from '../view.js';
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { run, REROLLS } from '../supply.js';
@@ -54,7 +55,7 @@ function savedHtml() {
 // Passt die Tafel in den Bildschirm (wie die Kapsel-Tafel); bottom: unten am Rand (Reling der Arche), sonst in der Mitte
 function fitter(el, w, h, bottom = false) {
   const fit = () => {
-    const k = Math.min(1, (window.innerWidth - 16) / w, (window.innerHeight - 16) / h);
+    const k = Math.min(1, (window.innerWidth - 16 - edge()) / w, (window.innerHeight - 16 - edge()) / h);
     el.querySelector('.route-in').style.transform = `translate(-50%, ${bottom ? 0 : -50}%) scale(${k})`;
     // an der Reling: Heimfliegen unter den Tank der Arche (er wächst mit der Spur)
     const tk = bottom && document.querySelector('#ui > .hud-r .tank'), ab = el.querySelector('.abort');
@@ -90,17 +91,17 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     el.classList.toggle('four', cards.length > 3);     // Ralle (episch) und Endling-Karte
     const dots = Array.from({ length: exp.step + 1 }, (_, i) => `<i class="${i < exp.step ? 'past' : 'now'}"></i>`).join('');
     const dice = Array.from({ length: run.maxRerolls || REROLLS }, (_, i) => `<span class="${i < run.rerolls ? '' : 'used'}">${ICONS.die}</span>`).join('');
-    const reroll = `<button class="reroll"${run.rerolls > 0 ? '' : ' disabled'}><span class="dice">${dice}</span>${t('reroll')}<kbd>R</kbd></button>`;
+    const rerollBtn = `<button class="reroll"${run.rerolls > 0 ? '' : ' disabled'}><span class="dice">${dice}</span>${t('reroll')}<kbd>R</kbd></button>`;
     el.innerHTML = (rail ? `<div class="route-in">
       <div class="rcards">${cards.map(cardHtml).join('')}</div>
-      <div class="rbar">${reroll}${exp.energy < nextCost() ? `<button class="go" disabled>${t('routeShort')}</button>`
+      <div class="rbar">${rerollBtn}${exp.energy < nextCost() ? `<button class="go" disabled>${t('routeShort')}</button>`
         : `<button class="go">${t('routeGo')}<kbd>Enter</kbd></button>`}</div></div>` : `<div class="route-in">
       <div class="steps">${dots}</div>
       <h1>${t('routeTitle', exp.step + 1)}</h1><p>${t('routePick')}</p>
-      <div class="rtank"><div class="tank in">${tankHtml(exp.energy, nextCost())}</div>
+      <div class="rtank"><div class="tank in">${tankHtml(exp.energy, nextCost(), exp.amber)}</div>
         ${exp.record ? `<span>${t('recordLine', exp.record)}</span>` : ''}</div>
       <div class="rcards">${cards.map(cardHtml).join('')}</div>
-      ${reroll}
+      ${rerollBtn}
       ${savedHtml()}</div>`) + `
       ${onAbort ? `<button class="abort">${t('abortBtn')}${onClose ? '' : '<kbd>Esc</kbd>'}</button>` : ''}
       ${onClose ? `<button class="back">${t('routeBack')}<kbd>Esc</kbd></button>` : ''}`;

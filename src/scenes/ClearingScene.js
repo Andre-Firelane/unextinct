@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { nextPet } from '../ui/logoPet.js';
 import { viewZoom } from '../view.js';
 import { radio, clearRadio } from '../ui/radio.js';
 import { setAction, setActionBar, removeAction } from '../ui/actionHint.js';
@@ -12,14 +13,14 @@ import { Dog } from '../robodog.js';
 import { ElephantBird, ENDLING_TEST } from '../endling.js';
 import { MAPS, TEST_MAP, TEST_ISLE, clearingConfig, pickIsle } from '../maps.js';
 import { exp, startClearing, finishClearing, runOver, startRun, variantOdds, gain, GAIN, jumpCost } from '../expedition.js';
-import { addAnimals, companion, dogFirstTime } from '../collection.js';
+import { addAnimals, AMBER_MAX, companion, dogFirstTime, bookFound, bookCall, bookTool, bookClue, BOOK_SPECIES } from '../collection.js';
 import { Tank } from '../ui/tank.js';
 import { Finds, DIG_T } from '../finds.js';
 import { Clue, CLUES, LOOK_T } from '../clue.js';
 import { showRunDone } from '../ui/routePanel.js';
 import { confirmBox } from '../ui/confirm.js';
 import { AbortButton, askAbort } from '../ui/abort.js';
-import { Rain, Fog, pickWeather, RAIN_NOISE, FOG_SEE } from '../weather.js';
+import { Rain, Fog, Night, pickWeather, RAIN_NOISE, FOG_SEE, NIGHT_SEE } from '../weather.js';
 import { bonus } from '../supply.js';
 import { toldMap, tellOnce } from '../told.js';
 import { SupplyDrop } from '../supplyDrop.js';
@@ -60,6 +61,7 @@ const RAMP_T = 0.5;                     // so lange klappt die Rampe auf bzw. zu
 // Figuren und Tiere kleiner als in den Stil-Tests gezeichnet; Raster, Insel und Aufzug bleiben gleich.
 // Alles, was an einer Figur hängt (Antenne, Noten, Schrittlänge, Abstände), rechnet mit CS.
 const CS = 0.8;
+const BOOK_SEE = 420, BOOK_TRY = 320;   // Tierbuch: so nah gilt eine Art als gesehen bzw. ein Werkzeug als an ihr ausprobiert
 const VARIANT_ODDS = { rare: 0.15, epic: 0.03 };   // Anteil seltener und epischer Tiere (plan.md 5.9)
 const REC_TIME = 3.9;                   // Dauer des Aufnahme-Rituals
 const REC_CALLS = [0.15, 1.45, 2.75];   // dann ruft das Tier
@@ -181,6 +183,13 @@ const ROCK_TOP = 6;                     // Höhe der Felsoberseite
 const CLOUDY = [22, 32], SUNNY = [38, 55], FIRST_CLOUD = 16, FADE_W = 2.2;
 const SUN_BURST = 3.4;                  // so lange sind die Lichtstrahlen zu sehen, wenn die Sonne durchbricht
 // Schildkröte
+// Nacht (plan.md 6c „Tageszeit und Wetter“): je Art ein paar andere Werte, sonst NIGHT_SEE für alle
+const T_NIGHT_SMELL = 0.55, T_NIGHT_PATIENCE = 25;   // Schildkröte schläft im Panzer: riecht nur nahes Futter, Geduldsweg länger
+const DODO_WAKE = 95;                   // so nah, und ein schlafender Dodo wacht gähnend auf
+const RAIL_NIGHT_FLEE = 70, RAIL_NIGHT_CALL = [7, 13];   // Ralle: sitzt länger still und ruft ab und zu aus dem Gras
+const LEM_NIGHT_SEAT = 15;              // Lemur: unten müde, sitzt länger
+const HIP_NIGHT_GRAZE = 20, HIP_NIGHT_FLOAT = [2, 4];   // Flusspferd: aktiv, länger an Land
+const BAT_NIGHT_HOP = [14, 24];         // Flughunde: aktiv, das Paar wechselt immer wieder die Palme
 const SHY = 72;                         // so nah, und sie zieht sich zurück …
 const SHY_WALK = 46;                    // … auf dem Weg zum Futter erst bei diesem Abstand
 const CALM = 2.4;                       // so lange Abstand, bis sie wieder herausschaut (mit Futter in der Nähe kürzer)
@@ -300,6 +309,7 @@ export class ClearingScene extends Phaser.Scene {
     // Ladebalken (DOM, liegt schon seit dem Seitenaufruf da, siehe index.html)
     const bar = document.getElementById('loading');
     if (bar) {
+      if (bar.classList.contains('gone')) nextPet();          // jeder neue Ladebildschirm: ein anderes Tier auf dem Logo
       bar.classList.remove('gone');
       const fill = bar.querySelector('.fill');
       const set = (v) => { fill.style.width = `${Math.round(10 + 90 * v)}%`; };
@@ -429,6 +439,8 @@ export class ClearingScene extends Phaser.Scene {
     this.told = toldMap();              // welche Funksprüche schon kamen (Erklärungen: je Browser nur einmal, src/told.js)
     this.quietT = 0; this.quietCd = 0;  // Leise-Sohlen: Restzeit leise / Restzeit Aufladen
 
+    this.wid = pickWeather(this.mapId, this.cfg.weather);
+    this.isNight = this.wid === 'night';  // Nacht: Aufbau (Platz-Makaken schlafen, ein Flughund-Paar mehr) und Verhalten
     this.setupLife();
     this.setupMonkeys();
     this.setupSeatMonkeys();
@@ -462,13 +474,13 @@ export class ClearingScene extends Phaser.Scene {
     this.companion.show(false);
     // Wetter: Sonne ist normal; „wechselhaft“ = ab und zu Wolken (beginnt bewölkt, damit man den ersten Sonnenmoment sieht)
     // Regen (src/weather.js): bedeckt, Tropfen, Pfützen; Krach reicht nur halb so weit
-    const wid = pickWeather(this.mapId, this.cfg.weather);
-    this.wid = wid;
+    const wid = this.wid;
     // Nebel: um Ivy klar, weiter weg dicht; Tiere sehen Ivy später (FOG_SEE)
     this.weather = wid === 'changeable' ? { sun: false, t: 0, next: FIRST_CLOUD, k: 1 } : wid === 'rain' ? { sun: false, rain: true, k: 1 }
-      : wid === 'fog' ? { sun: false, fog: true, k: 1 } : { sun: true, k: 0 };
+      : wid === 'fog' ? { sun: false, fog: true, k: 1 } : wid === 'night' ? { sun: false, night: true, k: 0 } : { sun: true, k: 0 };
     this.rain = wid === 'rain' ? new Rain(this) : null;
     this.fog = wid === 'fog' ? new Fog(this) : null;
+    this.nightFx = wid === 'night' ? new Night(this) : null;   // dunkel, Lichtkreis um die Antenne, Glühwürmchen
     this.cloudVeil = this.add.rectangle(0, 0, 10, 10, 0x55606A).setOrigin(0).setDepth(1.05e5).setAlpha(0);
     this.cloudShade = this.add.graphics().setDepth(-9e4);
     this.sunRays = this.add.graphics().setDepth(1.06e5).setBlendMode(Phaser.BlendModes.ADD);   // Durchbruch der Sonne
@@ -522,7 +534,7 @@ export class ClearingScene extends Phaser.Scene {
     this.rainLoop = this.rain ? new Loop('amb_rain') : null;
     this.liftLoop = new Loop('lift');
     this.liftMoving = false;
-    loadBigSounds(this, () => { this.amb.to(this.rain ? 0.45 : 1, 2.5); if (this.rainLoop) this.rainLoop.to(1, 2.5); });
+    loadBigSounds(this, () => { this.amb.to(this.rain ? 0.45 : this.isNight ? 0.35 : 1, 2.5); if (this.rainLoop) this.rainLoop.to(1, 2.5); });
     this.events.once('shutdown', () => {
       for (const l of [this.amb, this.rainLoop, this.liftLoop]) if (l) l.stop();
       this.scale.off('resize', onResize);
@@ -629,12 +641,42 @@ export class ClearingScene extends Phaser.Scene {
     const hi = (i, j) => i >= 0 && j >= 0 && i < N && j < N && (this.height[i * N + j] === 1 || this.rampMap.has(i * N + j));
     return hi(tx + 1, ty) || hi(tx, ty + 1) || hi(tx + 1, ty + 1);
   }
+  // Kante einer Stufe (oben oder unten, bis ~9 px davor): dort hängen wilde Tiere fest, und Ivys Wegsuche hält Abstand
+  // davon, sie kommt also nicht heran. Rampen zählen nicht (dort ändert sich die Höhe gleitend).
+  edgeZone(x, y) {
+    if (!this.height) return false;
+    const ramp = (px, py) => this.rampMap.has(this.tileIdx(px, py));
+    if (ramp(x, y)) return false;
+    const e = this.elev(x, y);
+    for (const [dx, dy] of [[9, 0], [-9, 0], [0, 6], [0, -6], [7, 4], [-7, 4], [7, -4], [-7, -4]]) {
+      if (!ramp(x + dx, y + dy) && Math.abs(this.elev(x + dx, y + dy) - e) > 5) return true;
+    }
+    return false;
+  }
+  // für wilde Tiere gesperrt: Kante einer Stufe oder unten direkt dahinter
+  badSpot(x, y) { return this.edgeZone(x, y) || this.behindHigh(x, y); }
+  // Steht ein wildes Tier doch an einer Kante (geschoben, gestartet), gleitet es langsam zur nächsten freien Stelle
+  // auf seiner Höhe; sonst steckt es fest und ist weder von oben noch von unten zu erreichen
+  unstick(a, dt) {
+    if (!this.height || a.lift || !this.badSpot(a.x, a.y)) { a.unstick = null; return; }
+    if (!a.unstick || dist(a, a.unstick) > 60) {
+      const e = this.elev(a.x, a.y);
+      a.unstick = null;
+      for (let r = 6; r <= 60 && !a.unstick; r += 6) for (let k = 0; k < 16; k++) {
+        const an = Math.PI * 2 * k / 16, q = { x: a.x + Math.cos(an) * r, y: a.y + Math.sin(an) * r * 0.5 };
+        if (Math.abs(this.elev(q.x, q.y) - e) < 2 && this.walkable(q.x, q.y, 4) && !this.badSpot(q.x, q.y)) { a.unstick = q; break; }
+      }
+      if (!a.unstick) return;
+    }
+    const q = a.unstick, d = dist(a, q), v = Math.min(d, 30 * dt);
+    if (d > 0.3) { a.x += (q.x - a.x) / d * v; a.y += (q.y - a.y) / d * v; }
+  }
   // Startplatz eines wilden Tiers aus dem Streifen hinter einer Stufe herausrücken (nächste freie Stelle)
   outOfShadow(p) {
-    if (!this.behindHigh(p.x, p.y)) return p;
+    if (!this.badSpot(p.x, p.y)) return p;
     for (let r = 12; r <= 120; r += 12) for (let k = 0; k < 16; k++) {
       const an = Math.PI * 2 * k / 16, q = { x: p.x + Math.cos(an) * r, y: p.y + Math.sin(an) * r * 0.5 };
-      if (this.walkable(q.x, q.y, 7) && !this.elev(q.x, q.y) && !this.behindHigh(q.x, q.y)) return q;
+      if (this.walkable(q.x, q.y, 7) && Math.abs(this.elev(q.x, q.y) - this.elev(p.x, p.y)) < 2 && !this.badSpot(q.x, q.y)) return q;
     }
     return p;
   }
@@ -718,7 +760,7 @@ export class ClearingScene extends Phaser.Scene {
     // Stufe: kein Sprung in der Höhe (hinauf und hinunter nur über Rampen)
     if (who && Math.abs(this.elev(x, y) - this.elev(who.x, who.y)) > 6) return false;
     // wilde Tiere nicht hinter eine Stufe (verdeckt; wer schon dort steht, darf hinaus)
-    if (who && who !== this.girl && who.state === 'wild' && this.behindHigh(x, y) && !this.behindHigh(who.x, who.y)) return false;
+    if (who && who !== this.girl && who.state === 'wild' && this.height && this.badSpot(x, y) && !this.badSpot(who.x, who.y)) return false;
     // Reling der Plattform: hinein oder hinaus nur durchs Tor
     if (who === this.girl && this.inLift(who, 0.97) !== this.inLift({ x, y }, 0.97) && !this.atGate({ x, y }) && !this.atGate(who)) return false;
     // große Tiere (Schildkröte) sind ein Hindernis für Ivy, solange sie wild sind
@@ -954,6 +996,22 @@ export class ClearingScene extends Phaser.Scene {
   stepQuiet() {
     if (this.quietT > 0 || this.quietCd > 0) return;
     this.quietT = quietT();
+    this.bookTried('soles');
+  }
+  // Tierbuch (plan.md 7b): Arten, die gerade gut zu sehen sind, gelten als entdeckt (halbe Sekunde Takt)
+  bookLook(dt) {
+    this.bookT = (this.bookT || 0) - dt;
+    if (this.bookT > 0) return;
+    this.bookT = 0.5;
+    const v = this.cameras.main.worldView;
+    for (const a of this.animals) {
+      if (a.state !== 'wild' || !BOOK_SPECIES.includes(a.sp) || a.mode === 'hidden' || a.mode === 'hide') continue;
+      if (v.contains(a.x, a.y) && dist(a, this.girl) < BOOK_SEE) bookFound(a.sp);
+    }
+  }
+  // ein Werkzeug benutzt: bei allen wilden Arten in der Nähe gilt es als ausprobiert (das Buch zeigt dann, ob es wirkt)
+  bookTried(tool) {
+    for (const a of this.animals) if (a.state === 'wild' && BOOK_SPECIES.includes(a.sp) && dist(a, this.girl) < BOOK_TRY) bookTool(a.sp, tool);
   }
   updateQuiet(dt) {
     if (this.quietT > 0) { this.quietT -= dt; if (this.quietT <= 0) { this.quietT = 0; this.quietCd = quietCd(); } }
@@ -973,6 +1031,7 @@ export class ClearingScene extends Phaser.Scene {
     }
     const img = this.sprite('fx-fruit', 0, p.x, p.y).setScale(CS / this.RES);
     this.fruits.push({ x: p.x, y: p.y, img, born: this.time_, eater: null, bites: 0 });
+    this.bookTried('food');
   }
   removeFruit(f) { f.img.destroy(); this.fruits = this.fruits.filter((x) => x !== f); }
 
@@ -983,6 +1042,7 @@ export class ClearingScene extends Phaser.Scene {
     this.fxUsed = 0;
     this.links.clear();
     this.phaseT += dt;
+    if (this.phase === 'play') this.bookLook(dt);
 
     if (this.phase === 'descend') {
       const p = Math.min(1, this.phaseT / 2.1);
@@ -995,13 +1055,13 @@ export class ClearingScene extends Phaser.Scene {
         // Versorgungskapsel gleich zu Beginn (Funk kommt nach der Begrüßung): im Durchlauf nur mit der Kapsel-Karte
         if ((!this.card || this.card.reward === 'drop') && !this.cfg.endling) this.dropT = DROP_AFTER;   // nicht auf der Endling-Lichtung
         // Endling-Lichtung: die Ankunftsszene (src/endling.js) funkt selbst, zu ihrer Zeit
-        this.time.delayedCall(150, () => { if (!this.cfg.endling) radio(this.introText()); if (this.rain && tellOnce('rain')) radio(t('rain')); if (this.fog && tellOnce('fog')) radio(t('fog'));
+        this.time.delayedCall(150, () => { if (!this.cfg.endling) radio(this.introText()); if (this.rain && tellOnce('rain')) radio(t('rain')); if (this.fog && tellOnce('fog')) radio(t('fog')); if (this.isNight && tellOnce('night')) radio(t('night'));
           if (this.clue) radio(t(tellOnce('clueFirst') ? 'clueArriveFirst' : 'clueArrive')); });   // Hinweis auf den Endling: Scanner meldet ihn
         // Wetter-Boni der Crew beim Ankommen: Skink bei Sonne, Wetterfest bei Regen oder Nebel
         if (this.tank) {
           const b = exp.boni, sunny = this.wid === 'sun' || this.wid === 'changeable';
           if (sunny && b.sun) this.time.delayedCall(1200, () => this.addEnergy(this.girl, b.sun, 'sun'));
-          if (!sunny && b.weatherPlus) this.time.delayedCall(1200, () => this.addEnergy(this.girl, b.weatherPlus, 'weather'));
+          if ((this.wid === 'rain' || this.wid === 'fog') && b.weatherPlus) this.time.delayedCall(1200, () => this.addEnergy(this.girl, b.weatherPlus, 'weather'));
         }
       }
     } else if (this.phase === 'close') {
@@ -1176,6 +1236,7 @@ export class ClearingScene extends Phaser.Scene {
     if (a.sp === 'skink') return a.mode === 'doze' || (a.mode === 'alert' && (this.isQuiet() || a.lureT > 0));
     if (a.sp === 'rail') return a.mode === 'pant' || a.mode === 'cornered' || a.mode === 'confused' || (a.mode === 'hide' && a.lureT > 0);
     if (a.sp === 'parrot') return a.mode === 'low' && a.modeT > 0.3;
+    if (a.sp === 'dodo' && (a.asleep || a.yawn)) return false;   // nachts: erst aufwachen
     if (a.sp === 'hippo') return a.mode === 'sniff';
     if (a.sp === 'lemur') return a.mode === 'seat' && a.modeT > 0.3;
     if (a.sp === 'flyingfox') {
@@ -1268,6 +1329,7 @@ export class ClearingScene extends Phaser.Scene {
         g.anim = 'idle'; g.frame = 0;
         c.take();
         exp.clues++;
+        bookClue(c.kind);
         const n = exp.clues, line = () => radio(t(`clueFound_${c.kind}`));
         sfx('pop_2', { group: 'pop' });
         if (this.tank) {
@@ -1323,7 +1385,7 @@ export class ClearingScene extends Phaser.Scene {
       g.anim = 'record'; g.frame += dt * FPS;
       this.recProgress[a.sp] = Math.min(1, s.t / REC_TIME);
       for (const c of REC_CALLS) if (s.t >= c && !s.calls.includes(c)) { s.calls.push(c); a.callT = 0; if (ANIMAL_SOUND[a.sp]) sfx(ANIMAL_SOUND[a.sp]); }
-      if (s.t >= REC_TIME + 0.4) { this.recorded[a.sp] = true; this.heard(a.sp); this.seq = { type: 'note', a, t: 0 }; }
+      if (s.t >= REC_TIME + 0.4) { this.recorded[a.sp] = true; bookCall(a.sp); this.heard(a.sp); this.seq = { type: 'note', a, t: 0 }; }
     } else if (s.type === 'note') {
       this.faceGirlTo(a);
       if (g.anim !== 'idle') { g.anim = 'idle'; g.frame = 0; }
@@ -1394,11 +1456,14 @@ export class ClearingScene extends Phaser.Scene {
   }
   // dy: zweiter Funke etwas höher, damit sie nicht übereinander liegen
   // Bernstein geht in den Rucksack, nicht in den Tank (plan.md 3b.1b): eingeworfen wird am Zeitkern der Arche
+  // Rucksack voll (AMBER_MAX): der Rest geht gleich als Energie in den Tank
   addAmber(p, n, kind) {
-    exp.amber += n;
+    const bag = Math.max(0, Math.min(n, AMBER_MAX - exp.amber)), rest = n - bag;
+    if (bag) exp.amber += bag;
     if (!this.tank) return;
     const cam = this.cameras.main, wv = cam.worldView;
-    this.tank.spark((p.x - wv.x) * cam.zoom, (p.y - 40 - wv.y) * cam.zoom, n, kind);
+    if (bag) this.tank.spark((p.x - wv.x) * cam.zoom, (p.y - 40 - wv.y) * cam.zoom, bag, kind);
+    if (rest) this.addEnergy(p, rest, 'bagFull', bag ? 450 : 0, bag ? -38 : 0);
   }
   addEnergy(p, n, kind, delay = 0, dy = 0) {
     gain(n);
@@ -1535,6 +1600,8 @@ export class ClearingScene extends Phaser.Scene {
     const v = Math.min(l, maxV);
     // wilde Tiere springen keine Stufen (folgende Tiere laufen Ivys Spur nach, die geht über Rampen)
     if (a.state === 'wild' && Math.abs(this.elev(a.x + dx / l * v, a.y + dy / l * v) - this.elev(a.x, a.y)) > 4) return 0;
+    // und gehen nicht an eine Kante oder unten dicht dahinter (wer dort steht, darf hinaus)
+    if (a.state === 'wild' && this.height && this.badSpot(a.x + dx / l * v, a.y + dy / l * v) && !this.badSpot(a.x, a.y)) return 0;
     a.x += dx / l * v; a.y += dy / l * v;
     if (v > 0.05) { a.back = dy < -0.01 * l ? true : dy > 0.01 * l ? false : a.back; a.mirror = a.back ? dx < 0 : dx > 0; }
     return v;
@@ -1576,8 +1643,9 @@ export class ClearingScene extends Phaser.Scene {
       if (a.peckT > 0) a.peckT -= dt;
       if (a.lureT > 0) a.lureT -= dt;
       if (a.joyT !== undefined && a.joyT < 2) a.joyT += dt;    // Freude, Noten und Klangband laufen nach dem Fang weiter
-      if (a.callT !== undefined) { a.callT += dt; if (a.callT * FPS >= 24) { a.callT = undefined; a.fogNote = false; } }
+      if (a.callT !== undefined) { a.callT += dt; if (a.callT * FPS >= 24) { a.callT = undefined; a.fogNote = false; a.yawn = false; } }
       if (a.state !== 'wild') continue;
+      if (a.sp !== 'lemur' && a.sp !== 'flyingfox' && a.sp !== 'parrot' && a.sp !== 'skink') this.unstick(a, dt);
       if (a.sp === 'tortoise') this.updateTortoise(a, dt);
       else if (a.sp === 'skink') this.updateSkink(a, dt);
       else if (a.sp === 'flyingfox') this.updateBat(a, dt);
@@ -1613,6 +1681,8 @@ export class ClearingScene extends Phaser.Scene {
       this.time.delayedCall(600, () => radio(t(noisy)));
     }
   }
+  // so weit sehen die Tiere Ivy (Faktor auf die Fluchtradien): Nebel und Nacht verkürzen
+  seeK() { return this.fog ? FOG_SEE : this.isNight ? NIGHT_SEE : 1; }
   // Tier aufschrecken (Krach); true, wenn es reagiert hat
   scare(a, x, y, why = 'ground') {
     if (a.sp === 'hippo') return false;
@@ -1620,13 +1690,14 @@ export class ClearingScene extends Phaser.Scene {
     if (a.sp === 'lemur') {
       if (a.mode === 'up') {
         if (a.shyT > 0) return false;
+        if (a.asleep) { a.asleep = false; a.alertT = ALERT_T; return true; }   // Nacht: erst der zweite Krach holt ihn herunter
         if (this.lemurBlocked(a, this.lemurSeat(a, { x, y }))) { a.mode = 'refuse'; a.modeT = 0; a.alertT = ALERT_T; return true; }
         this.lemurDown(a, { x, y }); return true;
       }
       if (a.mode === 'seat' || a.mode === 'dance') { this.lemurBack(a); return true; }
       return false;
     }
-    if (a.sp === 'flyingfox') return !this.rain && (a.mode === 'sleep' || a.mode === 'wake') && this.batMove(a);
+    if (a.sp === 'flyingfox') return !this.rain && !this.isNight && (a.mode === 'sleep' || a.mode === 'wake') && this.batMove(a);   // nachts fliegt er ohnehin
     if (a.sp === 'rail') {
       // Ralle: nur das Trampeln und Platschen des Flusspferds scheucht sie (Ivy verscheucht sie durch Nähe)
       if (a.mode !== 'hide' || (why !== 'hippo' && why !== 'splash' && why !== 'parrot')) return false;
@@ -1675,7 +1746,8 @@ export class ClearingScene extends Phaser.Scene {
   // ---------- Flughunde ----------
   // je Paar eine Palme (nicht die der Makaken, gern in deren Nähe, weit weg vom Aufzug und von anderen Tieren)
   setupBats() {
-    const n = this.cfg.bats || 0;
+    // nachts ein Paar mehr (im Durchlauf steht es schon auf der Karte, src/expedition.js)
+    const n = (this.cfg.bats || 0) + (this.isNight && !this.card && this.cfg.bats ? 1 : 0);
     if (!n) return;
     const mTrees = this.monkeys.flatMap((m) => m.trees);
     const palms = this.isl.props.filter((p) => p.kind === 'palm' && p.crown && !p.high)
@@ -1727,7 +1799,7 @@ export class ClearingScene extends Phaser.Scene {
   batHome(a) { this.batFlyTo(a, { x: a.home.x, y: a.home.y, lift: a.hangLift }, 'hang'); }
   // Krach (Ralle, Zank, Geröll): ein schlafendes Paar schreckt auf und zieht gemeinsam in eine andere Palme
   // (nicht weit, damit man es wiederfindet; nicht in die eines anderen Paares)
-  batMove(a) {
+  batMove(a, calm = false) {
     const pair = [a, a.pair].filter((b) => b && b.state === 'wild' && !b.leaves);
     // nur, wenn beide (die noch da sind) in der Palme hängen: frisst einer gerade, bleibt das Paar, wo es ist
     if (!pair.length || !this.batPalms || pair.some((b) => b.mode !== 'sleep' && b.mode !== 'wake')) return false;
@@ -1740,10 +1812,11 @@ export class ClearingScene extends Phaser.Scene {
       const k = b.hangMirror ? 1 : 0, [dx, dy] = [[-12, 0], [12, 3]][k];
       const gx = tr.x + tr.crown.x + 2 + dx, gy = tr.y + 4 + k, hy = tr.y + 2 + tr.crown.y + 8 + dy;
       this.batRelease(b);
-      b.palm = tr; b.home = { x: gx, y: gy }; b.hangLift = gy - hy; b.alertT = ALERT_T; b.scaredT = 4; b.envyT = 0;
+      b.palm = tr; b.home = { x: gx, y: gy }; b.hangLift = gy - hy; b.envyT = 0;
+      if (!calm) { b.alertT = ALERT_T; b.scaredT = 4; }
       this.batFlyTo(b, { x: gx, y: gy, lift: b.hangLift }, 'hang', undefined, 60);
     }
-    if (!this.told.batsMoved && this.phase === 'play') { this.told.batsMoved = true; this.time.delayedCall(700, () => radio(t('batsMoved'))); }
+    if (!calm && !this.told.batsMoved && this.phase === 'play') { this.told.batsMoved = true; this.time.delayedCall(700, () => radio(t('batsMoved'))); }
     return true;
   }
   updateBat(a, dt) {
@@ -1753,10 +1826,20 @@ export class ClearingScene extends Phaser.Scene {
     if (a.mode === 'sleep') {
       if (this.phase !== 'play' || a.scaredT > 0 || a.leaves) return;
       if (!this.told.bats && dist(this.girl, a.palm) < 230) { this.told.bats = true; radio(t('batIntro')); }
+      if (this.isNight) {
+        // Nacht: wach; eine zweite Frucht an einer anderen Stelle holt sich auch der andere, sonst gibt es gleich Zank
+        const own = p.mode !== 'sleep' && this.batFood(a);
+        if (own) { a.mode = 'wake'; a.t = 0; a.role = 'first'; a.fruit = own; own.bat = a; a.bubbleT = 1.4; return; }
+        // das Paar zieht immer wieder in eine andere Palme (hängt nur kurz)
+        if (!a.extra && p.mode === 'sleep' && dist(this.girl, a.palm) > 200 && (a.hopT = (a.hopT ?? this.rnd(BAT_NIGHT_HOP)) - dt) <= 0) {
+          a.hopT = this.rnd(BAT_NIGHT_HOP);
+          if (this.batMove(a, true)) return;
+        }
+      }
       if (pEats) {
-        // vom Schmatzen wach: Futterneid
+        // vom Schmatzen wach: Futterneid (nachts sofort)
         a.envyT = (a.envyT || 0) + dt;
-        if (a.envyT > BAT_ENVY) { a.mode = 'wake'; a.t = 0; a.role = 'envy'; a.alertT = ALERT_T; a.envyT = 0; }
+        if (a.envyT > (this.isNight ? 0 : BAT_ENVY)) { a.mode = 'wake'; a.t = 0; a.role = 'envy'; a.alertT = ALERT_T; a.envyT = 0; }
         return;
       }
       a.envyT = 0;
@@ -1766,7 +1849,7 @@ export class ClearingScene extends Phaser.Scene {
     } else if (a.mode === 'wake') {
       if (a.role === 'first' && (!a.fruit || !this.fruits.includes(a.fruit))) { this.batRelease(a); a.mode = 'sleep'; return; }
       if (a.role === 'envy' && !pEats) { a.mode = 'sleep'; return; }
-      if (a.t > BAT_WAKE) {
+      if (a.t > (this.isNight ? 0.15 : BAT_WAKE)) {
         if (a.role === 'first') this.batFlyTo(a, this.batSpot(a, a.fruit), 'eat');
         else {
           a.launch = this.time_;
@@ -1865,6 +1948,7 @@ export class ClearingScene extends Phaser.Scene {
   updateMonkeys(dt) {
     for (const m of this.monkeys) {
       if (m.lemur) { this.updateSeatMonkey(m, dt); continue; }
+      if (this.isNight) continue;       // nachts schlafen sie in ihrer Palme und klauen nichts
       m.t += dt;
       if (m.bubbleT > 0) m.bubbleT -= dt;
       const tr = m.trees[m.at], base = { x: tr.x, y: tr.y + 14 };
@@ -1921,7 +2005,7 @@ export class ClearingScene extends Phaser.Scene {
   }
   // ---------- Platz-Makak (blockiert einen Lemur) ----------
   setupSeatMonkeys() {
-    if (!this.cfg.monkeys) return;
+    if (!this.cfg.monkeys || this.isNight) return;   // nachts schlafen alle Makaken in den Palmen
     const force = new URLSearchParams(location.search).has('seatmonkey');     // zum Testen: an jedem Lemur
     for (const l of this.animals) {
       if (l.sp !== 'lemur' || !l.seats || !l.seats.length || !(force || Math.random() < M_SEAT_CHANCE)) continue;
@@ -2073,7 +2157,7 @@ export class ClearingScene extends Phaser.Scene {
         if (m.mode === 'down' || m.mode === 'up') { key = m.fruit ? 'macaque-climbFruit' : 'macaque-climb'; frame = m.frame; }
         else if (m.mode === 'restless') { key = 'macaque-restless'; frame = fr; }
         else if (m.mode === 'eat') { key = 'macaque-eat'; frame = fr; }
-        else { key = 'macaque-sit'; frame = fr + 13 * this.monkeys.indexOf(m); }
+        else { key = 'macaque-sit'; frame = this.isNight ? 0 : fr + 13 * this.monkeys.indexOf(m); }
       }
       m.drawX = x; m.drawY = y;
       this.show(m.img, key, frame, m.mirror);
@@ -2126,10 +2210,16 @@ export class ClearingScene extends Phaser.Scene {
     if (!snd) return;
     if (a.alertT > (a.alertPrev ?? 0) + 0.5 && this.phase === 'play') callAt(this, snd, a, { vol: 1.1 });
     a.alertPrev = a.alertT;
-    if (a.sp === 'dodo' || a.sp === 'tortoise' || a.state !== 'wild' || this.phase !== 'play') return;
+    if (a.sp === 'dodo' || a.sp === 'tortoise' || a.state !== 'wild' || this.phase !== 'play' || this.asleep(a)) return;
     if ((a.sndT = (a.sndT ?? 4 + Math.random() * 16) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6, range: a.sp === 'flyingfox' || a.sp === 'rail' ? 700 : 520 }); a.sndT = 12 + Math.random() * 16; }
   }
 
+  // schläft das Tier gerade? (nur nachts: Dodo, Schildkröte, Lemur oben, Papageien im Baum)
+  asleep(a) {
+    if (!this.isNight || a.state !== 'wild') return false;
+    if (a.sp === 'parrot') return a.mode === 'perch';
+    return !!a.asleep;
+  }
   // Dodo-Ruf (Ton): ab und zu von selbst (alle 7–15 s, mit der Ruf-Animation callT), dazu beim Entdecken von Futter
   // und beim Staunen (nur der Ton). Eigene Zähler sndT/sndLast, callT gehört der Animation.
   dodoCall(d, dt, busy) {
@@ -2143,7 +2233,17 @@ export class ClearingScene extends Phaser.Scene {
     const g = this.girl;
     const busy = this.seq && this.seq.a === d;
     d.moving = false;
-    if (this.phase === 'play') this.dodoCall(d, dt, busy);
+    // Nacht: schläft in Grüppchen unter Palmen und Bäumen; läuft Ivy heran, wacht er gähnend auf (1 s), dann wie immer
+    if (this.isNight && d.asleep === undefined) {
+      d.asleep = true;
+      const sp = this.dodoShelter(d);
+      if (sp) { d.x = sp.x; d.y = sp.y; d.home = { x: sp.x, y: sp.y }; d.shelter = d.home; d.trail = [{ x: sp.x, y: sp.y }]; }   // shelter: die anderen legen sich dazu
+    }
+    if (d.asleep) {
+      if (this.phase === 'play' && dist(g, d) < DODO_WAKE) { d.asleep = false; d.callT = 0; d.yawn = true; d.nextWander = 1.5; this.faceTo(d, g, true); }
+      return;
+    }
+    if (this.phase === 'play' && !d.yawn) this.dodoCall(d, dt, busy);
     if (!busy && (d.mode === 'goto' || d.mode === 'eat')) { this.updateDodoFood(d, dt); return; }
     if (!busy && this.phase === 'play') {
       const f = this.dodoFood(d);
@@ -2169,7 +2269,7 @@ export class ClearingScene extends Phaser.Scene {
         else for (let n = 0; n < 8; n++) {
           const an = Math.random() * Math.PI * 2, r = home !== d.home ? 6 + Math.random() * 14 : this.fog ? 20 + Math.random() * 60 : 12 + Math.random() * 36;
           const p = { x: home.x + Math.cos(an) * r, y: home.y + Math.sin(an) * r * 0.6 };
-          if (this.walkable(p.x, p.y, 4) && !this.behindHigh(p.x, p.y) && dist(p, g) > 50) { d.wander = p; break; }
+          if (this.walkable(p.x, p.y, 4) && !this.badSpot(p.x, p.y) && dist(p, g) > 50) { d.wander = p; break; }
         }
       }
     }
@@ -2217,6 +2317,7 @@ export class ClearingScene extends Phaser.Scene {
 
   // Rennt eine Ralle los, werden Dodos in Sichtweite neugierig: Ziel ist ein Platz kurz vor ihrem Landepunkt
   dodosCurious(rail, to) {
+    if (this.isNight) return;           // nachts läuft kein Dodo der Ralle hinterher
     const spots = [];
     for (const d of this.animals) {
       if (d.sp !== 'dodo' || d.state !== 'wild' || (this.seq && this.seq.a === d)) continue;
@@ -2283,6 +2384,7 @@ export class ClearingScene extends Phaser.Scene {
     this.cloudShade.setAlpha(w.k).setVisible(w.k > 0.01).setX((w.sun ? 1 : -1) * (1 - w.k) * 260);
     if (this.rain) this.rain.update(dt);
     if (this.fog) { this.cloudVeil.setAlpha(0); this.cloudShade.setVisible(false); this.fog.update(dt); }   // Nebel ist hell, keine Wolkenschatten
+    if (this.nightFx) { this.nightFx.update(dt); return; }   // nachts kein Sonnenflimmern
     this.drawSun(dt);
   }
 
@@ -2358,7 +2460,7 @@ export class ClearingScene extends Phaser.Scene {
       a.seen = Math.max(0, a.seen - dt / 0.3);
       if (sun && !(a.scaredT > 0)) { a.waitOut = a.waitOut ?? SK_OUT[0] + Math.random() * (SK_OUT[1] - SK_OUT[0]); if (a.modeT > a.waitOut) { set('out'); a.waitOut = null; } }
       // Nebel: kommt heraus wie bei Sonne (bleibt aber wachsam, döst nicht)
-      else if (this.fog && !(a.scaredT > 0)) { a.waitOut = a.waitOut ?? SK_OUT[0] + Math.random() * (SK_OUT[1] - SK_OUT[0]); if (a.modeT > a.waitOut) { set('out'); a.waitOut = null; } }
+      else if ((this.fog || this.isNight) && !(a.scaredT > 0)) { a.waitOut = a.waitOut ?? SK_OUT[0] + Math.random() * (SK_OUT[1] - SK_OUT[0]); if (a.modeT > a.waitOut) { set('out'); a.waitOut = null; } }
       // Regen: keine Sonne, er kommt nach einer Pause trotzdem; vorher schaut er aus dem Loch (Ankündigung)
       else if (this.rain && !(a.scaredT > 0)) { a.waitOut = a.waitOut ?? SK_RAIN_PAUSE[0] + Math.random() * (SK_RAIN_PAUSE[1] - SK_RAIN_PAUSE[0]); if (a.modeT > a.waitOut) { set('peek'); a.waitOut = null; this.faceTo(a, rock, true); } }
     } else if (a.mode === 'peek') {
@@ -2368,8 +2470,8 @@ export class ClearingScene extends Phaser.Scene {
       a.seen = Math.min(1, a.seen + dt / 0.4);
       if (crawlTo(rock, SK_CRAWL)) { set('alert'); a.back = false; a.mirror = Math.random() < 0.5; }
     } else if (a.mode === 'alert' || a.mode === 'doze') {
-      if (!busy && a.mode === 'alert' && a.modeT > SK_WARM && !this.fog) set('doze');   // Nebel: zu kühl zum Dösen
-      const fleeR = SK_FLEE * CS * (this.fog ? FOG_SEE : 1);
+      if (!busy && a.mode === 'alert' && (a.modeT > SK_WARM || this.isNight) && !this.fog) set('doze');   // Nebel: zu kühl zum Dösen; nachts döst er gleich
+      const fleeR = SK_FLEE * CS * this.seeK();
       if (!busy && a.mode === 'alert' && !this.isQuiet() && !(a.lureT > 0) && dist(g, a) < fleeR) {
         set('flee'); a.alertT = ALERT_T; a.spooked = true;
         if (!this.told.skinkFled) {
@@ -2377,7 +2479,7 @@ export class ClearingScene extends Phaser.Scene {
           radio(t('skinkFled'), null, () => this.belt.held !== 'soles');
           if (this.belt.held !== 'soles') this.belt.hint(true);
         }
-      } else if (!busy && !sun && !this.rain && !this.fog && !(a.lureT > 0)) set('back');
+      } else if (!busy && !sun && !this.rain && !this.fog && !this.isNight && !(a.lureT > 0)) set('back');
       else if (!busy && this.rain && a.mode === 'doze' && a.modeT > SK_RAIN_DOZE && !(a.lureT > 0)) set('back');   // Regen: nur kurz
       else if (a.mode === 'alert' && dist(g, a) < 150) this.faceTo(a, g, true);
     } else if (a.mode === 'back' || a.mode === 'flee') {
@@ -2393,7 +2495,7 @@ export class ClearingScene extends Phaser.Scene {
   // Fluchtweg, fangbar, bis sich einer auftut oder Ivy weggeht)
   updateRail(a, dt) {
     const g = this.girl, busy = this.seq && this.seq.a === a;
-    const dG = dist(g, a), fleeR = RAIL_FLEE * (this.isQuiet() ? 0.55 : 1) * (this.fog ? FOG_SEE : 1);
+    const dG = dist(g, a), fleeR = (this.isNight ? RAIL_NIGHT_FLEE : RAIL_FLEE * this.seeK()) * (this.isQuiet() ? 0.55 : 1);
     const playing = this.phase === 'play';
     a.moving = false;
     a.modeT = (a.modeT || 0) + dt;
@@ -2401,6 +2503,12 @@ export class ClearingScene extends Phaser.Scene {
     if (a.mode === 'hide') {
       // ab und zu raschelt es um sie herum (so findet man sie)
       if ((a.rustleT -= dt) <= 0) { this.rustle(a.x, a.y, 30); a.rustleT = this.fog ? 5 + Math.random() * 4 : 2 + Math.random() * 3; }   // Nebel: seltener
+      // Nacht: ruft ab und zu aus dem Gras (die Note über der Nacht zeigt, in welchem Fleck sie sitzt)
+      if (this.isNight && playing && a.callT === undefined && (a.nightCallT = (a.nightCallT ?? 2 + Math.random() * 5) - dt) <= 0) {
+        a.nightCallT = RAIL_NIGHT_CALL[0] + Math.random() * (RAIL_NIGHT_CALL[1] - RAIL_NIGHT_CALL[0]);
+        a.callT = 0; a.fogNote = true;
+        callAt(this, 'rail', a, { vol: 0.8, range: 700 });
+      }
       if (playing && dG < fleeR && !(a.lureT > 0)) {
         const to = this.railEscape(a);
         if (to) this.railSprint(a, to);
@@ -2504,7 +2612,7 @@ export class ClearingScene extends Phaser.Scene {
     for (const c of cands) {
       const hit = blockers.find((b) => segD(from, c, b) < b.r);
       if (hit) { if (hit.animal) this.railByAnimals = true; continue; }
-      let ok = !this.behindHigh(c.x, c.y);
+      let ok = !this.badSpot(c.x, c.y);
       const n = Math.ceil(dist(from, c) / 14);
       for (let i = 1; i <= n && ok; i++) {
         const x = from.x + (c.x - from.x) * i / n, y = from.y + (c.y - from.y) * i / n;
@@ -2566,7 +2674,7 @@ export class ClearingScene extends Phaser.Scene {
     const onLandMode = ['toMeadow', 'graze', 'home', 'sniff'].includes(a.mode);
     if (playing && !this.told.hippo && dG < HIP_INTRO && a.seen > 0.5) { this.told.hippo = true; radio(t('hippoIntro'), null, () => a.state === 'wild'); }
     // sieht nur Bewegung, und nur nah: erschrickt, rennt zum Wasser
-    if (playing && !busy && onLandMode && g.still < 0.15 && dG < (this.fog ? HIP_FOG_SEE : HIP_SEE)) {
+    if (playing && !busy && onLandMode && g.still < 0.15 && dG < (this.fog ? HIP_FOG_SEE : HIP_SEE * (this.isNight ? NIGHT_SEE : 1))) {
       set('startle'); a.alertT = ALERT_T; a.bubbleT = 0; a.spooked = true; this.faceTo(a, g, true);
       if (!this.told.hippoFled) { this.told.hippoFled = true; this.time.delayedCall(900, () => radio(t('hippoFled'), null, () => a.state === 'wild')); }
       return;
@@ -2599,13 +2707,13 @@ export class ClearingScene extends Phaser.Scene {
         else set('swimIn');
       }
     } else if (a.mode === 'graze') {
-      if (!busy && a.modeT > (this.rain ? HIP_RAIN_GRAZE : HIP_GRAZE)) { set('home'); a.path = [R.e, R.w]; a.trampleT = 1; this.dodosGoose(a); }
+      if (!busy && a.modeT > (this.rain ? HIP_RAIN_GRAZE : this.isNight ? HIP_NIGHT_GRAZE : HIP_GRAZE)) { set('home'); a.path = [R.e, R.w]; a.trampleT = 1; this.dodosGoose(a); }
     } else if (a.mode === 'sniff') {
       if (!busy) a.sniffT += dt;
       this.faceTo(a, g, true);
       if (a.sniffT > HIP_SNIFF) { set(a.resume || 'home'); a.passT = HIP_PASS; }
     } else if (a.mode === 'swimIn') {
-      if (swimTo(R.c)) { set('float'); const F = this.rain ? HIP_RAIN_FLOAT : HIP_FLOAT; a.floatFor = F[0] + Math.random() * (F[1] - F[0]); }
+      if (swimTo(R.c)) { set('float'); const F = this.rain ? HIP_RAIN_FLOAT : this.isNight ? HIP_NIGHT_FLOAT : HIP_FLOAT; a.floatFor = F[0] + Math.random() * (F[1] - F[0]); }
     } else if (a.mode === 'startle') {
       if (a.modeT > 0.5) { set('flee'); a.path = dist(a, R.e) < 40 ? [R.w] : [R.e, R.w]; }
     } else if (a.mode === 'flee') {
@@ -2624,7 +2732,7 @@ export class ClearingScene extends Phaser.Scene {
     let k = 0;
     for (const d of this.animals) {
       if (d.sp !== 'dodo' || d.state !== 'wild' || (this.seq && this.seq.a === d)) continue;
-      if (d.mode !== 'rest' || dist(d, h) > DODO_SEE) continue;
+      if (d.mode !== 'rest' || d.asleep || dist(d, h) > DODO_SEE) continue;
       d.mode = 'goose'; d.goose = h; d.gooseK = k++; d.wander = null; d.modeT = 0;
     }
   }
@@ -2732,7 +2840,7 @@ export class ClearingScene extends Phaser.Scene {
   // steht Ivy unter einem Schwarmbaum, an dem gerade keiner unten sitzt, und hat sie einen Ruf zum Vorspielen?
   // noCall: nur die Lage prüfen (für den Hinweis, dass erst ein Ruf einer anderen Art gebraucht wird)
   parrotStage(noCall = false) {
-    if (!!this.lastCall === noCall || this.phase !== 'play') return null;
+    if (!!this.lastCall === noCall || this.phase !== 'play' || this.isNight) return null;   // nachts schlafen sie: nur der Geduldsweg
     const g = this.girl;
     return this.flocks.find((F) => dist(g, F.tree) < (this.fog ? PAR_FOG_PLAY_R : PAR_PLAY_R) && this.wildParrots(F).some((a) => a.mode === 'perch')
       && !this.wildParrots(F).some((a) => a.mode === 'low' || (a.mode === 'fly' && a.flight.then === 'low'))) || null;
@@ -2762,7 +2870,7 @@ export class ClearingScene extends Phaser.Scene {
   }
   // Krach: der Schwarm kreischt und fliegt eine Runde (Alarm); wer unten saß, fliegt hinauf
   parrotScare(a) {
-    if (this.rain) return false;        // Regen: sitzen still und nass, kein Alarm
+    if (this.rain || this.isNight) return false;   // Regen: sitzen still und nass; Nacht: schlafen. Kein Alarm
     const F = a.flock;
     if (a.mode === 'low') this.parrotUp(a);
     if (F.alarmCd > 0) return a.mode === 'fly';
@@ -2802,7 +2910,7 @@ export class ClearingScene extends Phaser.Scene {
       if (!wild.length || !playing) continue;
       const dT = dist(g, F.tree);
       // ohne Ruf zum Vorspielen erst die Geduld-Erklärung; das Vorspielen erklärt er, sobald sie einen Ruf hat
-      const pKey = this.lastCall ? 'parrotIntro' : 'parrotIntroNoCall';
+      const pKey = this.lastCall && !this.isNight ? 'parrotIntro' : 'parrotIntroNoCall';
       if (!this.told.parrotIntro && !this.told[pKey] && dT < PAR_INTRO) {
         this.told[pKey] = true;
         radio(t(pKey), null, () => this.wildParrots(F).every((a) => a.mode !== 'low'));
@@ -2820,7 +2928,7 @@ export class ClearingScene extends Phaser.Scene {
     a.modeT = (a.modeT || 0) + dt;
     a.moving = false;
     if (a.mode === 'perch') {
-      if (dist(g, a) < 260) this.faceTo(a, g, true);
+      if (dist(g, a) < 260 && !this.isNight) this.faceTo(a, g, true);
     } else if (a.mode === 'screech') {
       if (a.modeT > 1) { a.mode = 'round'; a.modeT = 0; a.roundFrom = { x: a.x, y: a.y, lift: a.lift }; }
     } else if (a.mode === 'round') {
@@ -2975,6 +3083,7 @@ export class ClearingScene extends Phaser.Scene {
       if (v > 0) { a.moving = true; this.walkFrames(a, v, dt); }
       return dist(a, p) < 1.5 || v === 0;
     };
+    if (this.isNight && a.asleep === undefined) a.asleep = a.mode === 'up';   // Nacht: schläft hoch im Baum
     if (a.mode === 'up') {
       a.lift = LEM_UP;
       if (a.shyT > 0) a.shyT -= dt * calmK();
@@ -3004,7 +3113,7 @@ export class ClearingScene extends Phaser.Scene {
           radio(t('lemurFled'), null, () => this.belt.held !== 'soles');
           if (this.belt.held !== 'soles') this.belt.hint(true);
         }
-      } else if (!busy && a.seatT > (this.rain ? LEM_RAIN_SEAT : LEM_SEAT)) this.lemurBack(a, true);   // Regen: will zurück ins Trockene
+      } else if (!busy && a.seatT > (this.rain ? LEM_RAIN_SEAT : this.isNight ? LEM_NIGHT_SEAT : LEM_SEAT)) this.lemurBack(a, true);   // Regen: will zurück ins Trockene
     } else if (a.mode === 'back') {
       const s = a.seat, d = s ? dist(a, s) : 99;
       a.lift = s ? s.h * Math.max(0, 1 - d / 26) : 0;
@@ -3045,7 +3154,7 @@ export class ClearingScene extends Phaser.Scene {
     // steht sie auf einer Rampe, riecht sie Futter oben und unten und geht erst zum passenden Ende der Rampe
     const ae = this.elev(a.x, a.y), onRamp = ae > 2 && ae < this.E - 2;
     const level = (f) => Math.abs(this.elev(f.x, f.y) - ae) < 4 || (onRamp && this.elev(f.x, f.y) < 2 || onRamp && this.elev(f.x, f.y) > this.E - 2);
-    const smell = () => this.fruits.filter((f) => !f.eater && !f.bat && dist(f, a) < SMELL * smellK() && level(f))
+    const smell = () => this.fruits.filter((f) => !f.eater && !f.bat && dist(f, a) < SMELL * smellK() * (this.isNight ? T_NIGHT_SMELL : 1) && level(f))
       .sort((p, q) => dist(p, a) - dist(q, a))[0] || null;
     a.moving = false;
     // erst ganz herauskommen und kurz innehalten, dann losstapfen
@@ -3057,8 +3166,18 @@ export class ClearingScene extends Phaser.Scene {
       if (this.belt.held !== 'food') { radio(t('tortoiseIntro'), null, () => this.belt.held !== 'food'); this.belt.hint(true); }
     }
     const hide = () => { a.mode = 'hidden'; a.calmT = 0; a.patience = 0; a.alertT = ALERT_T; a.spooked = true; };
+    // Nacht: schläft im Panzer; nur nahes Futter weckt sie, oder sehr lange still bei ihr stehen (dann grast sie)
+    if (this.isNight && a.asleep === undefined) { a.asleep = true; a.mode = 'hidden'; a.hideT = 1; }
+    if (a.asleep && a.mode === 'hidden') {
+      if (this.phase !== 'play') return;
+      const f = smell();
+      if (f) { a.asleep = false; a.mode = 'rest'; return; }
+      if (g.still > 0.5 && dG < PATIENCE_R) a.patience += dt; else a.patience = 0;
+      if (a.patience > T_NIGHT_PATIENCE) { a.asleep = false; a.mode = 'graze'; a.eatT = 0; a.patience = 0; }
+      return;
+    }
     // leise aufgetreten: scheue Tiere fliehen später; im Regen zieht sie sich auch erst später zurück
-    const see = this.fog ? FOG_SEE : 1;   // Nebel: sieht Ivy später
+    const see = this.seeK();   // Nebel und Nacht: sieht Ivy später
     const shy = (this.isQuiet() ? SHY * 0.55 : SHY) * (this.rain ? T_RAIN_SHY : 1) * see;
     if (a.mode === 'rest') {
       if (dG < shy) hide();
@@ -3161,6 +3280,8 @@ export class ClearingScene extends Phaser.Scene {
     const sp = a.sp;
     if (a.state === 'joy') return [`${sp}-joy`, Math.min(23, a.joyT * FPS)];
     if (a.callT !== undefined) return [`${sp}-call`, a.callT * FPS];
+    // nachts Schlafende: stillstehendes Bild (noch keine eigenen Schlafbilder), dazu „z“ über dem Kopf (drawSleep)
+    if (this.asleep(a) && sp !== 'tortoise') return [sp === 'lemur' ? 'lemur-cling' : `${sp}-idle`, 0];
     if (sp === 'flyingfox') {
       const fr = this.time_ * FPS + 13 * a.i;
       if (a.mode === 'fly' && a.state === 'wild') return [a.back ? 'flyingfox-flyBack' : 'flyingfox-fly', fr * 1.3];
@@ -3169,7 +3290,7 @@ export class ClearingScene extends Phaser.Scene {
         const c = (this.time_ + a.i * 0.7) % 2.6, back = a.back ? 'Back' : '';
         return c < 0.5 ? [`flyingfox-fly${back}`, c * FPS * 1.2] : [`flyingfox-glide${back}`, fr];
       }
-      if (a.mode === 'sleep') return [a.lureT > 0 ? 'flyingfox-sniff' : this.rain ? 'flyingfox-sleepRain' : 'flyingfox-sleep', fr];
+      if (a.mode === 'sleep') return [a.lureT > 0 || this.isNight ? 'flyingfox-sniff' : this.rain ? 'flyingfox-sleepRain' : 'flyingfox-sleep', fr];   // nachts wach
       if (a.mode === 'wake') return ['flyingfox-sniff', fr];
       if (a.mode === 'eat') return ['flyingfox-eat', fr];
       if (a.mode === 'quarrel') return ['flyingfox-quarrel', fr];
@@ -3304,6 +3425,7 @@ export class ClearingScene extends Phaser.Scene {
     this.drawNoise(dt);
     this.lineNoise.draw(dt);
     this.drawAlerts();
+    if (this.isNight) this.drawSleep(off);
     // Futterblase über dem Kopf: zeigt, warum ein Tier losläuft (Dodo, Makak)
     for (const a of [...this.animals, ...(this.monkeys || [])]) {
       if (!(a.bubbleT > 0)) continue;
@@ -3321,7 +3443,7 @@ export class ClearingScene extends Phaser.Scene {
       const S = a.S, sgn = a.mirror ? 1 : -1;
       if (a.callT !== undefined) {
         const ci = a.callT * FPS;
-        if (ci >= 3 && ci < 21) this.fx(S.arcsKey, ci - 3, a.x + S.arcs[0] * CS * sgn, a.y + S.arcs[1] * CS, a.mirror);
+        if (ci >= 3 && ci < 21 && !a0.yawn) this.fx(S.arcsKey, ci - 3, a.x + S.arcs[0] * CS * sgn, a.y + S.arcs[1] * CS, a.mirror);
         if (a0.fogNote && ci >= 2) this.fx(S.noteKey, ci - 2, a.x + S.note[0] * CS * sgn, a.y + S.note[1] * CS);   // Nebel: Ruf mit Note
         // beim Aufnehmen: der Ruf fließt als Punkte in der Farbe der Art vom Kopf in die Antenne
         if (s && s.type === 'record' && s.a === a0 && ci >= 2 && ci < 24) {
@@ -3382,6 +3504,26 @@ export class ClearingScene extends Phaser.Scene {
       this.camTarget.y += (g.y - 40 * CS - this.camTarget.y) * Math.min(1, dt * 4);
     }
     this.cameras.main.centerOn(this.camTarget.x, this.camTarget.y);
+  }
+
+  // Nacht: kleine „z“ steigen über schlafenden Tieren auf (über der Dunkelheit, wie die Noten)
+  drawSleep(off) {
+    if (!this.zG) this.zG = this.add.graphics().setDepth(9e4);
+    const G = this.zG, t = this.time_;
+    G.clear();
+    const sleepers = this.animals.filter((a) => this.asleep(a) && a.seen > 0.5).map((a) => {
+      const S = a.S, sgn = a.mirror ? 1 : -1;
+      return { x: a.x + S.note[0] * CS * sgn, y: a.y + off(a) - (a.lift || 0) + S.note[1] * CS + 10 * CS, i: a.i };
+    });
+    for (const m of this.monkeys || []) if (!m.lemur && m.drawX !== undefined) sleepers.push({ x: m.drawX, y: m.drawY - 30 * CS, i: 7 });
+    for (const p of sleepers) {
+      for (let j = 0; j < 2; j++) {
+        const k = ((t * 0.45 + p.i * 0.37 + j * 0.5) % 1), sz = (3 + 2.5 * k) * CS, al = Math.sin(Math.PI * k) * 0.9;
+        const x = p.x + 6 * CS * k + Math.sin(t * 2 + j) * 1.5, y = p.y - 16 * CS * k;
+        G.lineStyle(1.6 * CS, 0xEAF2FF, al).beginPath();
+        G.moveTo(x - sz, y - sz); G.lineTo(x + sz, y - sz); G.lineTo(x - sz, y + sz); G.lineTo(x + sz, y + sz); G.strokePath();
+      }
+    }
   }
 
   // ---------- Leben auf der Karte (nicht fangbar, nur Stimmung) ----------
@@ -3507,7 +3649,7 @@ export class ClearingScene extends Phaser.Scene {
     }
     // Seevögel: ab und zu zieht ein kleiner Schwarm hoch über die Insel, mit Schatten am Boden
     this.nextFlock -= dt;
-    if (this.nextFlock <= 0 && this.phase === 'play' && !this.fog) {   // im Nebel keine Möwen (sie flögen über dem Nebel)
+    if (this.nextFlock <= 0 && this.phase === 'play' && !this.fog && !this.isNight) {   // im Nebel keine Möwen (sie flögen über dem Nebel)
       this.nextFlock = 14 + Math.random() * 12;
       const dir = Math.random() < 0.5 ? 1 : -1, y0 = view.y + view.height * (0.25 + Math.random() * 0.35), n = 3 + Math.floor(Math.random() * 3);
       for (let i = 0; i < n; i++) {

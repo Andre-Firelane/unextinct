@@ -7,7 +7,7 @@
 // Die Tiefe ist der Rekord: Er wird im Browser gespeichert (localStorage), sonst noch nichts.
 // Neu würfeln teilt sich die Würfel mit der Kapsel (run.rerolls aus src/supply.js). Der Durchlauf lebt, solange die Seite offen ist.
 import { HABITAT } from './maps.js';
-import { WEATHERS } from './weather.js';
+import { WEATHERS, NIGHT_CHANCE } from './weather.js';
 import { run, REROLLS } from './supply.js';
 import { getItem, setItem } from './store.js';
 import { crewBoni, addAnimals, coreBonus, gainXp, coll, setAmber } from './collection.js';
@@ -121,8 +121,12 @@ function makeCard(reward, avoidMaps) {
     // Sonne und wechselhaft sind dasselbe Wetter, nur die Skinke brauchen die Wolken (sie kommen heraus, wenn die Sonne
     // durchbricht; bei Dauersonne wären sie immer draußen). Mit Skinken also wechselhaft, ohne sie einfach Sonne.
     const fair = counts.skink ? 'changeable' : 'sun';
-    const weather = [...new Set((WEATHERS[map] || ['sun']).map((w) => (w === 'sun' || w === 'changeable' ? fair : w)))];
-    return { map, weather: pick(weather), counts, reward, sp, tier };
+    const all = WEATHERS[map] || ['sun'];
+    const weather = [...new Set(all.filter((w) => w !== 'night').map((w) => (w === 'sun' || w === 'changeable' ? fair : w)))];
+    // Nacht: etwa jede vierte Lichtung, nicht auf der ersten (plan.md 6c); nachts ist ein Flughund-Paar mehr unterwegs
+    const night = all.includes('night') && exp.step > 0 && Math.random() < NIGHT_CHANCE;
+    if (night && counts.flyingfox) counts = { ...counts, flyingfox: counts.flyingfox + 1 };
+    return { map, weather: night ? 'night' : pick(weather), counts, reward, sp, tier };
   }
   return null;
 }

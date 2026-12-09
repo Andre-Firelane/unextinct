@@ -17,6 +17,7 @@ const WALK = 52, TROT = 150;        // Welt-Pixel je Sekunde (Ivy läuft 72)
 const RING = [40, 85];              // so weit von Ivy sucht er sich Plätze
 const FAR = 120;                    // weiter weg: er trabt
 const LOST = 420;                   // so weit weg (hängengeblieben): er taucht neben ihr wieder auf
+const OFF_T = 2.5;                  // so lange auf anderer Höhe als Ivy: er taucht neben ihr auf
 const DOZE = 35;                    // Ivy steht so lange still: er legt sich hin
 const SCAN_T = 5;                   // Spürnase: so lange zeigen die Pfeile
 const CHARGE_T = 30;                // so lange lädt er nach der Spürnase
@@ -39,7 +40,7 @@ export class Dog {
     this.anim = 'idle'; this.frame = 0; this.mirror = false; this.back = false;
     this.mode = 'rest';               // rest | go | scan | toSpot | dig | joy
     this.target = null; this.restT = rnd(1, 3); this.rest = 'idle';
-    this.stuckT = 0;
+    this.stuckT = 0; this.offT = 0;
     this.charge = 1; this.scanT = 0;
     this.goal = null;                 // 'round' während der Spürnase (Knopf „beschäftigt“, wie beim Papagei)
     this.unlocked = true;
@@ -85,11 +86,25 @@ export class Dog {
 
   caught() { if (!this.busy) { this.mode = 'joy'; this.anim = 'joy'; this.frame = 0; } }
 
+  // Platz auf der Plattform (Andre: er muss mit hochfahren): möglichst weit weg von Ivy und den Plätzen der folgenden Tiere
+  liftSpot() {
+    const s = this.s, c = s.liftCenter(), g = s.girl;
+    const taken = [g, ...s.followers.map((a) => s.liftSpot(a))];
+    let best = null, bestD = -1;
+    for (let dx = -48; dx <= 48; dx += 8) for (let dy = -20; dy <= 20; dy += 4) {
+      const q = { x: c.x + dx, y: c.y + dy };
+      if (!s.inLift(q, 0.7)) continue;
+      const d = Math.min(...taken.map((o) => Math.hypot(o.x - q.x, (o.y - q.y) * 1.6)));
+      if (d > bestD) { bestD = d; best = q; }
+    }
+    return best || { x: c.x - 20, y: c.y + 4 };
+  }
+
   // Platz in der Nähe von Ivy: vor ihr, wenn sie läuft, sonst irgendwo im Ring; nicht bei den folgenden Tieren, nicht im
   // Aufzug (außer sie steht darin), gleiche Höhe wie sie, begehbar
   pickTarget() {
     const s = this.s, g = s.girl;
-    if (s.inLift(g, 1)) return { x: g.x - 20, y: g.y + 6 };
+    if (s.inLift(g, 1)) return this.liftSpot();
     const sp = Math.hypot(this.gv.x, this.gv.y);
     for (let i = 0; i < 14; i++) {
       let q;
@@ -118,13 +133,27 @@ export class Dog {
 
     // außerhalb des Spiels (Hinunter- und Hinauffahren): steht neben ihr auf der Plattform
     if (!play) {
-      this.x = g.x - 20; this.y = g.y + 6; this.mode = 'rest'; this.target = null; this.goal = null;
-      this.setAnim(g.back ? 'idleBack' : 'idle'); this.mirror = !g.mirror;
+      // auf der Plattform stehen bleiben; wer noch nicht drauf ist, steht auf einem freien Platz darauf (fährt mit hoch)
+      if (!s.inLift(this, 0.8)) { const q = this.liftSpot(); this.x = q.x; this.y = q.y; }
+      this.mode = 'rest'; this.target = null; this.goal = null;
+      this.setAnim(g.back ? 'idleBack' : 'idle'); this.mirror = g.x > this.x;
       this.frame += dt * this.FPS;
       return;
     }
     if (this.auto !== null && !s.seq) { this.auto -= dt; if (this.auto <= 0) { this.auto = null; if (this.charge >= 1) this.startScan(); } }
     if (dist(this, g) > LOST) { const q = this.pickTarget(); if (q) { this.x = q.x; this.y = q.y; } }
+    // auf einer anderen Höhe als Ivy (er läuft nur geradeaus und findet keine Rampe; nach dem Buddeln auf einem Plateau
+    // stand er oben fest, Andre 9. Dezember 2026): nach kurzer Zeit taucht er neben ihr wieder auf
+    if (s.height && (this.mode === 'rest' || this.mode === 'go') && Math.abs(s.elev(this.x, this.y) - s.elev(g.x, g.y)) > 6) {
+      if ((this.offT += dt) > OFF_T) {
+        this.offT = 0;
+        const q = this.pickTarget();
+        if (q) {
+          this.x = q.x; this.y = q.y; this.target = null; this.mode = 'rest'; this.rest = 'idle'; this.restT = rnd(1, 2);
+          this.img.setAlpha(0); s.tweens.add({ targets: this.img, alpha: 1, duration: 300 });
+        }
+      }
+    } else this.offT = 0;
 
     let moving = 0;
     if (this.mode === 'scan') {
@@ -151,6 +180,7 @@ export class Dog {
       if (this.mode === 'rest') {
         this.restT -= dt;
         const far = dist(this, g) > FAR, still = g.still > DOZE;
+        if (s.inLift(g, 1) && !s.inLift(this, 0.8)) this.restT = 0;   // Ivy auf der Plattform: gleich mit drauf
         if (this.rest === 'doze' && !still) this.restT = 0;
         if (far || this.restT <= 0) {
           const q = this.pickTarget();

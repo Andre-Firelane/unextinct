@@ -5,13 +5,15 @@
 //
 // Tiefe (Zeichenreihenfolge): Hintergrund < Gehege (mit den Tieren; Ebene 0, Trennwand, Ebene 2) < Glaswände < Innenraum
 // (nach Fußpunkt, Ivy dazwischen nach ihrer Lage zu den Grundflächen der Möbel) < vorne (Schnittkanten, Reling).
+import { nextPet } from '../ui/logoPet.js';
 import Phaser from 'phaser';
 import { viewZoom } from '../view.js';
 import { radio, clearRadio } from '../ui/radio.js';
 import { lookOf as lookOfR } from '../looks.js';
 import { setAction, removeAction } from '../ui/actionHint.js';
 import { t } from '../text.js';
-import { arrivals, byId, coll, ensureVariants, FIELD, study, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, randomName, NAME_MAX, takeLevelUps, rById, isEndling, takeHatched } from '../collection.js';
+import { arrivals, byId, coll, ensureVariants, FIELD, study, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, randomName, NAME_MAX, takeLevelUps, rById, isEndling, takeHatched, pendingNews, markNews } from '../collection.js';
+import { openNews } from '../ui/news.js';
 import { ICONS } from '../ui/icons.js';
 import { openRefuge, openArrivals, openSpecies } from '../ui/refugePanel.js';
 import { openBiomes } from '../ui/biomePanel.js';
@@ -51,6 +53,8 @@ const inPoly = (pl, x, y) => {
 const inEll = (h, x, y) => !!h && Math.hypot((x - h.e[0]) / h.e[2], (y - h.e[1]) / h.e[3]) < 1;
 const rand = (a, b) => a + Math.random() * (b - a);
 const owned = (sp) => coll.animals.some((a) => a.sp === sp);
+// geschlüpft: Eier zählen nicht (Hilde füttert kein Ei, Andre 9. Dezember 2026)
+const hatchedOwned = (sp) => coll.animals.some((a) => a.sp === sp && !a.egg);
 // Eingestellte Forscher (plan.md 7.0): jeder lebt in dem Abschnitt mit Gehegen, in dem die meisten Tiere seines Fachgebiets
 // sind (sonst abwechselnd); Prof. Noah steht am Kommandopult. Aussehen nach der id (eins von sechs, stil-tests/worker.cjs).
 function researchersIn(art, secId) {
@@ -121,6 +125,7 @@ export class RefugeScene extends Phaser.Scene {
     for (const s of sec.sprites) if (this.showSprite(s) && !this.textures.exists(s.key)) this.load.svg(s.key, `art/${s.key}.svg`, { scale: RES });
     const bar = document.getElementById('loading');
     if (bar) {
+      if (bar.classList.contains('gone')) nextPet();          // jeder neue Ladebildschirm: ein anderes Tier auf dem Logo
       bar.classList.remove('gone');
       const fill = bar.querySelector('.fill');
       const set = (v) => { fill.style.width = `${Math.round(10 + 90 * v)}%`; };
@@ -383,7 +388,9 @@ export class RefugeScene extends Phaser.Scene {
     if (done && done[0] === 'do' && done[4] && done[4].study) this.studied(w, done[4].study);
     if (done && done[0] === 'do' && done[4] && done[4].feed) this.fedDone(done[4].feed);
     if (done && done[0] === 'away') { const p = toW(...w.door.spawn); w.x = p.x; w.y = p.y; w.img.setVisible(true); w.nameTag.setVisible(true); }
-    if ((w.researcher || w.keeper) && w.i + 1 >= w.steps.length) { w.steps = w.keeper ? this.planKeeper(w) : this.planStudy(w); w.i = -1; }
+    // neu planen nur, wo es Studierplätze gibt; die Crew an Deck der Arche wiederholt ihre festen Schritte (ohne sec.study
+    // brach planStudy mit einem Fehler ab und das ganze Spiel stand, Andre 9. Dezember 2026)
+    if ((w.keeper || (w.researcher && this.sec.study && this.sec.study.length)) && w.i + 1 >= w.steps.length) { w.steps = w.keeper ? this.planKeeper(w) : this.planStudy(w); w.i = -1; }
     w.i = (w.i + 1) % w.steps.length;
     const st = w.steps[w.i];
     if (w.keeper) w.spot = st[4] && st[4].spot !== undefined ? st[4].spot : w.spot;
@@ -470,7 +477,7 @@ export class RefugeScene extends Phaser.Scene {
   // Tieren füttern, wieder hinaus; am Ende durch die Tür ins andere Habitat
   planKeeper(k) {
     const out = [];
-    for (const pen of this.sec.pens.filter((q) => q.sp.some(owned))) {
+    for (const pen of this.sec.pens.filter((q) => q.sp.some(hatchedOwned))) {
       const fp = this.feedPoint(pen.id);
       if (!fp) continue;
       out.push(['go', fp.tx, fp.ty, null, { feed: pen.id }], ['do', 'feedBack', 4.2, fp.face, { feed: pen.id }], ['do', 'idleBack', 1.4, fp.face]);
@@ -637,6 +644,17 @@ export class RefugeScene extends Phaser.Scene {
   //   'door': Übergang (dunkel, mit ▸), 'act': damit kann man etwas tun (hell, davor die Taste E; auf Touch ohne Taste),
   //   'name': nur ein Name über einer Figur (Forscher, später benannte Tiere): Schrift mit Rand, ohne Kasten, nicht antippbar
   spotOff() { return false; }
+  // Notbremse (Tablet, 9. Dezember 2026): Ivy wartet (panelOpen), aber kein Fenster ist offen und nichts läuft mehr, weil
+  // ein Ablauf mit einem Fehler abbrach. Nach 20 s ohne Fenster darf sie wieder laufen. Nur in der Zuflucht; die Arche
+  // hat Abläufe ohne Fenster (Wolkenloch), die länger dauern dürfen.
+  stuckGuard(dt) {
+    if (this.scene.key !== 'refuge' || !this.panelOpen) { this.stuckT = 0; return; }
+    const ui = document.getElementById('ui');
+    const open = ui && ui.querySelector('.route, .news, .askname, .done, .biomes, .supply');
+    const landing = this.arr && this.arr.figs.some((f) => f.state === 'down');
+    if (open || landing) { this.stuckT = 0; return; }
+    if ((this.stuckT = (this.stuckT || 0) + dt) > 20) { console.error('[stuck] Ivy freigegeben'); this.panelOpen = false; this.stuckT = 0; }
+  }
   sign(x, y, text, kind = 'door') {
     const font = { fontFamily: 'Bahnschrift, Barlow, Segoe UI, sans-serif', fontStyle: 'bold', resolution: 4 };
     if (kind === 'name') {
@@ -907,6 +925,7 @@ export class RefugeScene extends Phaser.Scene {
     if (this.amb) this.amb.update(dt);
     if (this.arkHum) this.arkHum.update(dt);
     let moved = 0;
+    this.stuckGuard(dt);
     if (!this.panelOpen && !this.leaving) {
       const dir = this.inputDir();
       if (dir) {
@@ -1055,7 +1074,12 @@ export class RefugeScene extends Phaser.Scene {
     g.back = false; g.mirror = a.x < g.x; g.anim = 'reach'; g.frame = 0; g.hold = true; g.loop = false;
     a.script = true; a.mode = 'idle'; a.t = 999; a.back = false; a.mirror = g.x > a.x; a.anim = 'idle'; a.hop = 0;
     this.clearNeed(a);
-    if (kind === 'play') { this.playWith(a).then(() => this.needDone(a, kind)); return; }
+    // Spielen: bricht das Spiel ab (Fehler) oder hängt es, geht es nach höchstens 15 s trotzdem weiter, sonst stünde Ivy für immer
+    if (kind === 'play') {
+      const guard = new Promise((r) => this.time.delayedCall(15000, r));
+      Promise.race([this.playWith(a).catch((e) => console.error('[play]', a.sp, e)), guard]).then(() => { if (a.script) this.needDone(a, kind); });
+      return;
+    }
     const hand = this.handOf(g);
     if (kind === 'feed') {
       for (let n = 0; n < 3; n++) {
@@ -1493,6 +1517,9 @@ export class RefugeScene extends Phaser.Scene {
     clearRadio();
     const depart = this.registry.get('depart');
     const back = () => { this.panelOpen = false; this.markLetters(); if (after) after(); };
+    // der allererste Brief: erst die Zeitungsseite, dann die Pinnwand (plan.md 8c.1)
+    const news = mode === 'board' && pendingNews();
+    if (news) { openNews(news, () => { markNews(); this.openPlan(mode, after, notice); }); return; }
     // vor jedem Aufbruch die Biomwahl (plan.md 6a); Zurück dort schließt alles wie Zurück auf der Tafel
     openRefuge(() => openBiomes(() => { this.panelOpen = false; depart(); }, back), back, mode, notice);
   }

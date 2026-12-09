@@ -1,5 +1,6 @@
 // Qs Werkstatt (plan.md 7.0): Erfindungen mit Wissen bauen. Je Erfindung eine Karte mit Wirkung, Preis und Zustand
 // (gebaut, zuerst die vorige, zu wenig Wissen, bauen). Esc oder „Zurück“ schließt.
+import { edge } from '../view.js';
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { coll, INVENTIONS, inventionState, build, PENS, PEN_SHOW, penLevel } from '../collection.js';
@@ -9,7 +10,7 @@ export function openWorkshop(onBack) {
   el.className = 'route refuge qws';
   document.getElementById('ui').append(el);
   const fit = () => {
-    const k = Math.min(1, (window.innerWidth - 24) / 900, (window.innerHeight - 24) / 780);
+    const k = Math.min(1, (window.innerWidth - 24 - edge()) / 900, (window.innerHeight - 24 - edge()) / 780);
     const box = el.querySelector('.route-in');
     if (box) box.style.transform = `translate(-50%, -50%) scale(${k})`;
   };

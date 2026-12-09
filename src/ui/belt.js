@@ -1,6 +1,6 @@
 // Werkzeuggürtel unten rechts: ein Knopf zeigt das Werkzeug in der Hand (am Anfang den leeren Gürtel). Q oder Antippen
-// klappt den Gürtel auf: alle Werkzeuge in einer Spalte darüber, noch nicht freigeschaltete ausgegraut mit Schloss.
-// Auswahl per Klick/Tipp oder Zahl 1–5; das gewählte noch einmal wählen legt es weg. Das Spiel läuft weiter.
+// klappt den Gürtel auf: die Werkzeuge dieser Lichtung in einer Spalte darüber (die anderen gar nicht, Andre 9. Dezember 2026).
+// Auswahl per Klick/Tipp oder Zahl 1–n; das gewählte noch einmal wählen legt es weg. Das Spiel läuft weiter.
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { ui } from '../sound.js';
@@ -39,8 +39,11 @@ export class Belt {
     const ico = (id) => ICONS[this.variant[id] || id];
     this.btn.querySelector('.ico').innerHTML = ico(this.held || 'belt');
     this.el.classList.toggle('open', this.isOpen);
+    const shown = this.shown();
     for (const s of this.slots.children) {
       const id = s.dataset.id;
+      s.style.display = shown.includes(id) ? '' : 'none';
+      s.querySelector('kbd').textContent = shown.indexOf(id) + 1;
       s.classList.toggle('locked', !this.unlocked.has(id));
       s.classList.toggle('held', this.held === id);
       s.querySelector('.ico').innerHTML = ico(id);
@@ -57,7 +60,8 @@ export class Belt {
 
   toggle() { this.isOpen = !this.isOpen; ui(this.isOpen ? 'open' : 'back'); this.render(); }
   close() { if (this.isOpen) { this.isOpen = false; this.render(); } }
-  pickIndex(i) { if (TOOLS[i]) this.pick(TOOLS[i]); }
+  shown() { return TOOLS.filter((id) => this.unlocked.has(id)); }
+  pickIndex(i) { const id = this.shown()[i]; if (id) this.pick(id); }
   pick(id) {
     if (!this.unlocked.has(id)) { this.wobble(id); return; }
     this.held = this.held === id ? null : id;

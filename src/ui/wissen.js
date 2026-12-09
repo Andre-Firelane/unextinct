@@ -2,7 +2,7 @@
 // Bringt ein Forscher Wissen (bei der Rückkehr oder als Notiz am Gehege), steigt ein Zettel „+n Wissen“ auf und fliegt in die Anzeige.
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
-import { coll } from '../collection.js';
+import { coll, AMBER_MAX } from '../collection.js';
 
 export class WissenHud {
   constructor(n) {
@@ -15,7 +15,7 @@ export class WissenHud {
   // darunter der Bernstein-Vorrat (plan.md 3b.1b), sobald es welchen gibt
   render() {
     this.el.innerHTML = `<div class="tk-head"><span class="ico">${ICONS.wissen}</span><b class="num">${this.shown}</b></div><div class="wl">${t('wissenName')}</div>`
-      + (coll.amber > 0 ? `<div class="tk-amber"><span class="ico">${ICONS.amber}</span><b>${coll.amber}</b><small>${t('amberStock')}</small></div>` : '');
+      + (coll.amber > 0 ? `<div class="tk-amber"><span class="ico">${ICONS.amber}</span><b>${coll.amber}<i>/${AMBER_MAX}</i></b><small>${t('amberStock')}</small></div>` : '');
   }
   set(n) { this.shown = n; this.render(); }
   // x, y: Bildschirm; n kommt erst beim Ankommen in der Anzeige dazu

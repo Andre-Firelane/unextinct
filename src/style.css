@@ -16,7 +16,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #3A968F; tou
 .logo .lg-un { font-weight: 700; line-height: 1; color: #FFF7EA; background: #3FB3AC; padding: .1em .14em .04em;
   box-shadow: .07em .08em 0 #2E7C74; outline: .04em solid #FFF7EA; outline-offset: -.1em; transform: rotate(-7deg); }
 .logo .lg-ex { position: relative; font-weight: 700; line-height: 1; color: #2C3A44; letter-spacing: -.01em; }
-.logo .lg-pet { position: absolute; background-repeat: no-repeat; pointer-events: none; }   /* Tier: src/ui/logoPet.js */
+.logo .lg-pet { position: absolute; background-repeat: no-repeat; pointer-events: none; }
+#loading .bar-pet { position: absolute; z-index: 1; background-repeat: no-repeat; pointer-events: none; }   /* Läufer auf dem Balken: startBarPet */   /* Tier: src/ui/logoPet.js */
 #loading .track { position: relative; width: min(420px, 70vw); height: 30px; }
 #loading .shadow { position: absolute; left: 8px; top: 8px; right: -8px; bottom: -8px; background: #2E7C74; transform: rotate(1deg); }
 #loading .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(-1deg); padding: 6px; box-sizing: border-box; }
@@ -290,9 +291,15 @@ body.touch .confirm kbd { display: none; }
 .tank .tk-amber { display: flex; align-items: center; gap: 5px; margin-top: 6px; padding-top: 5px; border-top: 2px dashed #E3D6BC; }
 .tank .tk-amber .ico svg { width: 22px; height: 22px; }
 .tank .tk-amber b { font-size: 18px; line-height: 1; }
+.tank .tk-amber b i { font-style: normal; font-size: 13px; opacity: .55; }   /* /20: Höchstmenge (AMBER_MAX) */
 .tank .tk-amber small { font-size: 12px; font-weight: 700; opacity: .75; }
 .tank .tk-cost { margin-top: 4px; font-size: 14px; font-weight: 700; color: #C9563C; }
 .tank .tk-cost.ok { color: #3A8A48; }
+.tank .tk-cost small { display: block; font-size: 12px; line-height: 1.2; }
+.tank .tk-cost.amber { color: #B0731C; }
+.tank .tk-cost.short b { display: block; font-size: 16px; }
+.tank.short { box-shadow: 6px 6px 0 #C9563C; animation: tank-warn 1.6s ease-in-out 2; }
+@keyframes tank-warn { 50% { background: #FBE1D6; } }
 .tank.pop .num { animation: roster-pop .5s ease-out; display: inline-block; }
 /* Spur zum Endling (plan.md 4.8): 3 Felder, gefundene Hinweise mit Bild; erscheint mit dem ersten Hinweis im Durchlauf */
 .tank .tk-clue { display: flex; align-items: center; gap: 4px; margin-top: 6px; padding-top: 6px; border-top: 2px dashed #E3D6BC; }
@@ -339,7 +346,7 @@ body.touch .abort kbd { display: none; }
 .route.rail .rw .big, .route.rail .rw .big img { width: 64px; height: 50px; }
 .route.rail .rw .big svg { width: 46px; height: 46px; }
 .route.rail .beast img { width: 44px; height: 34px; }
-.route.rail .rcard.sel { translate: 0 -14px; border-color: #E8B84E; box-shadow: 6px 6px 0 #2C3A44, 0 0 0 4px #E8B84E; }
+.route.rail .rcard.sel { translate: 0 -14px; border-color: #4FAE5E; box-shadow: 6px 6px 0 #2C3A44, 0 0 0 6px #4FAE5E; }
 .route.rail .rbar { display: flex; justify-content: center; align-items: center; gap: 22px; margin-top: 14px; }
 .route.rail .reroll { margin-top: 0; }
 .route.rail .go { position: relative; pointer-events: auto; cursor: pointer; font: inherit; font-weight: 700; font-size: 20px; padding: 8px 26px 9px;
@@ -429,12 +436,18 @@ body.touch .ref .tabs kbd, body.touch .ref .appl kbd { display: none; }
 .ref .seats { display: flex; gap: 18px; justify-content: center; margin-bottom: 14px; }
 .ref .comps { display: flex; gap: 12px; justify-content: center; align-items: center; margin-bottom: 12px; }
 .ref .comps h4 { margin: 0 6px 0 0; font-size: 15px; color: #2C3A44; }
-.ref .comp { display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border: 2px solid transparent; border-radius: 8px; background: #FFF7EA;
+.ref .comp { position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border: 4px solid transparent; border-radius: 8px; background: #FFF7EA;
   box-shadow: 0 2px 6px rgba(44, 58, 68, .18); font: inherit; color: #2C3A44; text-align: left; cursor: pointer; }
 .ref .comp .ico svg { width: 34px; height: 34px; display: block; }
 .ref .comp b { display: block; font-size: 14px; }
 .ref .comp small { display: block; font-size: 12px; opacity: .75; }
 .ref .comp.on { border-color: #4FAE5E; background: #EEF7E6; }
+/* Ausgewählt (Andre, 9. Dezember 2026: sonst kaum zu sehen): dicker grüner Rahmen und ein Haken oben rechts */
+.ref .comp.on::after, .biomes .bcard.sel::after, .route.rail .rcard.sel::after { content: ''; position: absolute; z-index: 2; right: -12px; top: -12px;
+  width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 2px 4px rgba(44, 58, 68, .35);
+  background: #4FAE5E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5 L8.5 14 L15 6.5' fill='none' stroke='%23FFF7EA' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px no-repeat; }
+.route.rail .rcard.sel::after { top: auto; bottom: -12px; }   /* oben rechts sitzt das Schild „Hinweis“ */
+.biomes .bcard.sel::after { width: 44px; height: 44px; right: -20px; top: -20px; background-size: 32px; }
 .ref .seat { flex: 1 1 0; max-width: 380px; display: grid; grid-template-columns: 78px 1fr; gap: 8px 12px; align-items: center; padding: 10px 12px 10px;
   color: #2C3A44; background: #FFF7EA; border: 3px solid #4FAE5E; box-shadow: 5px 5px 0 #3A8A48; }
 .ref .seat.t-rare { border-color: #4F8FD6; box-shadow: 5px 5px 0 #3A6FAE; }
@@ -465,6 +478,10 @@ body.touch .ref .tabs kbd, body.touch .ref .appl kbd { display: none; }
 .ref .sc::-webkit-scrollbar-track { background: rgba(46, 124, 116, .6); }
 .ref .sc::-webkit-scrollbar-thumb { background: #FBF3E4; border: 3px solid transparent; background-clip: padding-box; }
 .ref .sc::-webkit-scrollbar-button { display: none; height: 0; }
+/* Tablet: auf Karten zieht der Finger sofort, scrollen über die Spur rechts (Ziehen vor Scrollen, src/ui/refugePanel.js) */
+body.touch .ref [data-drag] { touch-action: none; }
+body.touch .ref .ref-grid[data-sc="grid"] { padding-right: 56px;
+  background: repeating-linear-gradient(0deg, rgba(255, 247, 234, .28) 0 3px, transparent 3px 14px) right 14px top 0 / 26px 100% no-repeat; }
 .ref-grid { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-content: flex-start; padding: 12px 12px 14px; }
 .acard { position: relative; width: 196px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #2C3A44;
   background: #FFF7EA; border: 3px solid #4FAE5E; padding: 8px 8px 10px; box-shadow: 4px 4px 0 #3A8A48; text-align: center; }
@@ -581,19 +598,20 @@ body.touch .ref .tabs kbd, body.touch .ref .appl kbd { display: none; }
 /* Rückkehr und Holo-Tafel: Karte mit Knopfleiste darunter */
 .ref .choice { display: flex; flex-direction: column; gap: 6px; }
 .ref .choice.out .acard { opacity: .55; }
-.ref .kg { display: flex; gap: 10px; margin-top: 8px; }
+.ref .kg { display: flex; gap: 14px; margin-top: 8px; }
 /* Knöpfe in Stempel-Optik (Andre): schief, harter Schatten, ohne Rundung, wie „Weiter“ und die Rückfrage */
 .ref .kg button { flex: 1; font: inherit; font-size: 15px; font-weight: 700; padding: 6px 6px 7px; color: #2C3A44; background: #E3D6BC; border: 0; cursor: pointer;
   transform: rotate(-1.5deg); box-shadow: 3px 3px 0 #2C3A44; }
 .ref .kg button:nth-child(2) { transform: rotate(1deg); }
 .ref .kg button:active { translate: 2px 2px; box-shadow: 1px 1px 0 #2C3A44; }
-.ref .kg button.on { background: #6FBF7A; color: #FFF7EA; }
+.ref .kg button.on { background: #4FAE5E; color: #FFF7EA; box-shadow: 3px 3px 0 #2C3A44, inset 0 0 0 3px #2E7C46; }
+.ref .kg button.on::before { content: '✓ '; }
 .ref .kg button.give.on { background: #4FAE5E; }
 .acard .nm small { font-weight: 400; font-size: 0.8em; color: #5C6B75; }
 .acard .nm small::first-letter { text-transform: uppercase; }
 .ref .kg.nmrow input { flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 700; padding: 5px 8px; color: #2C3A44; background: #FFF7EA; border: 3px solid #2C3A44; outline: none; transform: rotate(-1deg); }
 .ref .kg.nmrow button { flex: 0 0 auto; padding: 6px 14px 7px; background: #4FAE5E; color: #FFF7EA; }
-/* Tafel einer Art (Holo-Tafel): größere Karten, Abgeben grün (wie „Weiter“), Benennen hell */
+/* Tafel einer Art (Holo-Tafel): größere Karten, Benennen grün, Abgeben hell (Andre, 9. Dezember 2026) */
 .species .ref-grid { gap: 26px 22px; padding-top: 18px; }
 .species .acard { width: 250px; padding: 12px 12px 14px; gap: 5px; }
 .species .acard .pic img { width: 92px; height: 72px; }
@@ -603,17 +621,25 @@ body.touch .ref .tabs kbd, body.touch .ref .appl kbd { display: none; }
 .species .acard .tr { font-size: 14.5px; }
 .species .acard .cost i { width: 11px; height: 11px; }
 .species .ref .kg button { font-size: 17px; padding: 8px 6px 9px; }
-.species .ref .kg button.give, .species .ref .kg button.give:only-child { background: #4FAE5E; color: #FFF7EA; box-shadow: 3px 3px 0 #2C3A44; }
+.species .ref .kg button.nmb { background: #4FAE5E; color: #FFF7EA; }
+.species .ref .kg button.give, .species .ref .kg button.give:only-child { background: #E3D6BC; color: #2C3A44; box-shadow: 3px 3px 0 #2C3A44; }
 .species .ref .line { font-size: 17px; }
 .ref .kg button.give:only-child { background: #FFF7EA; color: #3E8A4B; box-shadow: inset 0 0 0 2px #4FAE5E; }
-.ref .arr-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-.ref .arr-foot .fame { flex: 1; margin: 0; }
+/* Fuß der Tafeln: wird es eng, rutschen die Knöpfe in eine eigene Zeile statt übereinander (Andre, Tablet) */
+.ref .arr-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px 30px; margin-top: 12px; padding-bottom: 16px; }   /* Platz für Schatten und Schräge, sonst ragen sie unten hinaus */
+.ref .arr-foot .fame { flex: 1 1 280px; margin: 0; }
+.ref .arr-foot button { flex: 0 0 auto; white-space: nowrap; }
 .route .ref .arr-foot .back, .route .ref .arr-foot .go { margin: 0; position: relative; }
 .ref .fame .bar { display: flex; }
 .ref .fame .bar i.add { background: #F2B9A6; }
 .ref .fame em { font-style: normal; color: #E9876D; }
+.ref .fame .togo { font-size: 13px; font-weight: 700; opacity: .7; }
+.ref .arr-why { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; margin: 0 0 10px; }
+.ref .arr-why span { display: flex; align-items: center; gap: 7px; padding: 4px 12px 4px 6px; background: #FFF7EA; color: #2C3A44; font-size: 15px; font-weight: 700; }
+.ref .arr-why .ico svg { width: 24px; height: 24px; display: block; }
 .ref .fame .mail { font-size: 13px; font-weight: 700; color: #FFF7EA; background: #E9876D; padding: 1px 7px 2px; }
-.route .ref .back { font: inherit; font-weight: 700; font-size: 20px; margin: 16px 12px 0 0; padding: 9px 22px 10px; color: #2C3A44; background: #E3D6BC; border: 0; cursor: pointer; position: relative;
+/* left/top: sonst wirkt left 20px, top 18px vom Zurück-Knopf oben links (.route .back) und schiebt ihn unter den Nachbarn */
+.route .ref .back { left: 0; top: 0; font: inherit; font-weight: 700; font-size: 20px; margin: 16px 16px 0 0; padding: 9px 22px 10px; color: #2C3A44; background: #E3D6BC; border: 0; cursor: pointer; position: relative;
   transform: rotate(-2deg); box-shadow: 4px 4px 0 #2C3A44; }
 .route .ref .back:active { translate: 3px 3px; box-shadow: 1px 1px 0 #2C3A44; }
 .route .ref .back kbd { position: absolute; right: -10px; top: -11px; font: inherit; font-weight: 700; font-size: 13px; padding: 0 6px 1px; color: #FFF7EA; background: #2C3A44; transform: rotate(-3deg); }
@@ -707,7 +733,7 @@ body.touch .askname button kbd { display: none; }
 .biomes .bcard:nth-child(2) { transform: rotate(0.9deg); }
 .biomes .bcard:nth-child(3) { transform: rotate(-0.7deg); }
 .biomes .bcard:nth-child(4) { transform: rotate(1.1deg); }
-.biomes .bcard.sel { outline-color: #4FAE5E; box-shadow: 8px 9px 0 #3A8A48; }
+.biomes .bcard.sel { outline-width: 8px; outline-color: #4FAE5E; box-shadow: 8px 9px 0 #3A8A48; }
 .biomes .bcard.off { cursor: default; background: #FBF3E4; }
 .biomes .bcard img { display: block; width: 330px; height: 430px; }
 .biomes .bcard .lbl { display: flex; flex-direction: column; gap: 2px; height: 112px; padding: 14px 18px 0; box-sizing: border-box; }
@@ -764,3 +790,151 @@ body.touch #game { touch-action: none; }
   outline: 3px dashed rgba(251, 243, 228, .6); transform: none; }
 #menu .mbtn.test span { font-size: 20px; }
 #menu .mbtn:not(:disabled):hover { filter: brightness(1.05); }
+
+/* Zeitungsseite zum ersten Brief (src/ui/news.js, plan.md 8c.1): schiefes Blatt mit dunklem versetztem Schatten */
+.news { position: absolute; inset: 0; z-index: 7; pointer-events: auto; background: rgba(20, 34, 40, 0.45); cursor: pointer; }
+.news .paper { position: absolute; left: 50%; top: 50%; width: 520px; padding: 18px 26px 24px; background: #F4ECDC; color: #2C3A44;
+  transform: translate(-50%, -50%) scale(var(--k, 1)) rotate(-2deg); box-shadow: 14px 14px 0 #2E7C74; animation: newsIn 0.55s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes newsIn { from { transform: translate(-50%, -50%) scale(calc(var(--k, 1) * 0.2)) rotate(-200deg); opacity: 0; } }
+.news .mast { font-size: 30px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; text-align: center; padding-bottom: 6px;
+  border-bottom: 3px double #2C3A44; }
+.news h1 { margin: 14px 0 12px; font-size: 38px; line-height: 1.05; text-align: center; }
+.news .photo { height: 210px; background: #D9CDB5; display: flex; align-items: center; justify-content: center; }
+.news .photo img { height: 180px; }
+.news .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; margin-top: 14px; }
+.news .cols i { height: 6px; background: #B9AE98; }
+.ref .choice.dup { position: relative; }
+.ref .choice .duptag { position: absolute; right: 8px; top: -8px; z-index: 3; padding: 1px 8px 2px; font-size: 13px; font-weight: 700; color: #FFF7EA; background: #4FAE5E; transform: rotate(2deg); }
+.ref .choice.dup .kg button.give { background: #4FAE5E; color: #FFF7EA; box-shadow: 0 0 0 3px #FFF7EA, 0 0 0 5px #4FAE5E; animation: dupPulse 1.4s ease-in-out infinite; }
+@keyframes dupPulse { 50% { box-shadow: 0 0 0 3px #FFF7EA, 0 0 0 8px rgba(79, 174, 94, 0.35); } }
+
+/* Tablet: Knöpfe und Feld beim Benennen groß genug für den Finger (Andre: den Würfel trifft man kaum) */
+body.touch .ref .kg.nmrow, body.touch .askname .nmrow { gap: 10px; }
+body.touch .ref .kg.nmrow input, body.touch .askname .nmrow input { font-size: 20px; padding: 9px 10px; min-height: 48px; box-sizing: border-box; }
+body.touch .ref .kg.nmrow button, body.touch .askname .nmrow button, body.touch .askname button { min-height: 48px; min-width: 52px; font-size: 18px; padding: 8px 14px; }
+body.touch .ref .kg.nmrow button.dice, body.touch .askname .nmrow button.dice { min-width: 56px; padding: 4px 8px; }
+body.touch .nmrow button.dice svg { width: 36px; height: 36px; }
+body.touch .species .ref .kg button { min-height: 48px; font-size: 18px; }
+body.touch .ref .kg button { min-height: 44px; }
+
+/* Tierbuch (src/ui/book.js, plan.md 7b): Knopf neben dem Vollbild-Knopf, Tafel mit Reitern */
+.bookbtn { position: absolute; left: 82px; bottom: 20px; width: 48px; height: 48px; pointer-events: auto; cursor: pointer; z-index: 4; }
+.bookbtn .shadow { position: absolute; left: 6px; top: 6px; right: -5px; bottom: -6px; background: #2E7C74; transform: rotate(-1.2deg); }
+.bookbtn .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(1.2deg); }
+.bookbtn .ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.bookbtn svg { display: block; }
+.bookbtn .dot { display: none; position: absolute; right: -6px; top: -6px; width: 14px; height: 14px; border-radius: 50%; background: #E9876D; box-shadow: 0 0 0 3px #FBF3E4; }
+.bookbtn.new .dot { display: block; }
+@media (max-height: 500px) { .bookbtn { left: 70px; bottom: 12px; zoom: .85; } }
+/* Spielmenü (src/ui/gameMenu.js): Knopf rechts neben dem Tierbuch, Tafel mit den Knöpfen des Hauptmenüs */
+.menubtn { position: absolute; left: 144px; bottom: 20px; width: 48px; height: 48px; pointer-events: auto; cursor: pointer; z-index: 4; }
+.menubtn .shadow { position: absolute; left: 6px; top: 6px; right: -5px; bottom: -6px; background: #2E7C74; transform: rotate(1.2deg); }
+.menubtn .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(-1deg); }
+.menubtn .ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.menubtn svg { display: block; }
+@media (max-height: 500px) { .menubtn { left: 120px; bottom: 12px; zoom: .85; } }
+body:not(:has(.fullbtn)) .menubtn { left: 82px; }
+.gmenu ~ .confirm { z-index: 23; }   /* Rückfrage „Expedition beenden?“ liegt über dem Menü */
+.gmenu { position: absolute; inset: 0; z-index: 22; pointer-events: auto; background: rgba(20, 34, 40, .55); }
+.gm-in { position: absolute; left: 50%; top: 50%; width: 380px; display: flex; flex-direction: column; align-items: stretch; gap: 20px;
+  padding: 22px 30px 18px; background: #3A968F; box-shadow: 8px 8px 0 #2E7C74; }
+.gm-in h2 { margin: 0 0 4px; text-align: center; font-size: 30px; color: #FBF3E4; }
+.gm-in .mbtn { font: inherit; display: flex; flex-direction: column; align-items: center; padding: 12px 18px 13px; color: #2C3A44; background: #FBF3E4;
+  border: 0; box-shadow: 6px 6px 0 #2E7C74; cursor: pointer; transform: rotate(-1deg); }
+.gm-in .mbtn:nth-of-type(2) { transform: rotate(0.8deg); }
+.gm-in .mbtn span { font-weight: 700; font-size: 23px; }
+.gm-in .mbtn.go { color: #FFF7EA; background: #4FAE5E; box-shadow: 6px 6px 0 #2C6E3A; }
+.gm-in .mbtn:disabled { opacity: .55; cursor: default; }
+.gm-in .mbtn:not(:disabled):active { translate: 3px 3px; }
+.gm-in .gm-saved { margin: 0; min-height: 20px; text-align: center; font-size: 15px; color: #FBF3E4; opacity: .85; }
+body:not(:has(.fullbtn)) .bookbtn { left: 20px; }
+
+.book { position: absolute; inset: 0; z-index: 21; pointer-events: auto; background: rgba(20, 34, 40, .55); }
+.book-in { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(1180px, calc(100vw - 40px)); height: calc(100vh - 48px);
+  display: flex; flex-direction: column; background: #FBF3E4; box-shadow: 8px 8px 0 #2E7C74; color: #2C3A44; }
+.book .bk-x { position: absolute; right: 10px; top: 8px; width: 40px; height: 40px; border: 0; background: none; font: inherit; font-size: 24px; font-weight: 700;
+  color: #2C3A44; cursor: pointer; }
+.book .bk-tabs { display: flex; gap: 8px; padding: 12px 60px 0 16px; border-bottom: 3px solid #E3D6BC; }
+.book .bk-tab { position: relative; font: inherit; font-size: 18px; font-weight: 700; padding: 8px 18px 9px; border: 0; color: #2C3A44; background: #EFE4CF; cursor: pointer; }
+.book .bk-tab.on { background: #4FAE5E; color: #FFF7EA; }
+.book .bk-tab .dot { position: absolute; right: -4px; top: -4px; width: 11px; height: 11px; border-radius: 50%; background: #E9876D; }
+.book .bk-page { flex: 1; overflow-y: auto; padding: 10px 16px 18px; scrollbar-width: thin; scrollbar-color: #2E7C74 #EFE4CF; }
+.book .bk-sum { margin: 4px 0 12px; font-size: 17px; font-weight: 700; text-align: center; }
+.book .sil { filter: brightness(0); opacity: .18; }
+.book .bk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+.book .bk-card { position: relative; display: flex; flex-direction: column; gap: 7px; padding: 10px 12px 12px; background: #FFF7EA; border: 3px solid #E3D6BC;
+  box-shadow: 4px 4px 0 #D9CBAE; }
+.book .bk-card.done { border-color: #4FAE5E; box-shadow: 4px 4px 0 #3A8A48; }
+.book .bk-card.unknown { justify-content: center; min-height: 90px; }
+.book .bk-new { position: absolute; left: -6px; top: -10px; z-index: 1; padding: 1px 8px 2px; font-size: 13px; font-weight: 700; color: #FFF7EA; background: #E9876D; transform: rotate(-3deg); }
+.book .bk-head { display: flex; align-items: center; gap: 10px; }
+.book .bk-head > div { flex: 1; display: flex; flex-direction: column; }
+.book .bk-head b { font-size: 19px; line-height: 1.1; }
+.book .bk-head small { font-size: 13.5px; opacity: .75; font-weight: 600; }
+.book .bk-pic { width: 70px; height: 54px; object-fit: contain; }
+.book .bk-prog { font-size: 17px; font-weight: 700; color: #3A8A48; }
+.book .bk-bar { display: block; height: 7px; background: #EFE4CF; }
+.book .bk-bar i { display: block; height: 100%; background: #4FAE5E; }
+.book .bk-row { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.book .bk-lbl { flex: 0 0 92px; font-size: 13.5px; font-weight: 700; opacity: .7; }
+.book .bk-vars { display: flex; gap: 5px; }
+.book .bk-var { display: flex; flex-direction: column; align-items: center; width: 40px; padding: 2px 0 1px; background: #FBF3E4; box-shadow: inset 0 0 0 2px #CFE3C4; }
+.book .bk-var.t-rare { box-shadow: inset 0 0 0 2px #C3D8F0; }
+.book .bk-var.t-epic { box-shadow: inset 0 0 0 2px #DCC8EB; }
+.book .bk-var.got { box-shadow: inset 0 0 0 2px #4FAE5E; }
+.book .bk-var.got.t-rare { box-shadow: inset 0 0 0 2px #4F8FD6; }
+.book .bk-var.got.t-epic { box-shadow: inset 0 0 0 2px #8E5BB5; }
+.book .bk-var img { width: 34px; height: 26px; object-fit: contain; }
+.book .bk-var small { font-size: 11.5px; font-weight: 700; line-height: 1.1; }
+.book .bk-play { font: inherit; font-size: 14.5px; font-weight: 700; padding: 4px 12px 5px; border: 0; color: #FFF7EA; background: #2E7C74; cursor: pointer; }
+.book .bk-play.ping, .book .bk-call.ping { animation: bk-ping .4s; }
+@keyframes bk-ping { 40% { transform: scale(1.08); } }
+.book .bk-none { font-size: 14px; opacity: .6; }
+.book .bk-tools { display: flex; gap: 8px; }
+.book .bk-tool { position: relative; display: block; width: 36px; height: 36px; }
+.book .bk-tool svg { width: 36px; height: 36px; display: block; }
+.book .bk-tool.s-no svg { filter: grayscale(1); opacity: .35; }
+.book .bk-tool.s-not svg { filter: grayscale(1); opacity: .55; }
+.book .bk-tool i { position: absolute; right: -5px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; color: #FFF7EA; background: #A9A08E; }
+.book .bk-tool.s-ok i { background: #4FAE5E; }
+.book .bk-tool.s-not i { background: #8D8576; }
+.book .bk-named { font-size: 16px; }
+.book .bk-fact { margin: 2px 0 0; padding-top: 7px; border-top: 2px dashed #E3D6BC; font-size: 14.5px; line-height: 1.35; }
+.book .bk-calls { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.book .bk-call { display: flex; align-items: center; gap: 10px; padding: 8px 12px; font: inherit; color: #2C3A44; text-align: left; border: 0;
+  background: #FFF7EA; box-shadow: 4px 4px 0 #2E7C74; cursor: pointer; }
+.book .bk-call img { width: 52px; height: 40px; object-fit: contain; }
+.book .bk-call b { flex: 1; font-size: 15.5px; }
+.book .bk-call span { font-size: 18px; color: #2E7C74; }
+.book .bk-call.off { box-shadow: 4px 4px 0 #D9CBAE; cursor: default; }
+.book .bk-end { position: relative; display: flex; gap: 22px; align-items: flex-start; max-width: 760px; margin: 4px auto 0; padding: 16px 18px;
+  background: #FFF7EA; border: 3px solid #E3D6BC; box-shadow: 5px 5px 0 #D9CBAE; }
+.book .bk-end.done { border-color: #3B4E8C; box-shadow: 5px 5px 0 #26335E; }
+.book .bk-endpic { width: 190px; height: 190px; object-fit: contain; }
+.book .bk-endinfo { flex: 1; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.book .bk-endinfo > b { font-size: 24px; }
+.book .bk-endinfo > small { font-size: 14px; font-weight: 600; opacity: .75; margin-top: -4px; }
+.book .bk-endinfo h4 { margin: 6px 0 0; font-size: 15px; }
+.book .bk-clue { display: flex; align-items: center; gap: 10px; font-size: 14.5px; }
+.book .bk-clue img { width: 40px; height: 40px; object-fit: contain; }
+.book .bk-eggs { margin: 4px 0 0; font-weight: 700; }
+@media (max-height: 500px) { .book-in { zoom: .82; width: calc((100vw - 20px) / .82); height: calc((100vh - 20px) / .82); } }
+
+/* Tablet (Andre, 9. Dezember 2026: Knöpfe zu weit am Rand): alles, was am Bildschirmrand klebt, rückt ein Stück nach innen.
+   Nur bei genug Höhe; auf dem Handy quer (max-height: 500px) bleibt es knapp, dort zählt jeder Pixel. */
+@media (min-height: 501px) {
+  body.touch .hud-r { right: 44px; top: 34px; }
+  body.touch .roster { left: 44px; top: 34px; }
+  body.touch .route .back { left: 44px; top: 34px; }
+  body.touch .route .abort { right: 44px; }
+  body.touch .route.rail .route-in { bottom: 36px; }
+  body.touch .fullbtn { left: 44px; bottom: 40px; }
+  body.touch .bookbtn { left: 106px; bottom: 40px; }
+  body.touch:not(:has(.fullbtn)) .bookbtn { left: 44px; }
+  body.touch .menubtn { left: 168px; bottom: 40px; }
+  body.touch:not(:has(.fullbtn)) .menubtn { left: 106px; }
+  body.touch .belt { right: 44px; bottom: 40px; }
+  body.touch .companion { right: 44px; bottom: 124px; }
+  body.touch .action { right: 126px; bottom: 40px; }
+}
