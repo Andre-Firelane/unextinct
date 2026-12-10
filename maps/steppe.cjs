@@ -54,8 +54,8 @@ function make(seed) {
       reach: 9, fog: FOG, from: 1.5, span: 3.5, blur: 14,
       color: (ctx, tx, ty) => ((((tx + 9) * 73856093) ^ ((ty + 9) * 19349663)) >>> 0) % 100 < 60 ? 7 : 8,
     },
-    extraSpots: { mammoth: 5, rhino: 4 },
-    populate: ({ rnd, randomLand, put, free, occupy, cd, od, spots, lift, N }) => {
+    extraSpots: { mammoth: 5 },                  // Nashornplätze legt populate an (mit Schneehaufen)
+    populate: ({ rnd, randomLand, put, free, occupy, cd, od, spots, lift, N, onLandXY, tileOf }) => {
       const dLift = (p) => Math.hypot(p.x - lift.x, p.y - lift.y);
       const open = (tx, ty) => cd(tx, ty) >= 2 && !onTrail(tx, ty);
       const at = (tx, ty) => iso(tx, ty);
@@ -87,9 +87,26 @@ function make(seed) {
         const p = randomLand((tx, ty) => cd(tx, ty) >= 2 && open(tx, ty));
         if (p && dLift(p) > 160 && free(p.x, p.y, 26)) { put('willow', p, { frame: k % 2, flip: rnd() < 0.5 }); occupy(p.x, p.y, 20); k++; }
       }
-      // Schneewehen auch innen (Wollnashorn: rennt sich im Ansturm darin fest, plan.md 6d), mit Abstand zueinander
+      // Wollnashorn-Plätze, jeder mit 2–3 großen Schneehaufen rundherum (Andre, 10. Dezember 2026: nur darin rennt es sich
+      // fest; kleine Wehen und Weiden halten es nicht auf)
+      spots.rhino = [];
+      for (let n = 0; n < 3000 && spots.rhino.length < 4; n++) {
+        const p = randomLand((tx, ty) => cd(tx, ty) >= 4 && open(tx, ty));
+        if (!p || dLift(p) < 260 || !free(p.x, p.y, 60) || spots.rhino.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 320)) continue;
+        const piles = [], a0 = rnd() * Math.PI * 2;
+        for (let m = 0; m < 120 && piles.length < 3; m++) {
+          const a = a0 + piles.length * 2.1 + (rnd() - 0.5) * 0.8, d = 150 + rnd() * 70;
+          const q = { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d * 0.5 };
+          if (!onLandXY(q.x, q.y) || cd(...tileOf(q.x, q.y)) < 3 || dLift(q) < 200 || !free(q.x, q.y, 56) || piles.some((o) => Math.hypot(o.x - q.x, o.y - q.y) < 130)) continue;
+          piles.push(q);
+        }
+        if (piles.length < 2) continue;
+        for (const q of piles) { put('bigdrift', q, { frame: Math.floor(rnd() * 2), flip: rnd() < 0.5 }); occupy(q.x, q.y, 52); }
+        spots.rhino.push({ x: Math.round(p.x), y: Math.round(p.y) }); occupy(p.x, p.y, 60);
+      }
+      // ein paar kleine Schneewehen auch innen, mit Abstand zueinander (nur Schmuck)
       const drifts = [];
-      for (let n = 0; n < 1500 && drifts.length < 20; n++) {
+      for (let n = 0; n < 1500 && drifts.length < 10; n++) {
         const p = randomLand((tx, ty) => cd(tx, ty) >= 3 && open(tx, ty));
         if (!p || dLift(p) < 180 || !free(p.x, p.y, 40) || drifts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 170)) continue;
         put('drift', p, { frame: drifts.length % 2, flip: rnd() < 0.5 }); occupy(p.x, p.y, 30); drifts.push(p);

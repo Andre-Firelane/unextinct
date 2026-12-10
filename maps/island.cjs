@@ -63,6 +63,11 @@ function buildIsland(cfg) {
     land = next;
   }
 
+  // Meer an einer Seite (cfg.sea, Eiszeit-Felsküste): Kacheln, für die cfg.sea wahr ist, sind Meer, auch jenseits des Rasters.
+  // Es reicht bis in den Nebel; dort gibt es keinen Randgürtel.
+  const isSea = (tx, ty) => !!cfg.sea && cfg.sea({ N, nz }, tx, ty);
+  if (cfg.sea) for (let tx = 0; tx < N; tx++) for (let ty = 0; ty < N; ty++) if (isSea(tx, ty)) land[idx(tx, ty)] = 0;
+
   // Abstand zum Wasser (in Kacheln)
   const coastDist = new Array(N * N).fill(99);
   {
@@ -187,8 +192,8 @@ function buildIsland(cfg) {
   }
   const ld = (tx, ty) => (tx < 0 || ty < 0 || tx >= N || ty >= N ? 99 : lagoonD[idx(tx, ty)]);
   // Karten ohne Meer (cfg.edge): der Teich ist das einzige Wasser (zum Angeln); seine Kacheln gehören nicht zum Randgürtel
-  const isPond = (tx, ty) => !!cfg.edge && ld(tx, ty) === 0 && !isLand(tx, ty);   // Abstand zur Lagune in Kacheln
-  Object.assign(ctx, { ld, lagoon });
+  const isPond = (tx, ty) => !!cfg.edge && ((ld(tx, ty) === 0 && !isLand(tx, ty)) || isSea(tx, ty));   // Teich oder Meer
+  Object.assign(ctx, { ld, lagoon, isSea });
 
   // ---- Fluss: ein Band aus Wasser vom Kartentyp (Kacheln, Brücken, Becken). Wie die Lagune wird es zu Wasser (nicht
   // begehbar, Ufer und Flachwasser zeichnen sich von selbst). Die Kacheln unter den natürlichen Brücken sind begehbar
@@ -257,7 +262,7 @@ function buildIsland(cfg) {
   const outD = new Array(EN * EN).fill(99);
   if (cfg.edge) {
     const q = [];
-    for (let tx = -EB; tx < N + EB; tx++) for (let ty = -EB; ty < N + EB; ty++) if (isLand(tx, ty) || isPond(tx, ty)) { outD[(tx + EB) * EN + ty + EB] = 0; q.push([tx, ty]); }
+    for (let tx = -EB; tx < N + EB; tx++) for (let ty = -EB; ty < N + EB; ty++) if (isLand(tx, ty) || (isPond(tx, ty) && !isSea(tx, ty))) { outD[(tx + EB) * EN + ty + EB] = 0; q.push([tx, ty]); }   // Meer zählt nicht: Nebel nach Abstand zum Land
     while (q.length) {
       const [x, y] = q.shift(), d = outD[(x + EB) * EN + y + EB];
       for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
@@ -556,13 +561,18 @@ function buildIsland(cfg) {
   const fog = [];
   if (cfg.edge) {
     const F = cfg.edge, a = (d) => Math.max(0, Math.min(1, (d - F.from) / F.span));
+    const aSea = (d) => Math.max(0, Math.min(1, (d - (F.seaFrom ?? 6)) / (F.seaSpan ?? 4)));   // übers Meer sieht man weiter
     for (let tx = -EB - 4; tx < N + EB + 4; tx++) for (let ty = -EB - 4; ty < N + EB + 4; ty++) {   // über den Boden hinaus (Unschärfe am Rand)
-      const k = a(od(tx, ty));
+      const k = isSea(tx, ty) ? aSea(od(tx, ty)) : a(od(tx, ty));
       if (k <= 0) continue;
       const { x, y } = iso(tx, ty);
       fog.push({ svg: `<polygon points="${x},${y - 18} ${x + 36},${y} ${x},${y + 18} ${x - 36},${y}" fill="${F.fog}" opacity="${k.toFixed(2)}"/>`, box: [x - 36, y - 18, x + 36, y + 18] });
     }
   }
+
+  // Meereskacheln (Wasser zeichnet das Spiel), bis in den Nebel
+  const seaTiles = [];
+  if (cfg.sea) for (let tx = -EB; tx < N + EB; tx++) for (let ty = -EB; ty < N + EB; ty++) if (isSea(tx, ty) && !isLand(tx, ty)) seaTiles.push([tx, ty]);
 
   // Begrenzung des Bodens
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
@@ -575,7 +585,7 @@ function buildIsland(cfg) {
 
   // Schnee je Kachel (cfg.snowTops: Farbindizes, die Schnee sind): dort hinterlässt Ivy Fußstapfen (src/scenes/ClearingScene.js)
   const snow = cfg.snowTops ? land.map((v, i) => (v === 1 && cfg.snowTops.includes(colOf(Math.floor(i / N), i % N)) ? 1 : 0)) : null;
-  return { snow, fog, fogColor: cfg.edge ? cfg.edge.fog : null, fogBlur: cfg.edge ? cfg.edge.blur || 12 : 0, lagoon: lagoon && { x: lagoon.x, y: lagoon.y, tiles: lagoon.tiles.length }, pond: cfg.edge && lagoon ? lagoon.tiles.filter(([a, b]) => !isLand(a, b)) : null, flow, N, land, height, lava, scree, tall, patches: patches.map((p) => ({ id: p.id, x: p.x, y: p.y, n: p.tiles.length })), tallColor: cfg.tallColor || 'green', E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
+  return { snow, fog, fogColor: cfg.edge ? cfg.edge.fog : null, fogBlur: cfg.edge ? cfg.edge.blur || 12 : 0, lagoon: lagoon && { x: lagoon.x, y: lagoon.y, tiles: lagoon.tiles.length }, pond: cfg.edge && (lagoon || cfg.sea) ? [...(lagoon ? lagoon.tiles.filter(([a, b]) => !isLand(a, b)) : []), ...seaTiles] : null, sea: cfg.sea ? 1 : 0, flow, N, land, height, lava, scree, tall, patches: patches.map((p) => ({ id: p.id, x: p.x, y: p.y, n: p.tiles.length })), tallColor: cfg.tallColor || 'green', E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
     landCount: land.filter(Boolean).length, plateaus: plateaus.map((p) => p.tiles.length) };
 }
 

@@ -230,11 +230,11 @@ const warmRock = (s2 = 1) => `<g transform="scale(${s2})">${shadow(20)}<path d="
 // Umriss mit „?“. Im Spiel steht je nach Sammlung die eine oder die andere (cond).
 const FIGS = { dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
   parrot: require('./parrot.cjs'), lemur: require('./lemur.cjs'), hippo: require('./hippo.cjs'), flyingfox: require('./flyingfox.cjs'),
-  elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs'), mammoth: require('./mammoth.cjs'), rhino: require('./rhino.cjs') };
+  elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs'), mammoth: require('./mammoth.cjs'), rhino: require('./rhino.cjs'), auk: require('./auk.cjs') };
 const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
-  mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126] };
+  mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68] };
 // axis: in welcher Ebene der Bildschirm steht (isometrisch, Andre 10. Dezember 2026): 'x' parallel zur hinteren Scheibe
 // (Glas bei kleinerem y), 'y' parallel zur linken (Glas bei kleinerem x). Der flache Bildschirm wird dafür geschert.
 const holoSvg = (hx, hy, sp, owned, axis = 'x') => {
@@ -838,6 +838,25 @@ const korridor = (draw = true) => {
     return cutEdge(at(0, long ? d : w, 0), at(len, long ? d : w, 0), long ? C.glass : C.glassD);
   };
   walls += hall(RA, 'back') + hall(LA, 'back');
+  // Wegweiser zum Schneegehege (Andre, 10. Dezember 2026): Tafel an der linken Scheibe gleich am Anfang der linken Halle,
+  // Schneeflocke und Pfeil die Halle entlang (zur bereiften Tür am Ende)
+  {
+    const Q = (u, z) => P(LA.x + 0.04, Y + u, z), PX = 35.8;   // in der Scheibe: u die Halle entlang, z hoch; 1 u ≈ 35.8 px
+    const u0 = 0.7, u1 = 2.5, z0 = 60, z1 = 96, zm = (z0 + z1) / 2;
+    walls += line(Q(u0 + 0.2, z1), Q(u0 + 0.2, GH), C.metalD, 1.6) + line(Q(u1 - 0.2, z1), Q(u1 - 0.2, GH), C.metalD, 1.6);
+    walls += poly([Q(u0, z0), Q(u1, z0), Q(u1, z1), Q(u0, z1)], '#2C3A44') + poly([Q(u0, z1 - 4), Q(u1, z1 - 4), Q(u1, z1), Q(u0, z1)], '#9ED8F5');
+    const fc = u0 + 0.5;
+    for (let k = 0; k < 3; k++) {
+      const a = k * Math.PI / 3, du = Math.cos(a) * 11 / PX, dz = Math.sin(a) * 11;
+      walls += line(Q(fc - du, zm - dz), Q(fc + du, zm + dz), '#FFFFFF', 2.2);
+      for (const sg of [1, -1]) {   // kleine Zweige an den Enden
+        const eu = fc + sg * du * 0.62, ez = zm + sg * dz * 0.62;
+        for (const b of [0.6, -0.6]) { const ba = a + (sg > 0 ? 0 : Math.PI) + b * 1.0; walls += line(Q(eu, ez), Q(eu + Math.cos(ba) * 4.5 / PX, ez + Math.sin(ba) * 4.5), '#FFFFFF', 1.4); }
+      }
+    }
+    const a0 = u0 + 0.95, a1 = u1 - 0.15;
+    walls += poly([Q(a0, zm - 3), Q(a1 - 0.3, zm - 3), Q(a1 - 0.3, zm - 9), Q(a1, zm), Q(a1 - 0.3, zm + 9), Q(a1 - 0.3, zm + 3), Q(a0, zm + 3)], '#9ED8F5');
+  }
   // Ende der Hallen: Glastür rechts zur Beobachtungshöhle; links (am Elefantenvogel vorbei) eine geschlossene, bereifte Tür
   // zu den späteren Schneegehegen (Eiszeit, plan.md 6d). Der Aufzug zum Felsvorsprung steht seit 9. Dezember 2026 mitten im
   // Pavillon (vordere Ecke zur rechten Halle; Andre: man kam zuerst am Elefantenvogel vorbei und erst spät zu den Dodos)
@@ -1118,9 +1137,9 @@ const habitat = (draw = true) => {
     let a = poly([P(cx - 0.7, cy + 0.5, 0), P(cx + 0.6, cy + 0.6, 0), P(cx + 0.3, cy + 0.3, 90), P(cx + 0.35, cy + 0.35, 170), P(cx + 0.55, cy + 0.55, WH), P(cx - 0.6, cy + 0.6, WH), P(cx - 0.3, cy + 0.3, 160), P(cx - 0.4, cy + 0.4, 80)], rockT.base);
     a += poly([P(cx - 0.7, cy + 0.5, 0), P(cx - 0.05, cy + 0.6, 0), P(cx - 0.05, cy + 0.35, 120), P(cx - 0.1, cy + 0.6, WH), P(cx - 0.6, cy + 0.6, WH), P(cx - 0.3, cy + 0.3, 160), P(cx - 0.4, cy + 0.4, 80)], rockT.ledge);
     for (const z of [40, 96, 150, 205]) a += poly([P(cx - 0.4, cy + 0.4, z), P(cx + 0.4, cy + 0.4, z + 6), P(cx + 0.4, cy + 0.4, z + 2), P(cx - 0.4, cy + 0.4, z - 4)], T.crack);
-    const A = P(0, cy, 124), Bp = P(cx - 0.2, cy, 104);
+    const A = P(0, cy, 84), Bp = P(cx - 0.2, cy, 66);   // tief genug, dass der obere Glasbalken die Flughunde nicht verdeckt (Andre 2026-12-10)
     a += line(A, Bp, C.trunkD, 11) + line([A[0], A[1] - 3], [Bp[0], Bp[1] - 3], C.trunk, 6);
-    a += line(P(2.6, cy, 116), P(2.8, cy - 1.2, 152), C.trunkD, 5);
+    a += line(P(2.6, cy, 77), P(2.8, cy - 1.2, 113), C.trunkD, 5);
     for (let t = 0.05; t < 1; t += 0.06) if (rnd() < 0.5) { const x = A[0] + (Bp[0] - A[0]) * t, y = A[1] + (Bp[1] - A[1]) * t, h = 8 + rnd() * 20; a += `<path d="M${x} ${y} L${x + 1} ${y + h}" stroke="${C.leafD}" stroke-width="1.4"/><circle cx="${x + 1}" cy="${y + h}" r="2.6" fill="${C.leaf}"/>`; }
     const bats = [0.18, 0.38, 0.58, 0.8].map((t) => [A[0] + (Bp[0] - A[0]) * t, A[1] + (Bp[1] - A[1]) * t + 4]);
     roosts.push(...bats);
@@ -1366,6 +1385,7 @@ const schnee = (draw = true) => {
   const X = 13, Y = 5, WY = 0.6, GH = 300;
   const E = { x0: 3.5, x1: 10, y0: -5 };                 // Erker: von x0 bis x1, nach hinten bis y0
   const WL = [[0, WY], [2.6, WY], [E.x0, -0.3], [E.x0, E.y0], [E.x1, E.y0], [E.x1, -0.3], [E.x1 + 0.9, WY], [X + 12, WY]];
+  const RX = -7, RY = -6;                                // Felsecke des Berges links hinten
   const DV = [2.0, 3.6];                                  // Tür zur Außenstation (in der Wand x = 0)
   const GT = [0.7, 2.0];                                  // Tor ins Gehege (Pfleger), im linken Wandstück
   const inPoly = (pl, x, y) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const [xi, yi] = pl[i], [xj, yj] = pl[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
@@ -1380,6 +1400,14 @@ const schnee = (draw = true) => {
   for (let i = 0; i < 90; i++) { const tx = rnd() * (X + 8), ty = WY + rnd() * (Y - WY); g += poly(isoCircle(tx, ty, 0.3 + rnd() * 0.6, 0, 7), GR[1 + (i % 2)], ' opacity="0.7"'); }
   g += poly([P(E.x0, E.y0), P(E.x1, E.y0), P(E.x1, -0.3), P(E.x0, -0.3)], '#C9A97A');
   for (let u = E.x0 + 0.5; u < E.x1; u += 0.5) g += line(P(u, E.y0), P(u, -0.3), '#B8976A', 1);
+  // Felswand des Berges links (Andre: keine leeren Flächen): Hier endet die Halle der Außenstation im Berg; Moos und Ranken
+  // Ecke des Berges links hinten (x = RX, nach hinten bis y = RY): Hinter Erker und Pflegertor bleibt offener Schnee
+  g += strata((u, z) => P(u, RY, z), -40, RX, -80, 760, { ...ROCK.cliff, base: ROCK.cliff.alt, alt: ROCK.cliff.base }, { moss: 0.25, band: 42, cracks: 10 });
+  g += strata((u, z) => P(RX, u, z), RY, Y + 12, -80, 760, ROCK.cliff, { moss: 0.3, band: 42, cracks: 8 });
+  g += poly([P(RX, WY), P(0, WY), P(0, Y + 16), P(RX, Y + 16)], GR[0]);   // Grün zwischen Fels und Hallenende
+  // vorn: kein Schnitt, der Grünstreifen geht in dichtes Dschungelgrün über (wie im Tal; Andre: keine leeren Flächen)
+  g += poly([P(-0.5, Y), P(X + 14, Y), P(X + 14, Y + 16), P(-0.5, Y + 16)], '#557F4C');
+  for (let i = 0; i < 160; i++) { const tx = -0.5 + rnd() * (X + 14), ty = Y + rnd() * 16; g += poly(isoCircle(tx, ty, 0.4 + rnd() * 1.1, 0, 7), ['#4A7344', '#5E8A52', '#4F7A47', '#64904F'][i % 4]); }
   // Weg von der Tür am Erker vorbei
   g += poly([P(0, DV[0] + 0.1), P(X + 12, DV[0] + 0.1), P(X + 12, DV[1] - 0.1), P(0, DV[1] - 0.1)], '#D8C9A6');
   for (let u = 0.6; u < X + 12; u += 0.9) g += line(P(u, DV[0] + 0.1), P(u, DV[1] - 0.1), '#BFAE88', 1.2);
@@ -1388,14 +1416,14 @@ const schnee = (draw = true) => {
 
   // Gehege: eckig, hinter der Wand, um den Erker herum (Abstand, sonst ragen Tiere ins Deck); drei Ausbaustufen nach hinten
   const notch = (x0, x1, y1) => [[x1, -0.6], [E.x1 + 1.4, -0.6], [E.x1 + 1.4, E.y0 - 1.4], [E.x0 - 1.4, E.y0 - 1.4], [E.x0 - 1.4, -0.6], [x0, -0.6], [x0, y1], [x1, y1]];
-  const SP = [notch(-2, 16, -9), notch(-3.5, 18, -11.5), notch(-5, 20, -14)];
-  const pens = [{ id: 'snow', sp: ['mammoth', 'rhino'], polys: SP, layer: 0 }];
+  const SP = [notch(-2, 17, -9), notch(-3.5, 20, -11.5), notch(-5, 23, -14)];   // links bleibt Platz bis zur Felsecke (RX, RY)
+  const pens = [{ id: 'snow', sp: ['mammoth', 'rhino', 'auk'], polys: SP, layer: 0 }];
   for (const q of pens) q.poly = q.polys[0];
   const ringAt = (tx, ty) => { for (const q of pens) for (let k = 1; k < q.polys.length; k++) if (inPoly(q.polys[k], tx, ty)) return { q, k }; return null; };
   // hinter der Wand: Lärchen, Findlinge, Zwergweiden, Schneewehen; im Gehege nur Grasbüschel und Wehen; im Ring weicht beim Ausbau das meiste
   for (let i = 0; i < 200; i++) {
     const tx = -14 + rnd() * 36, ty = -20 + rnd() * 20;
-    if (!behind(tx, ty) || !behind(tx + 1, ty + 1) || (tx > E.x0 - 1 && tx < E.x1 + 1 && ty > E.y0 - 1)) continue;
+    if ((tx < RX + 0.6 && ty > RY - 1) || tx < RX - 6 || !behind(tx, ty) || !behind(tx + 1, ty + 1) || (tx > E.x0 - 1 && tx < E.x1 + 1 && ty > E.y0 - 1)) continue;
     const pen = inPoly(pens[0].poly, tx, ty), r = rnd(), v = Math.floor(rnd() * 3);
     let svg;
     if (pen) { if (rnd() < 0.75) continue; svg = rnd() < 0.3 ? ST.drift(null, v % 2) : ST.steppetuft(null, v); }
@@ -1409,10 +1437,18 @@ const schnee = (draw = true) => {
   }
   // im Gehege: Kratzstein und Heuraufe
   B.putT(13.6, -3.4, ST.erratic(null, 1), false, { foot: { c: [13.6, -3.4], r: 0.6 } });
-  B.putT(0.6, -3.0, `<path d="M-28 -6 L28 -6 L22 -26 L-22 -26 Z" fill="#8C6440"/><path d="M-24 -24 C-18 -40 -4 -34 0 -42 C6 -34 18 -40 24 -24 Z" fill="#D8C27B"/>` +
-    `<path d="M-28 -6 L-28 2 M28 -6 L28 2 M-28 -16 L28 -16" stroke="#6F4E31" stroke-width="3"/>`, false, { foot: { c: [0.6, -3.0], r: 0.5 } });
+  B.putT(1.3, -3.0, `<path d="M-28 -6 L28 -6 L22 -26 L-22 -26 Z" fill="#8C6440"/><path d="M-24 -24 C-18 -40 -4 -34 0 -42 C6 -34 18 -40 24 -24 Z" fill="#D8C27B"/>` +
+    `<path d="M-28 -6 L-28 2 M28 -6 L28 2 M-28 -16 L28 -16" stroke="#6F4E31" stroke-width="3"/>`, false, { foot: { c: [1.3, -3.0], r: 0.5 } });
+  // Schneekanonen im Gehege (Andre: beleben es): Gestell, schräges Rohr mit Lüfter hinten; der Schnee fliegt im Spiel (snowGuns)
+  const GUN = (flip) => `${shadow(20)}<path d="M-14 0 L14 0 L10 -6 L-10 -6 Z" fill="${C.steel}"/><path d="M-2 -6 L-4 -40 M2 -6 L4 -40" stroke="${C.metalD}" stroke-width="4"/>` +
+    `<g transform="translate(0 -46) rotate(-58)"><rect x="-26" y="-13" width="50" height="26" rx="5" fill="${C.metalL}"/><rect x="-26" y="-13" width="50" height="9" rx="4" fill="#9FB0BA"/>` +
+    `<rect x="4" y="-13" width="6" height="26" fill="${C.teal}"/><rect x="24" y="-9" width="10" height="18" rx="3" fill="${C.metal}"/><circle cx="35" cy="0" r="5" fill="#BFE3EE"/>` +
+    `<circle cx="-26" cy="0" r="14" fill="${C.metal}"/><circle cx="-26" cy="0" r="10" fill="${C.steel}"/><path d="M-34 0 L-18 0 M-26 -8 L-26 8" stroke="${C.metalL}" stroke-width="2.5"/></g>` +
+    (draw ? Array.from({ length: 26 }, (_, i) => { const k = (i * 37 % 26) / 26; return `<circle cx="${(22 + k * 70 + ((i * 13) % 7) * 3 - 9).toFixed(1)}" cy="${(-84 - Math.sin(k * 2.6) * 120 + k * 40).toFixed(1)}" r="${(1.4 + ((i * 7) % 5) * 0.4).toFixed(1)}" fill="#FFFFFF" stroke="#B9CCD6" stroke-width="0.8" opacity="${(0.95 - k * 0.6).toFixed(2)}"/>`; }).join('') : '');
+  const snowGuns = [{ at: [15.0, -5.8], dir: -1 }, { at: [10.5, -8.6], dir: -1 }];
+  for (const q of snowGuns) { B.putT(...q.at, GUN(q.dir < 0), q.dir < 0, { foot: { c: q.at, r: 0.55 } }); B.putT(q.at[0] + q.dir * 2.0, q.at[1] + 0.9, ST.drift(null, 0), q.dir < 0); }
   if (draw) { const MM = require('./mammoth.cjs'), RH = require('./rhino.cjs');
-    B.putT(1.2, -7.2, fig(MM.idle(0.2)), false, SKIP); B.putT(6.5, -8.0, fig(MM.graze(0.5)), true, SKIP); B.putT(13.5, -1.6, fig(RH.graze(0.3)), true, SKIP); B.putT(-1.0, -1.6, fig(RH.idle(0.3)), false, SKIP); }
+    B.putT(1.2, -7.2, fig(MM.idle(0.2)), false, SKIP); B.putT(6.5, -8.0, fig(MM.graze(0.5)), true, SKIP); B.putT(13.5, -1.6, fig(RH.graze(0.3)), true, SKIP); B.putT(16.5, -4.6, fig(RH.idle(0.3)), false, SKIP); }
 
   // Glaswand: ein Linienzug in voller Höhe, der Erker ist nur eine Ausbuchtung derselben Wand (Andre: sonst hängen Streben in der
   // Luft). Überall dasselbe ruhige Raster: senkrechte Pfosten, keine Querstreben; Raureif unten, Sockel, Oberkante.
@@ -1425,7 +1461,7 @@ const schnee = (draw = true) => {
   };
   let walls = '';
   walls += pane([E.x0, E.y0], [E.x1, E.y0]) + pane([E.x0, -0.3], [E.x0, E.y0]);           // Erker: Rückwand, linke Wand
-  walls += pane([0, WY], [GT[0], WY]) + pane([GT[1], WY], [2.6, WY]) + pane([2.6, WY], [E.x0, -0.3]);
+  walls += pane([RX, WY], [-0.5, WY]) + pane([0, WY], [GT[0], WY]) + pane([GT[1], WY], [2.6, WY]) + pane([2.6, WY], [E.x0, -0.3]);
   walls += pane([E.x1, -0.3], [E.x1 + 0.9, WY]) + pane([E.x1 + 0.9, WY], [X + 12, WY]);
   // Tor ins Gehege (Pfleger): Glas darüber, Rahmen in Gelb, Leuchtstreifen
   walls += pane([GT[0], WY], [GT[1], WY], GH, 106);
@@ -1436,23 +1472,33 @@ const schnee = (draw = true) => {
   walls += poly([P(0, DV[0], 0), P(0, DV[1], 0), P(0, DV[1], 100), P(0, DV[0], 100)], C.glassL, ' fill-opacity="0.5"') + line(P(0, DV[0], 104), P(0, DV[1], 104), C.warm, 3);
   // vorne: rechte Erkerwand (über Ivy und den Tafeln; der Erker hat kein Dach, Andre), Schnittkante des Grasstreifens
   let front = pane([E.x1, -0.3], [E.x1, E.y0]);   // rechte Erkerwand steht vor dem Deck
-  front += poly([P(0, Y), P(X + 12, Y), P(X + 12, Y, -26), P(0, Y, -26)], '#6A5A44') + poly([P(0, Y), P(X + 12, Y), P(X + 12, Y, -6), P(0, Y, -6)], GR[2]);
 
   // Einrichtung: Holo-Tafeln an der Erker-Rückwand, Bank, Wärmestrahler; vorne Inselgrün (Palmen, Farne, Büsche)
-  holo(F, 5.4, E.y0 + 0.9, 'mammoth'); holo(F, 8.1, E.y0 + 0.9, 'rhino');
+  holo(F, 4.8, E.y0 + 0.9, 'mammoth'); holo(F, 6.8, E.y0 + 0.9, 'rhino'); holo(F, 8.8, E.y0 + 0.9, 'auk');
   F.putAbs(7.6, -1.4, box(5.8, -2.0, 1.8, 0.6, 0, 14, '#B9874F', '#9A6E3E', '#7F5A32') + box(5.9, -1.9, 1.6, 0.4, 14, 6, '#57B3AE', C.teal, C.tealD), box2(5.7, -2.1, 7.7, -1.3));
   const green = [[1.2, 4.4, 'palm', 1], [5.0, 4.6, 'bush', 1], [7.6, 4.5, 'fern', 1.1], [11.2, 4.4, 'palm', 0], [13, 4.0, 'bush', 1.1], [12.2, 1.2, 'fern', 1.2],
-    [1.2, 1.3, 'fern', 1], [15, 1.4, 'palm', 1], [16, 4.2, 'bush', 1], [3.0, 4.7, 'fern', 0.9], [9.4, 4.7, 'shrub', 1], [14.2, 2.6, 'flower', 1]];
+    [1.2, 1.3, 'fern', 1], [0.5, 1.0, 'bush', 1.2], [0.5, 4.5, 'bush', 1.3], [0.6, 4.0, 'fern', 1.2], [15, 1.4, 'palm', 1], [16, 4.2, 'bush', 1], [3.0, 4.7, 'fern', 0.9], [9.4, 4.7, 'shrub', 1], [14.2, 2.6, 'flower', 1]];
   for (const [tx, ty, k, s] of green) {
     const svg = k === 'palm' ? palm(110 + s * 30, (rnd() - 0.5) * 24, 0) : k === 'bush' ? shrub(s, 1) : k === 'fern' ? bigFern(s * 0.8) : k === 'shrub' ? shrub(s, 0)
       : `${[[-6, -2, C.coral], [2, -4, C.ochre], [7, 0, C.coral]].map(([x, y, c]) => `<path d="M${x} 0 L${x} ${y - 6}" stroke="${C.leaf}" stroke-width="1.5"/><circle cx="${x}" cy="${y - 7}" r="2.6" fill="${c}"/>`).join('')}`;
     F.putT(tx, ty, svg, rnd() < 0.5, { foot: { c: [tx, ty], r: k === 'palm' ? 0.35 : 0.3 } });
   }
+  // Dschungel vor dem Streifen: vorn niedrig (Farne, Büsche), weiter weg höher (Bäume, große Blätter)
+  for (let i = 0; i < 70; i++) {
+    const tx = -0.2 + rnd() * (X + 12), ty = Y + 0.7 + rnd() * 9, far = ty - Y, r = rnd();
+    const svg = far < 2.2 ? (r < 0.5 ? bigFern(0.7 + rnd() * 0.4) : shrub(0.9 + rnd() * 0.4, Math.floor(rnd() * 4)))
+      : r < 0.35 ? tree(0.8 + rnd() * 0.4, Math.floor(rnd() * 4)) : r < 0.6 ? broad(0.8 + rnd() * 0.3, Math.floor(rnd() * 4)) : r < 0.8 ? shrub(1.2 + rnd() * 0.4, Math.floor(rnd() * 4)) : bigFern(1.1);
+    F.putT(tx, ty, svg, rnd() < 0.5, { foot: null });
+  }
+  for (let i = 0; i < 18; i++) {
+    const tx = RX + 0.5 + rnd() * (-1.2 - RX), ty = WY + 0.6 + rnd() * (Y - WY + 1), r = rnd();
+    F.putT(tx, ty, r < 0.3 ? tree(0.8 + rnd() * 0.3, Math.floor(rnd() * 4)) : r < 0.6 ? broad(0.8, Math.floor(rnd() * 4)) : r < 0.8 ? bigFern(1) : shrub(1.2, Math.floor(rnd() * 4)), rnd() < 0.5, { foot: null });
+  }
   if (draw) F.putT(6.8, -2.8, fig(girl()), false, SKIP);
 
   const c = P(6, -1);
   if (draw) finish('zuflucht-berg-schnee', [c[0], c[1] - 60, 1280, 720], SNOW[1], g + B.svg() + walls + F.svg() + front, 'Schneegehege (Eiszeit)');
-  return { id: 'snow', study: [...studyAt(5.4, E.y0 + 0.9, 'mammoth'), ...studyAt(8.1, E.y0 + 0.9, 'rhino')], sky: SNOW[1], bg: g, jungle: B.items(), glass: walls, room: F.items(), front, pens,
+  return { id: 'snow', snowGuns: snowGuns.map((q) => ({ ...q, tip: [q.dir * 20, -78] })), snowArea: [[-6, -14], [22, -0.8]], snowSkip: [E.x0 - 0.5, E.y0 - 0.5, E.x1 + 0.5, WY + 1], study: [...studyAt(5.4, E.y0 + 0.9, 'mammoth'), ...studyAt(8.1, E.y0 + 0.9, 'rhino')], sky: SNOW[1], bg: g, jungle: B.items(), glass: walls, room: F.items(), front, pens,
     walk: { rects: [[0.35, WY + 0.4, X, Y - 0.3], [E.x0 + 0.3, E.y0 + 0.3, E.x1 - 0.3, WY + 0.6]], holes: [] },
     doors: [{ id: 'valley', to: 'valley', zone: [0, DV[0], 0.6, DV[1]], spawn: [1.2, (DV[0] + DV[1]) / 2], gate: { plane: 'x', at: 0, u0: DV[0], u1: DV[1], h: 96, kind: 'glass' } }],
     gates: [{ plane: 'y', at: WY, u0: GT[0] + 0.1, u1: GT[1] - 0.1, h: 88, kind: 'glass', frame: true, pen: 'snow', link: [GT[0] + 0.2, -1.6, GT[1] - 0.2, WY + 0.9] }],

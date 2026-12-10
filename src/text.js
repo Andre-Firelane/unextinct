@@ -54,6 +54,10 @@ const T = {
     en: ['The Ice Age, Ivy! A real mammoth steppe.', 'See the trails in the snow? A herd came through here.'],
     de: ['Die Eiszeit, Ivy! Eine echte Mammutsteppe.', 'Siehst du die Pfade im Schnee? Hier ist eine Herde entlanggezogen.'],
   },
+  introCoast: {
+    en: ['A rocky coast in the Ice Age, Ivy!', 'Great auks nest on these rocks. They are shy on land, but they love fish.'],
+    de: ['Eine Felsküste in der Eiszeit, Ivy!', 'Auf diesen Felsen brüten Riesenalke. An Land sind sie scheu, aber Fisch lieben sie.'],
+  },
   introGrassland: {
     en: ['Rodrigues, Ivy! Tall grass as far as the eye can see.', 'Dodos, tortoises, flying foxes and two red rails live here. Watch the grass!'],
     de: ['Rodrigues, Ivy! Hohes Gras, so weit das Auge reicht.', 'Hier leben Dodos, Schildkröten, Flughunde und zwei Rotrallen. Achte aufs Gras!'],
@@ -251,20 +255,20 @@ const T = {
     de: ['Geschafft! Ein Wollhaarmammut!', 'Sein Ruf ist gespeichert. Beim nächsten genügt die Grasspur.'],
   },
   rhinoIntro: {
-    en: ['A woolly rhino! It ignores food.', 'Get close and it charges. Stand so a snowdrift is behind you.'],
-    de: ['Ein Wollnashorn! Futter ist ihm egal.', 'Geh nah ran, dann stürmt es los. Stell dich so, dass hinter dir eine Schneewehe liegt.'],
+    en: ['A woolly rhino! It ignores food.', 'Get close and it charges at you. Stand in front of a big snow pile.'],
+    de: ['Ein Wollnashorn! Futter ist ihm egal.', 'Kommst du näher, stürmt es auf dich zu. Stell dich vor einen großen Schneehaufen.'],
   },
   rhinoScrape: {
-    en: ['It is scraping the ground!', 'Stay close, it is about to charge.'],
-    de: ['Es scharrt mit dem Huf!', 'Bleib nah dran, gleich stürmt es los.'],
+    en: ['It is scraping the ground!', 'It will charge at you. Quick, get in front of a snow pile.'],
+    de: ['Es scharrt mit dem Huf!', 'Gleich stürmt es auf dich zu. Schnell vor einen Schneehaufen!'],
   },
   rhinoStuck: {
-    en: ['It ran into the snowdrift and is stuck!', 'Quick, record it now.'],
-    de: ['Es steckt in der Schneewehe fest!', 'Schnell, nimm es jetzt auf.'],
+    en: ['It ran into the snow pile and is stuck!', 'Quick, record it now.'],
+    de: ['Es steckt im Schneehaufen fest!', 'Schnell, nimm es jetzt auf.'],
   },
   rhinoMiss: {
-    en: ['It stopped in time. Now it is grumpy.', 'Find a spot with a snowdrift or a willow right behind you.'],
-    de: ['Es hat rechtzeitig gebremst. Jetzt ist es gereizt.', 'Such dir einen Platz mit einer Schneewehe oder Weide direkt hinter dir.'],
+    en: ['It stopped in time. Now it is grumpy.', 'Stand so a big snow pile is right behind you.'],
+    de: ['Es hat rechtzeitig gebremst. Jetzt ist es gereizt.', 'Stell dich so, dass ein großer Schneehaufen direkt hinter dir liegt.'],
   },
   rhinoHit: {
     en: ['Watch out, it charged at the other animals!', 'Keep them out of its way.'],
@@ -281,6 +285,34 @@ const T = {
   firstRhinoMore: {
     en: ['Got it! A woolly rhino!', 'Its call is recorded. For the next one, walk into it while it is stuck.'],
     de: ['Geschafft! Ein Wollnashorn!', 'Sein Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn es feststeckt.'],
+  },
+  aukIntro: {
+    en: ['Great auks! On land they are shy.', 'Go fishing near them. They love fresh fish.'],
+    de: ['Riesenalke! An Land sind sie scheu.', 'Angle in ihrer Nähe. Frischen Fisch lieben sie.'],
+  },
+  aukFlee: {
+    en: ['Too close, it hopped into the water.', 'Go fishing, then it comes back.'],
+    de: ['Zu nah, er ist ins Wasser gehüpft.', 'Angle, dann kommt er wieder.'],
+  },
+  aukBeg: {
+    en: ['It is begging for fish!', 'Catch an ordinary one, you will toss it to him.'],
+    de: ['Er bettelt um Fisch!', 'Fang einen ganz normalen, du wirfst ihn ihm zu.'],
+  },
+  aukShake: {
+    en: ['Rare fish go to the aquarium.', 'He wants an ordinary one.'],
+    de: ['Seltene Fische kommen ins Aquarium.', 'Er will einen ganz normalen.'],
+  },
+  aukReady: {
+    en: ['He is full and happy.', 'Now record him!'],
+    de: ['Er ist satt und zufrieden.', 'Jetzt nimm ihn auf!'],
+  },
+  firstAuk: {
+    en: ['Got it! A great auk!', 'Great auks could not fly, but they swam like penguins.'],
+    de: ['Geschafft! Ein Riesenalk!', 'Riesenalke konnten nicht fliegen, aber sie schwammen wie Pinguine.'],
+  },
+  firstAukMore: {
+    en: ['Got it! A great auk!', 'Its call is recorded. For the next one, a fish is enough.'],
+    de: ['Geschafft! Ein Riesenalk!', 'Sein Ruf ist gespeichert. Beim nächsten genügt ein Fisch.'],
   },
   firstHippo: {
     en: ['Got it! A pygmy hippo!', 'Dwarf hippos lived on Madagascar until about a thousand years ago.'],
@@ -365,6 +397,7 @@ const T = {
   name_hippo: { en: 'Pygmy hippo', de: 'Zwergflusspferd' },
   name_mammoth: { en: 'Woolly mammoth', de: 'Wollhaarmammut' },
   name_rhino: { en: 'Woolly rhino', de: 'Wollnashorn' },
+  name_auk: { en: 'Great auk', de: 'Riesenalk' },
   name_parrot: { en: 'Broad-billed parrot', de: 'Breitschnabelpapagei' },
   name_elephantbird: { en: 'Elephant bird', de: 'Elefantenvogel' },
   name_ebchick: { en: 'Elephant bird chick', de: 'Elefantenvogel-Küken' },
@@ -400,6 +433,7 @@ const T = {
   fact_parrot: { en: 'Its huge beak cracked the hardest nuts. It probably flew only badly.', de: 'Sein riesiger Schnabel knackte die härtesten Nüsse. Fliegen konnte er wohl nur schlecht.' },
   fact_flyingfox: { en: 'Slept by day in hollow trees, in big groups. At night it flew out for fruit and flowers.', de: 'Schlief tagsüber in hohlen Bäumen, in großen Gruppen. Nachts flog er zu Früchten und Blüten.' },
   fact_lemur: { en: 'Some giant lemurs on Madagascar were as big as a gorilla. They ate leaves high up in the trees.', de: 'Manche Riesenlemuren auf Madagaskar waren so groß wie ein Gorilla. Sie fraßen Blätter hoch in den Bäumen.' },
+  fact_auk: { en: 'A flightless seabird of the North Atlantic, the original "penguin". The last pair was seen in 1844.', de: 'Ein flugunfähiger Seevogel des Nordatlantiks, der ursprüngliche „Pinguin“. Das letzte Paar wurde 1844 gesehen.' },
   fact_rhino: { en: 'A shaggy rhino of the cold steppes. Its long front horn was flattened from sweeping snow.', de: 'Ein zotteliges Nashorn der kalten Steppen. Sein langes Vorderhorn war vom Schneeschieben flach geschliffen.' },
   fact_mammoth: { en: 'Roamed the cold steppes in herds. The last ones lived on Wrangel Island until about 4,000 years ago.', de: 'Zog in Herden über die kalten Steppen. Die letzten lebten bis vor etwa 4000 Jahren auf der Wrangelinsel.' },
   fact_hippo: { en: 'Lived on Madagascar and was hardly bigger than a large pig.', de: 'Lebte auf Madagaskar und war kaum größer als ein großes Schwein.' },
@@ -514,6 +548,7 @@ const T = {
   map_grassland: { en: 'Tall Grass', de: 'Hochgras' },
   map_river: { en: 'River & Mangrove', de: 'Fluss & Mangrove' },
   map_steppe: { en: 'Mammoth steppe', de: 'Mammutsteppe' },
+  map_coast: { en: 'Rocky coast', de: 'Felsküste' },
   weather_sun: { en: 'Sunny', de: 'Sonne' },
   weather_changeable: { en: 'Sun & clouds', de: 'Wechselhaft' },
   weather_rain: { en: 'Rain', de: 'Regen' },
@@ -789,6 +824,8 @@ const T = {
   ins_hippo_feed: { en: 'Pygmy hippos like water plants best.', de: 'Zwergflusspferde mögen Wasserpflanzen am liebsten.' },
   ins_rhino_pet: { en: 'Rhinos love a scratch behind the ears.', de: 'Nashörner mögen es, hinter den Ohren gekrault zu werden.' },
   ins_rhino_feed: { en: 'Woolly rhinos munch low grass and herbs.', de: 'Wollnashörner rupfen niedriges Gras und Kräuter.' },
+  ins_auk_pet: { en: 'Great auks like a gentle stroke on the back.', de: 'Riesenalke mögen es, sanft über den Rücken gestreichelt zu werden.' },
+  ins_auk_feed: { en: 'Great auks swallow fish whole, head first.', de: 'Riesenalke schlucken Fische im Ganzen, mit dem Kopf zuerst.' },
   ins_mammoth_pet: { en: 'Mammoths love having their woolly hair brushed.', de: 'Mammuts lassen sich gern das zottelige Fell bürsten.' },
   ins_mammoth_feed: { en: 'Mammoths eat huge bundles of grass.', de: 'Mammuts fressen riesige Grasbündel.' },
   ins_parrot_pet: { en: 'Parrots like a scratch behind the head.', de: 'Papageien mögen Kraulen am Hinterkopf.' },
@@ -806,6 +843,7 @@ const T = {
   ins_ebchick_play: { en: 'Elephant bird chicks chase anything that rolls.', de: 'Elefantenvogel-Küken jagen allem nach, was rollt.' },
   ins_hippo_play: { en: 'Pygmy hippos fetch balls from the water.', de: 'Zwergflusspferde holen Bälle aus dem Wasser.' },
   ins_rhino_play: { en: 'Rhinos chase rolling snowballs.', de: 'Nashörner jagen rollenden Schneebällen nach.' },
+  ins_auk_play: { en: 'Great auks call back when you call.', de: 'Riesenalke rufen zurück, wenn du rufst.' },
   ins_mammoth_play: { en: 'Mammoths trumpet back when you call.', de: 'Mammuts trompeten zurück, wenn du rufst.' },
   ins_parrot_play: { en: 'Parrots learn your tunes.', de: 'Papageien lernen deine Melodien.' },
   act_pet: { en: 'Pet', de: 'Streicheln' },
@@ -884,6 +922,8 @@ const T = {
   sbText_hippo: { en: (v) => `jump to river clearings −${v}`, de: (v) => `Sprung zu Fluss-Lichtungen −${v}` },
   sb_mammoth: { en: 'Trampled path:', de: 'Trampelpfad:' },
   sb_rhino: { en: 'Breakthrough:', de: 'Durchbruch:' },
+  sb_auk: { en: 'Fish haul:', de: 'Fischzug:' },
+  sbText_auk: { en: (v) => `first ${v} fish per clearing +1 each`, de: (v) => `die ersten ${v} Fische je Lichtung je +1` },
   sbText_rhino: { en: (v) => `ice age clearing complete +${v}`, de: (v) => `Eiszeit-Lichtung komplett +${v}` },
   sbText_mammoth: { en: (v) => `jump to ice age clearings −${v}`, de: (v) => `Sprung zu Eiszeit-Lichtungen −${v}` },
   riverPath: { en: (n) => `River path: jump ${n}`, de: (n) => `Flusspfad: Sprung ${n}` },
@@ -928,6 +968,7 @@ const T = {
   sumRadiant: { en: (r, e) => `Rare +${r}, epic +${e}`, de: (r, e) => `Selten +${r}, episch +${e}` },
   spark_sun: { en: 'sun store', de: 'Sonnenspeicher' },
   spark_weather: { en: 'weatherproof', de: 'wetterfest' },
+  spark_fish: { en: 'fish haul', de: 'Fischzug' },
   spark_sparks: { en: 'spark catch', de: 'Funkenfang' },
   newRun: { en: 'New expedition', de: 'Neue Expedition' },
   bonus_swift: { en: 'Swift Shoes', de: 'Flinke Schuhe' },
@@ -979,10 +1020,10 @@ const T = {
 const PLURAL = {
   en: { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
     flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'], mammoth: ['woolly mammoth', 'woolly mammoths'], rhino: ['woolly rhino', 'woolly rhinos'],
-    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'] },
+    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], auk: ['great auk', 'great auks'] },
   de: { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
     flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'], mammoth: ['Wollhaarmammut', 'Wollhaarmammuts'], rhino: ['Wollnashorn', 'Wollnashörner'],
-    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'] },
+    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], auk: ['Riesenalk', 'Riesenalke'] },
 };
 function list(counts, names, and) {
   const parts = Object.entries(counts).map(([sp, n]) => `${n} ${names[sp][n === 1 ? 0 : 1]}`);

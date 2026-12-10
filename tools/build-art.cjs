@@ -19,6 +19,8 @@ const madMap = require(path.join(__dirname, '..', 'maps', 'madagascar.cjs'));
 const mad = require(path.join(ST, 'madagascar.cjs'));
 const steppeMap = require(path.join(__dirname, '..', 'maps', 'steppe.cjs'));
 const stp = require(path.join(ST, 'eis-steppe.cjs')).STEPPE;
+const coastMap = require(path.join(__dirname, '..', 'maps', 'coast.cjs'));
+const cst = require(path.join(ST, 'eis-kueste.cjs')).COAST;
 const riv = require(path.join(ST, 'river.cjs'));
 const tallgrass = require(path.join(ST, 'tallgrass.cjs'));
 const vol = require(path.join(ST, 'volcano.cjs'));
@@ -28,7 +30,7 @@ const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join
   flyingfox: require(path.join(ST, 'flyingfox.cjs')), rail: require(path.join(ST, 'rail.cjs')), lemur: require(path.join(ST, 'lemur.cjs')), hippo: require(path.join(ST, 'hippo.cjs')),
   parrot: require(path.join(ST, 'parrot.cjs')), robo: require(path.join(ST, 'robo-parrot.cjs')), dog: require(path.join(ST, 'robo-dog.cjs')),
   elephantbird: require(path.join(ST, 'elephantbird.cjs')), ebchick: require(path.join(ST, 'ebchick.cjs')),
-  mammoth: require(path.join(ST, 'mammoth.cjs')), rhino: require(path.join(ST, 'rhino.cjs')) };
+  mammoth: require(path.join(ST, 'mammoth.cjs')), rhino: require(path.join(ST, 'rhino.cjs')), auk: require(path.join(ST, 'auk.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
@@ -71,6 +73,8 @@ const ANIMS = {
     calfIdle: 48, calfIdleBack: 48, calfWalk: 12, calfWalkBack: 12, calfJoy: 24 },
   // Wollnashorn (Eiszeit, plan.md 6d, Aussehen E): Ansturm nur von vorn
   rhino: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, graze: 48, scrape: 24, charge: 8, brake: 12, snort: 24, stuck: 24, stuckBack: 24, joy: 24 },
+  // Riesenalk (Eiszeit, plan.md 6d.2, Aussehen B): nur von vorn (Tiere werden im Spiel nicht von hinten gezeichnet)
+  auk: { idle: 48, walk: 12, hop: 18, swim: 24, beg: 24, gulp: 24, joy: 24, shake: 18, call: 24 },
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
@@ -137,7 +141,7 @@ const FX = { arcsBlue: 12, arcsTeal: 12, rings: 12, noteBlue: 24, noteTeal: 24, 
   arcsLemur: 12, noteLemur: 24, progressLemur: 25,
   arcsHippo: 12, noteHippo: 24, progressHippo: 25,
   arcsParrot: 12, noteParrot: 24, progressParrot: 25,
-  arcsMammoth: 12, noteMammoth: 24, progressMammoth: 25, arcsRhino: 12, noteRhino: 24, progressRhino: 25, grassFood: 4, bubbleGrass: 1 };
+  arcsMammoth: 12, noteMammoth: 24, progressMammoth: 25, arcsRhino: 12, noteRhino: 24, progressRhino: 25, arcsAuk: 12, noteAuk: 24, progressAuk: 25, grassFood: 4, bubbleGrass: 1, bubbleFish: 1 };
 for (const [kind, N] of Object.entries(FX)) sheet(`fx-${kind}`, N, fx.CELLS[kind], (p) => fx[kind](N > 1 ? p : 0));
 
 // ---- Insel: Boden als ein Bild ----
@@ -236,7 +240,9 @@ sheet('prop-tamarind', 1, mad.CELLS.tamarind, () => mad.tamarind());
 sheet('prop-ebnest', 1, mad.CELLS.nest, () => mad.nest());
 sheet('elephantbird-print', 1, mad.CELLS.print, () => mad.print());
 // Eiszeit, Mammutsteppe (plan.md 6d.8): Findlinge, Steinchen, Zwergweiden, Grasbüschel, Schneewehen, Lärchen
-for (const [k, n] of [['erratic', 3], ['pebble', 2], ['willow', 2], ['steppetuft', 3], ['drift', 2], ['larch', 2]]) sheet(`prop-${k}`, n, stp.CELLS[k], (p, i) => stp[k](p, i));
+for (const [k, n] of [['erratic', 3], ['pebble', 2], ['willow', 2], ['steppetuft', 3], ['drift', 2], ['bigdrift', 2], ['larch', 2]]) sheet(`prop-${k}`, n, stp.CELLS[k], (p, i) => stp[k](p, i));
+// Eiszeit, Felsküste (Look D Basalt): Basaltsäulen im Wasser, dunkle Felsen, Treibholz, Strandgras, Eisschollen
+for (const [k, n] of [['basalt', 3], ['darkrock', 3], ['driftwood', 2], ['shoregrass', 3], ['floe', 3]]) sheet(`prop-${k}`, n, cst.CELLS[k], (p, i) => cst[k](p, i));
 const BLOCK = {
   palm: () => ({ x: 0, y: 0, r: 9 }), bush: (s) => ({ x: 0, y: -2, r: 24 * s }), rock: (s) => ({ x: 0, y: -2, r: 17 * s }),
   nest: () => ({ x: 0, y: -2, r: 15 }), lavarock: (s) => ({ x: 0, y: -2, r: 19 * s }), snag: () => ({ x: 0, y: 0, r: 7 }),
@@ -246,6 +252,8 @@ const BLOCK = {
   mangrove: () => ({ x: 0, y: -2, r: 16 }), spring: () => ({ x: 0, y: -4, r: 22 }),
   baobab: () => ({ x: 0, y: -2, r: 24 }), tamarind: () => ({ x: 0, y: 0, r: 11 }),
   erratic: (s) => ({ x: 0, y: -2, r: 26 * s }), willow: () => ({ x: 0, y: -2, r: 10 }), larch: () => ({ x: 0, y: 0, r: 8 }), drift: () => ({ x: 0, y: -2, r: 22 }),
+  bigdrift: () => ({ x: 0, y: -4, r: 50 }),
+  darkrock: (s) => ({ x: 0, y: -2, r: 24 * s }), driftwood: () => ({ x: 0, y: -1, r: 16 }),
 };
 function addBigMap(id, M, type = id) {
   const B = M.bounds, CH = 1024, chunks = [], P = M.palette, T = P.tops.length;
@@ -288,11 +296,11 @@ function addBigMap(id, M, type = id) {
     ...(q.kind === 'palm' ? { crown: { x: (q.flip ? -1 : 1) * PALM_V[q.variant][1] * (q.scale || 1), y: -PALM_V[q.variant][0] * (q.scale || 1) } } : {}),
   }));
   meta.maps[id] = { type, N: M.N, land: M.land, height: M.height, lava: M.lava, scree: M.scree, tall: M.tall, patches: M.patches, tallColor: M.tallColor, E: M.E, high, ramps, tileHigh, tileRamp,
-    shallow: P.shallow, deep: P.deep, ...(P.screeLeaves ? { leaves: 1 } : {}), bounds: B, chunks, props, lift: M.lift, spots: M.spots, ...(M.flow ? { flow: M.flow } : {}), ...(M.pond ? { pond: M.pond } : {}), ...(M.snow ? { snow: M.snow } : {}),
+    shallow: P.shallow, deep: P.deep, ...(P.screeLeaves ? { leaves: 1 } : {}), bounds: B, chunks, props, lift: M.lift, spots: M.spots, ...(M.flow ? { flow: M.flow } : {}), ...(M.pond ? { pond: M.pond } : {}), ...(M.sea ? { sea: 1 } : {}), ...(M.snow ? { snow: M.snow } : {}),
     ...(fogChunks.length ? { edge: 'fog', fogChunks, fog: M.fogColor } : {}) };
 }
 // je Kartentyp mehrere Inseln (eine je Startwert): grassland, grassland-2, … (die Lichtung nimmt eine davon)
-for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap], ['steppe', steppeMap]]) {
+for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap], ['steppe', steppeMap], ['coast', coastMap]]) {
   mod.SEEDS.forEach((seed, i) => addBigMap(i ? `${type}-${i + 1}` : type, i ? mod.make(seed) : mod, type));
 }
 
@@ -311,7 +319,7 @@ const VARIANT_BOX = { dodo: [-36, -74, 80, 83], tortoise: [-57, -54, 94, 63], ma
 const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
-  mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126] };
+  mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68] };
 // Ei des Elefantenvogels (Rückkehr-Tafel, solange es noch nicht geschlüpft ist)
 fs.writeFileSync(path.join(OUT, 'icon-ebegg.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -19 28 24.6" width="28" height="24.6"><defs>${DEFS}</defs>${figs.elephantbird.egg(0, false)}</svg>`);
 for (const [sp, [x, y, w, h]] of Object.entries(ICON_BOX)) {

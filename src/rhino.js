@@ -1,10 +1,11 @@
 // Wollnashorn (Eiszeit, plan.md 6d, überarbeitet 10. Dezember 2026): kein Futter, der einzige Weg ist der Ansturm.
 // - Grast und bummelt um seinen Platz. Gras aus dem Futterbeutel lässt es liegen.
-// - Kommt Ivy näher als SCRAPE_R, dreht es sich zu ihr, senkt den Kopf und scharrt (Ansage, SCRAPE_T). Geht sie wieder
-//   weiter weg als CALM_R, beruhigt es sich. Ist sie am Ende des Scharrens näher als CHARGE_R, stürmt es los, sonst scharrt
-//   es weiter: nie aus großer Entfernung.
-// - Der Ansturm geht geradeaus knapp an Ivy vorbei (nie umrennen), höchstens RUN_MAX weit.
-//   · in eine Schneewehe oder Zwergweide: steckt STUCK_T Sekunden fest (zappelt) = bereit
+// - Kommt Ivy näher als SCRAPE_R, dreht es sich zu ihr, senkt den Kopf und scharrt (Ansage, SCRAPE_T, etwa 2–3 s). Einmal
+//   wütend, stürmt es danach immer los, in Richtung Ivy (Andre, 10. Dezember 2026): Das Scharren ist die Zeit, sich richtig
+//   hinzustellen.
+// - Der Ansturm geht geradeaus knapp an Ivy vorbei (nie umrennen), bis ein Stück hinter sie (RUN_PAST, höchstens RUN_MAX).
+//   · in einen großen Schneehaufen (bigdrift, nur bei seinen Plätzen): Kopf steckt drin, STUCK_T Sekunden fest = bereit.
+//     Kleine Wehen und Weiden halten es nicht auf (es rennt hindurch).
 //   · ins Leere, vor einen Findling, eine Lärche, den Randgürtel oder das Wasser: bremst rechtzeitig, schnaubt, ist gereizt
 //     (scharrt beim nächsten Mal kürzer) und nicht bereit. Nie ein Aufprall, nie ins Wasser.
 //   · auf andere Tiere zu: bremst davor, sie stieben auseinander (kostet ihren sanften Fang); die Mammutherde bildet den Kreis
@@ -16,19 +17,22 @@ import { t } from './text.js';
 import { tellOnce } from './told.js';
 import { callAt, stepAt } from './sound.js';
 
-const SCRAPE_R = 160;       // so nah, und es scharrt
-const CHARGE_R = 110;       // so nah am Ende des Scharrens, und es stürmt los
-const CALM_R = 200;         // so weit weg, und es hört auf zu scharren
-const SCRAPE_T = 1.8, SCRAPE_IRR = 0.8;   // so lange scharrt es (gereizt kürzer)
-const RUN_MAX = 250;        // so weit rennt es höchstens
+const SCRAPE_R = 270;       // so nah, und es wird wütend (scharrt, dann stürmt es immer los)
+const SCRAPE_T = 2.8, SCRAPE_IRR = 2.0;   // so lange scharrt es (gereizt kürzer): Zeit zum Hinstellen
+const RUN_PAST = 170;       // so weit rennt es hinter Ivy weiter
+const RUN_MAX = 520;        // so weit rennt es höchstens
 const RUN_V = 210;          // Tempo im Ansturm
-const PASS = 20;            // so weit an Ivy vorbei zielt es (nie umrennen)
+const PASS = 30;            // so weit an Ivy vorbei zielt es (nie umrennen)
 const LOOK = 64;            // so weit voraus prüft es auf harte Hindernisse (Bremsweg + Rand)
 const BRAKE_T = 0.45;       // so lange bremst es
 const SNORT_T = 1.7;        // danach schnaubt es so lange
-const COOL_T = 2.5;         // danach so lange kein neues Scharren (Zeit zum Neu-Aufstellen)
+const COOL_T = 3;         // danach so lange kein neues Scharren (Zeit zum Neu-Aufstellen)
 const STUCK_T = 8;          // so lange steckt es in der Wehe fest
-const SOFT_HIT = { drift: 44, willow: 24 };   // so nah an der Mitte einer Wehe bzw. Weide bleibt es stecken
+const SOFT_HIT = { bigdrift: 46 };   // so nah an der Mitte eines großen Schneehaufens steckt sein Kopf fest
+const SOFT_BACK = -8;       // ein Stück vor der Fußlinie des Haufens: Das Nashorn steht immer davor, nur der Kopf (Schneeklumpen im Bild) steckt drin
+const SOFT_DY = 7;          // so nah an der Fußlinie des Haufens (sonst stünde es davor oder dahinter)
+const HEADX = 84;           // Kopf so weit seitlich vor der Mitte (Tiere werden immer von vorn gezeichnet)
+const BEHIND = 150, BEHIND_ANG = 0.5;   // Schneehaufen so nah hinter Ivy (und in diesem Winkel): darauf zielt es
 const HIT_ANIMAL = 46;      // so nah vor einem anderen Tier bremst es
 const RUN_NOISE = 190;      // Krach am Ende des Ansturms
 const ROAM_R = 80, WALK = 16;
@@ -56,6 +60,7 @@ export class Rhinos {
 
   update(dt) {
     const s = this.s, g = s.girl, playing = s.phase === 'play';
+    this.updateFlakes(dt);
     for (const a of this.list) {
       if (a.state !== 'wild') continue;
       a.moving = false;
@@ -70,8 +75,8 @@ export class Rhinos {
         this.roam(a, dt);
       } else if (a.mode === 'scrape') {
         s.faceTo(a, g, true);
-        if (d > CALM_R * seeK || !playing) { a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); continue; }
-        if (a.modeT >= (a.irritated ? SCRAPE_IRR : SCRAPE_T) && d < CHARGE_R * seeK && !busy) this.charge(a, g);
+        if (!playing) { a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); continue; }
+        if (a.modeT >= (a.irritated ? SCRAPE_IRR : SCRAPE_T) && !busy) this.charge(a, g);
       } else if (a.mode === 'charge') this.run(a, dt);
       else if (a.mode === 'brake') {
         const v = RUN_V * Math.max(0, 1 - a.modeT / BRAKE_T);
@@ -119,48 +124,72 @@ export class Rhinos {
     if (tellOnce('rhinoScrape')) radio(t('rhinoScrape'), null, () => a.mode === 'scrape');
   }
 
-  // los: geradeaus knapp an Ivy vorbei. Von den beiden Seiten nimmt es die, deren Bahn in eine Wehe führt (steht Ivy vor
-  // einer Wehe, soll es auch dort landen), sonst die mit mehr Platz.
+  // los: geradeaus knapp an Ivy vorbei und ein Stück hinter sie. Von den beiden Seiten nimmt es die, deren Bahn in einen
+  // Schneehaufen führt (steht Ivy davor, soll es auch dort landen), sonst die mit mehr Platz.
   charge(a, g) {
     const s = this.s;
     const dx = g.x - a.x, dy = g.y - a.y, l = Math.hypot(dx, dy) || 1;
-    const nx = -dy / l, ny = dx / l;
-    const opts = [1, -1].map((k) => {
-      const tx = g.x + nx * PASS * k - a.x, ty = g.y + ny * PASS * k - a.y, tl = Math.hypot(tx, ty) || 1;
-      const dir = { x: tx / tl, y: ty / tl };
-      return { dir, ...this.ray(a, dir) };
-    });
-    const best = opts.find((o) => o.kind === 'soft') || opts.sort((p, q) => q.r - p.r)[0];
-    a.dir = best.dir;
+    a.runMax = Math.min(RUN_MAX, l + RUN_PAST);
+    const pile = this.pileBehind(a, g);
+    if (pile) {
+      // ein Schneehaufen direkt hinter Ivy: darauf, so dass der Kopf mitten drin landet
+      const sg = pile.x >= a.x ? 1 : -1, tx = pile.x - sg * HEADX - a.x, ty = pile.y - SOFT_BACK - a.y, tl = Math.hypot(tx, ty) || 1;
+      a.dir = { x: tx / tl, y: ty / tl }; a.runMax = Math.min(RUN_MAX, tl + 40);
+      a.headSg = sg;   // schaut zum Haufen, auch wenn es fast gerade nach oben oder unten rennt
+    } else {
+      const nx = -dy / l, ny = dx / l;
+      const opts = [1, -1].map((k) => {
+        const tx = g.x + nx * PASS * k - a.x, ty = g.y + ny * PASS * k - a.y, tl = Math.hypot(tx, ty) || 1;
+        const dir = { x: tx / tl, y: ty / tl };
+        return { dir, ...this.ray(a, dir) };
+      });
+      a.headSg = null;
+      a.dir = (opts.find((o) => o.kind === 'soft') || opts.sort((p, q) => q.r - p.r)[0]).dir;
+    }
     a.mode = 'charge'; a.modeT = 0; a.ran = 0; a.walkAcc = 0;
-    a.back = false; a.mirror = a.dir.x > 0;   // Ansturm nur von vorn gezeichnet
+    a.back = false; a.mirror = a.headSg ? a.headSg > 0 : a.dir.x > 0;   // Ansturm nur von vorn gezeichnet
     a.charges++;
     callAt(s, 'hippo', a, { vol: 1.1, detune: -600, gap: 0 });
   }
-  // was kommt auf der Bahn zuerst und wie weit: 'soft' (Wehe), 'hard' (Fels, Wasser, Rand) oder nichts (RUN_MAX)
+  // was kommt auf der Bahn zuerst und wie weit: 'soft' (Schneehaufen), 'hard' (Fels, Wasser, Rand) oder nichts (runMax)
   ray(a, dir) {
-    for (let r = 8; r <= RUN_MAX; r += 8) {
+    for (let r = 8; r <= a.runMax; r += 8) {
       const p = { x: a.x + dir.x * r, y: a.y + dir.y * r };
-      if (this.softAt(p)) return { kind: 'soft', r };
+      if (this.softAt(this.head(p, dir))) return { kind: 'soft', r };
       if (!this.s.walkable(p.x, p.y, 10, null, true)) return { kind: 'hard', r };
     }
-    return { kind: null, r: RUN_MAX };
+    return { kind: null, r: a.runMax };
+  }
+  // Kopf bei p in Laufrichtung dir: seitlich vor dem Rumpf (gezeichnet wird immer von vorn, nach links oder rechts)
+  head(p, dir, sg) { return { x: p.x + ((sg || (dir.x >= 0 ? 1 : -1)) * HEADX), y: p.y }; }
+  // großer Schneehaufen hinter Ivy (von hier aus gesehen, nah bei ihr), oder null
+  pileBehind(a, g) {
+    const dG = Math.hypot(g.x - a.x, g.y - a.y), ang = Math.atan2(g.y - a.y, g.x - a.x);
+    let best = null, bd = Infinity;
+    for (const b of this.s.blocks) {
+      if (!SOFT_HIT[b.kind]) continue;
+      const dB = Math.hypot(b.x - a.x, b.y - a.y), dI = Math.hypot(b.x - g.x, (b.y - g.y) * 2);
+      let da = Math.abs(Math.atan2(b.y - a.y, b.x - a.x) - ang); if (da > Math.PI) da = 2 * Math.PI - da;
+      if (dB > dG && dI < BEHIND && da < BEHIND_ANG && dB < RUN_MAX && dI < bd) { best = b; bd = dI; }
+    }
+    return best;
   }
 
-  // Wehe oder Weide bei p (oder null)
+  // großer Schneehaufen bei p (oder null)
+  // Nur auf gleicher Höhe (SOFT_DY): Der Kopf geht seitlich hinein, sonst schaute er unter dem Haufen hervor (Andre).
   softAt(p) {
     for (const b of this.s.blocks) {
       const r = SOFT_HIT[b.kind];
-      if (r && Math.hypot(p.x - b.x, (p.y - b.y) * 2) < r) return b;
+      if (r && Math.abs(p.x - b.x) < r && Math.abs(p.y - (b.y - SOFT_BACK)) < SOFT_DY) return b;
     }
     return null;
   }
-  // was kommt voraus zuerst: 'soft' (Wehe), 'hard' (Fels, Wasser, Rand) oder nichts
+  // was kommt voraus zuerst: 'soft' (Schneehaufen), 'hard' (Fels, Wasser, Rand) oder nichts
   ahead(a) {
     const s = this.s;
     for (let r = 8; r <= LOOK; r += 8) {
       const p = { x: a.x + a.dir.x * r, y: a.y + a.dir.y * r };
-      if (this.softAt(p)) return 'soft';
+      if (this.softAt(this.head(p, a.dir, a.headSg))) return 'soft';
       if (!s.walkable(p.x, p.y, 10, null, true)) return 'hard';
     }
     return null;
@@ -169,13 +198,13 @@ export class Rhinos {
   run(a, dt) {
     const s = this.s, CS = this.k.CS;
     const v = RUN_V * dt, p = { x: a.x + a.dir.x * v, y: a.y + a.dir.y * v };
-    // in die Wehe: festgerannt
-    const soft = this.softAt(p);
+    // Kopf im Schneehaufen: festgerannt
+    const soft = this.softAt(this.head(p, a.dir, a.headSg));
     if (soft) { a.x = p.x; a.y = p.y; return this.stick(a, soft); }
     // andere Tiere in der Bahn: bremst, sie stieben auseinander
     const hit = s.animals.find((b) => b !== a && b.state === 'wild' && this.inPath(a, b));
     if (hit) { this.scatter(a, hit); return this.brake(a); }
-    if (this.ahead(a) === 'hard' || a.ran >= RUN_MAX) return this.brake(a);
+    if (this.ahead(a) === 'hard' || a.ran >= a.runMax) return this.brake(a);
     a.x = p.x; a.y = p.y; a.ran += v; a.moving = true;
     a.walkAcc += v / (this.k.runTravel * CS / 8);
     if ((a.stepT = (a.stepT || 0) - dt) <= 0) { a.stepT = 0.2; stepAt(s, 'mammoth', a, 0.8, 520); }
@@ -211,12 +240,31 @@ export class Rhinos {
   }
   stick(a, b) {
     a.mode = 'stuck'; a.modeT = 0; a.moving = false; a.stuckIn = b;
-    a.back = a.dir.y < 0 && Math.abs(a.dir.y) * 2 > Math.abs(a.dir.x);
-    a.mirror = a.back ? a.dir.x < 0 : a.dir.x > 0;
+    a.back = false; a.mirror = a.headSg ? a.headSg > 0 : a.dir.x > 0;
+    this.poof(a);
     this.s.makeNoise(a.x, a.y, 'rhino', RUN_NOISE);
     callAt(this.s, 'hippo', a, { vol: 0.9, detune: -500, gap: 0 });
     if (tellOnce('rhinoStuck')) radio(t('rhinoStuck'), null, () => a.mode === 'stuck' && a.state === 'wild');
   }
+  // Aufprall: Schnee stiebt vom Kopf weg (Flocken fliegen hoch, fallen, verblassen)
+  poof(a) {
+    const s = this.s, sg = a.mirror ? 1 : -1, hx = a.x + sg * HEADX * 0.9, hy = a.y - 34;
+    this.flakes = this.flakes || [];
+    for (let i = 0; i < 18; i++) {
+      const img = s.add.circle(hx + (Math.random() - 0.5) * 30, hy + (Math.random() - 0.5) * 20, 2 + Math.random() * 3.5, 0xFFFFFF).setStrokeStyle(1, 0xC9D6DE).setDepth(a.y + 60);
+      this.flakes.push({ img, vx: (Math.random() - 0.5) * 120 + sg * 40, vy: -90 - Math.random() * 110, t: 0, life: 0.7 + Math.random() * 0.5 });
+    }
+  }
+  updateFlakes(dt) {
+    if (!this.flakes || !this.flakes.length) return;
+    for (const f of this.flakes) {
+      f.t += dt; f.vy += 320 * dt;
+      f.img.x += f.vx * dt; f.img.y += f.vy * dt; f.img.setAlpha(Math.max(0, 1 - f.t / f.life));
+      if (f.t >= f.life) f.img.destroy();
+    }
+    this.flakes = this.flakes.filter((f) => f.t < f.life);
+  }
+
   // kommt aus der Wehe frei: schnaubt, gereizt, nicht mehr bereit
   free(a) {
     a.irritated = true; a.stuckIn = null;

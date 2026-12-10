@@ -13,9 +13,9 @@ export const VOL = {
 // Grundverstimmung je Ton in Cent (Lemur: tiefer, Andre: zu hoch)
 export const PITCH = { lemur: -400 };
 // Ruf je Tierart (Skink hat keinen)
-export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird', mammoth: 'mammoth', rhino: 'hippo' };
+export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird', mammoth: 'mammoth', rhino: 'hippo', auk: 'rail' };
 // Ruf tiefer (Cent) je Art: das Wollnashorn hat noch keinen eigenen Ton und schnaubt wie ein tiefes Flusspferd
-export const CALL_DETUNE = { rhino: -500 };
+export const CALL_DETUNE = { rhino: -500, auk: -300 };
 const BIG = /^(amb_|ark|lift|music_)/;     // erst nach dem Start nachladen
 
 let names = [];

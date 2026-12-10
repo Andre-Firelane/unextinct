@@ -105,6 +105,15 @@ MAPS.steppe = {
   animals: (spots, md) => { const h = herdOf(spots, md); return [...h, ...rhinosOf(spots, md, 2, h[0])]; },
 };
 
+// Eiszeit, Felsküste (plan.md 6d.2, Look D Basalt): Meer an einer Seite, Basaltsäulen an der Wasserkante. Riesenalke auf
+// den Uferplätzen (spots.auk), zum Testen ?map=coast.
+MAPS.coast = {
+  intro: 'introCoast',
+  food: 'grass',
+  tools: ['food', 'soles'],
+  animals: (spots) => (spots.auk || []).slice(0, 3).map((p, i) => ({ sp: 'auk', x: p.x, y: p.y, mirror: i % 2 === 1 })),
+};
+
 // Mammutherde (src/herd.js): drei Mammuts um den Platz der Karte, der der Mitte am nächsten liegt (am Rand verschwänden sie
 // im Randgürtel), mindestens HERD_LIFT weg von der Plattform; das erste ist die Mutter (ihr Kalb legt die Szene selbst an)
 const HERD_LIFT = 250;
@@ -138,9 +147,10 @@ export const HABITAT = {
   grassland: { dodo: 3, tortoise: 3, rail: 3, skink: 3, lemur: 1, flyingfox: 1 },
   river: { dodo: 3, rail: 3, hippo: 1, lemur: 1, parrot: 2, flyingfox: 1 },
   steppe: { mammoth: 3, rhino: 2 },                        // Eiszeit: eine Herde (2–3 Mammuts) und Wollnashörner
+  coast: { auk: 3 },                                       // Eiszeit, Felsküste: 2–3 Riesenalke
 };
 // Biom jedes Kartentyps (plan.md 6a): der Durchlauf bietet nur Karten des gewählten Bioms an
-export const MAP_BIOME = { steppe: 'iceage' };
+export const MAP_BIOME = { steppe: 'iceage', coast: 'iceage' };
 export const biomeOf = (map) => MAP_BIOME[map] || 'islands';
 
 // Tiere aus den Plätzen der Karte, je Art so viele wie in counts (Flughunde und Papageien kommen über bats/parrots)
@@ -152,6 +162,7 @@ const PLACE = {
   lemur: (p, i) => ({ x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats, mirror: i === 1 }),
   hippo: (p) => ({ x: p.x, y: p.y, meadow: p.meadow }),
   rhino: (p, i) => ({ x: p.x, y: p.y, mirror: i % 2 === 1 }),
+  auk: (p, i) => ({ x: p.x, y: p.y, mirror: i % 2 === 1 }),
 };
 // mix: im Durchlauf zufällig aus dem Vorrat der Karte wählen (sonst die ersten, wie auf den Testkarten).
 // Die erste Art bekommt einen zufälligen Platz und die nächsten dazu (Dodos bleiben ein Grüppchen); jede weitere Art

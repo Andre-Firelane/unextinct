@@ -29,6 +29,7 @@ import { SupplyDrop } from '../supplyDrop.js';
 import { LineNoise } from '../lineNoise.js';
 import { Herds } from '../herd.js';
 import { Rhinos } from '../rhino.js';
+import { Auks } from '../auk.js';
 import { openSupply, BoniBar } from '../ui/supplyPanel.js';
 import { stickDir } from '../ui/touch.js';
 import { trackTextures } from '../texMem.js';
@@ -130,6 +131,12 @@ const SPECIES = {
     near: 120, touch: 78, tapR: 64, tapH: 66, size: 120, follow: SPEED * 1.15, block: 40, maxCadence: 1.8,
     head: { front: [-96, -66], back: [40, -96] }, arcs: [96, -70], note: [-34, -148], ring: [-34, -148],
     arcsKey: 'fx-arcsRhino', noteKey: 'fx-noteRhino', ringKey: 'fx-progressRhino', stream: 0x7C7A3A,
+  },
+  // Riesenalk (Eiszeit, Felsküste, src/auk.js): klein und rund, an Land scheu
+  auk: {
+    near: 74, touch: 30, tapR: 28, tapH: 26, size: 50, follow: SPEED * 1.3, maxCadence: 2.6,
+    head: { front: [-12, -54], back: [12, -54] }, arcs: [30, -52], note: [0, -78], ring: [0, -78],
+    arcsKey: 'fx-arcsAuk', noteKey: 'fx-noteAuk', ringKey: 'fx-progressAuk', stream: 0x2C6E6A,
   },
 };
 // Kalb der Mammut-Mutter: läuft mit, wird nie selbst gefangen (kommt mit der Mutter)
@@ -395,7 +402,7 @@ export class ClearingScene extends Phaser.Scene {
       if (p.high) img.setY(p.y - this.E).setDepth(p.y + 34);    // auf dem Plateau
       if (p.kind === 'palm') { img.phase = Math.floor((p.phase || 0) * 24); this.palms.push(img); }
       if (p.kind === 'ebony' || p.kind === 'baobab' || p.kind === 'tamarind') { img.base = { x: p.x, y: p.y }; this.trees.push(img); }
-      if (p.block) this.blocks.push({ x: p.x + p.block.x, y: p.y + p.block.y, r: p.block.r, kind: p.kind });
+      if (p.block) this.blocks.push({ x: p.x + p.block.x, y: p.y + p.block.y, r: p.block.r, kind: p.kind, img });
       // hohes Gras: Büschel nach Kachel gemerkt (Rascheln, wenn jemand hindurchläuft; leichter Wind)
       if (p.kind === 'tallgrass') {
         img.rT = 0; img.ph = (p.x * 0.013 + p.y * 0.021) % (Math.PI * 2);
@@ -448,6 +455,8 @@ export class ClearingScene extends Phaser.Scene {
     });
     // Wollnashörner (src/rhino.js): nur der Ansturm
     this.rhinos = new Rhinos(this, { CS, ALERT_T, FPS, calmK, runTravel: this.art.figs.rhino ? this.art.figs.rhino.RUN_TRAVEL : 60 });
+    // Riesenalke (src/auk.js): scheu an Land, Angeln lockt sie an
+    this.auks = new Auks(this, { CS, FPS });
     // Flecken hohen Grases: Kachelmitten je Fleck (für die Fluchtziele der Rotralle)
     this.patchTiles = new Map();
     if (isl.tall) for (let tx = 0; tx < this.N; tx++) for (let ty = 0; ty < this.N; ty++) {
@@ -512,7 +521,9 @@ export class ClearingScene extends Phaser.Scene {
     // Angeln (src/fishing.js): Fischschatten am Ufer, Blasenangel im Gürtel (nicht auf der Übungsinsel und der Endling-Lichtung)
     this.fishing = this.mapId !== 'tutorial' && !this.cfg.endling && (!isl.edge || isl.pond) ? new Fishing(this, CS) : null;   // ohne Wasser kein Angeln
     // Fang (src/fishing.js): im Durchlauf gleich gespeichert (Fischbuch, Aquarium, Wissen), auf Testkarten nur die Meldung
-    this.onFish = (f) => { const tier = FISH[f.id].tier; fishToast(f, this.card ? addFish(f, tier) : fishResult(f, tier)); };
+    this.onFish = (f, quiet = false) => { const tier = FISH[f.id].tier, res = this.card ? addFish(f, tier) : fishResult(f, tier); if (!quiet) fishToast(f, res); this.auks.onFish(f);   // quiet: dem Riesenalk zugeworfen, keine Meldung
+      // Fischzug (Riesenalk-Bonus): die ersten n Fische je Lichtung geben +1 Energie
+      if (this.tank && (this.fishE || 0) < (exp.boni.fishEnergy || 0)) { this.fishE = (this.fishE || 0) + 1; this.addEnergy(this.girl, 1, 'fish'); } };
     // Werkzeuggürtel
     this.tools = [...(this.cfg.tools || ['food', 'soles']), ...(this.fishing ? ['rod'] : [])];
     this.belt = new Belt((held) => this.onTool(held), this.tools);   // alle Werkzeuge auf jeder Karte
@@ -596,6 +607,7 @@ export class ClearingScene extends Phaser.Scene {
       if (this.finds) this.finds.destroy();
       if (this.clue) this.clue.destroy();
       if (this.fishing) this.fishing.destroy();
+      if (this.auks) this.auks.destroy();
       removeFishToast();
       this.edgeMarkers.destroy();
       for (const c of [...this.isl.chunks, ...(this.isl.fogChunks || [])]) this.textures.remove(c.key);
@@ -1330,6 +1342,7 @@ export class ClearingScene extends Phaser.Scene {
     if (a.sp === 'hippo') return a.mode === 'sniff';
     if (a.sp === 'mammoth') return this.herds.ready(a);
     if (a.sp === 'rhino') return this.rhinos.ready(a);
+    if (a.sp === 'auk') return this.auks.ready(a);
     if (a.sp === 'lemur') return a.mode === 'seat' && a.modeT > 0.3;
     if (a.sp === 'flyingfox') {
       // erst fangbar, wenn der andere ihm das Futter nicht mehr neidet (frisst seine eigene, ist satt oder fort)
@@ -1536,7 +1549,7 @@ export class ClearingScene extends Phaser.Scene {
     // Lob beim ersten Tier einer Art; gibt es noch weitere, sagt Prof. Noah gleich dazu, dass jetzt Dagegenlaufen genügt
     const more = this.animals.some((x) => x.sp === a.sp && x.state === 'wild');
     const nSame = this.followers.filter((x) => x.sp === a.sp).length;
-    const first = { dodo: 'firstDodo', tortoise: 'firstTortoise', skink: 'firstSkink', flyingfox: 'firstFlyingfox', rail: 'firstRail', lemur: 'firstLemur', hippo: 'firstHippo', parrot: 'firstParrot', mammoth: 'firstMammoth', rhino: 'firstRhino' }[a.sp];
+    const first = { dodo: 'firstDodo', tortoise: 'firstTortoise', skink: 'firstSkink', flyingfox: 'firstFlyingfox', rail: 'firstRail', lemur: 'firstLemur', hippo: 'firstHippo', parrot: 'firstParrot', mammoth: 'firstMammoth', rhino: 'firstRhino', auk: 'firstAuk' }[a.sp];
     if (nSame === 1 && tellOnce(first + (more ? 'More' : ''))) radio(t(first + (more ? 'More' : '')));
     if (a.variant) {
       const v = this.art.variants[a.sp][a.variant];
@@ -1785,7 +1798,7 @@ export class ClearingScene extends Phaser.Scene {
       if (a.joyT !== undefined && a.joyT < 2) a.joyT += dt;    // Freude, Noten und Klangband laufen nach dem Fang weiter
       if (a.callT !== undefined) { a.callT += dt; if (a.callT * FPS >= 24) { a.callT = undefined; a.fogNote = false; a.yawn = false; } }
       if (a.state !== 'wild') continue;
-      if (a.sp !== 'lemur' && a.sp !== 'flyingfox' && a.sp !== 'parrot' && a.sp !== 'skink') this.unstick(a, dt);
+      if (a.sp !== 'lemur' && a.sp !== 'flyingfox' && a.sp !== 'parrot' && a.sp !== 'skink' && a.sp !== 'auk') this.unstick(a, dt);
       if (a.sp === 'tortoise') this.updateTortoise(a, dt);
       else if (a.sp === 'skink') this.updateSkink(a, dt);
       else if (a.sp === 'flyingfox') this.updateBat(a, dt);
@@ -1793,11 +1806,12 @@ export class ClearingScene extends Phaser.Scene {
       else if (a.sp === 'lemur') this.updateLemur(a, dt);
       else if (a.sp === 'hippo') this.updateHippo(a, dt);
       else if (a.sp === 'parrot') this.updateParrot(a, dt);
-      else if (a.sp === 'mammoth' || a.sp === 'rhino') continue;   // Herde und Nashörner eigens (unten)
+      else if (a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'auk') continue;   // Herde, Nashörner und Alke eigens (unten)
       else this.updateDodo(a, dt);
     }
     this.herds.update(dt);
     this.rhinos.update(dt);
+    this.auks.update(dt);
     this.updateMonkeys(dt);
     this.updateFlocks(dt);
     this.updateLure(dt);
@@ -1831,6 +1845,7 @@ export class ClearingScene extends Phaser.Scene {
     if (a.sp === 'hippo') return false;
     if (a.sp === 'mammoth') return this.herds.scare(a, x, y, why);
     if (a.sp === 'rhino') return this.rhinos.scare(a, x, y, why);
+    if (a.sp === 'auk') return this.auks.scare(a, x, y, why);
     if (a.sp === 'parrot') return why !== 'parrot' && this.parrotScare(a);
     if (a.sp === 'lemur') {
       if (a.mode === 'up') {
@@ -3439,6 +3454,7 @@ export class ClearingScene extends Phaser.Scene {
     const sp = a.sp;
     if (sp === 'mammoth') return this.herds.frame(a);
     if (sp === 'rhino') return this.rhinos.frame(a);
+    if (sp === 'auk') return this.auks.frame(a);
     if (a.state === 'joy') return [`${sp}-joy`, Math.min(23, a.joyT * FPS)];
     if (a.callT !== undefined) return [`${sp}-call`, a.callT * FPS];
     // nachts Schlafende: stillstehendes Bild (noch keine eigenen Schlafbilder), dazu „z“ über dem Kopf (drawSleep)

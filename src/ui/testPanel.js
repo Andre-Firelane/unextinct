@@ -4,7 +4,7 @@
 // Neuer Schalter im Code? Hier in PARAMS eintragen.
 import { BONI } from '../supply.js';
 
-const MAPS = ['tutorial', 'mauritius', 'volcano', 'grassland', 'forest', 'river', 'madagascar', 'steppe'];
+const MAPS = ['tutorial', 'mauritius', 'volcano', 'grassland', 'forest', 'river', 'madagascar', 'steppe', 'coast'];
 // [Name, Beschreibung, Werte] – ohne Werte ist es ein reiner Schalter; Werte: Liste (Vorschläge) oder 'n' (Zahl) oder 'text'
 const PARAMS = [
   ['— Wohin', ''],

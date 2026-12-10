@@ -179,6 +179,7 @@ Jedes Fachgebiet steht für etwas, das lässt sich in einem Satz erklären („D
 | **Säugetiere** | Kleiner Flughund, Riesenlemur, Zwergflusspferd | Zugang und Platz |
 
 - Bei neuen Arten auf eine gute Aufteilung achten. Reptilien haben bisher nur 2 Arten, die nächste Epoche sollte dort ausgleichen.
+- **Bewerber nach Arten gewichtet** (Andre, 10. Dezember 2026): Das Fachgebiet eines zufälligen Bewerbers kommt so oft, wie es Arten dazu in den offenen Biomen gibt (Endlinge zählen nicht). Am Anfang (Inseln) also Reptilien 2 : Vögel 3 : Säugetiere 3, mit der Eiszeit 2 : 3 : 5. Australien soll später mehr Reptilien bringen (Megalania, Quinkana, Meiolania). Bewerber zu einem abgegebenen Tier haben immer dessen Fachgebiet.
 
 ### 3b.5 Die Tiere sind die Items (Bionik)
 Ein Forscher **studiert** ein Tier, und Prof. Noah baut aus dem Gelernten ein Modul für den Durchlauf. So ist der Bonus glaubwürdig und nebenbei echtes Tierwissen.
@@ -839,7 +840,7 @@ Die Welten unterscheiden sich nach Ort *und* Zeit. Das Weltenmenü ist eine Zeit
 - Mauritius-Blautaube: sitzt im Baum, Futter lockt sie herunter
 - Breitschnabelpapagei: Schwarm
 
-**Eiszeit:** siehe 6d (Plan vom 9. Dezember 2026: Mammut, Wollnashorn, Höhlenbär, Riesenhirsch, Säbelzahnkatze, Riesenbiber, Höhlenlöwen-Junges, Riesenalk; Steppenbison gestrichen)
+**Eiszeit:** siehe 6d (Plan vom 9. Dezember 2026: Mammut, Wollnashorn, Höhlenbär, Riesenhirsch, Säbelzahnkatze, Teratorn, Höhlenlöwen-Junges, Riesenalk; Steppenbison gestrichen; Riesenbiber am 10. Dezember 2026 gegen den Teratorn getauscht)
 
 **Weitere Stationen**
 - Nordatlantik, 1844: Riesenalk auf Felsen am Meer (nur an Land zu holen)
@@ -1202,6 +1203,22 @@ Ersetzt die alte Eiszeit-Liste in 6. Farben: Weiß, Eisblau, Steppengelb, flache
 ### 6d.2 Die acht Arten
 Mammut ist Pflicht (zu ikonisch, Andre). Der Steppenbison ist gestrichen, weil er dasselbe täte wie das Mammut (Herde, Futterspur, Steppe). Viele Hürden sind aus dem Zoo übernommen (Quelle steht dabei), aber keine ist eine Kopie: Die Rentiere funktionieren nur, weil sie schneller sind als man selbst; das langsame Mammut bekommt deshalb nicht ihren Pfad (Andre). „Mit jedem Mal mutiger“ (Okapi) hat schon die Rotralle.
 
+**Ausgewogenheit** (Andre, 10. Dezember 2026): Die Eiszeit hatte 7 Säugetiere, 1 Vogel und kein Reptil. Der **Riesenbiber ist gestrichen**, dafür kommt der **Teratorn** (riesiger Geier der Eiszeit, über 3 m Spannweite). Jetzt sind es 6 Säugetiere und 2 Vögel (Teratorn, Riesenalk). Reptilien passen in die Kälte nicht; die gleicht später Australien aus (Vorschlag: Megalania, Quinkana, Meiolania). Hürde des Teratorns noch offen (Idee: kreist über der Karte und landet nur, wo Futter liegt).
+
+**Riesenalk: Aussehen B** (Andre, 10. Dezember 2026: niedlich, als Kontrast zu den Riesen): rundlich, großer Kopf mit großen Augen, kurzer schwarzer Schnabel mit zwei weißen Rillen, weißer Fleck vor dem Auge (stil-tests/auk.cjs, Entwürfe auk-varianten.png). Varianten (Andre): selten S2 Schoko-Alk (dunkelbraun) und S5 Tupfen-Alk (helle Tupfen), episch E3 Goldbrust-Alk (goldgelbe Brust, roter Wangenfleck) und E4 Eis-Alk (hellblau, weißer Schopf); RARE in auk.cjs.
+
+**Riesenalk: Fang** (entschieden 10. Dezember 2026, Andre: Variante A „Angeln lockt ihn an“, Wurf wie die Robbe im Zoo-Spiel):
+- **Karte Felsküste** (Eiszeit, neu): Felsbänder am Meer, Eisschollen, eine Bucht der Alke. Die Alke (2–3) sitzen auf den Felsen am Wasser.
+- **Scheu an Land:** Kommt Ivy zu nah, watscheln sie zum Rand und hüpfen ins Wasser (kostet den sanften Fang). Im Wasser schwimmen sie flink herum und sind nicht zu holen.
+- **Angeln lockt sie an:** Angelt Ivy in der Bucht, taucht ein Alk in der Nähe auf, mit einer Fisch-Blase über dem Kopf (wie die Robbe im Zoo).
+- **Keine eigenen Angelplätze:** die normalen Fischschatten (5.7), in der Bucht etwa einer mehr je Alk, damit es reicht (Fische sind je Lichtung endlich).
+- **Nur häufige Fische gehen an den Alk:** Die werden sonst vermessen und freigelassen, es geht also nichts verloren. Wartet ein Alk, wirft Ivy ihn mit E zu statt freizulassen. Seltene Fische gehen wie immer ins Aquarium; der Alk schüttelt dann enttäuscht den Kopf.
+- **Der Wurf** (wie die Robbe): hoher Bogen, der Fisch dreht sich im Flug, Ziel rastet ein (ungefähr in seine Richtung reicht), landet am Ufer vor dem Alk. Kein Geschick.
+- **Bereit:** Der Alk hüpft heraus, watschelt zum Fisch, schluckt ihn und wackelt glücklich. Jetzt steht er an Land = bereit zum Aufnehmen.
+- **Sanfter Fang:** Er wurde vorher nicht von Ivy ins Wasser gescheucht.
+- **Fisch aus dem Futterbeutel mag er nicht:** nur frisch gefangenen (sonst wäre das Angeln überflüssig).
+- **Bewegungen:** stehen, watscheln (auch von hinten), ins Wasser hüpfen, schwimmen, auftauchen mit Blase (betteln), schnappen und schlucken, freuen (wackeln, Flügelchen), Kopfschütteln, Rufen. Entwürfe in stil-tests/auk-bewegungen.cjs.
+
 | Art | Größe | Hürde / Verhalten | Werkzeug | ohne Werkzeug | Vorbild im Zoo |
 |---|---|---|---|---|---|
 | **Mammut** | groß (3–4 Plätze) | Herde. Läuft Ivy hinein, bilden sie den **Kreis** (Stoßzähne nach außen, Junge in der Mitte, Trompeten): dann geht nichts. Eine Futterspur zieht eins aus der Herde; frisst es weit genug von den anderen entfernt, ist es bereit. Mit dem Rüssel greift es Gras schon aus Abstand, die Portionen dürfen weiter auseinanderliegen. **Familie:** Ist es eine Mutter, läuft ihr Junges hinterher und kommt mit (Bonus, kein Muss). | Futter (Gras) | offen | Wildschwein (Bache mit Frischlingen) |
@@ -1223,5 +1240,59 @@ Mammut ist Pflicht (zu ikonisch, Andre). Der Steppenbison ist gestrichen, weil e
 - Am Ende des Ansturms Krach (190): eine Herde in der Nähe bildet den Kreis, ihr Trompeten macht ein festsitzendes Nashorn frei.
 - Zuflucht: Schneegehege mit Mammut und Nashorn, eigene Holo-Tafel; Spielen = Schneeball rollen, es scharrt, trabt hinterher, schnaubt.
 - Schneegehege neu (Andre, 10. Dezember 2026): keine offene runde Eislandschaft, sondern ein riesiger gekühlter Bereich, den man nie ganz sieht. Eine große Glas- oder Kuppelwand trennt den weißen Schnee vom grünen Inselboden. Entwürfe: stil-tests/schnee-wand.cjs (A gerade Glaswand, B Kuppelrand, C Knickwand mit Erker, D Wand mit Tor); Andre wählt C (Kuppel mit Bucht, stil-tests/schnee-bucht.cjs, sah komisch aus). Gebaut: grüner Inselstreifen vorne mit Weg, Palmen, Farnen; hohe Knickwand aus Glas; gläserner Erker (6,5 × 5 Kacheln, ohne Dach) ragt in den Schnee, darin die Holo-Tafeln; Gehege eckig um den Erker herum, wächst nach hinten. Kompakt: Tür zur Außenstation gleich links neben dem Erker (Andre: in der Zuflucht nie weit laufen, sonst Abkürzungen durch Türen).
+- Ränder gefüllt (Andre: keine leeren Flächen): links hinten die Felsecke des Berges (hinter Erker und Pflegertor bleibt Schnee), vorn statt Schnittkante dichter Dschungel. In der Außenstation hängt am Anfang der linken Halle ein Wegweiser (Schneeflocke, Pfeil) zum Schneegehege.
 - Für später: gekühlte Innenhallen (stil-tests/schnee-hallen.cjs, A Kühlhalle, C Kältekammern) als Gehege in der Höhle, für kleinere Eiszeit-Tiere.
+- Riesenalk (Andre, 10. Dezember 2026): gutes Beispiel für so ein Innengehege mit Höhlenfelskante. Bis es gebaut ist, wohnt er vorläufig im Schneegehege (dritte Holo-Säule).
 - Arten-Bonus Durchbruch (Andre): Eiszeit-Lichtung komplett +1/+2/+3 Energie. Noch offen: eigener Ton (vorerst Flusspferd 5 Halbtöne tiefer).
+
+**Ansturm überarbeitet** (Andre, 10. Dezember 2026: man musste zu nah heran; beim Festrennen erschien ein neuer Haufen, auch an Büschen):
+- **Früher wütend:** scharrt schon ab etwa 270. Einmal wütend, stürmt es immer los: Das Scharren (2,8 s, gereizt 2 s) ist die Zeit, sich richtig hinzustellen. Dann rennt es in Richtung Ivy, knapp an ihr vorbei und bis 170 hinter sie (höchstens 520).
+- **Große Schneehaufen** (bigdrift, stil-tests/eis-steppe.cjs): Jeder Nashornplatz der Mammutsteppe hat 2–3 davon in 150–220 Abstand. Nur darin rennt es sich fest; kleine Wehen (nur noch 10 im Inneren, Schmuck) und Zwergweiden halten es nicht auf.
+- Liegt ein großer Haufen direkt hinter Ivy (bis 150, ungefähr in der Bahn), zielt es genau darauf und bleibt auf dessen Fußlinie stehen, immer **vor** dem Haufen (Andre). Nur der Kopf steckt in einem Schneeklumpen (im Feststeck-Bild), beim Aufprall stiebt Schnee weg.
+
+## 8d. Inszenierung und Ereignisse (entschieden 10. Dezember 2026, Andre)
+
+Ziel: Die Zuflucht muss sofort als riesiges, verstecktes Tal wirken, in dem die Tiere frei und glücklich leben, nicht als Forschungsstation, die Tiere entführt und untersucht.
+
+### 8d.1 Das Tal zeigen
+- **Kein Tal-Bild ganz am Anfang:** Am Anfang hat man noch kein Tier gerettet, ein volles Tal würde nicht passen.
+- **Großer Moment nach dem ersten Lauf (B):** Die ersten Geretteten fahren hoch, das Bild öffnet sich weit, das Tal ist zu sehen und die eigenen Tiere laufen ins Gras hinaus.
+- **Freigabe nach jeder Rückkehr:** Die bisherige Ankunftsszene (behaltene Tiere werden zur Tür nach innen geführt) wird umgebaut: Die Tiere rennen fröhlich ins Tal. Nach jeder Heimkehr gibt es ein kurzes Bild (etwa 2 s, überspringbar), in dem ein neues Tier ins weite Tal läuft.
+- **Hauptmenü mit lebendem Tal (C):** Hinter dem Hauptmenü ist das Tal als Panorama zu sehen, darin laufen genau die Tiere herum, die man schon gerettet hat. Die Zuflucht wächst sichtbar mit.
+- **Gehege umdeuten:** Die Gehege vorn sind eine „Eingewöhnung“ für Neuankömmlinge (mit offenem Tor zum Tal im Hintergrund) und keine Käfige.
+- **Wörter:** In den Spieltexten kein „untersuchen“, „Proben“ oder „Station“, sondern „beobachten“, „Zuflucht“ und „Pfleger“.
+
+### 8d.2 Neue Mechaniken über Forscher-Ereignisse
+- Neue Mechaniken werden als Ereignis bei der Heimkehr eingeführt (Muster wie beim Schlüpfen des ersten Eis): Ein Forscher holt Ivy ab und führt sie zum neuen Ort.
+- **Hologramm statt Erklärtext:** Der Forscher drückt auf einen Projektor, eine Holo-Ivy (Ivys vorhandene Bewegungen, bläulich, Streifen, leichtes Flackern) führt die Mechanik vor. Keine neuen Bewegungen für den Forscher nötig. Höchstens ein Tastensymbol (z. B. E) blinkt.
+- **Sofort selbst ausprobieren:** Gleich danach macht man es selbst, der erste Versuch gelingt sicher, das Ergebnis ist sofort zu sehen (beim Fischen: der Fisch schwimmt ins Aquarium).
+- **Höchstens ein Ereignis pro Heimkehr**, mit Esc / Antippen überspringbar.
+- **Folge für Gebautes:** Die Angel gibt es nicht mehr von Anfang an, sondern erst mit dem Aquarium-Ereignis.
+
+### 8d.3 Reihenfolge der Ereignisse (Vorschlag)
+| Wann | Ereignis |
+|---|---|
+| nach Lauf 1 | Ankunft, die ersten Tiere laufen ins Tal (8d.1) |
+| nach Lauf 2 | Aquarium öffnet, Fischen (Holo-Vorführung am Ufer) |
+| erste Abgabe | Pinnwand, erster Brief, Crew wählen |
+| erstes Wissen | Werkstatt, erste Erfindung |
+| erstes Ei | Schlüpfen (gebaut) |
+| Eiszeit frei | Schneegehege wird geöffnet |
+
+### 8d.4 Die Bedrohung als Setting (entschieden 10. Dezember 2026, Andre)
+Anlass: „Warum nehmen wir die Tiere mit? Die sehen doch glücklich aus.“ Die Bedrohung ist nur Setting, keine Spielmechanik, kein Zeitdruck.
+- **Holo-Film auf dem großen Bildschirm hinter Prof. Noah (Brücke der Arche):** Läuft dort in Dauerschleife (6–8 s, ohne Text, im selben Holo-Stil wie 8d.2), immer der Film des gerade gewählten Bioms. Man muss ihn nicht auslösen, man sieht ihn beim Vorbeilaufen. Der Holo-Globus zeigt keinen eigenen Film (nur ein Ort). Nie wird ein Tier beim Sterben gezeigt, leere Plätze erzählen genug. Im Tierbuch später erneut ansehbar.
+  - **Ende wächst mit dem Fortschritt:** Anfangs endet der Film mit dem leeren Platz (z. B. leeres Nest). Ist die erste Art des Bioms gerettet, schließt die Schleife mit einem kurzen Bild dieser Art im Tal, mit jeder geretteten Art kommt ein hoffnungsvolles Bild dazu. So zeigt der Bildschirm Bedrohung und eigenen Erfolg zugleich, damit die Dauerschleife nicht nur traurig ist.
+  - **Noahs Kommentar:** Beim ersten Vorbeilaufen je Biom eine kurze Blase (kein Gespräch, Noah bleibt nicht ansprechbar), englisch wie seine Funksprüche, z. B. „Terrible… We have to save them!“. Nach der ersten geretteten Art des Bioms einmal etwas Fröhliches.
+  - **Inseln:** Ein Segelschiff legt an, Ratten huschen über das Tau an Land, danach ein leeres Nest. Die Titelkarte „Mauritius 1681“ passt dazu (um diese Zeit wurde der Dodo zum letzten Mal gesehen).
+  - **Eiszeit:** Der Schnee weicht zurück, die Steppe taut, die Mammut-Herde wird kleiner. Kein Wort „Erderwärmung“ (das Ende der Eiszeit war natürlich).
+- **Bezug auf den Lichtungen (Andre):**
+  - **Inseln:** Auf jeder Inselkarte huschen 2–3 Ratten herum. Nur Kulisse, nicht spielrelevant: nicht fangbar, reagieren nicht auf den Rekorder, huschen vor Ivy weg ins Gebüsch, tun den Tieren nichts.
+  - **Eiszeit:** Die schneefreien Flächen gibt es schon. Sie sollen genau so aussehen wie die Flächen im Film, wenn der Schnee zurückgeht (gleicher Boden, gleiche Kante), dann erkennt man sie wieder.
+
+### 8d.5 Holo-Hilfe beim Fangen (entschieden 10. Dezember 2026, Andre)
+- Dieselben kleinen Holo-Filme (Holo-Ivy aus 8d.2 plus Tierbewegungen, 4–6 s, ohne Text) zeigen je Art, wie der Fang klappt.
+- **Im Tierbuch:** jede Art mit ihrem Holo-Film.
+- **Auf der Lichtung nur bei Bedarf:** Nach zwei Fehlversuchen bei einer Art (z. B. Tier vertrieben, verfehlt) projiziert der Robo-Papagei mit seinem Drehknopf-Auge den Film einmal neben Ivy. Das Spiel läuft weiter, kein neuer Knopf, höchstens einmal je Art und Lauf. Wer es gleich schafft, sieht die Hilfe nie.
+- Filme vorab als Bildfolgen erzeugen (wie die gebackenen Zwischenszenen, `src/bake.js`).
+- **Reihenfolge (Andre):** zuerst die Inselarten, die man in den ersten Läufen trifft, weil die Hilfe vor allem für neue Spieler ist. Die schweren späten Arten (Nashorn, Mammut, Elefantenvogel) kommen danach.

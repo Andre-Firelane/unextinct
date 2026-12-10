@@ -150,6 +150,7 @@ const SOUND_RAIL = '#B5523B';
 const SOUND_LEMUR = '#D98A2B';
 const SOUND_HIPPO = '#B5707E';
 const SOUND_RHINO = '#7C7A3A';     // Wollnashorn (Oliv: Lila und Brauntöne sind schon vergeben)
+const SOUND_AUK = '#2C6E6A';      // Riesenalk (dunkles Meergrün)
 const SOUND_MAMMOTH = '#3F86A8';   // Mammut (Eisblau: Brauntöne sind schon vergeben)
 const SOUND_PARROT = '#8E5BA6';   // Breitschnabelpapagei (lila: grau-blau und rot sind schon vergeben)
 const fx = {
@@ -165,6 +166,7 @@ const fx = {
   arcsParrot: arcsOf(SOUND_PARROT), noteParrot: noteOf(SOUND_PARROT, false), progressParrot: progressOf(SOUND_PARROT),
   arcsMammoth: arcsOf(SOUND_MAMMOTH), noteMammoth: noteOf(SOUND_MAMMOTH, false), progressMammoth: progressOf(SOUND_MAMMOTH),
   arcsRhino: arcsOf(SOUND_RHINO), noteRhino: noteOf(SOUND_RHINO, false), progressRhino: progressOf(SOUND_RHINO),
+  arcsAuk: arcsOf(SOUND_AUK), noteAuk: noteOf(SOUND_AUK, false), progressAuk: progressOf(SOUND_AUK),
 };
 // Futterblase über einem Tier, das Futter entdeckt hat (Dodo, Makak): helle Sprechblase mit Frucht, Spitze unten links
 function bubbleFood() {
@@ -177,6 +179,8 @@ function bubbleFood() {
 fx.bubbleFood = bubbleFood;
 fx.grassFood = grass;
 // Futterblase mit Gras (Steppe)
+// Riesenalk bettelt um Fisch (src/auk.js)
+fx.bubbleFish = () => bubbleFood().replace(/<g transform="translate\(18 -13\) scale\(0.95\)">[\s\S]*<\/g>$/, `<g transform="translate(19 -13) rotate(-12)"><path d="M-9 0 C-6 -4 4 -4.2 7 0 C4 4.2 -6 4 -9 0 Z" fill="#7FA7BC"/><path d="M-8 0 L-13 -4 L-12 0 L-13 4 Z" fill="#5E8AA0"/><path d="M-5 -1.2 C-1 -3 3 -2.8 6 -0.5" fill="none" stroke="#E8F1F5" stroke-width="1.1"/><circle cx="4" cy="-0.8" r="0.9" fill="#2C3A44"/></g>`);
 fx.bubbleGrass = () => bubbleFood().replace(/<g transform="translate\(18 -13\) scale\(0.95\)">[\s\S]*<\/g>$/, `<g transform="translate(18 -12) scale(0.95)">${grass(0).replace(/<ellipse[^>]*\/>/, '')}</g>`);
 // Staunblase (Dodo wundert sich über die Ralle): dieselbe Blase mit einem kantigen Fragezeichen
 function bubbleWonder() {
@@ -212,7 +216,8 @@ const CELLS = {
   progressParrot: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsParrot: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteParrot: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressMammoth: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsMammoth: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteMammoth: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressRhino: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsRhino: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteRhino: { CW: 34, CH: 50, FX: 17, FY: 32 },
-  grassFood: { CW: 20, CH: 22, FX: 10, FY: 19 }, bubbleGrass: { CW: 40, CH: 38, FX: 4, FY: 35 },
+  progressAuk: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsAuk: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteAuk: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  grassFood: { CW: 20, CH: 22, FX: 10, FY: 19 }, bubbleGrass: { CW: 40, CH: 38, FX: 4, FY: 35 }, bubbleFish: { CW: 40, CH: 38, FX: 4, FY: 35 },
   liftBack: { CW: 150, CH: 480, FX: 75, FY: 445 }, liftFront: { CW: 150, CH: 480, FX: 75, FY: 445 },
   liftShadow: { CW: 150, CH: 72, FX: 75, FY: 36 }, liftRamp: { CW: 160, CH: 110, FX: 85, FY: 50 },
 };

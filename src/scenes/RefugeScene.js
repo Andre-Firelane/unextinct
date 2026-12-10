@@ -38,10 +38,11 @@ const SPX = {
   ebchick: { v: 24, extra: 'eat' },        // seine Küken (ab dem 2. Fang)
   mammoth: { v: 14, extra: 'graze' },      // Eiszeit, im Schneegehege hinter der bereiften Tür (plan.md 6d.7b)
   rhino: { v: 16, extra: 'graze' },        // Wollnashorn, auch im Schneegehege
+  auk: { v: 18, extra: 'call' },           // Riesenalk, auch im Schneegehege
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
   parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
-  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'] };   // joy, hide, run …: Freude und Spielen
+  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], auk: ['call', 'gulp', 'shake', 'joy'] };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
@@ -223,6 +224,7 @@ export class RefugeScene extends Phaser.Scene {
     // Ausnahme Holo-Tafeln: davon stehen zu viele in einem Raum, die Schilder würden alles zudecken
     for (const s of this.room) if (s.tag === 'plan') this.sign(s.x + s.w / 2, s.y - 8, t('lblPlan'), 'act');
     for (const sp of sec.spots || []) if (sp.sign) { const w = toW(...sp.sign.at); sp.signObj = this.sign(w.x, w.y - sp.sign.z, t(sp.sign.key), 'act'); }
+    this.snowFx = null; this.snowFall = null;   // Schneekanonen und Schneefall (updateSnowGuns), je Abschnitt neu
     this.aquarium = sec.tank ? new Aquarium(this, sec.tank, coll.fish.tank, D.pen0, this.sway || []) : null;
     this.sway = null;
     for (const sp of sec.spots || []) if (sp.board) { const [at, u0, u1, , z1] = sp.board, w = toW(at, (u0 + u1) / 2); this.sign(w.x, w.y - z1 - 44, t('actPin'), 'act'); }
@@ -1032,6 +1034,7 @@ export class RefugeScene extends Phaser.Scene {
     this.updateNeeds(dt);
     this.updateGates(dt);
     if (this.aquarium) this.aquarium.update(dt);
+    if (this.sec.snowGuns) this.updateSnowGuns(dt);
     if (moved <= 0.05) {
       if (g.hold) { g.frame = g.loop ? g.frame + dt * FPS : Math.min(g.frame + dt * FPS, (this.S[`${this.gk}-${g.anim}`] || { N: 1 }).N - 1); }
       else {
@@ -1375,6 +1378,16 @@ export class RefugeScene extends Phaser.Scene {
       await this.playOnce(a, 'snort');
       await this.loopAnim(a, 'joy', 1000);
       this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
+    } else if (sp === 'auk') {
+      // Ivy ruft mit dem Rekorder, der Riesenalk ruft zurück und freut sich (wackelt, Flügelchen)
+      g.anim = 'record'; g.frame = 0; g.loop = true;
+      this.notes(g.x + (g.mirror ? 8 : -8), g.y - 70 * CS, 3);
+      await this.wait(1100);
+      g.loop = false; g.anim = 'idle'; g.hold = true; g.frame = 0;
+      a.back = false; a.mirror = g.x > a.x;
+      callAt(this, 'rail', a, { detune: -300 });
+      await this.playOnce(a, 'call');
+      await this.loopAnim(a, 'joy', 1000);
     } else if (sp === 'parrot') {
       // Ivy pfeift mit dem Rekorder, der Papagei pfeift es nach
       g.anim = 'record'; g.frame = 0; g.loop = true;
@@ -1471,6 +1484,43 @@ export class RefugeScene extends Phaser.Scene {
     a.anim = a.back ? 'walkBack' : 'walk';
     a.walkAcc += v / (((this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40) * CS / 12); a.frame = a.walkAcc;
     return true;
+  }
+  // Schneegehege: die Schneekanonen pusten Schnee steil nach oben, er rieselt langsam herab; dazu schneit es im ganzen
+  // Schneebereich leicht (nur hinter der Glaswand, nicht im Erker; Tiefe wie das Gehege, also hinter dem Glas)
+  updateSnowGuns(dt) {
+    const flake = (g, q, a) => g.fillStyle(0xB9CCD6, a).fillCircle(q.x, q.y, q.r + 0.7).fillStyle(0xFFFFFF, a).fillCircle(q.x, q.y, q.r);
+    if (!this.snowFx) {
+      this.snowFx = this.sec.snowGuns.map((q) => {
+        const w = toW(...q.at), g = this.add.graphics().setDepth(D.pen0 + w.y + 6);
+        return { x: w.x + q.tip[0], y: w.y + q.tip[1], dir: q.dir, g, p: [], ph: Math.random() * 4.5, t: 0, e: 0 };
+      });
+      const [[x0, y0], [x1, y1]] = this.sec.snowArea, sk = this.sec.snowSkip;
+      this.snowFall = { g: this.add.graphics().setDepth(D.pen0 + 5e3), p: [], e: 0, pick: () => {
+        for (let k = 0; k < 20; k++) { const tx = x0 + Math.random() * (x1 - x0), ty = y0 + Math.random() * (y1 - y0);
+          if (tx > sk[0] && tx < sk[2] && ty > sk[1] && ty < sk[3]) continue; return toW(tx, ty); }
+        return null; } };
+    }
+    for (const f of this.snowFx) {
+      f.t += dt;
+      if ((f.t + f.ph) % 4.5 < 3) for (f.e += dt * 26; f.e >= 1; f.e--) f.p.push({ x: f.x, y: f.y, vx: f.dir * (12 + Math.random() * 30), vy: -(120 + Math.random() * 60), life: 0, max: 3.2 + Math.random() * 1.4, r: 1.2 + Math.random() * 1.6, sw: Math.random() * 6 });
+      f.g.clear();
+      f.p = f.p.filter((q) => (q.life += dt) < q.max);
+      for (const q of f.p) {
+        q.vy = Math.min(q.vy + 90 * dt, 20); q.vx *= 1 - 0.5 * dt;
+        q.x += (q.vx + (q.vy > 0 ? Math.sin(q.life * 3 + q.sw) * 8 : 0)) * dt; q.y += q.vy * dt;
+        flake(f.g, q, Math.min(1, (q.max - q.life) / 0.6) * 0.95);
+      }
+    }
+    // leichter Schneefall: Flocken fallen senkrecht auf einen Bodenpunkt und schmelzen dort
+    const S = this.snowFall;
+    for (S.e += dt * 9; S.e >= 1; S.e--) { const w = S.pick(); if (w) { const h = 120 + Math.random() * 260; S.p.push({ gx: w.x, gy: w.y, h, x: w.x, y: w.y - h, r: 1 + Math.random() * 1.3, sw: Math.random() * 6, v: 16 + Math.random() * 10, life: 0 }); } }
+    S.g.clear();
+    S.p = S.p.filter((q) => q.h > -0.5);
+    for (const q of S.p) {
+      q.life += dt; q.h -= q.v * dt;
+      q.x = q.gx + Math.sin(q.life * 1.6 + q.sw) * 5; q.y = q.gy - Math.max(0, q.h);
+      flake(S.g, q, Math.min(0.85, q.life * 2, q.h > 0 ? 1 : 0.85 + q.h));
+    }
   }
   // Freude: zwei Hüpfer, Herzen, ruft
   cheer(a) {

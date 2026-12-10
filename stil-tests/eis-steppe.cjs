@@ -75,6 +75,17 @@ function drift(v, w, h) {
   const P = [[-w, 0], [-0.6 * w, -0.6 * h], [-0.1 * w, -h], [0.5 * w, -0.85 * h], [w, 0]];
   return shadowE(w * 0.9, v.shade, 0.1) + poly(P, v.snow[1] || v.snow[0]) + poly([P[0], P[1], P[2], [0.1 * w, -0.4 * h], [-0.3 * w, 0]], v.snow[0]);
 }
+// großer Schneehaufen (Wollnashorn rennt sich darin fest, Kopf steckt drin): zwei Kuppen, Licht oben links, kantig wie die Wehe
+function bigDrift(v, w, h, r) {
+  const j = () => (r() - 0.5) * 0.08;
+  const P = [[-w, 0], [-0.82 * w, -0.42 * h], [-0.5 * w, -(0.86 + j()) * h], [-0.12 * w, -h], [0.22 * w, -(0.8 + j()) * h],
+    [0.48 * w, -(0.66 + j()) * h], [0.74 * w, -0.4 * h], [w, 0]];
+  const lit = [P[0], P[1], P[2], P[3], [0.05 * w, -0.62 * h], [-0.2 * w, -0.3 * h], [-0.45 * w, 0]];
+  const lump = [[0.42 * w, 0], [0.56 * w, -0.3 * h], [0.8 * w, -0.34 * h], [1.08 * w, 0]];
+  return shadowE(w * 1.02, v.shade, 0.12) + poly(P, v.snow[1] || v.snow[0]) + poly(lit, v.snow[0])
+    + poly([[-0.42 * w, -0.8 * h], [-0.14 * w, -0.94 * h], [0.02 * w, -0.86 * h], [-0.3 * w, -0.74 * h]], '#FFFFFF')
+    + poly(lump, v.snow[1] || v.snow[0]) + poly([lump[0], lump[1], [0.68 * w, -0.32 * h], [0.6 * w, 0]], v.snow[0]);
+}
 function conifer(v, s, larch) {
   const trunk = larch ? '#7A5340' : '#5B4334', dark = larch ? '#B08A4A' : '#3F5C52', mid = larch ? '#C9A55A' : '#4E6E61';
   let o = shadowE(20 * s, v.shade, 0.16) + poly([[-2.5 * s, 0], [-1.6 * s, -70 * s], [1.6 * s, -70 * s], [2.5 * s, 0]], trunk);
@@ -207,12 +218,13 @@ const seeded = (i) => rng(1000 + i * 7919);
 const ERR = [[34, 40], [26, 28], [44, 48]];                   // Findlinge: Breite (halb), Höhe
 const STEPPE = {
   CELLS: { erratic: { CW: 110, CH: 80, FX: 55, FY: 66 }, pebble: { CW: 30, CH: 20, FX: 15, FY: 15 }, willow: { CW: 70, CH: 54, FX: 35, FY: 44 },
-    steppetuft: { CW: 34, CH: 28, FX: 17, FY: 24 }, drift: { CW: 110, CH: 40, FX: 55, FY: 32 }, larch: { CW: 70, CH: 124, FX: 35, FY: 114 } },
+    steppetuft: { CW: 34, CH: 28, FX: 17, FY: 24 }, drift: { CW: 110, CH: 40, FX: 55, FY: 32 }, bigdrift: { CW: 180, CH: 72, FX: 86, FY: 62 }, larch: { CW: 70, CH: 124, FX: 35, FY: 114 } },
   erratic: (p, i) => boulder(SV, ERR[i][0], ERR[i][1], true, seeded(i)),
   pebble: (p, i) => boulder(SV, 8 + i * 2, 6 + i * 2, false, seeded(10 + i)),
   willow: (p, i) => willow(SV, [1, 1.3][i], seeded(20 + i)),
   steppetuft: (p, i) => tuft(SV, [0.85, 1.05, 1.2][i], seeded(30 + i)),
   drift: (p, i) => drift(SV, [30, 44][i], [13, 18][i]),
+  bigdrift: (p, i) => bigDrift(SV, [66, 78][i], [46, 54][i], seeded(40 + i)),
   larch: (p, i) => conifer(SV, [0.9, 1.15][i], true),
   palette: SV,
 };

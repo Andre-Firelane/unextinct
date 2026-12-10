@@ -174,7 +174,7 @@ function pose(o = {}) {
   r += `<path d="M${f(tx)} ${f(ty)} Q${f(tx + 4)} ${f(ty + 2)} ${f(ex)} ${f(ey)}" fill="none" stroke="${v.furD}" stroke-width="2.2" stroke-linecap="round"/><path d="M${f(ex - 2)} ${f(ey - 1)} l-1 5 l2 -2 l1 4 l1 -4 l2 2 l-1 -5 Z" fill="${v.skin}"/>`;
   // Kopf tief vorn am Buckel; von hinten (o.back) hinter dem Rumpf
   const hs = `<g transform="translate(${f(bx(-50) + (o.hx || 0) + (o.back ? 36 : 0))} ${f(by(24) + (o.hy || 0) - (o.back ? 10 : 0))})${o.back ? ' scale(0.88)' : ''}">${head({ ...(o.head || {}), back: o.back })}</g>`;
-  // Schneewehe, in der es feststeckt (o.drift): vorn vor dem Kopf; von hinten zwischen Kopf und Rumpf (der Kopf steckt drin)
+  // Schneeklumpen um den Kopf, der im großen Haufen steckt (o.drift, Andre: Nashorn bleibt vor dem Haufen, nur der Kopf steckt drin); von hinten zwischen Kopf und Rumpf (der Kopf steckt drin)
   const dr = o.drift ? drift(bx(-84) + (o.drift.dx || 0) + (o.back ? 18 : 0), 2, o.drift.k || 1) : '';
   r = o.back ? hs + dr + r : r + hs;
   s += `<g transform="rotate(${f(o.lean || 0)} 0 ${f(y0 - 20)})">${r}</g>`;
@@ -189,8 +189,8 @@ function pose(o = {}) {
 function drift(x, y, k = 1) {
   const w = 50 * k, h = 40 * k;
   return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w * 1.05)}" ry="7" fill="#2C3A44" opacity="0.14"/>` +
-    `<path d="M${f(x - w)} ${f(y)} C${f(x - w * 0.8)} ${f(y - h * 0.9)} ${f(x - w * 0.2)} ${f(y - h * 1.2)} ${f(x + w * 0.3)} ${f(y - h * 0.9)} C${f(x + w * 0.7)} ${f(y - h * 0.6)} ${f(x + w * 0.9)} ${f(y - h * 0.3)} ${f(x + w)} ${f(y)} Z" fill="#C9D6DE"/>` +
-    `<path d="M${f(x - w)} ${f(y)} C${f(x - w * 0.8)} ${f(y - h * 0.9)} ${f(x - w * 0.2)} ${f(y - h * 1.2)} ${f(x + w * 0.3)} ${f(y - h * 0.9)} C${f(x - w * 0.1)} ${f(y - h * 0.95)} ${f(x - w * 0.6)} ${f(y - h * 0.6)} ${f(x - w * 0.75)} ${f(y)} Z" fill="#F3F7F9"/>` +
+    `<path d="M${f(x - w)} ${f(y)} C${f(x - w * 0.8)} ${f(y - h * 0.9)} ${f(x - w * 0.2)} ${f(y - h * 1.2)} ${f(x + w * 0.3)} ${f(y - h * 0.9)} C${f(x + w * 0.7)} ${f(y - h * 0.6)} ${f(x + w * 0.9)} ${f(y - h * 0.3)} ${f(x + w)} ${f(y)} Z" fill="#E4EBEE"/>` +
+    `<path d="M${f(x - w)} ${f(y)} C${f(x - w * 0.8)} ${f(y - h * 0.9)} ${f(x - w * 0.2)} ${f(y - h * 1.2)} ${f(x + w * 0.3)} ${f(y - h * 0.9)} C${f(x - w * 0.1)} ${f(y - h * 0.95)} ${f(x - w * 0.6)} ${f(y - h * 0.6)} ${f(x - w * 0.75)} ${f(y)} Z" fill="#F3F5F3"/>` +
     `<path d="M${f(x - w * 0.55)} ${f(y - h * 0.82)} C${f(x - w * 0.3)} ${f(y - h * 1.08)} ${f(x)} ${f(y - h * 1.12)} ${f(x + w * 0.2)} ${f(y - h * 0.98)}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>`;
 }
 
@@ -256,7 +256,7 @@ function snortO(p) {
 function stuckO(p) {
   const w = Math.sin(TAU * p * 2);
   return { legs: { nf: [-4, 0], ff: [-4, 0], nb: [4 + 4 * w, 4 * Math.max(0, w)], fb: [4 - 4 * w, 4 * Math.max(0, -w)] }, lean: -7 + 1.5 * w, hx: -8, hy: 8,
-    tail: 30 * Math.sin(TAU * p * 4), head: { rot: -10 + 2 * w, eye: 'closed', ear: -10 + 8 * w, snort: 0.4 + 0.3 * Math.abs(w) }, drift: { dx: 6, k: 1.1 },
+    tail: 30 * Math.sin(TAU * p * 4), head: { rot: -10 + 2 * w, eye: 'closed', ear: -10 + 8 * w, snort: 0.4 + 0.3 * Math.abs(w) }, drift: { dx: 10, k: 0.72 },
     puffs: [[-96 + 6 * Math.sin(TAU * p), -44 - 10 * ((p * 2) % 1), 4, 0.8 * (1 - (p * 2) % 1)], [-70, -50 - 12 * ((p * 2 + 0.5) % 1), 3.5, 0.7 * (1 - (p * 2 + 0.5) % 1)]] };
 }
 // Freude beim Fang (24): kleine Hüpfer, Schwanz wedelt, Augen zu

@@ -85,7 +85,7 @@ export class Fishing {
   place() {
     const s = this.s, N = s.N, land = s.land;
     const isl = s.isl, river = new Set((isl.flow || []).map((f) => `${f.x},${f.y}`));
-    // Karten ohne Meer (Eiszeit): nur der Teich, Süßwasser wie der Fluss
+    // Eiszeit-Karten: nur der Teich (Süßwasser wie der Fluss) bzw. das Meer der Felsküste (isl.sea)
     const pond = isl.edge ? new Set((isl.pond || []).map(([a, b]) => a * 1000 + b)) : null;
     const at = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 + 16 });
     const cands = [];
@@ -103,7 +103,7 @@ export class Fishing {
         const q = at(i, j);
         if (s.walkable(q.x, q.y)) { shore = q; break; }
       }
-      if (shore) cands.push({ ...p, shore, pool: inRiver || pond ? 'river' : 'reef' });
+      if (shore) cands.push({ ...p, shore, pool: inRiver || (pond && !isl.sea) ? 'river' : 'reef' });
     }
     const n = SHADOWS[0] + Math.floor(Math.random() * (SHADOWS[1] - SHADOWS[0] + 1));
     const chosen = [];
@@ -111,6 +111,11 @@ export class Fishing {
       const c = cands.splice(Math.floor(Math.random() * cands.length), 1)[0];
       if (chosen.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 220)) continue;
       chosen.push(c);
+    }
+    // Riesenalke (src/auk.js): je Alk ein Schatten mehr in seiner Nähe (nicht direkt vor ihm, sonst verscheucht Ivy ihn beim Angeln), damit es für alle reicht (Fische sind endlich)
+    for (const a of s.animals.filter((x) => x.sp === 'auk')) {
+      const near = cands.filter((c) => { const d = Math.hypot(c.x - a.x, c.y - a.y); return d > 170 && d < 330; }).filter((c) => !chosen.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 120));
+      if (near.length) { const c = near[Math.floor(Math.random() * near.length)]; chosen.push(c); cands.splice(cands.indexOf(c), 1); }
     }
     for (const c of chosen) {
       const big = Math.random() < BIG_SHARE, m = big ? 1 : 2 + Math.floor(Math.random() * 2);   // m: Fische im Bild; gefangen wird einer
@@ -262,6 +267,14 @@ export class Fishing {
     if (sh.mates.length) sh.mates.pop();
     if (!sh.n) sh.gone = true;
     this.cur = { id, cm: sizeOf(id), kept: keeps(id) };
+    // ein Riesenalk bettelt (src/auk.js): häufigen Fisch gleich zuwerfen, ohne Fisch-Meldung (Andre: lenkt nur ab)
+    const g = this.s.girl, auk = !this.cur.kept && this.s.auks && this.s.auks.begging();
+    if (auk && this.s.auks.throwFish(this.cur, { x: g.x, y: g.y - 104 * this.CS })) {
+      this.caught.push({ ...this.cur });
+      if (this.s.onFish) this.s.onFish(this.cur, true);
+      this.state = null; this.sh = null; this.bob = null; this.cur = null;
+      return;
+    }
     this.state = 'show'; this.t = 0;
     if (this.s.onFish) this.s.onFish(this.cur);
   }
@@ -322,8 +335,8 @@ export class Fishing {
       const hold = { x: girl.x, y: girl.y - 104 * CS };   // über dem Kopf hochgehalten
       const p = this.state === 'reel' ? easeInOut(Math.min(1, this.t / REEL_T)) : 1;
       const x = this.bubbleFrom.x + (hold.x - this.bubbleFrom.x) * p, y = this.bubbleFrom.y + (hold.y - this.bubbleFrom.y) * p - Math.sin(Math.PI * p) * 30;
-      const id = this.state === 'show' ? this.cur.id : null;   // beim Einholen noch ein dunkler Umriss
-      B(x, y, 12, id, this.t, this.state === 'show');
+      const id = this.state === 'reel' ? null : this.cur.id;   // beim Einholen noch ein dunkler Umriss
+      B(x, y, 12, id, this.t, this.state !== 'reel');
       if (held === 'rod') { const tp = this.tip(); f.lineStyle(0.8, 0xF7EEDC, 0.9).lineBetween(tp.x, tp.y, x, y - 12); }
     }
     for (const b of this.kept) {

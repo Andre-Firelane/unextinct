@@ -95,7 +95,7 @@ async function start() {
       startRun();
       if (transit === 'lower') {   // wie an der Reling: eine Karte wählen, hinunter, dann auf die Insel
         const card = rollCards()[0];
-        card.isle = coll.biome === 'iceage' ? 'steppe' : pickIsle(art.maps, card, exp.isles);
+        card.isle = pickIsle(art.maps, card, exp.isles);
         startClearing(card);
         game.scene.start('transit', { mode: 'lower', isle: card.isle, next: ['clearing', { card }] });
       } else {

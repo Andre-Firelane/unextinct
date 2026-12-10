@@ -26,6 +26,7 @@ export const SPECIES_BONUS = {
   hippo: [1, 2, 3],                                               // Flusspfad: jeder Sprung zu einer Fluss-Lichtung billiger (Andre, 9. Dezember 2026)
   mammoth: [1, 2, 3],                                             // Trampelpfad: jeder Sprung zu einer Eiszeit-Lichtung billiger (Andre, 10. Dezember 2026)
   rhino: [1, 2, 3],                                               // Durchbruch: Eiszeit-Lichtung komplett +n Energie (Andre, 10. Dezember 2026)
+  auk: [1, 2, 3],                                                 // Fischzug: je Lichtung geben die ersten n Fische +1 Energie (Vorschlag, 10. Dezember 2026)
 };
 
 // Nebeneigenschaften: Werte je Stufe [1, 2, 3] (plan.md 3b.12). Die Stufe wird je Tier ausgewürfelt (TRAIT_LV).
@@ -42,7 +43,7 @@ const TRAIT_LV = { normal: [0.85, 0.15, 0], rare: [0.65, 0.30, 0.05], epic: [0.4
 
 // Fachgebiete (plan.md 3b.4)
 export const FIELD = { tortoise: 'reptiles', skink: 'reptiles', dodo: 'birds', rail: 'birds', parrot: 'birds',
-  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals', mammoth: 'mammals', rhino: 'mammals', elephantbird: 'birds', ebchick: 'birds' };
+  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals', mammoth: 'mammals', rhino: 'mammals', auk: 'birds', elephantbird: 'birds', ebchick: 'birds' };
 export const FIELDS = ['reptiles', 'birds', 'mammals'];
 // Forscher (plan.md 3b.10, 3b.12, Schätzwerte): Punkte am Anfang und höchstens, je Seltenheit; Prof. Noah ist Generalist
 // (field null) mit 2, höchstens 5. Erfahrung = Lichtungen, auf denen er mitfuhr; an den Schwellen XP_STEPS +1 Punkt.
@@ -95,7 +96,7 @@ export const BUDDY = { charge: 22, round: 8 };
 // Gehege der Zuflucht (Abschnittsdaten in stil-tests/zuflucht-berg.cjs): je Art zeigt ein Gehege nur die besten Tiere,
 // erst 4, Q baut es zweimal aus (6, 8). Alle Tiere bleiben in der Sammlung. Im Tal wird das Gehege sichtbar größer
 // (Dschungel weicht), in der Höhle kommt Einrichtung dazu.
-export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], snow: ['mammoth', 'rhino'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'], giants: ['elephantbird', 'ebchick'] };
+export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], snow: ['mammoth', 'rhino', 'auk'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'], giants: ['elephantbird', 'ebchick'] };
 export const PEN_SHOW = [4, 6, 8];
 const YOUNG_SHOW = 6;   // Küken im Endling-Gehege (kein Ausbau)
 const PEN_PRICE = [8, 20];
@@ -192,12 +193,12 @@ export const coll = load();
 // aufgenommene Rufe (bleiben, auch wenn der Durchlauf sie vergisst); caught: gerettet je Art und Variante (N = normal,
 // zählt weiter, auch wenn Tiere abgegeben werden); tools: an der Art ausprobierte Werkzeuge (auch die, die nicht wirken);
 // clues: je gefundene Art von Hinweis; fresh: was seit dem letzten Aufschlagen neu ist (Punkt am Knopf, „Neu“ an der Karte)
-export const BOOK_SPECIES = ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'flyingfox', 'lemur', 'hippo', 'mammoth', 'rhino'];
+export const BOOK_SPECIES = ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'flyingfox', 'lemur', 'hippo', 'mammoth', 'rhino', 'auk'];
 export const BOOK_TOOLS = ['food', 'soles'];
 // Biom jeder Art (fürs Tierbuch; ohne Eintrag: Inseln)
-export const SPECIES_BIOME = { mammoth: 'iceage', rhino: 'iceage' };
+export const SPECIES_BIOME = { mammoth: 'iceage', rhino: 'iceage', auk: 'iceage' };
 // welches Werkzeug bei welcher Art wirkt (so, wie es in ClearingScene programmiert ist)
-export const TOOL_WORKS = { dodo: ['food'], tortoise: ['food', 'soles'], skink: ['soles'], rail: ['soles'], parrot: [], flyingfox: ['food'], lemur: ['soles'], hippo: [], mammoth: ['food'], rhino: [] };
+export const TOOL_WORKS = { dodo: ['food'], tortoise: ['food', 'soles'], skink: ['soles'], rail: ['soles'], parrot: [], flyingfox: ['food'], lemur: ['soles'], hippo: [], mammoth: ['food'], rhino: [], auk: [] };
 function freshBook() { return { found: [], calls: [], caught: {}, tools: {}, clues: [], fresh: [] }; }
 // Das Buch zählt mindestens die Tiere, die gerade da sind (alte Stände, Geschenke der Test-Schalter, Varianten, die
 // ensureVariants nachträgt). Abgegebene fehlen bei alten Ständen. Wer eine Art hat, hat ihr begegnet und ihren Ruf aufgenommen.
@@ -348,7 +349,7 @@ if (params.has('arrivals') && !coll.arrivals.length) { coll.arrivals = coll.anim
 // ?fill: jedes Gehege mit Tieren füllen (je Art mindestens 3, eins davon selten) und mindestens 4 Forscher außer Prof. Noah
 // (je Fachgebiet einer, dazu einer); bleibt im Spielstand, wie ein Geschenk
 if (params.has('fill')) {
-  for (const sp of ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'lemur', 'hippo', 'flyingfox', 'mammoth', 'rhino']) {
+  for (const sp of ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'lemur', 'hippo', 'flyingfox', 'mammoth', 'rhino', 'auk']) {
     for (let k = coll.animals.filter((a) => a.sp === sp).length; k < (+params.get('fill') || 3); k++) {
       const tier = k === 1 ? 'rare' : 'normal', id = coll.next++;
       coll.animals.push({ id, sp, variant: null, tier, traits: rollTraits(tier), at: Date.now(), gift: true });
@@ -632,6 +633,7 @@ const SPECIES_NAMES = {
   ebchick: { de: ['Streifi', 'Riesenbaby', 'Ei'], en: ['Stripes', 'Big Baby', 'Eggy'] },
   mammoth: { de: ['Zottel', 'Rüssel', 'Wolle'], en: ['Shaggy', 'Trunky', 'Woolly'] },
   rhino: { de: ['Brummer', 'Hornig', 'Schnauber'], en: ['Grumble', 'Pointy', 'Snorty'] },
+  auk: { de: ['Pinguin', 'Flosse', 'Kugel'], en: ['Pingu', 'Flipper', 'Pebble'] },
 };
 // zufälliger Name, der in der Sammlung noch nicht vergeben ist (und nicht der gerade angezeigte)
 export function randomName(sp, current = '') {
@@ -719,7 +721,21 @@ export function dupHint() {
 }
 // Bewerber: Seltenheit steigt mit der Zahl der Briefe (Schätzwerte); field: einer sicher aus diesem Fachgebiet;
 // saw: einer hat dieses Tier im Partner-Zoo gesehen
-function newResearcher(field = pick(FIELDS), also = []) {
+// Fachgebiet eines zufälligen Bewerbers: so oft, wie es Arten dazu in den offenen Biomen gibt (Andre, 10. Dezember 2026:
+// am Anfang Reptilien seltener; Inseln 2 Reptilien, 3 Vögel, 3 Säugetiere, die Eiszeit bringt mehr Säugetiere,
+// Australien später mehr Reptilien). Endlinge zählen nicht.
+function pickField() {
+  let open;   // BIOMES steht weiter unten: Testschalter (?fill, ?demo) laufen schon beim Laden, dann gleich verteilt
+  try { open = new Set(BIOMES.filter((b) => b.built && biomeOpen(b)).map((b) => b.id)); } catch { return pick(FIELDS); }
+  const w = Object.fromEntries(FIELDS.map((f) => [f, 0]));
+  for (const [sp, f] of Object.entries(FIELD)) if (sp !== 'elephantbird' && sp !== 'ebchick' && open.has(SPECIES_BIOME[sp] || 'islands')) w[f]++;
+  const sum = FIELDS.reduce((n, f) => n + w[f], 0);
+  if (!sum) return pick(FIELDS);
+  let r = Math.random() * sum;
+  for (const f of FIELDS) if ((r -= w[f]) < 0) return f;
+  return FIELDS[FIELDS.length - 1];
+}
+function newResearcher(field = pickField(), also = []) {
   const n = coll ? coll.letterN : 0;
   const r = Math.random();
   const tier = r < Math.min(0.05 + 0.04 * n, 0.3) ? 'epic' : r < Math.min(0.3 + 0.1 * n, 0.8) ? 'rare' : 'normal';
@@ -756,7 +772,7 @@ export const traitValue = (tr) => TRAITS[tr.id][(tr.lv || 1) - 1];
 export function crewBoni() {
   const b = { tank: 0, sun: 0, mounds: 0, bigAmber: 0, dice: 0, cards: 2, luck: 0,
     amberPlus: 0, amberBigPlus: 0, insectMul: 1, gentleK: 0, completePlus: 0, rarePlus: 0, epicPlus: 0, weatherPlus: 0,
-    clueBoth: 0, clueStart: 0, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, iceComplete: 0 };
+    clueBoth: 0, clueStart: 0, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, iceComplete: 0, fishEnergy: 0 };
   const best = {};
   // Passagier auf Stufe 5: seine stärkste Nebeneigenschaft zählt eine Stufe stärker. Trägt ihn ein Forscher, wird sie dort
   // stärker; sonst bringt er nur diese eine mit (keinen Arten-Bonus)
@@ -791,6 +807,7 @@ export function crewBoni() {
     else if (sp === 'hippo') b.riverJump = v;
     else if (sp === 'mammoth') b.iceJump = v;
     else if (sp === 'rhino') b.iceComplete = v;
+    else if (sp === 'auk') b.fishEnergy = v;
   }
   // Sanftmut: Stufen zählen zusammen (zwei auf Stufe 1 = Stufe 2), höchstens 3 = jeder sanfte Fang
   b.gentleEvery = b.gentleK ? TRAITS.gentle[Math.min(3, b.gentleK) - 1] : 0;

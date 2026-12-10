@@ -15,7 +15,8 @@ export const WEATHERS = {
   volcano: ['changeable', 'fog', 'night'],    // kein Regen auf dem Vulkan
   grassland: ['sun', 'changeable', 'rain', 'night'],
   river: ['sun', 'rain', 'fog', 'night'],     // laut Plan Regen, Nebel, Nacht; Sonne als Voreinstellung zum Testen
-  steppe: ['sun'],                            // Eiszeit: Wetter (Schneetreiben, Harsch …) kommt später (plan.md 6d)
+  steppe: ['sun'],
+  coast: ['sun'],                            // Eiszeit: Wetter (Schneetreiben, Harsch …) kommt später (plan.md 6d)
 };
 export const RAIN_NOISE = 0.5;                // so weit reicht Krach im Regen
 export const FOG_SEE = 0.7;                   // so weit sehen Tiere im Nebel (Fluchtradien)
