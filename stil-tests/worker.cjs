@@ -54,6 +54,29 @@ const RLOOKS = {
 };
 for (const [k, v] of Object.entries(RLOOKS)) LOOKS[k] = { ...v, anims: STUDY };
 
+// Winterkleidung der Crew (Eiszeit, plan.md 6d.6, Andre 9. Dezember 2026): alle im orangen Polar-Anorak wie Ivy (B2),
+// Kapuze mit Fellrand, türkise Fäustlinge, dunkle Hose, braune Stiefel mit Fellrand. Erkennbar bleiben sie an Gesicht,
+// Hautfarbe, Brille und Haarsträhne unter der Kapuze; Prof. Noah an Schnauzer, Brille, Fliege und Headset.
+// WINTER.on = true: draw() zieht allen den Anorak an (Schürze, Eimer, Werkzeug bleiben)
+const WINTER = { on: false };
+const POLAR = { coat: '#F2883A', coatD: '#D16C24', fur: '#F1E6D0', furD: '#D9CBB0', mitt: '#3E9E9A', pants: '#3B4F63', pantsD: '#2F4052', boots: '#6B4A32', bootsD: '#5A3E2A' };
+// Prof. Noah ist die Ausnahme (Andre): keine Kapuze, sondern eine altmodische geringelte Bommelmütze
+const winterOf = (L) => ({ ...L, parka: true, hood: !L.ez, overall: false, vest: false, hat: L.ez ? 'bobble' : 'hood', coat: POLAR.coat, coatD: POLAR.coatD, pants: POLAR.pants, pantsD: POLAR.pantsD,
+  boots: POLAR.boots, bootsD: POLAR.bootsD });
+// Kapuze (Kopfmitte vorn 1, -88; hinten -1, -88): wie bei Ivy, nur um 8 nach oben
+const hoodBackF = () => `<ellipse cx="1.5" cy="-91" rx="19.5" ry="17.5" fill="${POLAR.coatD}"/>`;
+const hoodFrontF = () => `<path d="M-16.5 -84 C-19 -104 -7 -112 2.5 -111.5 C14 -111 22.5 -103 21.5 -84 L18 -87 C17.5 -101 9.5 -105 2 -105 C-6 -105 -12 -100 -12 -87 Z" fill="${POLAR.coat}"/>` +
+  `<path d="M-12 -84 C-12.5 -100 -6 -105.5 2 -105.5 C10 -105.5 18 -100 18 -84" fill="none" stroke="${POLAR.fur}" stroke-width="4.4" stroke-linecap="round"/>` +
+  `<path d="M-13 -92 L-10.5 -93 M-11.5 -99 L-9 -98.5 M-6.5 -103.5 L-5 -101.5 M0 -105.5 L0.5 -103 M8 -104 L7.5 -101.5 M14.5 -100 L13 -98 M18.5 -92 L16 -92" stroke="${POLAR.furD}" stroke-width="1"/>`;
+const hoodBackV = () => {
+  const shape = 'M-17.5 -86 C-19 -103 -8 -108.5 0 -108.5 C9 -108.5 17 -102 16 -86 C15.5 -79 11 -74.5 6 -73.5 L-8 -74 C-13 -75.5 -17 -80 -17.5 -86 Z';
+  return `<path d="${shape}" fill="${POLAR.fur}" transform="translate(-0.8 -91) scale(1.1 1.08) translate(0.8 91)"/><path d="${shape}" fill="${POLAR.coat}"/>` +
+    `<path d="M4 -108 C11 -106 16.5 -99 16 -86 C15.5 -79 11 -74.5 6 -73.5 L4 -74 C9 -80 10 -96 4 -108 Z" fill="${POLAR.coatD}"/>`;
+};
+const parkaFront = (cl) => `<path d="M-6 -79 L8 -79 L9.5 -71 L-7.5 -71 Z" fill="${POLAR.coat}"/><path d="M3 -79 L8 -79 L9.5 -71 L3.5 -71 Z" fill="${POLAR.coatD}"/>` +
+  `<path d="M-0.5 -78 L-0.4 ${cl}" stroke="${POLAR.coatD}" stroke-width="1.2"/><rect x="-11.5" y="-48" width="7" height="6" fill="${POLAR.coatD}"/><rect x="5" y="-48" width="7" height="6" fill="#BE5F1E"/>` +
+  `<path d="M-14.8 ${cl - 3} L14.8 ${cl - 3} L14.5 ${cl} L-14.5 ${cl} Z" fill="${POLAR.fur}"/>`;
+
 // ---- Bausteine ----
 const shadow = () => `<ellipse cx="0" cy="0" rx="16" ry="5" fill="${C.ink}" opacity="0.16"/>`;
 function shoe(col, back) {
@@ -67,7 +90,8 @@ function leg(c, hip, base, col, shoeCol, back, boot) {
   const ankle = [base[0] + d[0] * c.u, base[1] + d[1] * c.u - c.lift];
   const kn = ik(hip, ankle, L, L, back ? -1 : +1), knee = back ? squashKnee(hip, ankle, kn) : kn;
   const shaft = boot ? bone([knee[0] + (ankle[0] - knee[0]) * 0.4, knee[1] + (ankle[1] - knee[1]) * 0.4], ankle, 7.2, 7, boot) : '';
-  return bone(hip, knee, 6.4, 6, col) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="3" fill="${col}"/>` + bone(knee, ankle, 6, 5.6, col) + shaft +
+  const cuff = boot && WINTER.on ? (() => { const c = [knee[0] + (ankle[0] - knee[0]) * 0.4, knee[1] + (ankle[1] - knee[1]) * 0.4]; return `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="5" ry="2" fill="${POLAR.fur}"/>`; })() : '';
+  return bone(hip, knee, 6.4, 6, col) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="3" fill="${col}"/>` + bone(knee, ankle, 6, 5.6, col) + shaft + cuff +
     `<g transform="translate(${f(ankle[0])} ${f(ankle[1])}) rotate(${f(c.tilt)})">${shoe(shoeCol, back)}</g>`;
 }
 // Arm als ein Teil von der Schulter zur Hand: Ärmel, dann Hand
@@ -76,6 +100,7 @@ function armTo(sh, hand, col, skin) {
   const k = Math.min(1, ARM / l), h = [sh[0] + dx * k, sh[1] + dy * k];
   const s = [sh[0] + (h[0] - sh[0]) * 0.8, sh[1] + (h[1] - sh[1]) * 0.8];
   armTo.last = h;
+  if (WINTER.on) return bone(sh, h, 6.6, 6, col) + `<circle cx="${f(h[0])}" cy="${f(h[1] + 0.5)}" r="3.8" fill="${POLAR.mitt}"/>`;
   return bone(s, h, 5.4, 5, skin) + `<circle cx="${f(h[0])}" cy="${f(h[1])}" r="3" fill="${skin}"/>` + bone(sh, s, 6.6, 6, col);
 }
 // Schwingender Arm beim Laufen (räumlich in Laufrichtung wie bei Ivy); fwd -1 hinten … +1 vorn
@@ -105,13 +130,14 @@ function front(L, o) {
   s += leg(o.far || STILL, [3.5, -33 + bob], [4.5, -8], pantsD, L.bootsD || '#3A2C24', false, L.bootsD);
   s += leg(o.near || STILL, [-4.5, -33 + bob], [-4.5, -7], pants, L.boots || '#4A3A30', false, L.boots);
   s += `<g transform="translate(0 ${f(bob)}) rotate(${f(o.roll || 0)} 0 -33)">`;
-  if (hs === 'bob') s += `<path d="M-13 -94 L-15 -80 L-13 -72 L-5 -74 L-6 -90 Z" fill="${hairD}"/>`;
+  if (hs === 'bob' && !L.parka) s += `<path d="M-13 -94 L-15 -80 L-13 -72 L-5 -74 L-6 -90 Z" fill="${hairD}"/>`;
   if (hs === 'bun' && !L.hat) s += `<circle cx="-11" cy="-100" r="5.6" fill="${hairD}"/>`;
-  if (hs === 'pony') s += `<path d="M-12 -92 L-19 -88 L-21 -74 L-16 -70 L-13 -82 Z" fill="${hairD}"/>`;
+  if (hs === 'pony' && !L.parka) s += `<path d="M-12 -92 L-19 -88 L-21 -74 L-16 -70 L-13 -82 Z" fill="${hairD}"/>`;
   s += o.farBehind === false ? '' : armTo(shF.map((v, i) => i ? v - bob : v), hF.map((v, i) => i ? v - bob : v), coatD, skD);
-  const cl = L.overall ? -34 : -28;
+  const cl = L.parka ? -26 : L.overall ? -34 : -28;
   s += `<path d="M-12 -73 L12 -73 L14.5 ${cl} L-14.5 ${cl} Z" fill="${coat}"/><path d="M3 -73 L12 -73 L14.5 ${cl} L3.5 ${cl} Z" fill="${coatD}"/>`;
-  if (!L.overall) s += `<path d="M-3.5 -73 L4.5 -73 L2.2 -54 L-1.4 -54 Z" fill="${C.teal}"/><path d="M0.4 -73 L4.5 -73 L2.2 -54 L0.6 -60 Z" fill="${C.tealD}"/>` +
+  if (L.parka) s += parkaFront(cl);
+  else if (!L.overall) s += `<path d="M-3.5 -73 L4.5 -73 L2.2 -54 L-1.4 -54 Z" fill="${C.teal}"/><path d="M0.4 -73 L4.5 -73 L2.2 -54 L0.6 -60 Z" fill="${C.tealD}"/>` +
     `<path d="M-3.5 -73 L-7 -72 L-1.4 -54 Z" fill="${coatD}"/><rect x="-11" y="-48" width="6" height="5" fill="${coatD}"/><rect x="-10" y="-64" width="4" height="1.6" fill="${C.teal}"/>`;
   else s += `<rect x="-6" y="-66" width="12" height="9" fill="${coatD}"/><path d="M-12 -46 L14 -46 L14 -43 L-12 -43 Z" fill="${coatD}"/>`;
   if (L.vest) s += `<path d="M-12 -73 L-4 -73 L-5 -46 L-13.4 -46 Z M4 -73 L12 -73 L13.6 -46 L4.6 -46 Z" fill="${C.ochre}"/><path d="M-13 -56 L-5 -56 L-5 -53 L-13.2 -53 Z M4.6 -56 L13.4 -56 L13.6 -53 L4.6 -53 Z" fill="${C.cream}"/>`;
@@ -120,7 +146,7 @@ function front(L, o) {
   s += (o.mid || '');
   // Hals, Kopf, Ohr, Frisur, Gesicht (leicht geneigt beim Nicken)
   s += `<g transform="rotate(${f(o.nod || 0)} 0 -76)">`;
-  s += `<rect x="-3" y="-78" width="6" height="6" fill="${skD}"/><circle cx="1" cy="-88" r="13.5" fill="${sk}"/><ellipse cx="-8.5" cy="-87" rx="2.8" ry="3.8" fill="${skD}"/>`;
+  s += `${L.hood ? hoodBackF() : ''}<rect x="-3" y="-78" width="6" height="6" fill="${skD}"/><circle cx="1" cy="-88" r="13.5" fill="${sk}"/><ellipse cx="-8.5" cy="-87" rx="2.8" ry="3.8" fill="${skD}"/>`;
   if (hs === 'short') s += `<path d="M-13 -86 L-13.5 -95 L-8 -100.5 L1 -102.5 L9 -101 L14 -96 L14.5 -91 L10 -93.5 L4 -92.5 L-3 -94.5 L-6.5 -92 L-7 -85 L-11 -82 Z" fill="${hair}"/><path d="M-13 -86 L-13.5 -95 L-8 -100.5 L-8 -93 L-7 -85 L-11 -82 Z" fill="${hairD}"/>`;
   if (hs === 'bob' || hs === 'bun' || hs === 'pony') s += `<path d="M-13.5 -84 L-14 -95 L-8 -101 L1 -103 L9 -101.5 L14.5 -95.5 L15 -88 C11 -91 6 -93 1 -96 C-2 -93 -5 -92 -7 -91.5 L-7.5 -82 Z" fill="${hair}"/><path d="M-13.5 -84 L-14 -95 L-8 -101 L-8.5 -91 L-7.5 -82 Z" fill="${hairD}"/>`;
   if (L.ez) {
@@ -139,7 +165,10 @@ function front(L, o) {
   else s += `<ellipse cx="${f(5.4 + ex)}" cy="${-87.6 + ey}" rx="1.5" ry="2" fill="${ink}"/><ellipse cx="${f(12.2 + ex)}" cy="${-87.6 + ey}" rx="1.4" ry="2" fill="${ink}"/>`;
   if (L.specs) s += `<g transform="translate(0 ${f(-(o.specsUp || 0))})"><rect x="1.6" y="-91" width="7.4" height="6" rx="2" fill="none" stroke="${ink}" stroke-width="1.2"/><rect x="9.8" y="-91" width="5.6" height="6" rx="2" fill="none" stroke="${ink}" stroke-width="1.2"/></g>`;
   s += (L.ez ? '' : `<path d="M3 -92.5 L7.4 -93 M10 -93 L13.2 -92.5" stroke="${hairD}" stroke-width="1.1" stroke-linecap="round"/>`) + `<circle cx="2.6" cy="-82.6" r="2.2" fill="${C.coral}" opacity="0.4"/>`;
-  s += hatFront(L);
+  s += hatFront(L) + (L.hood ? hoodFrontF() : '');
+  if (L.ez && L.parka) s += `<path d="M-1 -78 L3 -71 L7 -78 Z" fill="#FFFFFF"/><path d="M-1 -76 L3 -73.5 L-1 -71 Z M7 -76 L3 -73.5 L7 -71 Z" fill="${C.coral}"/>` +   // Fliege über dem Kragen, Headset über der Kapuze
+    `<path d="M-10 -90 C-13 -117 16 -120 16.5 -97" fill="none" stroke="#3B4F63" stroke-width="2.2" stroke-linecap="round"/><rect x="-13.5" y="-93" width="6.5" height="9" rx="2.6" fill="#3B4F63"/>` +
+    `<path d="M-9 -84 C-6 -77 0 -75.5 4 -76.5" fill="none" stroke="#3B4F63" stroke-width="1.3" stroke-linecap="round"/><circle cx="4.5" cy="-76.5" r="1.7" fill="${C.coral}"/>`;
   if (L.ez) s += `<g transform="translate(8.6 -81) scale(1.12) rotate(${f(o.stache || 0)}) translate(-8.6 81)"><path d="M8.6 -83 C5.6 -83.6 2 -83 -0.4 -81.4 C-2.4 -80.4 -4 -81.4 -4.4 -83.4 C-5.6 -80 -2.6 -77 1 -77.6 C4 -78.2 6.6 -78.8 8.6 -78.8 Z" fill="${hair}"/>` +
     `<path d="M8.6 -83 C11.6 -83.6 14.6 -83 16.4 -83.8 C18.2 -84.4 18.8 -86.2 18 -87.6 C20.2 -84.8 18.6 -80.4 15 -79 C12.6 -78.4 10.4 -78.8 8.6 -78.8 Z" fill="${hair}"/>` +
     `<path d="M-0.4 -78.6 C3 -79.4 6 -79.8 8.6 -79.6 C11 -79.8 13.4 -79.4 15.6 -79.2 C13.4 -78.4 11 -78.6 8.6 -78.6 C6 -78.6 3.2 -78.2 -0.4 -77.6 Z" fill="${hairD}"/></g></g>`;
@@ -165,20 +194,24 @@ function backV(L, o) {
   s += (o.behind || '');
   // Arme vorn (nach links oben) liegen hinter dem Körper
   s += armTo(shF, hF, coatD, skD) + armTo(shN, hN, coat, sk);
-  const cl = L.overall ? -34 : -28;
+  const cl = L.parka ? -26 : L.overall ? -34 : -28;
   s += `<path d="M-12 -73 L12 -73 L14.5 ${cl} L-14.5 ${cl} Z" fill="${coat}"/><path d="M3 -73 L12 -73 L14.5 ${cl} L3.5 ${cl} Z" fill="${coatD}"/>`;
   s += `<path d="M-0.6 -70 L0.6 -70 L0.8 ${cl} L-0.8 ${cl} Z" fill="${coatD}"/>`;
+  if (L.parka) s += `<path d="M-14.8 ${cl - 3} L14.8 ${cl - 3} L14.5 ${cl} L-14.5 ${cl} Z" fill="${POLAR.fur}"/>`;
   if (L.overall) s += `<path d="M-12 -46 L14 -46 L14 -43 L-12 -43 Z" fill="${coatD}"/>`;
   if (L.vest) s += `<path d="M-12 -73 L12 -73 L13.6 -46 L-13.4 -46 Z" fill="${C.ochre}"/><path d="M-13 -58 L13.2 -58 L13.4 -54 L-13.2 -54 Z" fill="${C.cream}"/><path d="M1 -73 L12 -73 L13.6 -46 L1.5 -46 Z" fill="${C.ochreD}" opacity="0.5"/>`;
   // Schultern über den Armansätzen
   s += `<path d="M-12 -73 L-17.5 -70 L-16 -64 L-12 -66 Z" fill="${coat}"/><path d="M12 -73 L17.5 -70 L16 -64 L12 -66 Z" fill="${coatD}"/>`;
   s += `<rect x="-3" y="-78" width="6" height="6" fill="${skD}"/><circle cx="-1" cy="-88" r="13.5" fill="${sk}"/>`;
   s += `<ellipse cx="11.6" cy="-87" rx="2.6" ry="3.6" fill="${skD}"/><ellipse cx="-13.6" cy="-87" rx="2.2" ry="3.4" fill="${skD}"/>`;
-  if (hs === 'short') s += `<path d="M-14.9 -86 A13.9 13.9 0 0 1 12.9 -90 L12.4 -84 L6 -81 L-6 -81 L-12.4 -82 Z" fill="${hair}"/><path d="M2.2 -101.5 A13.9 13.9 0 0 1 12.9 -90 L12.4 -84 L6 -81 Z" fill="${hairD}"/>`;
-  if (hs === 'bob' || hs === 'bun' || hs === 'pony') s += `<path d="M-15.1 -86 A14.1 14.1 0 0 1 13.1 -90 L13.6 -74 L-15.6 -74 Z" fill="${hair}"/><path d="M3.2 -101.7 A14.1 14.1 0 0 1 13.1 -90 L13.6 -74 L6 -74 Z" fill="${hairD}"/>`;
+  if (!L.parka && hs === 'short') s += `<path d="M-14.9 -86 A13.9 13.9 0 0 1 12.9 -90 L12.4 -84 L6 -81 L-6 -81 L-12.4 -82 Z" fill="${hair}"/><path d="M2.2 -101.5 A13.9 13.9 0 0 1 12.9 -90 L12.4 -84 L6 -81 Z" fill="${hairD}"/>`;
+  if (!L.parka && (hs === 'bob' || hs === 'bun' || hs === 'pony')) s += `<path d="M-15.1 -86 A14.1 14.1 0 0 1 13.1 -90 L13.6 -74 L-15.6 -74 Z" fill="${hair}"/><path d="M3.2 -101.7 A14.1 14.1 0 0 1 13.1 -90 L13.6 -74 L6 -74 Z" fill="${hairD}"/>`;
   if (hs === 'bun' && !L.hat) s += `<circle cx="-1" cy="-103" r="6" fill="${hair}"/><circle cx="1" cy="-104" r="3.2" fill="${hairD}" opacity="0.6"/>`;
-  if (hs === 'pony') s += `<path d="M-2 -84 L4 -84 L5 -68 L1 -64 L-2 -70 Z" fill="${hair}"/><path d="M1.5 -84 L4 -84 L5 -68 L1 -64 Z" fill="${hairD}"/>`;
-  s += hatBack(L);
+  if (hs === 'pony' && !L.parka) s += `<path d="M-2 -84 L4 -84 L5 -68 L1 -64 L-2 -70 Z" fill="${hair}"/><path d="M1.5 -84 L4 -84 L5 -68 L1 -64 Z" fill="${hairD}"/>`;
+  // Prof. Noah von hinten im Winter: weiße Büschel schauen unter der Bommelmütze heraus
+  if (L.ez && L.parka) s += `<path d="M-12 -94 L-17 -92 L-18.5 -86 L-16 -85.5 L-17.5 -80 L-13 -82 L-11 -88 Z M10 -94 L15 -92 L16.5 -86 L14 -85.5 L15.5 -80 L11 -82 L9 -88 Z" fill="${hair}"/>` +
+    `<path d="M-12 -94 L-14 -88 L-11 -88 Z M10 -94 L12 -88 L9 -88 Z" fill="${hairD}"/>`;
+  s += hatBack(L) + (L.hood ? hoodBackV() : '');
   s += (o.after || '') + '</g>';
   return s;
 }
@@ -281,8 +314,20 @@ function qIdle(L, p) {
 const wrench = (h, a, mid) => `<g transform="translate(${f(h[0])} ${f(h[1])}) rotate(${f(a)})${mid ? ' translate(0 9)' : ''}"><rect x="-1.5" y="-14" width="3" height="17" fill="${C.metalL}"/><path d="M-4 -20 L4 -20 L4 -14 L1.5 -14 L1.5 -17 L-1.5 -17 L-1.5 -14 L-4 -14 Z" fill="${C.metalL}"/></g>`;
 
 // Kopfbedeckung (Tierpflegerin): sun = Sonnenhut, cap = Schirmmütze, scarf = Kopftuch; Farben hatC/hatD
+// altmodische Bommelmütze (Prof. Noah im Winter): Ringel rot/creme, Umschlag, großer Bommel, leicht schief
+const BOBBLE = { a: '#C9473A', b: '#F1E6D0', band: '#A8372C', pom: '#F1E6D0' };
+function bobble(back) {
+  const m = back ? -1 : 1, x = (v) => f(v * m - (back ? 2 : 0));
+  let s = `<path d="M${x(-14.5)} -95 C${x(-15)} -108 ${x(-6)} -114 ${x(3)} -114.5 C${x(11)} -114 ${x(16.5)} -108 ${x(16)} -95 Z" fill="${BOBBLE.a}"/>`;
+  for (const [y0, y1, w] of [[-100.5, -104, 15.6], [-107, -110, 12.5]])
+    s += `<path d="M${x(-w + 0.5)} ${y0} L${x(w + 1)} ${y0} L${x(w)} ${y1} L${x(-w + 1.5)} ${y1} Z" fill="${BOBBLE.b}"/>`;
+  s += `<path d="M${x(-16)} -98 L${x(17)} -98 L${x(17)} -92.5 L${x(-16)} -92.5 Z" fill="${BOBBLE.band}"/>`;
+  s += [-12, -7, -2, 3, 8, 13].map((v) => `<path d="M${x(v)} -97.5 L${x(v)} -93" stroke="${BOBBLE.a}" stroke-width="1.1"/>`).join('');
+  return s + `<circle cx="${x(5)}" cy="-118" r="6.2" fill="${BOBBLE.pom}"/><circle cx="${x(6.5)}" cy="-119.5" r="2.4" fill="#FFFFFF" opacity="0.6"/>`;
+}
 function hatFront(L) {
   const c = L.hatC, d = L.hatD;
+  if (L.hat === 'bobble') return bobble(false);
   if (L.hat === 'sun') return `<path d="M-12 -97 L-9.5 -108 L11.5 -108 L14 -97 Z" fill="${c}"/><path d="M4 -108 L11.5 -108 L14 -97 L5 -97 Z" fill="${d}"/><rect x="-11.4" y="-100.6" width="24.8" height="3.2" fill="${L.hatBand || d}"/>` +
     `<path d="M-23 -97.5 L26 -97.5 L21 -93 L-19 -93 Z" fill="${c}"/><path d="M-23 -97.5 L26 -97.5 L25 -96 L-22 -96 Z" fill="${d}"/>`;
   if (L.hat === 'cap') return `<path d="M-13.6 -91 C-14 -103 -4 -106 3 -105.6 C10 -105 14.6 -100 15 -93 Z" fill="${c}"/><path d="M-13.6 -91 C-14 -99 -11 -103 -6 -104.6 L-7 -91 Z" fill="${d}"/>` +
@@ -294,6 +339,7 @@ function hatFront(L) {
 }
 function hatBack(L) {
   const c = L.hatC, d = L.hatD;
+  if (L.hat === 'bobble') return bobble(true);
   if (L.hat === 'sun') return `<path d="M-14 -97 L-11.5 -108 L9.5 -108 L12 -97 Z" fill="${c}"/><path d="M2 -108 L9.5 -108 L12 -97 L3 -97 Z" fill="${d}"/><rect x="-13.4" y="-100.6" width="24.8" height="3.2" fill="${L.hatBand || d}"/>` +
     `<path d="M-26 -97.5 L23 -97.5 L19 -93 L-21 -93 Z" fill="${c}"/><path d="M4 -97.5 L23 -97.5 L19 -93 L4 -93 Z" fill="${d}"/>`;
   if (L.hat === 'cap') return `<path d="M-15 -92 C-15 -103 -6 -106 0 -105.6 C7 -105 13 -101 13.4 -92 Z" fill="${c}"/><path d="M3 -105 C9 -104 13 -100 13.4 -92 L4 -92 Z" fill="${d}"/>` +
@@ -317,6 +363,6 @@ anims.feedBack = (L, p) => {
 anims.bucketIdle = (L, p) => front(L, { bob: -0.6 * (0.5 + 0.5 * breath(p)), roll: 0.7 * Math.sin(TAU * p + 1),
   hands: { near: [-15, -44], far: [16, -46] }, after: (h) => bucket(h), blink: p >= 0.5 && p < 0.56 });
 
-function draw(look, anim, p) { return anims[anim]({ ...LOOKS[look], id: look }, p); }
+function draw(look, anim, p) { const L = { ...LOOKS[look], id: look }; return anims[anim](WINTER.on ? winterOf(L) : L, p); }
 
-module.exports = { LOOKS, front, backV, bucket, anims, RLOOKS: Object.keys(RLOOKS), draw, TRAVEL, CELL: { CW: 96, CH: 130, FX: 48, FY: 118 } };
+module.exports = { WINTER, POLAR, LOOKS, front, backV, bucket, anims, RLOOKS: Object.keys(RLOOKS), draw, TRAVEL, CELL: { CW: 96, CH: 130, FX: 48, FY: 118 } };

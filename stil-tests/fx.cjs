@@ -131,6 +131,17 @@ function fruit(p) {
     <path d="M0.6 -14 C3 -17 6 -16 7 -14 C4.5 -13.4 2.5 -13.4 0.6 -14 Z" fill="${LEAF}"/>`;
 }
 
+// Grasbüschel am Boden (Futter in der Steppe, plan.md 6d.1; Ursprung = Bodenpunkt): 0 ganz, 1 und 2 abgerupft, 3 nur noch Stoppeln
+const STRAW = '#D9C27A', STRAW_L = '#EAD898', STRAW_D = '#B49A52', STRAW_G = '#9DAE5E', BAND = '#B5523B';
+function grass(p) {
+  const k = Math.round(p * 4), sh = `<ellipse cx="0" cy="0" rx="${8 - k}" ry="2.6" fill="${C.ink}" opacity="0.16"/>`;
+  const hs = [1, 0.7, 0.42, 0.16][Math.min(3, k)];
+  const blade = (x, lean, h, col) => `<path d="M${x - 1.3} 0 L${x + 1.3} 0 L${x + lean} ${-h} Z" fill="${col}"/>`;
+  let b = '';
+  [[-4.5, -5, 12, STRAW_D], [-2.5, -2.5, 15, STRAW], [0, 0.5, 17, STRAW_L], [2.5, 3, 15, STRAW], [4.5, 5.5, 12, STRAW_G], [-1, -1, 13, STRAW_G], [1.5, 2, 13, STRAW_D]]
+    .forEach(([x, l, h, c]) => { b += blade(x, l * hs, h * hs, c); });
+  return sh + b + (k < 3 ? `<path d="M-3.6 ${-4.5} L3.8 ${-4.5} L3.4 ${-2.6} L-3.2 ${-2.6} Z" fill="${BAND}"/>` : '');
+}
 // Farbe jeder Art für Rufbögen, Note „Ruf gespeichert“ und den Punkt im Aufnahme-Ring
 const SOUND_TORT = '#7A6448';
 const SOUND_SKINK = '#8B6238';
@@ -138,6 +149,8 @@ const SOUND_BAT = '#A8743E';
 const SOUND_RAIL = '#B5523B';
 const SOUND_LEMUR = '#D98A2B';
 const SOUND_HIPPO = '#B5707E';
+const SOUND_RHINO = '#7C7A3A';     // Wollnashorn (Oliv: Lila und Brauntöne sind schon vergeben)
+const SOUND_MAMMOTH = '#3F86A8';   // Mammut (Eisblau: Brauntöne sind schon vergeben)
 const SOUND_PARROT = '#8E5BA6';   // Breitschnabelpapagei (lila: grau-blau und rot sind schon vergeben)
 const fx = {
   arcsBlue: arcsOf(SOUND_BLUE), arcsTeal: arcsOf(SOUND_TEAL), rings,
@@ -150,6 +163,8 @@ const fx = {
   arcsLemur: arcsOf(SOUND_LEMUR), noteLemur: noteOf(SOUND_LEMUR, false), progressLemur: progressOf(SOUND_LEMUR),
   arcsHippo: arcsOf(SOUND_HIPPO), noteHippo: noteOf(SOUND_HIPPO, false), progressHippo: progressOf(SOUND_HIPPO),
   arcsParrot: arcsOf(SOUND_PARROT), noteParrot: noteOf(SOUND_PARROT, false), progressParrot: progressOf(SOUND_PARROT),
+  arcsMammoth: arcsOf(SOUND_MAMMOTH), noteMammoth: noteOf(SOUND_MAMMOTH, false), progressMammoth: progressOf(SOUND_MAMMOTH),
+  arcsRhino: arcsOf(SOUND_RHINO), noteRhino: noteOf(SOUND_RHINO, false), progressRhino: progressOf(SOUND_RHINO),
 };
 // Futterblase über einem Tier, das Futter entdeckt hat (Dodo, Makak): helle Sprechblase mit Frucht, Spitze unten links
 function bubbleFood() {
@@ -160,6 +175,9 @@ function bubbleFood() {
     <g transform="translate(18 -13) scale(0.95)">${fruit(0).replace(/<ellipse[^>]*\/>/, '')}</g>`;
 }
 fx.bubbleFood = bubbleFood;
+fx.grassFood = grass;
+// Futterblase mit Gras (Steppe)
+fx.bubbleGrass = () => bubbleFood().replace(/<g transform="translate\(18 -13\) scale\(0.95\)">[\s\S]*<\/g>$/, `<g transform="translate(18 -12) scale(0.95)">${grass(0).replace(/<ellipse[^>]*\/>/, '')}</g>`);
 // Staunblase (Dodo wundert sich über die Ralle): dieselbe Blase mit einem kantigen Fragezeichen
 function bubbleWonder() {
   return `<path d="M3 -8 L-1 -1 L9 -8 Z" fill="#2E7C74" opacity="0.55" transform="translate(2 2)"/>
@@ -192,6 +210,9 @@ const CELLS = {
   progressLemur: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsLemur: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteLemur: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressHippo: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsHippo: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteHippo: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressParrot: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsParrot: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteParrot: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  progressMammoth: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsMammoth: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteMammoth: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  progressRhino: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsRhino: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteRhino: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  grassFood: { CW: 20, CH: 22, FX: 10, FY: 19 }, bubbleGrass: { CW: 40, CH: 38, FX: 4, FY: 35 },
   liftBack: { CW: 150, CH: 480, FX: 75, FY: 445 }, liftFront: { CW: 150, CH: 480, FX: 75, FY: 445 },
   liftShadow: { CW: 150, CH: 72, FX: 75, FY: 36 }, liftRamp: { CW: 160, CH: 110, FX: 85, FY: 50 },
 };

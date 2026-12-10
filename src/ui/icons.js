@@ -86,6 +86,15 @@ export const ICONS = {
   bonusCalm: svg(`<path d="M20 34 L6 20 C2 15 4 7 11 7 C15 7 18 9.5 20 13 C22 9.5 25 7 29 7 C36 7 38 15 34 20 Z" fill="#E9876D"/>
     <path d="M20 34 L6 20 C2 15 4 7 11 7 C9 10 8.5 15 12 19 L22 32 Z" fill="#F2A285"/>
     <path d="M5 21 L14 21 L17 16 L21 25 L24 21 L35 21" fill="none" stroke="#FFF7EA" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`),
+  // Köder: Frucht auf einem Blatt, darum türkise Duftwellen
+  bonusLure: svg(`<path d="M8 13 Q4 20 8 27 M32 13 Q36 20 32 27" fill="none" stroke="#8FD3CC" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M10 31 C13 24 22 23 30 27 C24 33 15 34 10 31 Z" fill="#4FAE5E"/><path d="M12 30.5 C17 28 23 27.5 28 27.5" stroke="#3A8A48" stroke-width="1.4" fill="none"/>
+    <circle cx="20" cy="18" r="7.5" fill="#E9876D"/><path d="M12.5 18 A7.5 7.5 0 0 1 20 10.5 C16.5 13 15.5 16 16.3 21.5 C14 21 12.5 19.8 12.5 18 Z" fill="#F2A285"/>
+    <path d="M20 10.5 L22 7" stroke="#2C3A44" stroke-width="1.4" stroke-linecap="round"/>`),
+  // Funkenfang: Energie-Kristall mit Funken drumherum
+  bonusSparks: svg(`<path d="M20 9 L30 15 L30 28 L20 34 L10 28 L10 15 Z" fill="#E8B84E"/><path d="M20 9 L30 15 L30 28 L20 34 Z" fill="#C89436"/>
+    <path d="M15 16 L20 13 L20 18 Z" fill="#F7E2A6"/>
+    <path d="M5 6 L6.5 9.5 L10 11 L6.5 12.5 L5 16 L3.5 12.5 L0 11 L3.5 9.5 Z M35 4 L36.2 6.8 L39 8 L36.2 9.2 L35 12 L33.8 9.2 L31 8 L33.8 6.8 Z M34 27 L35 29.5 L37.5 30.5 L35 31.5 L34 34 L33 31.5 L30.5 30.5 L33 29.5 Z" fill="#3E9E9A"/>`),
   // Versorgungskapsel am Fallschirm (Hinweis am Bildschirmrand)
   drop: svg(`<path d="M4 15 C6 6 13 2 20 2 C27 2 34 6 36 15 Z" fill="#E9876D"/><path d="M20 2 C24 4 26 9 26 15 L14 15 C14 9 16 4 20 2 Z" fill="#FBF3E4"/>
     <path d="M5 15 L15 27 M35 15 L25 27 M14 15 L17 27 M26 15 L23 27" stroke="#7E8B95" stroke-width="1.2"/>

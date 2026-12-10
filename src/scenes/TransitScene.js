@@ -9,7 +9,8 @@
 // tools/build-art.cjs. Alles liegt in einem gedachten Bild von 1600 × 900 (Container root, Maßstab u); breitere Bildschirme
 // sehen links und rechts mehr. Antippen oder eine Taste überspringt. data.next = [Szene, Daten].
 import Phaser from 'phaser';
-import { SKY, mix } from './JumpScene.js';
+import { SKY, mix, pastSky } from './JumpScene.js';
+import { isWinter } from '../collection.js';
 import { preloadSounds, loadBigSounds, Loop } from '../sound.js';
 import { bakeLayer, frontCloud, cloudShade, cloudLight } from '../bake.js';
 
@@ -36,19 +37,22 @@ export class TransitScene extends Phaser.Scene {
     this.mode = ['undock', 'dock', 'lower'].includes(data.mode) ? data.mode : 'undock';
     this.next = data.next;
     this.isle = data.isle || null;
-    this.endling = data.endling || null;   // Endling an Bord: schaut beim Anlegen aus dem Schiff (nur der Elefantenvogel hat ein Bild)
+    this.endling = data.endling || null;
+    // Eiszeit: Ivy auf der Plattform im Anorak (auch am Berg: sie ist schon für die Reise angezogen), kalte Farben, unten die Karte im Nebel
+    this.winter = isWinter();
+    this.liftKey = this.winter ? 'ark-lift-ivyw' : 'ark-lift-ivy';   // Endling an Bord: schaut beim Anlegen aus dem Schiff (nur der Elefantenvogel hat ein Bild)
     this.t = 0; this.done = false;
     this.rail = null; this.cloudFront = null;   // Phaser behält das Szenen-Objekt: Reste vom letzten Mal vergessen
   }
   preload() {
     preloadSounds(this);
     if (this.endling === 'elephantbird' && !this.textures.exists('ark-ebird')) this.load.svg('ark-ebird', 'art/ark-ebird.svg', { scale: 2 });
-    for (const k of ['ark-hull', 'ark-lift-ivy']) if (!this.textures.exists(k)) this.load.svg(k, `art/${k}.svg`, { scale: 2 });
+    for (const k of ['ark-hull', this.liftKey]) if (!this.textures.exists(k)) this.load.svg(k, `art/${k}.svg`, { scale: 2 });
     if (this.isle && !this.textures.exists(`view-${this.isle}`)) this.load.image(`view-${this.isle}`, `art/view-${this.isle}.png`);   // sonst schon im Wolkenloch geladen
   }
   create() {
     const past = this.mode === 'lower';
-    this.pal = past ? SKY.past : SKY.now;
+    this.pal = past ? pastSky() : SKY.now;
     this.camY = 0;
     this.u = Math.min(this.scale.width / 1600, this.scale.height / 900);   // schon hier: die festen Teile werden passend gebacken
     this.root = this.add.container(0, 0);
@@ -58,7 +62,7 @@ export class TransitScene extends Phaser.Scene {
     // Arche, Seile, Plattform (beim Berg steht das Geländer des Vorsprungs davor)
     this.ark = this.add.image(0, 0, 'ark-hull');
     this.ropes = this.add.graphics();
-    this.lift = this.add.image(0, 0, 'ark-lift-ivy');
+    this.lift = this.add.image(0, 0, this.liftKey);
     this.root.add([this.ark, this.ropes, this.lift]);
     // Kopf und Hals ragen am Bug über die Reling (Bild im Ausschnitt des Rumpfs, Drehpunkt am Schnitt, EB_ARK in tools/build-art.cjs)
     this.bird = this.endling === 'elephantbird' ? this.add.image(0, 0, 'ark-ebird').setOrigin(EB[0], EB[1]) : null;
@@ -163,13 +167,15 @@ export class TransitScene extends Phaser.Scene {
 
   // ---------- Über der Insel: Wolkenmeer, darunter Meer und die gewählte Insel ----------
   buildIsland() {
-    const g = this.add.graphics(), P = SKY.past, back = [g];
+    const g = this.add.graphics(), P = this.pal, back = [g];
+    // Eiszeit: kein Meer, unten Nebel im Ton der Karte (das Kartenbild hat ihn als Hintergrund)
+    const [sea1, sea2] = this.winter ? [0xE1E8EC, 0xE9EDEE] : [0x9FD8D0, 0x3A968F];
     // unter den Wolken: dunstig, dann Meer
     // (das Inselbild hat genau dieses Meer als Hintergrund, 0x3A968F: ab seiner Oberkante muss es schon so sein)
-    g.fillGradientStyle(P.bot, P.bot, 0x9FD8D0, 0x9FD8D0, 1).fillRect(-1000, 860, 3600, 120);
-    g.fillGradientStyle(0x9FD8D0, 0x9FD8D0, 0x3A968F, 0x3A968F, 1).fillRect(-1000, 979, 3600, 200);
-    g.fillStyle(0x3A968F, 1).fillRect(-1000, 1178, 3600, 1400);
-    for (let i = 0; i < 40; i++) g.fillStyle(0xFFFFFF, 0.18).fillRect(-900 + ((i * 397) % 3400), 1250 + ((i * 131) % 700), 30 + (i % 3) * 16, 3);   // Glitzern
+    g.fillGradientStyle(P.bot, P.bot, sea1, sea1, 1).fillRect(-1000, 860, 3600, 120);
+    g.fillGradientStyle(sea1, sea1, sea2, sea2, 1).fillRect(-1000, 979, 3600, 200);
+    g.fillStyle(sea2, 1).fillRect(-1000, 1178, 3600, 1400);
+    if (!this.winter) for (let i = 0; i < 40; i++) g.fillStyle(0xFFFFFF, 0.18).fillRect(-900 + ((i * 397) % 3400), 1250 + ((i * 131) % 700), 30 + (i % 3) * 16, 3);   // Glitzern
     const key = this.isle && `view-${this.isle}`;
     if (key && this.textures.exists(key)) {
       const img = this.add.image(800, 1560, key), w = 1000;

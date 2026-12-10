@@ -11,6 +11,7 @@ const { DEFS, shadow } = require('./chars.cjs');
 const girl = require('./girl.cjs');
 const { person, profEZ } = require('./zuflucht-berg.cjs');
 const ARK = require('./arche-varianten.cjs');
+const WORKER = require('./worker.cjs');
 const FIG = { dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), hippo: require('./hippo.cjs'), lemur: require('./lemur.cjs'),
   skink: require('./skink.cjs'), rail: require('./rail.cjs'), flyingfox: require('./flyingfox.cjs'), parrot: require('./parrot.cjs') };
 
@@ -29,13 +30,14 @@ const C = { ...ARK.C, straw: '#E3C677', strawD: '#C9A955', lamp: '#FFD99A', sea:
 const W = { a: '#9A6E46', b: '#8C6440', c: '#A47A50', rib: '#6F4E31', ribL: '#7E5A39', cut: '#3E2B1C', floorA: '#B88A5C', floorB: '#AB7E52', floorL: '#C49668' };
 
 // Szene: nach Fußpunkt sortiert. meta fürs Spiel (wie in zuflucht-berg.cjs): foot (Kachel-Rechteck [x0,y0,x1,y1] oder
-// { c, r }: dort kann Ivy nicht hin), decal (flach, kommt ins Hintergrundbild), skip (nur im Vorschaubild), npc, tag
+// { c, r }: dort kann Ivy nicht hin), decal (flach, kommt ins Hintergrundbild), skip (nur im Vorschaubild), npc, tag,
+// cond (nur unter dieser Bedingung im Spiel, z. B. { winter: true }), alt (nicht im Vorschaubild: zweite Fassung desselben Dings)
 const SKIP = { skip: true };
 const scene = () => { const objs = []; return {
   put: (tx, ty, svg, flip = false, s = 1, meta = {}) => { const [x, y] = P(tx, ty); objs.push({ y, svg: `<g transform="translate(${f(x)} ${f(y)}) scale(${flip ? -s : s} ${s})">${svg}</g>`, foot: { c: [tx, ty], r: 0.3 }, ...meta }); },
   abs: (tx, ty, svg, meta = {}) => { const [, y] = P(tx, ty); objs.push({ y, svg, foot: null, ...meta }); },
-  svg: () => objs.slice().sort((a, b) => a.y - b.y).map((o) => o.svg).join('\n'),
-  items: () => objs.filter((o) => !o.skip).map((o) => ({ svg: o.svg, y: o.y, foot: o.foot || null, decal: !!o.decal, npc: !!o.npc, cond: null, tag: o.tag || null })) }; };
+  svg: () => objs.filter((o) => !o.alt).sort((a, b) => a.y - b.y).map((o) => o.svg).join('\n'),
+  items: () => objs.filter((o) => !o.skip).map((o) => ({ svg: o.svg, y: o.y, foot: o.foot || null, decal: !!o.decal, npc: !!o.npc, cond: o.cond || null, tag: o.tag || null })) }; };
 const finish = (name, VB, bg, body, title, defs = '') => {
   const [x, y, w, h] = VB;
   const label = `<g transform="translate(${x + 18} ${y + 18})"><rect width="${title.length * 8.4 + 30}" height="28" fill="${C.cream}"/><text x="12" y="20" font-family="Bahnschrift, Barlow, sans-serif" font-size="16" fill="${C.ink}">${title}</text></g>`;
@@ -144,8 +146,11 @@ const unterdeck = (draw = true) => {
   S.abs(12.01, 2.01, (() => { const [x, y] = P(11.75, 1.75, 76); return `<g transform="translate(${x} ${y}) scale(0.9)">${rare(FIG.lemur, 'S1', 'sun')}</g>`; })(), SKIP);
   // (warmer Stein mit Wärmelampe vor der Treppe entfernt, Andre 7. Dezember 2026: stand im Weg)
   // Treppe nach oben aufs Deck (hinten rechts), Licht fällt herein
-  S.abs(14.6, 2.6, (() => { let o = poly([P(12.6, 0, WH), P(14.8, 0, WH), P(14.8, 2.4, 0), P(12.6, 2.4, 0)], C.cream, ' opacity="0.13"');
-    for (let k = 0; k < 9; k++) { const y = 2.4 - k * 0.26, z = k * 19; o += box(13.0, y - 0.26, 1.6, 0.26, z, 19, W.floorL, W.c, W.rib); } return o; })(), { decal: true });   // im Spiel hinten im Bild (Ivy kommt nicht dahinter)
+  // Lichtschein bleibt hinten im Bild; die Stufen sind ein Möbel mit Grundfläche: Ivy kann hinten an der Wand links neben
+  // die Treppe laufen und steht dann dahinter (Andre 10. Dezember 2026: wurde vor der Treppe gezeichnet)
+  S.abs(14.8, 2.4, poly([P(12.6, 0, WH), P(14.8, 0, WH), P(14.8, 2.4, 0), P(12.6, 2.4, 0)], C.cream, ' opacity="0.13"'), { decal: true });
+  S.abs(14.6, 2.4, (() => { let o = '';
+    for (let k = 0; k < 9; k++) { const y = 2.4 - k * 0.26, z = k * 19; o += box(13.0, y - 0.26, 1.6, 0.26, z, 19, W.floorL, W.c, W.rib); } return o; })(), { foot: [13.0, 0.06, 14.6, 2.4] });
   // Futtersäcke, Wassertrog, Kisten
   S.abs(5.2, 9.4, box(3.6, 8.6, 1.6, 0.8, 0, 14, '#7BC4D6', W.c, W.rib) + poly([P(3.75, 8.75, 14), P(5.05, 8.75, 14), P(5.05, 9.25, 14), P(3.75, 9.25, 14)], '#5FB0C4'), { foot: [3.6, 8.6, 5.2, 9.4] });
   for (const [x, y] of [[13.2, 8.4], [13.9, 7.6]]) S.put(x, y, `${shadow(16)}<path d="M-12 0 L-14 -22 L-6 -28 L8 -28 L14 -22 L12 0 Z" fill="#D8C79F"/><path d="M2 -28 L8 -28 L14 -22 L12 0 L2 0 Z" fill="#BFAE88"/><rect x="-8" y="-18" width="12" height="7" fill="${C.coral}" opacity="0.7"/>`, false, 1, { foot: { c: [x, y], r: 0.4 } });
@@ -282,7 +287,11 @@ const reling = (open, draw = true) => {
     [13.7, 14.6].map((u) => poly([P(u, 6.0, 26), P(u + 0.7, 6.0, 26), P(u + 0.7, 6.0, 46), P(u, 6.0, 46)], C.glass)).join('') +
     poly([P(15.6, 3.6, 26), P(15.6, 5.6, 26), P(15.6, 5.6, 46), P(15.6, 3.6, 46)], C.glass) + line(P(14.4, 4.2, 56), P(14.4, 4.2, 96), C.metalD, 2) + `<circle cx="${P(14.4, 4.2, 96)[0]}" cy="${P(14.4, 4.2, 96)[1]}" r="3" fill="${C.coral}"/>`, { foot: [13.3, 3.1, 15.7, 6.1] });
   S.abs(16.9, 5.0, box(16.3, 4.4, 0.6, 0.6, 0, 26, W.floorL, W.c, W.rib) + (() => { const [x, y] = P(16.6, 4.7, 26); return `<g transform="translate(${x} ${y - 30})"><circle r="16" fill="none" stroke="${W.rib}" stroke-width="3"/>${[0, 1, 2, 3].map((k) => line([Math.cos(k * 0.785) * 22, Math.sin(k * 0.785) * 22], [-Math.cos(k * 0.785) * 22, -Math.sin(k * 0.785) * 22], W.rib, 2.4)).join('')}<circle r="4" fill="${C.ochreD}"/></g>`; })(), { foot: [16.2, 4.3, 17.0, 5.1] });
-  S.put(16.0, 5.6, profEZ(), false, 0.82, { npc: true, foot: { c: [16.0, 5.6], r: 0.35 } });
+  S.put(16.0, 5.6, profEZ(), false, 0.82, { npc: true, foot: { c: [16.0, 5.6], r: 0.35 }, cond: { winter: false } });
+  // im Eis (plan.md 6d.6): Anorak und Bommelmütze, dieselbe Figur wie in stil-tests/worker.cjs
+  WORKER.WINTER.on = true;
+  S.put(16.0, 5.6, WORKER.draw('ez', 'idle', 0), false, 0.82, { npc: true, foot: { c: [16.0, 5.6], r: 0.35 }, cond: { winter: true }, alt: true });
+  WORKER.WINTER.on = false;
   // Ivy an der Reling oben rechts, von hinten, schaut hinunter; Fernrohr daneben
   S.put(11.8, 0.7, girl.idleBack(0), false, 1, SKIP);
   S.abs(10.2, 0.9, line(P(10, 0.8, 0), P(9.8, 0.6, 40), C.metalD, 2) + line(P(10.3, 0.9, 0), P(9.8, 0.6, 40), C.metalD, 2) + line(P(9.7, 1.0, 0), P(9.8, 0.6, 40), C.metalD, 2) +
@@ -334,7 +343,8 @@ const reling = (open, draw = true) => {
   const walkPoly = [[-3.45, 1.75], [-2.55, 0.5], [14.8, 0.5], [19.2, 4.5], [14.8, 8.5], [-2.55, 8.5], [-3.45, 7.25]];
   return { id: 'deck', sky: '#D6E1EA', clouds: cd.svg, bg: ship, room: S.items(), front: railFront + ropesFront,
     walk: { polys: [walkPoly], holes: [] },
-    doors: [{ id: 'hold', to: 'hold', zone: [10.3, 4.7, 11.1, 5.5], spawn: [10.7, 6.5], label: { at: [10.7, 5.1], z: 62 } }],
+    doors: [{ id: 'hold', to: 'hold', zone: [10.3, 4.7, 11.1, 5.5], spawn: [9.0, 5.1], away: true,   // nordwestlich der Luke, Blick zur Reling (Andre 10. Dezember 2026: kam südlich heraus und lief gleich wieder hinunter)
+      label: { at: [10.7, 5.1], z: 62 } }],
     spots: [{ tag: 'rail', at: [12.0, 1.0], r: 1.6, label: 'actRoute', icon: 'scanner', sign: { key: 'lblRoute', at: [12.4, 0.0], z: 74 } },
       { tag: 'core', at: [7.0, 1.9], r: 1.5, label: 'actCore', icon: 'amber', sign: { key: 'lblCore', at: [6.4, 1.3], z: 100 } },
       { tag: 'crew', at: [7.4, 7.9], r: 1.4, label: 'actCrew', sign: { key: 'lblCrew', at: [7.2, 7.9], z: 46 } }],

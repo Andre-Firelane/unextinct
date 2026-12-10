@@ -1,0 +1,444 @@
+// Mammutherde (plan.md 6d.2, 6d.3): drei Mammuts grasen beisammen, eine Mutter hat ihr Kalb dabei.
+// - Läuft Ivy in die Herde (SEE), bilden sie den Kreis: Stoßzähne nach außen, das Kalb in der Mitte, eins trompetet
+//   (Krach mit großer Reichweite). Solange ist keins zu holen; ein Ring über dem „!“ zeigt, wie lange noch. Er läuft nur ab,
+//   wenn Ivy Abstand hält. Das kostet nur Zeit (Alarmbereitschaft, 6d.3).
+// - Kommt Ivy einem Mammut im Kreis trotzdem zu nah (FLEE), zieht die Herde weiter, zu einem anderen Platz: kein sanfter Fang mehr.
+// - Futterspur (Gras): Ein Mammut riecht Gras aus großem Abstand (SMELL), geht hin und rupft es mit dem Rüssel schon von
+//   weitem (REACH), die Portionen dürfen also weit auseinanderliegen. Frisst es weit genug von den anderen (APART), ist es bereit.
+//   Ohne weiteres Gras geht es zur Herde zurück.
+// - Ist es die Mutter, läuft ihr Junges immer hinterher und kommt beim Fang mit (Bonus, zählt nicht zu den nötigen Tieren).
+import { radio } from './ui/radio.js';
+import { t } from './text.js';
+import { tellOnce } from './told.js';
+import { callAt, stepAt } from './sound.js';
+
+const HERD_R = 95;          // so weit um die Herdenmitte grasen sie
+const SEE = 150;            // so nah an einem Mammut der Herde, und sie bilden den Kreis
+const RING_R = 62;          // Radius des Kreises
+const CIRCLE_T = 9;         // so lange stehen sie im Kreis (läuft nur ab, solange Ivy Abstand hält)
+const CALM_GAP = 40;        // Abstand: weiter als SEE + so viel
+const FLEE = 92;            // so nah an einem Mammut im Kreis: die Herde zieht weiter
+const TRUMPET_R = 420;      // Hörweite des Trompetens
+const SMELL = 210;          // so weit riecht ein Mammut Gras
+const REACH = 100;          // so weit vor dem Fußpunkt greift der Rüssel ins Gras (Zeichen-Einheiten)
+const EAT = 3;              // so lange frisst es an einem Büschel (Andre: 6 war zu lang)
+const EAT_LAST = 6;         // das letzte Mammut der Herde frisst länger: Zeit zum Einsammeln
+const APART = 240;          // so weit weg von den anderen frisst es allein: bereit
+const PAD = 14;             // Abstand zu Findlingen, Wasser und Rand (der Körper ist breit)
+const WALK = 18, FOOD_V = 34, CIRCLE_V = 42, FLEE_V = 58, CALF_V = 64;   // FOOD_V: zum Gras zügig (Andre: sonst dauert es zu lange)
+const GRAZE = [6, 12], STAND = [2, 4], CALL = [18, 30], FOG_CALL = [6, 10];
+// Stampfen und Beben: immer nur vom Mammut, das Ivy am nächsten ist und läuft (nie mehrere übereinander), zwei Tritte je
+// Schrittfolge; das Beben ist ein ganz leichtes Wackeln der Kamera und beginnt erst, wenn das letzte vorbei ist
+const THUD_R = 520;          // so weit hört man es
+const SHAKE_R = 300;         // so weit spürt man es
+const SHAKE = 0.00027;       // Stärke ganz nah (Anteil der Bildgröße; Andre: nur ganz subtil, erst 0.0016, dann 0.00053 zu stark)
+const SHAKE_MS = 130;
+const THUD_GAP = 0.28;       // höchstens so oft (Sekunden)
+const rnd = ([a, b]) => a + Math.random() * (b - a);
+const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+
+export class Herds {
+  // k: { CS, ALERT_T, smellK, calmK, FPS, travelCalf }
+  constructor(scene, k) {
+    this.s = scene; this.k = k;
+    this.list = [];
+    const byId = new Map();
+    for (const a of scene.animals) {
+      if (a.sp !== 'mammoth' || a.calf) continue;
+      const id = a.herd || 0;
+      if (!byId.has(id)) byId.set(id, { c: { ...(a.herdC || a) }, members: [], mode: 'calm', left: 0, callT: rnd([4, 10]) });
+      const h = byId.get(id);
+      h.members.push(a);
+      a.herdRef = h; a.mode = 'graze'; a.modeT = 0; a.modeFor = rnd(GRAZE) * (0.4 + 0.6 * Math.random());
+    }
+    this.list = [...byId.values()];
+  }
+
+  // Kalb anlegen (Szene ruft das nach dem Anlegen der Tiere auf; make baut ein Tier wie die anderen)
+  addCalves(make) {
+    for (const h of this.list) {
+      const m = h.members.find((a) => a.mother);
+      if (!m) continue;
+      const c = make(m);
+      c.calf = true; c.mother = m; c.extra = true; c.bonus = true; c.herdRef = h; c.mode = 'tag';
+      m.calfOf = c;
+    }
+  }
+
+  inHerd(a) { return a.state === 'wild' && !a.calf && !this.lured(a); }
+  // von der Futterspur weggelockt (und nicht mehr nah bei der Herde)
+  lured(a) { return (a.mode === 'goto' || a.mode === 'eat' || a.mode === 'return') && this.apart(a); }
+  // allein: kein anderes erwachsenes Mammut der Herde ist mehr wild (das Kalb zählt nicht). Das letzte muss man nicht
+  // weglocken: Gras hinlegen, und solange es frisst, kann man es einsammeln (Andre, 10. Dezember 2026)
+  alone(a) { return !a.herdRef.members.some((b) => b !== a && b.state === 'wild'); }
+  apart(a) {
+    if (this.alone(a)) return true;
+    const others = a.herdRef.members.filter((b) => b !== a && b.state === 'wild' && !(b.mode === 'goto' || b.mode === 'eat' || b.mode === 'return'));
+    if (!others.length) return dist(a, a.herdRef.c) > APART;
+    return others.every((b) => dist(a, b) > APART);
+  }
+  ready(a) { return !a.calf && a.mode === 'eat' && a.herdRef.mode === 'calm' && this.apart(a); }
+
+  seeR() {
+    const s = this.s;
+    let r = SEE * s.seeK();
+    if (s.isQuiet()) r *= 0.6;
+    if (s.isNight) r *= 1.25;   // nachts hören sie Ivy früher (plan.md 6d.5)
+    return r;
+  }
+
+  update(dt) {
+    const s = this.s, g = s.girl, playing = s.phase === 'play';
+    for (const h of this.list) {
+      const wild = h.members.filter((a) => a.state === 'wild');
+      if (!wild.length && !(h.members.some((a) => a.calfOf && a.calfOf.state === 'wild'))) continue;
+      // erstes Treffen: Noah erklärt die Herde (und den Futterbeutel)
+      if (playing && !s.told.mammoth && wild.some((a) => dist(g, a) < 430)) {
+        s.told.mammoth = true;
+        radio(t('mammothIntro'), null, () => wild.some((a) => a.state === 'wild'));
+        if (s.belt.held !== 'food') s.belt.hint(true);
+      }
+      const near = wild.filter((a) => this.inHerd(a));
+      if (h.mode === 'calm') {
+        // Ivy läuft in die Herde: Kreis
+        const busy = s.seq && near.includes(s.seq.a);
+        if (playing && !busy && near.some((a) => dist(g, a) < this.seeR())) this.circle(h, g);
+        // ab und zu trompetet eins (bei Nebel öfter: so findet man sie); ohne Krach
+        else if ((h.callT -= dt) <= 0 && near.length) {
+          h.callT = rnd(s.fog ? FOG_CALL : CALL);
+          const a = near[Math.floor(Math.random() * near.length)];
+          if (a.callT === undefined && a.mode !== 'eat') { a.callT = 0; this.cry(a, false, 0.75); }
+        }
+      } else if (h.mode === 'circle') {
+        const ring = h.members.filter((a) => a.state === 'wild' && a.mode === 'circle');
+        // Flucht nur, wenn Ivy selbst herankommt (nicht, weil ein Mammut auf seinem Weg in den Kreis an ihr vorbeiläuft)
+        if (playing && g.still < 0.2 && ring.some((a) => !a.moving && dist(g, a) < FLEE * s.seeK())) this.flee(h, g);
+        else {
+          const far = ring.every((a) => dist(g, a) > this.seeR() + CALM_GAP);
+          if (far) h.left -= dt * this.k.calmK() / CIRCLE_T;
+          for (const a of ring) a.alertLeft = Math.max(0, h.left);
+          if (h.left <= 0 || !ring.length) this.relax(h);
+        }
+      } else if (h.mode === 'flee') {
+        if (h.members.every((a) => a.state !== 'wild' || a.mode !== 'flee')) { h.mode = 'calm'; h.callT = rnd(CALL); }
+      }
+      for (const a of h.members) if (a.state === 'wild') this.updateAdult(a, h, dt);
+      for (const a of h.members) if (a.calfOf && a.calfOf.state === 'wild') this.updateCalf(a.calfOf, h, dt);
+    }
+    this.thuds(dt);
+  }
+
+  // Trompeten: lang (Alarm, Fang) oder kurz; nie zwei übereinander (callAt sperrt, bis der letzte vorbei ist)
+  cry(a, long = false, vol = 1) {
+    callAt(this.s, long ? 'mammoth_1' : 'mammoth_2', a, { range: long ? 900 : 700, vol, len: long ? 3400 : 1450 });
+  }
+
+  // dumpfe Schritte und leichtes Beben (nur das nächste laufende Mammut, wild oder in der Schlange; Kälber sind zu leicht)
+  thuds(dt) {
+    const s = this.s, g = s.girl;
+    this.thudT = (this.thudT || 0) - dt;
+    if (s.phase !== 'play' && s.phase !== 'open') return;
+    let best = null, bd = THUD_R;
+    for (const a of s.animals) {
+      if (a.sp !== 'mammoth' || a.calf || !a.moving || (a.state !== 'wild' && a.state !== 'follow')) continue;
+      const d = dist(a, g);
+      if (d < bd) { bd = d; best = a; }
+    }
+    if (!best) { this.thudWho = null; return; }
+    const foot = Math.floor(best.walkAcc / 6);   // zwei Tritte je 12 Laufbilder
+    if (best !== this.thudWho) { this.thudWho = best; this.thudFoot = foot; return; }
+    if (foot === this.thudFoot) return;
+    this.thudFoot = foot;
+    if (this.thudT > 0) return;
+    this.thudT = THUD_GAP;
+    stepAt(s, 'mammoth', best, 1, THUD_R);
+    const k = 1 - bd / SHAKE_R, cam = s.cameras.main;
+    if (k > 0 && !cam.shakeEffect.isRunning) cam.shake(SHAKE_MS, SHAKE * k * (best.state === 'follow' ? 0.6 : 1));
+  }
+
+  // Kreis bilden: Mitte der Herde, Plätze ringsum (der erste zeigt zu Ivy), Kalb in die Mitte, eins trompetet
+  circle(h, from) {
+    const s = this.s, k = this.k;
+    const near = h.members.filter((a) => this.inHerd(a));
+    if (!near.length) return;
+    const cc = { x: near.reduce((v, a) => v + a.x, 0) / near.length, y: near.reduce((v, a) => v + a.y, 0) / near.length };
+    h.mode = 'circle'; h.left = 1; h.cc = cc;
+    const a0 = Math.atan2((from.y - cc.y) * 2, from.x - cc.x);
+    const slots = near.map((_, i) => {
+      const an = a0 + Math.PI * 2 * i / near.length;
+      return { x: cc.x + Math.cos(an) * RING_R, y: cc.y + Math.sin(an) * RING_R * 0.5 };
+    });
+    // jedes Mammut zum nächsten freien Platz
+    const free = slots.slice();
+    for (const a of near.slice().sort((p, q) => dist(p, from) - dist(q, from))) {
+      const i = free.reduce((b, q, j) => (dist(a, q) < dist(a, free[b]) ? j : b), 0);
+      a.slot = free.splice(i, 1)[0];
+      if (a.fruit) { a.fruit.eater = null; a.fruit = null; }
+      a.mode = 'circle'; a.modeT = 0; a.alertT = k.ALERT_T; a.alertLeft = 1; a.bubbleT = 0;
+    }
+    const caller = near.reduce((b, a) => (dist(a, from) < dist(b, from) ? a : b), near[0]);
+    caller.callT = 0;
+    this.cry(caller, true, 1.1);
+    s.makeNoise(cc.x, cc.y, 'trumpet', TRUMPET_R);
+    if (s.phase === 'play' && tellOnce('mammothCircle')) s.time.delayedCall(700, () => radio(t('mammothCircle'), null, () => h.mode === 'circle'));
+  }
+
+  // Krach in Hörweite (Scene.makeNoise): die ruhige Herde bildet den Kreis; ein weggelocktes Mammut lässt das Gras
+  // liegen und geht zur Herde zurück. Kostet nur Zeit, nie den sanften Fang (deshalb immer false).
+  scare(a, x, y, why) {
+    const h = a.herdRef;
+    if (!h || a.calf || a.state !== 'wild' || why === 'trumpet' || h.mode !== 'calm') return false;
+    if (this.inHerd(a)) this.circle(h, { x, y });
+    else if (a.mode === 'goto' || a.mode === 'eat') {
+      if (a.fruit) { a.fruit.eater = null; a.fruit = null; }
+      a.mode = 'return'; a.modeT = 0; a.goal = null; a.stuckT = 0; a.alertT = this.k.ALERT_T;
+    }
+    return false;
+  }
+
+  relax(h) {
+    h.mode = 'calm'; h.callT = rnd(CALL);
+    for (const a of h.members) {
+      if (a.state !== 'wild' || a.mode !== 'circle') continue;
+      a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); a.alertLeft = 0;
+    }
+  }
+
+  // zu nah am Kreis: die ganze Herde zieht zu einem anderen Platz (weit weg von Ivy); kein sanfter Fang mehr
+  flee(h, from) {
+    const s = this.s;
+    // ein anderer Platz der Karte, weit genug weg von Ivy; davon der, der der Mitte am nächsten liegt (nicht in den Randgürtel)
+    const mid = { x: 0, y: s.N * 16 + 16 };
+    const spots = (s.isl.spots.mammoth || []).filter((p) => dist(p, h.c) > 150 && this.ok(p.x, p.y, 20));
+    const away = spots.filter((p) => dist(p, from) > 320);
+    const to = away.length ? away.reduce((b, p) => (dist(p, mid) < dist(b, mid) ? p : b))
+      : spots.length ? spots.reduce((b, p) => (dist(p, from) > dist(b, from) ? p : b)) : h.c;
+    h.mode = 'flee'; h.c = { x: to.x, y: to.y };
+    const ring = h.members.filter((a) => a.state === 'wild' && a.mode === 'circle');
+    ring.forEach((a, i) => {
+      const an = Math.PI * 2 * i / ring.length + 0.6;
+      a.mode = 'flee'; a.modeT = 0; a.spooked = true; a.alertT = this.k.ALERT_T; a.alertLeft = 0;
+      a.goal = this.spotNear(h.c, 45, an);
+    });
+    s.makeNoise(h.cc.x, h.cc.y, 'trample');
+    if (tellOnce('mammothFled')) s.time.delayedCall(800, () => radio(t('mammothFled')));
+  }
+
+  // freier Platz in der Nähe von c (zuerst in Richtung an)
+  spotNear(c, r, an = Math.random() * Math.PI * 2) {
+    const s = this.s;
+    for (let k = 0; k < 12; k++) {
+      const a = an + k * 2.4, rr = r * (k < 6 ? 1 : 0.5);
+      const p = { x: c.x + Math.cos(a) * rr, y: c.y + Math.sin(a) * rr * 0.5 };
+      if (this.ok(p.x, p.y)) return p;
+    }
+    return { x: c.x, y: c.y };
+  }
+
+  // Gras in Riechweite (das nächste, das noch keiner frisst)
+  // from: von wo aus (nach dem Fressen: von dem Büschel aus, das es gerade gefressen hat, der Rüssel war ja dort)
+  smell(a, from = a) {
+    const s = this.s;
+    const r = SMELL * this.k.smellK();
+    return s.fruits.filter((f) => !f.eater && dist(f, from) < r).sort((p, q) => dist(p, from) - dist(q, from))[0] || null;
+  }
+
+  // Boden für Mammuts: kein Wasser, keine Findlinge und Bäume, nicht in den Randgürtel; Weiden, Schneewehen und Gras gehen
+  ok(x, y, pad = PAD) { return this.s.walkable(x, y, pad, null, true); }
+
+  // zu to laufen, um Findlinge und Wasser herum (eigene Wegsuche). Gibt die Strecke zurück, -1 = kommt nicht hin
+  walk(a, to, v, dt) {
+    const s = this.s;
+    if (dist(a, to) < 1) return 0;
+    if (a.routeTo !== to) { a.routeTo = to; a.route = this.path(a, to); a.replans = 0; a.stuckT = 0; }
+    if (!a.route) return -1;
+    let next = a.route[0];
+    while (next && dist(a, next) < 1.5 && a.route.length > 1) { a.route.shift(); next = a.route[0]; }
+    const st = s.step(a, next, v * dt);
+    if (st > 0.01) { a.moving = true; s.walkFrames(a, st, dt); a.stuckT = 0; return st; }
+    // steckt fest (anderes Tier, Stufe): neu planen, nach dem dritten Mal aufgeben
+    if ((a.stuckT = (a.stuckT || 0) + dt) > 0.8) {
+      a.stuckT = 0;
+      if (++a.replans > 2) return -1;
+      a.route = this.path(a, to);
+      if (!a.route) return -1;
+    }
+    return 0;
+  }
+
+  // Weg auf einem 16-px-Raster (A*), dann geglättet; null = nicht erreichbar
+  clear(p, q) {
+    const n = Math.ceil(dist(p, q) / 4);
+    for (let i = 1; i <= n; i++) if (!this.ok(p.x + (q.x - p.x) * i / n, p.y + (q.y - p.y) * i / n)) return false;
+    return true;
+  }
+  path(from, to) {
+    const s = this.s;
+    if (this.clear(from, to)) return [to];
+    if (!this.grid) {
+      const b = s.isl.bounds, sz = 16;
+      this.grid = { x0: b.x, y0: b.y, s: sz, w: Math.ceil(b.w / sz), h: Math.ceil(b.h / sz) };
+      this.grid.c = new Uint8Array(this.grid.w * this.grid.h);
+    }
+    const G = this.grid;
+    const cell = (p) => [Math.floor((p.x - G.x0) / G.s), Math.floor((p.y - G.y0) / G.s)];
+    const pos = (i, j) => ({ x: G.x0 + (i + 0.5) * G.s, y: G.y0 + (j + 0.5) * G.s });
+    const pass = (i, j) => {
+      if (i < 0 || j < 0 || i >= G.w || j >= G.h) return false;
+      const k = j * G.w + i;
+      if (!G.c[k]) { const q = pos(i, j); G.c[k] = this.ok(q.x, q.y) ? 1 : 2; }
+      return G.c[k] === 1;
+    };
+    const [si, sj] = cell(from);
+    let [ti, tj] = cell(to);
+    if (!pass(ti, tj)) return null;
+    const key = (i, j) => j * G.w + i;
+    const open = [[0, si, sj]], gs = new Map([[key(si, sj), 0]]), came = new Map();
+    const hh = (i, j) => { const dx = Math.abs(i - ti), dy = Math.abs(j - tj); return Math.max(dx, dy) + 0.41 * Math.min(dx, dy); };
+    let found = false, steps = 0;
+    while (open.length && steps++ < 20000) {
+      let bi = 0;
+      for (let n = 1; n < open.length; n++) if (open[n][0] < open[bi][0]) bi = n;
+      const [, i, j] = open[bi];
+      open[bi] = open[open.length - 1]; open.pop();
+      if (i === ti && j === tj) { found = true; break; }
+      const gc = gs.get(key(i, j));
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+        if (!di && !dj) continue;
+        const ni = i + di, nj = j + dj;
+        if (!pass(ni, nj) || (di && dj && (!pass(i + di, j) || !pass(i, j + dj)))) continue;
+        const ng = gc + (di && dj ? 1.41 : 1), k = key(ni, nj);
+        if (ng < (gs.has(k) ? gs.get(k) : 1e9)) { gs.set(k, ng); came.set(k, key(i, j)); open.push([ng + hh(ni, nj), ni, nj]); }
+      }
+    }
+    if (!found) return null;
+    const cells = [];
+    for (let k = key(ti, tj); k !== key(si, sj); k = came.get(k)) cells.unshift(pos(k % G.w, Math.floor(k / G.w)));
+    cells.push(to);
+    // glätten: von jedem Punkt so weit wie möglich geradeaus
+    const out = [];
+    let cur = from, i = 0;
+    while (i < cells.length) {
+      let j = cells.length - 1;
+      while (j > i && !this.clear(cur, cells[j])) j--;
+      out.push(cells[j]); cur = cells[j]; i = j + 1;
+    }
+    return out;
+  }
+
+  // Platz zum Fressen: eine Rüssellänge neben dem Gras, links oder rechts (zuerst die Seite, von der es kommt), sonst schräg
+  eatSpot(a, f) {
+    const CS = this.k.CS, sx = a.x < f.x ? -1 : 1, R = REACH * CS;
+    for (const [dx, dy] of [[sx, 0], [-sx, 0], [sx * 0.8, -0.35], [sx * 0.8, 0.35], [-sx * 0.8, -0.35], [-sx * 0.8, 0.35], [sx * 0.55, 0], [-sx * 0.55, 0]]) {
+      const p = { x: f.x + dx * R, y: f.y - 3 + dy * R };
+      if (this.ok(p.x, p.y) && this.path(a, p)) return p;
+    }
+    return null;
+  }
+
+  updateAdult(a, h, dt) {
+    const s = this.s, g = s.girl, CS = this.k.CS, busy = s.seq && s.seq.a === a;
+    a.moving = false;
+    a.modeT = (a.modeT || 0) + dt;
+    if (busy) { s.faceTo(a, g, true); if (a.mode === 'eat') return; }
+    // Gras riechen: aus der ruhigen Herde und auf der Spur von Büschel zu Büschel
+    if (h.mode === 'calm' && ['graze', 'stand', 'stroll', 'return'].includes(a.mode)) {
+      const f = this.smell(a);
+      if (f) {
+        a.mode = 'goto'; a.modeT = 0; a.fruit = f; f.eater = a; a.spot = null; a.stuckT = 0;
+        a.bubbleT = 2; a.bubbleKey = 'fx-bubbleGrass';
+      }
+    }
+    if (a.mode === 'graze' || a.mode === 'stand') {
+      if (a.modeT > a.modeFor) {
+        if (a.mode === 'graze') { a.mode = 'stand'; a.modeFor = rnd(STAND); }
+        else { a.mode = 'stroll'; a.goal = this.spotNear(h.c, HERD_R * (0.3 + 0.7 * Math.random())); a.stuckT = 0; }
+        a.modeT = 0;
+      }
+    } else if (a.mode === 'stroll') {
+      if (this.walk(a, a.goal, WALK * 0.7, dt) < 0) a.goal = { x: a.x, y: a.y };
+      if (dist(a, a.goal) < 1) { a.mode = 'graze'; a.modeT = 0; a.modeFor = rnd(GRAZE); }
+    } else if (a.mode === 'goto') {
+      const f = a.fruit;
+      if (!f || !s.fruits.includes(f)) { a.fruit = null; a.mode = 'return'; a.modeT = 0; a.goal = null; a.stuckT = 0; return; }
+      // Platz neben dem Gras: der Rüssel greift von weitem hinein
+      if (!a.spot) a.spot = this.eatSpot(a, f) || { x: f.x, y: f.y - 3 };
+      if (this.walk(a, a.spot, FOOD_V, dt) < 0) {
+        // kommt nicht hin: nah genug, dann frisst es von hier, sonst gibt es auf und geht zur Herde
+        if (dist(a, f) < REACH * CS * 1.6) { a.mode = 'eat'; a.modeT = 0; a.eatT = 0; }
+        else { f.eater = null; a.fruit = null; a.mode = 'return'; a.modeT = 0; a.goal = null; return; }
+      }
+      if (dist(a, a.spot) < 1) { a.mode = 'eat'; a.modeT = 0; a.eatT = 0; }
+      if (a.mode === 'eat') { a.back = false; a.mirror = f.x > a.x; a.moving = false; this.tellEat(a); }
+    } else if (a.mode === 'eat') {
+      a.eatT += dt;
+      const f = a.fruit;
+      const T = this.alone(a) ? EAT_LAST : EAT;
+      if (f) f.bites = Math.min(3, Math.floor(a.eatT / T * 3.4));
+      if (a.eatT >= T) {
+        const at = f ? { x: f.x, y: f.y } : a;
+        if (f) { s.removeFruit(f); a.fruit = null; }
+        const n = this.smell(a, at);
+        if (n) { a.mode = 'goto'; a.fruit = n; n.eater = a; a.spot = null; a.stuckT = 0; }
+        else { a.mode = 'return'; a.goal = this.spotNear(h.c, HERD_R * 0.6); a.stuckT = 0; }
+        a.modeT = 0;
+      }
+    } else if (a.mode === 'return') {
+      if (!a.goal) a.goal = this.spotNear(h.c, HERD_R * 0.6);
+      if (this.walk(a, a.goal, WALK, dt) < 0) a.goal = { x: a.x, y: a.y };
+      if (dist(a, a.goal) < 1) { a.mode = 'graze'; a.modeT = 0; a.modeFor = rnd(GRAZE); a.goal = null; }
+    } else if (a.mode === 'circle') {
+      if (dist(a, a.slot) > 1) { if (this.walk(a, a.slot, CIRCLE_V, dt) < 0) a.slot = { x: a.x, y: a.y }; }
+      else { a.back = false; a.mirror = a.slot.x > h.cc.x; }   // Stoßzähne nach außen
+    } else if (a.mode === 'flee') {
+      if (this.walk(a, a.goal, FLEE_V, dt) < 0) a.goal = { x: a.x, y: a.y };
+      if (dist(a, a.goal) < 1) { a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); a.stuckT = 0; }
+    }
+  }
+
+  // erste Futterspur: Noah sagt, ob es weit genug weg ist
+  tellEat(a) {
+    const s = this.s;
+    if (dist(s.girl, a) > 380) return;
+    if (this.apart(a)) { if (tellOnce('mammothApart')) radio(t('mammothApart'), null, () => a.mode === 'eat' && a.state === 'wild'); }
+    else if (tellOnce('mammothNear')) radio(t('mammothNear'), null, () => a.mode === 'eat' && a.state === 'wild');
+  }
+
+  // Kalb: bleibt dicht bei der Mutter (hinter ihr), im Kreis in der Mitte
+  updateCalf(c, h, dt) {
+    const s = this.s, m = c.mother, CS = this.k.CS;
+    c.moving = false;
+    let to;
+    if (h.mode === 'circle' && m.mode === 'circle' && m.state === 'wild') to = h.cc;
+    else {
+      const side = m.mirror ? -1 : 1;   // hinter der Mutter (sie schaut nach links, wenn nicht gespiegelt)
+      to = { x: m.x + side * 62 * CS, y: m.y + 10 * CS };
+      if (!this.ok(to.x, to.y, 6)) to = { x: m.x - side * 62 * CS, y: m.y + 10 * CS };   // dort Wasser oder Fels: andere Seite
+      if (!this.ok(to.x, to.y, 6)) to = { x: m.x, y: m.y + 18 * CS };
+    }
+    const d = dist(c, to);
+    if (d > 3) {
+      const v = Math.min(CALF_V, 12 + d * 0.9);
+      const st = s.step(c, to, v * dt, true);
+      if (st > 0) { c.moving = true; c.walkAcc += st / (this.k.travelCalf * CS / 12); }
+    } else { c.back = false; c.mirror = m.mirror; }
+  }
+
+  // Bild eines Mammuts (Mutter, Herde, Kalb); null = die allgemeinen Regeln der Szene
+  frame(a) {
+    const s = this.s, FPS = this.k.FPS, fr = s.time_ * FPS + 17 * a.i;
+    if (a.calf) {
+      if (a.state === 'joy' || (a.joyT !== undefined && a.joyT * FPS < 24)) return ['mammoth-calfJoy', Math.min(23, (a.joyT || 0) * FPS)];
+      return [a.moving ? 'mammoth-calfWalk' : 'mammoth-calfIdle', a.moving ? a.walkAcc : fr];
+    }
+    if (a.state === 'joy') return ['mammoth-joy', Math.min(23, a.joyT * FPS)];
+    if (a.callT !== undefined) return ['mammoth-trumpet', Math.min(23, a.callT * FPS)];
+    if (a.state === 'wild') {
+      if (a.mode === 'circle' && !a.moving) return ['mammoth-defend', fr];
+      if (a.mode === 'eat') return ['mammoth-graze', a.eatT * FPS];
+      if (a.mode === 'graze' && !a.moving) return ['mammoth-graze', fr];
+    }
+    if (a.moving) return ['mammoth-walk', a.walkAcc];
+    return ['mammoth-idle', fr];
+  }
+}

@@ -13,7 +13,7 @@ import { RefugeScene, D, CS, FPS, SPX, toW, toT, inPoly, rand } from './RefugeSc
 import { exp, nextCost, minCost, startClearing, throwAmber, runOver, refreshBoni, CLUE_MAX } from '../expedition.js';
 import { pickIsle } from '../maps.js';
 import { sfx } from '../sound.js';
-import { coll, rById, crewHint, passenger, friendLevel } from '../collection.js';
+import { coll, rById, crewHint, passenger, friendLevel, isWinter } from '../collection.js';
 import { openRefuge } from '../ui/refugePanel.js';
 import { Tank } from '../ui/tank.js';
 import { openRoute } from '../ui/routePanel.js';
@@ -92,7 +92,8 @@ export class ArkScene extends RefugeScene {
   }
   // Crew an Bord (die Forscher auf den Sitzen, ohne Prof. Noah)
   crew() { return coll.seats.filter((id) => id && id !== 'ez').map(rById).filter(Boolean); }
-  looksHere() { return this.secId === 'deck' ? this.crew().map((r) => lookOf(r)) : []; }
+  looksHere() { return this.secId === 'deck' ? this.crew().map((r) => this.lk(lookOf(r))) : []; }
+  winterHere() { return isWinter(); }   // Eis-Durchlauf: Ivy, Crew und Noah in Wintersachen
 
   preload() {
     super.preload();
@@ -104,7 +105,7 @@ export class ArkScene extends RefugeScene {
     }
   }
 
-  setupHud() { this.hud = new Tank(exp.energy, nextCost(), exp.amber, exp.clues); }   // + Spur, sobald ein Hinweis gefunden ist
+  setupHud() { this.hud = new Tank(exp.energy, isWinter() ? minCost() : nextCost(), exp.amber, exp.clues); }   // Eiszeit: mit Trampelpfad   // + Spur, sobald ein Hinweis gefunden ist
   // überall auf der Arche brummen Schrauben und Maschinen (unten gedämpfter), an Deck dazu der Wind
   soundsHere() {
     const deck = this.secId === 'deck';
@@ -218,7 +219,7 @@ export class ArkScene extends RefugeScene {
     const { tx, ty } = toT(x, y);
     if (this.sec.doors.some(({ zone: z }) => tx >= z[0] && tx <= z[2] && ty >= z[1] && ty <= z[3])) return true;
     if (!this.inRoom(tx, ty)) return false;
-    for (const f of this.blockers) if (tx > f[0] - PAD && tx < f[2] + PAD && ty > f[1] - PAD && ty < f[3] + PAD) return false;
+    for (const f of this.blockers) if (this.inFoot(f, tx, ty, PAD)) return false;
     return true;
   }
   okFor(a, x, y) {
@@ -239,7 +240,7 @@ export class ArkScene extends RefugeScene {
     // Crew an Deck: zwei hinter dem Kartentisch (verdecken ihn nicht), der dritte am Forschertisch am Heck
     const spots = [{ at: [7.15, 7.0], face: '+y' }, { at: [7.95, 7.05], face: '+y' }, { at: [1.6, 7.9], face: '-x' }];   // hinter dem Kartentisch, Blick darauf
     this.crew().slice(0, spots.length).forEach((r, i) => {
-      const look = lookOf(r), sp = spots[i], p = toW(...sp.at), front = sp.face[0] === '+';   // von vorn: nur stehen (kein Notieren von vorn)
+      const look = this.lk(lookOf(r)), sp = spots[i], p = toW(...sp.at), front = sp.face[0] === '+';   // von vorn: nur stehen (kein Notieren von vorn)
       const w = { look, researcher: r, x: p.x, y: p.y, i: -1, t: 0, route: [], anim: front ? 'idle' : 'idleBack', frame: Math.random() * 24, walkAcc: 0, back: !front, mirror: false,
         steps: [['do', front ? 'idle' : 'noteBack', 5 + Math.random() * 3, sp.face], ['do', front ? 'idle' : 'idleBack', 1.5 + Math.random() * 2, sp.face]],
         img: this.add.image(p.x, p.y, `w${look}-${front ? 'idle' : 'idleBack'}`, 0).setScale(CS / this.RES),
@@ -374,7 +375,7 @@ export class ArkScene extends RefugeScene {
     this.panelOpen = true; this.target = null;
     setAction(null); clearRadio();
     if (exp.energy < minCost()) this.time.delayedCall(400, () => radio(t('arkLow')));   // jedes Mal: weiter nur mit Bernstein, sonst heim
-    else if (exp.clues >= CLUE_MAX && !exp.toldEndCard) { exp.toldEndCard = true; this.time.delayedCall(400, () => radio(t('arkEndling'))); }   // Endling-Karte liegt dabei
+    else if (exp.clues >= CLUE_MAX && !isWinter() && !exp.toldEndCard) { exp.toldEndCard = true; this.time.delayedCall(400, () => radio(t('arkEndling'))); }   // Endling-Karte liegt dabei
     const g = this.girl; g.back = true; g.mirror = false;
     const H = this.sec.hole, cam = this.cameras.main;
     // Kamera: Loch oben im Bild, unten Platz für die Karten

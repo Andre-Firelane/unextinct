@@ -21,8 +21,17 @@ export function tankShown(tank) {
 
 export class Aquarium {
   // box: sec.tank { sea: [tx0, tx1], river: [tx0, tx1], ty: [ty0, ty1], z: [z0, z1] }; depth0: Tiefe der Gehege-Ebene
-  constructor(scene, box, tank, depth0) {
-    this.s = scene;
+  // sway: Pflanzen-Bilder { img, s } (tag 'sway'): schwingen um ihren Fußpunkt
+  constructor(scene, box, tank, depth0, sway = []) {
+    this.s = scene; this.box = box; this.t = 0;
+    this.sway = sway.map(({ img, s }) => {
+      const f = s.foot, w = toW((f[0] + f[2]) / 2, (f[1] + f[3]) / 2), W = img.displayWidth, H = img.displayHeight;
+      img.setOrigin((w.x - s.x) / W, (w.y - s.y) / H).setPosition(w.x, w.y);   // Drehpunkt am Fuß
+      return { img, ph: rnd(0, 6.28), sp: rnd(0.6, 1.1), amp: rnd(2.5, 4.5) };
+    });
+    // Blasen: steigen ab und zu in kleinen Ketten vom Grund bis zur Oberfläche
+    this.bub = []; this.nextBub = rnd(0.3, 1.2);
+    this.g = scene.add.graphics().setDepth(depth0 + 1.4e4);
     this.fish = tankShown(tank).map((f) => {
       const W = FISH[f.id].pool === 'river' ? box.river : box.sea;
       const len = lenOf(f.cm), big = FISH[f.id].big;
@@ -56,6 +65,26 @@ export class Aquarium {
       o.z += Math.sign(o.zTo - o.z) * Math.min(Math.abs(o.zTo - o.z), 6 * dt);
     }
     this.place(dt);
+    this.t += dt;
+    for (const p of this.sway) p.img.setAngle(Math.sin(this.t * p.sp + p.ph) * p.amp + Math.sin(this.t * p.sp * 2.3 + p.ph) * p.amp * 0.3);
+    this.bubbles(dt);
+  }
+  bubbles(dt) {
+    const B = this.box;
+    if ((this.nextBub -= dt) <= 0) {
+      this.nextBub = rnd(0.8, 2.6);
+      const W = Math.random() < 0.6 ? B.sea : B.river, tx = rnd(W[0] + 0.3, W[1] - 0.3), ty = rnd(B.ty[0] - 1, B.gy - 0.4), n = 2 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < n; i++) this.bub.push({ tx: tx + rnd(-0.08, 0.08), ty, z: -i * 9, r: rnd(1.2, 2.8), v: rnd(22, 34), ph: rnd(0, 6.28) });
+    }
+    const g = this.g.clear();
+    for (const b of this.bub) {
+      b.z += b.v * dt; b.ph += dt * 3;
+      if (b.z < 0) continue;
+      const w = toW(b.tx, b.ty), x = w.x + Math.sin(b.ph) * 1.8, y = w.y - b.z, a = b.z > B.top - 20 ? Math.max(0, (B.top - b.z) / 20) : 1;
+      g.lineStyle(1, 0xE8FAFF, 0.65 * a).strokeCircle(x, y, b.r);
+      g.fillStyle(0xFFFFFF, 0.5 * a).fillCircle(x - b.r * 0.35, y - b.r * 0.35, b.r * 0.3);
+    }
+    this.bub = this.bub.filter((b) => b.z < B.top);
   }
   place() {
     for (const o of this.fish) {
@@ -64,5 +93,5 @@ export class Aquarium {
       o.img.setAngle(Math.sin(o.ph * (o.pause > 0 ? 1.2 : 3.2)) * (o.pause > 0 ? 1 : 2.5));
     }
   }
-  destroy() { for (const o of this.fish) o.img.destroy(); this.fish = []; }
+  destroy() { for (const o of this.fish) o.img.destroy(); this.fish = []; this.g.destroy(); }
 }

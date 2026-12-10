@@ -162,7 +162,9 @@ function buildIsland(cfg) {
       const R = Math.ceil(r) + 2;
       for (let tx = cx - R; tx <= cx + R; tx++) for (let ty = cy - R; ty <= cy + R; ty++) {
         if (!isLand(tx, ty) || cd(tx, ty) < 3 || nearHigh(tx, ty)) continue;
-        if (Math.hypot(tx - cx, (ty - cy) * 1.15) + (nz.small(tx * 2.1, ty * 2.1) - 0.5) * 1.6 < r) tiles.push([tx, ty]);
+        // Uferwelle aus dem Rauschen; ohne Meer (cfg.edge) gröber, sonst reicht das Rauschraster nicht über die ganze Karte
+        const wob = cfg.edge ? nz.small(tx * 0.9, ty * 0.9) : nz.small(tx * 2.1, ty * 2.1);
+        if (Math.hypot(tx - cx, (ty - cy) * 1.15) + (wob - 0.5) * 1.6 < r) tiles.push([tx, ty]);
       }
       for (const [tx, ty] of tiles) land[idx(tx, ty)] = 0;
       // einzelne Landkacheln, die fast ganz von Wasser umgeben sind, werden auch Wasser (keine Inselchen)
@@ -183,7 +185,9 @@ function buildIsland(cfg) {
       lagoon = { cx, cy, r, tiles, x: Math.round(m.x), y: Math.round(m.y) };
     }
   }
-  const ld = (tx, ty) => (tx < 0 || ty < 0 || tx >= N || ty >= N ? 99 : lagoonD[idx(tx, ty)]);   // Abstand zur Lagune in Kacheln
+  const ld = (tx, ty) => (tx < 0 || ty < 0 || tx >= N || ty >= N ? 99 : lagoonD[idx(tx, ty)]);
+  // Karten ohne Meer (cfg.edge): der Teich ist das einzige Wasser (zum Angeln); seine Kacheln gehören nicht zum Randgürtel
+  const isPond = (tx, ty) => !!cfg.edge && ld(tx, ty) === 0 && !isLand(tx, ty);   // Abstand zur Lagune in Kacheln
   Object.assign(ctx, { ld, lagoon });
 
   // ---- Fluss: ein Band aus Wasser vom Kartentyp (Kacheln, Brücken, Becken). Wie die Lagune wird es zu Wasser (nicht
@@ -231,7 +235,7 @@ function buildIsland(cfg) {
   const add = (svg, x0, y0, x1, y1) => pieces.push({ svg, box: [x0, y0, x1, y1] });
   const diamond = (x, y) => `${x},${y - 16} ${x + 32},${y} ${x},${y + 16} ${x - 32},${y}`;
   // Wasser ist im Bild durchsichtig (Flachwasser zeichnet das Spiel); Wellenstriche im offenen Wasser
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < (cfg.edge ? 0 : 90); i++) {
     const tx = Math.floor(rnd() * (N + 10)) - 5, ty = Math.floor(rnd() * (N + 10)) - 5;
     let near = false;
     for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (isLand(tx + a, ty + b)) near = true;
@@ -241,19 +245,42 @@ function buildIsland(cfg) {
   }
   const FS = 1.2;
   for (let tx = 0; tx < N; tx++) for (let ty = 0; ty < N; ty++) {
-    if (!isLand(tx, ty) || cd(tx, ty) > 1) continue;
+    if (cfg.edge || !isLand(tx, ty) || cd(tx, ty) > 1) continue;
     const { x, y } = iso(tx, ty), wy = y + 10;
     add(`<polygon points="${x},${wy - 16 * FS} ${x + 32 * FS},${wy} ${x},${wy + 16 * FS} ${x - 32 * FS},${wy}" fill="${P.surf}"/>`, x - 39, wy - 20, x + 39, wy + 20);
   }
   // Farbe je Kachel: Index in P.tops (der Kartentyp entscheidet)
   const colOf = (tx, ty) => cfg.color(ctx, tx, ty);
+  // Ohne Meer (cfg.edge, Eiszeit, plan.md 6d.8): Kacheln außerhalb des Landes sind Randgürtel (Boden, nicht begehbar, Deko
+  // darauf), weiter draußen Nebel. od = Abstand zum Land in Kacheln (0 = Land); der Boden reicht EB Kacheln über das Raster.
+  const EB = cfg.edge ? cfg.edge.reach || 8 : 0, EN = N + 2 * EB;
+  const outD = new Array(EN * EN).fill(99);
+  if (cfg.edge) {
+    const q = [];
+    for (let tx = -EB; tx < N + EB; tx++) for (let ty = -EB; ty < N + EB; ty++) if (isLand(tx, ty) || isPond(tx, ty)) { outD[(tx + EB) * EN + ty + EB] = 0; q.push([tx, ty]); }
+    while (q.length) {
+      const [x, y] = q.shift(), d = outD[(x + EB) * EN + y + EB];
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+        const nx = x + a, ny = y + b;
+        if (nx < -EB || ny < -EB || nx >= N + EB || ny >= N + EB || outD[(nx + EB) * EN + ny + EB] <= d + 1) continue;
+        outD[(nx + EB) * EN + ny + EB] = d + 1; q.push([nx, ny]);
+      }
+    }
+    for (let tx = -EB; tx < N + EB; tx++) for (let ty = -EB; ty < N + EB; ty++) {
+      if (isLand(tx, ty) || isPond(tx, ty)) continue;     // Teich: Wasser zeichnet das Spiel
+      const { x, y } = iso(tx, ty), col = P.tops[cfg.edge.color(ctx, tx, ty)];
+      add(`<polygon points="${diamond(x, y)}" fill="${col}" stroke="${col}" stroke-width="0.8" stroke-linejoin="round"/>`, x - 33, y - 17, x + 33, y + 17);
+    }
+  }
+  const od = (tx, ty) => (tx < -EB || ty < -EB || tx >= N + EB || ty >= N + EB ? 99 : outD[(tx + EB) * EN + ty + EB]);
+  ctx.od = od;
   for (let s = 0; s < 2 * N; s++) for (let tx = 0; tx < N; tx++) {
     const ty = s - tx;
     if (ty < 0 || ty >= N || !isLand(tx, ty)) continue;
     const { x, y } = iso(tx, ty);
     if (isCrossing(tx, ty)) continue;                    // unter der Brücke: Wasser (zeichnet das Spiel)
     let svg = '';
-    const wet = (a, b) => !isLand(a, b) || isCrossing(a, b);   // Uferkante auch zur Brücke hin
+    const wet = (a, b) => (cfg.edge ? isPond(a, b) : !isLand(a, b) || isCrossing(a, b));   // Uferkante auch zur Brücke hin (ohne Meer keine)
     if (wet(tx + 1, ty)) svg += `<polygon points="${x + 32},${y} ${x},${y + 16} ${x},${y + 26} ${x + 32},${y + 10}" fill="${P.cliffR}"/>`;
     if (wet(tx, ty + 1)) svg += `<polygon points="${x - 32},${y} ${x},${y + 16} ${x},${y + 26} ${x - 32},${y + 10}" fill="${P.cliffL}"/>`;
     const col = P.tops[colOf(tx, ty)];
@@ -415,6 +442,8 @@ function buildIsland(cfg) {
   };
   const api = { ...ctx, props, rnd, randomLand, put, free, occupy, onLandXY, tileOf, plateauSpot, spots, lift, rampAt, isTall, patches, grove, leafRing };
   cfg.populate(api);
+  // Bodenzeichen des Kartentyps (Fußspuren, Glitzern): über den Kacheln, unter allem anderen
+  if (cfg.decals) for (const d of cfg.decals(api)) add(d.svg, ...d.box);
 
   // Vorrat an Tierplätzen auffüllen (cfg.extraSpots = { dodo: 6, tortoise: 5 }): der Durchlauf wählt daraus zufällig aus.
   // Eigener Zufall und erst nach allem anderen, damit die Karte selbst gleich bleibt. Dodos kommen paarweise (Grüppchen):
@@ -522,6 +551,19 @@ function buildIsland(cfg) {
     });
   }
 
+  // Nebel jenseits des Randgürtels (ohne Meer): Rauten je Kachel, Dichte nach Abstand zum Land, weich gezeichnet.
+  // Eigene Bildteile (im Spiel über allen Figuren); Farbe cfg.edge.fog
+  const fog = [];
+  if (cfg.edge) {
+    const F = cfg.edge, a = (d) => Math.max(0, Math.min(1, (d - F.from) / F.span));
+    for (let tx = -EB - 4; tx < N + EB + 4; tx++) for (let ty = -EB - 4; ty < N + EB + 4; ty++) {   // über den Boden hinaus (Unschärfe am Rand)
+      const k = a(od(tx, ty));
+      if (k <= 0) continue;
+      const { x, y } = iso(tx, ty);
+      fog.push({ svg: `<polygon points="${x},${y - 18} ${x + 36},${y} ${x},${y + 18} ${x - 36},${y}" fill="${F.fog}" opacity="${k.toFixed(2)}"/>`, box: [x - 36, y - 18, x + 36, y + 18] });
+    }
+  }
+
   // Begrenzung des Bodens
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
   for (let tx = 0; tx < N; tx++) for (let ty = 0; ty < N; ty++) if (isLand(tx, ty)) {
@@ -531,7 +573,9 @@ function buildIsland(cfg) {
   const bounds = { x: Math.floor(minX - 260), y: Math.floor(minY - 240), w: 0, h: 0 };
   bounds.w = Math.ceil(maxX + 260) - bounds.x; bounds.h = Math.ceil(maxY + 240) - bounds.y;
 
-  return { lagoon: lagoon && { x: lagoon.x, y: lagoon.y, tiles: lagoon.tiles.length }, flow, N, land, height, lava, scree, tall, patches: patches.map((p) => ({ id: p.id, x: p.x, y: p.y, n: p.tiles.length })), tallColor: cfg.tallColor || 'green', E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
+  // Schnee je Kachel (cfg.snowTops: Farbindizes, die Schnee sind): dort hinterlässt Ivy Fußstapfen (src/scenes/ClearingScene.js)
+  const snow = cfg.snowTops ? land.map((v, i) => (v === 1 && cfg.snowTops.includes(colOf(Math.floor(i / N), i % N)) ? 1 : 0)) : null;
+  return { snow, fog, fogColor: cfg.edge ? cfg.edge.fog : null, fogBlur: cfg.edge ? cfg.edge.blur || 12 : 0, lagoon: lagoon && { x: lagoon.x, y: lagoon.y, tiles: lagoon.tiles.length }, pond: cfg.edge && lagoon ? lagoon.tiles.filter(([a, b]) => !isLand(a, b)) : null, flow, N, land, height, lava, scree, tall, patches: patches.map((p) => ({ id: p.id, x: p.x, y: p.y, n: p.tiles.length })), tallColor: cfg.tallColor || 'green', E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
     landCount: land.filter(Boolean).length, plateaus: plateaus.map((p) => p.tiles.length) };
 }
 

@@ -78,6 +78,8 @@ function summary(b, ark = false) {
   if (b.clueBoth) add('sumClueBoth', Math.round(b.clueBoth * 100), b.clueStart);
   if (b.warmKeep) add('sumWarm', b.warmKeep, b.warmPlus);
   if (b.riverJump) add('sumRiver', b.riverJump);
+  if (b.iceJump) add('sumIce', b.iceJump);
+  if (b.iceComplete) add('sumIceComplete', b.iceComplete);
   // an Bord: statt der Tankgröße (zählt erst beim nächsten Aufbruch) die Lichtung, ab der die Boni gelten
   return `<div class="tk">${ICONS.energy}<b>${ark ? t('crewFrom') : t('sumTank', tankSize(b))}</b></div>
     ${L.length ? `<ul>${L.join('')}</ul>` : `<p class="none">${t('sumNone')}</p>`}`;

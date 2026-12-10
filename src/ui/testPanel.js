@@ -1,0 +1,119 @@
+// Test-Schalter zum Anklicken (nur für Andre, darf hässlich sein): öffnet sich nach „Test-Spiel“ im Hauptmenü.
+// „Standard“ startet das Test-Spiel ohne Schalter wie bisher. „Mit Schaltern starten“ lädt die Seite neu mit ?test&… :
+// ?test macht daraus ein Test-Spiel (nichts lesen, nichts speichern, src/store.js), die übrigen Schalter wirken wie immer.
+// Neuer Schalter im Code? Hier in PARAMS eintragen.
+import { BONI } from '../supply.js';
+
+const MAPS = ['tutorial', 'mauritius', 'volcano', 'grassland', 'forest', 'river', 'madagascar', 'steppe'];
+// [Name, Beschreibung, Werte] – ohne Werte ist es ein reiner Schalter; Werte: Liste (Vorschläge) oder 'n' (Zahl) oder 'text'
+const PARAMS = [
+  ['— Wohin', ''],
+  ['map', 'einzelne Testkarte (alle Arten der Karte), z. B. grassland-2', MAPS],
+  ['room', 'Zuflucht in diesem Abschnitt', ['ledge', 'cave', 'workshop', 'valley', 'observe', 'aquarium', 'snow']],
+  ['ark', 'gleich auf die Arche (mit geretteten Tieren)', ['deck', 'hold']],
+  ['jump', 'nur den Zeitsprung ansehen', ['out', 'home']],
+  ['transit', 'nur den Übergang von außen ansehen', ['undock', 'dock', 'lower']],
+  ['biome', 'dieses Biom gewählt (mit jump/transit: Eiszeit-Farben und Wintersachen)', ['islands', 'iceage']],
+  ['— Lichtung', ''],
+  ['weather', 'Wetter (muss es auf der Karte geben)', ['sun', 'changeable', 'rain', 'fog', 'night']],
+  ['variant', 'jedes Tier bekommt diese Variante (ID aus art.json)', 'text'],
+  ['finds', 'so viele Fundstellen', 'n'],
+  ['loud', 'Lärm-Linie, als wäre es die N. Lichtung', 'n'],
+  ['seatmonkey', 'Makak an jedem Lemur'],
+  ['endling', 'Elefantenvogel auf jeder Lichtung (mit transit: schaut heraus)'],
+  ['clue', 'Endling-Hinweis schon bei der ersten Wahl bzw. auf der Testkarte'],
+  ['— Durchlauf', ''],
+  ['energy', 'Starttank', 'n'],
+  ['maps', 'nur diese Kartentypen anbieten (mit Komma)', MAPS],
+  ['clues', 'so viele Hinweise schon gefunden (3 = Endling-Karte)', ['1', '2', '3']],
+  ['boni', 'Kapsel-Boni ab Start, z. B. lure2,sparks1', Object.keys(BONI).flatMap((b) => [b, b + '2'])],
+  ['low', '(mit ark) Tank fast leer, Bernstein im Rucksack'],
+  ['crew', '(mit ark) Sitzplätze gebaut und besetzt, Tiere neu angekommen'],
+  ['— Zuflucht und Sammlung', ''],
+  ['demo', 'vorbereiteter Spielstand (je Art Tiere, Forscher, Rückkehr mit 5 Tieren)'],
+  ['fill', 'je Art so viele Tiere (Standard 3), dazu Forscher', 'n'],
+  ['gift', '8 geschenkte Tiere (normal, selten, episch)'],
+  ['team', '4 Forscher dazu'],
+  ['arrivals', 'alle Tiere gerade angekommen (Rückkehr-Übersicht)'],
+  ['needs', 'Bedürfnisse und Erkenntnisse zurücksetzen'],
+  ['names', 'je Art bekommt ein Tier einen Namen'],
+  ['friend', 'benannte Tiere auf diese Freundschaftsstufe', ['1', '2', '3', '4', '5']],
+  ['pens', 'alle Gehege auf diese Stufe', ['0', '1', '2']],
+  ['eb', 'so viele Elefantenvogel-Junge, das letzte ist ein Ei', 'n'],
+  ['hatch', 'Schlüpf-Event: Ei (falls keins) schlüpfbereit, Ankunft auf dem Felsvorsprung (mit eb=2: ein späteres Ei)'],
+  ['dog', 'Robo-Hund gebaut und Begleiter'],
+  ['wissen', 'so viel Wissen', 'n'],
+  ['known', 'so viel gesammeltes Wissen (Biomwahl)', 'n'],
+  ['study', 'Forscher finden wieder Notizen'],
+  ['fish', 'Aquarium mit Fischen füllen'],
+  ['— Technik', ''],
+  ['fps', 'Bildrate anzeigen'],
+  ['res', 'Auflösung (0.5–3)', ['1', '1.5', '2', '3']],
+  ['nomusic', 'ohne Musik'],
+  ['lang', 'Sprache', ['de', 'en']],
+];
+const LAST = 'unextinct.testParams';   // zuletzt gewählte Schalter (nur dieser Browser)
+
+// onDefault(): Test-Spiel ohne Schalter; onBack(): zurück ins Hauptmenü
+export function openTestPanel(onDefault, onBack) {
+  let last = {};
+  try { last = JSON.parse(localStorage.getItem(LAST) || '{}'); } catch { /* egal */ }
+  const el = document.createElement('div');
+  el.id = 'testpanel';
+  const rows = PARAMS.map(([k, about, vals]) => {
+    if (k.startsWith('—')) return `<tr class="grp"><td colspan="3">${k.slice(2)}</td></tr>`;
+    const on = k in last ? ' checked' : '';
+    let input = '';
+    if (vals) {
+      const list = Array.isArray(vals) ? `<datalist id="tp-${k}">${vals.map((v) => `<option value="${v}">`).join('')}</datalist>` : '';
+      input = `<input data-v="${k}" ${vals === 'n' ? 'type="number"' : ''} ${list ? `list="tp-${k}"` : ''} value="${last[k] ?? ''}" placeholder="${Array.isArray(vals) ? vals.slice(0, 4).join(' | ') : vals === 'n' ? 'Zahl' : ''}">${list}`;
+    }
+    return `<tr><td><label><input type="checkbox" data-k="${k}"${on}> <b>${k}</b></label></td><td>${input}</td><td>${about}</td></tr>`;
+  }).join('');
+  el.innerHTML = `<div class="tp-in"><h2>Test-Spiel</h2>
+    <div class="tp-btns"><button data-act="default" class="go">Standard (ohne Schalter)</button><button data-act="start">Mit Schaltern starten</button>
+    <button data-act="none">alle aus</button><button data-act="back">zurück</button></div>
+    <div class="tp-url"></div>
+    <table>${rows}</table></div>`;
+  document.getElementById('ui').append(el);
+
+  const chosen = () => {
+    const out = {};
+    for (const c of el.querySelectorAll('[data-k]')) {
+      if (!c.checked) continue;
+      const v = el.querySelector(`[data-v="${c.dataset.k}"]`);
+      out[c.dataset.k] = v ? v.value.trim() : '';
+    }
+    return out;
+  };
+  const query = () => ['test', ...Object.entries(chosen()).map(([k, v]) => (v === '' ? k : `${k}=${encodeURIComponent(v).replace(/%2C/g, ',')}`))].join('&');
+  const showUrl = () => { el.querySelector('.tp-url').textContent = '?' + query(); };
+  // Wert eintippen hakt den Schalter an
+  el.addEventListener('input', (e) => {
+    const k = e.target.dataset.v;
+    if (k) el.querySelector(`[data-k="${k}"]`).checked = e.target.value !== '';
+    showUrl();
+  });
+  el.addEventListener('change', showUrl);
+  // Tasten bleiben in der Tafel (Phaser und das Hauptmenü bekommen sie nicht)
+  el.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') act('start');
+    if (e.key === 'Escape') act('back');
+  });
+  el.addEventListener('keyup', (e) => e.stopPropagation());
+  const act = (a) => {
+    if (a === 'none') { el.querySelectorAll('[data-k]').forEach((c) => { c.checked = false; }); showUrl(); return; }
+    if (a === 'start') {
+      const c = chosen();
+      try { localStorage.setItem(LAST, JSON.stringify(c)); } catch { /* egal */ }
+      location.href = location.pathname + '?' + query();
+      return;
+    }
+    el.remove();
+    if (a === 'default') onDefault(); else onBack();
+  };
+  el.addEventListener('click', (e) => { const b = e.target.closest('button[data-act]'); if (b) act(b.dataset.act); });
+  showUrl();
+  el.querySelector('[data-act="start"]').focus();
+}

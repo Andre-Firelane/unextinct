@@ -17,6 +17,8 @@ const fst = require(path.join(ST, 'forest.cjs'));
 const riverMap = require(path.join(__dirname, '..', 'maps', 'river.cjs'));
 const madMap = require(path.join(__dirname, '..', 'maps', 'madagascar.cjs'));
 const mad = require(path.join(ST, 'madagascar.cjs'));
+const steppeMap = require(path.join(__dirname, '..', 'maps', 'steppe.cjs'));
+const stp = require(path.join(ST, 'eis-steppe.cjs')).STEPPE;
 const riv = require(path.join(ST, 'river.cjs'));
 const tallgrass = require(path.join(ST, 'tallgrass.cjs'));
 const vol = require(path.join(ST, 'volcano.cjs'));
@@ -25,7 +27,8 @@ const amb = require(path.join(ST, 'ambient.cjs'));
 const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join(ST, 'dodo.cjs')), tortoise: require(path.join(ST, 'tortoise.cjs')), skink: require(path.join(ST, 'skink.cjs')), macaque: require(path.join(ST, 'macaque.cjs')),
   flyingfox: require(path.join(ST, 'flyingfox.cjs')), rail: require(path.join(ST, 'rail.cjs')), lemur: require(path.join(ST, 'lemur.cjs')), hippo: require(path.join(ST, 'hippo.cjs')),
   parrot: require(path.join(ST, 'parrot.cjs')), robo: require(path.join(ST, 'robo-parrot.cjs')), dog: require(path.join(ST, 'robo-dog.cjs')),
-  elephantbird: require(path.join(ST, 'elephantbird.cjs')), ebchick: require(path.join(ST, 'ebchick.cjs')) };
+  elephantbird: require(path.join(ST, 'elephantbird.cjs')), ebchick: require(path.join(ST, 'ebchick.cjs')),
+  mammoth: require(path.join(ST, 'mammoth.cjs')), rhino: require(path.join(ST, 'rhino.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
@@ -34,17 +37,17 @@ const meta = { sheets: {}, figs: {}, maps: {}, variants: {} };
 
 // Ein Bogen: N Bilder aus draw(p, i), Zelle CW x CH, Fußpunkt FX/FY
 function sheet(name, N, cell, draw, defs = DEFS) {
-  const { CW, CH, FX, FY } = cell;
-  const rows = Math.ceil(N / COLS), cols = Math.min(N, COLS);
+  const { CW, CH, FX, FY } = cell, C = cell.C || COLS;   // C: weniger Spalten für große Tiere (Bogen sonst zu breit für die Grafikkarte)
+  const rows = Math.ceil(N / C), cols = Math.min(N, C);
   let cells = '';
   for (let i = 0; i < N; i++) {
-    const x = (i % COLS) * CW + FX, y = Math.floor(i / COLS) * CH + FY;
+    const x = (i % C) * CW + FX, y = Math.floor(i / C) * CH + FY;
     cells += `<g transform="translate(${x} ${y})">${draw(i / N, i)}</g>`;
   }
   const W = CW * cols, H = CH * rows;
   fs.writeFileSync(path.join(OUT, `${name}.svg`),
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${defs}</defs>${cells}</svg>`);
-  meta.sheets[name] = { N, CW, CH, FX, FY };
+  meta.sheets[name] = { N, CW, CH, FX, FY, ...(cell.C ? { C: cell.C } : {}) };
 }
 
 // ---- Figuren ----
@@ -63,6 +66,11 @@ const ANIMS = {
   elephantbird: figs.elephantbird.ANIMS,   // erster Endling (plan.md 4.8), Variante C Helmvogel
   robo: figs.robo.ANIMS,                // Robo-Papagei (Begleiter, plan.md 4.9)
   dog: figs.dog.ANIMS,                  // Robo-Hund (Begleiter, plan.md 4.9, Entwurf C)
+  // Mammut (Eiszeit, plan.md 6d, Aussehen G) samt Kalb (calf*)
+  mammoth: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, graze: 48, trumpet: 24, defend: 24, startle: 12, joy: 24,
+    calfIdle: 48, calfIdleBack: 48, calfWalk: 12, calfWalkBack: 12, calfJoy: 24 },
+  // Wollnashorn (Eiszeit, plan.md 6d, Aussehen E): Ansturm nur von vorn
+  rhino: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, graze: 48, scrape: 24, charge: 8, brake: 12, snort: 24, stuck: 24, stuckBack: 24, joy: 24 },
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
@@ -78,7 +86,7 @@ for (const [fig, anims] of Object.entries(ANIMS)) {
     // Hand: Werkzeug in der Hand; Schulter: Sitzplatz des Robo-Papageis
     if (M.HAND) { meta.sheets[`${fig}-${kind}`].hands = hands; meta.sheets[`${fig}-${kind}`].shoulders = shoulders; }
   }
-  meta.figs[fig] = { TRAVEL: M.TRAVEL, ...(M.RUN_TRAVEL ? { RUN_TRAVEL: M.RUN_TRAVEL } : {}) };
+  meta.figs[fig] = { TRAVEL: M.TRAVEL, ...(M.RUN_TRAVEL ? { RUN_TRAVEL: M.RUN_TRAVEL } : {}), ...(M.TRAVEL_CALF ? { TRAVEL_CALF: M.TRAVEL_CALF } : {}) };
   // seltene und epische Varianten (plan.md 5.9): eigene Bögen <Art><Id>-<Anim>, z. B. dodoE1-walk
   if (M.RARE) {
     meta.variants[fig] = {};
@@ -98,11 +106,28 @@ sheet('elephantbird-shadowR', 6, figs.elephantbird.SHADOW, (p) => figs.elephantb
 // Arbeiter der Zuflucht (Deko-Leute): Bögen w<Aussehen>-<Bewegung>, nur die Bewegungen, die das Aussehen braucht
 { const W = require(path.join(ST, 'worker.cjs'));
   for (const [id, L] of Object.entries(W.LOOKS)) for (const [kind, N] of Object.entries(L.anims)) sheet(`w${id}-${kind}`, N, W.CELL, (p) => W.draw(id, kind, p));
+  // Forscher an Deck der Arche im Eis-Durchlauf (plan.md 6d.6): dieselben Bewegungen im orangen Anorak, Bögen w<Aussehen>W-<Bewegung>
+  W.WINTER.on = true;
+  for (const id of W.RLOOKS) for (const [kind, N] of Object.entries(W.LOOKS[id].anims)) sheet(`w${id}W-${kind}`, N, W.CELL, (p) => W.draw(id, kind, p));
+  W.WINTER.on = false;
   meta.figs.worker = { TRAVEL: W.TRAVEL }; }
 // Leise-Sohlen als eigene Ebene über der Forscherin (grau, im Spiel nach Zustand eingefärbt: blau bereit, grün aktiv, rot lädt)
 for (const [kind, N] of Object.entries(ANIMS.girl)) {
   const M = figs.girl, cell = (M.CELLS && M.CELLS[kind]) || M.CELL;
   sheet(`girl-shoes-${kind}`, N, cell, (p, i) => M.shoeLayer(() => M[kind](p), `sm-${kind}-${i}`));
+}
+// Ivy in Winterkleidung (Eiszeit, plan.md 6d.6, Entwurf B2): eigene Bögen girlw-* (gleiche Hände, Schultern, Angelspitzen
+// wie girl-*, die Figur hat dieselbe Form), auf Eiszeit-Karten statt girl-* geladen
+{
+  const M = figs.girl;
+  M.WINTER.look = M.WINTER_LOOKS[M.WINTER_PICK];
+  for (const [kind, N] of Object.entries(ANIMS.girl)) {
+    const cell = (M.CELLS && M.CELLS[kind]) || M.CELL;
+    sheet(`girlw-${kind}`, N, cell, (p) => M[kind](p));
+    sheet(`girlw-shoes-${kind}`, N, cell, (p, i) => M.shoeLayer(() => M[kind](p), `smw-${kind}-${i}`));
+    for (const k of ['hands', 'shoulders', 'tips']) if (meta.sheets[`girl-${kind}`][k]) meta.sheets[`girlw-${kind}`][k] = meta.sheets[`girl-${kind}`][k];
+  }
+  M.WINTER.look = null;
 }
 
 // ---- Effekte und Aufzug ----
@@ -111,7 +136,8 @@ const FX = { arcsBlue: 12, arcsTeal: 12, rings: 12, noteBlue: 24, noteTeal: 24, 
   arcsBat: 12, noteBat: 24, progressBat: 25, arcsRail: 12, noteRail: 24, progressRail: 25,
   arcsLemur: 12, noteLemur: 24, progressLemur: 25,
   arcsHippo: 12, noteHippo: 24, progressHippo: 25,
-  arcsParrot: 12, noteParrot: 24, progressParrot: 25 };
+  arcsParrot: 12, noteParrot: 24, progressParrot: 25,
+  arcsMammoth: 12, noteMammoth: 24, progressMammoth: 25, arcsRhino: 12, noteRhino: 24, progressRhino: 25, grassFood: 4, bubbleGrass: 1 };
 for (const [kind, N] of Object.entries(FX)) sheet(`fx-${kind}`, N, fx.CELLS[kind], (p) => fx[kind](N > 1 ? p : 0));
 
 // ---- Insel: Boden als ein Bild ----
@@ -168,9 +194,11 @@ const profFrame = (p, i) => {
   } else if (i < 48) {                            // ruhig: Kopf wiegt leicht
     o = { brow: 0.6, tilt: 1.2 * Math.sin(Math.PI * 2 * (i - 24) / 24) };
   } else o = { brow: 0.6, blink: true };
-  return `<rect width="100" height="100" fill="${PC.bg}"/>${portrait(o)}`;
+  return o;
 };
-sheet('prof', 49, PROF, profFrame, '');
+sheet('prof', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg}"/>${portrait(profFrame(p, i))}`, '');
+// Eiszeit: Anorak und Bommelmütze
+sheet('profw', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg}"/>${portrait({ ...profFrame(p, i), winter: true })}`, '');
 // Porträts der eingestellten Forscher, eins je Aussehen (rA … rF, wie die Figuren in der Zuflucht)
 { const FP = require(path.join(ST, 'forscher-portraits.cjs'));
   sheet('rportraits', FP.IDS.length, PROF, (p, i) => FP.portrait(FP.IDS[i]), ''); }
@@ -207,6 +235,8 @@ sheet('prop-baobab', 2, mad.CELLS.baobab, (p, i) => mad.baobab(p, i));
 sheet('prop-tamarind', 1, mad.CELLS.tamarind, () => mad.tamarind());
 sheet('prop-ebnest', 1, mad.CELLS.nest, () => mad.nest());
 sheet('elephantbird-print', 1, mad.CELLS.print, () => mad.print());
+// Eiszeit, Mammutsteppe (plan.md 6d.8): Findlinge, Steinchen, Zwergweiden, Grasbüschel, Schneewehen, Lärchen
+for (const [k, n] of [['erratic', 3], ['pebble', 2], ['willow', 2], ['steppetuft', 3], ['drift', 2], ['larch', 2]]) sheet(`prop-${k}`, n, stp.CELLS[k], (p, i) => stp[k](p, i));
 const BLOCK = {
   palm: () => ({ x: 0, y: 0, r: 9 }), bush: (s) => ({ x: 0, y: -2, r: 24 * s }), rock: (s) => ({ x: 0, y: -2, r: 17 * s }),
   nest: () => ({ x: 0, y: -2, r: 15 }), lavarock: (s) => ({ x: 0, y: -2, r: 19 * s }), snag: () => ({ x: 0, y: 0, r: 7 }),
@@ -215,6 +245,7 @@ const BLOCK = {
   ebony: () => ({ x: 0, y: 0, r: 10 }), sapling: () => ({ x: 0, y: 0, r: 5 }), stump: () => ({ x: 0, y: -2, r: 15 }), log: () => ({ x: 0, y: -2, r: 18 }),
   mangrove: () => ({ x: 0, y: -2, r: 16 }), spring: () => ({ x: 0, y: -4, r: 22 }),
   baobab: () => ({ x: 0, y: -2, r: 24 }), tamarind: () => ({ x: 0, y: 0, r: 11 }),
+  erratic: (s) => ({ x: 0, y: -2, r: 26 * s }), willow: () => ({ x: 0, y: -2, r: 10 }), larch: () => ({ x: 0, y: 0, r: 8 }), drift: () => ({ x: 0, y: -2, r: 22 }),
 };
 function addBigMap(id, M, type = id) {
   const B = M.bounds, CH = 1024, chunks = [], P = M.palette, T = P.tops.length;
@@ -228,6 +259,18 @@ function addBigMap(id, M, type = id) {
     fs.writeFileSync(path.join(OUT, `${key}.svg`),
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${X} ${Y} ${Wd} ${Hd}" width="${Wd}" height="${Hd}">${inside.map((q) => q.svg).join('')}</svg>`);
     chunks.push({ key, x: X, y: Y, w: Wd, h: Hd });
+  }
+  // Nebel (Karten ohne Meer): eigene Stücke, weich gezeichnet; dafür jedes Stück mit Rand gerendert, damit die Unschärfe
+  // an den Stückgrenzen nicht ausfranst
+  const fogChunks = [];
+  if (M.fog && M.fog.length) for (let y = B.y; y < B.y + B.h; y += CH) for (let x = B.x; x < B.x + B.w; x += CH) {
+    const w = Math.min(CH, B.x + B.w - x), h = Math.min(CH, B.y + B.h - y), M2 = 80;
+    const inside = M.fog.filter((q) => q.box[2] > x - M2 && q.box[0] < x + w + M2 && q.box[3] > y - M2 && q.box[1] < y + h + M2);
+    if (!inside.length) continue;
+    const key = `fog-${id}-${fogChunks.length}`, O = 3, X = x - O, Y = y - O, Wd = w + 2 * O, Hd = h + 2 * O;
+    fs.writeFileSync(path.join(OUT, `${key}.svg`),
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${X} ${Y} ${Wd} ${Hd}" width="${Wd}" height="${Hd}"><defs><filter id="fb" filterUnits="userSpaceOnUse" x="${X - M2}" y="${Y - M2}" width="${Wd + 2 * M2}" height="${Hd + 2 * M2}"><feGaussianBlur stdDeviation="${M.fogBlur}"/></filter></defs><g filter="url(#fb)">${inside.map((q) => q.svg).join('')}</g></svg>`);
+    fogChunks.push({ key, x: X, y: Y, w: Wd, h: Hd });
   }
   // Höhenstufe: Plateau-Kachel = Bild col*16 + left*8 + right*4 + bx*2 + by; Rampe = dir*(2T) + col*2 + side
   // Plateau- und Rampen-Kacheln hängen nur von den Farben ab: ein Bogen je Kartentyp, nicht je Insel
@@ -245,10 +288,11 @@ function addBigMap(id, M, type = id) {
     ...(q.kind === 'palm' ? { crown: { x: (q.flip ? -1 : 1) * PALM_V[q.variant][1] * (q.scale || 1), y: -PALM_V[q.variant][0] * (q.scale || 1) } } : {}),
   }));
   meta.maps[id] = { type, N: M.N, land: M.land, height: M.height, lava: M.lava, scree: M.scree, tall: M.tall, patches: M.patches, tallColor: M.tallColor, E: M.E, high, ramps, tileHigh, tileRamp,
-    shallow: P.shallow, deep: P.deep, ...(P.screeLeaves ? { leaves: 1 } : {}), bounds: B, chunks, props, lift: M.lift, spots: M.spots, ...(M.flow ? { flow: M.flow } : {}) };
+    shallow: P.shallow, deep: P.deep, ...(P.screeLeaves ? { leaves: 1 } : {}), bounds: B, chunks, props, lift: M.lift, spots: M.spots, ...(M.flow ? { flow: M.flow } : {}), ...(M.pond ? { pond: M.pond } : {}), ...(M.snow ? { snow: M.snow } : {}),
+    ...(fogChunks.length ? { edge: 'fog', fogChunks, fog: M.fogColor } : {}) };
 }
 // je Kartentyp mehrere Inseln (eine je Startwert): grassland, grassland-2, … (die Lichtung nimmt eine davon)
-for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap]]) {
+for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap], ['steppe', steppeMap]]) {
   mod.SEEDS.forEach((seed, i) => addBigMap(i ? `${type}-${i + 1}` : type, i ? mod.make(seed) : mod, type));
 }
 
@@ -263,10 +307,11 @@ sheet('fx-carry-food', 1, { CW: 20, CH: 32, FX: 10, FY: 4 }, () => amb.carryFood
 // Ausschnitt = genaue Umrisse der Figur (mit getBBox im Browser gemessen) plus 2 Rand; nichts wird abgeschnitten.
 // Im HUD stehen alle Tiere gleich groß (Größenverhältnisse egal, siehe .roster img). Ändert sich eine Pose: neu messen.
 // Varianten mit Schopf und langem Busch brauchen mehr Platz
-const VARIANT_BOX = { dodo: [-36, -74, 80, 83], tortoise: [-57, -54, 94, 63] };
+const VARIANT_BOX = { dodo: [-36, -74, 80, 83], tortoise: [-57, -54, 94, 63], mammoth: [-179.3, -167.8, 248.6, 169.9] };
 const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
-  hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8] };
+  hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
+  mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126] };
 // Ei des Elefantenvogels (Rückkehr-Tafel, solange es noch nicht geschlüpft ist)
 fs.writeFileSync(path.join(OUT, 'icon-ebegg.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -19 28 24.6" width="28" height="24.6"><defs>${DEFS}</defs>${figs.elephantbird.egg(0, false)}</svg>`);
 for (const [sp, [x, y, w, h]] of Object.entries(ICON_BOX)) {
@@ -368,6 +413,11 @@ fs.writeFileSync(path.join(OUT, 'art.json'), JSON.stringify(meta));
     fs.writeFileSync(path.join(OUT, 'ark-ebird.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 25 570 330" width="570" height="330"><defs>${DEFS}<clipPath id="ebcut"><rect x="40" y="25" width="570" height="${cut - 25}"/></clipPath></defs>` +
       `<g clip-path="url(#ebcut)"><g transform="translate(${x} ${y}) scale(-0.8 0.8)">${figs.elephantbird.pose({ shadow: false, head: [-14, -24], hrot: -20 })}</g></g></svg>`); }
   fs.writeFileSync(path.join(OUT, 'ark-lift-ivy.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="295 268 140 140" width="140" height="140"><defs>${DEFS}</defs>${AV.liftDeck(320, 338, 90)}${AV.ivy(372, 330)}</svg>`);
+  // dieselben in Wintersachen (Eiszeit)
+  figs.girl.WINTER.look = figs.girl.WINTER_LOOKS[figs.girl.WINTER_PICK];
+  fs.writeFileSync(path.join(OUT, 'ark-sidew.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 25 570 330" width="570" height="330"><defs>${DEFS}${AV.SKY}</defs>${AV.archeA({ balloonRings: true, armillary: true, dial: true })}</svg>`);
+  fs.writeFileSync(path.join(OUT, 'ark-lift-ivyw.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="295 268 140 140" width="140" height="140"><defs>${DEFS}</defs>${AV.liftDeck(320, 338, 90)}${AV.ivy(372, 330)}</svg>`);
+  figs.girl.WINTER.look = null;
 }
 require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'make-views.cjs')], { stdio: 'inherit' });
 console.log('Grafiken gebaut:', Object.keys(meta.sheets).length, 'Bögen,', props.length, 'Objekte');

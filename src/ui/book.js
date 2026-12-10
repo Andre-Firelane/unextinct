@@ -3,7 +3,7 @@
 // Solange es offen ist, stehen die laufenden Szenen still. Schließen: ✕, Esc, I oder neben die Tafel tippen;
 // A/D oder Pfeile wechseln den Reiter, 1–4 springen hin.
 import { t, LANG } from '../text.js';
-import { coll, namedOf, BOOK_SPECIES, BOOK_TOOLS, TOOL_WORKS, ENDLINGS, bookProgress, bookSeen } from '../collection.js';
+import { coll, namedOf, BOOK_SPECIES, BOOK_TOOLS, TOOL_WORKS, ENDLINGS, SPECIES_BIOME, bookProgress, bookSeen } from '../collection.js';
 import { CLUES } from '../clue.js';
 import { FISH, TIER_HEX, fishSvg } from '../fishing.js';
 import { ICONS } from './icons.js';
@@ -135,7 +135,7 @@ function speciesCard(sp) {
     ? `<button class="bk-play" data-call="${sp}">▶ ${t('bookListen')}</button>` : `<span class="bk-none">${t('bookNoCall')}</span>`;
   const named = namedOf(sp);
   return `<div class="bk-card${n === of ? ' done' : ''}${fresh ? ' new' : ''}">${fresh}
-    <div class="bk-head"><img class="bk-pic" src="art/icon-${sp}.svg" alt=""><div><b>${name(sp)}</b><small>${t('biome_islands')} · ${t('bookSaved', total(sp))}</small></div>
+    <div class="bk-head"><img class="bk-pic" src="art/icon-${sp}.svg" alt=""><div><b>${name(sp)}</b><small>${t(`biome_${SPECIES_BIOME[sp] || 'islands'}`)} · ${t('bookSaved', total(sp))}</small></div>
       <span class="bk-prog">${n}/${of}</span></div>
     <span class="bk-bar"><i style="width:${Math.round((100 * n) / of)}%"></i></span>
     <div class="bk-row"><span class="bk-lbl">${t('bookVariants')}</span><span class="bk-vars">${vars}</span></div>

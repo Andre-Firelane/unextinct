@@ -88,11 +88,14 @@ async function start() {
     const jump = new URLSearchParams(location.search).get('jump');
     // ?transit=undock, dock oder lower: nur den Übergang von außen ansehen (danach weiter wie im Spiel)
     const transit = new URLSearchParams(location.search).get('transit');
+    // ?biome=iceage: dieses Biom gewählt (zum Ansehen der Zwischensequenzen, auch wenn es noch nicht spielbar ist)
+    const biomeP = new URLSearchParams(location.search).get('biome');
+    if (biomeP) coll.biome = biomeP;
     if (transit) {
       startRun();
       if (transit === 'lower') {   // wie an der Reling: eine Karte wählen, hinunter, dann auf die Insel
         const card = rollCards()[0];
-        card.isle = pickIsle(art.maps, card, exp.isles);
+        card.isle = coll.biome === 'iceage' ? 'steppe' : pickIsle(art.maps, card, exp.isles);
         startClearing(card);
         game.scene.start('transit', { mode: 'lower', isle: card.isle, next: ['clearing', { card }] });
       } else {
@@ -122,7 +125,9 @@ async function start() {
       const go = () => {
         // Weiterspielen ist keine Heimkehr: kein Wissen aus der Abwesenheit, keine neuen Wünsche, Eier schlüpfen nicht
         // (vorher zählte jedes Laden als Rückkehr von der Expedition, Andre 9. Dezember 2026)
-        if (coll.animals.length || room) game.scene.start('refuge', { section: room || 'ledge' });
+        // ?hatch: gerade mit der Arche gelandet, damit das Schlüpfen losgeht (wie nach einer Expedition)
+        if (new URLSearchParams(location.search).has('hatch') && !room) game.scene.start('refuge', { section: 'ledge', arrive: true });
+        else if (coll.animals.length || room) game.scene.start('refuge', { section: room || 'ledge' });
         else openBiomes(depart);
       };
       // Hauptmenü (Weiterspielen, Neues Spiel, Test-Spiel); Test-Schalter in der Adresse starten direkt

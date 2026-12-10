@@ -50,7 +50,10 @@ function build(list = ZB.sections()) {
     const add = (o, kind, layer = 0) => {
       const f = footBox(o.foot);
       const d = o.foot ? P(...footMid(o.foot))[1] : o.y;
-      sprites.push({ svg: o.svg, kind, layer, depth: round(d), foot: f && f.map(round), ...(o.npc ? { npc: 1 } : {}), ...(o.cond ? { cond: o.cond } : {}), ...(o.tag ? { tag: o.tag } : {}) });
+      // runde Grundfläche: zusätzlich als Kreis (round: [cx, cy, r]), damit sie im Spiel rund sperrt und nicht als Quadrat
+      // (Andre 10. Dezember 2026: die Ecke der Pflanzinsel ragte bis an den Kübel)
+      const rnd = o.foot && !Array.isArray(o.foot) ? [...o.foot.c, o.foot.r].map(round) : null;
+      sprites.push({ svg: o.svg, kind, layer, depth: round(d), foot: f && f.map(round), ...(rnd ? { round: rnd } : {}), ...(o.npc ? { npc: 1 } : {}), ...(o.cond ? { cond: o.cond } : {}), ...(o.tag ? { tag: o.tag } : {}) });
     };
     for (const o of [...room, ...(s.jungle || []), ...(s.pen || [])]) if (groundCond(o)) add(o, 'ground');
     for (const o of s.pen || []) if (!groundCond(o)) add(o, 'pen', o.layer || 0);

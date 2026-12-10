@@ -31,6 +31,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #3A968F; tou
 .radio .face { position: absolute; left: -26px; top: -14px; width: 124px; height: 124px; transform: rotate(2.6deg); }
 .radio .face .s { position: absolute; inset: 0; background: #2C3A44; transform: translate(7px, 7px) rotate(-3deg); }
 .radio .face .f { position: absolute; inset: 0; background: #BFE3D6 url(/art/prof.svg) 0 0 / 1488px 620px no-repeat; }
+.radio.winter .face .f { background-image: url(/art/profw.svg); }
 .radio .tag { position: absolute; left: 84px; top: -18px; background: #E9876D; color: #FFF7EA; font-weight: 700; font-size: 22px;
   letter-spacing: 2px; padding: 3px 12px 4px; transform: rotate(-4deg); }
 .radio .tag .pf { font-size: 17px; letter-spacing: 1px; font-weight: 600; }
@@ -244,6 +245,7 @@ body.touch .supply kbd, body.touch .route kbd { display: none; }
 .route .beast { display: inline-flex; align-items: center; gap: 2px; }
 .route .beast img { width: 54px; height: 42px; object-fit: contain; }
 .route .beast b { font-size: 20px; }
+.route .beast .lure { font-style: normal; font-size: 13px; font-weight: 800; color: #fff; background: #3E9E9A; border-radius: 8px; padding: 1px 5px; margin-left: 2px; align-self: flex-start; }
 .route .reroll { margin-top: 26px; }
 .route .saved { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin: 22px auto 0; max-width: 600px;
   padding: 6px 12px; background: rgba(46, 124, 116, .55); }
@@ -376,6 +378,7 @@ body.touch .route .back kbd { display: none; }
 .spark.rare { box-shadow: 3px 3px 0 #4F8FD6; }
 .spark.epic { box-shadow: 3px 3px 0 #8E5BB5; }
 .spark.complete { box-shadow: 3px 3px 0 #4FAE5E; }
+.spark.sparks { box-shadow: 3px 3px 0 #3E9E9A; }
 .spark.amber, .spark.amberBig { box-shadow: 3px 3px 0 #C89436; }
 .spark.amberInsect { box-shadow: 3px 3px 0 #8E5BB5; }
 .spark.fly { transform: translate(-50%, -50%) scale(.45); opacity: .3; }
@@ -979,3 +982,17 @@ body.touch .fishtoast { bottom: 80px; transform-origin: 50% 100%; }
 .book .bk-fish .ft-tier { padding: 1px 10px; border-radius: 6px; font-weight: 700; font-size: 12.5px; color: #FFF; }
 .book .bk-fish small { font-size: 13.5px; font-weight: 600; opacity: .8; }
 .book .bk-water { margin: 6px 0 8px; font-size: 16px; }
+
+/* Test-Schalter (src/ui/testPanel.js): nur zum Testen, schlicht */
+#testpanel { position: fixed; inset: 0; z-index: 40; pointer-events: auto; background: #F4EEDF; overflow: auto; font: 14px system-ui, sans-serif; color: #2C3A44; }
+#testpanel .tp-in { max-width: 900px; margin: 0 auto; padding: 14px; }
+#testpanel h2 { margin: 0 0 8px; }
+#testpanel .tp-btns { display: flex; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; background: #F4EEDF; padding: 6px 0; }
+#testpanel button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #9AA; background: #fff; cursor: pointer; }
+#testpanel button.go { background: #4FAE5E; color: #fff; border-color: #4FAE5E; }
+#testpanel .tp-url { font-family: monospace; margin: 4px 0 10px; word-break: break-all; color: #2E7C74; }
+#testpanel table { border-collapse: collapse; width: 100%; }
+#testpanel td { padding: 3px 6px; border-bottom: 1px solid #E3D6BC; vertical-align: middle; }
+#testpanel tr.grp td { font-weight: 800; padding-top: 12px; border-bottom: 2px solid #9AA; }
+#testpanel input:not([type=checkbox]) { width: 150px; font: inherit; padding: 3px 5px; }
+#testpanel input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }

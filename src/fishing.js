@@ -9,7 +9,8 @@
 // Kein Müll. Wissen: erster Fang einer Art +1, selten +2, sehr selten +4 (src/collection.js, fishResult).
 // Fisch-Pool je Gewässer: Fluss (Kacheln mit Strömung, isl.flow) oder Meer/Lagune (alles andere Wasser).
 // Schatten, Schnur und Blasen mit Flächen gezeichnet; den Fisch in der Blase zeigt ein Bild (fish-<id>, stil-tests/fische.cjs).
-// Offen: Ivys Angel-Pose, sehr seltene Fische (die Stufe gibt es, Arten noch nicht).
+// Je Schatten nur ein Fang (Andre, 9. Dezember 2026), auch ein Schwarm; verpasst ist der Platz leer. Mitgenommene Fische
+// steigen in ihrer Blase langsam zur Arche hinauf (keine Kette mehr über Ivys Kopf).
 import { t as t2 } from './text.js';
 
 export const REACH = 175;                // so weit wirft Ivy (Weltpixel, Abstand zum Schatten)
@@ -84,10 +85,12 @@ export class Fishing {
   place() {
     const s = this.s, N = s.N, land = s.land;
     const isl = s.isl, river = new Set((isl.flow || []).map((f) => `${f.x},${f.y}`));
+    // Karten ohne Meer (Eiszeit): nur der Teich, Süßwasser wie der Fluss
+    const pond = isl.edge ? new Set((isl.pond || []).map(([a, b]) => a * 1000 + b)) : null;
     const at = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 + 16 });
     const cands = [];
     for (let tx = 1; tx < N - 1; tx++) for (let ty = 1; ty < N - 1; ty++) {   // Rand ausgelassen (Nachbarn immer gültig)
-      if (land[tx * N + ty] === 1) continue;
+      if (land[tx * N + ty] === 1 || (pond && !pond.has(tx * 1000 + ty))) continue;
       const p = at(tx, ty);
       if (s.inLift(p, 2.2)) continue;
       const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
@@ -100,7 +103,7 @@ export class Fishing {
         const q = at(i, j);
         if (s.walkable(q.x, q.y)) { shore = q; break; }
       }
-      if (shore) cands.push({ ...p, shore, pool: inRiver ? 'river' : 'reef' });
+      if (shore) cands.push({ ...p, shore, pool: inRiver || pond ? 'river' : 'reef' });
     }
     const n = SHADOWS[0] + Math.floor(Math.random() * (SHADOWS[1] - SHADOWS[0] + 1));
     const chosen = [];
@@ -110,10 +113,10 @@ export class Fishing {
       chosen.push(c);
     }
     for (const c of chosen) {
-      const big = Math.random() < BIG_SHARE, n = big ? 1 : 2 + Math.floor(Math.random() * 2);
-      this.shadows.push({ home: { x: c.x, y: c.y }, x: c.x, y: c.y, pool: c.pool, big, n,
+      const big = Math.random() < BIG_SHARE, m = big ? 1 : 2 + Math.floor(Math.random() * 2);   // m: Fische im Bild; gefangen wird einer
+      this.shadows.push({ home: { x: c.x, y: c.y }, x: c.x, y: c.y, pool: c.pool, big, n: 1,
         dir: Math.random() * Math.PI * 2, goal: null, t: 0, alpha: 0, gone: false,
-        mates: big ? [] : Array.from({ length: n }, (_, i) => ({ a: (i / n) * Math.PI * 2, r: 9 + i * 3 })) });
+        mates: big ? [] : Array.from({ length: m }, (_, i) => ({ a: (i / m) * Math.PI * 2, r: 9 + i * 3 })) });
     }
   }
 
@@ -173,7 +176,7 @@ export class Fishing {
     const g = this.s.girl, CS = this.CS, side = g.back ? (g.mirror ? 1 : -1) : (g.mirror ? -1 : 1);
     const sh = this.s.S[`girl-${g.anim}`], tp = sh && sh.tips && sh.tips[((Math.floor(g.frame) % sh.N) + sh.N) % sh.N];
     if (tp) return { x: g.x + (g.mirror ? -tp[0] : tp[0]) * CS, y: g.y + tp[1] * CS, sprite: true, side };
-    return { x: g.x + side * 30 * CS, y: g.y - (g.back ? 60 : 56) * CS, hand: { x: g.x + side * 9 * CS, y: g.y - 30 * CS }, side };
+    return { x: g.x + side * 30 * CS, y: g.y - (g.back ? 70 : 66) * CS, hand: { x: g.x + side * 9 * CS, y: g.y - 38 * CS }, side };
   }
 
   // Ivys Bild beim Angeln (aus idleGirl, nur wenn sie steht): Auswerfen und Einholen einmal, Warten und Biss als Schleife,
@@ -235,14 +238,19 @@ export class Fishing {
     else if (this.state === 'show' && this.t >= SHOW_T) this.finish();
     // Nicht mehr in der Hand: Schnur ist weg
     if (held !== 'rod' && this.state && this.state !== 'reel' && this.state !== 'show') this.cancel();
-    // mitgenommene Blasen schweben hinter Ivy her (eine Kette, wie die Schlange)
-    let lead = { x: s.girl.x + 10, y: s.girl.y - 108 * this.CS };   // über dem Kopf, damit die Blasen Ivy nicht verdecken
-    this.kept.forEach((b, i) => {
-      const gap = i ? 20 : 0, vx = lead.x - b.x, vy = lead.y - b.y, d = Math.hypot(vx, vy);
-      if (d > gap + 0.5) { b.x += vx / d * (d - gap) * Math.min(1, dt * 4); b.y += vy / d * (d - gap) * Math.min(1, dt * 4); }
-      b.ph = (b.ph || i) + dt * 2;
-      lead = b;
-    });
+    // mitgenommene Blasen steigen langsam zur Arche hinauf (schaukeln leicht), bis sie oben aus dem Bild sind
+    const top = s.cameras.main.worldView.y;
+    // Abheben: kurz schweben, dann immer schneller senkrecht hinauf (zur Arche über den Wolken), dabei kleiner
+    for (const b of this.kept) {
+      b.t += dt; b.ph = (b.ph || 0) + dt * 2;
+      const go = Math.max(0, b.t - 0.45);
+      b.v = go ? Math.min(900, 30 + 360 * go * go) : 0;
+      b.y -= b.v * dt; b.x += (go ? 0 : Math.sin(b.t * 6) * 6 * dt);
+      b.r = 11 * Math.max(0.45, 1 - go * 0.45);
+      if (b.v > 80 && Math.random() < dt * 30) (this.sparks = this.sparks || []).push({ x: b.x + (Math.random() - 0.5) * b.r, y: b.y + b.r, t: 0 });
+    }
+    this.kept = this.kept.filter((b) => b.y > top - 60 && b.t < 8);
+    if (this.sparks) { for (const p of this.sparks) { p.t += dt; p.y += 20 * dt; } this.sparks = this.sparks.filter((p) => p.t < 0.6); }
     for (const tg of this.tags) { tg.t += dt; tg.obj.setY(tg.y - tg.t * 14).setAlpha(tg.t > 1.4 ? Math.max(0, 1 - (tg.t - 1.4) / 0.4) : 1); }
     this.tags = this.tags.filter((tg) => { if (tg.t < 1.8) return true; tg.obj.destroy(); return false; });
   }
@@ -257,11 +265,11 @@ export class Fishing {
     this.state = 'show'; this.t = 0;
     if (this.s.onFish) this.s.onFish(this.cur);
   }
-  // häufig: Blase platzt am Ufer, der Fisch springt zurück; selten: Blase reiht sich hinter Ivy ein
+  // häufig: Blase platzt am Ufer, der Fisch springt zurück; selten: Blase steigt zur Arche hinauf
   finish() {
     const c = this.cur, k = keeps(c.id), g = this.s.girl;
     this.caught.push({ ...c });
-    if (k) this.kept.push({ ...c, x: g.x, y: g.y - 60 * this.CS });
+    if (k) this.kept.push({ ...c, x: g.x, y: g.y - 104 * this.CS, gx: g.x, gy: g.y, t: 0, ph: 0, v: 0, r: 11 });   // von dort, wo Ivy sie hochhielt
     else this.pops = { x: this.bob.x, y: this.bob.y, t: 0, id: c.id };
     this.state = null; this.sh = null; this.bob = null; this.cur = null;
   }
@@ -318,7 +326,13 @@ export class Fishing {
       B(x, y, 12, id, this.t, this.state === 'show');
       if (held === 'rod') { const tp = this.tip(); f.lineStyle(0.8, 0xF7EEDC, 0.9).lineBetween(tp.x, tp.y, x, y - 12); }
     }
-    for (const b of this.kept) B(b.x, b.y + Math.sin(b.ph) * 2, 11, b.id, b.ph, true);
+    for (const b of this.kept) {
+      const go = Math.max(0, b.t - 0.45), sk = Math.max(0, 1 - go * 1.2);
+      if (sk > 0) g.fillStyle(0x123040, 0.18 * sk).fillEllipse(b.gx, b.gy, 22 * sk + 4, 7 * sk + 2);   // Schatten am Boden wird kleiner
+      if (b.v > 60) { const L = Math.min(120, b.v * 0.16); f.fillStyle(0x8FF0E8, 0.35).fillRect(b.x - b.r * 0.35, b.y + b.r * 0.6, b.r * 0.7, L); f.fillStyle(0xFFFFFF, 0.5).fillRect(b.x - 1, b.y + b.r * 0.6, 2, L * 0.7); }   // Leuchtspur
+      B(b.x, b.y + (go ? 0 : Math.sin(b.ph) * 2), b.r, b.id, b.ph, true);
+    }
+    for (const p of this.sparks || []) f.fillStyle(0xE8FAFF, 1 - p.t / 0.6).fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4);
     // freigelassen: Blase platzt, kleine Spritzer
     if (this.pops) {
       const p = this.pops; p.t += 1 / 60;

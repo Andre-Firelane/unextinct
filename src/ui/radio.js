@@ -5,10 +5,12 @@ const ui = document.getElementById('ui');
 const FACE = 124, COLS = 12;
 const queue = [];
 let cur = null;
+// Aussehen des Funkporträts: im Eis trägt Noah Anorak und Bommelmütze (setzt die Szene beim Betreten)
+export const radioLook = { winter: false };
 
 function build() {
   const el = document.createElement('div');
-  el.className = 'radio';
+  el.className = radioLook.winter ? 'radio winter' : 'radio';
   el.innerHTML = `<div class="shadow"></div><div class="box"></div>
     <div class="text"><div class="l1"></div><div class="l2"></div></div>
     <svg class="waves" viewBox="0 0 34 34"><circle cx="8" cy="26" r="3.2" fill="#2E7C74"/>

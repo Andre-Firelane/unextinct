@@ -95,6 +95,39 @@ MAPS.madagascar = {
   animals: () => [],
 };
 
+// Eiszeit, Mammutsteppe (plan.md 6d.4, 6d.8): erste Karte ohne Meer (Randgürtel und Nebel). Eine Mammutherde und zwei
+// Wollnashörner (src/rhino.js), zum Testen ?map=steppe; Plätze für Felsspalten und Dösfelsen liegen schon in der Karte.
+MAPS.steppe = {
+  intro: 'introSteppe',
+  food: 'grass',                     // Futterbeutel mit Gras (plan.md 6d.1)
+  tools: ['food', 'soles'],
+  herd: true,                        // Tiere als Herde (src/herd.js), im Durchlauf so viele, wie die Karte zeigt
+  animals: (spots, md) => { const h = herdOf(spots, md); return [...h, ...rhinosOf(spots, md, 2, h[0])]; },
+};
+
+// Mammutherde (src/herd.js): drei Mammuts um den Platz der Karte, der der Mitte am nächsten liegt (am Rand verschwänden sie
+// im Randgürtel), mindestens HERD_LIFT weg von der Plattform; das erste ist die Mutter (ihr Kalb legt die Szene selbst an)
+const HERD_LIFT = 250;
+function herdOf(spots, md, n = 3) {
+  const list = spots.mammoth || [];
+  if (!list.length) return [];
+  const lift = (md && md.lift) || { x: 0, y: 0 }, N = (md && md.N) || 40, mid = { x: 0, y: N * 16 + 16 };
+  const far = list.filter((p) => Math.hypot(p.x - lift.x, p.y - lift.y) >= HERD_LIFT);
+  const c = (far.length ? far : list).reduce((b, p) => (Math.hypot(p.x - mid.x, p.y - mid.y) < Math.hypot(b.x - mid.x, b.y - mid.y) ? p : b));
+  const off = [[-40, -10], [46, -14], [4, 26]];
+  return off.slice(0, n).map(([dx, dy], i) => ({ sp: 'mammoth', x: c.x + dx, y: c.y + dy, herd: 0, herdC: { x: c.x, y: c.y }, mother: i === 0, mirror: i === 1 }));
+}
+
+// Wollnashörner: Plätze der Karte, weit genug weg von Plattform und Herde (sonst stürmt es gleich in die Herde), zufällig
+const RHINO_LIFT = 220, RHINO_HERD = 300;
+function rhinosOf(spots, md, n, herd) {
+  const list = (spots.rhino || []).slice(), lift = (md && md.lift) || { x: 0, y: 0 };
+  const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const ok = list.filter((p) => d(p, lift) >= RHINO_LIFT && (!herd || d(p, herd.herdC || herd) >= RHINO_HERD));
+  const pool = (ok.length >= n ? ok : list).sort(() => Math.random() - 0.5);
+  return pool.slice(0, n).map((p, i) => ({ sp: 'rhino', x: p.x, y: p.y, mirror: i % 2 === 1 }));
+}
+
 // ---------- Durchlauf (plan.md 4) ----------
 // Welche Arten auf welcher Karte leben können und wie viele höchstens (so viele Plätze hat die Karte; Flughunde je Paar,
 // Papageien: ein Schwarm, davon 2 zu fangen). Der Durchlauf würfelt daraus je Lichtung 2 Arten mit zusammen 4–6 Tieren.
@@ -104,7 +137,11 @@ export const HABITAT = {
   volcano: { tortoise: 3, skink: 3, flyingfox: 1, parrot: 2 },
   grassland: { dodo: 3, tortoise: 3, rail: 3, skink: 3, lemur: 1, flyingfox: 1 },
   river: { dodo: 3, rail: 3, hippo: 1, lemur: 1, parrot: 2, flyingfox: 1 },
+  steppe: { mammoth: 3, rhino: 2 },                        // Eiszeit: eine Herde (2–3 Mammuts) und Wollnashörner
 };
+// Biom jedes Kartentyps (plan.md 6a): der Durchlauf bietet nur Karten des gewählten Bioms an
+export const MAP_BIOME = { steppe: 'iceage' };
+export const biomeOf = (map) => MAP_BIOME[map] || 'islands';
 
 // Tiere aus den Plätzen der Karte, je Art so viele wie in counts (Flughunde und Papageien kommen über bats/parrots)
 const PLACE = {
@@ -114,6 +151,7 @@ const PLACE = {
   rail: (p, i) => ({ x: p.x, y: p.y, patch: p.patch, mirror: i === 1 }),
   lemur: (p, i) => ({ x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats, mirror: i === 1 }),
   hippo: (p) => ({ x: p.x, y: p.y, meadow: p.meadow }),
+  rhino: (p, i) => ({ x: p.x, y: p.y, mirror: i % 2 === 1 }),
 };
 // mix: im Durchlauf zufällig aus dem Vorrat der Karte wählen (sonst die ersten, wie auf den Testkarten).
 // Die erste Art bekommt einen zufälligen Platz und die nächsten dazu (Dodos bleiben ein Grüppchen); jede weitere Art
@@ -150,7 +188,10 @@ export function clearingConfig(card) {
     bats: card.counts.flyingfox || 0,
     parrots: card.counts.parrot ? 1 : 0,
     weather: card.weather,
-    animals: (spots) => placeAnimals(spots, card.counts, true),
+    animals: base.herd ? (spots, md) => {
+      const h = card.counts.mammoth ? herdOf(spots, md, card.counts.mammoth) : [];
+      return [...h, ...rhinosOf(spots, md, card.counts.rhino || 0, h[0])];
+    } : (spots) => placeAnimals(spots, card.counts, true),
   };
 }
 

@@ -6,7 +6,9 @@ import { edge } from '../view.js';
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { run, REROLLS } from '../supply.js';
-import { exp, rollCards, nextCost, costOf, RIVER } from '../expedition.js';
+import { exp, rollCards, nextCost, costOf, minCost, RIVER } from '../expedition.js';
+import { biomeOf } from '../maps.js';
+import { isWinter } from '../collection.js';
 import { tankHtml } from './tank.js';
 import { CLUES } from '../clue.js';
 import { askAbort } from './abort.js';
@@ -37,13 +39,16 @@ function cardHtml(c, i) {
     <div class="place"><b>${t(`map_${c.map}`)}</b><span class="eclues">${clues}</span></div>
     <div class="elast">${t('endlingLast')}</div></button>`;
   }
-  const beasts = Object.entries(c.counts).map(([sp, n]) => `<span class="beast" title="${t(`name_${sp}`)}">${animalImg(sp)}<b>×${n}</b></span>`).join('');
+  // Köder: die zusätzlichen Tiere als kleines „+1“ neben der Zahl
+  const lure = (sp) => (c.lured && c.lured[sp] ? `<i class="lure" title="${t('bonus_lure')}">+${c.lured[sp]}</i>` : '');
+  const beasts = Object.entries(c.counts).map(([sp, n]) => `<span class="beast" title="${t(`name_${sp}`)}">${animalImg(sp)}<b>×${n}</b>${lure(sp)}</span>`).join('');
   // Hinweis auf den Endling (plan.md 4.8): Bild des nächsten Hinweises in der Ecke
   const clue = c.clue ? `<span class="rclue"><img src="art/icon-clue-${CLUES[Math.min(exp.clues, CLUES.length - 1)]}.svg" alt="">${t('clueTag')}</span>` : '';
   return `<button class="rcard r-${c.reward}${c.tier ? ` t-${c.tier}` : ''}${c.clue ? ' has-clue' : ''}" data-i="${i}"><kbd>${i + 1}</kbd>${clue}
     ${rewardHtml(c)}
     <div class="place"><b>${t(`map_${c.map}`)}</b><span class="wx">${ICONS[c.weather] || ''}${t(`weather_${c.weather}`)}</span></div>
-    <div class="beasts">${beasts}</div>${c.map === RIVER && exp.boni.riverJump ? `<div class="rpath">${t('riverPath', costOf(c))}</div>` : ''}</button>`;
+    <div class="beasts">${beasts}</div>${c.map === RIVER && exp.boni.riverJump ? `<div class="rpath">${t('riverPath', costOf(c))}</div>`
+      : biomeOf(c.map) === 'iceage' && exp.boni.iceJump ? `<div class="rpath">${t('icePath', costOf(c))}</div>` : ''}</button>`;
 }
 
 function savedHtml() {
@@ -104,7 +109,7 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
       <div class="rbar">${rerollBtn}<button class="go">${t('routeGo')}<kbd>Enter</kbd></button></div></div>` : `<div class="route-in">
       <div class="steps">${dots}</div>
       <h1>${t('routeTitle', exp.step + 1)}</h1><p>${t('routePick')}</p>
-      <div class="rtank"><div class="tank in">${tankHtml(exp.energy, nextCost(), exp.amber)}</div>
+      <div class="rtank"><div class="tank in">${tankHtml(exp.energy, isWinter() ? minCost() : nextCost(), exp.amber)}</div>
         ${exp.record ? `<span>${t('recordLine', exp.record)}</span>` : ''}</div>
       <div class="rcards">${cards.map(cardHtml).join('')}</div>
       ${rerollBtn}

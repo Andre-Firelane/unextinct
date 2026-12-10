@@ -9,8 +9,9 @@ import { reloadRecord } from '../expedition.js';
 import { reloadTold } from '../told.js';
 import { confirmBox } from './confirm.js';
 import { startLogoPet } from './logoPet.js';
+import { openTestPanel } from './testPanel.js';
 
-// nur diese Schalter erlauben das Menü (Sprache, Auflösung, Bildrate); alles andere ist ein Test und startet direkt
+// nur diese Schalter erlauben das Menü (test: Test-Spiel aus der Schalter-Tafel, src/ui/testPanel.js, startet direkt) (Sprache, Auflösung, Bildrate); alles andere ist ein Test und startet direkt
 const MENU_OK = ['lang', 'res', 'fps'];
 export const wantsMenu = () => [...new URLSearchParams(location.search).keys()].every((k) => MENU_OK.includes(k));
 
@@ -62,9 +63,12 @@ export function openMainMenu(onStart) {
       busy = true;
       confirmBox({ title: t('menuNewTitle'), text: t('menuNewText'), yes: t('menuNewYes'), no: t('menuNewNo') }, go, () => { busy = false; });
     } else if (a === 'test') {
-      store.test = true;
-      fresh();
-      close();
+      // erst die Test-Schalter zum Anklicken (src/ui/testPanel.js); das Menü hört solange nicht auf Tasten
+      busy = true;
+      window.removeEventListener('keydown', onKey, true);
+      el.style.visibility = 'hidden';
+      openTestPanel(() => { store.test = true; fresh(); close(); },
+        () => { busy = false; el.style.visibility = ''; window.addEventListener('keydown', onKey, true); });
     }
   };
   const onKey = (e) => {

@@ -6,11 +6,11 @@
 // Jede Lichtung hat 2 Arten mit zusammen 4–6 Tieren (Andre, 4. Dezember 2026). Noch ohne Endling, Luftschiff und Laderaum.
 // Die Tiefe ist der Rekord: Er wird im Browser gespeichert (localStorage), sonst noch nichts.
 // Neu würfeln teilt sich die Würfel mit der Kapsel (run.rerolls aus src/supply.js). Der Durchlauf lebt, solange die Seite offen ist.
-import { HABITAT } from './maps.js';
+import { HABITAT, biomeOf } from './maps.js';
 import { WEATHERS, NIGHT_CHANCE } from './weather.js';
-import { run, REROLLS } from './supply.js';
+import { run, REROLLS, bonus, TEST_BONI } from './supply.js';
 import { getItem, setItem } from './store.js';
-import { crewBoni, addAnimals, coreBonus, gainXp, coll, setAmber, setWarmClues, takeWarmClues } from './collection.js';
+import { crewBoni, addAnimals, coreBonus, gainXp, coll, setAmber, setWarmClues, takeWarmClues, isWinter } from './collection.js';
 
 export const MAX_DROPS = 2;
 // Spur zum Endling (plan.md 4.8): ab der 2. Lichtung hat bei jeder Wahl genau eine Karte einen Hinweis, bis alle 3 gefunden
@@ -24,7 +24,13 @@ const CLUES_START = Math.min(CLUE_MAX, +new URLSearchParams(location.search).get
 // sanfter Fang (Tier vorher nie aufgeschreckt), Lichtung komplett, seltenes oder episches Tier. Nichts kostet Energie.
 // ?energy=20 setzt den Starttank (zum Testen).
 const START_ENERGY = Math.max(1, +new URLSearchParams(location.search).get('energy') || 8);
-export const jumpCost = (n) => Math.round(n * 2.5);   // 3, 5, 8, 10, 13, 15 … (Ziel: etwa 4 Lichtungen zum Einstieg, Andre)
+// Bis Lichtung 4 wie bisher (Ziel: etwa 4 Lichtungen zum Einstieg, Andre), danach immer steiler: 3, 5, 8, 10, 14, 18, 23, 29, 35, 41 …
+// (10. Dezember 2026, Andre: mit frühen Boni lief man sonst endlos tief und hatte fast 40 im Tank; gute Läufe enden so bei 7–9)
+export const jumpCost = (n) => {
+  if (n <= 4) return Math.round(n * 2.5);
+  const k = n - 4;
+  return 10 + 4 * k + Math.floor(k * (k - 1) / 4);
+};
 export const GAIN = { gentle: 1, complete: 1, rare: 1, epic: 2 };   // episch war 3 (zu viel mit Strahlend, Andre 7. Dezember 2026)
 const DEPTH_ODDS = 0.08;                 // je Lichtung tiefer: so viel mehr Chance auf seltene und epische Tiere (Faktor; war 0.12, plan.md 3b.12)
 const RECORD_KEY = 'unextinct.record';
@@ -60,7 +66,7 @@ Object.defineProperty(exp, 'amber', { get: () => coll.amber, set: (v) => setAmbe
 
 export function resetRun() {
   Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, clues: CLUES_START, toldEndCard: false, fish: [], ended: false });
-  Object.assign(run, { boni: {}, rerolls: REROLLS, drops: 0 });
+  Object.assign(run, { boni: { ...TEST_BONI }, rerolls: REROLLS, drops: 0, sparkN: 0 });
 }
 
 // Neuer Durchlauf mit den Boni der Crew: Tank (Schildkröte), Würfel (Ralle)
@@ -77,16 +83,23 @@ export const tankSize = (b = crewBoni()) => START_ENERGY + b.tank + coreBonus();
 
 // ?maps=grassland,river: nur diese Kartentypen anbieten (zum Testen)
 const ONLY = (new URLSearchParams(location.search).get('maps') || '').split(',').filter((m) => HABITAT[m]);
-const MAP_IDS = ONLY.length ? ONLY : Object.keys(HABITAT);
+// nur Kartentypen des gewählten Bioms (Inseln oder Eiszeit, plan.md 6a)
+const mapIds = () => { const all = ONLY.length ? ONLY : Object.keys(HABITAT), own = all.filter((m) => biomeOf(m) === coll.biome);
+  return own.length ? own : all.filter((m) => biomeOf(m) === 'islands'); };
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// mögliche Anzahlen einer Art (Papageien: ein Schwarm, 2 zu fangen)
-const amounts = (sp, cap) => (sp === 'parrot' ? [2] : Array.from({ length: cap }, (_, i) => i + 1));
+// mögliche Anzahlen einer Art (Papageien: ein Schwarm, 2 zu fangen; Mammuts: eine Herde aus mindestens 2)
+const amounts = (sp, cap) => (sp === 'parrot' ? [2] : Array.from({ length: cap }, (_, i) => i + 1).filter((n) => sp !== 'mammoth' || n >= 2));
 
 // 2 Arten mit zusammen 4–6 Tieren. fix = { sp, n }: diese Art mit genau n Tieren
 function rollCounts(map, fix) {
   const H = HABITAT[map], sps = Object.keys(H);
+  // Karte mit nur einer Art (Mammutsteppe: eine Herde): 2 bis alle Tiere, Wunsch-Art = die ganze Herde
+  if (sps.length === 1) {
+    const sp = sps[0], n = fix ? fix.n : pick(Array.from({ length: H[sp] - 1 }, (_, i) => i + 2));
+    return fix && fix.sp !== sp ? null : { [sp]: n };
+  }
   const pairs = [];
   for (const a of sps) for (const b of sps) {
     if (a >= b) continue;
@@ -103,8 +116,8 @@ function rollCounts(map, fix) {
 
 function makeCard(reward, avoidMaps, only = null) {
   for (let tries = 0; tries < 40; tries++) {
-    const fresh = MAP_IDS.filter((m) => !avoidMaps.includes(m));
-    const map = only || pick(fresh.length && Math.random() < 0.85 ? fresh : MAP_IDS);
+    const ids = mapIds(), fresh = ids.filter((m) => !avoidMaps.includes(m));
+    const map = only || pick(fresh.length && Math.random() < 0.85 ? fresh : ids);
     const H = HABITAT[map];
     let counts, sp = null, tier = null;
     if (reward === 'animals') {
@@ -147,12 +160,15 @@ export function rollCards() {
     const c = makeCard(r, [...last, ...cards.map((x) => x.map)]);
     if (c) cards.push(c);
   }
+  cards.forEach(addLure);
   // Flusspfad (Flusspferd): reicht die Energie nur noch für einen Fluss-Sprung, liegt sicher eine Fluss-Karte dabei
-  if (exp.boni.riverJump && cards.length && !cards.some((c) => c.map === RIVER) && exp.energy + exp.amber < nextCost() && exp.energy + exp.amber >= riverCost()) {
+  if (exp.boni.riverJump && !isWinter() && cards.length && !cards.some((c) => c.map === RIVER) && exp.energy + exp.amber < nextCost() && exp.energy + exp.amber >= riverCost()) {
     const c = makeCard(cards[0].reward, [], RIVER);
-    if (c) cards[0] = c;
+    if (c) { addLure(c); cards[0] = c; }
   }
-  // eine Karte mit Hinweis, nie alle: der Spur folgen kostet die andere Belohnung
+  // eine Karte mit Hinweis, nie alle: der Spur folgen kostet die andere Belohnung. Nur auf den Inseln: der Elefantenvogel
+  // lebt dort, die Eiszeit hat noch keinen Endling (plan.md 6d)
+  if (isWinter()) return cards;
   if (exp.step >= CLUE_FROM && exp.clues < CLUE_MAX && cards.length) {
     // Nachtflug (Flughund): manchmal tragen alle Karten einen Hinweis
     if (exp.boni.clueBoth && Math.random() < exp.boni.clueBoth) cards.forEach((c) => { c.clue = true; });
@@ -161,6 +177,24 @@ export function rollCards() {
   // alle Hinweise gefunden: die Endling-Karte liegt ab jetzt bei jeder Wahl dabei (plan.md 4.8, Schritt 8)
   if (exp.clues >= CLUE_MAX) cards.push(endlingCard());
   return cards;
+}
+
+// Köder (Kapsel-Bonus, plan.md 4.6): auf jeder folgenden Lichtung 1 / 2 Tiere mehr, verteilt auf Arten mit Platz auf der Karte
+// (HABITAT), nie Papageien. c.lured = { Art: wie viele mehr } zeigt es auf der Karte an der Reling.
+function addLure(c) {
+  let n = bonus('lure') || 0;
+  if (!n || !c.counts) return;
+  const H = HABITAT[c.map] || {};
+  c.counts = { ...c.counts };
+  c.lured = {};
+  while (n > 0) {
+    const room = Object.keys(c.counts).filter((sp) => sp !== 'parrot' && c.counts[sp] < (H[sp] || 0));
+    if (!room.length) break;
+    const sp = pick(room);
+    c.counts[sp]++;
+    c.lured[sp] = (c.lured[sp] || 0) + 1;
+    n--;
+  }
 }
 
 // Endling-Karte: die Madagaskar-Lichtung mit dem Elefantenvogel (MAPS.madagascar). Kostet wie ein normaler Sprung, ist immer
@@ -174,9 +208,12 @@ export const nextCost = () => jumpCost(exp.step + 1);
 // Flusspfad (Flusspferd, plan.md 3b.5): jeder Sprung zu einer Fluss-Lichtung kostet 1 / 2 / 3 weniger
 export const RIVER = 'river';
 export const riverCost = () => Math.max(0, nextCost() - (exp.boni.riverJump || 0));
-export const costOf = (card) => (card && card.map === RIVER ? riverCost() : nextCost());
-// der billigste mögliche nächste Sprung (mit Flusspfad kommt dann sicher eine Fluss-Karte, rollCards)
-export const minCost = () => (exp.boni.riverJump ? riverCost() : nextCost());
+// Trampelpfad (Mammut, plan.md 6d.7b): jeder Sprung zu einer Eiszeit-Lichtung kostet 1 / 2 / 3 weniger
+export const iceCost = () => Math.max(0, nextCost() - (exp.boni.iceJump || 0));
+export const costOf = (card) => (card && card.map === RIVER ? riverCost() : card && biomeOf(card.map) === 'iceage' ? iceCost() : nextCost());
+// der billigste mögliche nächste Sprung (mit Flusspfad kommt dann sicher eine Fluss-Karte, rollCards; in der Eiszeit ist jede
+// Karte eine Eiszeit-Karte)
+export const minCost = () => (isWinter() ? iceCost() : exp.boni.riverJump ? riverCost() : nextCost());
 // Durchlauf vorbei (Heimfliegen, Tank leer, Abbruch): ohne Endling bleiben mit der Duftmarke (Lemur) Hinweise für den
 // nächsten Durchlauf, ohne Lemur keine (Andre, 9. Dezember 2026). Mit Endling fängt die Spur neu an.
 export function endRun() {

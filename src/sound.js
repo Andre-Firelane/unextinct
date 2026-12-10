@@ -5,15 +5,17 @@
 
 export const VOL = {
   step: 0.24, ui: 0.5, pop: 0.45, radio: 0.28, dodo: 0.55, lift: 0.35, ark: 0.5,
-  tortoise: 0.5, rail: 0.85, bat: 0.85, ebird: 0.6, lemur: 0.2, parrot: 0.4, hippo: 0.55,
+  tortoise: 0.5, rail: 0.85, bat: 0.85, ebird: 0.6, lemur: 0.2, parrot: 0.4, hippo: 0.55, mammoth: 0.6,
   dig: 0.45, ping: 0.35, warp: 0.45,
   amb_birds: 0.22, amb_rain: 0.32, amb_ark: 0.32, amb_wind: 0.26,
-  music_treetops: 0.13,
+  music_treetops: 0.13, music_refuge: 0.17, music_iceage: 0.15,
 };
 // Grundverstimmung je Ton in Cent (Lemur: tiefer, Andre: zu hoch)
 export const PITCH = { lemur: -400 };
 // Ruf je Tierart (Skink hat keinen)
-export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird' };
+export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird', mammoth: 'mammoth', rhino: 'hippo' };
+// Ruf tiefer (Cent) je Art: das Wollnashorn hat noch keinen eigenen Ton und schnaubt wie ein tiefes Flusspferd
+export const CALL_DETUNE = { rhino: -500 };
 const BIG = /^(amb_|ark|lift|music_)/;     // erst nach dem Start nachladen
 
 let names = [];
@@ -55,7 +57,7 @@ function loadAllBig() {
   const seq = async (list) => { for (const n of list) await one(n).catch((e) => console.warn('Ton', n, e)); };
   const all = names.filter((n) => BIG.test(n));
   const amb = seq(all.filter((n) => !n.startsWith('music_')));
-  // die Musik wird nicht entpackt, sondern gestreamt (startMusic): entpackt lag sie mit 75 MB im Speicher, das brachte mit den
+  // die Musik wird nicht entpackt, sondern gestreamt (setMusic): entpackt lag sie mit 75 MB im Speicher, das brachte mit den
   // Bildern der Abflug-Plattform das Tablet zum Einfrieren (9. Dezember 2026)
   big = { amb, music: amb };
   return big;
@@ -65,7 +67,8 @@ export function loadBigSounds(scene, done) {
   const gen = scene.sndGen = (scene.sndGen || 0) + 1;   // Szene inzwischen neu gestartet (Tür): alten Aufruf vergessen
   const L = loadAllBig();
   L.amb.then(() => { if (scene.sndGen === gen && (scene.sys.isActive() || scene.sys.isPaused())) done?.(); });
-  L.music.then(startMusic);
+  const m = musicFor(scene);
+  if (m) L.music.then(() => setMusic(m));
 }
 
 // ein kurzes Geräusch; vol: Faktor auf die Grundlautstärke der Gruppe (VOL), detune in Cent
@@ -77,7 +80,10 @@ export function sfx(key, { vol = 1, detune = 0, group } = {}) {
 }
 
 // Schritt: etwas Zufall in Lautstärke und Tonhöhe, damit es nicht maschinell klingt
+// Schritte je Boden etwas anders laut (Gänge im Berg: Andre fand sie zu laut)
+const STEP_VOL = { hall: 0.55 };
 export function step(ground, vol = 1) {
+  vol *= STEP_VOL[ground] ?? 1;
   sfx(`step_${ground}`, { group: 'step', vol: vol * (0.8 + Math.random() * 0.4), detune: (Math.random() * 2 - 1) * 120 });
 }
 
@@ -146,44 +152,71 @@ export function initUiSounds() {
 // Ruf eines Tiers in der Welt: leiser, je weiter es von der Bildmitte weg ist, und etwas links/rechts (range: Welt-Pixel,
 // ab da still)
 const lastAt = {};
-export function callAt(scene, key, p, { range = 520, vol = 1 } = {}) {
-  const now = performance.now();
-  if (now - (lastAt[key] || 0) < 300) return;   // ein ganzer Schwarm erschrickt: nicht alle auf einmal
+// gap: so viele ms nach dem letzten Ruf dieser Art still; len: so lange (ms) dauert dieser Ruf, bis dahin kommt kein anderer
+// derselben Art (Mammut: lange Trompetenstöße mehrerer Tiere nie übereinander). Art = Name ohne _1, _2 …
+const busyUntil = {};
+// detune: in Cent dazu (Wollnashorn: das Flusspferd tiefer, solange es keinen eigenen Ton hat)
+export function callAt(scene, key, p, { range = 520, vol = 1, gap = 300, len = 0, detune = 0 } = {}) {
+  const now = performance.now(), grp = key.replace(/_\d+$/, '');
+  if (now - (lastAt[grp] || 0) < gap || now < (busyUntil[grp] || 0)) return;   // ein ganzer Schwarm erschrickt: nicht alle auf einmal
   const v = scene.cameras.main.worldView;
   const dx = p.x - v.centerX, dy = p.y - v.centerY;
   const k = Math.max(0, 1 - Math.hypot(dx, dy * 1.4) / range);
   if (k < 0.05) return;
   const n = pickName(key);
   if (!ready(n)) return;
-  lastAt[key] = now;
-  game().sound.play(n, { volume: (VOL[key] ?? 0.5) * vol * k ** 1.5, pan: Math.max(-0.7, Math.min(0.7, dx / range)),
-    detune: (PITCH[key] ?? 0) + (Math.random() * 2 - 1) * 80 });
+  lastAt[grp] = now; busyUntil[grp] = now + len;
+  game().sound.play(n, { volume: (VOL[grp] ?? 0.5) * vol * k ** 1.5, pan: Math.max(-0.7, Math.min(0.7, dx / range)),
+    detune: (PITCH[grp] ?? 0) + detune + (Math.random() * 2 - 1) * 80 });
 }
 
-// Hintergrundmusik (erster Test: „Tree Tops“): läuft über alle Szenen weiter, startet, sobald sie geladen ist, und
-// blendet langsam ein. ?nomusic schaltet sie aus.
-const MUSIC = 'music_treetops';
-let music = null;
-function startMusic() {
+// Hintergrundmusik: je Szene ein Stück (musicFor), läuft über Szenenwechsel weiter, solange es dasselbe bleibt; ein
+// Wechsel blendet über (das alte aus, das neue ein, kommt es wieder, beginnt es von vorn). Zuflucht „Refuge“, Lichtungen
+// und Arche „Tree Tops“, Eiszeit-Lichtungen „Iceage“; Zeitsprung und Abflug behalten, was gerade läuft. ?nomusic schaltet sie aus.
+const MUSIC_BY_SCENE = { refuge: 'music_refuge', clearing: 'music_treetops', ark: 'music_treetops' };
+const musicFor = (scene) => (scene.isl?.edge ? 'music_iceage' : MUSIC_BY_SCENE[scene.sys.settings.key]) || null;   // Eiszeit-Karten (Rand statt Meer): „Iceage“
+const tracks = {};          // Name → { el, gain, v }
+let wantMusic = null, musicLoop = false, heard = false;   // heard: schon einmal ganz eingeblendet
+const playEl = (el) => { const p = el.play(); if (p && p.catch) p.catch(() => {}); };
+function setMusic(name) {
   const g = game(), ctx = g && g.sound.context;
-  if (music || !ctx || !names.includes(MUSIC) || new URLSearchParams(location.search).has('nomusic')) return;
-  // gestreamt über ein Audio-Element, aber durch Phasers Lautstärke und Stummschaltung (g.sound.destination)
-  const el = new Audio(`sounds/${MUSIC}.mp3`);
-  el.loop = true; el.preload = 'auto';
-  const gain = ctx.createGain();
-  gain.gain.value = 0;
-  ctx.createMediaElementSource(el).connect(gain);
-  gain.connect(g.sound.destination);
-  const goal = VOL[MUSIC] ?? 0.5;
-  music = { el, gain, v: 0 };
-  const play = () => { const p = el.play(); if (p && p.catch) p.catch(() => {}); };
-  play();
+  if (!name || !ctx || !names.includes(name) || new URLSearchParams(location.search).has('nomusic')) return;
+  wantMusic = name;
+  if (!tracks[name]) {
+    // gestreamt über ein Audio-Element (entpackt lag Tree Tops mit 75 MB im Speicher), aber durch Phasers Lautstärke und
+    // Stummschaltung (g.sound.destination)
+    const el = new Audio(`sounds/${name}.mp3`);
+    el.loop = true; el.preload = 'auto';
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    ctx.createMediaElementSource(el).connect(gain);
+    gain.connect(g.sound.destination);
+    tracks[name] = { el, gain, v: 0 };
+  }
+  if (!document.hidden) playEl(tracks[name].el);
+  if (musicLoop) return;
+  musicLoop = true;
   // im Hintergrund (App gewechselt) anhalten, danach weiter
-  document.addEventListener('visibilitychange', () => { if (document.hidden) el.pause(); else play(); });
+  document.addEventListener('visibilitychange', () => {
+    const t = tracks[wantMusic];
+    for (const k in tracks) if (document.hidden) tracks[k].el.pause();
+    if (!document.hidden && t) playEl(t.el);
+  });
   let last = performance.now();
   g.events.on('step', () => {
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (music.v < goal) { music.v = Math.min(goal, music.v + goal * dt / 6); gain.gain.value = music.v; }   // in 6 s einblenden
-    if (el.paused && !document.hidden && ctx.state === 'running') play();   // erst nach der ersten Berührung erlaubt
+    const fading = Object.values(tracks).some((t) => t !== tracks[wantMusic] && t.v > 0);
+    for (const k in tracks) {
+      const t = tracks[k], goal = VOL[k] ?? 0.5;
+      if (k === wantMusic) {
+        // erst einblenden, wenn das alte Stück fast weg ist (6 s beim allerersten Mal, sonst 3 s)
+        if (t.v < goal && !fading) { t.v = Math.min(goal, t.v + goal * dt / (heard ? 3 : 6)); t.gain.gain.value = t.v; }
+        if (t.v >= goal) heard = true;
+        if (t.el.paused && !document.hidden && ctx.state === 'running') playEl(t.el);   // erst nach der ersten Berührung erlaubt
+      } else if (t.v > 0) {
+        t.v = Math.max(0, t.v - goal * dt / 2.5); t.gain.gain.value = t.v;           // in 2,5 s ausblenden
+        if (t.v === 0) { t.el.pause(); t.el.currentTime = 0; }
+      } else if (!t.el.paused) { t.el.pause(); t.el.currentTime = 0; }
+    }
   });
 }

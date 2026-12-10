@@ -13,7 +13,6 @@ export const REROLLS = 2;
 export const MAX_LEVEL = 2;
 
 // Werte je Stufe [I, II]. tool: nur, wenn das Werkzeug freigeschaltet ist. weight: wie oft die Karte kommt.
-// Noch nicht drin, weil es dafür noch nichts gibt: Köder (nächste Lichtungen), Frachtnetz (Laderaum), Solarsegel (Zeitenergie).
 export const BONI = {
   swift: { icon: 'bonusSwift', lv: [1.2, 1.35] },                                     // Laufgeschwindigkeit (Faktor)
   echo: { icon: 'bonusEcho', lv: [1, 2], weight: 0.6 },                                // so viele Tiere derselben Art lockt der Ruf an
@@ -21,10 +20,16 @@ export const BONI = {
   soles: { icon: 'soles', boost: true, tool: 'soles', lv: [{ on: 8, cd: 9 }, { on: 11, cd: 6 }] },   // Sekunden leise / laden
   robo: { icon: 'robo', boost: true, lv: [{ round: 8, charge: 18 }, { round: 11, charge: 12 }] },    // Pfeile / Aufladen
   calm: { icon: 'bonusCalm', lv: [1.8, 2.6] },                                         // Tiere beruhigen sich so viel schneller
+  lure: { icon: 'bonusLure', lv: [1, 2] },                                             // Köder: so viele Tiere mehr auf jeder folgenden Lichtung
+  sparks: { icon: 'bonusSparks', lv: [3, 2] },                                         // Funkenfang: jedes n-te gerettete Tier +1 Zeitenergie
 };
 
+// ?boni=lure2,sparks1: mit diesen Boni (Stufe dahinter, sonst I) in jeden Durchlauf starten (zum Testen)
+export const TEST_BONI = Object.fromEntries((new URLSearchParams(location.search).get('boni') || '').split(',')
+  .map((x) => x.match(/^([a-z]+)(\d?)$/)).filter((m) => m && BONI[m[1]]).map((m) => [m[1], Math.min(MAX_LEVEL, +m[2] || 1)]));
+
 // Stand des Durchlaufs (lebt, solange die Seite offen ist)
-export const run = { boni: {}, rerolls: REROLLS, drops: 0 };
+export const run = { boni: { ...TEST_BONI }, rerolls: REROLLS, drops: 0, sparkN: 0 };   // sparkN: Rettungen mit Funkenfang
 
 export const level = (id) => run.boni[id] || 0;
 // Wert des Bonus auf seiner Stufe, sonst null

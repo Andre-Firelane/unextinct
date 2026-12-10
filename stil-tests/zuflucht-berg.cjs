@@ -230,20 +230,23 @@ const warmRock = (s2 = 1) => `<g transform="scale(${s2})">${shadow(20)}<path d="
 // Umriss mit „?“. Im Spiel steht je nach Sammlung die eine oder die andere (cond).
 const FIGS = { dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
   parrot: require('./parrot.cjs'), lemur: require('./lemur.cjs'), hippo: require('./hippo.cjs'), flyingfox: require('./flyingfox.cjs'),
-  elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs') };
+  elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs'), mammoth: require('./mammoth.cjs'), rhino: require('./rhino.cjs') };
 const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
-  hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8] };
-const holoSvg = (hx, hy, sp, owned) => {
+  hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
+  mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126] };
+// axis: in welcher Ebene der Bildschirm steht (isometrisch, Andre 10. Dezember 2026): 'x' parallel zur hinteren Scheibe
+// (Glas bei kleinerem y), 'y' parallel zur linken (Glas bei kleinerem x). Der flache Bildschirm wird dafür geschert.
+const holoSvg = (hx, hy, sp, owned, axis = 'x') => {
   let h = poly(isoCircle(hx, hy, 1.1, 0, 28), C.screen, ' opacity="0.08"');
   h += poly(isoCircle(hx, hy, 0.42, 0, 24), C.steelD) + poly(isoCircle(hx, hy, 0.42, 16, 24), C.steelL) + poly(isoCircle(hx, hy, 0.28, 16.5, 24), owned ? C.screenD : C.steel);
-  const [ax, ay] = P(hx, hy, 20);
+  const [ax, ay] = P(hx, hy, 28), sh = axis === 'x' ? 0.5 : -0.5;   // etwas höher: die tiefere Ecke bleibt über der Säule
   if (owned) {
     const [x, y, w, hh] = ICON_BOX[sp], k = Math.min(42 / w, 48 / hh), M = FIGS[sp];
-    h += `<g transform="translate(${ax} ${ay})"><rect x="-26" y="-74" width="52" height="66" fill="${C.screen}" fill-opacity="0.22" stroke="${C.glow}" stroke-width="1.6"/>` +
+    h += `<g transform="translate(${ax} ${ay}) matrix(1 ${sh} 0 1 0 0)"><rect x="-26" y="-74" width="52" height="66" fill="${C.screen}" fill-opacity="0.22" stroke="${C.glow}" stroke-width="1.6"/>` +
       `<g transform="translate(${(-(x + w / 2) * k).toFixed(1)} ${(-38 - (y + hh / 2) * k).toFixed(1)}) scale(${k.toFixed(3)})" opacity="0.85">${(M.icon || M.idle)(0)}</g>` +
       `<path d="M-20 -68 L2 -68" stroke="${C.glow}" stroke-width="2"/><path d="M-26 -12 L26 -12" stroke="${C.glow}" stroke-width="1" opacity="0.6"/></g>`;
-  } else h += `<g transform="translate(${ax} ${ay})"><rect x="-26" y="-74" width="52" height="66" fill="${C.steel}" fill-opacity="0.25" stroke="${C.screenD}" stroke-width="1.4" stroke-dasharray="5 4"/>` +
+  } else h += `<g transform="translate(${ax} ${ay}) matrix(1 ${sh} 0 1 0 0)"><rect x="-26" y="-74" width="52" height="66" fill="${C.steel}" fill-opacity="0.25" stroke="${C.screenD}" stroke-width="1.4" stroke-dasharray="5 4"/>` +
     `<text x="0" y="-32" text-anchor="middle" font-family="Bahnschrift, sans-serif" font-size="22" fill="${C.screenD}">?</text></g>`;
   return h;
 };
@@ -251,7 +254,7 @@ const holoSvg = (hx, hy, sp, owned) => {
 // Plätze zum Studieren (Forscher, plan.md 7.0): zwei neben jeder Holo-Tafel, Blick durchs Glas ins Gehege (-y oder -x)
 const studyAt = (hx, hy, sp, face = '-y') => (face === '-y' ? [[hx - 1.1, hy + 0.4], [hx + 1.1, hy + 0.4]] : [[hx + 0.4, hy - 1.1], [hx + 0.4, hy + 1.1]])
   .map((at) => ({ at, face, sp }));
-const holo = (S, hx, hy, sp) => { for (const owned of [true, false]) S.putAbs(hx + 0.42, hy + 0.42, holoSvg(hx, hy, sp, owned), { foot: { c: [hx, hy], r: 0.5 }, cond: { sp, owned }, tag: 'holo-' + sp }); };
+const holo = (S, hx, hy, sp, axis = 'x') => { for (const owned of [true, false]) S.putAbs(hx + 0.42, hy + 0.42, holoSvg(hx, hy, sp, owned, axis), { foot: { c: [hx, hy], r: 0.5 }, cond: { sp, owned }, tag: 'holo-' + sp }); };
 
 // Offenes Regal mit Tiefe (Andre): Rückwand, Seitenwände, Böden, die Dinge stehen innen auf den Böden.
 // open 'y': steht an der rechten Wand (ty klein), offen nach vorne links; open 'x': an der linken Wand, offen nach vorne rechts.
@@ -844,8 +847,9 @@ const korridor = (draw = true) => {
   const RE = RA.x + RA.w, LE = LA.y + LA.d;
   const EL = [RA.y + RA.d + 0.15, Y - 0.15];   // Aufzug in der vorderen Scheibe x = X
   const snow = (() => { const q = [P(LA.x, LE, 0), P(LA.x + LA.w, LE, 0), P(LA.x + LA.w, LE, 100), P(LA.x, LE, 100)];
-    let o = poly(q, '#E4F3FA', ' fill-opacity="0.82"') + poly([P(LA.x, LE, 0), P(LA.x + LA.w, LE, 0), P(LA.x + LA.w, LE, 14), P(LA.x, LE, 14)], '#FFFFFF', ' fill-opacity="0.7"');
-    for (const [u, z, r] of [[0.7, 70, 7], [2.6, 46, 9], [1.6, 24, 6], [3.0, 84, 5]]) { const [x, y] = P(LA.x + u, LE, z);
+    // im Spiel ist die Tür eine Schleuse (Tor 'frost' in RefugeScene), das Bild zeigt nur den Rahmen
+    let o = draw ? poly(q, '#E4F3FA', ' fill-opacity="0.82"') + poly([P(LA.x, LE, 0), P(LA.x + LA.w, LE, 0), P(LA.x + LA.w, LE, 14), P(LA.x, LE, 14)], '#FFFFFF', ' fill-opacity="0.7"') : '';
+    if (draw) for (const [u, z, r] of [[0.7, 70, 7], [2.6, 46, 9], [1.6, 24, 6], [3.0, 84, 5]]) { const [x, y] = P(LA.x + u, LE, z);
       o += `<path d="M${x - r} ${y} L${x + r} ${y} M${x - r / 2} ${y - r * 0.85} L${x + r / 2} ${y + r * 0.85} M${x - r / 2} ${y + r * 0.85} L${x + r / 2} ${y - r * 0.85}" stroke="#B9DDEE" stroke-width="1.6" stroke-linecap="round"/>`; }
     return o + endDoor(q, '#9ED8F5'); })();
   const ends = endDoor([P(RE, RA.y + RA.d, 0), P(RE, RA.y, 0), P(RE, RA.y, 100), P(RE, RA.y + RA.d, 100)], C.glow) + snow +
@@ -856,7 +860,7 @@ const korridor = (draw = true) => {
   F.putAbs(X + 7.4, RA.y + 0.2, box(X + 7.4, RA.y + 0.2, 2.2, 0.6, 0, 16, '#8C6440', '#7F5A32', '#6F4E31'), box2(X + 7.4, RA.y, X + 9.6, RA.y + 0.8));
   F.putT(X + 8.5, RA.y + 0.5, `<g transform="translate(0 -16)">${bigFern(0.8)}</g>`, false, { foot: null, over: true }); F.putT(X + 7.8, RA.y + 0.5, `<g transform="translate(0 -16)">${fern(1.2)}</g>`, false, { foot: null, over: true });
   F.putAbs(LA.x + 0.2, Y + 3.6, box(LA.x + 0.2, Y + 3.0, 0.7, 3.0, 0, 12, '#B9874F', '#9A6E3E', '#7F5A32') + box(LA.x + 0.3, Y + 3.1, 0.5, 2.8, 12, 5, '#57B3AE', C.teal, C.tealD), box2(LA.x, Y + 3.0, LA.x + 0.9, Y + 6.0));
-  holo(F, X + 6.5, RA.y + 0.7, 'lemur'); holo(F, X + 11.2, RA.y + 0.7, 'parrot'); holo(F, LA.x + 0.9, Y + 11.2, 'ebchick');
+  holo(F, X + 6.5, RA.y + 0.7, 'lemur'); holo(F, X + 11.2, RA.y + 0.7, 'parrot'); holo(F, LA.x + 0.9, Y + 11.2, 'ebchick', 'y');
 
   // ---- Einrichtung ----
   // Bank vor der Scheibe zum Gehege, Polster, Rückenlehne zum Raum
@@ -879,7 +883,7 @@ const korridor = (draw = true) => {
   F.putT(0.6, 7.2, bigPlant(1.0, '#9A6E3E', '#7F5A32'));
   F.putT(6.3, 7.4, bigPlant(1.0, '#9A6E3E', '#7F5A32'));
   // Holo-Tafeln der Arten in den Gehegen hinter dem Glas
-  holo(F, 7.0, 0.9, 'dodo'); holo(F, 10.7, 0.5, 'rail'); holo(F, 0.9, 6.0, 'hippo');
+  holo(F, 7.0, 0.9, 'dodo'); holo(F, 10.7, 0.5, 'rail'); holo(F, 0.9, 6.0, 'hippo', 'y');
   // Figuren: Ivy an der Scheibe, Forscher mit Klemmbrett, einer am Fernrohr
   F.putT(4.0, 2.4, fig(girl()), false, SKIP);
 
@@ -891,7 +895,9 @@ const korridor = (draw = true) => {
   return { id: 'valley', study, sky: '#557F4C', bg: g, jungle: B.items(), glass: walls, room: F.items(), front: hallFront + FF.svg(), pens,
     walk: { rects: [[0.35, 0.35, X - 0.15, Y - 0.15], [X - 0.5, RA.y + 0.4, RE - 0.2, RA.y + RA.d - 0.15], [LA.x + 0.4, Y - 0.5, LA.x + LA.w - 0.15, LE - 0.2]], holes: [] },
     doors: [{ id: 'observe', to: 'observe', zone: [RE - 0.9, RA.y, RE, RA.y + RA.d], spawn: [RE - 1.8, RA.y + RA.d / 2], gate: { plane: 'x', at: RE, u0: RA.y, u1: RA.y + RA.d, h: 100, kind: 'glass', front: true } },
-      { id: 'ledge', to: 'ledge', zone: [X - 0.9, EL[0], X, EL[1]], spawn: [X - 1.9, (EL[0] + EL[1]) / 2], gate: { plane: 'x', at: X, u0: EL[0], u1: EL[1], h: 100, kind: 'glass', front: true } }],
+      { id: 'ledge', to: 'ledge', zone: [X - 0.9, EL[0], X, EL[1]], spawn: [X - 1.9, (EL[0] + EL[1]) / 2], gate: { plane: 'x', at: X, u0: EL[0], u1: EL[1], h: 100, kind: 'glass', front: true } },
+      // bereifte Tür am Ende der linken Halle: Schneegehege (Eiszeit, 10. Dezember 2026)
+      { id: 'snow', to: 'snow', zone: [LA.x, LE - 0.9, LA.x + LA.w, LE], spawn: [LA.x + LA.w / 2, LE - 1.9], gate: { plane: 'y', at: LE, u0: LA.x, u1: LA.x + LA.w, h: 100, kind: 'frost', front: true } }],
     // Tore in die Gehege (Andre: Gehege begehbar): Schiebetür im Glas, link = Durchgang (Kacheln), Gehegeseite: Koordinate < at
     gates: [{ plane: 'y', at: 0, u0: 7.75, u1: 9.65, h: 88, kind: 'glass', frame: true, pen: 'clearing', link: [7.85, -2.8, 9.55, 0.45] },
       { plane: 'x', at: 0, u0: HG[0], u1: HG[1], h: 88, kind: 'glass', frame: true, pen: 'hippos', link: [-1.3, HG[0] + 0.1, 0.45, HG[1] - 0.1] },
@@ -1265,6 +1271,7 @@ const aquarium = (v = 'A', draw = true) => {
 
   // ---- im Becken: Deko und Fische, nach Fußpunkt ----
   const U = scene();
+  const Sw = scene();   // Pflanzen, die im Spiel schwingen (eigene Bilder, tag 'sway')
   const rockT = { base: deep ? '#3E4650' : '#5E6A70', alt: deep ? '#46505A' : '#6C787E', ledge: deep ? '#56606A' : '#86929A' };
   const boulder = (s = 1) => `<g transform="scale(${s})"><path d="M-24 0 L-22 -18 L-10 -30 L8 -32 L22 -20 L24 0 Z" fill="${rockT.base}"/><path d="M-22 -18 L-10 -30 L8 -32 L4 -22 L-12 -16 Z" fill="${rockT.ledge}"/><path d="M24 0 L22 -20 L8 -32 L4 -22 L8 0 Z" fill="${rockT.alt}"/></g>`;
   const kelp = (h, col = '#4E8F5E', colL = '#6AA873') => { let s = ''; for (let k = 0; k < 3; k++) { const dx = (k - 1) * 6;
@@ -1286,11 +1293,11 @@ const aquarium = (v = 'A', draw = true) => {
   const CORALS = deep ? [['branch', '#9A6FD0', '#7A4FB0'], ['brain', '#4FBFB4', '#2E7C74'], ['fan', '#5F8FD6', '#3A6FAE']]
     : [['branch', '#E9876D', '#C96B53'], ['brain', '#E8B84E', '#C89436'], ['fan', '#D97AA0', '#B85C7E'], ['branch', '#F2A285', '#E9876D']];
   for (let i = 0; i < 16; i++) { const c = CORALS[i % CORALS.length]; U.putT(0.8 + rnd() * (reefLeft - 1.2), 1.2 + rnd() * (GY - 2.2), `<g transform="scale(${1 + rnd() * 0.6})">${coral(...c)}</g>`, rnd() < 0.5); }
-  for (let i = 0; i < 7; i++) U.putT(0.8 + rnd() * (reefLeft - 1.2), 0.9 + rnd() * (GY - 1.6), kelp(90 + rnd() * 70, deep ? '#2F6448' : '#4E8F5E', deep ? '#3F7F5A' : '#6AA873'));
+  for (let i = 0; i < 7; i++) Sw.putT(0.8 + rnd() * (reefLeft - 1.2), 0.9 + rnd() * (GY - 1.6), kelp(90 + rnd() * 70, deep ? '#2F6448' : '#4E8F5E', deep ? '#3F7F5A' : '#6AA873'));
   // Fluss: Wurzeln, Wasserpflanzen
   if (split) { for (let i = 0; i < 4; i++) U.putT(RX + 1.2 + rnd() * (X - RX - 2), 0.8 + rnd() * 2.5, `<g transform="scale(${1.2 + rnd() * 0.8})">${root()}</g>`, rnd() < 0.5);
-    for (let i = 0; i < 9; i++) U.putT(RX + 0.8 + rnd() * (X - RX - 1.4), 1 + rnd() * (GY - 1.8), kelp(50 + rnd() * 60, '#5B7A3A', '#7A9A4A')); }
-  if (deep) for (let i = 0; i < 12; i++) U.putT(0.6 + rnd() * (X - 1.2), 0.8 + rnd() * (GY - 1.4), glowPlant(), rnd() < 0.5);
+    for (let i = 0; i < 9; i++) Sw.putT(RX + 0.8 + rnd() * (X - RX - 1.4), 1 + rnd() * (GY - 1.8), kelp(50 + rnd() * 60, '#5B7A3A', '#7A9A4A')); }
+  if (deep) for (let i = 0; i < 12; i++) Sw.putT(0.6 + rnd() * (X - 1.2), 0.8 + rnd() * (GY - 1.4), glowPlant(), rnd() < 0.5);
   // Fische (nur die ausgestorbenen leben hier): Größe wie im Spiel (Quastenflosser etwa so lang wie Ivy groß ist)
   const len = (cm) => 82 * Math.sqrt(cm / 150);
   const fishAt = (id, tx, ty, z, right) => { const k = len(FI[id].cm || 30) / 100, [x, y] = P(tx, ty, z);
@@ -1299,7 +1306,7 @@ const aquarium = (v = 'A', draw = true) => {
   const RIV = [['lungfish', 12.6, 4.0, 60, false], ['bothriolepis', 11.0, 6.2, 16, true], ['bothriolepis', 14.2, 5.6, 100, false]];
   if (draw) for (const [id, tx, ty, z, r] of split ? [...SEA, ...RIV] : [...SEA, ...RIV.map(([i, a, b, c, d]) => [i, a - 1, b, c, d])]) fishAt(id, tx, ty, z, r);
   // Bläschen
-  for (let i = 0; i < 26; i++) { const [x, y] = P(rnd() * X, rnd() * GY, 20 + rnd() * (WL - 30)); U.putAbs(GY, GY, `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.2 + rnd() * 2).toFixed(1)}" fill="none" stroke="#E8FAFF" stroke-width="1" opacity="0.6"/>`); }
+  for (let i = 0; i < 26; i++) { const [x, y] = P(rnd() * X, rnd() * GY, 20 + rnd() * (WL - 30)); if (draw) U.putAbs(GY, GY, `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.2 + rnd() * 2).toFixed(1)}" fill="none" stroke="#E8FAFF" stroke-width="1" opacity="0.6"/>`); }
   // Wasser vorne (leicht) und Lichtstrahlen von oben
   let front = split ? vol(0, RX, W.sea, 0.14) + vol(RX, X, W.river, 0.14) : vol(0, X, W.sea, 0.14);
   for (const [u, w] of [[1.5, 1.2], [5, 0.9], [8, 1.4], [12, 1.0]]) front += poly([P(u, 0, WL), P(u + w, 0, WL), P(u + w + 2, GY, 0), P(u + 2, GY, 0)], W.ray, ` opacity="${deep ? 0.05 : 0.1}"`);
@@ -1336,17 +1343,124 @@ const aquarium = (v = 'A', draw = true) => {
   if (draw) I.putT(5.0, GY + 0.8, fig(GIRL.idleBack(0)), false, SKIP);
   const c = P(8, 7);
   if (draw) finish(`zuflucht-berg-aquarium-${v}`, [c[0], c[1] - 100, 1000, 562], T.cut,
-    back + U.svg() + front + glass + inner + I.svg() + roomCut(X, Y, WH, T),
+    back + U.svg() + Sw.svg() + front + glass + inner + I.svg() + roomCut(X, Y, WH, T),
     { A: 'Aquarium A: Meer und Fluss getrennt (Felsrücken)', B: 'Aquarium B: ein großes Becken für alle', C: 'Aquarium C: wie A, tiefblau mit Leuchtpflanzen' }[v]);
   // Spieldaten: Becken (tank) für die lebenden Fische: Meer links, Fluss rechts; das Pult öffnet das Fischbuch
-  return { id: 'aquarium', X, Y, sky: T.cut, bg: back + U.svg() + inner, penMid: front, glass, room: I.items(), front: roomCut(X, Y, WH, T),
-    tank: { sea: [0.7, RX - 0.5], river: [RX + 0.5, X - 0.6], ty: [GY - 3.4, GY - 0.6], z: [16, 96] },
+  return { id: 'aquarium', X, Y, sky: T.cut, bg: back + U.svg() + inner, pen: Sw.items().map((o) => ({ ...o, tag: 'sway', layer: 0 })), penMid: front, glass, room: I.items(), front: roomCut(X, Y, WH, T),
+    tank: { sea: [0.7, RX - 0.5], river: [RX + 0.5, X - 0.6], ty: [GY - 3.4, GY - 0.6], z: [16, 96], top: WL, gy: GY },
     walk: { rects: [[0.4, GY + 0.5, X - 0.3, Y]], holes: [] },
     spots: [{ tag: 'fishbook', at: [8.0, GY + 1.7], r: 1.8, label: 'actFishBook', icon: 'rod' }],
     doors: [{ id: 'observe', to: 'observe', zone: [0, 9.8, 0.6, 11.6], spawn: [1.3, 10.7], gate: { plane: 'x', at: 0, u0: 9.9, u1: 11.5, h: 86, kind: 'metal' } }], start: [8.0, GY + 2.6] };
 };
 
-module.exports = { sections: () => [hoehle(false), werkstatt(false), balkon(false), korridor(false), habitat(false), aquarium('C', false)], P, person, profEZ, qType };
+// =====================================================================
+// Bild 7: Schneegehege (Eiszeit, plan.md 6d), hinter der bereiften Tür am Ende der linken Halle der Außenstation.
+// Kalter Glaspavillon mit Holzdeck, dahinter verschneite Steppe (Bilder wie auf der Mammutsteppe, stil-tests/eis-steppe.cjs).
+// Das Gehege wächst mit dem Ausbau bei Q (3 Stufen, nach hinten); später wohnen hier auch die anderen Eiszeit-Tiere.
+// =====================================================================
+const schnee = (draw = true) => {
+  seed = 77;
+  const ST = require('./eis-steppe.cjs').STEPPE;
+  // Grüner Streifen (Insel) vorne, X × Y; Knickwand aus Glas trennt ihn vom Schnee; Erker (Bucht) ragt in den Schnee.
+  // Kompakt (Andre): von der Tür zur Außenstation (links) sind es nur ein paar Schritte bis in den Erker.
+  const X = 13, Y = 5, WY = 0.6, GH = 300;
+  const E = { x0: 3.5, x1: 10, y0: -5 };                 // Erker: von x0 bis x1, nach hinten bis y0
+  const WL = [[0, WY], [2.6, WY], [E.x0, -0.3], [E.x0, E.y0], [E.x1, E.y0], [E.x1, -0.3], [E.x1 + 0.9, WY], [X + 12, WY]];
+  const DV = [2.0, 3.6];                                  // Tür zur Außenstation (in der Wand x = 0)
+  const GT = [0.7, 2.0];                                  // Tor ins Gehege (Pfleger), im linken Wandstück
+  const inPoly = (pl, x, y) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const [xi, yi] = pl[i], [xj, yj] = pl[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const B = scene(), F = scene();
+  const SNOW = ['#F3F5F3', '#E4EBEE', '#DCE5EA'], GR = ['#7FAE62', '#93C070', '#6A9852'];
+  const behind = (tx, ty) => inPoly([...WL, [X + 12, -40], [-12, -40], [-12, WY]], tx, ty);
+  const inErker = (tx, ty) => tx > E.x0 && tx < E.x1 && ty > E.y0 && ty < WY;
+  // Boden: Schnee hinten, Gras vorne (nur der Streifen), Erker mit Holzdeck
+  let g = poly([P(-40, -40), P(50, -40), P(50, WY), P(-40, WY)], SNOW[1]);
+  for (let i = 0; i < 420; i++) { const tx = -16 + rnd() * 40, ty = -22 + rnd() * 22, r = 0.4 + rnd() * 1.2; if (!behind(tx, ty)) continue; g += poly(isoCircle(tx, ty, r, 0, 6), SNOW[i % 3]); }
+  g += poly([P(0, WY), P(2.6, WY), P(E.x0, -0.3), P(E.x1, -0.3), P(E.x1 + 0.9, WY), P(X + 12, WY), P(X + 12, Y), P(0, Y)], GR[0]);
+  for (let i = 0; i < 90; i++) { const tx = rnd() * (X + 8), ty = WY + rnd() * (Y - WY); g += poly(isoCircle(tx, ty, 0.3 + rnd() * 0.6, 0, 7), GR[1 + (i % 2)], ' opacity="0.7"'); }
+  g += poly([P(E.x0, E.y0), P(E.x1, E.y0), P(E.x1, -0.3), P(E.x0, -0.3)], '#C9A97A');
+  for (let u = E.x0 + 0.5; u < E.x1; u += 0.5) g += line(P(u, E.y0), P(u, -0.3), '#B8976A', 1);
+  // Weg von der Tür am Erker vorbei
+  g += poly([P(0, DV[0] + 0.1), P(X + 12, DV[0] + 0.1), P(X + 12, DV[1] - 0.1), P(0, DV[1] - 0.1)], '#D8C9A6');
+  for (let u = 0.6; u < X + 12; u += 0.9) g += line(P(u, DV[0] + 0.1), P(u, DV[1] - 0.1), '#BFAE88', 1.2);
+  g += poly([P(E.x0 + 2, -0.3), P(E.x1 - 2, -0.3), P(E.x1 - 2, DV[0] + 0.1), P(E.x0 + 2, DV[0] + 0.1)], '#D8C9A6');
+  g += poly([P(GT[0] + 0.1, WY), P(GT[1] - 0.1, WY), P(GT[1] - 0.1, DV[0] + 0.1), P(GT[0] + 0.1, DV[0] + 0.1)], '#D8C9A6');   // Weg zum Tor ins Gehege
+
+  // Gehege: eckig, hinter der Wand, um den Erker herum (Abstand, sonst ragen Tiere ins Deck); drei Ausbaustufen nach hinten
+  const notch = (x0, x1, y1) => [[x1, -0.6], [E.x1 + 1.4, -0.6], [E.x1 + 1.4, E.y0 - 1.4], [E.x0 - 1.4, E.y0 - 1.4], [E.x0 - 1.4, -0.6], [x0, -0.6], [x0, y1], [x1, y1]];
+  const SP = [notch(-2, 16, -9), notch(-3.5, 18, -11.5), notch(-5, 20, -14)];
+  const pens = [{ id: 'snow', sp: ['mammoth', 'rhino'], polys: SP, layer: 0 }];
+  for (const q of pens) q.poly = q.polys[0];
+  const ringAt = (tx, ty) => { for (const q of pens) for (let k = 1; k < q.polys.length; k++) if (inPoly(q.polys[k], tx, ty)) return { q, k }; return null; };
+  // hinter der Wand: Lärchen, Findlinge, Zwergweiden, Schneewehen; im Gehege nur Grasbüschel und Wehen; im Ring weicht beim Ausbau das meiste
+  for (let i = 0; i < 200; i++) {
+    const tx = -14 + rnd() * 36, ty = -20 + rnd() * 20;
+    if (!behind(tx, ty) || !behind(tx + 1, ty + 1) || (tx > E.x0 - 1 && tx < E.x1 + 1 && ty > E.y0 - 1)) continue;
+    const pen = inPoly(pens[0].poly, tx, ty), r = rnd(), v = Math.floor(rnd() * 3);
+    let svg;
+    if (pen) { if (rnd() < 0.75) continue; svg = rnd() < 0.3 ? ST.drift(null, v % 2) : ST.steppetuft(null, v); }
+    else if (r < 0.22) svg = ST.larch(null, v % 2);
+    else if (r < 0.36) svg = ST.erratic(null, v);
+    else if (r < 0.5) svg = ST.willow(null, v % 2);
+    else if (r < 0.7) svg = ST.drift(null, v % 2);
+    else svg = ST.steppetuft(null, v);
+    const ring = !pen && ringAt(tx, ty), go = ring && rnd() < 0.85;
+    B.putT(tx, ty, svg, rnd() < 0.5, go ? { cond: { pen: 'snow', below: ring.k } } : undefined);
+  }
+  // im Gehege: Kratzstein und Heuraufe
+  B.putT(13.6, -3.4, ST.erratic(null, 1), false, { foot: { c: [13.6, -3.4], r: 0.6 } });
+  B.putT(0.6, -3.0, `<path d="M-28 -6 L28 -6 L22 -26 L-22 -26 Z" fill="#8C6440"/><path d="M-24 -24 C-18 -40 -4 -34 0 -42 C6 -34 18 -40 24 -24 Z" fill="#D8C27B"/>` +
+    `<path d="M-28 -6 L-28 2 M28 -6 L28 2 M-28 -16 L28 -16" stroke="#6F4E31" stroke-width="3"/>`, false, { foot: { c: [0.6, -3.0], r: 0.5 } });
+  if (draw) { const MM = require('./mammoth.cjs'), RH = require('./rhino.cjs');
+    B.putT(1.2, -7.2, fig(MM.idle(0.2)), false, SKIP); B.putT(6.5, -8.0, fig(MM.graze(0.5)), true, SKIP); B.putT(13.5, -1.6, fig(RH.graze(0.3)), true, SKIP); B.putT(-1.0, -1.6, fig(RH.idle(0.3)), false, SKIP); }
+
+  // Glaswand: ein Linienzug in voller Höhe, der Erker ist nur eine Ausbuchtung derselben Wand (Andre: sonst hängen Streben in der
+  // Luft). Überall dasselbe ruhige Raster: senkrechte Pfosten, keine Querstreben; Raureif unten, Sockel, Oberkante.
+  const pane = (a, b, H = GH, z0 = 0) => {
+    let s = poly([P(...a, 8), P(...b, 8), P(...b, H), P(...a, H)], C.glassL, ' fill-opacity="0.24"');
+    if (!z0) s += poly([P(...a, 8), P(...b, 8), P(...b, 26), P(...a, 26)], '#FFFFFF', ' opacity="0.5"') + poly([P(...a, 0), P(...b, 0), P(...b, 8), P(...a, 8)], '#B9BDB6');
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 1.3));
+    for (let i = 0; i <= n; i++) { const t = i / n, q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; s += line(P(...q, z0), P(...q, H), C.metal, i === 0 || i === n ? 3.4 : 2); }
+    return s + line(P(...a, H), P(...b, H), C.metalD, 4);
+  };
+  let walls = '';
+  walls += pane([E.x0, E.y0], [E.x1, E.y0]) + pane([E.x0, -0.3], [E.x0, E.y0]);           // Erker: Rückwand, linke Wand
+  walls += pane([0, WY], [GT[0], WY]) + pane([GT[1], WY], [2.6, WY]) + pane([2.6, WY], [E.x0, -0.3]);
+  walls += pane([E.x1, -0.3], [E.x1 + 0.9, WY]) + pane([E.x1 + 0.9, WY], [X + 12, WY]);
+  // Tor ins Gehege (Pfleger): Glas darüber, Rahmen in Gelb, Leuchtstreifen
+  walls += pane([GT[0], WY], [GT[1], WY], GH, 106);
+  walls += poly([P(GT[0] - 0.12, WY, 0), P(GT[0], WY, 0), P(GT[0], WY, 106), P(GT[0] - 0.12, WY, 106)], C.ochre) + poly([P(GT[1], WY, 0), P(GT[1] + 0.12, WY, 0), P(GT[1] + 0.12, WY, 106), P(GT[1], WY, 106)], C.ochre) +
+    poly([P(GT[0] - 0.12, WY, 96), P(GT[1] + 0.12, WY, 96), P(GT[1] + 0.12, WY, 106), P(GT[0] - 0.12, WY, 106)], C.ochre) + line(P(GT[0], WY, 101), P(GT[1], WY, 101), C.warm, 2.5);
+  // Gebäudeende links (Halle der Außenstation) mit Tür zurück
+  walls += box(-0.5, WY - 0.2, 0.5, Y - WY + 0.2, 0, 120, '#8E9AA2', '#7E8A92', '#6E7A82');
+  walls += poly([P(0, DV[0], 0), P(0, DV[1], 0), P(0, DV[1], 100), P(0, DV[0], 100)], C.glassL, ' fill-opacity="0.5"') + line(P(0, DV[0], 104), P(0, DV[1], 104), C.warm, 3);
+  // vorne: rechte Erkerwand (über Ivy und den Tafeln; der Erker hat kein Dach, Andre), Schnittkante des Grasstreifens
+  let front = pane([E.x1, -0.3], [E.x1, E.y0]);   // rechte Erkerwand steht vor dem Deck
+  front += poly([P(0, Y), P(X + 12, Y), P(X + 12, Y, -26), P(0, Y, -26)], '#6A5A44') + poly([P(0, Y), P(X + 12, Y), P(X + 12, Y, -6), P(0, Y, -6)], GR[2]);
+
+  // Einrichtung: Holo-Tafeln an der Erker-Rückwand, Bank, Wärmestrahler; vorne Inselgrün (Palmen, Farne, Büsche)
+  holo(F, 5.4, E.y0 + 0.9, 'mammoth'); holo(F, 8.1, E.y0 + 0.9, 'rhino');
+  F.putAbs(7.6, -1.4, box(5.8, -2.0, 1.8, 0.6, 0, 14, '#B9874F', '#9A6E3E', '#7F5A32') + box(5.9, -1.9, 1.6, 0.4, 14, 6, '#57B3AE', C.teal, C.tealD), box2(5.7, -2.1, 7.7, -1.3));
+  const green = [[1.2, 4.4, 'palm', 1], [5.0, 4.6, 'bush', 1], [7.6, 4.5, 'fern', 1.1], [11.2, 4.4, 'palm', 0], [13, 4.0, 'bush', 1.1], [12.2, 1.2, 'fern', 1.2],
+    [1.2, 1.3, 'fern', 1], [15, 1.4, 'palm', 1], [16, 4.2, 'bush', 1], [3.0, 4.7, 'fern', 0.9], [9.4, 4.7, 'shrub', 1], [14.2, 2.6, 'flower', 1]];
+  for (const [tx, ty, k, s] of green) {
+    const svg = k === 'palm' ? palm(110 + s * 30, (rnd() - 0.5) * 24, 0) : k === 'bush' ? shrub(s, 1) : k === 'fern' ? bigFern(s * 0.8) : k === 'shrub' ? shrub(s, 0)
+      : `${[[-6, -2, C.coral], [2, -4, C.ochre], [7, 0, C.coral]].map(([x, y, c]) => `<path d="M${x} 0 L${x} ${y - 6}" stroke="${C.leaf}" stroke-width="1.5"/><circle cx="${x}" cy="${y - 7}" r="2.6" fill="${c}"/>`).join('')}`;
+    F.putT(tx, ty, svg, rnd() < 0.5, { foot: { c: [tx, ty], r: k === 'palm' ? 0.35 : 0.3 } });
+  }
+  if (draw) F.putT(6.8, -2.8, fig(girl()), false, SKIP);
+
+  const c = P(6, -1);
+  if (draw) finish('zuflucht-berg-schnee', [c[0], c[1] - 60, 1280, 720], SNOW[1], g + B.svg() + walls + F.svg() + front, 'Schneegehege (Eiszeit)');
+  return { id: 'snow', study: [...studyAt(5.4, E.y0 + 0.9, 'mammoth'), ...studyAt(8.1, E.y0 + 0.9, 'rhino')], sky: SNOW[1], bg: g, jungle: B.items(), glass: walls, room: F.items(), front, pens,
+    walk: { rects: [[0.35, WY + 0.4, X, Y - 0.3], [E.x0 + 0.3, E.y0 + 0.3, E.x1 - 0.3, WY + 0.6]], holes: [] },
+    doors: [{ id: 'valley', to: 'valley', zone: [0, DV[0], 0.6, DV[1]], spawn: [1.2, (DV[0] + DV[1]) / 2], gate: { plane: 'x', at: 0, u0: DV[0], u1: DV[1], h: 96, kind: 'glass' } }],
+    gates: [{ plane: 'y', at: WY, u0: GT[0] + 0.1, u1: GT[1] - 0.1, h: 88, kind: 'glass', frame: true, pen: 'snow', link: [GT[0] + 0.2, -1.6, GT[1] - 0.2, WY + 0.9] }],
+    start: [6.8, -0.3], bounds: { x: P(-2, Y + 2)[0] - 100, y: P(-6, -12)[1] - 200, w: P(X + 2, -8)[0] - P(-2, Y + 2)[0] + 200, h: P(X + 2, Y + 2)[1] - P(-6, -12)[1] + 260 } };
+};
+
+module.exports = { sections: () => [hoehle(false), werkstatt(false), balkon(false), korridor(false), habitat(false), aquarium('C', false), schnee(false)], P, person, profEZ, qType };
 // node zuflucht-berg.cjs aquarium: nur die Aquarium-Entwürfe
 if (require.main === module && process.argv[2] === 'aquarium') { for (const v of ['A', 'B', 'C']) aquarium(v); console.log('ok'); }
+else if (require.main === module && process.argv[2] === 'schnee') { schnee(); console.log('ok'); }
 else if (require.main === module) { hoehle(); werkstatt(); balkon(); korridor(); habitat(); console.log('ok'); }

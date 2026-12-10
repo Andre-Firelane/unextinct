@@ -9,6 +9,7 @@ import Phaser from 'phaser';
 import { endRun } from '../expedition.js';
 import { bakeTex, bakedImage, frontCloud } from '../bake.js';
 import { t } from '../text.js';
+import { isWinter } from '../collection.js';
 import { sfx, preloadSounds, loadBigSounds, Loop } from '../sound.js';
 
 // Andre: nach dem Sprung soll es aussehen, als käme man ganz woanders heraus, auch wenn man nur Himmel und Wolken sieht.
@@ -17,7 +18,11 @@ import { sfx, preloadSounds, loadBigSounds, Loop } from '../sound.js';
 const SKY = {
   now: { top: 0x8A9FB2, mid: 0xB3C1CD, bot: 0xD8DFE6, light: 0xF2F5F8, shade: 0xBCC8D3, sun: 0 },
   past: { top: 0x4FBDD3, mid: 0xBFE4DF, bot: 0xF8D7AA, light: 0xFFF8EA, shade: 0xEDC9A4, sun: 1 },
+  // Eiszeit: klares, kaltes Hellblau über fast weißem Dunst, weiße Wolken mit blaugrauen Schatten, blasse Sonne
+  ice: { top: 0x6FA8CC, mid: 0xC9DEEA, bot: 0xEEF3F6, light: 0xFFFFFF, shade: 0xC6D4DF, sun: 0.55 },
 };
+// Ziel in der Vergangenheit je Biom (vorerst Inseln oder Eiszeit)
+export const pastSky = () => (isWinter() ? SKY.ice : SKY.past);
 const TONES = [[0xFFFFFF, 0xD5E0E8], [0xE9E3F7, 0xC9BCE6], [0xC9BCE6, 0x9F8FD1], [0xA9E3DC, 0x6FBFB6], [0xFFE7A0, 0xF2C14E]];
 const T_END = 7.8;                         // so lange dauert der Sprung (Sekunden), danach weiß abblenden
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -39,7 +44,8 @@ export class JumpScene extends Phaser.Scene {
   }
   preload() {
     preloadSounds(this);
-    if (!this.textures.exists('ark-side')) this.load.svg('ark-side', 'art/ark-side.svg', { scale: 2 });
+    this.sideKey = isWinter() ? 'ark-sidew' : 'ark-side';   // Eiszeit: Ivy an der Reling im Anorak
+    if (!this.textures.exists(this.sideKey)) this.load.svg(this.sideKey, `art/${this.sideKey}.svg`, { scale: 2 });
   }
   create() {
     const W = this.scale.width, H = this.scale.height;
@@ -69,7 +75,7 @@ export class JumpScene extends Phaser.Scene {
     this.puffs.sort((a, b) => b.s - a.s).forEach((p, i) => p.g.setDepth(10 + i * 0.01));
     this.glow.setDepth(9);
     this.streaks = this.add.graphics().setDepth(19);
-    this.ark = this.add.image(0, 0, 'ark-side').setDepth(20);
+    this.ark = this.add.image(0, 0, this.sideKey).setDepth(20);
     // vorbeiziehende Wolken vorn, für Tiefe
     this.front = [0, 1, 2].map((i) => {
       const g = frontCloud(this, u * 2.3, 0xFFFFFF, 0xFFFFFF).setDepth(30);   // Farben je Bild in draw (Wolken der Epoche)
@@ -80,7 +86,7 @@ export class JumpScene extends Phaser.Scene {
     const font = 'Bahnschrift, Barlow, Segoe UI, sans-serif';
     this.place = this.add.text(0, 0, '', { fontFamily: font, fontSize: `${Math.round(30 * this.u)}px`, color: '#2C3A44', resolution: 2 }).setDepth(41).setLetterSpacing(2);
     this.year = this.add.text(0, 0, '', { fontFamily: font, fontStyle: 'bold', fontSize: `${Math.round(64 * this.u)}px`, color: '#2C3A44', resolution: 2 }).setDepth(41).setLetterSpacing(4);
-    this.words = this.dir === 'out' ? [t('jumpPlace'), t('jumpYear')] : [t('homePlace'), t('homeYear')];
+    this.words = this.dir === 'out' ? (isWinter() ? [t('jumpPlace_iceage'), t('jumpYear_iceage')] : [t('jumpPlace'), t('jumpYear')]) : [t('homePlace'), t('homeYear')];
     const skip = () => this.finish(true);
     this.input.on('pointerdown', skip);
     this.input.keyboard.on('keydown', skip);
@@ -120,7 +126,7 @@ export class JumpScene extends Phaser.Scene {
     // Blitz und Farbwechsel, sie bricht wieder heraus
     const SUCK = 3.4, GONE = 4.0;
     // Himmel: Farbwechsel mitten im Wirbel
-    const k = seg(t, SUCK + 0.2, GONE + 0.6), [from, to] = this.dir === 'out' ? [SKY.now, SKY.past] : [SKY.past, SKY.now];
+    const k = seg(t, SUCK + 0.2, GONE + 0.6), [from, to] = this.dir === 'out' ? [SKY.now, pastSky()] : [pastSky(), SKY.now];
     const C = (key) => mix(from[key], to[key], k);
     const top = C('top'), mid = C('mid'), bot = C('bot');   // über eine helle Mitte, sonst wird Türkis zu Pfirsich grünlich
     this.sky.clear().fillGradientStyle(top, top, mid, mid, 1).fillRect(0, 0, W, H * 0.55).fillGradientStyle(mid, mid, bot, bot, 1).fillRect(0, H * 0.55 - 1, W, H * 0.45 + 1);

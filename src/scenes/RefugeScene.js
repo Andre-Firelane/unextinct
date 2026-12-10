@@ -8,7 +8,7 @@
 import { nextPet } from '../ui/logoPet.js';
 import Phaser from 'phaser';
 import { viewZoom } from '../view.js';
-import { radio, clearRadio } from '../ui/radio.js';
+import { radio, clearRadio, radioLook } from '../ui/radio.js';
 import { lookOf as lookOfR } from '../looks.js';
 import { setAction, removeAction } from '../ui/actionHint.js';
 import { t } from '../text.js';
@@ -19,7 +19,7 @@ import { openRefuge, openArrivals, openSpecies } from '../ui/refugePanel.js';
 import { openBiomes } from '../ui/biomePanel.js';
 import { tellOnce } from '../told.js';
 import { WissenHud } from '../ui/wissen.js';
-import { preloadSounds, loadBigSounds, step, stepAt, Loop, callAt, ANIMAL_SOUND, sfx } from '../sound.js';
+import { preloadSounds, loadBigSounds, step, stepAt, Loop, callAt, ANIMAL_SOUND, CALL_DETUNE, sfx } from '../sound.js';
 import { openWorkshop } from '../ui/qPanel.js';
 import { stickDir } from '../ui/touch.js';
 import { trackTextures } from '../texMem.js';
@@ -36,10 +36,12 @@ const SPX = {
   lemur: { v: 22, extra: 'sun' }, hippo: { v: 15, extra: 'graze' }, parrot: { fly: true }, flyingfox: { roost: true },
   elephantbird: { v: 20, extra: 'eat' },   // Endling (plan.md 4.8), eigene Wiese im Tal
   ebchick: { v: 24, extra: 'eat' },        // seine Küken (ab dem 2. Fang)
+  mammoth: { v: 14, extra: 'graze' },      // Eiszeit, im Schneegehege hinter der bereiften Tür (plan.md 6d.7b)
+  rhino: { v: 16, extra: 'graze' },        // Wollnashorn, auch im Schneegehege
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
   parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
-  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'] };   // joy, hide, run …: Freude und Spielen
+  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'] };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
@@ -123,7 +125,7 @@ export class RefugeScene extends Phaser.Scene {
     ensureVariants(art.variants);
     preloadSounds(this);
     const sec = this.secs()[this.secId];
-    const sheets = new Set(['girl-idle', 'girl-idleBack', 'girl-walk', 'girl-walkBack', 'girl-reach', 'girl-record']);
+    const sheets = new Set(['idle', 'idleBack', 'walk', 'walkBack', 'reach', 'record'].map((k) => `${this.gk}-${k}`));
     const looks = this.looksHere(art, sec);
     for (const lk of looks) for (const k of Object.keys(art.sheets)) if (k.startsWith(`w${lk}-`)) sheets.add(k);
     if (this.eggsHere().length) { sheets.add('elephantbird-eggRoll'); for (const k of ['idle', 'idleBack', 'walk', 'walkBack', 'eat', 'joy']) sheets.add(`ebchick-${k}`); }
@@ -168,14 +170,20 @@ export class RefugeScene extends Phaser.Scene {
   }
   // Holo-Tafeln: gerettete Art zeigt das Tier, sonst den Umriss mit „?“. Gehege: Pflanzen, die beim Ausbau weichen
   // (cond.below: nur unter dieser Stufe), Einrichtung, die dazukommt (cond.min: ab dieser Stufe)
+  // Wintersachen (Eiszeit): in der Zuflucht nie, an Bord im Eis-Durchlauf (src/scenes/ArkScene.js)
+  winterHere() { return false; }
+  get gk() { return this.winterHere() ? 'girlw' : 'girl'; }   // Bildbögen von Ivy
+  lk(look) { return this.winterHere() && /^r[A-F]$/.test(look) ? `${look}W` : look; }   // Forscher im Anorak (Bögen w<look>W-…)
   showSprite(s) {
     const c = s.cond;
     if (!c) return true;
+    if (c.winter !== undefined) return c.winter === this.winterHere();
     if (c.pen) return c.below !== undefined ? penLevel(c.pen) < c.below : penLevel(c.pen) >= c.min;
     return c.owned === owned(c.sp);
   }
 
   create() {
+    radioLook.winter = this.winterHere();                // Zuflucht: Noah ohne Wintersachen, an Bord im Eis mit
     this.art = this.registry.get('art');
     this.RES = this.registry.get('RES');
     this.S = this.art.sheets;
@@ -184,7 +192,7 @@ export class RefugeScene extends Phaser.Scene {
       if (!this.textures.exists(name)) continue;
       const tex = this.textures.get(name);
       if (tex.has(0)) continue;
-      for (let i = 0; i < m.N; i++) tex.add(i, 0, (i % 12) * m.CW * R, Math.floor(i / 12) * m.CH * R, m.CW * R, m.CH * R);
+      { const C = m.C || 12; for (let i = 0; i < m.N; i++) tex.add(i, 0, (i % C) * m.CW * R, Math.floor(i / C) * m.CH * R, m.CW * R, m.CH * R); }   // m.C: Spalten (große Tiere weniger, sonst zu breit für die Grafikkarte)
     }
     const sec = this.sec = this.secNow();
     this.cameras.main.setBackgroundColor(sec.sky || '#24221F');
@@ -198,12 +206,13 @@ export class RefugeScene extends Phaser.Scene {
     for (const s of sec.sprites) {
       if (!this.showSprite(s)) continue;
       const d = s.kind === 'ground' ? D.bg + 1 : s.kind === 'pen' ? (s.layer === 2 ? D.pen2 : D.pen0) + s.depth : s.depth;   // ground: flach, kommt mit dem Ausbau
-      this.add.image(s.x, s.y, s.key).setOrigin(0, 0).setScale(1 / R).setDepth(d);
+      const img = this.add.image(s.x, s.y, s.key).setOrigin(0, 0).setScale(1 / R).setDepth(d);
+      if (s.tag === 'sway') (this.sway = this.sway || []).push({ img, s });   // Aquarium: Pflanzen schwingen (src/aquarium.js)
       if (s.kind === 'room') this.room.push(s);
-      else if (s.foot) this.penFoot.push(s.foot);
+      else if (s.foot) this.penFoot.push(this.footOf(s));
       if (s.tag === 'roost') this.roostDepth = d + 1;
     }
-    this.blockers = this.room.filter((s) => s.foot).map((s) => s.foot);
+    this.blockers = this.room.filter((s) => s.foot).map((s) => this.footOf(s));
     this.setupGates();
     this.markLetters();
     // Schilder über offenen Durchgängen ohne Tür, Namen über den Leuten, die man ansprechen kann
@@ -214,7 +223,8 @@ export class RefugeScene extends Phaser.Scene {
     // Ausnahme Holo-Tafeln: davon stehen zu viele in einem Raum, die Schilder würden alles zudecken
     for (const s of this.room) if (s.tag === 'plan') this.sign(s.x + s.w / 2, s.y - 8, t('lblPlan'), 'act');
     for (const sp of sec.spots || []) if (sp.sign) { const w = toW(...sp.sign.at); sp.signObj = this.sign(w.x, w.y - sp.sign.z, t(sp.sign.key), 'act'); }
-    this.aquarium = sec.tank ? new Aquarium(this, sec.tank, coll.fish.tank, D.pen0) : null;
+    this.aquarium = sec.tank ? new Aquarium(this, sec.tank, coll.fish.tank, D.pen0, this.sway || []) : null;
+    this.sway = null;
     for (const sp of sec.spots || []) if (sp.board) { const [at, u0, u1, , z1] = sp.board, w = toW(at, (u0 + u1) / 2); this.sign(w.x, w.y - z1 - 44, t('actPin'), 'act'); }
 
     // Ivy: an der Tür, durch die sie kommt; nach der Reise auf der Ablegestelle; sonst am Startpunkt
@@ -222,8 +232,17 @@ export class RefugeScene extends Phaser.Scene {
     const st = door ? door.spawn : this.arrive && sec.pad ? sec.pad : sec.start;
     const p = toW(...st);
     this.girl = { x: p.x, y: p.y, back: !!door && false, mirror: false, anim: 'idle', frame: 0, walkAcc: 0,
-      img: this.add.image(p.x, p.y, 'girl-idle', 0).setScale(CS / R) };
-    if (door) { const c = toW((door.zone[0] + door.zone[2]) / 2, (door.zone[1] + door.zone[3]) / 2); this.girl.mirror = c.x > p.x; }
+      img: this.add.image(p.x, p.y, `${this.gk}-idle`, 0).setScale(CS / R) };
+    if (door) {
+      const c = toW((door.zone[0] + door.zone[2]) / 2, (door.zone[1] + door.zone[3]) / 2);
+      // away: mit dem Rücken zur Tür, Blick nach hinten (Arche-Deck: aus der Luke Richtung Reling, nicht gleich wieder hinunter)
+      if (door.away) {
+        const g = this.girl;
+        g.back = p.y < c.y; g.mirror = g.back ? p.x < c.x : p.x > c.x;
+        if (g.back) { g.anim = 'idleBack'; g.img.setTexture(`${this.gk}-idleBack`, 0); }
+      }
+      else this.girl.mirror = c.x > p.x;
+    }
     this.armed = false;                 // Türen erst, wenn sie einmal aus allen Türflächen heraus ist
     this.leaving = false;
 
@@ -292,8 +311,8 @@ export class RefugeScene extends Phaser.Scene {
   // Töne: Schritte je nach Boden (Gänge im Berg hallen, Felsvorsprung Stein, Habitat außen Holzdeck); draußen Vögel (src/sound.js);
   // gerade mit der Arche gelandet: ihr Propeller-Brummen klingt langsam aus
   soundsHere() {
-    const birds = { valley: 0.8, ledge: 0.4 }[this.secId];
-    return { ground: { ledge: 'stone', valley: 'wood' }[this.secId] || 'hall', amb: birds ? 'amb_birds' : null, ambVol: birds,
+    const birds = { valley: 0.8, ledge: 0.4 }[this.secId], wind = this.secId === 'snow' ? 0.35 : 0;   // Schneegehege: Wind statt Vögel
+    return { ground: { ledge: 'stone', valley: 'wood', snow: 'wood' }[this.secId] || 'hall', amb: birds ? 'amb_birds' : wind ? 'amb_wind' : null, ambVol: birds || wind,
       hum: this.secId === 'ledge' ? 0.35 : 0, humFade: false };   // Schiffsbrummen: an Bord (ArkScene) und hier am Arche-Anleger
   }
   // was nach dem Betreten zuerst passiert
@@ -320,12 +339,18 @@ export class RefugeScene extends Phaser.Scene {
       const link = this.linkAt(tx, ty), pen = this.penAt(tx, ty);
       if (!link && !pen) return false;
       if (pen && (inEll(pen.hole, tx, ty) || inEll(pen.water, tx, ty))) return false;
-      for (const f of this.penFoot) if (tx > f[0] - PAD && tx < f[2] + PAD && ty > f[1] - PAD && ty < f[3] + PAD) return false;
+      for (const f of this.penFoot) if (this.inFoot(f, tx, ty, PAD)) return false;
       return true;
     }
     if ((W.holes || []).some((h) => inEll(h, tx, ty))) return false;
-    for (const f of this.blockers) if (tx > f[0] - PAD && tx < f[2] + PAD && ty > f[1] - PAD && ty < f[3] + PAD) return false;
+    for (const f of this.blockers) if (this.inFoot(f, tx, ty, PAD)) return false;
     return true;
+  }
+  // Grundfläche zum Sperren: Rechteck, bei runden Dingen der Kreis (round aus maps/refuge.cjs)
+  footOf(s) { const f = s.foot.slice(); if (s.round) f.round = s.round; return f; }
+  inFoot(f, tx, ty, pad = 0) {
+    if (f.round) { const [cx, cy, r] = f.round; return Math.hypot(tx - cx, ty - cy) < r + pad; }
+    return tx > f[0] - pad && tx < f[2] + pad && ty > f[1] - pad && ty < f[3] + pad;
   }
   inRoom(tx, ty) {
     const W = this.sec.walk;
@@ -602,11 +627,18 @@ export class RefugeScene extends Phaser.Scene {
       const pt = (u, z) => { const w = G.plane === 'y' ? toW(u, G.at) : toW(G.at, u); return { x: w.x, y: w.y - z }; };
       const dv = G.plane === 'y' ? { x: 32, y: 16 } : { x: -32, y: 16 };
       const depth = G.front ? D.front + 1 : G.pen ? D.glass + 1 : D.bg + 1;
-      const um = (G.u0 + G.u1) / 2, glass = G.kind === 'glass';
+      const um = (G.u0 + G.u1) / 2, glass = G.kind === 'glass', frost = G.kind === 'frost';
       const quad = (u0, u1, z0, z1) => [pt(u0, z0), pt(u1, z0), pt(u1, z1), pt(u0, z1)];
       const half = (a, b) => {
         const g = this.add.graphics().setDepth(depth);
-        if (glass) {
+        if (frost) {   // bereifte Tür zum Schneegehege: milchig, unten Schnee, ein paar Eiskristalle
+          g.fillStyle(0xe4f3fa, 0.85).fillPoints(quad(a, b, 0, G.h), true);
+          g.fillStyle(0xffffff, 0.75).fillPoints(quad(a, b, 0, G.h * 0.14), true);
+          g.lineStyle(1.6, 0xb9ddee, 1);
+          for (const [u, z, r] of [[0.25, 0.7, 6], [0.7, 0.45, 8], [0.45, 0.25, 5]]) { const c = pt(a + (b - a) * u, G.h * z);
+            g.lineBetween(c.x - r, c.y, c.x + r, c.y).lineBetween(c.x - r / 2, c.y - r * 0.85, c.x + r / 2, c.y + r * 0.85).lineBetween(c.x - r / 2, c.y + r * 0.85, c.x + r / 2, c.y - r * 0.85); }
+          g.lineStyle(3, 0x4a5a64, 1).strokePoints(quad(a, b, 0, G.h), true);
+        } else if (glass) {
           g.fillStyle(0x9fd8a8, 0.42).fillPoints(quad(a, b, 0, G.h), true);
           g.fillStyle(0xd9f2ec, 0.35).fillPoints(quad(a + (b - a) * 0.15, a + (b - a) * 0.3, G.h * 0.25, G.h * 0.85), true);
           g.lineStyle(3, 0x4a5a64, 1).strokePoints(quad(a, b, 0, G.h), true);
@@ -883,7 +915,7 @@ export class RefugeScene extends Phaser.Scene {
     const { tx, ty } = toT(x, y), pen = a.pen;
     if (!inPoly(pen.poly, tx, ty) || inEll(pen.hole, tx, ty)) return false;
     if (a.sp !== 'hippo' && inEll(pen.water, tx, ty)) return false;
-    for (const f of this.penFoot) if (tx > f[0] && tx < f[2] && ty > f[1] && ty < f[3]) return false;
+    for (const f of this.penFoot) if (this.inFoot(f, tx, ty)) return false;
     return true;
   }
   randomIn(a, pen) {
@@ -1001,13 +1033,13 @@ export class RefugeScene extends Phaser.Scene {
     this.updateGates(dt);
     if (this.aquarium) this.aquarium.update(dt);
     if (moved <= 0.05) {
-      if (g.hold) { g.frame = g.loop ? g.frame + dt * FPS : Math.min(g.frame + dt * FPS, (this.S[`girl-${g.anim}`] || { N: 1 }).N - 1); }
+      if (g.hold) { g.frame = g.loop ? g.frame + dt * FPS : Math.min(g.frame + dt * FPS, (this.S[`${this.gk}-${g.anim}`] || { N: 1 }).N - 1); }
       else {
         if (g.anim !== 'idle' && g.anim !== 'idleBack') { g.anim = g.back ? 'idleBack' : 'idle'; g.frame = 0; }
         g.frame += dt * FPS;
       }
     }
-    this.show(g.img, `girl-${g.anim}`, g.frame, g.mirror);
+    this.show(g.img, `${this.gk}-${g.anim}`, g.frame, g.mirror);
     g.img.setPosition(g.x + (g.img.flipOff || 0), g.y + (g.lift || 0)).setDepth(this.girlDepth());
     this.camPt.setPosition(g.x, g.y - 40);
 
@@ -1025,8 +1057,10 @@ export class RefugeScene extends Phaser.Scene {
       if (a.follow) this.followIvy(a, dt); else if (!this.updateFriend(a, dt)) this.updateAnimal(a, dt);
       // Tiere im Gehege rufen ab und zu (alle 12–30 s, leiser je weiter weg; Schildkröte nicht)
       const snd = a.sp !== 'tortoise' && ANIMAL_SOUND[a.sp];
-      if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6 }); a.sndT = (a.sp === 'elephantbird' ? 40 : 12) + Math.random() * 18; }
-      this.show(a.img, this.sheet(a, a.anim), a.frame, a.mirror);
+      if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6, detune: CALL_DETUNE[a.sp] || 0 }); a.sndT = (a.sp === 'elephantbird' || a.sp === 'mammoth' || a.sp === 'rhino' ? 40 : 12) + Math.random() * 18; }   // große Rufe seltener
+      // Schwimmbilder (Flusspferd) gibt es nur von vorn: nach hinten wie von vorn spiegeln, sonst schwimmt es rückwärts
+      const frontOnly = a.back && (a.anim === 'swim' || a.anim === 'float' || a.anim === 'dive');
+      this.show(a.img, this.sheet(a, a.anim), a.frame, frontOnly ? !a.mirror : a.mirror);
       const base = this.animalDepth(a);
       a.img.setPosition(a.x + (a.img.flipOff || 0), a.y + a.hop).setDepth(base);
       const top = a.y + a.hop - a.img.displayHeight * a.img.originY * 0.8 - 4;
@@ -1218,6 +1252,7 @@ export class RefugeScene extends Phaser.Scene {
   toy(kind, x, y) {
     const g = this.add.graphics();
     if (kind === 'ball') g.fillStyle(0xE9876D, 1).fillCircle(0, -4, 4.5).fillStyle(0xFFF7EA, 1).fillRect(-4.5, -5, 9, 1.8);
+    else if (kind === 'snowball') g.fillStyle(0xC9D6DC, 1).fillCircle(0.8, -4.2, 5.2).fillStyle(0xFFFFFF, 1).fillCircle(0, -5, 5).fillStyle(0xE4EBEE, 1).fillCircle(1.6, -3.6, 2.4);
     else if (kind === 'fruit') g.fillStyle(0xE8B84E, 1).fillCircle(0, -3.5, 3.6).fillStyle(0x5E9B5A, 1).fillTriangle(0, -7, 3, -9, 1, -6);
     else if (kind === 'light') g.fillStyle(0xFFF2B8, 0.55).fillEllipse(0, 0, 18, 8).fillStyle(0xFFFFFF, 0.6).fillEllipse(0, 0, 8, 3.5);
     g.setPosition(x, y);
@@ -1317,6 +1352,29 @@ export class RefugeScene extends Phaser.Scene {
       if (this.okFor(a, spot.x, spot.y)) await this.walkTo(a, spot, 30);
       a.back = false; a.mirror = g.x > a.x;
       await this.loopAnim(a, 'sniff', 2600);
+    } else if (sp === 'mammoth') {
+      // Ivy ruft mit dem Rekorder, das Mammut dreht sich zu ihr, trompetet zurück und freut sich
+      g.anim = 'record'; g.frame = 0; g.loop = true;
+      this.notes(g.x + (g.mirror ? 8 : -8), g.y - 70 * CS, 3);
+      await this.wait(1200);
+      g.loop = false; g.anim = 'idle'; g.hold = true; g.frame = 0;
+      a.back = false; a.mirror = g.x > a.x;
+      callAt(this, 'mammoth_2', a, { len: 1450 });
+      await this.playOnce(a, 'trumpet');
+      await this.loopAnim(a, 'joy', 1000);
+    } else if (sp === 'rhino') {
+      // Ivy rollt einen Schneeball weg: das Nashorn scharrt, stürmt im Trab hinterher, schnaubt und freut sich
+      const p = this.spotNear(a, a, 70, 110, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 60, y: a.y };
+      const b = this.toy('snowball', hand().x, hand().y); this.toyDepth(b, a);
+      await new Promise((r) => this.tweens.add({ targets: b, x: p.x, y: p.y, duration: 900, ease: 'Quad.out', onUpdate: () => this.toyDepth(b, a), onComplete: r }));
+      a.back = false; a.mirror = p.x > a.x;
+      await this.playOnce(a, 'scrape');
+      await this.walkTo(a, { x: p.x - (p.x > a.x ? 30 : -30) * CS, y: p.y }, 80, true);
+      a.back = false; a.mirror = p.x > a.x;
+      callAt(this, 'hippo', a, { detune: CALL_DETUNE.rhino });
+      await this.playOnce(a, 'snort');
+      await this.loopAnim(a, 'joy', 1000);
+      this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
     } else if (sp === 'parrot') {
       // Ivy pfeift mit dem Rekorder, der Papagei pfeift es nach
       g.anim = 'record'; g.frame = 0; g.loop = true;
@@ -1420,7 +1478,7 @@ export class RefugeScene extends Phaser.Scene {
     this.tweens.add({ targets: o, k: 2, duration: 640, onUpdate: () => { a.hop = -Math.abs(Math.sin(Math.PI * o.k)) * 8; }, onComplete: () => { a.hop = 0; } });
     for (let n = 0; n < 3; n++) this.heart(a.x + rand(-10, 10), a.y - a.img.displayHeight * a.img.originY * 0.7, n * 140);
     const snd = ANIMAL_SOUND[a.sp];
-    if (snd) callAt(this, snd, a);
+    if (snd) callAt(this, snd, a, { detune: CALL_DETUNE[a.sp] || 0 });
   }
   // Nach dem Erfüllen: Namen geben? (nur, solange die Art keinen hat; „Später“ fragt in dieser Rückkehr nicht wieder)
   askName(a) {
@@ -1897,7 +1955,7 @@ export class RefugeScene extends Phaser.Scene {
   tellLevelUps() {
     for (const u of takeLevelUps()) {
       const r = rById(u.rid);
-      if (r) radio([t('levelUp', `Dr. ${r.name.split(' ').slice(-1)[0]}`, u.points)]);
+      if (r) radio([t('researcherLevelUp', `Dr. ${r.name.split(' ').slice(-1)[0]}`, u.points)]);
     }
   }
   // mode: 'plan' (Holo-Globus, ohne Aufbruch), 'go' (Abflug draußen, mit Aufbruch), 'board' (Pinnwand)
