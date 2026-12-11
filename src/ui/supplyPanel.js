@@ -5,16 +5,18 @@ import { companion } from '../collection.js';
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { BONI, run, REROLLS, level, rollCards, cardText, take } from '../supply.js';
+import { exp } from '../expedition.js';
 
 const iconOf = (id) => `${ICONS[id === 'robo' && companion() === 'dog' ? 'dog' : BONI[id].icon]}${BONI[id].boost ? '<i class="up"></i>' : ''}`;
 
 export function openSupply(tools, onDone) {
-  let cards = rollCards(tools);
+  const N = exp.boni && exp.boni.dropFour ? 4 : 3;   // Zugvogel III (Labradorente): 1 aus 4
+  let cards = rollCards(tools, N);
   const el = document.createElement('div');
-  el.className = 'supply';
+  el.className = N > 3 ? 'supply four' : 'supply';
   document.getElementById('ui').append(el);
   const fit = () => {
-    const k = Math.min(1, (window.innerWidth - 24 - edge()) / 640, (window.innerHeight - 24 - edge()) / 380);
+    const k = Math.min(1, (window.innerWidth - 24 - edge()) / (N > 3 ? 820 : 640), (window.innerHeight - 24 - edge()) / 380);
     el.style.transform = `translate(-50%, -50%) scale(${k})`;
   };
   const render = () => {
@@ -35,7 +37,7 @@ export function openSupply(tools, onDone) {
   const reroll = () => {
     if (run.rerolls <= 0) return;
     run.rerolls--;
-    cards = rollCards(tools);
+    cards = rollCards(tools, N);
     render();
     el.querySelector('.cards').classList.add('roll');
   };
@@ -48,7 +50,7 @@ export function openSupply(tools, onDone) {
     onDone(c.id);
   };
   const onKey = (e) => {
-    const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
+    const n = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
     if (n !== undefined) pick(n);
     else if (e.code === 'KeyR') reroll();
     e.stopPropagation(); e.preventDefault();

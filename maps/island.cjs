@@ -591,7 +591,7 @@ function buildIsland(cfg) {
 
   // Schnee je Kachel (cfg.snowTops: Farbindizes, die Schnee sind): dort hinterlässt Ivy Fußstapfen (src/scenes/ClearingScene.js)
   const snow = cfg.snowTops ? land.map((v, i) => (v === 1 && cfg.snowTops.includes(colOf(Math.floor(i / N), i % N)) ? 1 : 0)) : null;
-  return { snow, fog, fogColor: cfg.edge ? cfg.edge.fog : null, fogBlur: cfg.edge ? cfg.edge.blur || 12 : 0, lagoon: lagoon && { x: lagoon.x, y: lagoon.y, tiles: lagoon.tiles.length }, pond: cfg.edge && (lagoon || cfg.sea || river) ? [...(lagoon ? lagoon.tiles.filter(([a, b]) => !isLand(a, b)) : []), ...seaTiles, ...(river ? [...river.tiles, ...river.tail] : [])] : null, sea: cfg.sea ? 1 : 0, flow, N, land, height, lava, scree, tall, patches: patches.map((p) => ({ id: p.id, x: p.x, y: p.y, n: p.tiles.length })), tallColor: cfg.tallColor || 'green', E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
+  return { snow, fog, fogColor: cfg.edge ? cfg.edge.fog : null, fogBlur: cfg.edge ? cfg.edge.blur || 12 : 0, lagoon: lagoon && { x: lagoon.x, y: lagoon.y, tiles: lagoon.tiles.length }, lake: cfg.edge && lagoon && river ? lagoon.tiles.filter(([a, b]) => !isLand(a, b)) : null, pond: cfg.edge && (lagoon || cfg.sea || river) ? [...(lagoon ? lagoon.tiles.filter(([a, b]) => !isLand(a, b)) : []), ...seaTiles, ...(river ? [...river.tiles, ...river.tail] : [])] : null, sea: cfg.sea ? 1 : 0, flow, N, land, height, lava, scree, tall, patches: patches.map((p) => ({ id: p.id, x: p.x, y: p.y, n: p.tiles.length })), tallColor: cfg.tallColor || 'green', E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
     landCount: land.filter(Boolean).length, plateaus: plateaus.map((p) => p.tiles.length) };
 }
 

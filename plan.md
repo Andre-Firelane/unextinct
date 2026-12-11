@@ -127,7 +127,7 @@ tiefer = seltenere Tiere, Hinweise zum Endling, Erfahrung für die Forscher
   - **Sanfter Fang:** gefangen, ohne das Tier vorher aufzuschrecken, gibt einen kleinen Funken.
   - **Lichtung komplett:** alle Tiere gerettet.
   - **Seltenes oder episches Tier gerettet:** seine Resonanz kommt sofort.
-- **Tiefe lohnt sich:** höhere Chance auf seltene und epische Tiere, Hinweise zum Endling (4.8); offen: bessere Kapseln (4 statt 3 Karten). Erschwernis mit der Tiefe: die Schlange macht Lärm (entschieden, 3b.13). Am Ende „Tiefe 7 erreicht, Rekord 9“.
+- **Tiefe lohnt sich:** höhere Chance auf seltene und epische Tiere, Hinweise zum Endling (4.8); bessere Kapseln (4 statt 3 Karten) gibt jetzt der Arten-Bonus Zugvogel der Labradorente (6d). Erschwernis mit der Tiefe: die Schlange macht Lärm (entschieden, 3b.13). Am Ende „Tiefe 7 erreicht, Rekord 9“.
 
 ### 3b.1b Bernstein als eigene Währung (entschieden 7. Dezember 2026, Andre)
 - **Bernstein ist gespeicherte Zeit, und man kann ihn aufheben.** Gefundener Bernstein geht nicht mehr sofort in den Tank, sondern in den Rucksack (Anzeige im Durchlauf neben dem Tank).
@@ -840,7 +840,7 @@ Die Welten unterscheiden sich nach Ort *und* Zeit. Das Weltenmenü ist eine Zeit
 - Mauritius-Blautaube: sitzt im Baum, Futter lockt sie herunter
 - Breitschnabelpapagei: Schwarm
 
-**Eiszeit:** siehe 6d (Plan vom 9. Dezember 2026: Mammut, Wollnashorn, Höhlenbär, Riesenhirsch, Säbelzahnkatze, Teratorn, Höhlenlöwen-Junges, Riesenalk; Steppenbison gestrichen; Riesenbiber am 10. Dezember 2026 gegen den Teratorn getauscht)
+**Eiszeit:** siehe 6d (Plan vom 9. Dezember 2026: Mammut, Wollnashorn, Höhlenbär, Riesenhirsch, Säbelzahnkatze, Teratorn, Höhlenlöwen-Junges, Riesenalk; Steppenbison gestrichen; Riesenbiber am 10. Dezember 2026 gegen den Teratorn getauscht; Höhlenbär und Höhlenlöwen-Junges am 11. Dezember 2026 gegen Riesenpfeifhase und Labradorente getauscht)
 
 **Weitere Stationen**
 - Nordatlantik, 1844: Riesenalk auf Felsen am Meer (nur an Land zu holen)
@@ -1205,6 +1205,39 @@ Mammut ist Pflicht (zu ikonisch, Andre). Der Steppenbison ist gestrichen, weil e
 
 **Ausgewogenheit** (Andre, 10. Dezember 2026): Die Eiszeit hatte 7 Säugetiere, 1 Vogel und kein Reptil. Der **Riesenbiber ist gestrichen**, dafür kommt der **Teratorn** (riesiger Geier der Eiszeit, über 3 m Spannweite). Jetzt sind es 6 Säugetiere und 2 Vögel (Teratorn, Riesenalk). Reptilien passen in die Kälte nicht; die gleicht später Australien aus (Vorschlag: Megalania, Quinkana, Meiolania). Hürde des Teratorns noch offen (Idee: kreist über der Karte und landet nur, wo Futter liegt).
 
+**Weniger Riesen** (Andre, 11. Dezember 2026): Mit Mammut, Wollnashorn, Riesenhirsch und Teratorn gibt es genug große Tiere, ein Höhlenbär wäre das vierte große Säugetier; das Höhlenlöwen-Junge ist zu nah an der Säbelzahnkatze. **Beide gestrichen**, dafür zwei kleine: **Riesenpfeifhase** (Ochotona whartoni) und **Labradorente** (ausgestorben erst um 1878, „Spaß vor Genauigkeit“). Jetzt 5 Säugetiere und 3 Vögel (Alk, Teratorn, Ente).
+
+**Riesenpfeifhase: Fang „Heuhaufen“** (entschieden 11. Dezember 2026, Andre):
+- Wohnt in einem Bau im Geröll, trägt Halme von der Wiese hinein und bleibt dann kurz drin.
+- **Die Pause ist das Fenster:** Während er im Bau ist, legt Ivy schnell Gras (Futterbeutel) neben den Bau und geht wieder ein Stück zurück.
+- Kommt er heraus und Ivy steht noch zu nah, **pfeift** er (Alarm, Ring). Sieht er das Gras, schleppt er es hinein.
+- **2 Portionen**, dann ist der Haufen voll: Er sitzt zufrieden obendrauf = bereit.
+- **Pfeifer:** Sein Pfiff ist ein Warnruf und alarmiert andere Tiere in der Nähe (eine neue Alarmanlage, wie die Papageien auf den Inseln).
+- Karten: Höhlenberg (Geröll), Steppe.
+- **Aussehen B** (Andre, 11. Dezember 2026, stil-tests/pika.cjs, Entwürfe hase-varianten.cjs): kugelrund, warmes Sandbraun, großer Kopf, große Augen und Ohren mit rosa Innenseite, etwa so groß wie ein Kaninchen (etwas größer als die Ente). **Varianten:** selten S3 Scheckhase (helle Flecken), S5 Steppenhase (blasses Sand, dunkle Ohrränder); episch E4 Polarlicht-Hase (Petrol, violette Ohren), E5 Schneeflocke (weiß, graue Tupfen). **Bewegungen** (Andre: passen; hase-bewegungen.png / hase-animation.html): idle, walk (hoppeln), carry (mit Heu), eat, enter (in den Bau), emerge (heraus), whistle (Warnpfiff), alert, joy, call, sleep.
+- **Im Spiel** (gebaut 11. Dezember 2026, src/pika.js, ?map=steppe mit 2 Hasen; im Durchlauf Steppe bis 2): 3 Baue je Steppenkarte (spots.pika, kleines Geröllfeld aus Steinchen, Loch zeichnet das Spiel), Hasen möglichst weit weg von der Herde. Im Bau 5–8 s, dann heraus, schaut sich 1,1 s um; liegt Gras näher als 85 am Bau, holt er es und trägt es hinein, sonst knabbert er 55–100 vom Bau und trägt Halme heim. Steht Ivy beim Herauskommen näher als 120, oder bewegt sie sich, während er draußen ist, näher als 150 (Leise-Sohlen ×0,7): Warnpfiff (Krach 320 für alle Tiere), zurück in den Bau, Ring 6 s (Ruhepuls wirkt). Dritter Pfiff in Folge: sanfter Fang weg. 2 Portionen: Heuhaufen neben dem Bau voll, er sitzt obendrauf = bereit (bleibt, bis Ivy ihn holt). Mammuts können das Gras wegfressen. Werkzeug: Futter. Ton vorerst Rallen-Ruf 10 Halbtöne höher.
+  - **Offen:** eigener Pfiff-Ton, Höhlenberg-Karte, Zuhause in der Zuflucht, Arten-Bonus, Schlafen bei Nacht.
+
+**Labradorente: Fang „Eisschollen schieben“** (entschieden 11. Dezember 2026, Andre; die Idee des gestrichenen Riesenbibers):
+- Schwimmt in einem halb zugefrorenen See mit mehreren Eislöchern. Kommt Ivy nah, taucht sie ab und an einem anderen Loch wieder auf.
+- Ivy schiebt Eisschollen auf die Löcher, bis nur eins offen ist, und wartet dort. Kein Reaktionstest.
+- **Alarmanlage am Wasser:** Aufgescheucht fliegt sie laut schnatternd mit klatschenden Flügeln auf (Krach): Hirsch und Mammuts in der Nähe werden alarmiert.
+- **Mammuts an der Tränke:** Zieht die Herde zum Trinken an den See, tritt sie am Ufer neue Löcher ins Eis. Reihenfolge-Frage: Ente vor der Tränke holen oder erst die Mammuts.
+- In der Schlange **laut** (schnattert), scheucht den Hirsch.
+- Karten: Schmelzwassertal (Seen gibt es schon), Küste, Wald (Vorschlag: zugefrorener Bach).
+- **Aussehen D** (Andre, 11. Dezember 2026; stil-tests/duck.cjs, Entwürfe ente-varianten.png): cremeweißer Kopf mit hellen Wangen, dunkler Scheitelstreif und Halsring, schieferbrauner Körper, weiße Flügel mit dunklen Spitzen, oranger Schnabel mit dunklem Ansatz und dunkler Spitze, orange Füße, Augen mit Weiß. Bewusst wärmer als der schwarz-weiße Riesenalk.
+- **Varianten** (Andre, 11. Dezember 2026; Entwürfe ente-varianten-selten.png): selten S3 Tupfen-Ente (helle Tupfen) und S5 Rostkopf-Ente (rostroter Kopf); episch E1 weiße Ente (rosa Schnabel und Füße) und E4 Sternen-Ente (nachtblau, weiße Tupfen), beide epischen mit dem kleinen Schopf am Hinterkopf (aus S4); RARE in duck.cjs.
+- **Bewegungen** (Andre: passen, 11. Dezember 2026; stil-tests/duck.cjs, Kontaktbogen ente-bewegungen.png, Vorschau ente-animation.html): stehen, watscheln, schwimmen, abtauchen (kopfüber, Füße paddeln, Blasen), auftauchen (schießt hoch, schüttelt den Kopf, Tropfen), fliegen (Schleife, schnattert), auffliegen aus dem Wasser, landen auf dem Wasser, schlafen am Ufer (Kopf auf dem Rücken), rufen (zweimal Quak), freuen. Nur von vorn wie der Alk.
+- **Im Spiel** (gebaut 11. Dezember 2026, src/duck.js, ?map=valley mit 2 Enten, im Durchlauf 1–2; ?ice zeigt Eis und Schollen auch ohne Ente): Der See des Schmelzwassertals ist zugefroren, sobald Enten da sind (sonst bleibt er offen wie bisher). Ivy läuft auf dem Eis (auch die Wegsuche), wilde Tiere nicht. 4 Löcher, 3 lose Schollen (je Loch bis auf eins). Schieben: Ivy läuft hinein, die Scholle rutscht mit; ist sie nah an einer Lochmitte (16), rutscht sie hinein und das Loch ist zu (Platscher). Das letzte offene Loch lässt sich nicht schließen. Auf dem See keine Fischschatten mehr.
+  - Ente: schwimmt 5–8 s in ihrem Loch, taucht ab (2,4–3,6 s unter dem Eis = Zeit zum Laufen) und an einem offenen Loch wieder auf, nie an einem bei Ivy (150), solange es ein anderes gibt. Sieht sie Ivy sich bewegen (170, Sohlen ×0,7, Nebel/Nacht wie sonst), taucht sie gleich ab. Gibt es kein anderes Loch: Alarm (Ring 4,5 s, läuft ab, wenn Ivy steht; Ruhepuls wirkt), danach taucht sie bald ab. Weiter heran im Alarm (nach 0,8 s, unter 136): fliegt laut schnatternd auf (Krach 400: Hirsch, Mammuts), sanfter Fang weg, 14–20 s fort, landet dann in einem Loch weit weg von Ivy.
+  - **Erst ab 2 zugeschobenen Löchern fangbar** (Andre, 11. Dezember 2026: man fing sie zu leicht einfach so): Vorher kommt sie nie bei Ivy (READY_R) hoch, sondern an einem anderen Loch (Funk „Zu viele Löcher“). Ab 2 zu meidet sie Ivys Loch nicht mehr: Wartet Ivy an einem offenen Loch, taucht sie dort vielleicht auf (bei 1 offenen sicher). Im Schwimmen schaut sie in Schwimmrichtung (zappelte vorher jedes Bild hin und her), im Alarm dreht sie sich nur, wenn Ivy klar links oder rechts ist.
+  - Bereit: Taucht sie auf, während Ivy näher als 105 am Loch steht, sitzt sie in der Falle (bis zu 14 s, oder bis Ivy weggeht).
+  - Tränke: alle 70–100 s (zuerst nach 45–70 s) zieht die Herde an den Uferplatz des Sees, der ihr am nächsten ist; kommt ein Mammut dort an, rutscht die nächste Scholle aus ihrem Loch (sonst bricht ein neues auf), Funkspruch einmal.
+  - Laut in der Schlange (lineNoise LOUD). Ton: Sounds/Duck.mp3 (duck_1 dreimal Quak beim Auffliegen, duck_2/3 einzeln). Werkzeug im Tierbuch: Leise-Sohlen.
+  - **Zuflucht: Alk-Halle** (Andre, 11. Dezember 2026, gebaut): lebt mit den Riesenalken auf Sockel, Schollen und im Becken (src/aukHall.js), taucht hinter dem Unterwasserfenster (eigenes Bild `under`: flach, Schwimmfüße paddeln). Zweite Holo-Tafel rechts neben der des Alks (Alk 2,8, Ente 4,9). Spielen: Ivy ruft mit dem Rekorder, die Ente quakt zurück und freut sich.
+  - **Arten-Bonus Zugvogel** (Andre, 11. Dezember 2026, Vorschlag A; gebaut): bessere Versorgungskapseln. I: liegt an der Reling keine Kapsel-Karte, wird in 35 % eine Karte zur Kapsel; II: dazu höchstens 3 Kapseln je Durchlauf statt 2; III: dazu in der Kapsel 1 aus 4 Karten (Tafel breiter, Taste 4). Verworfen: Heimweg (übrige Energie → Wissen), Gründeln (Bernstein im Uferschlamm, zu nah am Dodo). Test: ?zug=1/2/3.
+  - **Offen:** Schlafen am Ufer bei Nacht (Eiszeit hat noch kein Nachtwetter).
+
 **Riesenalk: Aussehen B** (Andre, 10. Dezember 2026: niedlich, als Kontrast zu den Riesen): rundlich, großer Kopf mit großen Augen, kurzer schwarzer Schnabel mit zwei weißen Rillen, weißer Fleck vor dem Auge (stil-tests/auk.cjs, Entwürfe auk-varianten.png). Varianten (Andre): selten S2 Schoko-Alk (dunkelbraun) und S5 Tupfen-Alk (helle Tupfen), episch E3 Goldbrust-Alk (goldgelbe Brust, roter Wangenfleck) und E4 Eis-Alk (hellblau, weißer Schopf); RARE in auk.cjs.
 
 **Riesenalk: Fang** (entschieden 10. Dezember 2026, Andre: Variante A „Angeln lockt ihn an“, Wurf wie die Robbe im Zoo-Spiel):
@@ -1223,6 +1256,8 @@ Mammut ist Pflicht (zu ikonisch, Andre). Der Steppenbison ist gestrichen, weil e
 |---|---|---|---|---|---|
 | **Mammut** | groß (3–4 Plätze) | Herde. Läuft Ivy hinein, bilden sie den **Kreis** (Stoßzähne nach außen, Junge in der Mitte, Trompeten): dann geht nichts. Eine Futterspur zieht eins aus der Herde; frisst es weit genug von den anderen entfernt, ist es bereit. Mit dem Rüssel greift es Gras schon aus Abstand, die Portionen dürfen weiter auseinanderliegen. **Familie:** Ist es eine Mutter, läuft ihr Junges hinterher und kommt mit (Bonus, kein Muss). | Futter (Gras) | offen | Wildschwein (Bache mit Frischlingen) |
 | **Wollnashorn** | groß | Kommt man zu nah, senkt es den Kopf und scharrt (Ansage), dann stürmt es kurz los, an Ivy vorbei (nie umrennen), danach steht es schnaufend da = bereit. Mit Futter frisst es ruhig = bereit, ohne Sturm. Entscheidung: sanft mit Futter, oder schnell provozieren, aber der Sturm ist Krach (6d.3). | Futter (Gras) | provozieren, warten, bis es schnauft | – |
+| **Riesenpfeifhase** | klein | Bau im Geröll, trägt Heu hinein. In der Pause im Bau Gras hinlegen und zurückgehen; 2 Portionen = Haufen voll = bereit. Zu nah, wenn er herauskommt: pfeift (Alarm für alle in der Nähe). | Futter (Gras) | – | – |
+| **Labradorente** | klein | See mit Eislöchern; taucht ab und an einem anderen Loch auf. Schollen auf die Löcher schieben, bis eins offen ist, dort warten. | – | ja (das ist der Weg) | Schneehase (Bau mit Löchern) |
 
 **Wollnashorn überarbeitet** (10. Dezember 2026, Andre: zu einfach, wenn es von selbst zu Ivy kommt; Füttern fällt weg, man soll den Ansturm spielen):
 - **Kein Futter:** Gras lässt es links liegen. Der einzige Weg ist der Ansturm.
@@ -1288,8 +1323,8 @@ So sieht man den Fehler kommen, bevor er etwas kostet. Ob die Inseltiere später
 | Riesenhirsch | Kopf hoch, Geweih aufgestellt, stampft |
 | Teratorn | breitet die Flügel aus, faucht (Alarm-Pose noch offen) |
 | Riesenalk | Kolonie rückt zusammen, alle schauen zur Gefahr: jetzt sind alle Wächter, von hinten geht es nicht mehr |
-| Höhlenbär | wacht auf, richtet sich brummend auf |
-| Löwen-Junges | duckt sich tiefer in den Spalt, nur die Augen schauen heraus |
+| Riesenpfeifhase | richtet sich am Bau auf, pfeift (warnt alle in der Nähe) |
+| Labradorente | taucht ab und bleibt unter dem Eis; zu nah: fliegt laut schnatternd auf |
 | Säbelzahnkatze | Ohren angelegt, faucht |
 
 **Wer wen alarmiert:**
@@ -1299,35 +1334,37 @@ So sieht man den Fehler kommen, bevor er etwas kostet. Ob die Inseltiere später
 | Wollnashorn stürmt (auch provoziert) | Krach + Schneewolke | Riesenhirsch, Mammuts (Kreis) |
 | Mammuts bilden den Kreis | Trompeten = Krach, große Reichweite | Wollnashorn (scharrt, stürmt bei Nähe), Riesenhirsch, alle anderen in Reichweite. Die Mammuts sind die **Alarmanlage der Steppe** (wie die Papageien auf den Inseln). Nashorn und Mammut schaukeln sich gegenseitig hoch; die Sperrzeit (6c) verhindert die Endlosschleife. |
 | Säbelzahnkatze in der Nähe | Raubtier | Riesenhirsch, Riesenalke, Mammuts (Kreis) |
-| Löwen-Junges in der Schlange | laut (maunzt, tapst) | weckt den satt schlafenden Höhlenbär: erst den Bären holen, dann das Junge |
+| Riesenpfeifhase pfeift | Warnruf | alle Tiere in der Nähe |
+| Labradorente fliegt auf | Krach (Schnattern, Flügelklatschen) | Riesenhirsch, Mammuts (Kreis): die **Alarmanlage am Wasser** |
+| Mammuts an der Tränke | treten Löcher ins Ufereis | Labradorente hat wieder mehr Auswege: Ente vor der Tränke holen oder erst die Mammuts |
 
 **Tiere helfen (nicht alles ist Stören):**
 - **Mammut-Pfade:** Harsch knirscht wie das Geröll auf dem Vulkan. Wo die Herde gelaufen ist, ist er festgetrampelt und still: In Mammut-Spuren schleicht Ivy auch ohne Sohlen.
 - ~~Biber-Damm~~ (Riesenbiber gestrichen, 10. Dezember 2026).
 
-**In der Schlange (3b.13):** laut: Mammut, Wollnashorn, Löwen-Junges, Riesenalk (gackert). Scheu: Riesenhirsch. Eigene Rolle: Säbelzahnkatze (Raubtier), Höhlenbär (scheu nur, solange er schläft).
+**In der Schlange (3b.13):** laut: Mammut, Wollnashorn, Riesenalk (gackert), Labradorente (schnattert, scheucht den Hirsch). Scheu: Riesenhirsch. Eigene Rolle: Säbelzahnkatze (Raubtier).
 
 ### 6d.4 Kartentypen (Vorschlag, 5 wie die Inseln)
 
 | Kartentyp | Landschaft | Gelände-Merkmale |
 |---|---|---|
 | **Mammutsteppe** | weite steppengelbe Ebene, Schneeflecken, Findlinge, Zwergweiden, Mammut-Trampelpfade | Harsch (knirscht), stille Mammut-Pfade, Felsspalten in Findlingsgruppen |
-| **Nadelwald & Bach** (Taiga) | Lärchen und Fichten, Lichtungen, zugefrorener Bach mit Biberburg und Damm, Beerensträucher | Eislöcher und Schollen, Eisbrücke hinter dem Damm, Schnee unter Bäumen (Spuren) |
-| **Höhlenberg** | Felsterrassen mit Rampen (Höhenstufe), Höhleneingänge, Geröllhalden, Beerenhänge | Höhlen (Bär), Felsspalten (Löwen-Junges), Geröll (knirscht), Plateaus |
+| **Nadelwald & Bach** (Taiga) | Lärchen und Fichten, Lichtungen, zugefrorener Bach mit Eislöchern, Beerensträucher | Eislöcher und Schollen (Ente), Schnee unter Bäumen (Spuren) |
+| **Höhlenberg** | Felsterrassen mit Rampen (Höhenstufe), Höhleneingänge, Geröllhalden, Beerenhänge | Höhlen, Geröll mit Pfeifhasen-Bauen (knirscht), Plateaus |
 | **Gletscherküste** | blauweiße Gletscherzunge, Kiesstrand, Vogelfelsen, Eisschollen im Meer, Bachmündung | Vogelfelsen mit Wächter-Kolonie, knirschender Kies, Eislöcher an der Mündung |
 | **Schmelzwassertal** | breites Tal mit verzweigten Bächen, Kiesbänken, Wollgras, kleinen Seen, Nebel am Morgen | viele flache Bäche und Eislöcher, Harsch auf den Bänken, Mammut-Tränken |
 
-**Wer lebt wo** (je Lichtung werden wie auf den Inseln 2 Arten mit 4–6 Tieren ausgewürfelt, 4.1; Stand 11. Dezember 2026: Riesenbiber gegen Teratorn getauscht, die Küste ist als Felsküste gebaut, Riesenhirsch in Wald und Tal bestätigt, Andre):
+**Wer lebt wo** (je Lichtung werden wie auf den Inseln 2 Arten mit 4–6 Tieren ausgewürfelt, 4.1; Stand 11. Dezember 2026: Riesenbiber gegen Teratorn getauscht, die Küste ist als Felsküste gebaut, Riesenhirsch in Wald und Tal bestätigt, Andre; Höhlenbär und Löwen-Junges gegen Pfeifhase und Ente getauscht):
 
 | Art | Steppe (gebaut) | Wald | Höhlenberg | Küste (gebaut) | Tal |
 |---|---|---|---|---|---|
 | Mammut | ✓ (im Spiel) | | | | ✓ |
 | Wollnashorn | ✓ (im Spiel) | | ✓ | ✓ | |
-| Höhlenbär | | ✓ | ✓ | | |
 | Riesenhirsch | | ✓ | | | ✓ |
 | Säbelzahnkatze | ✓ | ✓ | ✓ | | ✓ |
 | Teratorn (Vorschlag) | ✓ | | ✓ | ✓ | |
-| Höhlenlöwen-Junges | ✓ | | ✓ | | |
+| Riesenpfeifhase | ✓ | | ✓ | | |
+| Labradorente | | ✓ (Vorschlag) | | ✓ | ✓ |
 | Riesenalk | | | | ✓ (im Spiel) | |
 
 Je Karte 3–5 Arten, jede Art außer dem Alk auf mindestens 2 Karten. Der Alk ist der Spezialist der Küste. **Nächste Karte: Schmelzwassertal** (Andre, 11. Dezember 2026): Mammut wohnt schon dort (sofort Überschneidung), Weidengebüsch an den Bächen passt zum Riesenhirsch, Schmelzwasserseen zum Angeln.
@@ -1351,10 +1388,10 @@ Tageszeit und Wetter: siehe 6d.5.
 |---|---|---|---|---|
 | **Mammut** | Gras knapp: Futter lockt schneller aus der Herde; Herde dicht, Rücken zum Wind | eins trompetet alle paar Sekunden (so findet man sie) | hört Ivy früher, Kreis kommt schneller | schläft im Stehen, Kreis und Futterspur wirken langsamer |
 | **Wollnashorn** | Tiefschnee bremst: stürmt kürzer, Krach reicht weniger weit | sieht Ivy spät, stürmt aus kürzerem Abstand, Ansage kürzer | scharrt länger, Ansage deutlicher | döst, Ansage länger |
-| **Höhlenbär** | müde, schläft schneller ein, Ring kleiner | – | wacht leichter auf | schläft fest: ein Löwen-Junges in der Schlange weckt ihn nicht |
 | **Riesenhirsch** | sieht im Schneetreiben schlecht, flieht später | flieht später | hört alles, flieht früher (Sohlen wichtiger) | kommt zum Grasen ins Offene |
 | **Säbelzahnkatze** | **schwerer:** Spuren verwehen, nur das letzte Stück ist frisch; döst dafür länger | pirscht näher, Raubtier-Reichweite kleiner | Atemwolke verrät den Felsen | **schwerer:** pirscht zwischen den Felsen statt zu dösen; Spuren immer frisch |
-| **Höhlenlöwen-Junges** | schnappt nach Flocken, schaut öfter heraus (Geduldsweg schneller) | – | bleibt tiefer im Spalt | Augen leuchten im Spalt (leichter zu finden) |
+| **Riesenpfeifhase** | bleibt länger im Bau (längere Pause) | sieht Ivy später | hört den Harsch, pfeift früher | schläft im Bau, nur in der Dämmerung draußen (Vorschlag) |
+| **Labradorente** | **leichter:** Löcher frieren von selbst zu | – | Löcher frieren zu, aber sie hackt neue auf | sitzt schlafend am Ufer |
 | **Riesenalk** | Kolonie rückt zusammen, Wächter schaut in den Wind und dreht sich seltener | Wächter sieht nur nah | hört den Kies weiter | Wächter döst ab und zu ein (Augen zu = sicheres Fenster) |
 
 **Charakter:** Schneefall ist das gemütliche Wetter (leise, weich, mehrere Arten leichter; schwerer nur Säbelzahnkatze und Futter). Klarer Frost ist das Gegenstück (laut, alle hören gut, dafür verraten Atemwolken die Verstecke). Die Nacht dreht die Raubtier-Seite um (Beute ruhig, Säbelzahnkatze wach).

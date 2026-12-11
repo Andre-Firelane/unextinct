@@ -102,7 +102,7 @@ MAPS.steppe = {
   food: 'grass',                     // Futterbeutel mit Gras (plan.md 6d.1)
   tools: ['food', 'soles'],
   herd: true,                        // Tiere als Herde (src/herd.js), im Durchlauf so viele, wie die Karte zeigt
-  animals: (spots, md) => { const h = herdOf(spots, md); const o = [...h, ...rhinosOf(spots, md, 2, h[0])]; return [...o, ...catsOf(spots, md, 1, o)]; },
+  animals: (spots, md) => { const h = herdOf(spots, md); const o = [...h, ...rhinosOf(spots, md, 2, h[0]), ...pikasOf(spots, md, 2, h[0])]; return [...o, ...catsOf(spots, md, 1, o)]; },
 };
 
 // Eiszeit, Felsküste (plan.md 6d.2, Look D Basalt): Meer an einer Seite, Basaltsäulen an der Wasserkante. Riesenalke auf
@@ -115,14 +115,29 @@ MAPS.coast = {
 };
 
 // Eiszeit, Schmelzwassertal (plan.md 6d.8, Look B2): Bach aus dem Nebel durch einen eckigen See, Furten aus Steinplatten.
-// Eine Mammutherde und Riesenhirsche (src/deer.js), zum Testen ?map=valley.
+// Eine Mammutherde, Riesenhirsche (src/deer.js) und Labradorenten auf dem zugefrorenen See (src/duck.js), zum Testen ?map=valley.
 MAPS.valley = {
   intro: 'introValley',
   food: 'grass',
   tools: ['food', 'soles'],
   herd: true,
-  animals: (spots, md) => { const h = herdOf(spots, md); const o = [...h, ...deerOf(spots, md, 2, h[0])]; return [...o, ...catsOf(spots, md, 1, o)]; },
+  animals: (spots, md) => { const h = herdOf(spots, md); const o = [...h, ...deerOf(spots, md, 2, h[0]), ...ducksOf(md, 2)]; return [...o, ...catsOf(spots, md, 1, o)]; },
 };
+
+// Riesenpfeifhasen (src/pika.js): je einer an einem Bau (spots.pika), möglichst weit weg von der Herde (die frisst das Gras)
+function pikasOf(spots, md, n, herd) {
+  const list = (spots.pika || []).slice(), d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const hc = herd && (herd.herdC || herd);
+  if (hc) list.sort((p, q) => d(q, hc) - d(p, hc)); else list.sort(() => Math.random() - 0.5);
+  return list.slice(0, n).map((p, i) => ({ sp: 'pika', x: p.x, y: p.y, mirror: i % 2 === 1 }));
+}
+
+// Labradorenten: auf dem See (die Löcher legt src/duck.js an, hier nur ein Platz in der Seemitte)
+function ducksOf(md, n) {
+  const c = (md && md.lagoon) || null;
+  if (!c || !md.lake) return [];
+  return Array.from({ length: n }, (_, i) => ({ sp: 'duck', x: c.x, y: c.y, mirror: i % 2 === 1 }));
+}
 
 // Riesenhirsche: einzeln, weit weg von Plattform und Herde und voneinander (jeder hat sein eigenes Röhren)
 const DEER_LIFT = 260, DEER_HERD = 260;
@@ -186,9 +201,9 @@ export const HABITAT = {
   volcano: { tortoise: 3, skink: 3, flyingfox: 1, parrot: 2 },
   grassland: { dodo: 3, tortoise: 3, rail: 3, skink: 3, lemur: 1, flyingfox: 1 },
   river: { dodo: 3, rail: 3, hippo: 1, lemur: 1, parrot: 2, flyingfox: 1 },
-  steppe: { mammoth: 3, rhino: 2, smilodon: 2 },           // Eiszeit: eine Herde (2–3 Mammuts), Wollnashörner, Säbelzahnkatzen
+  steppe: { mammoth: 3, rhino: 2, smilodon: 2, pika: 2 },  // Eiszeit: eine Herde (2–3 Mammuts), Wollnashörner, Säbelzahnkatzen, 1–2 Riesenpfeifhasen
   coast: { auk: 3 },                                       // Eiszeit, Felsküste: 2–3 Riesenalke
-  valley: { mammoth: 3, deer: 2, smilodon: 2 },            // Eiszeit, Schmelzwassertal: Herde, 1–2 Riesenhirsche, Säbelzahnkatzen
+  valley: { mammoth: 3, deer: 2, smilodon: 2, duck: 2 },   // Eiszeit, Schmelzwassertal: Herde, 1–2 Riesenhirsche, Säbelzahnkatzen, 1–2 Labradorenten
 };
 // Biom jedes Kartentyps (plan.md 6a): der Durchlauf bietet nur Karten des gewählten Bioms an
 export const MAP_BIOME = { steppe: 'iceage', coast: 'iceage', valley: 'iceage' };
@@ -243,7 +258,7 @@ export function clearingConfig(card) {
     weather: card.weather,
     animals: base.herd ? (spots, md) => {
       const h = card.counts.mammoth ? herdOf(spots, md, card.counts.mammoth) : [];
-      const o = [...h, ...rhinosOf(spots, md, card.counts.rhino || 0, h[0]), ...deerOf(spots, md, card.counts.deer || 0, h[0])];
+      const o = [...h, ...rhinosOf(spots, md, card.counts.rhino || 0, h[0]), ...deerOf(spots, md, card.counts.deer || 0, h[0]), ...ducksOf(md, card.counts.duck || 0), ...pikasOf(spots, md, card.counts.pika || 0, h[0])];
       return [...o, ...catsOf(spots, md, card.counts.smilodon || 0, o)];
     } : (spots) => placeAnimals(spots, card.counts, true),
   };

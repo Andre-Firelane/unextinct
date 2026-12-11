@@ -160,6 +160,7 @@ body.touch .companion kbd { display: none; }
 @keyframes edge-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 /* Versorgungskapsel: Wahl 1 aus 3 (src/ui/supplyPanel.js) */
 .supply { position: absolute; left: 50%; top: 50%; width: 620px; pointer-events: auto; transform-origin: 50% 50%; z-index: 5; }
+.supply.four { width: 800px; }
 .supply .shadow { position: absolute; left: 14px; top: 14px; right: -12px; bottom: -14px; background: #2E7C74; transform: rotate(1.2deg); }
 .supply .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(-0.8deg); }
 .supply .in { position: relative; padding: 20px 22px 22px; color: #2C3A44; text-align: center; }

@@ -26,7 +26,7 @@ import { preloadFilm, setupFilm } from '../film.js';
 import { trackTextures } from '../texMem.js';
 import { Aquarium, tankShown } from '../aquarium.js';
 import { openBook } from '../ui/book.js';
-import { AukHall } from '../aukHall.js';
+import { AukHall, hallCall } from '../aukHall.js';
 
 const FPS = 25, SPEED = 72, CADENCE = 1.9, CS = 0.8, WORKER_SPEED = 42, NAME_Y = 94;   // NAME_Y: Name über dem Kopf
 const D = { clouds: -1.1e6, bg: -1e6, pen0: -5e5, penMid: -5e5 + 1.5e4, pen2: -5e5 + 2e4, glass: -3e5, front: 5e5 };
@@ -43,10 +43,11 @@ const SPX = {
   deer: { v: 18, extra: 'graze' },         // Riesenhirsch, auch im Schneegehege
   smilodon: { v: 22, extra: 'doze' },      // Säbelzahnkatze, auch im Schneegehege
   auk: { v: 18, extra: 'call' },           // Riesenalk, in der Alk-Halle (src/aukHall.js)
+  duck: { v: 16, extra: 'call' },          // Labradorente, auch in der Alk-Halle
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
   parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
-  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'] };   // joy, hide, run …: Freude und Spielen
+  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'] };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
@@ -1451,14 +1452,14 @@ export class RefugeScene extends Phaser.Scene {
       // Alk-Halle: Ivy wirft einen Fisch ins Becken, er taucht hinter dem Fenster danach (src/aukHall.js)
       g.anim = 'reach'; g.frame = 0;
       await this.aukHall.play(a, g, hand);
-    } else if (sp === 'auk') {
-      // Ivy ruft mit dem Rekorder, der Riesenalk ruft zurück und freut sich (wackelt, Flügelchen)
+    } else if (sp === 'auk' || sp === 'duck') {
+      // Ivy ruft mit dem Rekorder, der Riesenalk (die Ente) ruft zurück und freut sich (wackelt, Flügelchen)
       g.anim = 'record'; g.frame = 0; g.loop = true;
       this.notes(g.x + (g.mirror ? 8 : -8), g.y - 70 * CS, 3);
       await this.wait(1100);
       g.loop = false; g.anim = 'idle'; g.hold = true; g.frame = 0;
       a.back = false; a.mirror = g.x > a.x;
-      callAt(this, 'rail', a, { detune: -300 });
+      hallCall(this, a);
       await this.playOnce(a, 'call');
       await this.loopAnim(a, 'joy', 1000);
     } else if (sp === 'parrot') {

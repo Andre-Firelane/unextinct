@@ -13,6 +13,8 @@ import { getItem, setItem } from './store.js';
 import { crewBoni, addAnimals, coreBonus, gainXp, coll, setAmber, setWarmClues, takeWarmClues, isWinter } from './collection.js';
 
 export const MAX_DROPS = 2;
+// Zugvogel (Labradorente, II): höchstens 3 Kapseln
+const maxDrops = () => exp.boni.dropMax || MAX_DROPS;
 // Spur zum Endling (plan.md 4.8): ab der 2. Lichtung hat bei jeder Wahl genau eine Karte einen Hinweis, bis alle 3 gefunden
 // sind. ?clue legt schon auf die erste Wahl einen, ?clues=2 startet mit 2 gefundenen (zum Testen).
 export const CLUE_MAX = 3;
@@ -152,8 +154,10 @@ function makeCard(reward, avoidMaps, only = null) {
 export function rollCards() {
   const n = exp.boni.cards;
   // Karte „seltenes Tier“ erst ab der 2. Lichtung (die erste ist Wunsch-Art oder Kapsel)
-  const rewards = shuffle(['animals', ...(exp.step >= 1 ? ['rare'] : []), ...(exp.dropCards < MAX_DROPS ? ['drop'] : [])]).slice(0, n);
+  const rewards = shuffle(['animals', ...(exp.step >= 1 ? ['rare'] : []), ...(exp.dropCards < maxDrops() ? ['drop'] : [])]).slice(0, n);
   while (rewards.length < n) rewards.push('animals');
+  // Zugvogel (Labradorente): liegt keine Kapsel dabei, wird manchmal eine Karte zur Kapsel
+  if (exp.boni.dropMore && exp.dropCards < maxDrops() && !rewards.includes('drop') && Math.random() < exp.boni.dropMore) rewards[Math.floor(Math.random() * n)] = 'drop';
   const last = exp.played.length ? [exp.played[exp.played.length - 1].map] : [];
   const cards = [];
   for (const r of rewards) {
@@ -188,7 +192,7 @@ export function swapCard(cards, i) {
   const old = cards[i];
   if (!old || old.reward === 'endling' || !swapHere() || swapUsed()) return false;
   const others = cards.filter((c, k) => k !== i);
-  const pool = ['animals', ...(exp.step >= 1 ? ['rare'] : []), ...(exp.dropCards < MAX_DROPS && !others.some((c) => c.reward === 'drop') ? ['drop'] : [])];
+  const pool = ['animals', ...(exp.step >= 1 ? ['rare'] : []), ...(exp.dropCards < maxDrops() && !others.some((c) => c.reward === 'drop') ? ['drop'] : [])];
   const reward = exp.boni.swapKeep ? old.reward : pick(pool);
   const last = exp.played.length ? [exp.played[exp.played.length - 1].map] : [];
   const c = makeCard(reward, [...last, old.map, ...others.map((x) => x.map)]);

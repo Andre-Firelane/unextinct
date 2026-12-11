@@ -132,6 +132,20 @@ function make(seed) {
           else put('larch', p, { frame: Math.floor(rnd() * 2), flip: rnd() < 0.5 });
         }
       }
+      // Pfeifhasen-Baue (src/pika.js, Andre 11. Dezember 2026): kleine Geröllfelder aus Steinchen, in der Mitte der Bau
+      // (das Loch zeichnet das Spiel). Zuletzt angelegt, damit sich der Rest der Karte nicht verschiebt.
+      spots.pika = [];
+      for (let n = 0; n < 3000 && spots.pika.length < 3; n++) {
+        const p = randomLand((tx, ty) => cd(tx, ty) >= 4 && open(tx, ty));
+        if (!p || dLift(p) < 240 || !free(p.x, p.y, 64) || spots.pika.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 320)) continue;
+        for (let k = 0; k < 7; k++) {
+          const a = k / 7 * Math.PI * 2 + rnd() * 0.5, d = 24 + rnd() * 16, q = { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d * 0.5 };
+          if (Math.abs(q.x - p.x - 20) < 14 && Math.abs(q.y - p.y - 6) < 8) continue;   // Platz für den Heuhaufen
+          if (free(q.x, q.y, 6)) put('pebble', q, { frame: k % 2, flip: rnd() < 0.5 });
+        }
+        occupy(p.x, p.y, 56);
+        spots.pika.push({ x: Math.round(p.x), y: Math.round(p.y) });
+      }
     },
     // Bodenzeichen: runde Mammut-Fußspuren paarweise auf den Pfaden, Glitzern auf dem Harsch (Schnee)
     decals: ({ rnd, tileOf, isLand, lagoon }) => {

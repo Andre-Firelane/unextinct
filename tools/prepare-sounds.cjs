@@ -64,6 +64,10 @@ const SOUNDS = [
   ['Red Stag Roar Sound.mp3', 'deer_1', 0.0, 1.25, 0.8, { fadeOut: 0.3 }],
   ['Red Stag Roar Sound.mp3', 'deer_2', 9.1, 1.65, 0.8, { fadeOut: 0.35 }],
   ['Red Stag Roar Sound.mp3', 'deer_3', 1.95, 0.95, 0.8, { fadeOut: 0.25 }],
+  // Labradorente (Andre, Duck.mp3): dreimal Quak (Auffliegen), einzelne Quaks (Rufen, Alarm)
+  ['Duck.mp3', 'duck_1', 0, 1.29, 0.8, { fadeOut: 0.12 }],
+  ['Duck.mp3', 'duck_2', 0, 0.3, 0.8, { fadeOut: 0.06 }],
+  ['Duck.mp3', 'duck_3', 0.56, 0.2, 0.8, { fadeOut: 0.06 }],
   // Angeln: Auswerfen (Schnur surrt) und Einholen (Rolle rattert, so lang wie REEL_T)
   ['Angelschnur.mp3', 'line_cast', 2.45, 1.05, 0.8, { fadeOut: 0.2 }],
   ['Angelschnur.mp3', 'line_reel', 0, 1.0, 0.8, { fadeOut: 0.2 }],

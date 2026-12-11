@@ -383,6 +383,74 @@ const T = {
     en: ['Got it! A great auk!', 'Its call is recorded. For the next one, a fish is enough.'],
     de: ['Geschafft! Ein Riesenalk!', 'Sein Ruf ist gespeichert. Beim nächsten genügt ein Fisch.'],
   },
+  duckIntro: {
+    en: ['Labrador ducks on the frozen lake!', 'They dive under the ice and pop up at another hole.'],
+    de: ['Labradorenten auf dem zugefrorenen See!', 'Sie tauchen unter dem Eis und kommen an einem anderen Loch hoch.'],
+  },
+  duckPlug: {
+    en: ['That hole is closed!', 'Close one more. Then she can no longer slip away.'],
+    de: ['Das Loch ist zu!', 'Noch eins zu, dann entwischt sie dir nicht mehr.'],
+  },
+  duckTwo: {
+    en: ['Two holes closed!', 'Wait at an open hole. Maybe she comes up right there.'],
+    de: ['Zwei Löcher zu!', 'Warte an einem offenen Loch. Vielleicht taucht sie genau dort auf.'],
+  },
+  duckOpen: {
+    en: ['Too many holes, she always comes up elsewhere.', 'Push ice floes onto two holes.'],
+    de: ['Zu viele Löcher, sie taucht immer woanders auf.', 'Schieb Schollen auf zwei Löcher.'],
+  },
+  duckLast: {
+    en: ['Only one hole left!', 'Wait right there. Move while she is under the ice.'],
+    de: ['Nur noch ein Loch offen!', 'Warte genau dort. Beweg dich, solange sie unter dem Eis ist.'],
+  },
+  duckAlarm: {
+    en: ['She saw you and has nowhere to go.', 'Stand still, or she will fly off.'],
+    de: ['Sie hat dich gesehen und kann nicht weg.', 'Steh still, sonst fliegt sie auf.'],
+  },
+  duckFled: {
+    en: ['She flew off, quacking loudly.', 'She will land again in a while.'],
+    de: ['Sie ist laut schnatternd aufgeflogen.', 'Gleich landet sie wieder.'],
+  },
+  duckReady: {
+    en: ['She came up right next to you!', 'Now record her!'],
+    de: ['Sie ist direkt neben dir aufgetaucht!', 'Jetzt nimm sie auf!'],
+  },
+  duckDrink: {
+    en: ['The mammoths are drinking at the lake.', 'They broke the ice. A hole is open again!'],
+    de: ['Die Mammuts trinken am See.', 'Sie haben das Eis aufgetreten. Ein Loch ist wieder offen!'],
+  },
+  pikaIntro: {
+    en: ['A giant pika! It lives in the scree.', 'It carries grass into its burrow. While it is inside, put grass next to it and step back.'],
+    de: ['Ein Riesenpfeifhase! Er wohnt im Geröll.', 'Er trägt Gras in seinen Bau. Ist er drin, leg Gras daneben und geh ein Stück zurück.'],
+  },
+  pikaWhistle: {
+    en: ['He whistled! You were too close.', 'Wait a bit further away until he comes out.'],
+    de: ['Er hat gepfiffen! Du warst zu nah.', 'Warte weiter weg, bis er herauskommt.'],
+  },
+  pikaHay: {
+    en: ['He takes your grass!', 'One more portion and his hay pile is full.'],
+    de: ['Er nimmt dein Gras!', 'Noch eine Portion, dann ist sein Heuhaufen voll.'],
+  },
+  pikaReady: {
+    en: ['His hay pile is full!', 'He sits on top, happy. Now record him!'],
+    de: ['Sein Heuhaufen ist voll!', 'Er sitzt zufrieden obendrauf. Jetzt nimm ihn auf!'],
+  },
+  firstPika: {
+    en: ['Got it! A giant pika!', 'Pikas whistle to warn each other and store hay for the winter.'],
+    de: ['Geschafft! Ein Riesenpfeifhase!', 'Pfeifhasen warnen sich mit Pfiffen und sammeln Heu für den Winter.'],
+  },
+  firstPikaMore: {
+    en: ['Got it! A giant pika!', 'His call is recorded. For the next one, fill his hay pile too.'],
+    de: ['Geschafft! Ein Riesenpfeifhase!', 'Sein Ruf ist gespeichert. Füll auch beim nächsten den Heuhaufen.'],
+  },
+  firstDuck: {
+    en: ['Got it! A Labrador duck!', 'It sieved snails and mussels with its soft, wide bill.'],
+    de: ['Geschafft! Eine Labradorente!', 'Mit ihrem weichen, breiten Schnabel siebte sie Schnecken und Muscheln.'],
+  },
+  firstDuckMore: {
+    en: ['Got it! A Labrador duck!', 'Its call is recorded. For the next one, walk up when she surfaces next to you.'],
+    de: ['Geschafft! Eine Labradorente!', 'Ihr Ruf ist gespeichert. Bei der nächsten lauf hin, wenn sie neben dir auftaucht.'],
+  },
   firstHippo: {
     en: ['Got it! A pygmy hippo!', 'Dwarf hippos lived on Madagascar until about a thousand years ago.'],
     de: ['Geschafft! Ein Zwergflusspferd!', 'Zwergflusspferde lebten bis vor etwa tausend Jahren auf Madagaskar.'],
@@ -468,6 +536,8 @@ const T = {
   name_rhino: { en: 'Woolly rhino', de: 'Wollnashorn' },
   name_auk: { en: 'Great auk', de: 'Riesenalk' },
   name_deer: { en: 'Giant deer', de: 'Riesenhirsch' },
+  name_duck: { en: 'Labrador duck', de: 'Labradorente' },
+  name_pika: { en: 'Giant pika', de: 'Riesenpfeifhase' },
   name_smilodon: { en: 'Sabre-toothed cat', de: 'Säbelzahnkatze' },
   name_parrot: { en: 'Broad-billed parrot', de: 'Breitschnabelpapagei' },
   name_elephantbird: { en: 'Elephant bird', de: 'Elefantenvogel' },
@@ -505,6 +575,8 @@ const T = {
   fact_flyingfox: { en: 'Slept by day in hollow trees, in big groups. At night it flew out for fruit and flowers.', de: 'Schlief tagsüber in hohlen Bäumen, in großen Gruppen. Nachts flog er zu Früchten und Blüten.' },
   fact_lemur: { en: 'Some giant lemurs on Madagascar were as big as a gorilla. They ate leaves high up in the trees.', de: 'Manche Riesenlemuren auf Madagaskar waren so groß wie ein Gorilla. Sie fraßen Blätter hoch in den Bäumen.' },
   fact_smilodon: { en: 'Smilodon was as heavy as a lion, with fangs up to 28 centimetres long. It could open its mouth extremely wide.', de: 'Smilodon war so schwer wie ein Löwe, mit Säbelzähnen bis 28 Zentimeter lang. Es konnte sein Maul extrem weit öffnen.' },
+  fact_pika: { en: 'A pika as big as a rabbit from the Ice Age steppe. Pikas have no tail and whistle to warn each other.', de: 'Ein Pfeifhase so groß wie ein Kaninchen aus der Eiszeit-Steppe. Pfeifhasen haben keinen Schwanz und warnen sich mit Pfiffen.' },
+  fact_duck: { en: 'A sea duck of the North American coast with a strange soft bill. The last one was shot in 1878.', de: 'Eine Meerente der Küste Nordamerikas mit seltsam weichem Schnabel. Die letzte wurde 1878 geschossen.' },
   fact_deer: { en: 'The largest deer that ever lived, also called the Irish elk. Its antlers spanned up to 3.6 metres.', de: 'Der größte Hirsch, der je lebte, auch Irischer Elch genannt. Sein Geweih maß bis zu 3,6 Meter.' },
   fact_auk: { en: 'A flightless seabird of the North Atlantic, the original "penguin". The last pair was seen in 1844.', de: 'Ein flugunfähiger Seevogel des Nordatlantiks, der ursprüngliche „Pinguin“. Das letzte Paar wurde 1844 gesehen.' },
   fact_rhino: { en: 'A shaggy rhino of the cold steppes. Its long front horn was flattened from sweeping snow.', de: 'Ein zotteliges Nashorn der kalten Steppen. Sein langes Vorderhorn war vom Schneeschieben flach geschliffen.' },
@@ -899,6 +971,12 @@ const T = {
   ins_hippo_feed: { en: 'Pygmy hippos like water plants best.', de: 'Zwergflusspferde mögen Wasserpflanzen am liebsten.' },
   ins_rhino_pet: { en: 'Rhinos love a scratch behind the ears.', de: 'Nashörner mögen es, hinter den Ohren gekrault zu werden.' },
   ins_rhino_feed: { en: 'Woolly rhinos munch low grass and herbs.', de: 'Wollnashörner rupfen niedriges Gras und Kräuter.' },
+  ins_pika_pet: { en: 'Giant pikas like a scratch behind their round ears.', de: 'Riesenpfeifhasen mögen es, hinter den runden Ohren gekrault zu werden.' },
+  ins_pika_feed: { en: 'Giant pikas nibble grass and keep the rest for later.', de: 'Riesenpfeifhasen knabbern Gras und heben den Rest für später auf.' },
+  ins_pika_play: { en: 'Giant pikas whistle back when you call.', de: 'Riesenpfeifhasen pfeifen zurück, wenn du rufst.' },
+  ins_duck_pet: { en: 'Labrador ducks like a stroke along their white wings.', de: 'Labradorenten mögen es, über die weißen Flügel gestreichelt zu werden.' },
+  ins_duck_feed: { en: 'Labrador ducks sieve small snails out of the water.', de: 'Labradorenten sieben kleine Schnecken aus dem Wasser.' },
+  ins_duck_play: { en: 'Labrador ducks quack back when you call.', de: 'Labradorenten quaken zurück, wenn du rufst.' },
   ins_deer_pet: { en: 'Giant deer like a scratch on the neck, under the dark hair.', de: 'Riesenhirsche mögen es, am Hals unter dem dunklen Haar gekrault zu werden.' },
   ins_deer_feed: { en: 'Giant deer nibble willow leaves and fresh herbs.', de: 'Riesenhirsche zupfen Weidenblätter und frische Kräuter.' },
   ins_smilodon_pet: { en: 'Sabre-toothed cats purr when you scratch their cheeks.', de: 'Säbelzahnkatzen schnurren, wenn du ihnen die Wangen kraulst.' },
@@ -1006,6 +1084,8 @@ const T = {
   sb_auk: { en: 'Fish haul:', de: 'Fischzug:' },
   sb_deer: { en: 'Calm pulse:', de: 'Ruhepuls:' },
   sbText_deer: { en: (v) => `alarm rings run out ×${v} faster`, de: (v) => `Alarm-Ringe laufen ×${String(v).replace('.', ',')} schneller ab` },
+  sb_duck: { en: 'Migrant:', de: 'Zugvogel:' },
+  sbText_duck: { en: (v) => `supply drops more often${v.max ? `, up to ${v.max} per run` : ''}${v.four ? ', pick 1 of 4' : ''}`, de: (v) => `Kapseln öfter${v.max ? `, bis ${v.max} je Durchlauf` : ''}${v.four ? ', 1 aus 4 wählen' : ''}` },
   sb_smilodon: { en: 'Prey eye:', de: 'Beuteblick:' },
   sbText_smilodon: { en: (v) => `swap 1 card at ${v.every > 1 ? 'every 2nd' : 'every'} railing${v.keep ? ', new one at least as rare' : ''}`, de: (v) => `an ${v.every > 1 ? 'jeder zweiten' : 'jeder'} Reling 1 Karte tauschen${v.keep ? ', neue mindestens so selten' : ''}` },
   swapBtn: { en: 'Swap', de: 'Tauschen' },
@@ -1104,10 +1184,10 @@ const T = {
 const PLURAL = {
   en: { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
     flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'], mammoth: ['woolly mammoth', 'woolly mammoths'], rhino: ['woolly rhino', 'woolly rhinos'],
-    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], auk: ['great auk', 'great auks'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'] },
+    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'] },
   de: { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
     flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'], mammoth: ['Wollhaarmammut', 'Wollhaarmammuts'], rhino: ['Wollnashorn', 'Wollnashörner'],
-    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], auk: ['Riesenalk', 'Riesenalke'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'] },
+    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'] },
 };
 function list(counts, names, and) {
   const parts = Object.entries(counts).map(([sp, n]) => `${n} ${names[sp][n === 1 ? 0 : 1]}`);

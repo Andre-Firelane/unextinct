@@ -12,7 +12,7 @@ import { trackTextures } from '../texMem.js';
 const CS = 0.8, FPS = 25;
 const TROPIC = new Set(['lemur', 'parrot', 'flyingfox', 'skink']), WATER = new Set(['hippo']);
 const FLY = new Set(['parrot', 'flyingfox']);
-const SPEED = { dodo: 22, tortoise: 9, skink: 12, rail: 26, lemur: 22, hippo: 15, elephantbird: 20, ebchick: 24, mammoth: 14, rhino: 16, auk: 18, deer: 18, smilodon: 22 };
+const SPEED = { dodo: 22, tortoise: 9, skink: 12, rail: 26, lemur: 22, hippo: 15, elephantbird: 20, ebchick: 24, mammoth: 14, rhino: 16, auk: 18, duck: 16, deer: 18, smilodon: 22 };
 const PER_SPECIES = 3, MAX_RESIDENTS = 20;
 const T_IN = 0.35, T_SHOW = 4.4, T_OUT = 0.4;   // Andre: 2 s länger stehen lassen (11. Dezember 2026)
 const P = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });

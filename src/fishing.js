@@ -92,6 +92,7 @@ export class Fishing {
     const cands = [];
     for (let tx = 1; tx < N - 1; tx++) for (let ty = 1; ty < N - 1; ty++) {   // Rand ausgelassen (Nachbarn immer gültig)
       if (land[tx * N + ty] === 1 || (pond && !pond.has(tx * 1000 + ty))) continue;
+      if (s.ducks && s.ducks.isLake(tx, ty)) continue;   // zugefrorener See (src/duck.js): dort kein Fisch zu sehen
       const p = at(tx, ty);
       if (s.inLift(p, 2.2)) continue;
       const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];

@@ -230,11 +230,11 @@ const warmRock = (s2 = 1) => `<g transform="scale(${s2})">${shadow(20)}<path d="
 // Umriss mit „?“. Im Spiel steht je nach Sammlung die eine oder die andere (cond).
 const FIGS = { dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
   parrot: require('./parrot.cjs'), lemur: require('./lemur.cjs'), hippo: require('./hippo.cjs'), flyingfox: require('./flyingfox.cjs'),
-  elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs'), mammoth: require('./mammoth.cjs'), rhino: require('./rhino.cjs'), auk: require('./auk.cjs'), deer: require('./deer.cjs'), smilodon: require('./smilodon.cjs') };
+  elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs'), mammoth: require('./mammoth.cjs'), rhino: require('./rhino.cjs'), auk: require('./auk.cjs'), duck: require('./duck.cjs'), deer: require('./deer.cjs'), smilodon: require('./smilodon.cjs') };
 const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
-  mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68], deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6] };
+  mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68], duck: [-37, -47, 62, 50], deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6] };
 // axis: in welcher Ebene der Bildschirm steht (isometrisch, Andre 10. Dezember 2026): 'x' parallel zur hinteren Scheibe
 // (Glas bei kleinerem y), 'y' parallel zur linken (Glas bei kleinerem x). Der flache Bildschirm wird dafür geschert.
 const holoSvg = (hx, hy, sp, owned, axis = 'x') => {
@@ -1624,12 +1624,14 @@ const alkhalle = (draw = true) => {
   if (draw) { const AUK = require('./auk.cjs');
     for (const [tx, ty, z, fl] of [[1.6, 2.4, Z, false], [3.0, 3.4, Z, true], [9.3, 1.4, WZ + 6, false], [9.9, 1.9, WZ + 6, true], [7.2, 3.3, WZ + 6, true]]) { const [x, y] = P(tx, ty, z); Pn.putAbs(tx, ty, `<g transform="translate(${x} ${y})${fl ? ' scale(-1 1)' : ''}">${fig(AUK.idle(0.3))}</g>`, SKIP); }
     { const [x, y] = P(11.4, 3.8, WZ); Pn.putAbs(11.4, 3.8, `<g transform="translate(${x} ${y})">${fig(AUK.swim(0.2))}</g>`, SKIP); }
+    const DUCK = require('./duck.cjs');   // Labradorenten: eine auf dem Wasser, eine auf dem Sockel
+    for (const [tx, ty, z, k, fl] of [[8.0, 1.2, WZ, 'swim', false], [2.2, 1.4, Z, 'idle', true]]) { const [x, y] = P(tx, ty, z); Pn.putAbs(tx, ty, `<g transform="translate(${x} ${y})${fl ? ' scale(-1 1)' : ''}">${fig(DUCK[k](0.3))}</g>`, SKIP); }
     { const [x, y] = P(8.6, R, 24); win += `<g transform="translate(${x} ${y})">${fig(AUK.dive(0.2))}</g>`; } }
 
   // ---- Innen: Holo-Säule, Bank, Handlauf an der Treppe, Pflanze ----
   const I = scene();
-  const HX = 3.4, HY = R + 1.1;   // vor dem Sockel, das Fenster bleibt frei
-  holo(I, HX, HY, 'auk');
+  const HX = 2.8, HY = R + 1.1, HX2 = 4.9;   // vor dem Sockel, das Fenster bleibt frei; rechts die Tafel der Labradorenten
+  holo(I, HX, HY, 'auk'); holo(I, HX2, HY, 'duck');
   I.putAbs(11.6, R + 2.6, box(9.4, R + 2.0, 2.2, 0.6, 0, 12, C.steelL, C.steel, C.steelD) + box(9.5, R + 2.1, 2.0, 0.4, 12, 4, '#57B3AE', C.teal, C.tealD), box2(9.4, R + 2.0, 11.6, R + 2.6));
   { const hz = (v) => Z * (1 - (v - R) / SD) + 30; let h = '';
     for (const v of [R + 0.15, R + SD / 2, R + SD]) h += line(P(ST[1] + 0.05, v, Math.max(0, hz(v) - 30)), P(ST[1] + 0.05, v, hz(v)), C.steelL, 2.4);
@@ -1641,12 +1643,12 @@ const alkhalle = (draw = true) => {
   const c = P(6.5, 5);
   if (draw) finish('zuflucht-berg-alkhalle', [c[0], c[1] - 80, 1100, 620], T.cut, back + Pn.svg() + win + glass + I.svg() + roomCut(X, Y, WH, T), 'Alk-Halle (Kühlhalle in der Höhle)');
   return { id: 'aukhall', X, Y, sky: T.cut, bg: back, pen: Pn.items().map((o) => ({ ...o, layer: 0 })), penMid: win, glass, room: I.items(), front: roomCut(X, Y, WH, T),
-    pens: [{ id: 'auks', sp: ['auk'], poly: [[0.3, 0.3], [X - 0.3, 0.3], [X - 0.3, R - 0.25], [0.3, R - 0.25]], layer: 0,
+    pens: [{ id: 'auks', sp: ['auk', 'duck'], poly: [[0.3, 0.3], [X - 0.3, 0.3], [X - 0.3, R - 0.25], [0.3, R - 0.25]], layer: 0,
       hall: { land: [0.35, 0.35, PX - 0.3, R - 0.3], landZ: Z, pool: [PX + 0.5, 0.5, X - 0.45, R - 0.4], waterZ: WZ,
         floes: FLOES.map(([cx, cy, r]) => [cx, cy, +(r * 0.55).toFixed(2), WZ + 6]), win: { u0: W0 + 0.3, u1: W1 - 0.3, at: R, z0: 12, z1: WZ - 8 } } }],
     heights: [{ r: [0, R - 0.02, ST[1] + 0.05, R + SD + 0.05], ramp: [R, Z, R + SD, 0] }, { r: [0, 0, PX, R], z: Z }],
     gates: [{ plane: 'y', at: R, u0: ST[0] - 0.2, u1: ST[1], z0: Z, h: 34, kind: 'glass', frame: true, pen: 'auks', link: [ST[0] - 0.2, R - 1.1, ST[1], R + 0.45] }],
-    study: studyAt(HX, HY, 'auk'),
+    study: [...studyAt(HX, HY, 'auk', '-y', 0.85), ...studyAt(HX2, HY, 'duck', '-y', 0.85)],
     walk: { rects: [[0.35, R + 0.35, X - 0.3, Y - 0.3]], holes: [] },
     doors: [{ id: 'cave', to: 'cave', zone: [0, DC[0], 0.6, DC[1]], spawn: [1.3, (DC[0] + DC[1]) / 2], gate: { plane: 'x', at: 0, u0: DC[0] + 0.05, u1: DC[1] - 0.05, h: 110, kind: 'metal' } }],
     start: [6.0, R + 2.6],

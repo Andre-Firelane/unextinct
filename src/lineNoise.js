@@ -10,7 +10,7 @@ import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { tellOnce } from './told.js';
 
-export const LOUD = new Set(['dodo', 'tortoise', 'hippo', 'parrot', 'mammoth', 'rhino']);   // laut in der Schlange
+export const LOUD = new Set(['dodo', 'tortoise', 'hippo', 'parrot', 'mammoth', 'rhino', 'duck']);   // laut in der Schlange
 export const SHY = new Set(['skink', 'flyingfox', 'rail', 'deer']);              // erschrecken vor der Schlange
 const FORCE = +new URLSearchParams(location.search).get('loud') || 0;   // ?loud=5: als wäre es die 5. Lichtung (zum Testen)
 const WARN = 1.6;        // so viel mal die Hörweite: ein scheues Tier ist nah, die Kritzel werden warm

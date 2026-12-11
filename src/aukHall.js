@@ -1,13 +1,17 @@
 // Alk-Halle (Zuflucht, Andre 11. Dezember 2026, stil-tests/zuflucht-berg.cjs alkhalle): die Riesenalke leben auf drei
 // Höhen: Felssockel (Land, Ivy kommt über die Treppe hinauf), Eisschollen im Becken und im Wasser. Von Zeit zu Zeit taucht
 // einer ab, dann sieht man ihn hinter dem Unterwasserfenster vorn am Becken rudern.
+// Seit 11. Dezember 2026 (Andre) leben hier auch die Labradorenten: gleiches Verhalten, eigener Ruf, unter Wasser 'under'.
 // Daten je Gehege (pen.hall): land [x0, y0, x1, y1] mit landZ, pool [x0, y0, x1, y1] mit waterZ, floes [[cx, cy, r, z]],
 // win { u0, u1, at, z0, z1 } (Fenster in der Ebene ty = at, Höhe z0..z1 über dem Steg).
 // Je Alk: a.hz ('land' | 'floe' | 'water'), a.z (Höhe über dem Steg), a.plan (Schritte), a.ang (Neigung beim Sprung).
 import { callAt } from './sound.js';
 
 const FPS = 25, CS = 0.8, SWIM_V = 24;
-const DIVE_K = 0.6, DIVE_MID = 23.4;   // Taucher hinter der Scheibe kleiner (wirkt weiter weg, passt ins Fenster); Körpermitte so weit über dem Fußpunkt des Bildes
+const DIVE_K = 0.6, DIVE_MID = { auk: 23.4, duck: 4 };   // Taucher hinter der Scheibe kleiner (wirkt weiter weg, passt ins Fenster); Körpermitte so weit über dem Fußpunkt des Bildes
+const DIVE_ANIM = { auk: 'dive', duck: 'under' };   // Bild unter Wasser je Art
+// Ruf je Art (Alk: vorerst die Ralle tiefer)
+export const hallCall = (s, a, vol = 1) => (a.sp === 'duck' ? callAt(s, 'duck_2', a, { vol }) : callAt(s, 'rail', a, { vol, detune: -300 }));
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -66,7 +70,7 @@ export class AukHall {
       if (this.s.okFor(a, p.x, p.y) && dist(a, p) > 8) a.plan = [{ k: 'walk', p }]; } a.t = 1.5; return; }
     const r = Math.random();
     if (a.hz === 'water' && r < 0.4) { this.dive(a); return; }
-    if (a.hz !== 'water' && r < 0.3) { a.anim = Math.random() < 0.5 ? 'call' : 'idle'; a.frame = 0; if (a.anim === 'call') callAt(this.s, 'rail', a, { vol: 0.4, detune: -300 }); return; }
+    if (a.hz !== 'water' && r < 0.3) { a.anim = Math.random() < 0.5 ? 'call' : 'idle'; a.frame = 0; if (a.anim === 'call') hallCall(this.s, a, 0.4); return; }
     const dest = r < 0.62 ? 'land' : r < 0.82 ? 'floe' : 'water';
     this.planTo(a, dest);
   }
@@ -148,7 +152,7 @@ export class AukHall {
         a.back = false; if (Math.abs(dx) > 0.2) a.mirror = dx > 0;
       }
       if (swim) { a.anim = 'swim'; a.frame += dt * FPS; a.z = H.waterZ; }
-      else { a.anim = 'walk'; const tr = (this.s.art.figs.auk && this.s.art.figs.auk.TRAVEL) || 14; a.walkAcc += m / (tr * CS / 12); a.frame = a.walkAcc; }
+      else { a.anim = 'walk'; const tr = (this.s.art.figs[a.sp] && this.s.art.figs[a.sp].TRAVEL) || 14; a.walkAcc += m / (tr * CS / 12); a.frame = a.walkAcc; }
       if (d - m < 0.5) { a.plan.shift(); if (!a.plan.length) { a.anim = swim ? 'swim' : 'idle'; a.frame = 0; a.t = rand(2, 6); } }
       return;
     }
@@ -178,7 +182,7 @@ export class AukHall {
     const right = opts.right ?? Math.random() < 0.5, u0 = right ? W.u0 : W.u1, u1 = right ? W.u1 : W.u0;
     const span = opts.span || 1, uEnd = u0 + (u1 - u0) * span;
     const z = (W.z0 - 6 + W.z1 + 8) / 2 + (opts.z === undefined ? rand(-2, 2) : 0);   // Körpermitte in der Mitte des Wasserkörpers
-    const key = s.textures.exists(`${a.vk}-dive`) ? `${a.vk}-dive` : null;
+    const dk = `${a.vk}-${DIVE_ANIM[a.sp] || 'dive'}`, key = s.textures.exists(dk) ? dk : null, mid = DIVE_MID[a.sp] ?? DIVE_MID.auk;
     const pt = (u, zz) => { const w = toW(u, W.at); return { x: w.x, y: w.y - zz }; };
     const mask = s.make.graphics({ add: false });
     mask.fillStyle(0xffffff).fillPoints([pt(W.u0 - 0.3, W.z0 - 8), pt(W.u1 + 0.3, W.z0 - 8), pt(W.u1 + 0.3, W.z1 + 10), pt(W.u0 - 0.3, W.z1 + 10)], true);
@@ -193,7 +197,7 @@ export class AukHall {
       s.tweens.add({ targets: o, k: 1, duration: ms, ease: 'Sine.inOut',
         onUpdate: (tw) => {
           const zc = z + Math.sin(o.k * Math.PI * 2) * 3, p = pt(u0 + (uEnd - u0) * o.k, zc);
-          if (img) { s.show(img, key, s.time.now / 1000 * FPS, right); img.setPosition(p.x + (img.flipOff || 0), p.y + DIVE_MID * sc); }
+          if (img) { s.show(img, key, s.time.now / 1000 * FPS, right); img.setPosition(p.x + (img.flipOff || 0), p.y + mid * sc); }
           // Bläschen steigen bis zur Wasserlinie
           if (Math.random() < 0.12) bubbles.push({ x: p.x + (right ? -14 : 14), y: p.y - 6, lim: p.y - (W.z1 + 10 - zc), r: rand(1.2, 2.6), v: rand(18, 30) });
           bub.clear().lineStyle(1, 0xe8faff, 0.8);

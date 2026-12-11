@@ -153,6 +153,8 @@ const SOUND_RHINO = '#7C7A3A';     // Wollnashorn (Oliv: Lila und Brauntöne sin
 const SOUND_AUK = '#2C6E6A';      // Riesenalk (dunkles Meergrün)
 const SOUND_DEER = '#4E7A3E';     // Riesenhirsch (Waldgrün)
 const SOUND_CAT = '#3E4A7A';      // Säbelzahnkatze (Indigo)
+const SOUND_DUCK = '#2F6FB0';     // Labradorente (Saphirblau)
+const SOUND_PIKA = '#C07A3A';     // Riesenpfeifhase (Heubraun)
 const SOUND_MAMMOTH = '#3F86A8';   // Mammut (Eisblau: Brauntöne sind schon vergeben)
 const SOUND_PARROT = '#8E5BA6';   // Breitschnabelpapagei (lila: grau-blau und rot sind schon vergeben)
 const fx = {
@@ -171,6 +173,8 @@ const fx = {
   arcsAuk: arcsOf(SOUND_AUK), noteAuk: noteOf(SOUND_AUK, false), progressAuk: progressOf(SOUND_AUK),
   arcsDeer: arcsOf(SOUND_DEER), noteDeer: noteOf(SOUND_DEER, false), progressDeer: progressOf(SOUND_DEER),
   arcsCat: arcsOf(SOUND_CAT), noteCat: noteOf(SOUND_CAT, false), progressCat: progressOf(SOUND_CAT),
+  arcsDuck: arcsOf(SOUND_DUCK), noteDuck: noteOf(SOUND_DUCK, false), progressDuck: progressOf(SOUND_DUCK),
+  arcsPika: arcsOf(SOUND_PIKA), notePika: noteOf(SOUND_PIKA, false), progressPika: progressOf(SOUND_PIKA),
 };
 // Futterblase über einem Tier, das Futter entdeckt hat (Dodo, Makak): helle Sprechblase mit Frucht, Spitze unten links
 function bubbleFood() {
@@ -223,6 +227,8 @@ const CELLS = {
   progressAuk: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsAuk: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteAuk: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressDeer: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsDeer: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteDeer: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressCat: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsCat: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteCat: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  progressDuck: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsDuck: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteDuck: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  progressPika: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsPika: { CW: 60, CH: 40, FX: 52, FY: 20 }, notePika: { CW: 34, CH: 50, FX: 17, FY: 32 },
   grassFood: { CW: 20, CH: 22, FX: 10, FY: 19 }, bubbleGrass: { CW: 40, CH: 38, FX: 4, FY: 35 }, bubbleFish: { CW: 40, CH: 38, FX: 4, FY: 35 },
   liftBack: { CW: 150, CH: 480, FX: 75, FY: 445 }, liftFront: { CW: 150, CH: 480, FX: 75, FY: 445 },
   liftShadow: { CW: 150, CH: 72, FX: 75, FY: 36 }, liftRamp: { CW: 160, CH: 110, FX: 85, FY: 50 },
