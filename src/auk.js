@@ -88,9 +88,10 @@ export class Auks {
       if (a.shakeT > 0) a.shakeT -= dt;
       const d = dist(g, a);
       if (playing && !s.told.auk && d < 430) { s.told.auk = true; radio(t('aukIntro'), null, () => a.state === 'wild'); }
+      a.asleep = s.isNight && a.mode === 'stand' && a !== lured;   // nachts dösen sie an Land (z), Angeln weckt sie
       if (a.mode === 'stand') {
         if (a === lured) { a.lured = true; this.flee(a, false); continue; }
-        if (playing && d < SHY_R * s.seeK()) { this.flee(a, true); continue; }
+        if (playing && d < SHY_R * s.seeK() * (s.isNight ? 0.75 : 1)) { this.flee(a, true); continue; }
         if (a.modeT > 4) { a.modeT = 0; a.mirror = Math.random() < 0.5; }
       } else if (a.mode === 'toEdge') {
         if (this.walk(a, a.water.edge, WALK_V * 2.2, dt)) { a.mode = 'hop'; a.modeT = 0; s.faceTo(a, a.water.in, true); }

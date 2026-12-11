@@ -15,9 +15,15 @@ export const WEATHERS = {
   volcano: ['changeable', 'fog', 'night'],    // kein Regen auf dem Vulkan
   grassland: ['sun', 'changeable', 'rain', 'night'],
   river: ['sun', 'rain', 'fog', 'night'],     // laut Plan Regen, Nebel, Nacht; Sonne als Voreinstellung zum Testen
-  steppe: ['sun'],
-  coast: ['sun'],                            // Eiszeit: Wetter (Schneetreiben, Harsch …) kommt später (plan.md 6d)
+  // Eiszeit (plan.md 6d.5): Nacht mit Polarlicht überall, Schneefall auf Steppe, Tal und Gletscherrand, Nebel in Tal und Küste (klarer Frost vorerst nicht)
+  steppe: ['sun', 'snow', 'night'],
+  coast: ['sun', 'fog', 'night'],
+  valley: ['sun', 'snow', 'fog', 'night'],
+  glacier: ['sun', 'snow', 'night'],
+  taiga: ['sun', 'snow', 'fog', 'night'],
 };
+export const SNOW_SMELL = 0.7;                // im Schneefall duftet Futter nur so weit (eingeschneit)
+export const SNOW_PRINT = 0.35;               // im Schneefall bleiben Fußstapfen nur so lange (Anteil)
 export const RAIN_NOISE = 0.5;                // so weit reicht Krach im Regen
 export const FOG_SEE = 0.7;                   // so weit sehen Tiere im Nebel (Fluchtradien)
 export const NIGHT_SEE = 0.8;                 // nachts bemerken die Tiere Ivy später (Fluchtradien)
@@ -189,6 +195,49 @@ export class Rain {
   }
 }
 
+// ---------- Schneefall (Eiszeit) ----------
+// Flocken schweben langsam und schaukeln, dazu ein dünner heller Schleier. Spielwirkung: Krach reicht halb so weit (RAIN_NOISE),
+// Geröll knirscht nicht mehr (Neuschnee), Futter duftet weniger weit (SNOW_SMELL), Fußstapfen verwehen schneller (SNOW_PRINT);
+// je Art plan.md 6d.5.
+const FLAKES_PER_PX = 1 / 1400;
+const FLAKE_FALL = 62;                        // Fallgeschwindigkeit (Welt-Pixel pro Sekunde)
+const FLAKE_DRIFT = 0.35;                     // leichter Wind von links
+
+export class Snow {
+  constructor(scene) {
+    this.s = scene;
+    this.t = 0;
+    this.veil = scene.add.rectangle(0, 0, 10, 10, 0xDCE5EE).setOrigin(0).setDepth(1.05e5 + 1).setAlpha(0.2);
+    this.flakeG = scene.add.graphics().setDepth(1.07e5);        // über allem
+    this.flakes = [];
+  }
+  update(dt) {
+    const v = this.s.cameras.main.worldView, g = this.flakeG;
+    this.t += dt;
+    this.veil.setSize(v.width + 40, v.height + 40).setPosition(v.x - 20, v.y - 20);
+    const want = Math.round(v.width * v.height * FLAKES_PER_PX);
+    while (this.flakes.length < want) this.flakes.push(this.newFlake(true));
+    if (this.flakes.length > want) this.flakes.length = want;
+    g.clear();
+    for (const f of this.flakes) {
+      f.h -= FLAKE_FALL * dt * f.v;
+      if (f.h <= 0) { Object.assign(f, this.newFlake(false)); continue; }
+      // Flocken gehören zum Ausschnitt wie die Regentropfen: Bodenpunkt relativ zum Ausschnitt, fallen aus der Höhe h
+      const gx = v.x + f.u * v.width, gy = v.y + f.w * (v.height + 60);
+      const x = gx - f.h * FLAKE_DRIFT + Math.sin(this.t * f.sw + f.ph) * 7 * f.r, y = gy - f.h;
+      if (y < v.y - 10 || y > v.bottom + 10 || x < v.x - 10 || x > v.right + 10) continue;
+      const a = Math.min(1, f.h / 30);          // kurz vor dem Boden ausblenden (liegt dann im Schnee)
+      g.fillStyle(0xFFFFFF, 0.85 * a).fillCircle(x, y, f.r);
+    }
+  }
+  newFlake(anyH) {
+    const r = 1.2 + Math.random() * Math.random() * 2.4;   // meist klein, ein paar große
+    return { u: Math.random() * 1.3 - 0.15, w: Math.random(), h: anyH ? Math.random() * 380 : 280 + Math.random() * 120,
+      v: 0.6 + r * 0.25, r, sw: 0.8 + Math.random() * 1.2, ph: Math.random() * 6.3 };
+  }
+  destroy() { this.veil.destroy(); this.flakeG.destroy(); }
+}
+
 // ---------- Nebel ----------
 const FOG_CLEAR = 95;                        // so weit um Ivy ist es fast klar …
 const FOG_FULL = 245;                         // … ab hier ganz dicht
@@ -298,6 +347,26 @@ export class Night {
     this.hole = scene.add.image(0, 0, 'night-hole').setDepth(8.5e4).setAlpha(NIGHT_A);
     this.rim = scene.add.graphics().setDepth(8.5e4);
     this.flyG = scene.add.graphics().setDepth(8.6e4).setBlendMode(Phaser.BlendModes.ADD);
+    // Eiszeit (Karten ohne Meer): statt Glühwürmchen grünes Polarlicht, das in Bändern über den Schnee schimmert
+    this.aurora = !!scene.isl.edge;
+    if (this.aurora) {
+      // Nebelrand mit abdunkeln (liegt über der Nacht)
+      for (const f of scene.fogImgs || []) f.setTint(0x2A3346);
+      if (!tx.exists('aurora')) {
+        const W = 1024, H = 512, c = tx.createCanvas('aurora', W, H), x = c.getContext();
+        x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.filter = 'blur(28px)';
+        // zwei breite Bänder, weich verwischt (keine sichtbaren Stufen); waagerecht nahtlos (ganze Sinus-Perioden)
+        [[0.3, '92,242,168', 0], [0.72, '79,216,200', 2.1]].forEach(([yk, rgb, ph]) => {
+          for (const [w, a] of [[170, 0.16], [80, 0.14]]) {
+            x.strokeStyle = `rgba(${rgb},${a})`; x.lineWidth = w; x.beginPath();
+            for (let i = -4; i <= 68; i++) { const px = W * i / 64, py = H * yk + Math.sin(i / 64 * Math.PI * 2 * 2 + ph) * 46 + Math.sin(i / 64 * Math.PI * 2 + ph) * 30; if (i > -4) x.lineTo(px, py); else x.moveTo(px, py); }
+            x.stroke();
+          }
+        });
+        c.refresh();
+      }
+      this.au = scene.add.tileSprite(0, 0, 16, 16, 'aurora').setOrigin(0, 0).setDepth(8.6e4).setBlendMode(Phaser.BlendModes.ADD);
+    }
     // Glühwürmchen: fest über die Insel verteilt, schweben langsam und blinken
     const b = scene.isl.bounds;
     let seed = 41;
@@ -305,7 +374,7 @@ export class Night {
     this.flies = [];
     for (let y = b.y; y < b.y + b.h; y += FLY_GRID) for (let x = b.x; x < b.x + b.w; x += FLY_GRID) {
       const p = { x: x + rnd() * FLY_GRID, y: y + rnd() * FLY_GRID };
-      if (scene.onLand(p.x, p.y)) this.flies.push({ ...p, ph: rnd() * 6.3, sp: 0.6 + rnd() * 0.8 });
+      if (!this.aurora && scene.onLand(p.x, p.y)) this.flies.push({ ...p, ph: rnd() * 6.3, sp: 0.6 + rnd() * 0.8 });
     }
   }
 
@@ -338,6 +407,13 @@ export class Night {
     // Glühwürmchen
     const G = this.flyG;
     G.clear();
+    // Polarlicht: ein vorgemaltes weiches Bild (Bänder in Wellen), das langsam wandert und pulsiert
+    if (this.au) {
+      this.au.setPosition(v.x, v.y).setSize(v.width, v.height);
+      this.au.tilePositionX = this.t * 9; this.au.tilePositionY = Math.sin(this.t * 0.07) * 40;
+      this.au.tileScaleX = this.au.tileScaleY = Math.max(1, v.width / 700);
+      this.au.setAlpha(0.4 + 0.15 * Math.sin(this.t * 0.35));
+    }
     for (const f of this.flies) {
       const x = f.x + Math.sin(this.t * 0.4 * f.sp + f.ph) * 26, y = f.y - 14 + Math.sin(this.t * 0.55 * f.sp + f.ph * 1.7) * 10;
       if (x < v.x - 10 || x > v.right + 10 || y < v.y - 10 || y > v.bottom + 10) continue;
@@ -349,6 +425,6 @@ export class Night {
   }
 
   destroy() {
-    for (const o of [this.hole, this.rim, this.flyG]) o.destroy();
+    for (const o of [this.hole, this.rim, this.flyG, this.au]) if (o) o.destroy();
   }
 }

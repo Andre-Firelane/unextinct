@@ -68,6 +68,10 @@ const SOUNDS = [
   ['Duck.mp3', 'duck_1', 0, 1.29, 0.8, { fadeOut: 0.12 }],
   ['Duck.mp3', 'duck_2', 0, 0.3, 0.8, { fadeOut: 0.06 }],
   ['Duck.mp3', 'duck_3', 0.56, 0.2, 0.8, { fadeOut: 0.06 }],
+  // Riesenpfeifhase (Andre, Rabbit Whistle.mp3): einzelne Pfiffe (Warnpfiff, Rufen, Freude)
+  ['Rabbit Whistle.mp3', 'pika_1', 0.14, 0.26, 0.8, { fadeOut: 0.05 }],
+  ['Rabbit Whistle.mp3', 'pika_2', 2.39, 0.24, 0.8, { fadeOut: 0.05 }],
+  ['Rabbit Whistle.mp3', 'pika_3', 5.35, 0.3, 0.8, { fadeOut: 0.06 }],
   // Angeln: Auswerfen (Schnur surrt) und Einholen (Rolle rattert, so lang wie REEL_T)
   ['Angelschnur.mp3', 'line_cast', 2.45, 1.05, 0.8, { fadeOut: 0.2 }],
   ['Angelschnur.mp3', 'line_reel', 0, 1.0, 0.8, { fadeOut: 0.2 }],

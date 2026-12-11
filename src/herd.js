@@ -83,7 +83,7 @@ export class Herds {
     const s = this.s;
     let r = SEE * s.seeK();
     if (s.isQuiet()) r *= 0.6;
-    if (s.isNight) r *= 1.25;   // nachts hören sie Ivy früher (plan.md 6d.5)
+    if (s.isNight) r *= 0.8;    // nachts schlafen sie im Stehen und merken Ivy später (plan.md 6d.5)
     return r;
   }
 
@@ -122,7 +122,7 @@ export class Herds {
       } else if (h.mode === 'flee') {
         if (h.members.every((a) => a.state !== 'wild' || a.mode !== 'flee')) { h.mode = 'calm'; h.callT = rnd(CALL); }
       }
-      for (const a of h.members) if (a.state === 'wild') this.updateAdult(a, h, dt);
+      for (const a of h.members) if (a.state === 'wild') { this.updateAdult(a, h, dt); a.asleep = s.isNight && h.mode === 'calm' && a.mode === 'stand'; }   // nachts: schläft im Stehen (z)
       for (const a of h.members) if (a.calfOf && a.calfOf.state === 'wild') this.updateCalf(a.calfOf, h, dt);
     }
     this.thuds(dt);
@@ -196,11 +196,14 @@ export class Herds {
     return false;
   }
 
+  // Schneefall: die Herde steht dicht beisammen (plan.md 6d.5)
+  herdR() { return HERD_R * (this.s.isSnow ? 0.55 : 1); }
+
   relax(h) {
     h.mode = 'calm'; h.callT = rnd(CALL);
     for (const a of h.members) {
       if (a.state !== 'wild' || a.mode !== 'circle') continue;
-      a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); a.alertLeft = 0;
+      a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND) * (this.s.isNight ? 2.5 : 1); a.alertLeft = 0;
     }
   }
 
@@ -351,8 +354,8 @@ export class Herds {
     }
     if (a.mode === 'graze' || a.mode === 'stand') {
       if (a.modeT > a.modeFor) {
-        if (a.mode === 'graze') { a.mode = 'stand'; a.modeFor = rnd(STAND); }
-        else { a.mode = 'stroll'; a.goal = this.spotNear(h.c, HERD_R * (0.3 + 0.7 * Math.random())); a.stuckT = 0; }
+        if (a.mode === 'graze') { a.mode = 'stand'; a.modeFor = rnd(STAND) * (this.s.isNight ? 2.5 : 1); }
+        else { a.mode = 'stroll'; a.goal = this.spotNear(h.c, this.herdR() * (0.3 + 0.7 * Math.random())); a.stuckT = 0; }
         a.modeT = 0;
       }
     } else if (a.mode === 'stroll') {
@@ -363,7 +366,7 @@ export class Herds {
       if (!f || !s.fruits.includes(f)) { a.fruit = null; a.mode = 'return'; a.modeT = 0; a.goal = null; a.stuckT = 0; return; }
       // Platz neben dem Gras: der Rüssel greift von weitem hinein
       if (!a.spot) a.spot = this.eatSpot(a, f) || { x: f.x, y: f.y - 3 };
-      if (this.walk(a, a.spot, FOOD_V, dt) < 0) {
+      if (this.walk(a, a.spot, FOOD_V * (s.isSnow ? 1.35 : s.isNight ? 0.7 : 1), dt) < 0) {   // Schneefall: Gras knapp, eilt hin; nachts träge
         // kommt nicht hin: nah genug, dann frisst es von hier, sonst gibt es auf und geht zur Herde
         if (dist(a, f) < REACH * CS * 1.6) { a.mode = 'eat'; a.modeT = 0; a.eatT = 0; }
         else { f.eater = null; a.fruit = null; a.mode = 'return'; a.modeT = 0; a.goal = null; return; }
@@ -380,15 +383,15 @@ export class Herds {
         if (f) { s.removeFruit(f); a.fruit = null; }
         const n = this.smell(a, at);
         if (n) { a.mode = 'goto'; a.fruit = n; n.eater = a; a.spot = null; a.stuckT = 0; }
-        else { a.mode = 'return'; a.goal = this.spotNear(h.c, HERD_R * 0.6); a.stuckT = 0; }
+        else { a.mode = 'return'; a.goal = this.spotNear(h.c, this.herdR() * 0.6); a.stuckT = 0; }
         a.modeT = 0;
       }
     } else if (a.mode === 'return') {
-      if (!a.goal) a.goal = this.spotNear(h.c, HERD_R * 0.6);
+      if (!a.goal) a.goal = this.spotNear(h.c, this.herdR() * 0.6);
       if (this.walk(a, a.goal, WALK, dt) < 0) a.goal = { x: a.x, y: a.y };
       if (dist(a, a.goal) < 1) { a.mode = 'graze'; a.modeT = 0; a.modeFor = rnd(GRAZE); a.goal = null; }
     } else if (a.mode === 'circle') {
-      if (dist(a, a.slot) > 1) { if (this.walk(a, a.slot, CIRCLE_V, dt) < 0) a.slot = { x: a.x, y: a.y }; }
+      if (dist(a, a.slot) > 1) { if (this.walk(a, a.slot, CIRCLE_V * (s.isNight ? 0.6 : 1), dt) < 0) a.slot = { x: a.x, y: a.y }; }
       else { a.back = false; a.mirror = a.slot.x > h.cc.x; }   // Stoßzähne nach außen
     } else if (a.mode === 'flee') {
       if (this.walk(a, a.goal, FLEE_V, dt) < 0) a.goal = { x: a.x, y: a.y };

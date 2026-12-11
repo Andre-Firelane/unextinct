@@ -23,6 +23,10 @@ const coastMap = require(path.join(__dirname, '..', 'maps', 'coast.cjs'));
 const cst = require(path.join(ST, 'eis-kueste.cjs')).COAST;
 const valleyMap = require(path.join(__dirname, '..', 'maps', 'valley.cjs'));
 const vly = require(path.join(ST, 'eis-tal.cjs')).VALLEY;
+const glacierMap = require(path.join(__dirname, '..', 'maps', 'glacier.cjs'));
+const glc = require(path.join(ST, 'eis-gletscher.cjs')).GLACIER;
+const taigaMap = require(path.join(__dirname, '..', 'maps', 'taiga.cjs'));
+const tga = require(path.join(ST, 'eis-wald.cjs')).TAIGA;
 const riv = require(path.join(ST, 'river.cjs'));
 const tallgrass = require(path.join(ST, 'tallgrass.cjs'));
 const vol = require(path.join(ST, 'volcano.cjs'));
@@ -259,6 +263,11 @@ for (const [k, n] of [['erratic', 3], ['pebble', 2], ['willow', 2], ['steppetuft
 for (const [k, n] of [['basalt', 3], ['darkrock', 3], ['driftwood', 2], ['shoregrass', 3], ['floe', 3]]) sheet(`prop-${k}`, n, cst.CELLS[k], (p, i) => cst[k](p, i));
 // Eiszeit, Schmelzwassertal (Look B2): Weidengebüsch, Wollgras, Grasbüschel
 for (const [k, n] of [['vwillow', 2], ['cotton', 3], ['vtuft', 3]]) sheet(`prop-${k}`, n, vly.CELLS[k], (p, i) => vly[k](p, i));
+// Eiszeit, Gletscherrand (Look C): Eisblöcke der Gletscherwand
+sheet('prop-icewall', 4, glc.CELLS.icewall, (p, i) => glc.icewall(p, i));
+sheet('prop-icegate', 1, glc.CELLS.icegate, () => glc.icegate());
+// Eiszeit, Nadelwald (Look C Dunkle Taiga): Fichten, Beerensträucher, umgestürzte Stämme
+for (const [k, n] of [['spruce', 3], ['berry', 2], ['tlog', 2]]) sheet(`prop-${k}`, n, tga.CELLS[k], (p, i) => tga[k](p, i));
 const BLOCK = {
   palm: () => ({ x: 0, y: 0, r: 9 }), bush: (s) => ({ x: 0, y: -2, r: 24 * s }), rock: (s) => ({ x: 0, y: -2, r: 17 * s }),
   nest: () => ({ x: 0, y: -2, r: 15 }), lavarock: (s) => ({ x: 0, y: -2, r: 19 * s }), snag: () => ({ x: 0, y: 0, r: 7 }),
@@ -269,6 +278,8 @@ const BLOCK = {
   baobab: () => ({ x: 0, y: -2, r: 24 }), tamarind: () => ({ x: 0, y: 0, r: 11 }),
   erratic: (s) => ({ x: 0, y: -2, r: 26 * s }), willow: () => ({ x: 0, y: -2, r: 10 }), larch: () => ({ x: 0, y: 0, r: 8 }), drift: () => ({ x: 0, y: -2, r: 22 }),
   bigdrift: () => ({ x: 0, y: -4, r: 50 }), vwillow: () => ({ x: 0, y: -2, r: 14 }),
+  icegate: () => ({ x: 0, y: -4, r: 26 }),
+  spruce: () => ({ x: 0, y: 0, r: 10 }), berry: () => ({ x: 0, y: -2, r: 15 }), tlog: () => ({ x: 0, y: -4, r: 26 }),
   darkrock: (s) => ({ x: 0, y: -2, r: 24 * s }), driftwood: () => ({ x: 0, y: -1, r: 16 }),
 };
 function addBigMap(id, M, type = id) {
@@ -307,7 +318,7 @@ function addBigMap(id, M, type = id) {
     kind: q.kind, key: q.kind === 'palm' ? `prop-palm${'ABCD'[q.variant]}` : q.kind === 'tallgrass' ? `prop-tallgrass-${M.tallColor}` : `prop-${q.kind}`, x: q.x, y: q.y,
     ...(q.patch ? { patch: q.patch } : {}),
     ...(q.kind === 'flowers' ? { frame: q.variant } : q.frame !== undefined ? { frame: q.frame } : {}),
-    scale: q.scale, flip: q.flip, phase: q.phase, block: BLOCK[q.kind] ? BLOCK[q.kind](q.scale || 1) : null, ...(q.high ? { high: 1 } : {}),
+    scale: q.scale, flip: q.flip, phase: q.phase, block: BLOCK[q.kind] ? BLOCK[q.kind](q.scale || 1, q) : null, ...(q.high ? { high: 1 } : {}),
     // Palmen: Kronenpunkt relativ zum Fuß (dort sitzen die Makaken; der Stamm biegt sich dorthin)
     ...(q.kind === 'palm' ? { crown: { x: (q.flip ? -1 : 1) * PALM_V[q.variant][1] * (q.scale || 1), y: -PALM_V[q.variant][0] * (q.scale || 1) } } : {}),
   }));
@@ -316,7 +327,7 @@ function addBigMap(id, M, type = id) {
     ...(fogChunks.length ? { edge: 'fog', fogChunks, fog: M.fogColor } : {}) };
 }
 // je Kartentyp mehrere Inseln (eine je Startwert): grassland, grassland-2, … (die Lichtung nimmt eine davon)
-for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap], ['steppe', steppeMap], ['coast', coastMap], ['valley', valleyMap]]) {
+for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap], ['steppe', steppeMap], ['coast', coastMap], ['valley', valleyMap], ['glacier', glacierMap], ['taiga', taigaMap]]) {
   mod.SEEDS.forEach((seed, i) => addBigMap(i ? `${type}-${i + 1}` : type, i ? mod.make(seed) : mod, type));
 }
 

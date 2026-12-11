@@ -38,6 +38,9 @@ const AWAY = [14, 20];        // so lange ist sie nach dem Auffliegen fort
 const NOISE_R = 400;          // so weit reicht ihr Schnattern beim Auffliegen
 const DRINK_FIRST = [45, 70], DRINK = [70, 100];   // so oft ziehen die Mammuts zur Tränke
 const DRINK_R = 90;           // so nah an der Tränke tritt ein Mammut das Eis auf
+const NAP = [12, 18], NAP_GAP = [8, 14];   // Nacht: so lange schläft sie auf dem Eis am Lochrand, so lange schwimmt sie dazwischen
+const FREEZE_FIRST = [12, 18], FREEZE = [22, 32];   // Schneefall: so oft friert ein offenes Loch von selbst zu (6d.5)
+const NAP_SEE = 0.5;         // schlafend merkt sie Ivy nur so nah (Anteil von SEE)
 const T_DIVE = 24, T_SURF = 24, T_TAKE = 18, T_LAND = 18;   // Bilder der Bewegungen
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
@@ -148,9 +151,27 @@ export class Ducks {
       else if (tellOnce('duckPlug')) radio(t('duckPlug'));
     }
   }
+  // Schneefall: ab und zu friert ein offenes Loch zu, in dem gerade keine Ente ist (das letzte bleibt offen).
+  // Das zugefrorene Loch zählt wie ein zugeschobenes; ein Mammut an der Tränke tritt es wieder auf.
+  updateFreeze(dt) {
+    this.freezeT = (this.freezeT ?? rnd(FREEZE_FIRST)) - dt;
+    if (this.freezeT > 0) return;
+    this.freezeT = rnd(FREEZE);
+    const open = this.openHoles();
+    if (open.length <= 1) return;
+    const used = new Set(this.list.filter((a) => a.state === 'wild').flatMap((a) => (a.mode === 'under' ? [a.target] : [a.hole, a.target])));   // nicht unter einer Ente und nicht dort, wo sie gleich auftaucht
+    const g = this.s.girl;
+    const h = open.filter((q) => !used.has(q)).sort((a, b) => dist(b, g) - dist(a, g))[0];   // lieber eins weit weg von Ivy
+    if (!h) return;
+    h.plug = { frozen: true, x: h.x, y: h.y }; this.dirty = true;
+    if (dist(h, g) < 500) sfx('splash', { vol: 0.25, detune: 900 });
+    if (tellOnce('duckFreeze')) radio(t('duckFreeze'));
+    else if (this.cornered() && tellOnce('duckTwo')) radio(t('duckTwo'));
+  }
   // Mammut an der Tränke: Scholle rutscht aus dem Loch, sonst bricht ein neues Loch nahe am Ufer auf
   breakNear(p) {
     const plugged = this.holes.filter((h) => h.plug).sort((a, b) => dist(a, p) - dist(b, p))[0];
+    if (plugged && dist(plugged, p) < 200 && plugged.plug.frozen) { plugged.plug = null; this.dirty = true; return true; }   // zugefroren: tritt das Eis auf
     if (plugged && dist(plugged, p) < 200) {
       const f = plugged.plug;
       plugged.plug = null; f.plug = null;
@@ -174,6 +195,7 @@ export class Ducks {
   seeR() { const s = this.s; return SEE * s.seeK() * (s.isQuiet() ? QUIET_K : 1); }
   // Krach: sichtbar auf dem Wasser fliegt sie auf; Ivys Schritte (ground) zählen wie Bewegung (abtauchen oder Alarm)
   scare(a, x, y, why) {
+    if (a.state === 'wild' && a.mode === 'nap' && why !== 'duck') { a.asleep = false; this.dive(a); return true; }   // Krach weckt sie: ab unters Eis
     if (a.state !== 'wild' || why === 'duck' || !['swim', 'alarm', 'ready', 'surface'].includes(a.mode)) return false;
     if (this.s.seq && this.s.seq.a === a) return false;
     if (why === 'ground') { this.spot(a); return false; }
@@ -190,6 +212,7 @@ export class Ducks {
   update(dt) {
     if (!this.lake) return;
     const s = this.s, g = s.girl, playing = s.phase === 'play';
+    if (s.isSnow && playing) this.updateFreeze(dt);
     if (this.dirty) this.drawIce();
     this.updateDrink(dt);
     for (const a of this.list) {
@@ -202,7 +225,20 @@ export class Ducks {
       if (a.mode === 'swim') {
         this.paddle(a, dt);
         if (playing && !busy && moving && d < this.seeR()) { this.spot(a); continue; }
-        if (a.modeT > a.modeFor) this.dive(a);
+        if (a.modeT > a.modeFor) {
+          // Nacht (plan.md 6d.5): statt abzutauchen klettert sie ab und zu aufs Eis und schläft am Lochrand. Zeit zum Schollen-Schieben
+          if (s.isNight && !a.hole.plug && (a.napGap = (a.napGap ?? 0) - a.modeT) <= 0) {
+            a.mode = 'nap'; a.modeT = 0; a.modeFor = rnd(NAP); a.asleep = true; a.napGap = rnd(NAP_GAP);
+            a.x = a.hole.x + HOLE_R * 0.9; a.y = a.hole.y - 3; a.mirror = false;
+          } else this.dive(a);
+        }
+      } else if (a.mode === 'nap') {
+        const wake = playing && !busy && moving && d < this.seeR() * NAP_SEE;
+        if (wake || a.modeT > a.modeFor || a.hole.plug) {
+          a.asleep = false;
+          if (wake || a.hole.plug) this.dive(a);   // aufgeschreckt (oder Loch zu): ab unters Eis, taucht woanders auf
+          else { a.mode = 'swim'; a.modeT = 0; a.modeFor = rnd(SWIM); }
+        }
       } else if (a.mode === 'dive') {
         if (a.modeT * this.k.FPS >= T_DIVE) { a.mode = 'under'; a.modeT = 0; a.seen = 0; a.modeFor = rnd(UNDER); a.target = this.pickHole(a); }
       } else if (a.mode === 'under') {
@@ -355,6 +391,14 @@ export class Ducks {
       g.fillStyle(0x2E6A82, 1).fillEllipse(h.x + 2, h.y + 3, HOLE_R * 1.3, HOLE_R * 0.55);
     }
     for (const f of this.floes) if (f.plug) this.floeShape(g, f, 1.5);
+    // zugefrorene Löcher (Schneefall): frisches, helles Eis mit etwas Schnee darauf, etwas dunklerer Rand
+    for (const h of this.holes) {
+      if (!h.plug || !h.plug.frozen) continue;
+      g.fillStyle(0xC4DCE6, 1).fillEllipse(h.x, h.y + 1, (HOLE_R + 2) * 2, HOLE_R + 2);
+      g.fillStyle(0xE3EFF4, 1).fillEllipse(h.x - 1, h.y, HOLE_R * 1.8, HOLE_R * 0.85);
+      g.fillStyle(0xFAFDFE, 1).fillEllipse(h.x - 5, h.y - 1, HOLE_R * 0.9, HOLE_R * 0.4);
+      g.lineStyle(1, 0xB2CCD8, 1).beginPath().moveTo(h.x - 9, h.y + 2).lineTo(h.x - 1, h.y - 1).lineTo(h.x + 8, h.y + 3).strokePath();
+    }
     // lose Schollen: eigene Bilder, nach Tiefe sortiert
     for (const f of this.floes) {
       if (f.plug) { if (f.img) { f.img.destroy(); f.img = null; } continue; }
@@ -392,6 +436,7 @@ export class Ducks {
       if (a.mode === 'takeoff') return ['duck-takeoff', Math.min(T_TAKE - 1, a.modeT * FPS)];
       if (a.mode === 'fly') return ['duck-fly', fr];
       if (a.mode === 'land') return ['duck-land', Math.min(T_LAND - 1, a.modeT * FPS)];
+      if (a.mode === 'nap') return ['duck-sleep', fr];
       return ['duck-swim', fr];
     }
     if (a.moving) return ['duck-walk', a.walkAcc];

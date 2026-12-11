@@ -76,7 +76,7 @@ export class Rhinos {
       } else if (a.mode === 'scrape') {
         s.faceTo(a, g, true);
         if (!playing) { a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); continue; }
-        if (a.modeT >= (a.irritated ? SCRAPE_IRR : SCRAPE_T) && !busy) this.charge(a, g);
+        if (a.modeT >= (a.irritated ? SCRAPE_IRR : SCRAPE_T) * (s.isNight ? 1.5 : s.fog ? 0.7 : 1) && !busy) this.charge(a, g);   // nachts verschlafen: Ansage länger (6d.5)
       } else if (a.mode === 'charge') this.run(a, dt);
       else if (a.mode === 'brake') {
         const v = RUN_V * Math.max(0, 1 - a.modeT / BRAKE_T);
@@ -129,7 +129,7 @@ export class Rhinos {
   charge(a, g) {
     const s = this.s;
     const dx = g.x - a.x, dy = g.y - a.y, l = Math.hypot(dx, dy) || 1;
-    a.runMax = Math.min(RUN_MAX, l + RUN_PAST);
+    a.runMax = Math.min(RUN_MAX, l + RUN_PAST * (s.isSnow ? 0.4 : 1));   // Schneefall: Tiefschnee bremst, kürzerer Ansturm (6d.5)
     const pile = this.pileBehind(a, g);
     if (pile) {
       // ein Schneehaufen direkt hinter Ivy: darauf, so dass der Kopf mitten drin landet
@@ -197,7 +197,7 @@ export class Rhinos {
 
   run(a, dt) {
     const s = this.s, CS = this.k.CS;
-    const v = RUN_V * dt, p = { x: a.x + a.dir.x * v, y: a.y + a.dir.y * v };
+    const v = RUN_V * (this.s.isSnow ? 0.8 : 1) * dt, p = { x: a.x + a.dir.x * v, y: a.y + a.dir.y * v };
     // Kopf im Schneehaufen: festgerannt
     const soft = this.softAt(this.head(p, a.dir, a.headSg));
     if (soft) { a.x = p.x; a.y = p.y; return this.stick(a, soft); }

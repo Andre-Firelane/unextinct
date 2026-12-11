@@ -124,6 +124,15 @@ MAPS.valley = {
   animals: (spots, md) => { const h = herdOf(spots, md); const o = [...h, ...deerOf(spots, md, 2, h[0]), ...ducksOf(md, 2)]; return [...o, ...catsOf(spots, md, 1, o)]; },
 };
 
+// Eiszeit, Gletscherrand (plan.md 6d.4, Look C): Gletscherwand an einer Seite, Moräne mit Pfeifhasen-Bauen, Schmelzwassersee.
+// Wollnashörner, Säbelzahnkatze und Riesenpfeifhasen (keine Herde), zum Testen ?map=glacier.
+MAPS.glacier = {
+  intro: 'introGlacier',
+  food: 'grass',
+  tools: ['food', 'soles'],
+  animals: (spots, md) => { const o = [...rhinosOf(spots, md, 2, null), ...pikasOf(spots, md, 2, null)]; return [...o, ...catsOf(spots, md, 1, o)]; },
+};
+
 // Riesenpfeifhasen (src/pika.js): je einer an einem Bau (spots.pika), möglichst weit weg von der Herde (die frisst das Gras)
 function pikasOf(spots, md, n, herd) {
   const list = (spots.pika || []).slice(), d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
@@ -133,6 +142,15 @@ function pikasOf(spots, md, n, herd) {
 }
 
 // Labradorenten: auf dem See (die Löcher legt src/duck.js an, hier nur ein Platz in der Seemitte)
+// Eiszeit, Nadelwald (plan.md 6d.4, Look C): Fichtenwäldchen, Beeren, Waldweiher (zugefroren, Enten). Riesenhirsche,
+// Säbelzahnkatze und Labradorenten (keine Herde), zum Testen ?map=taiga.
+MAPS.taiga = {
+  intro: 'introTaiga',
+  food: 'grass',
+  tools: ['food', 'soles'],
+  animals: (spots, md) => { const o = [...deerOf(spots, md, 2, null), ...ducksOf(md, 2)]; return [...o, ...catsOf(spots, md, 1, o)]; },
+};
+
 function ducksOf(md, n) {
   const c = (md && md.lagoon) || null;
   if (!c || !md.lake) return [];
@@ -203,10 +221,12 @@ export const HABITAT = {
   river: { dodo: 3, rail: 3, hippo: 1, lemur: 1, parrot: 2, flyingfox: 1 },
   steppe: { mammoth: 3, rhino: 2, smilodon: 2, pika: 2 },  // Eiszeit: eine Herde (2–3 Mammuts), Wollnashörner, Säbelzahnkatzen, 1–2 Riesenpfeifhasen
   coast: { auk: 3 },                                       // Eiszeit, Felsküste: 2–3 Riesenalke
-  valley: { mammoth: 3, deer: 2, smilodon: 2, duck: 2 },   // Eiszeit, Schmelzwassertal: Herde, 1–2 Riesenhirsche, Säbelzahnkatzen, 1–2 Labradorenten
+  valley: { mammoth: 3, deer: 2, smilodon: 2, duck: 2 },
+  taiga: { deer: 2, smilodon: 2, duck: 2 },                // Eiszeit, Nadelwald: Riesenhirsche, Säbelzahnkatzen, Labradorenten auf dem Waldweiher
+  glacier: { rhino: 2, smilodon: 2, pika: 3 },             // Eiszeit, Gletscherrand: Wollnashörner, Säbelzahnkatzen, 1–3 Riesenpfeifhasen (Teratorn später)   // Eiszeit, Schmelzwassertal: Herde, 1–2 Riesenhirsche, Säbelzahnkatzen, 1–2 Labradorenten
 };
 // Biom jedes Kartentyps (plan.md 6a): der Durchlauf bietet nur Karten des gewählten Bioms an
-export const MAP_BIOME = { steppe: 'iceage', coast: 'iceage', valley: 'iceage' };
+export const MAP_BIOME = { steppe: 'iceage', coast: 'iceage', valley: 'iceage', glacier: 'iceage', taiga: 'iceage' };
 export const biomeOf = (map) => MAP_BIOME[map] || 'islands';
 
 // Tiere aus den Plätzen der Karte, je Art so viele wie in counts (Flughunde und Papageien kommen über bats/parrots)

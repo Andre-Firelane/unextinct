@@ -44,10 +44,11 @@ const SPX = {
   smilodon: { v: 22, extra: 'doze' },      // Säbelzahnkatze, auch im Schneegehege
   auk: { v: 18, extra: 'call' },           // Riesenalk, in der Alk-Halle (src/aukHall.js)
   duck: { v: 16, extra: 'call' },          // Labradorente, auch in der Alk-Halle
+  pika: { v: 20, extra: 'eat' },           // Riesenpfeifhase, ebenerdig rechts in der Alk-Halle (Geröll, Baue, Heuhaufen)
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
   parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
-  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'] };   // joy, hide, run …: Freude und Spielen
+  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'] };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
@@ -962,7 +963,13 @@ export class RefugeScene extends Phaser.Scene {
     return null;
   }
   inWater(a) { if (a.pen.hall) return a.hz !== 'land'; const { tx, ty } = toT(a.x, a.y); return inEll(a.pen.water, tx, ty); }   // Alk-Halle: auch auf der Scholle (dort keine Wünsche)
-  sheet(a, anim) { const k = `${a.vk}-${anim}`; return this.S[k] && this.textures.exists(k) ? k : `${a.vk}-${anim.endsWith('Back') ? 'idleBack' : 'idle'}`; }
+  sheet(a, anim) {
+    const has = (n) => this.S[`${a.vk}-${n}`] && this.textures.exists(`${a.vk}-${n}`);
+    if (has(anim)) return `${a.vk}-${anim}`;
+    const front = anim.replace(/Back$/, '');                  // ohne Rückansicht (Pfeifhase): dieselbe Bewegung von vorn
+    if (front !== anim && has(front)) return `${a.vk}-${front}`;
+    return `${a.vk}-${anim.endsWith('Back') && has('idleBack') ? 'idleBack' : 'idle'}`;
+  }
 
   updateAnimal(a, dt) {
     const S = a.S;
@@ -1285,7 +1292,7 @@ export class RefugeScene extends Phaser.Scene {
       const dx = p.x - from.x, dy = p.y - from.y;
       a.back = dy < -0.01 * d; a.mirror = a.back ? dx < 0 : dx > 0;
       const water = a.sp === 'hippo' && this.inWater(a);
-      a.anim = water ? 'swim' : `${run ? 'run' : 'walk'}${a.back ? 'Back' : ''}`;
+      a.anim = water ? 'swim' : a.carry ? 'carry' : `${run ? 'run' : 'walk'}${a.back ? 'Back' : ''}`;
       if (water) a.frame += 0.5; else { a.walkAcc += dist(last, a) / (tr * CS / 12); a.frame = a.walkAcc; }
       last = { x: a.x, y: a.y };
     }, onComplete: r }));
@@ -1305,6 +1312,7 @@ export class RefugeScene extends Phaser.Scene {
     if (kind === 'ball') g.fillStyle(0xE9876D, 1).fillCircle(0, -4, 4.5).fillStyle(0xFFF7EA, 1).fillRect(-4.5, -5, 9, 1.8);
     else if (kind === 'snowball') g.fillStyle(0xC9D6DC, 1).fillCircle(0.8, -4.2, 5.2).fillStyle(0xFFFFFF, 1).fillCircle(0, -5, 5).fillStyle(0xE4EBEE, 1).fillCircle(1.6, -3.6, 2.4);
     else if (kind === 'fruit') g.fillStyle(0xE8B84E, 1).fillCircle(0, -3.5, 3.6).fillStyle(0x5E9B5A, 1).fillTriangle(0, -7, 3, -9, 1, -6);
+    else if (kind === 'hay') g.fillStyle(0xC9A85A, 1).fillEllipse(0, -3, 13, 6).fillStyle(0xE2C57A, 1).fillEllipse(-1, -4.5, 8, 3.5).lineStyle(1.2, 0xB8954A, 1).lineBetween(-6, -4, -9, -7).lineBetween(5, -4, 8, -7);
     else if (kind === 'light') g.fillStyle(0xFFF2B8, 0.55).fillEllipse(0, 0, 18, 8).fillStyle(0xFFFFFF, 0.6).fillEllipse(0, 0, 8, 3.5);
     g.setPosition(x, y);
     return g;
@@ -1448,6 +1456,19 @@ export class RefugeScene extends Phaser.Scene {
       await this.playOnce(a, 'snort');
       await this.loopAnim(a, 'joy', 1000);
       this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
+    } else if (sp === 'pika') {
+      // Ivy legt ein Büschel Heu hin: der Pfeifhase hoppelt hin, knabbert, trägt es weg und freut sich mit einem leisen Pfiff
+      const p = this.spotNear(a, a, 50, 80, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 30, y: a.y };
+      const h = this.toy('hay', hand().x, hand().y); this.toyDepth(h, a);
+      await new Promise((r) => this.tweens.add({ targets: h, x: p.x, y: p.y, duration: 800, ease: 'Quad.out', onUpdate: () => this.toyDepth(h, a), onComplete: r }));
+      await this.walkTo(a, { x: p.x - (p.x > a.x ? 12 : -12), y: p.y }, 40);
+      a.back = false; a.mirror = p.x > a.x; await this.loopAnim(a, 'eat', 1200);
+      h.destroy();
+      const q = this.spotNear(a, a, 40, 70) || a;
+      a.carry = true; await this.walkTo(a, q, 40); a.carry = false;
+      a.back = false; a.mirror = g.x > a.x;
+      callAt(this, 'pika', a, { vol: 0.5, detune: 200 });
+      await this.loopAnim(a, 'joy', 1000);
     } else if (sp === 'auk' && a.pen.hall) {
       // Alk-Halle: Ivy wirft einen Fisch ins Becken, er taucht hinter dem Fenster danach (src/aukHall.js)
       g.anim = 'reach'; g.frame = 0;
@@ -1557,7 +1578,7 @@ export class RefugeScene extends Phaser.Scene {
     a.x = nx; a.y = ny; a.mode = 'walk'; a.goal = { x: nx, y: ny }; a.route = null;
     a.back = dy < -0.01 * l ? true : dy > 0.01 * l ? false : a.back;
     a.mirror = a.back ? dx < 0 : dx > 0;
-    a.anim = a.back ? 'walkBack' : 'walk';
+    a.anim = a.carry ? 'carry' : a.back ? 'walkBack' : 'walk';
     a.walkAcc += v / (((this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40) * CS / 12); a.frame = a.walkAcc;
     return true;
   }

@@ -55,7 +55,7 @@ export class Smilodons {
     for (const a of this.list) {
       a.rockAt = a.rockAt || this.nearestRock(a);
       if (a.rockAt) { a.x = a.rockAt.x - 4; a.y = a.rockAt.y + 3; a.lift = ROCK_H; }
-      a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(DOZE) * (0.4 + 0.6 * Math.random());
+      a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(DOZE) * (0.4 + 0.6 * Math.random()) * (this.s.isNight ? 0.4 : this.s.isSnow ? 1.6 : 1);   // nachts wach: döst kaum, pirscht (6d.5)
     }
   }
 
@@ -188,7 +188,7 @@ export class Smilodons {
     this.updateFlocks(dt);
     // in Ivys Schlange bleibt sie ein Raubtier (6d.3): Hirsch und Mammuts in der Nähe laufen sofort davon (je Tier alle LINE_CD s)
     if (playing) for (const c of this.list) if (c.state === 'follow') for (const o of s.animals) {
-      if (o.state !== 'wild' || !(o.sp === 'deer' || (o.sp === 'mammoth' && !o.calf)) || dist(o, c) > PRED_R) continue;
+      if (o.state !== 'wild' || !(o.sp === 'deer' || (o.sp === 'mammoth' && !o.calf)) || dist(o, c) > PRED_R * (this.s.fog ? 0.7 : 1)) continue;   // Nebel: Beute merkt sie später
       if ((o.catT || 0) > s.time_) continue;
       o.catT = s.time_ + LINE_CD;
       // sie laufen sofort davon (kein sanfter Fang mehr), solange die Katze dabei ist
@@ -252,14 +252,14 @@ export class Smilodons {
         case 'sulk': case 'flee': case 'roam': {
           const foot = this.rockFoot(a.rockAt);
           if (this.walk(a, foot, a.mode === 'flee' ? RUN_V : a.mode === 'sulk' ? SULK_V : WALK, dt)) {
-            a.x = foot.x; a.y = foot.y; a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(DOZE); a.lift = ROCK_H; a.back = false;
+            a.x = foot.x; a.y = foot.y; a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(DOZE) * (this.s.isNight ? 0.4 : this.s.isSnow ? 1.6 : 1);   // Schneefall: döst länger a.lift = ROCK_H; a.back = false;
           }
           break;
         }
       }
       // unterwegs (nicht beim Lauern): Hirsch und Mammuts in der Nähe wittern sie
       if (playing && a.moving && a.mode !== 'stalk') for (const o of s.animals)
-        if (o.state === 'wild' && (o.sp === 'deer' || (o.sp === 'mammoth' && !o.calf)) && dist(o, a) < PRED_R) s.scare(o, a.x, a.y, 'cat');
+        if (o.state === 'wild' && (o.sp === 'deer' || (o.sp === 'mammoth' && !o.calf)) && dist(o, a) < PRED_R * (s.fog ? 0.7 : 1)) s.scare(o, a.x, a.y, 'cat');
       if (a.moving && (a.stepT = (a.stepT || 0) - dt) <= 0) { a.stepT = 0.4; if (a.mode === 'flee') stepAt(s, 'mammoth', a, 0.2, 1200); }
     }
   }
@@ -269,7 +269,7 @@ export class Smilodons {
     const s = this.s, pp = this.preyPos(a), side = Math.sign(a.x - pp.x) || 1;
     let best = null, bd = Infinity;
     for (const off of [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8]) {
-      const an = (side > 0 ? 0 : Math.PI) + off, q = { x: pp.x + Math.cos(an) * LURK_D, y: pp.y + Math.sin(an) * LURK_D * 0.5 };
+      const an = (side > 0 ? 0 : Math.PI) + off, L = LURK_D * (this.s.fog ? 0.7 : 1), q = { x: pp.x + Math.cos(an) * L, y: pp.y + Math.sin(an) * L * 0.5 };   // Nebel: pirscht näher heran
       if (!s.walkable(q.x, q.y, 14, null, true) || !this.clearRun(a, q)) continue;
       const k = dist(a, q);
       if (k < bd) { bd = k; best = q; }

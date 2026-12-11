@@ -3,9 +3,9 @@
 // - Draußen: knabbert in der Nähe des Baus, hoppelt mit Halmen im Maul zurück und verschwindet im Bau (Pause PAUSE).
 // - Die Pause ist das Fenster: Ivy legt Gras (Futterbeutel) nah an den Bau (GRASS_R) und geht wieder ein Stück weg.
 // - Kommt er heraus und Ivy steht näher als NEAR, pfeift er (Warnpfiff: Ring, Krach für alle in der Nähe, NOISE_R) und
-//   verschwindet wieder im Bau, länger als sonst (der Ring läuft ab; Ruhepuls wirkt). Kostet nur Zeit (6d.3).
-// - Draußen sieht er Ivy sich bewegen (SEE, mit Leise-Sohlen kleiner): ebenso Pfiff. Beim dritten Pfiff in Folge ist der
-//   sanfte Fang weg (spooked).
+//   verschwindet wieder im Bau, länger als sonst (der Ring läuft ab; Ruhepuls wirkt).
+// - Draußen sieht er Ivy sich bewegen (SEE, mit Leise-Sohlen kleiner): ebenso Pfiff. Pfeift er wegen Ivy, ist er
+//   erschreckt: sanfter Fang weg (spooked), rotes „!“ wie bei allen Tieren (Andre, 11. Dezember 2026).
 // - Liegt Gras am Bau, holt er es und trägt es hinein: 2 Portionen (HAY), dann ist der Heuhaufen voll. Er sitzt zufrieden
 //   obendrauf = bereit, bis Ivy ihn holt.
 // - Mammuts fressen das Gras auch, wenn sie vorbeikommen.
@@ -26,7 +26,6 @@ const EAT = [1.6, 2.8];        // so lange knabbert er
 const LOOK = 1.1;              // so lange schaut er sich nach dem Herauskommen um
 const HOP = 34, FLEE = 80;     // Tempo
 const ALARM_T = 6;             // so lange bleibt er nach einem Pfiff im Bau (Ring)
-const SPOOK = 3;               // so viele Pfiffe in Folge: der sanfte Fang ist weg
 const NOISE_R = 320;           // so weit reicht der Pfiff
 const T_ENTER = 18, T_EMERGE = 24, T_WHISTLE = 24;   // Bilder der Bewegungen
 const PILE = { x: 20, y: 6 };  // Heuhaufen neben dem Bau
@@ -96,7 +95,7 @@ export class Pikas {
         if (a.modeT > a.modeFor) { a.mode = 'carry'; a.modeT = 0; a.goal = a.den; a.walkAcc = 0; }
       } else if (a.mode === 'enter') {
         if (a.modeT * this.k.FPS >= T_ENTER) {
-          a.mode = 'in'; a.modeT = 0; a.seen = 0; a.modeFor = rnd(PAUSE);
+          a.mode = 'in'; a.modeT = 0; a.seen = 0; a.modeFor = rnd(PAUSE) * (this.s.isNight || this.s.isSnow ? 1.6 : 1);   // nachts und im Schneefall länger im Bau (6d.5)
           if (a.brought) {
             a.brought = false; a.hay++; this.drawPile(a);
             if (a.hay >= HAY) { a.mode = 'pop'; a.modeT = 0; a.modeFor = 1.2; }
@@ -144,11 +143,11 @@ export class Pikas {
     a.brought = false;
     a.mode = 'whistle'; a.modeT = 0; a.alarmLeft = 1; a.lift = 0;
     s.faceTo(a, s.girl, true);
-    callAt(s, 'rail', a, { vol: 1, range: 700, detune: 1000 });
+    callAt(s, 'pika', a, { vol: 1, range: 700 });
     s.makeNoise(a.x, a.y, 'pika', NOISE_R);
     if (byGirl) {
       a.whistles++;
-      if (a.whistles >= SPOOK && !a.spooked) a.spooked = true;
+      a.spooked = true;   // wegen Ivy gepfiffen = erschreckt: sanfter Fang weg, rotes „!“ (ClearingScene)
       if (tellOnce('pikaWhistle')) s.time.delayedCall(900, () => radio(t('pikaWhistle')));
     }
   }
@@ -156,7 +155,7 @@ export class Pikas {
     const s = this.s;
     a.mode = 'ready'; a.modeT = 0; a.seen = 1; a.whistles = 0; a.alarmLeft = 0;
     a.x = a.pile.x; a.y = a.pile.y + 1; a.lift = 9; a.mirror = s.girl.x > a.x;
-    callAt(s, 'rail', a, { vol: 0.5, detune: 1200 });
+    callAt(s, 'pika', a, { vol: 0.5, detune: 200 });
     if (tellOnce('pikaReady')) radio(t('pikaReady'), null, () => a.mode === 'ready' && a.state === 'wild');
   }
   // Platz zum Knabbern: begehbar, nicht zu weit vom Bau

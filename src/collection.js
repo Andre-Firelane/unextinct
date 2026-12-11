@@ -29,6 +29,7 @@ export const SPECIES_BONUS = {
   deer: [1.5, 2, 3],                                              // Ruhepuls: Alarm-Ringe laufen so viel schneller ab (Andre, 11. Dezember 2026; war Kapsel-Bonus)
   auk: [1, 2, 3],                                                 // Fischzug: je Lichtung geben die ersten n Fische +1 Energie (Andre, 11. Dezember 2026)
   duck: [{ more: 0.35 }, { more: 0.35, max: 3 }, { more: 0.35, max: 3, four: 1 }],   // Zugvogel: Kapsel-Karten öfter, II höchstens 3 Kapseln, III Kapsel 1 aus 4 (Andre, 11. Dezember 2026)
+  pika: [{ every: 2, n: 1 }, { every: 1, n: 1 }, { every: 1, n: 2 }],   // Wintervorrat: beim Ankommen auf jeder (zweiten) Lichtung +n Energie (Andre, 11. Dezember 2026)
   smilodon: [{ every: 2 }, { every: 1 }, { every: 1, keep: 1 }],  // Beuteblick: an jeder (zweiten) Reling eine Karte tauschen; III: neue Karte mindestens so selten (Andre, 11. Dezember 2026)
 };
 
@@ -99,7 +100,7 @@ export const BUDDY = { charge: 22, round: 8 };
 // Gehege der Zuflucht (Abschnittsdaten in stil-tests/zuflucht-berg.cjs): je Art zeigt ein Gehege nur die besten Tiere,
 // erst 4, Q baut es zweimal aus (6, 8). Alle Tiere bleiben in der Sammlung. Im Tal wird das Gehege sichtbar größer
 // (Dschungel weicht), in der Höhle kommt Einrichtung dazu.
-export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], snow: ['mammoth', 'rhino', 'deer', 'smilodon'], auks: ['auk', 'duck'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'], giants: ['elephantbird', 'ebchick'] };
+export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], snow: ['mammoth', 'rhino', 'deer', 'smilodon'], auks: ['auk', 'duck'], pikas: ['pika'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'], giants: ['elephantbird', 'ebchick'] };
 export const PEN_SHOW = [4, 6, 8];
 const YOUNG_SHOW = 6;   // Küken im Endling-Gehege (kein Ausbau)
 const PEN_PRICE = [8, 20];
@@ -779,7 +780,7 @@ export const traitValue = (tr) => TRAITS[tr.id][(tr.lv || 1) - 1];
 export function crewBoni() {
   const b = { tank: 0, sun: 0, mounds: 0, bigAmber: 0, dice: 0, cards: 2, luck: 0,
     amberPlus: 0, amberBigPlus: 0, insectMul: 1, gentleK: 0, completePlus: 0, rarePlus: 0, epicPlus: 0, weatherPlus: 0,
-    clueBoth: 0, clueStart: 0, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0 };
+    clueBoth: 0, clueStart: 0, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0 };
   const best = {};
   // Passagier auf Stufe 5: seine stärkste Nebeneigenschaft zählt eine Stufe stärker. Trägt ihn ein Forscher, wird sie dort
   // stärker; sonst bringt er nur diese eine mit (keinen Arten-Bonus)
@@ -817,6 +818,7 @@ export function crewBoni() {
     else if (sp === 'auk') b.fishEnergy = v;
     else if (sp === 'deer') b.calm = v;
     else if (sp === 'smilodon') { b.swapEvery = v.every; b.swapKeep = v.keep || 0; }
+    else if (sp === 'pika') { b.hayEvery = v.every; b.hayN = v.n; }
     else if (sp === 'duck') { b.dropMore = v.more; b.dropMax = v.max || 0; b.dropFour = v.four || 0; }
   }
   // Sanftmut: Stufen zählen zusammen (zwei auf Stufe 1 = Stufe 2), höchstens 3 = jeder sanfte Fang
@@ -825,5 +827,7 @@ export function crewBoni() {
   if (params.get('swap')) { const v = SPECIES_BONUS.smilodon[Math.min(3, +params.get('swap') || 1) - 1]; b.swapEvery = v.every; b.swapKeep = v.keep || 0; }
   // ?zug=1/2/3: Zugvogel auf dieser Stufe, ohne Ente in der Crew (zum Testen)
   if (params.get('zug')) { const v = SPECIES_BONUS.duck[Math.min(3, +params.get('zug') || 1) - 1]; b.dropMore = v.more; b.dropMax = v.max || 0; b.dropFour = v.four || 0; }
+  // ?hay=1/2/3: Wintervorrat auf dieser Stufe, ohne Pfeifhase in der Crew (zum Testen)
+  if (params.get('hay')) { const v = SPECIES_BONUS.pika[Math.min(3, +params.get('hay') || 1) - 1]; b.hayEvery = v.every; b.hayN = v.n; }
   return b;
 }

@@ -107,6 +107,9 @@ export const ICONS = {
     <path d="M9 24 C3 24 3 16 9 15.5 C11 19 30 20 33 24 Z" fill="#7E8B95"/>
     <path d="M12 28 L10 34 M20 28 L18 36 M28 28 L26 34" stroke="#3E9E9A" stroke-width="2.4" stroke-linecap="round"/>`),
   fog: svg(`<path d="M5 12 L29 12 M10 19 L36 19 M4 26 L28 26 M12 33 L34 33" stroke="#9AAAB4" stroke-width="3.6" stroke-linecap="round"/>`),
+  snow: svg(`<path d="M9 20 C3 20 3 12 9 11.5 C9.5 4.5 19 2 22 8 C25 3 35 5 33.5 12.5 C38.5 13 38 20 33 20 Z" fill="#9AAAB4"/>
+    <path d="M9 20 C3 20 3 12 9 11.5 C11 15 30 16 33 20 Z" fill="#7E8B95"/>
+    <path d="M12 25 L12 31 M9.4 26.5 L14.6 29.5 M9.4 29.5 L14.6 26.5 M27 27 L27 33 M24.4 28.5 L29.6 31.5 M24.4 31.5 L29.6 28.5 M19.5 31 L19.5 37 M16.9 32.5 L22.1 35.5 M16.9 35.5 L22.1 32.5" stroke="#5E9FC0" stroke-width="1.8" stroke-linecap="round"/>`),
   night: svg(`<path d="M25 5 C15 6 8 13 8 22 C8 30 15 36 23 36 C29 36 33 33 36 28 C27 30 19 24 19 15 C19 11 21 7 25 5 Z" fill="#3D4F7C"/>
     <path d="M25 5 C21 7 19 11 19 15 C19 24 27 30 36 28 C34 31 31 33 28 34 C20 33 14 26 15 17 C15 12 19 7 25 5 Z" fill="#2C3A60"/>
     <path d="M31 9 L32 11.5 L34.5 12.5 L32 13.5 L31 16 L30 13.5 L27.5 12.5 L30 11.5 Z" fill="#E8B84E"/>`),

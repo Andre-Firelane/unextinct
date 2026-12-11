@@ -4,7 +4,7 @@
 // Neuer Schalter im Code? Hier in PARAMS eintragen.
 import { BONI } from '../supply.js';
 
-const MAPS = ['tutorial', 'mauritius', 'volcano', 'grassland', 'forest', 'river', 'madagascar', 'steppe', 'coast'];
+const MAPS = ['tutorial', 'mauritius', 'volcano', 'grassland', 'forest', 'river', 'madagascar', 'steppe', 'coast', 'valley', 'glacier', 'taiga'];
 // [Name, Beschreibung, Werte] – ohne Werte ist es ein reiner Schalter; Werte: Liste (Vorschläge) oder 'n' (Zahl) oder 'text'
 const PARAMS = [
   ['— Wohin', ''],
@@ -16,7 +16,8 @@ const PARAMS = [
   ['valley', 'Heimkehr mit 3 neuen Tieren: Tafel, Freude, Bild vom Tal (ice: Eiszeit frei)', ['', 'ice']],
   ['biome', 'dieses Biom gewählt (mit jump/transit: Eiszeit-Farben und Wintersachen)', ['islands', 'iceage']],
   ['— Lichtung', ''],
-  ['weather', 'Wetter (muss es auf der Karte geben)', ['sun', 'changeable', 'rain', 'fog', 'night']],
+  ['only', 'nur diese Arten auf der Karte (mit Komma), z. B. pika', ['pika', 'duck', 'deer', 'smilodon', 'rhino', 'mammoth', 'auk']],
+  ['weather', 'Wetter (muss es auf der Karte geben)', ['sun', 'changeable', 'rain', 'fog', 'snow', 'night']],
   ['variant', 'jedes Tier bekommt diese Variante (ID aus art.json)', 'text'],
   ['finds', 'so viele Fundstellen', 'n'],
   ['loud', 'Lärm-Linie, als wäre es die N. Lichtung', 'n'],
@@ -31,6 +32,7 @@ const PARAMS = [
   ['boni', 'Kapsel-Boni ab Start, z. B. lure2,sparks1', Object.keys(BONI).flatMap((b) => [b, b + '2'])],
   ['low', '(mit ark) Tank fast leer, Bernstein im Rucksack'],
   ['swap', 'Beuteblick (Säbelzahn-Bonus) auf Stufe 1–3', ['1', '2', '3']],
+  ['hay', 'Wintervorrat (Pfeifhasen-Bonus) auf Stufe 1–3: jede 2. Lichtung +1, II jede +1, III jede +2', ['1', '2', '3']],
   ['zug', 'Zugvogel (Enten-Bonus) auf Stufe 1–3: Kapseln öfter, II bis 3, III 1 aus 4', ['1', '2', '3']],
   ['crew', '(mit ark) Sitzplätze gebaut und besetzt, Tiere neu angekommen'],
   ['— Zuflucht und Sammlung', ''],

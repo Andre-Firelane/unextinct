@@ -83,6 +83,7 @@ function summary(b, ark = false) {
   if (b.fishEnergy) add('sumFish', b.fishEnergy);
   if (b.calm > 1) add('sumCalm', b.calm);
   if (b.swapEvery) add('sumSwap', b.swapEvery);
+  if (b.hayN) add('sumHay', b.hayEvery, b.hayN);
   // an Bord: statt der Tankgröße (zählt erst beim nächsten Aufbruch) die Lichtung, ab der die Boni gelten
   return `<div class="tk">${ICONS.energy}<b>${ark ? t('crewFrom') : t('sumTank', tankSize(b))}</b></div>
     ${L.length ? `<ul>${L.join('')}</ul>` : `<p class="none">${t('sumNone')}</p>`}`;

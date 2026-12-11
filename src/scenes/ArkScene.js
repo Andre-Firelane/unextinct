@@ -436,7 +436,7 @@ export class ArkScene extends RefugeScene {
       const sea = this.add.graphics().fillStyle(0x3A968F, 1).fillEllipse(H.x, H.y, H.rx * 2.1, H.ry * 2.1);
       const img = this.add.image(H.x, H.y + H.ry * 0.08, key), w = H.rx * 2.05;
       img.setDisplaySize(w, w * img.height / img.width);
-      const veil = this.add.graphics(), v = { rain: [0x6E7F8A, 0.3], fog: [0xFFFFFF, 0.4], night: [0x0B1430, 0.55] }[card.weather];
+      const veil = this.add.graphics(), v = { rain: [0x6E7F8A, 0.3], fog: [0xFFFFFF, 0.4], snow: [0xE8EEF4, 0.3], night: [0x0B1430, 0.55] }[card.weather];
       if (v) veil.fillStyle(v[0], v[1]).fillEllipse(H.x, H.y, H.rx * 2.1, H.ry * 2.1);
       const parts = [sea, img, veil];
       for (const o of parts) o.setDepth(D.bg + 2).setMask(this.holeMaskG).setAlpha(0);

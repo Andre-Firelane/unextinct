@@ -21,7 +21,7 @@ const inLake = (cx, cy) => (tx, ty) => Math.hypot((tx - cx) * 0.9, (ty - cy) * 1
 function make(seed) {
   let plan = null;
   return buildIsland({
-    N: 40, seed, radius: 14.5, lobes: 0.6, rampReach: 6,
+    N: 40, seed, radius: 16, lobes: 0.6, rampReach: 6,   // 16: so groß wie die Inselkarten (See und Bach brauchen Platz)
     palette: { tops: TOPS, cliffL: '#8E9078', cliffR: '#7A7C66', foam: '#FFFFFF', surf: FOG, shallow: '#6FAABD', deep: '#3F7D93', tallTop: '#7E9470', leafBase: '#8A955E' },
     grassy: ({ nz }, tx, ty) => nz.grass(tx, ty) > 0.5,
     snowTops: [3, 4],

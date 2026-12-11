@@ -51,7 +51,7 @@ export class Deers {
 
   seeR() {
     const s = this.s;
-    return SEE * s.seeK() * (s.isQuiet() ? QUIET_K : 1);
+    return SEE * s.seeK() * (s.isQuiet() ? QUIET_K : 1) * (s.isSnow ? 0.7 : 1);   // Schneefall: sieht im Treiben schlecht (6d.5)
   }
 
   // Krach in der Nähe: Alarm (kostet nur Zeit); im Alarm trabt er davon
@@ -101,10 +101,10 @@ export class Deers {
     if (a.mode === 'stroll') {
       const st = s.step(a, a.goal, WALK * dt, false, true);
       if (st > 0.01) { a.moving = true; s.walkFrames(a, st, dt); }
-      if (st <= 0.01 || dist(a, a.goal) < 1.5) { a.mode = 'graze'; a.modeT = 0; a.modeFor = rnd(GRAZE); }
+      if (st <= 0.01 || dist(a, a.goal) < 1.5) { a.mode = 'graze'; a.modeT = 0; a.modeFor = rnd(GRAZE) * (s.isNight ? 1.6 : 1); }
     } else if (a.modeT > a.modeFor) {
       if (a.mode === 'graze') { a.mode = 'stand'; a.modeFor = rnd(STAND); }
-      else { a.mode = 'stroll'; a.goal = this.spotNear(a.home, ROAM_R); }
+      else { a.mode = 'stroll'; a.goal = this.spotNear(a.home, ROAM_R * (s.isNight ? 3 : 1)); }   // nachts zieht er zum Grasen ins Offene (6d.5)
       a.modeT = 0;
     }
   }
@@ -171,7 +171,7 @@ export class Deers {
   bushAt(a, dir) {
     const hx = a.x + (dir.x >= 0 ? 1 : -1) * HEADX * this.k.CS, hy = a.y;
     for (const b of this.s.blocks) {
-      if (b.kind !== 'vwillow' && b.kind !== 'willow') continue;
+      if (b.kind !== 'vwillow' && b.kind !== 'willow' && b.kind !== 'berry') continue;   // Nadelwald: Beerensträucher
       if (Math.hypot(b.x - hx, (b.y - hy) * 2) < BUSH_R) return b;
     }
     return null;

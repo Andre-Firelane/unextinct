@@ -1198,7 +1198,7 @@ Ersetzt die alte Eiszeit-Liste in 6. Farben: Weiß, Eisblau, Steppengelb, flache
 - **Nur Futterbeutel und Leise-Sohlen.** Sie tragen schon die Inseln und reichen auch für die Eiszeit. Locktuch, Traumlicht/Laterne und Spurenscanner kommen vorerst nicht (in 5.4 nur noch Ideen); ob die Laterne in Australien kommt (Nacht, Schlafende), entscheiden wir dort.
 - **Das Neue der Eiszeit ist das Gelände, nicht ein Werkzeug:** Spuren im Schnee zeigen von selbst, wohin ein Tier gelaufen ist (kein Scanner nötig), Eisschollen lassen sich schieben, Harsch knirscht.
 - **Begleiter sind nie der Schlüssel:** Der Begleiter ist für den ganzen Durchlauf fest (4.9). Eine Art darf deshalb höchstens auf *beide* Begleiter gleich reagieren, und es braucht immer einen Weg ohne Begleiter.
-- **Futter im Beutel passt zur Karte** (5.4): Gras (Steppe, Tal), Beeren (Wald, Höhlenberg), Fisch (Küste).
+- **Futter im Beutel passt zur Karte** (5.4): Gras (Steppe, Tal), Beeren (Wald), Gras (Gletscherrand, Vorschlag: der Hase braucht Gras), Fisch (Küste).
 
 ### 6d.2 Die acht Arten
 Mammut ist Pflicht (zu ikonisch, Andre). Der Steppenbison ist gestrichen, weil er dasselbe täte wie das Mammut (Herde, Futterspur, Steppe). Viele Hürden sind aus dem Zoo übernommen (Quelle steht dabei), aber keine ist eine Kopie: Die Rentiere funktionieren nur, weil sie schneller sind als man selbst; das langsame Mammut bekommt deshalb nicht ihren Pfad (Andre). „Mit jedem Mal mutiger“ (Okapi) hat schon die Rotralle.
@@ -1213,10 +1213,12 @@ Mammut ist Pflicht (zu ikonisch, Andre). Der Steppenbison ist gestrichen, weil e
 - Kommt er heraus und Ivy steht noch zu nah, **pfeift** er (Alarm, Ring). Sieht er das Gras, schleppt er es hinein.
 - **2 Portionen**, dann ist der Haufen voll: Er sitzt zufrieden obendrauf = bereit.
 - **Pfeifer:** Sein Pfiff ist ein Warnruf und alarmiert andere Tiere in der Nähe (eine neue Alarmanlage, wie die Papageien auf den Inseln).
-- Karten: Höhlenberg (Geröll), Steppe.
+- Karten: Gletscherrand (Moräne), Steppe.
 - **Aussehen B** (Andre, 11. Dezember 2026, stil-tests/pika.cjs, Entwürfe hase-varianten.cjs): kugelrund, warmes Sandbraun, großer Kopf, große Augen und Ohren mit rosa Innenseite, etwa so groß wie ein Kaninchen (etwas größer als die Ente). **Varianten:** selten S3 Scheckhase (helle Flecken), S5 Steppenhase (blasses Sand, dunkle Ohrränder); episch E4 Polarlicht-Hase (Petrol, violette Ohren), E5 Schneeflocke (weiß, graue Tupfen). **Bewegungen** (Andre: passen; hase-bewegungen.png / hase-animation.html): idle, walk (hoppeln), carry (mit Heu), eat, enter (in den Bau), emerge (heraus), whistle (Warnpfiff), alert, joy, call, sleep.
-- **Im Spiel** (gebaut 11. Dezember 2026, src/pika.js, ?map=steppe mit 2 Hasen; im Durchlauf Steppe bis 2): 3 Baue je Steppenkarte (spots.pika, kleines Geröllfeld aus Steinchen, Loch zeichnet das Spiel), Hasen möglichst weit weg von der Herde. Im Bau 5–8 s, dann heraus, schaut sich 1,1 s um; liegt Gras näher als 85 am Bau, holt er es und trägt es hinein, sonst knabbert er 55–100 vom Bau und trägt Halme heim. Steht Ivy beim Herauskommen näher als 120, oder bewegt sie sich, während er draußen ist, näher als 150 (Leise-Sohlen ×0,7): Warnpfiff (Krach 320 für alle Tiere), zurück in den Bau, Ring 6 s (Ruhepuls wirkt). Dritter Pfiff in Folge: sanfter Fang weg. 2 Portionen: Heuhaufen neben dem Bau voll, er sitzt obendrauf = bereit (bleibt, bis Ivy ihn holt). Mammuts können das Gras wegfressen. Werkzeug: Futter. Ton vorerst Rallen-Ruf 10 Halbtöne höher.
-  - **Offen:** eigener Pfiff-Ton, Höhlenberg-Karte, Zuhause in der Zuflucht, Arten-Bonus, Schlafen bei Nacht.
+- **Im Spiel** (gebaut 11. Dezember 2026, src/pika.js, ?map=steppe mit 2 Hasen; im Durchlauf Steppe bis 2): 3 Baue je Steppenkarte (spots.pika, kleines Geröllfeld aus Steinchen, Loch zeichnet das Spiel), Hasen möglichst weit weg von der Herde. Im Bau 5–8 s, dann heraus, schaut sich 1,1 s um; liegt Gras näher als 85 am Bau, holt er es und trägt es hinein, sonst knabbert er 55–100 vom Bau und trägt Halme heim. Steht Ivy beim Herauskommen näher als 120, oder bewegt sie sich, während er draußen ist, näher als 150 (Leise-Sohlen ×0,7): Warnpfiff (Krach 320 für alle Tiere), zurück in den Bau, Ring 6 s (Ruhepuls wirkt). Pfiff wegen Ivy = erschreckt: sanfter Fang weg, rotes „!“ (Andre, 11. Dezember 2026). 2 Portionen: Heuhaufen neben dem Bau voll, er sitzt obendrauf = bereit (bleibt, bis Ivy ihn holt). Mammuts können das Gras wegfressen. Werkzeug: Futter. Ton: eigener Pfiff (Rabbit Whistle.mp3, pika_1–3). Zum Testen ohne große Tiere: ?map=steppe&only=pika.
+  - **Entschieden** (Andre, 11. Dezember 2026): Zuhause drinnen neben der Alk-Halle; Arten-Bonus **Wintervorrat** gebaut: beim Ankommen auf jeder zweiten Lichtung +1, selten auf jeder +1, episch auf jeder +2 (nicht auf der Endling-Lichtung; ?hay=1-3).
+  - **Zuhause gebaut** (11. Dezember 2026): ebenerdig rechts in der Alk-Halle neben dem Becken (Andre: keine Extra-Räume), Geröll mit 3 Bauen, Heuhaufen, Grasstreifen, Glaswand mit Tür vorn, Holo-Säule; Spiel: Ivy legt Heu hin, er knabbert, trägt es weg, leiser Pfiff (stil-tests/zuflucht-berg.cjs alkhalle, Entwurf zuflucht-berg-alkhalle-pika.png; Entwurf eigene Geröllkammer verworfen).
+  - **Offen:** Gletscherrand-Karte (Look C) gebaut, Teratorn fehlt noch, Schlafen bei Nacht.
 
 **Labradorente: Fang „Eisschollen schieben“** (entschieden 11. Dezember 2026, Andre; die Idee des gestrichenen Riesenbibers):
 - Schwimmt in einem halb zugefrorenen See mit mehreren Eislöchern. Kommt Ivy nah, taucht sie ab und an einem anderen Loch wieder auf.
@@ -1350,13 +1352,13 @@ So sieht man den Fehler kommen, bevor er etwas kostet. Ob die Inseltiere später
 |---|---|---|
 | **Mammutsteppe** | weite steppengelbe Ebene, Schneeflecken, Findlinge, Zwergweiden, Mammut-Trampelpfade | Harsch (knirscht), stille Mammut-Pfade, Felsspalten in Findlingsgruppen |
 | **Nadelwald & Bach** (Taiga) | Lärchen und Fichten, Lichtungen, zugefrorener Bach mit Eislöchern, Beerensträucher | Eislöcher und Schollen (Ente), Schnee unter Bäumen (Spuren) |
-| **Höhlenberg** | Felsterrassen mit Rampen (Höhenstufe), Höhleneingänge, Geröllhalden, Beerenhänge | Höhlen, Geröll mit Pfeifhasen-Bauen (knirscht), Plateaus |
+| **Gletscherrand** (statt Höhlenberg, Andre, 11. Dezember 2026: ohne Höhlenbär keine Höhlen nötig, und keine Karte war wirklich eisig) | Gletscherzunge als eckige Eiswand hinten (Kartenrand), Moränen-Geröll davor, Schmelzwasserbach aus einem Eistor, Schneewehen, Findlinge, Spalten | Moräne mit Pfeifhasen-Bauen, Wehen fürs Wollnashorn, Spalten im Boden als Kanten, Bach zum Angeln |
 | **Gletscherküste** | blauweiße Gletscherzunge, Kiesstrand, Vogelfelsen, Eisschollen im Meer, Bachmündung | Vogelfelsen mit Wächter-Kolonie, knirschender Kies, Eislöcher an der Mündung |
 | **Schmelzwassertal** | breites Tal mit verzweigten Bächen, Kiesbänken, Wollgras, kleinen Seen, Nebel am Morgen | viele flache Bäche und Eislöcher, Harsch auf den Bänken, Mammut-Tränken |
 
 **Wer lebt wo** (je Lichtung werden wie auf den Inseln 2 Arten mit 4–6 Tieren ausgewürfelt, 4.1; Stand 11. Dezember 2026: Riesenbiber gegen Teratorn getauscht, die Küste ist als Felsküste gebaut, Riesenhirsch in Wald und Tal bestätigt, Andre; Höhlenbär und Löwen-Junges gegen Pfeifhase und Ente getauscht):
 
-| Art | Steppe (gebaut) | Wald | Höhlenberg | Küste (gebaut) | Tal |
+| Art | Steppe (gebaut) | Wald | Gletscherrand | Küste (gebaut) | Tal (gebaut) |
 |---|---|---|---|---|---|
 | Mammut | ✓ (im Spiel) | | | | ✓ |
 | Wollnashorn | ✓ (im Spiel) | | ✓ | ✓ | |
@@ -1371,6 +1373,9 @@ Je Karte 3–5 Arten, jede Art außer dem Alk auf mindestens 2 Karten. Der Alk i
 
 **Schmelzwassertal: Aussehen B2** (Andre, 11. Dezember 2026; stil-tests/eis-tal.cjs, Entwürfe A Kiesbänke, B Grünes Tal, C Morgennebel, D Herbst; D war am schönsten, aber über alle Karten zu viel Ocker): olivgrüne Tundra mit Blümchen und Wollgras, Schneeflecken, dunkelblaue geschwungene Bäche mit Kiesufer (Andre: gut so), graugrüne Weidengebüsche an den Ufern, Findlinge. **Seen eckig** (Andre: runde Seen beißen sich mit der eckigen Grafik): Treppenkante entlang der Kacheln, ganze Kacheln Wasser mit tiefer Mitte, ein Kachelring Kies drumherum (B2, besser als das Vieleck B1). Bäche fließen sichtbar bis ins Wasser des Sees (über den Kiesring). Vorschau: `node stil-tests/eis-tal.cjs B2`.
 
+**Gletscherrand: Aussehen C** (Andre, 11. Dezember 2026; stil-tests/eis-gletscher.cjs, Entwürfe A Blaues Eis, B Moräne und Flechten, C Weißes Schneefeld, D Alpenglühen): fast alles weiß mit bläulichen Schatten, hellblaue eckige Gletscherwand mit Bändern, graue Moräne, türkiser Bach, dunkle Spalten auch im Boden. Bewohner: Wollnashorn, Säbelzahnkatze, Teratorn, Riesenpfeifhase. Achtung: die weißen Schneewehen müssen sich vom Boden noch besser abheben (Schatten, Kante). Vorschau: `node stil-tests/eis-gletscher.cjs C`.
+**Gebaut** (11. Dezember 2026, maps/glacier.cjs, ?map=glacier, 4 Varianten): Gletscherwand aus Eisblöcken (prop-icewall, 4 Bilder: drei Höhen und eins mit Spalte) im Randgürtel links oder rechts (je Variante), vorn niedriger, hinten höher; Moräne als graue Kacheln mit Geröll davor; Schmelzwassersee mit Eissaum und Schollen vor dem Eis (Angeln); Findlinge (Katze), Nashorn-Plätze mit großen Schneehaufen, 2–4 Pfeifhasen-Baue in der Moräne; an den anderen Seiten Findlinge, Wehen, Nebel, keine Bäume. Im Durchlauf: Wollnashorn bis 2, Säbelzahnkatze bis 2, Pfeifhase bis 3. **Fertig gemacht** (11. Dezember 2026): Aus einem Eistor (hoher Eisblock mit Höhlenöffnung und Eiszapfen, prop-icegate; die Blöcke davor fehlen, damit man es sieht) kommt ein Schmelzwasserbach, fließt in den See und auf einer anderen Seite in den Nebel hinaus (wie im Tal, Furten aus Steinplatten). Radius 15,5 (mit Bach so groß wie die Inseln). Wetter: Sonne, Schneefall, Nacht. Offen: Teratorn.
+
 Tageszeit und Wetter: siehe 6d.5.
 
 ### 6d.5 Wetter und Tageszeit (entschieden 9. Dezember 2026, Andre)
@@ -1379,9 +1384,9 @@ Tageszeit und Wetter: siehe 6d.5.
 | Wetter | Karten | Allgemein |
 |---|---|---|
 | **Klar** (normal) | alle | wie gewohnt |
-| **Schneefall** | Steppe, Wald, Höhlenberg, Tal | **leiser:** Krach reicht halb so weit (wie Regen auf den Inseln); **Neuschnee deckt den Harsch zu**, er knirscht nicht mehr; **Futter duftet weniger weit** (eingeschneit); Spuren verwehen, nur frische sind zu sehen |
+| **Schneefall** | Steppe, Wald, Gletscherrand, Tal | **leiser:** Krach reicht halb so weit (wie Regen auf den Inseln); **Neuschnee deckt den Harsch zu**, er knirscht nicht mehr; **Futter duftet weniger weit** (eingeschneit); Spuren verwehen, nur frische sind zu sehen |
 | **Nebel** | Tal, Küste, Wald | wie auf den Inseln: Tiere nur als Umrisse, scheue sehen Ivy später |
-| **Klarer Frost** | Steppe, Küste, Höhlenberg | **lauter:** Krach reicht weiter, Harsch knirscht lauter; **Atemwolken** steigen über Tieren hinter Felsen auf und verraten sie |
+| **Klarer Frost** | Steppe, Küste, Gletscherrand | **lauter:** Krach reicht weiter, Harsch knirscht lauter; **Atemwolken** steigen über Tieren hinter Felsen auf und verraten sie |
 | **Nacht** (Polarlicht) | alle | Licht nur um Ivy; Beutetiere ruhiger, Raubtiere aktiver |
 
 | Art | Schneefall | Nebel | Klarer Frost | Nacht |
@@ -1393,6 +1398,18 @@ Tageszeit und Wetter: siehe 6d.5.
 | **Riesenpfeifhase** | bleibt länger im Bau (längere Pause) | sieht Ivy später | hört den Harsch, pfeift früher | schläft im Bau, nur in der Dämmerung draußen (Vorschlag) |
 | **Labradorente** | **leichter:** Löcher frieren von selbst zu | – | Löcher frieren zu, aber sie hackt neue auf | sitzt schlafend am Ufer |
 | **Riesenalk** | Kolonie rückt zusammen, Wächter schaut in den Wind und dreht sich seltener | Wächter sieht nur nah | hört den Kies weiter | Wächter döst ab und zu ein (Augen zu = sicheres Fenster) |
+
+**Stand Nacht** (gebaut 11. Dezember 2026, ?weather=night): auf allen Eiszeit-Karten möglich (wie auf den Inseln etwa jede vierte Lichtung, nie die erste). Dunkel mit Lichtkreis um die Antenne, Nebelrand mit abgedunkelt; statt Glühwürmchen ein weiches grünes Polarlicht, das langsam über den Schnee wandert (vorgemaltes Bild, src/weather.js). Eigener Funkspruch (nightIce). Mammut: schläft im Stehen (z), merkt Ivy später (×0,8), steht länger still. Wollnashorn: Ansage ×1,5. Säbelzahnkatze: döst kaum (×0,4), jagt also mehr. Pfeifhase: länger im Bau (×1,6). Alle: sehen Ivy später (NIGHT_SEE). Riesenhirsch: zieht zum Grasen weit ins Offene (Umkreis ×3, weg von den Weiden), grast länger. Labradorente: klettert zwischendurch aufs Eis und schläft am Lochrand (z, 12–18 s, alle 8–14 s Schwimmen); schlafend merkt sie Ivy erst halb so weit, Krach oder Bewegung in der Nähe weckt sie, dann taucht sie ab: Zeit zum Schollen-Schieben. Riesenalk: döst an Land (z), weicht erst bei ×0,75 Abstand aus; Angeln weckt ihn (einen Wächter gibt es im gebauten Fang nicht). Mammut-Kreis (×0,6) und Weg zum Futter (×0,7) sind nachts langsamer.
+
+**Stand Schneefall** (gebaut 11. Dezember 2026, ?weather=snow): auf Steppe, Tal und Gletscherrand (Wald fehlt noch); im Durchlauf so oft wie Sonne (wie Regen auf den Inseln), Karte mit Schneewolke, Loch an der Reling hell verschleiert. Aussehen (`Snow` in `src/weather.js`): langsam schaukelnde Flocken, dünner heller Schleier, leichte Wolkenschatten. Funkspruch beim ersten Mal (snow). Für alle: Krach halb so weit (wie Regen), Geröll knirscht nicht (Neuschnee), Ivys Fußstapfen verwehen schneller (×0,35), Futter duftet weniger weit (×0,7, SNOW_SMELL), Wetterfest-Bonus zählt auch. Mammut: Herde steht dichter (Umkreis ×0,55), eilt schneller zum Gras (×1,35). Wollnashorn: Ansturm kürzer (Nachlauf ×0,4) und langsamer (×0,8). Riesenhirsch: sieht schlechter (×0,7), flieht also später. Säbelzahnkatze: döst länger (×1,6); verwehende Katzenspuren gibt es nicht, weil sie im gebauten Fang keine Spuren hat. Pfeifhase: länger im Bau (×1,6). Labradorente: alle 22–32 s (erstes Mal nach 12–18 s) friert ein offenes Loch von selbst zu, nie das letzte und nie eins mit Ente (zählt wie zugeschoben; ein Mammut an der Tränke tritt es wieder auf; Funk duckFreeze). Riesenalk: Küste hat keinen Schneefall.
+
+**Nadelwald gebaut** (11. Dezember 2026, Look C „Dunkle Taiga“, Andre; Entwürfe stil-tests/eis-wald.cjs A Verschneit, B Lärchengold, C Dunkle Taiga, D Birken): maps/taiga.cjs, ?map=taiga, 4 Varianten. Moosboden mit wenigen Schneeflecken, 11 Fichtenwäldchen mit Lichtungen dazwischen, Schnee unter den Wäldchen (Spuren), Beerensträucher (der Riesenhirsch verfängt sich darin wie in den Weiden), umgestürzte Stämme, bemooste Findlinge (Dösplätze der Katze). Statt eines zugefrorenen Bachs (Entwurf) wie im Tal ein Bach durch einen eckigen Waldweiher: der Weiher ist das Eis mit den Löchern (die Enten brauchen einen See). Rand: dichter Fichtenwald, Nebel. Tiere: 2 Riesenhirsche, 2 Labradorenten, 1 Säbelzahnkatze (HABITAT taiga). Wetter: Sonne, Schneefall, Nebel, Nacht.
+
+**Kartengröße** (Andre, 11. Dezember 2026: der Gletscherrand wirkte kleiner als die Inseln): Die Inselkarten haben im Mittel etwa 680 Landkacheln, Gletscherrand (560–670), Tal (500–630) und Wald waren kleiner. Radius jetzt Gletscherrand 15, Tal 16, Wald 16,5 (alle Varianten 590–730).
+
+**Stand Nebel** (gebaut 11. Dezember 2026, ?weather=fog): im Tal und an der Küste (Wald fehlt noch), derselbe Nebel wie auf den Inseln (um Ivy klar, weiter weg dicht, Tiere nur als Umrisse) und derselbe Funkspruch. Für alle: sehen Ivy später (FOG_SEE ×0,7; Mammut-Kreis, Hirsch, Pfeifhase, Ente, Alk, Säbelzahnkatze nach vorn). Mammut: trompetet alle 6–10 s (so findet man die Herde). Wollnashorn: scharrt erst näher (×0,7) und die Ansage ist kürzer (×0,7). Säbelzahnkatze: lauert näher an der Beute (×0,7), Beute wittert sie erst näher (×0,7).
+
+**Klarer Frost: vorerst weggelassen** (Andre, 11. Dezember 2026): Die Tiere sind ohnehin nicht versteckt, die Atemwolken hätten nichts zu verraten.
 
 **Charakter:** Schneefall ist das gemütliche Wetter (leise, weich, mehrere Arten leichter; schwerer nur Säbelzahnkatze und Futter). Klarer Frost ist das Gegenstück (laut, alle hören gut, dafür verraten Atemwolken die Verstecke). Die Nacht dreht die Raubtier-Seite um (Beute ruhig, Säbelzahnkatze wach).
 

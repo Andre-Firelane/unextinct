@@ -22,7 +22,7 @@ import { Clue, CLUES, LOOK_T } from '../clue.js';
 import { showRunDone } from '../ui/routePanel.js';
 import { confirmBox } from '../ui/confirm.js';
 import { AbortButton, askAbort } from '../ui/abort.js';
-import { Rain, Fog, Night, pickWeather, RAIN_NOISE, FOG_SEE, NIGHT_SEE } from '../weather.js';
+import { Rain, Snow, Fog, Night, pickWeather, RAIN_NOISE, FOG_SEE, NIGHT_SEE, SNOW_SMELL, SNOW_PRINT } from '../weather.js';
 import { bonus, run } from '../supply.js';
 import { toldMap, tellOnce } from '../told.js';
 import { SupplyDrop } from '../supplyDrop.js';
@@ -67,6 +67,8 @@ function setMap(cfg, md) {
     parrot: [at(20, -14), at(-22, -12), at(44, 2)], mammoth: [at(-6, -8), at(30, 8), at(-40, 8)], mammothCalf: [at(12, 16)],
     rhino: [at(22, -14), at(-30, 14)], deer: [at(20, -12), at(-28, 12)], smilodon: [at(18, -10), at(-26, 12)], duck: [at(14, -4), at(-20, 10)], pika: [at(-14, -6), at(24, 6)] };
   ANIMALS = typeof cfg.animals === 'function' ? cfg.animals(md.spots, md) : cfg.animals;
+  const only = new URLSearchParams(location.search).get('only');   // ?only=pika,duck: zum Testen nur diese Arten auf der Karte
+  if (only) { const keep = only.split(','); ANIMALS = ANIMALS.filter((a) => keep.includes(a.sp)); }
 }
 const RAMP_T = 0.5;                     // so lange klappt die Rampe auf bzw. zu
 // Figuren und Tiere kleiner als in den Stil-Tests gezeichnet; Raster, Insel und Aufzug bleiben gleich.
@@ -78,7 +80,7 @@ const REC_TIME = 3.9;                   // Dauer des Aufnahme-Rituals
 const REC_CALLS = [0.15, 1.45, 2.75];   // dann ruft das Tier
 const TEAL = 0x2E7C74;
 const SLIDE_ANGLES = [15, 30, 45, 60, 75];   // so weit abgedreht probiert sie, an einer Kante entlangzugleiten
-const SOFT_BLOCKS = new Set(['willow', 'vwillow', 'drift', 'tuft', 'steppetuft', 'tallgrass', 'bush', 'shrub']);   // für große Tiere kein Hindernis
+const SOFT_BLOCKS = new Set(['willow', 'vwillow', 'drift', 'tuft', 'steppetuft', 'tallgrass', 'bush', 'shrub', 'berry']);   // für große Tiere kein Hindernis
 const MAX_FRUIT = 3;                    // so viele Früchte liegen höchstens gleichzeitig
 
 // Werte je Art (in Zeichen-Einheiten, im Spiel mal CS). head: Kopf vorn/hinten (für Klangband und Ruf-Punkte),
@@ -405,7 +407,7 @@ export class ClearingScene extends Phaser.Scene {
     // Boden (in Stücken)
     for (const c of isl.chunks) this.add.image(c.x, c.y, c.key).setOrigin(0, 0).setScale(1 / Math.min(this.RES, 2)).setDepth(-1e5);
     // Karten ohne Meer (Eiszeit, plan.md 6d.8): Nebel hinter dem Randgürtel, über allen Figuren und Objekten
-    for (const c of isl.fogChunks || []) this.add.image(c.x, c.y, c.key).setOrigin(0, 0).setScale(1 / Math.min(this.RES, 2)).setDepth(9.5e4);
+    this.fogImgs = (isl.fogChunks || []).map((c) => this.add.image(c.x, c.y, c.key).setOrigin(0, 0).setScale(1 / Math.min(this.RES, 2)).setDepth(9.5e4));
 
     // Höhenstufe: Plateau-Kacheln vor den Figuren dahinter, Rampen flach unter den Figuren darauf.
     // Lavaseen glühen (ein- und ausgeblendetes Glühen darüber, siehe drawLife)
@@ -472,7 +474,7 @@ export class ClearingScene extends Phaser.Scene {
       img: this.sprite(`${a.sp}-idle`, 0, a.x, a.y).setScale(CS / this.RES),
     }));
     // Mammutherden (src/herd.js); die Mutter bekommt ihr Kalb (gleiche Variante, zählt nicht zu den nötigen Tieren)
-    this.herds = new Herds(this, { CS, ALERT_T, FPS, smellK, calmK, travelCalf: this.art.figs.mammoth ? this.art.figs.mammoth.TRAVEL_CALF : 20 });
+    this.herds = new Herds(this, { CS, ALERT_T, FPS, smellK: () => smellK() * (this.isSnow ? SNOW_SMELL : 1), calmK, travelCalf: this.art.figs.mammoth ? this.art.figs.mammoth.TRAVEL_CALF : 20 });
     this.herds.addCalves((m) => {
       const c = this.withVariant({
         i: this.animals.length, sp: 'mammoth', S: SPECIES.mammothCalf, x: m.x + 50 * CS, y: m.y + 8 * CS, home: { x: m.x, y: m.y }, state: 'wild',
@@ -531,6 +533,7 @@ export class ClearingScene extends Phaser.Scene {
 
     this.wid = pickWeather(this.mapId, this.cfg.weather);
     this.isNight = this.wid === 'night';  // Nacht: Aufbau (Platz-Makaken schlafen, ein Flughund-Paar mehr) und Verhalten
+    this.isSnow = this.wid === 'snow';    // Schneefall (Eiszeit): leiser, Futter duftet weniger, je Art plan.md 6d.5
     this.setupLife();
     this.setupMonkeys();
     this.setupSeatMonkeys();
@@ -573,8 +576,10 @@ export class ClearingScene extends Phaser.Scene {
     const wid = this.wid;
     // Nebel: um Ivy klar, weiter weg dicht; Tiere sehen Ivy später (FOG_SEE)
     this.weather = wid === 'changeable' ? { sun: false, t: 0, next: FIRST_CLOUD, k: 1 } : wid === 'rain' ? { sun: false, rain: true, k: 1 }
-      : wid === 'fog' ? { sun: false, fog: true, k: 1 } : wid === 'night' ? { sun: false, night: true, k: 0 } : { sun: true, k: 0 };
+      : wid === 'fog' ? { sun: false, fog: true, k: 1 } : wid === 'night' ? { sun: false, night: true, k: 0 }
+      : wid === 'snow' ? { sun: false, snow: true, k: 0.6 } : { sun: true, k: 0 };
     this.rain = wid === 'rain' ? new Rain(this) : null;
+    this.snow = wid === 'snow' ? new Snow(this) : null;   // Flocken und heller Schleier
     this.fog = wid === 'fog' ? new Fog(this) : null;
     this.nightFx = wid === 'night' ? new Night(this) : null;   // dunkel, Lichtkreis um die Antenne, Glühwürmchen
     this.cloudVeil = this.add.rectangle(0, 0, 10, 10, 0x55606A).setOrigin(0).setDepth(1.05e5).setAlpha(0);
@@ -869,9 +874,10 @@ export class ClearingScene extends Phaser.Scene {
     if (!this.prints) return;
     const g = this.printG; g.clear();
     for (const p of this.prints) p.t += dt;
-    while (this.prints.length && this.prints[0].t > PRINT_LIFE) this.prints.shift();
+    const life = PRINT_LIFE * (this.snow ? SNOW_PRINT : 1);   // Schneefall: verweht schneller
+    while (this.prints.length && this.prints[0].t > life) this.prints.shift();
     for (const p of this.prints) {
-      const a = 0.8 * Math.min(1, (PRINT_LIFE - p.t) / 6);           // die letzten 6 Sekunden blenden aus
+      const a = 0.8 * Math.min(1, (life - p.t) / 6);          // die letzten 6 Sekunden blenden aus
       // Sohle: Oval auf dem Boden, in Laufrichtung länglich, dann flach gedrückt wie der Boden (iso)
       const pts = [];
       for (let k = 0; k < 10; k++) {
@@ -1199,13 +1205,15 @@ export class ClearingScene extends Phaser.Scene {
         // Versorgungskapsel gleich zu Beginn (Funk kommt nach der Begrüßung): im Durchlauf nur mit der Kapsel-Karte
         if ((!this.card || this.card.reward === 'drop') && !this.cfg.endling) this.dropT = DROP_AFTER;   // nicht auf der Endling-Lichtung
         // Endling-Lichtung: die Ankunftsszene (src/endling.js) funkt selbst, zu ihrer Zeit
-        this.time.delayedCall(150, () => { if (!this.cfg.endling) radio(this.introText()); if (this.rain && tellOnce('rain')) radio(t('rain')); if (this.fog && tellOnce('fog')) radio(t('fog')); if (this.isNight && tellOnce('night')) radio(t('night'));
+        this.time.delayedCall(150, () => { if (!this.cfg.endling) radio(this.introText()); if (this.rain && tellOnce('rain')) radio(t('rain')); if (this.fog && tellOnce('fog')) radio(t('fog')); if (this.snow && tellOnce('snow')) radio(t('snow')); if (this.isNight && tellOnce(this.isl.edge ? 'nightIce' : 'night')) radio(t(this.isl.edge ? 'nightIce' : 'night'));
           if (this.clue) radio(t(tellOnce('clueFirst') ? 'clueArriveFirst' : 'clueArrive')); });   // Hinweis auf den Endling: Scanner meldet ihn
         // Wetter-Boni der Crew beim Ankommen: Skink bei Sonne, Wetterfest bei Regen oder Nebel
         if (this.tank) {
           const b = exp.boni, sunny = this.wid === 'sun' || this.wid === 'changeable';
           if (sunny && b.sun) this.time.delayedCall(1200, () => this.addEnergy(this.girl, b.sun, 'sun'));
-          if ((this.wid === 'rain' || this.wid === 'fog') && b.weatherPlus) this.time.delayedCall(1200, () => this.addEnergy(this.girl, b.weatherPlus, 'weather'));
+          if ((this.wid === 'rain' || this.wid === 'fog' || this.wid === 'snow') && b.weatherPlus) this.time.delayedCall(1200, () => this.addEnergy(this.girl, b.weatherPlus, 'weather'));
+          // Wintervorrat (Pfeifhase): auf jeder (zweiten) Lichtung beim Ankommen Energie; exp.step + 1 ist diese Lichtung
+          if (b.hayN && !this.cfg.endling && (exp.step + 1) % b.hayEvery === 0) this.time.delayedCall(1700, () => this.addEnergy(this.girl, b.hayN, 'hay'));
         }
       }
     } else if (this.phase === 'close') {
@@ -1341,7 +1349,7 @@ export class ClearingScene extends Phaser.Scene {
     }
     if (moved > 0.05) {
       // auf Geröll knirscht jeder Schritt (der erste gleich), außer die Leise-Sohlen wirken
-      const ground = this.onScree(g.x, g.y);
+      const ground = this.snow ? 0 : this.onScree(g.x, g.y);   // Schneefall: Neuschnee deckt das Geröll zu, nichts knirscht
       if (ground && !this.isQuiet()) {
         this.groundKind = ground;
         g.crunch = (g.crunch ?? NOISE_STEP) + moved;
@@ -1879,7 +1887,7 @@ export class ClearingScene extends Phaser.Scene {
   // ---------- Krach ----------
   // Knirschen: sichtbarer Krach an den Füßen (Steinchen, Striche, Ring bis zur Hörweite), Tiere in Hörweite schrecken auf
   makeNoise(x, y, why = 'ground', r = NOISE_R) {
-    if (this.weather.rain) r *= RAIN_NOISE;   // Regen übertönt den Krach
+    if (this.weather.rain || this.weather.snow) r *= RAIN_NOISE;   // Regen übertönt den Krach, Schneefall dämpft ihn
     this.noises = [{ x, y, t: 0 }];   // immer nur die Kritzel des letzten Schritts
     let scared = false;
     for (const a of this.animals) {
@@ -2616,6 +2624,7 @@ export class ClearingScene extends Phaser.Scene {
     if (!this.cloudDrawn) this.drawCloudShade();
     this.cloudShade.setAlpha(w.k).setVisible(w.k > 0.01).setX((w.sun ? 1 : -1) * (1 - w.k) * 260);
     if (this.rain) this.rain.update(dt);
+    if (this.snow) { this.snow.update(dt); return; }   // Schneefall: kein Sonnenflimmern
     if (this.fog) { this.cloudVeil.setAlpha(0); this.cloudShade.setVisible(false); this.fog.update(dt); }   // Nebel ist hell, keine Wolkenschatten
     if (this.nightFx) { this.nightFx.update(dt); return; }   // nachts kein Sonnenflimmern
     this.drawSun(dt);
