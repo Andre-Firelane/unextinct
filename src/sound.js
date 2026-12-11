@@ -5,17 +5,18 @@
 
 export const VOL = {
   step: 0.24, ui: 0.5, pop: 0.45, radio: 0.28, dodo: 0.55, lift: 0.35, ark: 0.5,
-  tortoise: 0.5, rail: 0.85, bat: 0.85, ebird: 0.6, lemur: 0.2, parrot: 0.4, hippo: 0.55, mammoth: 0.6,
+  tortoise: 0.5, rail: 0.85, auk: 0.5, rhino: 0.55, deer: 0.5, splash: 0.45, line: 0.4, door: 0.4, success: 0.45, bat: 0.85, ebird: 0.6, lemur: 0.2, parrot: 0.4, hippo: 0.55, mammoth: 0.6,
   dig: 0.45, ping: 0.35, warp: 0.45,
   amb_birds: 0.22, amb_rain: 0.32, amb_ark: 0.32, amb_wind: 0.26,
+  amb_ice: 0.3, amb_night: 0.3, amb_river: 0.22, amb_reef: 0.3, amb_cannon: 0.18,
   music_treetops: 0.13, music_refuge: 0.17, music_iceage: 0.15,
 };
 // Grundverstimmung je Ton in Cent (Lemur: tiefer, Andre: zu hoch)
 export const PITCH = { lemur: -400 };
-// Ruf je Tierart (Skink hat keinen)
-export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird', mammoth: 'mammoth', rhino: 'hippo', auk: 'rail' };
-// Ruf tiefer (Cent) je Art: das Wollnashorn hat noch keinen eigenen Ton und schnaubt wie ein tiefes Flusspferd
-export const CALL_DETUNE = { rhino: -500, auk: -300 };
+// Ruf je Tierart (der Skink zischt wie die Schildkröte, nur höher: CALL_DETUNE)
+export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', skink: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird', mammoth: 'mammoth', rhino: 'rhino', auk: 'auk', deer: 'deer', smilodon: 'rhino' };   // Katze: vorerst das Schnauben des Nashorns, höher (eigener Ton fehlt)
+// Ruf höher oder tiefer (Cent) je Art, wenn sie den Ton einer anderen Art leiht
+export const CALL_DETUNE = { skink: 400, smilodon: 700 };
 const BIG = /^(amb_|ark|lift|music_)/;     // erst nach dem Start nachladen
 
 let names = [];

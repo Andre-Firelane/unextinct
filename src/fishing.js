@@ -12,6 +12,7 @@
 // Je Schatten nur ein Fang (Andre, 9. Dezember 2026), auch ein Schwarm; verpasst ist der Platz leer. Mitgenommene Fische
 // steigen in ihrer Blase langsam zur Arche hinauf (keine Kette mehr über Ivys Kopf).
 import { t as t2 } from './text.js';
+import { sfx } from './sound.js';
 
 export const REACH = 175;                // so weit wirft Ivy (Weltpixel, Abstand zum Schatten)
 export const BITE_T = 2.8;               // so lange zuckt die Pose, bevor der Fisch weg ist
@@ -148,7 +149,8 @@ export class Fishing {
   // E gedrückt: auswerfen oder (wenn es zuckt) einholen
   press() {
     const g = this.s.girl;
-    if (this.state === 'bite') { this.state = 'reel'; this.t = 0; this.bubbleFrom = { x: this.bob.x, y: this.bob.y }; return true; }
+    if (this.state === 'bite') { this.state = 'reel'; this.t = 0; sfx('splash_big', { vol: 0.7, detune: (Math.random() - 0.5) * 200 }); sfx('line_reel', { group: 'line' });   // Fisch hängt: großer Platscher, Rolle rattert
+      this.bubbleFrom = { x: this.bob.x, y: this.bob.y }; return true; }
     if (this.state) return false;
     const sh = this.near(g);
     if (!sh) return false;
@@ -159,6 +161,7 @@ export class Fishing {
     this.sh = sh;
     this.bob = { x: bx, y: by, from: this.tip() };
     this.state = 'cast'; this.t = 0;
+    sfx('line_cast', { group: 'line' });
     g.back = by < g.y - 4; g.mirror = g.back ? bx > g.x : bx < g.x;
     return true;
   }
@@ -234,10 +237,11 @@ export class Fishing {
     }
     // Ablauf
     if (this.state) this.t += dt;
-    if (this.state === 'cast' && this.t >= CAST_T) { this.state = 'wait'; this.t = 0; this.waitFor = rnd(...WAIT); }
+    // Platscher (Töne aus dem Zoo-Spiel): Pose fällt ins Wasser (klein, hell), Biss, Fisch entwischt
+    if (this.state === 'cast' && this.t >= CAST_T) { this.state = 'wait'; this.t = 0; this.waitFor = rnd(...WAIT); sfx('splash', { vol: 0.45, detune: 500 }); }
     else if (this.state === 'wait' && this.t >= this.waitFor && Math.hypot(this.sh.x - this.bob.x, this.sh.y - this.bob.y) < 6) {
-      this.state = 'bite'; this.t = 0;
-    } else if (this.state === 'bite' && this.t >= BITE_T) { this.lose(); this.state = 'miss'; this.t = 0; }
+      this.state = 'bite'; this.t = 0; sfx('splash', { vol: 0.8 });
+    } else if (this.state === 'bite' && this.t >= BITE_T) { this.lose(); this.state = 'miss'; this.t = 0; sfx('splash', { vol: 0.5, detune: 300 }); }
     else if (this.state === 'miss' && this.t >= 0.4) { this.state = null; this.sh = null; this.bob = null; }
     else if (this.state === 'reel' && this.t >= REEL_T) this.land();
     else if (this.state === 'show' && this.t >= SHOW_T) this.finish();
@@ -276,6 +280,7 @@ export class Fishing {
       return;
     }
     this.state = 'show'; this.t = 0;
+    if (this.cur.kept) sfx('success_1', { group: 'success' });   // seltener Fisch, der zur Arche fliegt
     if (this.s.onFish) this.s.onFish(this.cur);
   }
   // häufig: Blase platzt am Ufer, der Fisch springt zurück; selten: Blase steigt zur Arche hinauf
@@ -283,7 +288,7 @@ export class Fishing {
     const c = this.cur, k = keeps(c.id), g = this.s.girl;
     this.caught.push({ ...c });
     if (k) this.kept.push({ ...c, x: g.x, y: g.y - 104 * this.CS, gx: g.x, gy: g.y, t: 0, ph: 0, v: 0, r: 11 });   // von dort, wo Ivy sie hochhielt
-    else this.pops = { x: this.bob.x, y: this.bob.y, t: 0, id: c.id };
+    else { this.pops = { x: this.bob.x, y: this.bob.y, t: 0, id: c.id }; sfx('splash', { vol: 0.6, detune: 200 }); }   // springt zurück ins Wasser
     this.state = null; this.sh = null; this.bob = null; this.cur = null;
   }
 

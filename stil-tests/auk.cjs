@@ -78,7 +78,7 @@ function pose(o = {}) {
   const step = o.walk !== undefined ? Math.sin(o.walk * Math.PI * 2) : 0;
   let s = '';
   if (!o.swim) {
-    s += `<ellipse cx="2" cy="0" rx="${f(W * 1.1)}" ry="3" fill="#2C3A44" opacity="0.16"/>`;
+    if (!o.noShadow) s += `<ellipse cx="2" cy="0" rx="${f(W * 1.1)}" ry="3" fill="#2C3A44" opacity="0.16"/>`;
     s += foot(5, 0, v.foot, Math.max(0, step) * 4) + foot(-1, 0.6, v.foot, Math.max(0, -step) * 4);
   }
   // Rumpf: aufrechte Tropfenform um den Fuß, Brust links weiß
@@ -139,9 +139,12 @@ const joy = (p) => { const h = Math.abs(Math.sin(p * TAU * 2));
 const shake = (p) => pose({ headRot: Math.sin(p * TAU * 3) * 24 * bump(p, 0, 1), tilt: Math.sin(p * TAU * 3) * 3, headDy: 1, flap: 6 });
 // rufen (beim Aufnehmen): Kopf hoch, Schnabel weit auf
 const call = (p) => pose({ headRot: 22 * bump(p, 0, 1), open: 26 * bump(p, 0.1, 0.9), flap: 20 * bump(p, 0.2, 0.8), headDy: -2 });
+// tauchen (Alk-Halle, hinter dem Unterwasserfenster): ganz unter Wasser, waagerecht, Flügel rudern kräftig (wie ein Pinguin),
+// leicht auf und ab. Fußpunkt (0,0) = Körpermitte, damit das Spiel ihn frei im Wasser bewegen kann
+const dive = (p) => `<g transform="translate(4 ${f(-22 + Math.sin(p * TAU) * 1.5)}) rotate(${f(-84 + Math.sin(p * TAU) * 4)}) translate(0 24)">${pose({ noShadow: true, flap: 50 + 45 * Math.sin(p * TAU * 2), headRot: 80, walk: 0.25 })}</g>`;
 
 const CELL = { CW: 100, CH: 96, FX: 56, FY: 84 };
 const TRAVEL = 14;           // so weit kommt er mit einem Watschel-Zyklus (12 Bilder)
 const CELLS = { hop: { CW: 140, CH: 110, FX: 90, FY: 96 } };
 
-module.exports = { VARIANTS, VARIANT, RARE, LOOK, setLook, pose, head, idle, walk, hop, swim, beg, gulp, joy, shake, call, CELL, CELLS, TRAVEL };
+module.exports = { VARIANTS, VARIANT, RARE, LOOK, setLook, pose, head, idle, walk, hop, swim, beg, gulp, joy, shake, call, dive, CELL, CELLS, TRAVEL };

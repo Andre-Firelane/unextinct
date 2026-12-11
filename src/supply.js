@@ -19,7 +19,6 @@ export const BONI = {
   food: { icon: 'food', boost: true, tool: 'food', lv: [{ fruit: 5, smell: 1.35 }, { fruit: 7, smell: 1.6 }] },
   soles: { icon: 'soles', boost: true, tool: 'soles', lv: [{ on: 8, cd: 9 }, { on: 11, cd: 6 }] },   // Sekunden leise / laden
   robo: { icon: 'robo', boost: true, lv: [{ round: 8, charge: 18 }, { round: 11, charge: 12 }] },    // Pfeile / Aufladen
-  calm: { icon: 'bonusCalm', lv: [1.8, 2.6] },                                         // Tiere beruhigen sich so viel schneller
   lure: { icon: 'bonusLure', lv: [1, 2] },                                             // Köder: so viele Tiere mehr auf jeder folgenden Lichtung
   sparks: { icon: 'bonusSparks', lv: [3, 2] },                                         // Funkenfang: jedes n-te gerettete Tier +1 Zeitenergie
 };

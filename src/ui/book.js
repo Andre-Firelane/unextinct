@@ -7,7 +7,7 @@ import { coll, namedOf, BOOK_SPECIES, BOOK_TOOLS, TOOL_WORKS, ENDLINGS, SPECIES_
 import { CLUES } from '../clue.js';
 import { FISH, TIER_HEX, fishSvg } from '../fishing.js';
 import { ICONS } from './icons.js';
-import { sfx, ANIMAL_SOUND } from '../sound.js';
+import { sfx, ANIMAL_SOUND, CALL_DETUNE } from '../sound.js';
 
 const TABS = ['species', 'calls', 'endlings', 'fish'];
 const BLOCKERS = '.route, .biomes, .supply, .ref, .news, .confirm, .gmenu, #menu:not(.gone), #loading:not(.gone)';
@@ -91,7 +91,7 @@ function onDown(e) {
   const tb = e.target.closest('[data-tab]');
   if (tb) { e.preventDefault(); tab = +tb.dataset.tab; render(); return; }
   const play = e.target.closest('[data-call]');
-  if (play) { e.preventDefault(); sfx(ANIMAL_SOUND[play.dataset.call]); play.classList.remove('ping'); void play.offsetWidth; play.classList.add('ping'); return; }
+  if (play) { e.preventDefault(); sfx(ANIMAL_SOUND[play.dataset.call], { detune: CALL_DETUNE[play.dataset.call] || 0 }); play.classList.remove('ping'); void play.offsetWidth; play.classList.add('ping'); return; }
   if (e.target.closest('.bk-x') || !e.target.closest('.book-in')) { e.preventDefault(); closeBook(); }
 }
 

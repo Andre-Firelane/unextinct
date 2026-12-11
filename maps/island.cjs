@@ -163,10 +163,11 @@ function buildIsland(cfg) {
     const nearHigh = (tx, ty) => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (isHigh(tx + a, ty + b) || rampAt(tx + a, ty + b)) return true; return false; };
     const spot = cfg.lagoon({ ...ctx, rnd: r3, nearHigh });
     if (spot) {
-      const [cx, cy, r] = spot, tiles = [];
+      const [cx, cy, r, shape] = spot, tiles = [];
       const R = Math.ceil(r) + 2;
       for (let tx = cx - R; tx <= cx + R; tx++) for (let ty = cy - R; ty <= cy + R; ty++) {
         if (!isLand(tx, ty) || cd(tx, ty) < 3 || nearHigh(tx, ty)) continue;
+        if (shape) { if (shape(tx, ty)) tiles.push([tx, ty]); continue; }   // eigene Form vom Kartentyp (z. B. Treppenkante)
         // Uferwelle aus dem Rauschen; ohne Meer (cfg.edge) gröber, sonst reicht das Rauschraster nicht über die ganze Karte
         const wob = cfg.edge ? nz.small(tx * 0.9, ty * 0.9) : nz.small(tx * 2.1, ty * 2.1);
         if (Math.hypot(tx - cx, (ty - cy) * 1.15) + (wob - 0.5) * 1.6 < r) tiles.push([tx, ty]);
@@ -192,7 +193,9 @@ function buildIsland(cfg) {
   }
   const ld = (tx, ty) => (tx < 0 || ty < 0 || tx >= N || ty >= N ? 99 : lagoonD[idx(tx, ty)]);
   // Karten ohne Meer (cfg.edge): der Teich ist das einzige Wasser (zum Angeln); seine Kacheln gehören nicht zum Randgürtel
-  const isPond = (tx, ty) => !!cfg.edge && ((ld(tx, ty) === 0 && !isLand(tx, ty)) || isSea(tx, ty));   // Teich oder Meer
+  // Bach auf Karten ohne Meer (Schmelzwassertal): seine Kacheln sind auch Teich; tailW = sein Lauf in den Randgürtel hinein
+  const tailW = new Set();
+  const isPond = (tx, ty) => !!cfg.edge && ((ld(tx, ty) === 0 && !isLand(tx, ty)) || isSea(tx, ty) || (rd(tx, ty) === 0 && !isLand(tx, ty)) || tailW.has(tx * 1000 + ty));   // Teich, Bach oder Meer
   Object.assign(ctx, { ld, lagoon, isSea });
 
   // ---- Fluss: ein Band aus Wasser vom Kartentyp (Kacheln, Brücken, Becken). Wie die Lagune wird es zu Wasser (nicht
@@ -215,6 +218,9 @@ function buildIsland(cfg) {
         const x = tx + a, y = ty + b;
         if (isLand(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([u, v]) => !isLand(x + u, y + v)).length >= 3) { land[idx(x, y)] = 0; tiles.push([x, y]); }
       }
+      // Lauf jenseits des Landes (nur ohne Meer): Wasser im Randgürtel, der Bach kommt aus dem Nebel
+      const tail = cfg.edge ? res.tiles.filter(([tx, ty]) => !isLand(tx, ty) && !(ld(tx, ty) === 0) && !tiles.some(([a, b]) => a === tx && b === ty)) : [];
+      for (const [tx, ty] of tail) tailW.add(tx * 1000 + ty);
       const crossTiles = res.crossings.flatMap((c) => c.tiles);
       for (const [tx, ty] of crossTiles) { land[idx(tx, ty)] = 1; crossT[idx(tx, ty)] = 1; }
       const q = [...tiles, ...crossTiles].map(([tx, ty]) => { riverD[idx(tx, ty)] = 0; return [tx, ty]; });
@@ -227,7 +233,7 @@ function buildIsland(cfg) {
         }
       }
       const pc = iso(res.pool[0], res.pool[1]);
-      river = { tiles, source: res.source, crossings: res.crossings, crossTiles, path: res.path, widths: res.widths, pool: { tx: res.pool[0], ty: res.pool[1], x: pc.x, y: pc.y }, meadow: res.meadow };
+      river = { tiles, tail, source: res.source, crossings: res.crossings, crossTiles, path: res.path, widths: res.widths, pool: { tx: res.pool[0], ty: res.pool[1], x: pc.x, y: pc.y }, meadow: res.meadow };
     }
   }
   const rd = (tx, ty) => (tx < 0 || ty < 0 || tx >= N || ty >= N ? 99 : riverD[idx(tx, ty)]);   // Abstand zum Fluss in Kacheln (Brücke = 0)
@@ -262,7 +268,7 @@ function buildIsland(cfg) {
   const outD = new Array(EN * EN).fill(99);
   if (cfg.edge) {
     const q = [];
-    for (let tx = -EB; tx < N + EB; tx++) for (let ty = -EB; ty < N + EB; ty++) if (isLand(tx, ty) || (isPond(tx, ty) && !isSea(tx, ty))) { outD[(tx + EB) * EN + ty + EB] = 0; q.push([tx, ty]); }   // Meer zählt nicht: Nebel nach Abstand zum Land
+    for (let tx = -EB; tx < N + EB; tx++) for (let ty = -EB; ty < N + EB; ty++) if (isLand(tx, ty) || (isPond(tx, ty) && !isSea(tx, ty) && !tailW.has(tx * 1000 + ty))) { outD[(tx + EB) * EN + ty + EB] = 0; q.push([tx, ty]); }   // Meer zählt nicht: Nebel nach Abstand zum Land
     while (q.length) {
       const [x, y] = q.shift(), d = outD[(x + EB) * EN + y + EB];
       for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
@@ -278,7 +284,7 @@ function buildIsland(cfg) {
     }
   }
   const od = (tx, ty) => (tx < -EB || ty < -EB || tx >= N + EB || ty >= N + EB ? 99 : outD[(tx + EB) * EN + ty + EB]);
-  ctx.od = od;
+  ctx.od = od; ctx.isPond = isPond;
   for (let s = 0; s < 2 * N; s++) for (let tx = 0; tx < N; tx++) {
     const ty = s - tx;
     if (ty < 0 || ty >= N || !isLand(tx, ty)) continue;
@@ -546,7 +552,7 @@ function buildIsland(cfg) {
       const a = W(...river.path[i - 1]), b = W(...river.path[i]);
       arc.push(arc[i - 1] + Math.hypot(b.x - a.x, b.y - a.y));
     }
-    flow = [...river.tiles.map((t) => [...t, 0]), ...river.crossTiles.map((t) => [...t, 1])].map(([tx, ty, u]) => {
+    flow = [...river.tiles.map((t) => [...t, 0]), ...river.tail.map((t) => [...t, 0]), ...river.crossTiles.map((t) => [...t, 1])].map(([tx, ty, u]) => {
       let bi = 0, bd = 1e9;
       river.path.forEach(([px, py], i) => { const d = (px - tx) ** 2 + (py - ty) ** 2; if (d < bd) { bd = d; bi = i; } });
       const L = river.path.length, a = river.path[Math.max(0, bi - 2)], b = river.path[Math.min(L - 1, bi + 2)];
@@ -585,7 +591,7 @@ function buildIsland(cfg) {
 
   // Schnee je Kachel (cfg.snowTops: Farbindizes, die Schnee sind): dort hinterlässt Ivy Fußstapfen (src/scenes/ClearingScene.js)
   const snow = cfg.snowTops ? land.map((v, i) => (v === 1 && cfg.snowTops.includes(colOf(Math.floor(i / N), i % N)) ? 1 : 0)) : null;
-  return { snow, fog, fogColor: cfg.edge ? cfg.edge.fog : null, fogBlur: cfg.edge ? cfg.edge.blur || 12 : 0, lagoon: lagoon && { x: lagoon.x, y: lagoon.y, tiles: lagoon.tiles.length }, pond: cfg.edge && (lagoon || cfg.sea) ? [...(lagoon ? lagoon.tiles.filter(([a, b]) => !isLand(a, b)) : []), ...seaTiles] : null, sea: cfg.sea ? 1 : 0, flow, N, land, height, lava, scree, tall, patches: patches.map((p) => ({ id: p.id, x: p.x, y: p.y, n: p.tiles.length })), tallColor: cfg.tallColor || 'green', E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
+  return { snow, fog, fogColor: cfg.edge ? cfg.edge.fog : null, fogBlur: cfg.edge ? cfg.edge.blur || 12 : 0, lagoon: lagoon && { x: lagoon.x, y: lagoon.y, tiles: lagoon.tiles.length }, pond: cfg.edge && (lagoon || cfg.sea || river) ? [...(lagoon ? lagoon.tiles.filter(([a, b]) => !isLand(a, b)) : []), ...seaTiles, ...(river ? [...river.tiles, ...river.tail] : [])] : null, sea: cfg.sea ? 1 : 0, flow, N, land, height, lava, scree, tall, patches: patches.map((p) => ({ id: p.id, x: p.x, y: p.y, n: p.tiles.length })), tallColor: cfg.tallColor || 'green', E, highTiles, rampTiles, pieces, props, lift, spots, bounds, palette: P,
     landCount: land.filter(Boolean).length, plateaus: plateaus.map((p) => p.tiles.length) };
 }
 

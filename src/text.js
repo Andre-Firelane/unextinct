@@ -36,6 +36,7 @@ const T = {
   endlingGive: { en: ["He's giving you his egg!", "He stays here, the last of his kind. Let's take it home."], de: ['Er gibt dir sein Ei!', 'Er selbst bleibt hier, der Letzte seiner Art. Bringen wir es nach Hause.'] },
   endlingTag: { en: 'Endling', de: 'Endling' },
   // Schlüpf-Event (plan.md 7.0): beim allerersten Ei holt ein Forscher Ivy; später funkt nur Prof. Noah
+  noahFilm: { en: "Ivy, we can save these animals! Isn't that fantastic?", de: 'Ivy, wir können diese Tiere retten! Ist das nicht fantastisch?' },
   hatchCall: { en: 'Come quick, Ivy! You have to see this!', de: 'Kommen Sie schnell, Ivy! Das müssen Sie sehen!' },
   ebReady: { en: (n) => [n > 1 ? 'The elephant bird eggs are wobbling!' : 'The elephant bird egg is wobbling!', 'Hurry to the nest in the valley.'],
     de: (n) => [n > 1 ? 'Die Elefantenvogel-Eier wackeln!' : 'Das Elefantenvogel-Ei wackelt!', 'Schnell, zum Nest im Tal.'] },
@@ -57,6 +58,10 @@ const T = {
   introCoast: {
     en: ['A rocky coast in the Ice Age, Ivy!', 'Great auks nest on these rocks. They are shy on land, but they love fish.'],
     de: ['Eine Felsküste in der Eiszeit, Ivy!', 'Auf diesen Felsen brüten Riesenalke. An Land sind sie scheu, aber Fisch lieben sie.'],
+  },
+  introValley: {
+    en: ['A meltwater valley, Ivy! Everything is green here.', 'Listen! Somewhere a giant deer is bellowing.'],
+    de: ['Ein Schmelzwassertal, Ivy! Hier ist alles grün.', 'Hör mal! Irgendwo röhrt ein Riesenhirsch.'],
   },
   introGrassland: {
     en: ['Rodrigues, Ivy! Tall grass as far as the eye can see.', 'Dodos, tortoises, flying foxes and two red rails live here. Watch the grass!'],
@@ -278,6 +283,70 @@ const T = {
     en: ['The mammoths trumpeted and the rhino broke free.', 'Better lure it away from the herd.'],
     de: ['Die Mammuts haben trompetet, das Nashorn ist wieder frei.', 'Lock es lieber weg von der Herde.'],
   },
+  deerIntro: {
+    en: ['A giant deer! Look at those antlers.', 'It is shy. Move only while it bellows, stand still when it is quiet.'],
+    de: ['Ein Riesenhirsch! Schau dir das Geweih an.', 'Er ist scheu. Beweg dich nur, während er röhrt. Ist er still, bleib stehen.'],
+  },
+  deerBellow: {
+    en: ['Now! While it bellows it does not see you.', 'Get close and record it before it stops.'],
+    de: ['Jetzt! Während er röhrt, sieht er dich nicht.', 'Geh nah ran und nimm ihn auf, bevor er aufhört.'],
+  },
+  deerAlarm: {
+    en: ['It saw you move!', 'Stand still until it calms down. If you move now, it runs off.'],
+    de: ['Er hat dich gesehen!', 'Bleib stehen, bis er sich beruhigt. Wenn du dich jetzt bewegst, läuft er weg.'],
+  },
+  deerFled: {
+    en: ['It ran off. Wait for the next bellow.'],
+    de: ['Er ist weggelaufen. Warte auf das nächste Röhren.'],
+  },
+  deerStuck: {
+    en: ['Its antlers are caught in the willows!', 'Quick, record it now.'],
+    de: ['Sein Geweih hat sich in den Weiden verfangen!', 'Schnell, nimm ihn jetzt auf.'],
+  },
+  firstDeer: {
+    en: ['Got it! A giant deer!', 'Its antlers were wider than a car. It grew new ones every year.'],
+    de: ['Geschafft! Ein Riesenhirsch!', 'Sein Geweih war breiter als ein Auto. Jedes Jahr wuchs ihm ein neues.'],
+  },
+  firstDeerMore: {
+    en: ['Got it! A giant deer!', 'Its call is recorded. For the next one, walk into it while it bellows.'],
+    de: ['Geschafft! Ein Riesenhirsch!', 'Sein Ruf ist gespeichert. Beim nächsten lauf hin, während er röhrt.'],
+  },
+  smiIntro: {
+    en: ['A sabre-toothed cat! It is dozing on that rock.', 'Wait until it goes hunting and lies in wait. Then sneak up from behind.'],
+    de: ['Eine Säbelzahnkatze! Sie döst auf dem Felsen.', 'Warte, bis sie jagt und lauert. Dann schleich dich von hinten an.'],
+  },
+  smiLurk: {
+    en: ['It is lying in wait!', 'Now it only looks ahead. Come from behind.'],
+    de: ['Sie lauert!', 'Jetzt schaut sie nur nach vorn. Komm von hinten.'],
+  },
+  smiEar: {
+    en: ['Its ear turned! It hears your steps.', 'Stand still, or use the quiet soles.'],
+    de: ['Ihr Ohr dreht sich! Sie hört deine Schritte.', 'Bleib stehen oder nimm die Leise-Sohlen.'],
+  },
+  smiHiss: {
+    en: ['It spotted you!', 'Stand still until it calms down. If you come closer, it runs off.'],
+    de: ['Sie hat dich bemerkt!', 'Bleib stehen, bis sie sich beruhigt. Kommst du näher, läuft sie weg.'],
+  },
+  smiPounce: {
+    en: ['Too late, it pounced!', 'It will try again somewhere else.'],
+    de: ['Zu spät, sie ist gesprungen!', 'Gleich versucht sie es woanders.'],
+  },
+  smiFled: {
+    en: ['It ran off to another rock.'],
+    de: ['Sie ist zu einem anderen Felsen gelaufen.'],
+  },
+  smiLine: {
+    en: ['The other animals smell the cat behind you!', 'Maybe catch it last next time.'],
+    de: ['Die anderen Tiere wittern die Katze hinter dir!', 'Hol sie nächstes Mal lieber zuletzt.'],
+  },
+  firstSmilodon: {
+    en: ['Got it! A sabre-toothed cat!', 'Its fangs were as long as your hand. It hunted big animals.'],
+    de: ['Geschafft! Eine Säbelzahnkatze!', 'Ihre Säbelzähne waren so lang wie deine Hand. Sie jagte große Tiere.'],
+  },
+  firstSmilodonMore: {
+    en: ['Got it! A sabre-toothed cat!', 'Its call is recorded. For the next one, walk into it while it lies in wait.'],
+    de: ['Geschafft! Eine Säbelzahnkatze!', 'Ihr Ruf ist gespeichert. Beim nächsten lauf hin, während sie lauert.'],
+  },
   firstRhino: {
     en: ['Got it! A woolly rhino!', 'Woolly rhinos used their horn to sweep snow off the grass.'],
     de: ['Geschafft! Ein Wollnashorn!', 'Wollnashörner schoben mit dem Horn den Schnee vom Gras.'],
@@ -398,6 +467,8 @@ const T = {
   name_mammoth: { en: 'Woolly mammoth', de: 'Wollhaarmammut' },
   name_rhino: { en: 'Woolly rhino', de: 'Wollnashorn' },
   name_auk: { en: 'Great auk', de: 'Riesenalk' },
+  name_deer: { en: 'Giant deer', de: 'Riesenhirsch' },
+  name_smilodon: { en: 'Sabre-toothed cat', de: 'Säbelzahnkatze' },
   name_parrot: { en: 'Broad-billed parrot', de: 'Breitschnabelpapagei' },
   name_elephantbird: { en: 'Elephant bird', de: 'Elefantenvogel' },
   name_ebchick: { en: 'Elephant bird chick', de: 'Elefantenvogel-Küken' },
@@ -433,6 +504,8 @@ const T = {
   fact_parrot: { en: 'Its huge beak cracked the hardest nuts. It probably flew only badly.', de: 'Sein riesiger Schnabel knackte die härtesten Nüsse. Fliegen konnte er wohl nur schlecht.' },
   fact_flyingfox: { en: 'Slept by day in hollow trees, in big groups. At night it flew out for fruit and flowers.', de: 'Schlief tagsüber in hohlen Bäumen, in großen Gruppen. Nachts flog er zu Früchten und Blüten.' },
   fact_lemur: { en: 'Some giant lemurs on Madagascar were as big as a gorilla. They ate leaves high up in the trees.', de: 'Manche Riesenlemuren auf Madagaskar waren so groß wie ein Gorilla. Sie fraßen Blätter hoch in den Bäumen.' },
+  fact_smilodon: { en: 'Smilodon was as heavy as a lion, with fangs up to 28 centimetres long. It could open its mouth extremely wide.', de: 'Smilodon war so schwer wie ein Löwe, mit Säbelzähnen bis 28 Zentimeter lang. Es konnte sein Maul extrem weit öffnen.' },
+  fact_deer: { en: 'The largest deer that ever lived, also called the Irish elk. Its antlers spanned up to 3.6 metres.', de: 'Der größte Hirsch, der je lebte, auch Irischer Elch genannt. Sein Geweih maß bis zu 3,6 Meter.' },
   fact_auk: { en: 'A flightless seabird of the North Atlantic, the original "penguin". The last pair was seen in 1844.', de: 'Ein flugunfähiger Seevogel des Nordatlantiks, der ursprüngliche „Pinguin“. Das letzte Paar wurde 1844 gesehen.' },
   fact_rhino: { en: 'A shaggy rhino of the cold steppes. Its long front horn was flattened from sweeping snow.', de: 'Ein zotteliges Nashorn der kalten Steppen. Sein langes Vorderhorn war vom Schneeschieben flach geschliffen.' },
   fact_mammoth: { en: 'Roamed the cold steppes in herds. The last ones lived on Wrangel Island until about 4,000 years ago.', de: 'Zog in Herden über die kalten Steppen. Die letzten lebten bis vor etwa 4000 Jahren auf der Wrangelinsel.' },
@@ -648,6 +721,7 @@ const T = {
   room_observe: { en: 'Habitat', de: 'Habitat' },
   room_aquarium: { en: 'Aquarium', de: 'Aquarium' },
   room_snow: { en: 'Snow pen', de: 'Schneegehege' },
+  room_aukhall: { en: 'Auk hall', de: 'Alk-Halle' },
   actFishBook: { en: 'Fish book', de: 'Fischbuch' },
   // Namen über den Leuten, die man ansprechen kann (Q: Arbeitsname, noch offen)
   npcEZ: { en: 'Prof. Noah', de: 'Prof. Noah' },
@@ -778,6 +852,7 @@ const T = {
   pen_clearing: { en: 'Clearing', de: 'Lichtung' },
   pen_hippos: { en: 'Hippo pond', de: 'Flusspferd-Teich' },
   pen_snow: { en: 'Snow pen', de: 'Schneegehege' },
+  pen_auks: { en: 'Auk hall', de: 'Alk-Halle' },
   pen_giants: { en: 'Elephant bird meadow', de: 'Elefantenvogel-Wiese' },
   pen_forest: { en: 'Forest', de: 'Wald' },
   pen_bats: { en: 'Bat cave', de: 'Flughund-Höhle' },
@@ -824,6 +899,10 @@ const T = {
   ins_hippo_feed: { en: 'Pygmy hippos like water plants best.', de: 'Zwergflusspferde mögen Wasserpflanzen am liebsten.' },
   ins_rhino_pet: { en: 'Rhinos love a scratch behind the ears.', de: 'Nashörner mögen es, hinter den Ohren gekrault zu werden.' },
   ins_rhino_feed: { en: 'Woolly rhinos munch low grass and herbs.', de: 'Wollnashörner rupfen niedriges Gras und Kräuter.' },
+  ins_deer_pet: { en: 'Giant deer like a scratch on the neck, under the dark hair.', de: 'Riesenhirsche mögen es, am Hals unter dem dunklen Haar gekrault zu werden.' },
+  ins_deer_feed: { en: 'Giant deer nibble willow leaves and fresh herbs.', de: 'Riesenhirsche zupfen Weidenblätter und frische Kräuter.' },
+  ins_smilodon_pet: { en: 'Sabre-toothed cats purr when you scratch their cheeks.', de: 'Säbelzahnkatzen schnurren, wenn du ihnen die Wangen kraulst.' },
+  ins_smilodon_feed: { en: 'Sabre-toothed cats get meat from the keeper, never from your hand.', de: 'Säbelzahnkatzen bekommen Fleisch von der Pflegerin, nie aus der Hand.' },
   ins_auk_pet: { en: 'Great auks like a gentle stroke on the back.', de: 'Riesenalke mögen es, sanft über den Rücken gestreichelt zu werden.' },
   ins_auk_feed: { en: 'Great auks swallow fish whole, head first.', de: 'Riesenalke schlucken Fische im Ganzen, mit dem Kopf zuerst.' },
   ins_mammoth_pet: { en: 'Mammoths love having their woolly hair brushed.', de: 'Mammuts lassen sich gern das zottelige Fell bürsten.' },
@@ -843,6 +922,8 @@ const T = {
   ins_ebchick_play: { en: 'Elephant bird chicks chase anything that rolls.', de: 'Elefantenvogel-Küken jagen allem nach, was rollt.' },
   ins_hippo_play: { en: 'Pygmy hippos fetch balls from the water.', de: 'Zwergflusspferde holen Bälle aus dem Wasser.' },
   ins_rhino_play: { en: 'Rhinos chase rolling snowballs.', de: 'Nashörner jagen rollenden Schneebällen nach.' },
+  ins_smilodon_play: { en: 'Sabre-toothed cats love to stalk and pounce.', de: 'Säbelzahnkatzen lieben es, sich anzuschleichen und zu springen.' },
+  ins_deer_play: { en: 'Giant deer answer when you call.', de: 'Riesenhirsche röhren zurück, wenn du rufst.' },
   ins_auk_play: { en: 'Great auks call back when you call.', de: 'Riesenalke rufen zurück, wenn du rufst.' },
   ins_mammoth_play: { en: 'Mammoths trumpet back when you call.', de: 'Mammuts trompeten zurück, wenn du rufst.' },
   ins_parrot_play: { en: 'Parrots learn your tunes.', de: 'Papageien lernen deine Melodien.' },
@@ -923,6 +1004,11 @@ const T = {
   sb_mammoth: { en: 'Trampled path:', de: 'Trampelpfad:' },
   sb_rhino: { en: 'Breakthrough:', de: 'Durchbruch:' },
   sb_auk: { en: 'Fish haul:', de: 'Fischzug:' },
+  sb_deer: { en: 'Calm pulse:', de: 'Ruhepuls:' },
+  sbText_deer: { en: (v) => `alarm rings run out ×${v} faster`, de: (v) => `Alarm-Ringe laufen ×${String(v).replace('.', ',')} schneller ab` },
+  sb_smilodon: { en: 'Prey eye:', de: 'Beuteblick:' },
+  sbText_smilodon: { en: (v) => `swap 1 card at ${v.every > 1 ? 'every 2nd' : 'every'} railing${v.keep ? ', new one at least as rare' : ''}`, de: (v) => `an ${v.every > 1 ? 'jeder zweiten' : 'jeder'} Reling 1 Karte tauschen${v.keep ? ', neue mindestens so selten' : ''}` },
+  swapBtn: { en: 'Swap', de: 'Tauschen' },
   sbText_auk: { en: (v) => `first ${v} fish per clearing +1 each`, de: (v) => `die ersten ${v} Fische je Lichtung je +1` },
   sbText_rhino: { en: (v) => `ice age clearing complete +${v}`, de: (v) => `Eiszeit-Lichtung komplett +${v}` },
   sbText_mammoth: { en: (v) => `jump to ice age clearings −${v}`, de: (v) => `Sprung zu Eiszeit-Lichtungen −${v}` },
@@ -933,6 +1019,9 @@ const T = {
   sumRiver: { en: (v) => `River jumps −${v}`, de: (v) => `Fluss-Sprünge −${v}` },
   sumIceComplete: { en: (v) => `Ice age clearing complete +${v}`, de: (v) => `Eiszeit-Lichtung komplett +${v}` },
   sumIce: { en: (v) => `Ice age jumps −${v}`, de: (v) => `Eiszeit-Sprünge −${v}` },
+  sumCalm: { en: (v) => `Alarm rings ×${v} faster`, de: (v) => `Alarm-Ringe ×${String(v).replace('.', ',')} schneller` },
+  sumSwap: { en: (e) => (e > 1 ? 'Swap 1 card at every 2nd railing' : 'Swap 1 card at every railing'), de: (e) => (e > 1 ? 'An jeder zweiten Reling 1 Karte tauschen' : 'An jeder Reling 1 Karte tauschen') },
+  sumFish: { en: (v) => `First ${v} fish per clearing +1 each`, de: (v) => `Die ersten ${v} Fische je Lichtung je +1` },
   tr_amberNose: { en: 'Amber nose', de: 'Bernsteinnase' },
   trText_amberNose: { en: (v) => `amber +${v.all}${v.big ? `, big +${v.all + v.big}` : ''}`, de: (v) => `Bernstein +${v.all}${v.big ? `, großer +${v.all + v.big}` : ''}` },
   tr_insectLuck: { en: 'Lucky find', de: 'Glückspilz' },
@@ -977,7 +1066,6 @@ const T = {
   bonus_soles: { en: 'Quiet Soles Boost', de: 'Leise-Sohlen-Boost' },
   bonus_robo: { en: 'Parrot Boost', de: 'Papagei-Boost' },
   bonus_dog: { en: 'Dog Boost', de: 'Hunde-Boost' },
-  bonus_calm: { en: 'Calm Pulse', de: 'Ruhepuls' },
   bonus_lure: { en: 'Bait', de: 'Köder' },
   bonus_sparks: { en: 'Spark Catch', de: 'Funkenfang' },
   bonusText_swift: {
@@ -1004,10 +1092,6 @@ const T = {
     en: (v) => `Sniffs for ${v.round} s, ready again after ${v.charge} s.`,
     de: (v) => `Spürnase ${v.round} s lang, nach ${v.charge} s wieder bereit.`,
   },
-  bonusText_calm: {
-    en: (v, lv) => (lv > 1 ? 'Startled animals calm down much faster.' : 'Startled animals calm down faster.'),
-    de: (v, lv) => (lv > 1 ? 'Erschreckte Tiere beruhigen sich viel schneller.' : 'Erschreckte Tiere beruhigen sich schneller.'),
-  },
   bonusText_lure: {
     en: (n) => (n > 1 ? 'From the next clearing on: 2 more animals on each one.' : 'From the next clearing on: 1 more animal on each one.'),
     de: (n) => (n > 1 ? 'Ab der nächsten Lichtung: auf jeder 2 Tiere mehr.' : 'Ab der nächsten Lichtung: auf jeder 1 Tier mehr.'),
@@ -1020,10 +1104,10 @@ const T = {
 const PLURAL = {
   en: { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
     flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'], mammoth: ['woolly mammoth', 'woolly mammoths'], rhino: ['woolly rhino', 'woolly rhinos'],
-    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], auk: ['great auk', 'great auks'] },
+    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], auk: ['great auk', 'great auks'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'] },
   de: { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
     flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'], mammoth: ['Wollhaarmammut', 'Wollhaarmammuts'], rhino: ['Wollnashorn', 'Wollnashörner'],
-    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], auk: ['Riesenalk', 'Riesenalke'] },
+    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], auk: ['Riesenalk', 'Riesenalke'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'] },
 };
 function list(counts, names, and) {
   const parts = Object.entries(counts).map(([sp, n]) => `${n} ${names[sp][n === 1 ? 0 : 1]}`);

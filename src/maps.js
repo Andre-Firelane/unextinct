@@ -102,7 +102,7 @@ MAPS.steppe = {
   food: 'grass',                     // Futterbeutel mit Gras (plan.md 6d.1)
   tools: ['food', 'soles'],
   herd: true,                        // Tiere als Herde (src/herd.js), im Durchlauf so viele, wie die Karte zeigt
-  animals: (spots, md) => { const h = herdOf(spots, md); return [...h, ...rhinosOf(spots, md, 2, h[0])]; },
+  animals: (spots, md) => { const h = herdOf(spots, md); const o = [...h, ...rhinosOf(spots, md, 2, h[0])]; return [...o, ...catsOf(spots, md, 1, o)]; },
 };
 
 // Eiszeit, Felsküste (plan.md 6d.2, Look D Basalt): Meer an einer Seite, Basaltsäulen an der Wasserkante. Riesenalke auf
@@ -113,6 +113,46 @@ MAPS.coast = {
   tools: ['food', 'soles'],
   animals: (spots) => (spots.auk || []).slice(0, 3).map((p, i) => ({ sp: 'auk', x: p.x, y: p.y, mirror: i % 2 === 1 })),
 };
+
+// Eiszeit, Schmelzwassertal (plan.md 6d.8, Look B2): Bach aus dem Nebel durch einen eckigen See, Furten aus Steinplatten.
+// Eine Mammutherde und Riesenhirsche (src/deer.js), zum Testen ?map=valley.
+MAPS.valley = {
+  intro: 'introValley',
+  food: 'grass',
+  tools: ['food', 'soles'],
+  herd: true,
+  animals: (spots, md) => { const h = herdOf(spots, md); const o = [...h, ...deerOf(spots, md, 2, h[0])]; return [...o, ...catsOf(spots, md, 1, o)]; },
+};
+
+// Riesenhirsche: einzeln, weit weg von Plattform und Herde und voneinander (jeder hat sein eigenes Röhren)
+const DEER_LIFT = 260, DEER_HERD = 260;
+function deerOf(spots, md, n, herd) {
+  const list = (spots.deer || []).slice(), lift = (md && md.lift) || { x: 0, y: 0 };
+  const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const ok = list.filter((p) => d(p, lift) >= DEER_LIFT && (!herd || d(p, herd.herdC || herd) >= DEER_HERD));
+  const pool = (ok.length >= n ? ok : list).sort(() => Math.random() - 0.5), out = [];
+  for (const p of pool) if (out.length < n && out.every((q) => d(p, q) >= 300)) out.push(p);
+  for (const p of pool) if (out.length < n && !out.includes(p)) out.push(p);
+  return out.map((p, i) => ({ sp: 'deer', x: p.x, y: p.y, mirror: i % 2 === 1 }));
+}
+
+// Säbelzahnkatzen (src/smilodon.js): Findlinge (spots.catrock) weit weg von Plattform und allen anderen Tieren (Herde, Nashörner, Hirsche, andere Katzen),
+// damit die großen Tiere nicht gleich ineinanderlaufen; unter den Findlingen mit genug Abstand zufällig, sonst der entfernteste
+const CAT_LIFT = 300, CAT_FAR = 380;
+function catsOf(spots, md, n, others = []) {
+  const list = (spots.catrock || []).slice(), lift = (md && md.lift) || { x: 0, y: 0 };
+  const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const near = others.map((o) => o.herdC || o);
+  const out = [];
+  for (let i = 0; i < n && list.length; i++) {
+    const gap = (p) => Math.min(d(p, lift) * CAT_FAR / CAT_LIFT, ...near.map((o) => d(p, o)), Infinity);
+    const ok = list.filter((p) => gap(p) >= CAT_FAR);
+    const p = ok.length ? ok[Math.floor(Math.random() * ok.length)] : list.reduce((b, q) => (gap(q) > gap(b) ? q : b));
+    list.splice(list.indexOf(p), 1); near.push(p);
+    out.push({ sp: 'smilodon', x: p.x - 4, y: p.y + 3, rockAt: { x: p.x, y: p.y }, mirror: i % 2 === 1 });
+  }
+  return out;
+}
 
 // Mammutherde (src/herd.js): drei Mammuts um den Platz der Karte, der der Mitte am nächsten liegt (am Rand verschwänden sie
 // im Randgürtel), mindestens HERD_LIFT weg von der Plattform; das erste ist die Mutter (ihr Kalb legt die Szene selbst an)
@@ -146,11 +186,12 @@ export const HABITAT = {
   volcano: { tortoise: 3, skink: 3, flyingfox: 1, parrot: 2 },
   grassland: { dodo: 3, tortoise: 3, rail: 3, skink: 3, lemur: 1, flyingfox: 1 },
   river: { dodo: 3, rail: 3, hippo: 1, lemur: 1, parrot: 2, flyingfox: 1 },
-  steppe: { mammoth: 3, rhino: 2 },                        // Eiszeit: eine Herde (2–3 Mammuts) und Wollnashörner
+  steppe: { mammoth: 3, rhino: 2, smilodon: 2 },           // Eiszeit: eine Herde (2–3 Mammuts), Wollnashörner, Säbelzahnkatzen
   coast: { auk: 3 },                                       // Eiszeit, Felsküste: 2–3 Riesenalke
+  valley: { mammoth: 3, deer: 2, smilodon: 2 },            // Eiszeit, Schmelzwassertal: Herde, 1–2 Riesenhirsche, Säbelzahnkatzen
 };
 // Biom jedes Kartentyps (plan.md 6a): der Durchlauf bietet nur Karten des gewählten Bioms an
-export const MAP_BIOME = { steppe: 'iceage', coast: 'iceage' };
+export const MAP_BIOME = { steppe: 'iceage', coast: 'iceage', valley: 'iceage' };
 export const biomeOf = (map) => MAP_BIOME[map] || 'islands';
 
 // Tiere aus den Plätzen der Karte, je Art so viele wie in counts (Flughunde und Papageien kommen über bats/parrots)
@@ -163,6 +204,7 @@ const PLACE = {
   hippo: (p) => ({ x: p.x, y: p.y, meadow: p.meadow }),
   rhino: (p, i) => ({ x: p.x, y: p.y, mirror: i % 2 === 1 }),
   auk: (p, i) => ({ x: p.x, y: p.y, mirror: i % 2 === 1 }),
+  deer: (p, i) => ({ x: p.x, y: p.y, mirror: i % 2 === 1 }),
 };
 // mix: im Durchlauf zufällig aus dem Vorrat der Karte wählen (sonst die ersten, wie auf den Testkarten).
 // Die erste Art bekommt einen zufälligen Platz und die nächsten dazu (Dodos bleiben ein Grüppchen); jede weitere Art
@@ -201,7 +243,8 @@ export function clearingConfig(card) {
     weather: card.weather,
     animals: base.herd ? (spots, md) => {
       const h = card.counts.mammoth ? herdOf(spots, md, card.counts.mammoth) : [];
-      return [...h, ...rhinosOf(spots, md, card.counts.rhino || 0, h[0])];
+      const o = [...h, ...rhinosOf(spots, md, card.counts.rhino || 0, h[0]), ...deerOf(spots, md, card.counts.deer || 0, h[0])];
+      return [...o, ...catsOf(spots, md, card.counts.smilodon || 0, o)];
     } : (spots) => placeAnimals(spots, card.counts, true),
   };
 }

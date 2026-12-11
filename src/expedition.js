@@ -65,7 +65,7 @@ export const exp = {
 Object.defineProperty(exp, 'amber', { get: () => coll.amber, set: (v) => setAmber(v), enumerable: true });
 
 export function resetRun() {
-  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, clues: CLUES_START, toldEndCard: false, fish: [], ended: false });
+  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, swapStep: -1, clues: CLUES_START, toldEndCard: false, fish: [], ended: false });
   Object.assign(run, { boni: { ...TEST_BONI }, rerolls: REROLLS, drops: 0, sparkN: 0 });
 }
 
@@ -177,6 +177,28 @@ export function rollCards() {
   // alle Hinweise gefunden: die Endling-Karte liegt ab jetzt bei jeder Wahl dabei (plan.md 4.8, Schritt 8)
   if (exp.clues >= CLUE_MAX) cards.push(endlingCard());
   return cards;
+}
+
+// Beuteblick (Säbelzahnkatze, plan.md 6d.2): an jeder (Stufe I: jeder zweiten) Reling eine Karte gegen eine neue tauschen,
+// kostenlos, die anderen bleiben. Neu würfeln setzt das nicht zurück. Stufe III: die neue Karte hat dieselbe Belohnung
+// (episch bleibt episch). Ein Hinweis auf der alten Karte geht mit auf die neue; die Endling-Karte lässt sich nicht tauschen.
+export const swapHere = () => !!exp.boni.swapEvery && exp.step % exp.boni.swapEvery === 0;
+export const swapUsed = () => exp.swapStep === exp.step;
+export function swapCard(cards, i) {
+  const old = cards[i];
+  if (!old || old.reward === 'endling' || !swapHere() || swapUsed()) return false;
+  const others = cards.filter((c, k) => k !== i);
+  const pool = ['animals', ...(exp.step >= 1 ? ['rare'] : []), ...(exp.dropCards < MAX_DROPS && !others.some((c) => c.reward === 'drop') ? ['drop'] : [])];
+  const reward = exp.boni.swapKeep ? old.reward : pick(pool);
+  const last = exp.played.length ? [exp.played[exp.played.length - 1].map] : [];
+  const c = makeCard(reward, [...last, old.map, ...others.map((x) => x.map)]);
+  if (!c) return false;
+  if (exp.boni.swapKeep && old.tier === 'epic' && c.reward === 'rare') c.tier = 'epic';
+  addLure(c);
+  if (old.clue) c.clue = true;
+  cards[i] = c;
+  exp.swapStep = exp.step;
+  return true;
 }
 
 // Köder (Kapsel-Bonus, plan.md 4.6): auf jeder folgenden Lichtung 1 / 2 Tiere mehr, verteilt auf Arten mit Platz auf der Karte

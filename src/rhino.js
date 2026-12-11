@@ -120,7 +120,7 @@ export class Rhinos {
   startScrape(a) {
     a.mode = 'scrape'; a.modeT = 0; a.goal = null;
     this.s.faceTo(a, this.s.girl, true);
-    callAt(this.s, 'hippo', a, { vol: 0.7, detune: -500 });
+    callAt(this.s, 'rhino', a, { vol: 0.7 });
     if (tellOnce('rhinoScrape')) radio(t('rhinoScrape'), null, () => a.mode === 'scrape');
   }
 
@@ -149,7 +149,7 @@ export class Rhinos {
     a.mode = 'charge'; a.modeT = 0; a.ran = 0; a.walkAcc = 0;
     a.back = false; a.mirror = a.headSg ? a.headSg > 0 : a.dir.x > 0;   // Ansturm nur von vorn gezeichnet
     a.charges++;
-    callAt(s, 'hippo', a, { vol: 1.1, detune: -600, gap: 0 });
+    callAt(s, 'rhino', a, { vol: 1.1, detune: -100, gap: 0 });
   }
   // was kommt auf der Bahn zuerst und wie weit: 'soft' (Schneehaufen), 'hard' (Fels, Wasser, Rand) oder nichts (runMax)
   ray(a, dir) {
@@ -236,14 +236,14 @@ export class Rhinos {
   }
   snort(a) {
     a.mode = 'snort'; a.modeT = 0; a.moving = false; a.goal = null;
-    callAt(this.s, 'hippo', a, { vol: 0.8, detune: -450 });
+    callAt(this.s, 'rhino', a, { vol: 0.8, detune: 50 });
   }
   stick(a, b) {
     a.mode = 'stuck'; a.modeT = 0; a.moving = false; a.stuckIn = b;
     a.back = false; a.mirror = a.headSg ? a.headSg > 0 : a.dir.x > 0;
     this.poof(a);
     this.s.makeNoise(a.x, a.y, 'rhino', RUN_NOISE);
-    callAt(this.s, 'hippo', a, { vol: 0.9, detune: -500, gap: 0 });
+    callAt(this.s, 'rhino', a, { vol: 0.9, gap: 0 });
     if (tellOnce('rhinoStuck')) radio(t('rhinoStuck'), null, () => a.mode === 'stuck' && a.state === 'wild');
   }
   // Aufprall: Schnee stiebt vom Kopf weg (Flocken fliegen hoch, fallen, verblassen)

@@ -22,9 +22,11 @@ import { WissenHud } from '../ui/wissen.js';
 import { preloadSounds, loadBigSounds, step, stepAt, Loop, callAt, ANIMAL_SOUND, CALL_DETUNE, sfx } from '../sound.js';
 import { openWorkshop } from '../ui/qPanel.js';
 import { stickDir } from '../ui/touch.js';
+import { preloadFilm, setupFilm } from '../film.js';
 import { trackTextures } from '../texMem.js';
 import { Aquarium, tankShown } from '../aquarium.js';
 import { openBook } from '../ui/book.js';
+import { AukHall } from '../aukHall.js';
 
 const FPS = 25, SPEED = 72, CADENCE = 1.9, CS = 0.8, WORKER_SPEED = 42, NAME_Y = 94;   // NAME_Y: Name über dem Kopf
 const D = { clouds: -1.1e6, bg: -1e6, pen0: -5e5, penMid: -5e5 + 1.5e4, pen2: -5e5 + 2e4, glass: -3e5, front: 5e5 };
@@ -38,11 +40,13 @@ const SPX = {
   ebchick: { v: 24, extra: 'eat' },        // seine Küken (ab dem 2. Fang)
   mammoth: { v: 14, extra: 'graze' },      // Eiszeit, im Schneegehege hinter der bereiften Tür (plan.md 6d.7b)
   rhino: { v: 16, extra: 'graze' },        // Wollnashorn, auch im Schneegehege
-  auk: { v: 18, extra: 'call' },           // Riesenalk, auch im Schneegehege
+  deer: { v: 18, extra: 'graze' },         // Riesenhirsch, auch im Schneegehege
+  smilodon: { v: 22, extra: 'doze' },      // Säbelzahnkatze, auch im Schneegehege
+  auk: { v: 18, extra: 'call' },           // Riesenalk, in der Alk-Halle (src/aukHall.js)
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
   parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
-  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], auk: ['call', 'gulp', 'shake', 'joy'] };   // joy, hide, run …: Freude und Spielen
+  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'] };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
@@ -56,6 +60,7 @@ const inPoly = (pl, x, y) => {
   return c;
 };
 const inEll = (h, x, y) => !!h && Math.hypot((x - h.e[0]) / h.e[2], (y - h.e[1]) / h.e[3]) < 1;
+const inRect = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
 const rand = (a, b) => a + Math.random() * (b - a);
 const owned = (sp) => coll.animals.some((a) => a.sp === sp);
 // geschlüpft: Eier zählen nicht (Hilde füttert kein Ei, Andre 9. Dezember 2026)
@@ -104,7 +109,7 @@ export class RefugeScene extends Phaser.Scene {
     this.grid = null;                     // Phaser nutzt die Szene beim Abschnittswechsel weiter: Wegraster neu
     this.letterMark = null;
     this.panelOpen = false;
-    this.guideW = null; this.nest = null; this.hatchCall = false;
+    this.guideW = null; this.nest = null; this.hatchCall = false; this.noahSaid = false;
   }
 
   // Tiere dieses Abschnitts: je Gehege die geretteten Tiere seiner Arten (mit Variante, wenn es ihre Bilder gibt)
@@ -131,14 +136,12 @@ export class RefugeScene extends Phaser.Scene {
     for (const lk of looks) for (const k of Object.keys(art.sheets)) if (k.startsWith(`w${lk}-`)) sheets.add(k);
     if (this.eggsHere().length) { sheets.add('elephantbird-eggRoll'); for (const k of ['idle', 'idleBack', 'walk', 'walkBack', 'eat', 'joy']) sheets.add(`ebchick-${k}`); }
     for (const a of this.animalsHere()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', ...(ANIMS[a.sp] || [])]) sheets.add(`${a.vk}-${k}`);
-    // Ankunft auf dem Felsvorsprung: die neu geretteten Tiere (und ein Forscher, der sie abholt)
-    if (this.arriveScene()) {
-      for (const a of this.arrivers()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', 'idleGround', 'fly', 'flyBack']) sheets.add(`${a.vk}-${k}`);
-      for (const k of ['walk', 'walkBack', 'idle', 'idleBack']) sheets.add(`w${this.pickupLook()}-${k}`);
-    }
+    // Ankunft auf dem Felsvorsprung: die neu geretteten Tiere (freuen sich, rennen los, plan.md 8d.1)
+    if (this.arriveScene()) for (const a of this.arrivers()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', 'idleGround', 'fly', 'flyBack', 'joy']) sheets.add(`${a.vk}-${k}`);
     for (const k of sheets) if (art.sheets[k] && !this.textures.exists(k)) this.load.svg(k, `art/${k}.svg`, { scale: RES });
     for (const L of sec.layers) for (const c of this.chunksOf(sec, L)) if (!this.textures.exists(c.key)) this.load.svg(c.key, `art/${c.key}.svg`, { scale: Math.min(RES, 2) });
     for (const s of sec.sprites) if (this.showSprite(s) && !this.textures.exists(s.key)) this.load.svg(s.key, `art/${s.key}.svg`, { scale: RES });
+    if (sec.film) preloadFilm(this, art, RES);   // Film zur Bedrohung auf dem Riesenbildschirm (plan.md 8d.4)
     // Aquarium: Bilder der Fische im Becken
     if (sec.tank) for (const id of new Set(tankShown(coll.fish.tank).map((f) => f.id))) if (!this.textures.exists(`fish-${id}`)) this.load.svg(`fish-${id}`, `art/fish-${id}.svg`, { scale: RES });
     const bar = document.getElementById('loading');
@@ -204,6 +207,7 @@ export class RefugeScene extends Phaser.Scene {
     this.room = [];
     this.penFoot = [];
     this.roostDepth = D.pen0;
+    this.filmDepth = null;
     for (const s of sec.sprites) {
       if (!this.showSprite(s)) continue;
       const d = s.kind === 'ground' ? D.bg + 1 : s.kind === 'pen' ? (s.layer === 2 ? D.pen2 : D.pen0) + s.depth : s.depth;   // ground: flach, kommt mit dem Ausbau
@@ -212,7 +216,9 @@ export class RefugeScene extends Phaser.Scene {
       if (s.kind === 'room') this.room.push(s);
       else if (s.foot) this.penFoot.push(this.footOf(s));
       if (s.tag === 'roost') this.roostDepth = d + 1;
+      if (s.tag === 'film') this.filmDepth = d + 0.5;   // Film über dem Bildschirmrahmen, unter Pult und Prof. Noah
     }
+    this.film = sec.film ? setupFilm(this, sec.film, this.filmDepth ?? 0) : null;
     this.blockers = this.room.filter((s) => s.foot).map((s) => this.footOf(s));
     this.setupGates();
     this.markLetters();
@@ -224,6 +230,7 @@ export class RefugeScene extends Phaser.Scene {
     // Ausnahme Holo-Tafeln: davon stehen zu viele in einem Raum, die Schilder würden alles zudecken
     for (const s of this.room) if (s.tag === 'plan') this.sign(s.x + s.w / 2, s.y - 8, t('lblPlan'), 'act');
     for (const sp of sec.spots || []) if (sp.sign) { const w = toW(...sp.sign.at); sp.signObj = this.sign(w.x, w.y - sp.sign.z, t(sp.sign.key), 'act'); }
+    this.chillFx = null;   // Kältemaschine der Alk-Halle (updateChiller)
     this.snowFx = null; this.snowFall = null;   // Schneekanonen und Schneefall (updateSnowGuns), je Abschnitt neu
     this.aquarium = sec.tank ? new Aquarium(this, sec.tank, coll.fish.tank, D.pen0, this.sway || []) : null;
     this.sway = null;
@@ -313,8 +320,9 @@ export class RefugeScene extends Phaser.Scene {
   // Töne: Schritte je nach Boden (Gänge im Berg hallen, Felsvorsprung Stein, Habitat außen Holzdeck); draußen Vögel (src/sound.js);
   // gerade mit der Arche gelandet: ihr Propeller-Brummen klingt langsam aus
   soundsHere() {
-    const birds = { valley: 0.8, ledge: 0.4 }[this.secId], wind = this.secId === 'snow' ? 0.35 : 0;   // Schneegehege: Wind statt Vögel
-    return { ground: { ledge: 'stone', valley: 'wood', snow: 'wood' }[this.secId] || 'hall', amb: birds ? 'amb_birds' : wind ? 'amb_wind' : null, ambVol: birds || wind,
+    // Schneegehege: Rauschen der Schneekanonen statt Vögel; Aquarium: leises Riff-Rauschen wie unter Wasser (Töne aus dem Zoo-Spiel)
+    const birds = { valley: 0.8, ledge: 0.4 }[this.secId], cannon = this.secId === 'snow' ? 1 : 0, reef = this.sec?.tank ? 0.8 : 0;
+    return { ground: { ledge: 'stone', valley: 'wood', snow: 'wood' }[this.secId] || 'hall', amb: birds ? 'amb_birds' : cannon ? 'amb_cannon' : reef ? 'amb_reef' : null, ambVol: birds || cannon || reef,
       hum: this.secId === 'ledge' ? 0.35 : 0, humFade: false };   // Schiffsbrummen: an Bord (ArkScene) und hier am Arche-Anleger
   }
   // was nach dem Betreten zuerst passiert
@@ -341,6 +349,7 @@ export class RefugeScene extends Phaser.Scene {
       const link = this.linkAt(tx, ty), pen = this.penAt(tx, ty);
       if (!link && !pen) return false;
       if (pen && (inEll(pen.hole, tx, ty) || inEll(pen.water, tx, ty))) return false;
+      if (pen && pen.hall && !inRect(pen.hall.land, tx, ty)) return false;   // Alk-Halle: nur auf dem Sockel, nicht ins Becken
       for (const f of this.penFoot) if (this.inFoot(f, tx, ty, PAD)) return false;
       return true;
     }
@@ -357,6 +366,19 @@ export class RefugeScene extends Phaser.Scene {
   inRoom(tx, ty) {
     const W = this.sec.walk;
     return (W.rects || []).some(([a, b, c, d]) => tx >= a && tx <= c && ty >= b && ty <= d) || (W.polys || []).some((pl) => inPoly(pl, tx, ty));
+  }
+  // Höhe über dem Boden (sec.heights, Alk-Halle): Treppe (ramp: von v0 mit z0 bis v1 mit z1 entlang ty) und Felssockel (z)
+  heightAt(x, y) {
+    const H = this.sec.heights;
+    if (!H) return 0;
+    const { tx, ty } = toT(x, y);
+    for (const h of H) {
+      const [a, b, c, d] = h.r;
+      if (tx < a || tx > c || ty < b || ty > d) continue;
+      if (h.ramp) { const [v0, z0, v1, z1] = h.ramp, k = Math.max(0, Math.min(1, (ty - v0) / (v1 - v0))); return z0 + (z1 - z0) * k; }
+      return h.z;
+    }
+    return 0;
   }
   linkAt(tx, ty) { return (this.sec.gates || []).find((G) => { const [a, b, c, d] = G.link; return tx >= a && tx <= c && ty >= b && ty <= d; }); }
   penAt(tx, ty) { return this.sec.pens.find((q) => inPoly(q.poly, tx, ty)); }
@@ -598,15 +620,15 @@ export class RefugeScene extends Phaser.Scene {
   throwFood(w, penId) {
     const fp = this.food && this.food[penId];
     if (!fp) return;
-    const hand = { x: w.x + (w.mirror ? 26 : -26) * CS, y: w.y - 96 * CS }, base = fp.pen.layer === 2 ? D.pen2 : D.pen0;
+    const hz = this.heightAt(w.x, w.y), hand = { x: w.x + (w.mirror ? 26 : -26) * CS, y: w.y - 96 * CS - hz }, base = fp.pen.layer === 2 ? D.pen2 : D.pen0;
     for (let n = 0; n < 4; n++) {
       const an = Math.random() * Math.PI * 2, r = rand(16, 44);
-      const col = [0xE9876D, 0xE8B84E, 0x5E9B5A, 0xE8B84E][n], to = { x: w.x + Math.cos(an) * r, y: w.y + Math.sin(an) * r * 0.5 };
+      const col = [0xE9876D, 0xE8B84E, 0x5E9B5A, 0xE8B84E][n], to = { x: w.x + Math.cos(an) * r, y: w.y + Math.sin(an) * r * 0.5 - hz };
       const bit = this.add.rectangle(hand.x, hand.y, 4, 4, col).setDepth(D.front - 1).setAngle(45);
       const o = { k: 0 };
       this.tweens.add({ targets: o, k: 1, duration: 380 + n * 50, ease: 'Linear',
         onUpdate: () => { bit.setPosition(hand.x + (to.x - hand.x) * o.k, hand.y + (to.y - hand.y) * o.k - Math.sin(Math.PI * o.k) * 22); },
-        onComplete: () => { bit.setDepth(base + to.y - 2); this.tweens.add({ targets: bit, alpha: 0, delay: 5000, duration: 600, onComplete: () => bit.destroy() }); } });
+        onComplete: () => { bit.setDepth(base + to.y + hz - 2); this.tweens.add({ targets: bit, alpha: 0, delay: 5000, duration: 600, onComplete: () => bit.destroy() }); } });
     }
   }
   fedDone(penId) {
@@ -626,7 +648,7 @@ export class RefugeScene extends Phaser.Scene {
   setupGates() {
     const list = [...this.sec.doors.filter((d) => d.gate).map((d) => ({ ...d.gate, to: d.to })), ...(this.sec.gates || [])];
     this.gates = list.map((G) => {
-      const pt = (u, z) => { const w = G.plane === 'y' ? toW(u, G.at) : toW(G.at, u); return { x: w.x, y: w.y - z }; };
+      const pt = (u, z) => { const w = G.plane === 'y' ? toW(u, G.at) : toW(G.at, u); return { x: w.x, y: w.y - z - (G.z0 || 0) }; };   // z0: Tor oben auf dem Sockel (Alk-Halle)
       const dv = G.plane === 'y' ? { x: 32, y: 16 } : { x: -32, y: 16 };
       const depth = G.front ? D.front + 1 : G.pen ? D.glass + 1 : D.bg + 1;
       const um = (G.u0 + G.u1) / 2, glass = G.kind === 'glass', frost = G.kind === 'frost';
@@ -881,6 +903,7 @@ export class RefugeScene extends Phaser.Scene {
     if (mom) { mom.mode = 'brood'; mom.x = c.x + 6; mom.y = c.y + 8; mom.hop = -H - 8; mom.back = false; mom.mirror = false; mom.frame = Math.random() * 48; }
   }
   setupAnimals() {
+    this.aukHall = new AukHall(this, D);
     this.animals = this.animalsHere().map((a, i) => {
       const pen = a.pen, S = SPX[a.sp] || { v: 18 };
       let p;
@@ -888,7 +911,9 @@ export class RefugeScene extends Phaser.Scene {
         const r = pen.roosts[i % pen.roosts.length], k = Math.floor(i / pen.roosts.length);
         p = { x: r[0] + k * 9, y: r[1] + k * 3 };
       } else p = this.randomIn(a, pen) || toW(...pen.poly[0]);
-      return this.makeAnimal(a, p);
+      const m = this.makeAnimal(a, p);
+      if (pen.hall) this.aukHall.place(m);
+      return m;
     });
   }
   makeAnimal(a, p) {
@@ -917,6 +942,7 @@ export class RefugeScene extends Phaser.Scene {
     const { tx, ty } = toT(x, y), pen = a.pen;
     if (!inPoly(pen.poly, tx, ty) || inEll(pen.hole, tx, ty)) return false;
     if (a.sp !== 'hippo' && inEll(pen.water, tx, ty)) return false;
+    if (pen.hall && !inRect(pen.hall.land, tx, ty)) return false;   // Alk-Halle: zu Fuß nur auf dem Sockel (Wasser und Schollen: src/aukHall.js)
     for (const f of this.penFoot) if (this.inFoot(f, tx, ty)) return false;
     return true;
   }
@@ -934,12 +960,13 @@ export class RefugeScene extends Phaser.Scene {
     }
     return null;
   }
-  inWater(a) { const { tx, ty } = toT(a.x, a.y); return inEll(a.pen.water, tx, ty); }
+  inWater(a) { if (a.pen.hall) return a.hz !== 'land'; const { tx, ty } = toT(a.x, a.y); return inEll(a.pen.water, tx, ty); }   // Alk-Halle: auch auf der Scholle (dort keine Wünsche)
   sheet(a, anim) { const k = `${a.vk}-${anim}`; return this.S[k] && this.textures.exists(k) ? k : `${a.vk}-${anim.endsWith('Back') ? 'idleBack' : 'idle'}`; }
 
   updateAnimal(a, dt) {
     const S = a.S;
     if (a.script) { if (!a.holdFrame) a.frame += dt * FPS; return; }   // spielt gerade mit Ivy (playWith)
+    if (a.pen.hall) { this.aukHall.update(a, dt); return; }             // Alk-Halle: Sockel, Schollen, Wasser, Tauchen
     if (a.mode === 'roost') { a.anim = 'sleep'; a.frame += dt * FPS; return; }
     if (a.mode === 'brood') { a.anim = 'sit'; a.frame += dt * FPS; return; }   // Elefantenvogel brütet auf seinen Eiern
     if (a.mode === 'fly') {
@@ -1035,6 +1062,7 @@ export class RefugeScene extends Phaser.Scene {
     this.updateGates(dt);
     if (this.aquarium) this.aquarium.update(dt);
     if (this.sec.snowGuns) this.updateSnowGuns(dt);
+    if (this.sec.chiller) this.updateChiller(dt);
     if (moved <= 0.05) {
       if (g.hold) { g.frame = g.loop ? g.frame + dt * FPS : Math.min(g.frame + dt * FPS, (this.S[`${this.gk}-${g.anim}`] || { N: 1 }).N - 1); }
       else {
@@ -1043,30 +1071,48 @@ export class RefugeScene extends Phaser.Scene {
       }
     }
     this.show(g.img, `${this.gk}-${g.anim}`, g.frame, g.mirror);
-    g.img.setPosition(g.x + (g.img.flipOff || 0), g.y + (g.lift || 0)).setDepth(this.girlDepth());
-    this.camPt.setPosition(g.x, g.y - 40);
+    const gz = this.heightAt(g.x, g.y);   // auf Treppe und Sockel der Alk-Halle höher
+    g.img.setPosition(g.x + (g.img.flipOff || 0), g.y + (g.lift || 0) - gz).setDepth(this.girlDepth());
+    // vor dem Riesenbildschirm schaut die Kamera sanft etwas hoch, damit man den ganzen Film sieht (plan.md 8d.4)
+    let look = 0;
+    if (this.sec.film) {
+      const F = this.sec.film, q = toT(g.x, g.y), mx = (F.a[0] + F.b[0]) / 2;
+      const d = Math.hypot(Math.max(0, Math.abs(q.tx - mx) - 2.5), q.ty - F.a[1] - 2.5);
+      look = 90 * (1 - Math.min(1, Math.max(0, d - 1.5) / 3));
+      // Noah freut sich über den Film: einmal je Besuch der Halle, Sprechblase über seinem Kopf (kein Funkspruch)
+      if (look > 60 && !this.noahSaid) {
+        const nw = this.workers.find((o) => o.look === 'ez');
+        if (nw) { this.noahSaid = true; this.say(nw, t('noahFilm'), 5200); }
+      }
+    }
+    this.filmLook = (this.filmLook || 0) + (look - (this.filmLook || 0)) * Math.min(1, dt * 3);
+    this.camPt.setPosition(g.x, g.y - 40 - gz * 0.5 - this.filmLook);
 
     for (const w of this.workers) {
       if (w.guide) this.updateGuide(w, dt); else this.updateWorker(w, dt);
       this.show(w.img, `w${w.look}-${w.anim}`, w.frame, w.mirror);
       const wp = this.penOf(w);   // wer im Gehege ist (Pflegerin, Forscher), steht hinter dem Glas
-      w.img.setPosition(w.x + (w.img.flipOff || 0), w.y + (w.jy || 0)).setDepth(wp ? (wp.layer === 2 ? D.pen2 : D.pen0) + w.y : this.roomDepth(w));
-      if (w.nameTag) w.nameTag.setPosition(w.x, w.y - NAME_Y + (w.jy || 0));
-      if (w.bub) w.bub.setPosition(w.x, w.y - NAME_Y - 10 + (w.jy || 0) + (w.bub.bob ? Math.sin(time / 180) * 2 : 0));
+      const wy = (w.jy || 0) - this.heightAt(w.x, w.y);
+      w.img.setPosition(w.x + (w.img.flipOff || 0), w.y + wy).setDepth(wp ? (wp.layer === 2 ? D.pen2 : D.pen0) + w.y : this.roomDepth(w));
+      if (w.nameTag) w.nameTag.setPosition(w.x, w.y - NAME_Y + wy);
+      if (w.bub) w.bub.setPosition(w.x, w.y - (w.nameTag ? NAME_Y + 10 : 84) + wy + (w.bub.bob ? Math.sin(time / 180) * 2 : 0));
     }
     this.checkHatch();
     if (this.arr) this.updateArrival(dt);
+    if (this.film) this.film.update(dt);
     for (const a of this.animals) {
       if (a.follow) this.followIvy(a, dt); else if (!this.updateFriend(a, dt)) this.updateAnimal(a, dt);
-      // Tiere im Gehege rufen ab und zu (alle 12–30 s, leiser je weiter weg; Schildkröte nicht)
-      const snd = a.sp !== 'tortoise' && ANIMAL_SOUND[a.sp];
-      if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6, detune: CALL_DETUNE[a.sp] || 0 }); a.sndT = (a.sp === 'elephantbird' || a.sp === 'mammoth' || a.sp === 'rhino' ? 40 : 12) + Math.random() * 18; }   // große Rufe seltener
+      // Tiere im Gehege rufen ab und zu (alle 12–30 s, leiser je weiter weg; Schildkröte und Skink nicht, Zischen ist Abwehr)
+      const snd = a.sp !== 'tortoise' && a.sp !== 'skink' && ANIMAL_SOUND[a.sp];
+      if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6, detune: CALL_DETUNE[a.sp] || 0 }); a.sndT = (a.sp === 'elephantbird' || a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'deer' ? 40 : 12) + Math.random() * 18; }   // große Rufe seltener
       // Schwimmbilder (Flusspferd) gibt es nur von vorn: nach hinten wie von vorn spiegeln, sonst schwimmt es rückwärts
       const frontOnly = a.back && (a.anim === 'swim' || a.anim === 'float' || a.anim === 'dive');
       this.show(a.img, this.sheet(a, a.anim), a.frame, frontOnly ? !a.mirror : a.mirror);
       const base = this.animalDepth(a);
-      a.img.setPosition(a.x + (a.img.flipOff || 0), a.y + a.hop).setDepth(base);
-      const top = a.y + a.hop - a.img.displayHeight * a.img.originY * 0.8 - 4;
+      const az = a.z || 0;   // Alk-Halle: Höhe über dem Steg (Sockel, Scholle, Wasser)
+      a.img.setPosition(a.x + (a.img.flipOff || 0), a.y + a.hop - az).setDepth(base);
+      if (a.pen.hall) a.img.setAngle(a.ang || 0);
+      const top = a.y + a.hop - az - a.img.displayHeight * a.img.originY * 0.8 - 4;
       if (a.nameTag) a.nameTag.setPosition(a.x, top);
       if (a.bub) a.bub.setPosition(a.x, top - (a.nameTag ? 22 : 12) + Math.sin(time / 300 + a.id) * 1.5);
     }
@@ -1080,6 +1126,7 @@ export class RefugeScene extends Phaser.Scene {
     this.leaving = true;
     this.target = null;
     removeAction();
+    if (!d.label) sfx('door');                // echte Tür (offene Durchgänge mit Schild bleiben still)
     this.cameras.main.fadeOut(220, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => { this.keepTextures = true; this.scene.restart({ section: d.to, from: this.secId }); });
   }
@@ -1180,14 +1227,14 @@ export class RefugeScene extends Phaser.Scene {
     if (kind === 'feed') {
       for (let n = 0; n < 3; n++) {
         const bit = this.add.rectangle(hand.x, hand.y, 4, 4, [0xE9876D, 0xE8B84E, 0x5E9B5A][n]).setAngle(45).setDepth(D.front - 1);
-        const to = { x: a.x + rand(-6, 6), y: a.y + rand(-3, 3) }, o = { k: 0 };
+        const to = { x: a.x + rand(-6, 6), y: a.y - (a.z || 0) + rand(-3, 3) }, o = { k: 0 };
         this.tweens.add({ targets: o, k: 1, delay: 380 + n * 90, duration: 360, onUpdate: () => bit.setPosition(hand.x + (to.x - hand.x) * o.k, hand.y + (to.y - hand.y) * o.k - Math.sin(Math.PI * o.k) * 14),
           onComplete: () => this.tweens.add({ targets: bit, alpha: 0, delay: 500, duration: 300, onComplete: () => bit.destroy() }) });
       }
     }
     this.time.delayedCall(900, () => this.needDone(a, kind));
   }
-  handOf(g) { return { x: g.x + (g.mirror ? 12.8 : -12.8) * CS, y: g.y - 42 * CS }; }
+  handOf(g) { return { x: g.x + (g.mirror ? 12.8 : -12.8) * CS, y: g.y - 42 * CS - this.heightAt(g.x, g.y) }; }
   // Wunsch erfüllt: Freude (eigene Bewegung, sonst zwei Hüpfer), Herzen, Wissen, beim ersten Mal die Erkenntnis, dann Namensfrage
   needDone(a, kind) {
     const g = this.girl, S = a.S;
@@ -1201,12 +1248,12 @@ export class RefugeScene extends Phaser.Scene {
       const o = { k: 0 };
       if (!water) this.tweens.add({ targets: o, k: 2, duration: 640, onUpdate: () => { a.hop = -Math.abs(Math.sin(Math.PI * o.k)) * 8; }, onComplete: () => { a.hop = 0; } });
     }
-    for (let n = 0; n < 3; n++) this.heart(a.x + rand(-10, 10), a.y - a.img.displayHeight * a.img.originY * 0.7, n * 140);
+    for (let n = 0; n < 3; n++) this.heart(a.x + rand(-10, 10), a.y - (a.z || 0) - a.img.displayHeight * a.img.originY * 0.7, n * 140);
     if (a.sp === 'dodo') callAt(this, 'dodo', a);
     const res = fulfillNeed(a.id, kind);
     if (res) {
       const cam = this.cameras.main, wv = cam.worldView;
-      this.wissen.spark((a.x - wv.x) * cam.zoom, (a.y - 70 - wv.y) * cam.zoom, res.n);
+      this.wissen.spark((a.x - wv.x) * cam.zoom, (a.y - (a.z || 0) - 70 - wv.y) * cam.zoom, res.n);
       if (res.first) this.insightToast(a.sp, kind);
       if (res.up) this.friendUp(a, res.up, res.first ? 1700 : 300);
     }
@@ -1365,6 +1412,28 @@ export class RefugeScene extends Phaser.Scene {
       callAt(this, 'mammoth_2', a, { len: 1450 });
       await this.playOnce(a, 'trumpet');
       await this.loopAnim(a, 'joy', 1000);
+    } else if (sp === 'deer') {
+      // Ivy ruft mit dem Rekorder, der Hirsch hebt den Kopf, röhrt zurück und freut sich
+      g.anim = 'record'; g.frame = 0; g.loop = true;
+      this.notes(g.x + (g.mirror ? 8 : -8), g.y - 70 * CS, 3);
+      await this.wait(1200);
+      g.loop = false; g.anim = 'idle'; g.hold = true; g.frame = 0;
+      a.back = false; a.mirror = g.x > a.x;
+      callAt(this, 'deer', a);
+      await this.playOnce(a, 'bellow');
+      await this.loopAnim(a, 'joy', 1000);
+    } else if (sp === 'smilodon') {
+      // Ivy rollt einen Schneeball weg: die Katze duckt sich, lauert, springt darauf und freut sich (wie auf der Lichtung)
+      const p = this.spotNear(a, a, 80, 120, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 70, y: a.y };
+      const b = this.toy('snowball', hand().x, hand().y); this.toyDepth(b, a);
+      await new Promise((r) => this.tweens.add({ targets: b, x: p.x, y: p.y, duration: 900, ease: 'Quad.out', onUpdate: () => this.toyDepth(b, a), onComplete: r }));
+      a.back = false; a.mirror = p.x > a.x;
+      await this.loopAnim(a, 'lurk', 1800);
+      await this.walkTo(a, { x: p.x - (p.x > a.x ? 40 : -40) * CS, y: p.y }, 120, true);
+      a.back = false; a.mirror = p.x > a.x;
+      await this.playOnce(a, 'pounce');
+      this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
+      await this.loopAnim(a, 'joy', 1000);
     } else if (sp === 'rhino') {
       // Ivy rollt einen Schneeball weg: das Nashorn scharrt, stürmt im Trab hinterher, schnaubt und freut sich
       const p = this.spotNear(a, a, 70, 110, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 60, y: a.y };
@@ -1374,10 +1443,14 @@ export class RefugeScene extends Phaser.Scene {
       await this.playOnce(a, 'scrape');
       await this.walkTo(a, { x: p.x - (p.x > a.x ? 30 : -30) * CS, y: p.y }, 80, true);
       a.back = false; a.mirror = p.x > a.x;
-      callAt(this, 'hippo', a, { detune: CALL_DETUNE.rhino });
+      callAt(this, 'rhino', a);
       await this.playOnce(a, 'snort');
       await this.loopAnim(a, 'joy', 1000);
       this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
+    } else if (sp === 'auk' && a.pen.hall) {
+      // Alk-Halle: Ivy wirft einen Fisch ins Becken, er taucht hinter dem Fenster danach (src/aukHall.js)
+      g.anim = 'reach'; g.frame = 0;
+      await this.aukHall.play(a, g, hand);
     } else if (sp === 'auk') {
       // Ivy ruft mit dem Rekorder, der Riesenalk ruft zurück und freut sich (wackelt, Flügelchen)
       g.anim = 'record'; g.frame = 0; g.loop = true;
@@ -1414,6 +1487,7 @@ export class RefugeScene extends Phaser.Scene {
   }
   // neue Erkenntnis: Zettel oben in der Mitte, kurz
   insightToast(sp, kind) {
+    sfx('success_1', { group: 'success' });
     const el = document.createElement('div');
     el.className = 'insight';
     el.innerHTML = `<small>${t('insightNew')}</small><b>${t(`ins_${sp}_${kind}`)}</b>`;
@@ -1425,6 +1499,7 @@ export class RefugeScene extends Phaser.Scene {
   // Aufstieg: Herzen über dem Tier, neues Schild, Zettel oben wie bei einer Erkenntnis
   friendUp(a, lv, delay = 300) {
     this.time.delayedCall(delay, () => {
+      sfx('success_2', { group: 'success' });
       for (let n = 0; n < 6; n++) this.heart(a.x + rand(-14, 14), a.y - a.img.displayHeight * a.img.originY * 0.8, n * 110);
       this.syncNames();
       const el = document.createElement('div');
@@ -1485,6 +1560,28 @@ export class RefugeScene extends Phaser.Scene {
     a.walkAcc += v / (((this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40) * CS / 12); a.frame = a.walkAcc;
     return true;
   }
+  // Alk-Halle: die Kältemaschine an der Rückwand pustet in Schüben kalten Nebel nach vorn unten (Schwaden werden größer
+  // und verblassen); das Lämpchen blinkt grün, solange sie bläst, sonst leuchtet es ruhig blau
+  updateChiller(dt) {
+    const c = this.sec.chiller;
+    if (!this.chillFx) {
+      const w = toW(...c.at), lw = toW(c.lamp[0], c.lamp[1]);
+      this.chillFx = { x: w.x, y: w.y - c.z, g: this.add.graphics().setDepth(D.pen0 + w.y + 1), lx: lw.x, ly: lw.y - c.lamp[2], p: [], t: Math.random() * 6, e: 0 };
+    }
+    const F = this.chillFx;
+    F.t += dt;
+    const blow = F.t % 6 < 4;   // 4 s blasen, 2 s Pause
+    if (blow) for (F.e += dt * 5; F.e >= 1; F.e--) F.p.push({ x: F.x + rand(-6, 6), y: F.y + rand(-2, 3), vx: -28 + rand(-6, 6), vy: 22 + rand(-4, 6), life: 0, max: 3 + Math.random(), r0: 5 + Math.random() * 3 });
+    F.g.clear();
+    F.p = F.p.filter((q) => (q.life += dt) < q.max);
+    for (const q of F.p) {
+      const k = q.life / q.max;
+      q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - 0.25 * dt;
+      F.g.fillStyle(0xFFFFFF, 0.32 * Math.min(1, q.life * 4) * (1 - k)).fillEllipse(q.x, q.y, (q.r0 + k * 30) * 2, (q.r0 + k * 30) * 0.9);
+    }
+    const on = blow ? Math.floor(F.t * 3) % 2 === 0 : true;
+    F.g.fillStyle(blow ? 0x7CE08A : 0x6FB6D0, on ? 1 : 0.35).fillCircle(F.lx, F.ly, 2.2);
+  }
   // Schneegehege: die Schneekanonen pusten Schnee steil nach oben, er rieselt langsam herab; dazu schneit es im ganzen
   // Schneebereich leicht (nur hinter der Glaswand, nicht im Erker; Tiefe wie das Gehege, also hinter dem Glas)
   updateSnowGuns(dt) {
@@ -1526,7 +1623,7 @@ export class RefugeScene extends Phaser.Scene {
   cheer(a) {
     const o = { k: 0 };
     this.tweens.add({ targets: o, k: 2, duration: 640, onUpdate: () => { a.hop = -Math.abs(Math.sin(Math.PI * o.k)) * 8; }, onComplete: () => { a.hop = 0; } });
-    for (let n = 0; n < 3; n++) this.heart(a.x + rand(-10, 10), a.y - a.img.displayHeight * a.img.originY * 0.7, n * 140);
+    for (let n = 0; n < 3; n++) this.heart(a.x + rand(-10, 10), a.y - (a.z || 0) - a.img.displayHeight * a.img.originY * 0.7, n * 140);
     const snd = ANIMAL_SOUND[a.sp];
     if (snd) callAt(this, snd, a, { detune: CALL_DETUNE[a.sp] || 0 });
   }
@@ -1844,11 +1941,11 @@ export class RefugeScene extends Phaser.Scene {
     }
   }
 
-  // ---------- Ankunft (plan.md 7.0, Schritt 5) ----------
+  // ---------- Ankunft (plan.md 7.0, Schritt 5; umgebaut nach plan.md 8d.1, 11. Dezember 2026) ----------
   // Zurück von einer Expedition: die Plattform der Arche senkt sich mit Ivy und den geretteten Tieren auf den Landekreis.
-  // Ein Forscher kommt aus der Tür zum Tal und wartet vor dem Kreis. Dann die Tafel (behalten oder abgeben); danach laufen
-  // die behaltenen Tiere hintereinander durch die Tür zum Tal, der Forscher hinterher; die abgegebenen fahren mit der
-  // Plattform wieder hinauf zur Arche, auf dem Weg zur Partner-Zuflucht.
+  // Dann die Tafel (behalten oder abgeben). Die abgegebenen fahren mit der Plattform wieder hinauf zur Arche, auf dem Weg
+  // zur Partner-Zuflucht. Die behaltenen freuen sich kurz (Sprünge, Herzen) und rennen los zum Tal; dann das kurze Bild vom
+  // weiten Tal (src/scenes/ValleyScene.js), in dem sie aus dem Tor ins Gras laufen. Kein Forscher holt sie mehr ab (Andre).
   arriveScene() { return this.arrive && this.secId === 'ledge' && this.arrivers().length > 0; }
   arrivers() {
     const art = this.registry.get('art');
@@ -1856,10 +1953,6 @@ export class RefugeScene extends Phaser.Scene {
       const v = a.variant && art.variants[a.sp] && art.variants[a.sp][a.variant];
       return { id: a.id, sp: a.sp, vk: v ? a.sp + a.variant : a.sp, size: v ? v.size || 1 : 1 };
     });
-  }
-  pickupLook() {
-    const r = coll.team.find((x) => x.id !== 'ez');
-    return r ? lookOf(this.registry.get('art'), r) : 'keeper';   // noch keine Forscher: Hilde holt die Tiere ab
   }
   setupArrival() {
     const pad = this.sec.pad, list = this.arrivers(), R = this.RES, g = this.girl;
@@ -1873,14 +1966,7 @@ export class RefugeScene extends Phaser.Scene {
         anim: S.roost ? 'fly' : S.fly ? 'idleGround' : 'idle', img: this.add.image(p.x, p.y - DROP, `${a.vk}-idle`, 0).setScale(CS / R * a.size), state: 'down' };
     });
     g.lift = -DROP;
-    const r = coll.team.find((x) => x.id !== 'ez'), look = this.pickupLook();
-    const door = this.sec.doors.find((d) => d.to === 'valley'), sp = toW(...door.spawn);
-    const w = { look, steps: [['away', 999]], x: sp.x, y: sp.y, i: -1, t: 0, route: [], anim: 'idle', frame: 0, walkAcc: 0, back: false, mirror: false,
-      img: this.add.image(sp.x, sp.y, `w${look}-idle`, 0).setScale(CS / R),
-      nameTag: this.sign(sp.x, sp.y - NAME_Y, r ? `Dr. ${r.name.split(' ').slice(-1)[0]}` : t('keeperName'), 'name') };
-    this.nextStep(w);
-    this.workers.push(w);
-    this.arr = { figs, w, near(c) { return [...figs.filter((f) => f.state === 'walk'), ...(w.img.visible ? [w] : [])].some((f) => { const q = toT(f.x, f.y); return Math.hypot(q.tx - c.tx, q.ty - c.ty) < 2.4; }); } };
+    this.arr = { figs, near(c) { return figs.filter((f) => f.state === 'walk').some((f) => { const q = toT(f.x, f.y); return Math.hypot(q.tx - c.tx, q.ty - c.ty) < 2.4; }); } };
     this.panelOpen = true;   // Ivy steht, bis die Tafel zu ist
     // Plattform senkt sich
     const o = { k: 0 };
@@ -1888,53 +1974,60 @@ export class RefugeScene extends Phaser.Scene {
       onComplete: () => {
         g.lift = 0;
         for (const f of figs) { f.lift = 0; f.state = 'wait'; }
-        // der Forscher kommt aus der Tür zum Tal und stellt sich vor den Landekreis
-        w.steps = [['go', pad[0] - 3.2, pad[1] + 0.8], ['do', 'idle', 999, '+x']]; w.i = -1;
-        w.img.setVisible(true); w.nameTag.setVisible(true);
-        this.nextStep(w);
-        this.time.delayedCall(1400, () => this.openArrivals());
+        this.time.delayedCall(900, () => this.openArrivals());
       } });
   }
-  // nach der Tafel: wer bleibt, läuft ins Tal; wer abgegeben wurde, fährt hinauf
-  arrivalGo() {
-    const A = this.arr;
-    let k = 0;
-    const out = [toW(1.4, 7.3), toW(-0.6, 7.3)];
-    for (const f of A.figs) {
-      if (byId(f.id)) { f.state = 'queue'; f.delay = 0.3 + k++ * 0.55; f.route = [...out]; f.hop = 0; }
-      else f.state = 'up';
-    }
+  // nach der Tafel: wer abgegeben wurde, fährt hinauf; wer bleibt, freut sich, rennt los, dann das Bild vom Tal. then: danach
+  arrivalGo(then) {
+    const A = this.arr, kept = A.figs.filter((f) => byId(f.id)), ups = A.figs.filter((f) => !byId(f.id));
+    for (const f of ups) f.state = 'up';
     // abgegebene: zusammen nach oben, werden blasser
-    const ups = A.figs.filter((f) => f.state === 'up');
     if (ups.length) {
       const o = { k: 0 };
       this.tweens.add({ targets: o, k: 1, delay: 500, duration: 1600, ease: 'Sine.in', onUpdate: () => { for (const f of ups) { f.lift = -260 * o.k; f.img.setAlpha(1 - o.k * 0.9); } },
         onComplete: () => { for (const f of ups) { f.img.destroy(); f.state = 'gone'; } } });
     }
-    // der Forscher geht hinter dem letzten Tier her
-    A.w.steps = [['do', 'idle', 1.6 + k * 0.55, '+x'], ['go', 1.4, 7.3], ['go', -0.6, 7.3], ['away', 999]]; A.w.i = -1;
-    this.nextStep(A.w);
+    if (!kept.length) { this.time.delayedCall(ups.length ? 1800 : 0, () => { this.arr = null; then(); }); return; }
+    // Freude: alle springen gut eine Sekunde (mit Herzen), dann rennen sie hintereinander zur Tür ins Tal
+    const out = [toW(1.4, 7.3), toW(-0.6, 7.3)];
+    kept.forEach((f, k) => {
+      f.state = 'joy'; f.jt = 1.1 + k * 0.12; f.frame = 0; f.route = [...out]; f.mirror = Math.random() < 0.5;
+      for (let n = 0; n < 2; n++) this.heart(f.x + rand(-8, 8), f.y - f.img.displayHeight * 0.75, 150 + n * 350 + k * 90);
+    });
+    // nach dem Loslaufen: das Tal (die Zuflucht läuft darunter weiter, Ivy steht so lange)
+    this.time.delayedCall(2300, () => {
+      this.scene.launch('valley', { arrivals: kept.map(({ id, sp, vk, size }) => ({ id, sp, vk, size })), done: () => {
+        for (const f of kept) if (f.state !== 'gone') { f.img.destroy(); f.state = 'gone'; }
+        this.arr = null;
+        then();
+      } });
+      this.scene.bringToTop('valley');
+    });
   }
   updateArrival(dt) {
     const A = this.arr;
-    let busy = false;
     for (const f of A.figs) {
       if (f.state === 'gone') continue;
-      busy = true;
-      if (f.state === 'queue' && (f.delay -= dt) <= 0) f.state = 'walk';
-      if (f.state === 'walk') {
+      if (f.state === 'joy') {
+        // Freudensprünge auf der Stelle (Freude-Bewegung, wenn die Art eine hat), dann los
+        f.frame += dt * FPS;
+        f.anim = this.S[`${f.vk}-joy`] && this.textures.exists(`${f.vk}-joy`) ? 'joy' : f.S.roost ? 'fly' : f.anim;
+        f.hop = f.S.roost ? 0 : -Math.abs(Math.sin((1.2 - f.jt) * 9)) * 7;
+        if ((f.jt -= dt) <= 0) { f.state = 'walk'; f.hop = 0; f.walkAcc = 0; }
+      } else if (f.state === 'walk') {
         const goal = f.route[0];
         if (!goal) { f.state = 'gone'; const img = f.img; this.tweens.add({ targets: img, alpha: 0, duration: 250, onComplete: () => img.destroy() }); continue; }
-        const dx = goal.x - f.x, dy = goal.y - f.y, l = Math.hypot(dx, dy), v = Math.min(l, 40 * dt);   // alle gleich schnell, damit die Reihe zusammenbleibt
+        const dx = goal.x - f.x, dy = goal.y - f.y, l = Math.hypot(dx, dy), v = Math.min(l, 95 * dt);   // fröhlich rennen, alle gleich schnell
         if (l < 1) { f.route.shift(); continue; }
         f.x += dx / l * v; f.y += dy / l * v;
         f.back = dy < -0.01 * l ? true : dy > 0.01 * l ? false : f.back;
         f.mirror = f.back ? dx < 0 : dx > 0;
-        if (f.S.fly || f.S.roost) { f.anim = f.back ? 'flyBack' : 'fly'; f.frame += dt * FPS; f.hover = f.S.roost ? -30 : -22; }
+        if (f.S.fly || f.S.roost) { f.anim = f.back ? 'flyBack' : 'fly'; f.frame += dt * FPS * 1.4; f.hover = f.S.roost ? -30 : -22; }
         else {
           f.anim = f.back ? 'walkBack' : 'walk';
           const tr = (this.art.figs[f.sp] && this.art.figs[f.sp].TRAVEL) || 40;
           f.walkAcc += v / (tr * CS / 12); f.frame = f.walkAcc;
+          f.hop = -Math.abs(Math.sin(this.time.now / 70 + f.id)) * 4;   // hüpfend
         }
       } else {
         f.frame += dt * FPS;
@@ -1948,13 +2041,6 @@ export class RefugeScene extends Phaser.Scene {
       const bob = f.S.roost ? Math.sin(this.time.now / 140 + f.id) * 3 : 0;
       this.show(f.img, this.sheet(f, f.anim), f.frame, f.mirror);
       f.img.setPosition(f.x + (f.img.flipOff || 0), f.y + (f.lift || 0) + f.hop + (f.hover || 0) + bob).setDepth(f.y);
-    }
-    // alle weg und der Forscher durch die Tür: aufräumen
-    const st = A.w.steps[A.w.i];
-    if (!busy && st && st[0] === 'away' && A.w.steps.length > 1) {
-      this.workers = this.workers.filter((o) => o !== A.w);
-      A.w.img.destroy(); A.w.nameTag.destroy();
-      this.arr = null;
     }
   }
 
@@ -1988,8 +2074,7 @@ export class RefugeScene extends Phaser.Scene {
     setAction(null);
     const endling = arrivals().some(isEndling);
     openArrivals((res) => {
-      this.panelOpen = false; this.markLetters();
-      if (this.arr) this.arrivalGo();
+      this.markLetters();
       const tell = () => {
         if (endling && tellOnce('endlingArrived')) radio(t('endlingArrived'));   // erster Endling: +1 Forscherplatz
         this.tellLevelUps();
@@ -1997,8 +2082,13 @@ export class RefugeScene extends Phaser.Scene {
       };
       // durch die Abgaben kam ein neuer Brief: gleich danach die Pinnwand, damit man ihn nicht vergisst (Andre);
       // Prof. Noahs Ansagen erst, wenn sie zu ist
-      if (res && res.letter) this.openPlan('board', tell, t('newMail'));
-      else tell();
+      const go = () => {
+        this.panelOpen = false;
+        if (res && res.letter) this.openPlan('board', tell, t('newMail'));
+        else tell();
+      };
+      // erst die Tiere ins Tal (Freude, Bild vom Tal), dann Pinnwand und Ansagen; so lange steht Ivy
+      if (this.arr) this.arrivalGo(go); else go();
     });
   }
   // Forscher aufgestiegen (Erfahrung, plan.md 3b.12): Prof. Noah sagt es an

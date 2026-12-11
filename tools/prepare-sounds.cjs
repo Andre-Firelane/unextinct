@@ -52,6 +52,31 @@ const SOUNDS = [
   // Mammut: der ganze Trompetenstoß (Alarm, Aufnehmen, Fangen) und ein kurzer Anfang (ab und zu aus der Herde)
   ['Mammut.mp3', 'mammoth_1', 0, 3.45, 0.8, { fadeOut: 0.45 }],
   ['Mammut.mp3', 'mammoth_2', 0, 1.5, 0.8, { fadeOut: 0.4 }],
+  // aus dem Zoo-Spiel (11. Dezember 2026): Riesenalk ruft wie der Pinguin
+  ['Pinguin.mp3', 'auk_1', 6.55, 1.0, 0.8, { fadeOut: 0.2 }],
+  ['Pinguin.mp3', 'auk_2', 7.75, 0.7, 0.8, { fadeOut: 0.15 }],
+  ['Pinguin.mp3', 'auk_3', 1.42, 0.5, 0.8, { fadeOut: 0.12 }],
+  // Wollnashorn: das lange Schnauben und zwei kurze Schnaufer
+  ['Rhino.mp3', 'rhino_1', 0.15, 1.5, 0.8, { fadeOut: 0.35 }],
+  ['Rhino.mp3', 'rhino_2', 2.1, 0.6, 0.8, { fadeOut: 0.2 }],
+  ['Rhino.mp3', 'rhino_3', 2.95, 0.7, 0.8, { fadeOut: 0.25 }],
+  // Riesenhirsch: drei Röhrer (Rothirsch), das Spiel wechselt ab
+  ['Red Stag Roar Sound.mp3', 'deer_1', 0.0, 1.25, 0.8, { fadeOut: 0.3 }],
+  ['Red Stag Roar Sound.mp3', 'deer_2', 9.1, 1.65, 0.8, { fadeOut: 0.35 }],
+  ['Red Stag Roar Sound.mp3', 'deer_3', 1.95, 0.95, 0.8, { fadeOut: 0.25 }],
+  // Angeln: Auswerfen (Schnur surrt) und Einholen (Rolle rattert, so lang wie REEL_T)
+  ['Angelschnur.mp3', 'line_cast', 2.45, 1.05, 0.8, { fadeOut: 0.2 }],
+  ['Angelschnur.mp3', 'line_reel', 0, 1.0, 0.8, { fadeOut: 0.2 }],
+  // Tür zwischen den Abschnitten der Zuflucht; Erfolg: success_1 klein (Hinweis, Erkenntnis, seltener Fisch), success_2 groß (Tier gerettet, Freundschaft)
+  ['Door open.mp3', 'door', 0, 1.0, 0.8, { fadeOut: 0.15 }],
+  ['Success1.mp3', 'success_1', 0, 1.2, 0.8, { fadeOut: 0.4 }],
+  ['Success2.mp3', 'success_2', 0, 1.6, 0.8, { fadeOut: 0.5 }],
+  // Wasser (Zoo „Fisch“): Platscher beim Angeln (Pose fällt ins Wasser, Biss, Fisch springt zurück); splash_big = großer Platscher
+  ['Fisch.mp3', 'splash_1', 1.15, 0.9, 0.8, { fadeOut: 0.3 }],
+  ['Fisch.mp3', 'splash_2', 4.95, 0.7, 0.8, { fadeOut: 0.25 }],
+  ['Fisch.mp3', 'splash_big', 9.5, 1.2, 0.8, { fadeOut: 0.4 }],
+  // Schritte im Schnee (Zoo „Eis Schritte“), auf den Schneekacheln der Eiszeit
+  ...STEPS('Eis Schritte.mp3', 'step_snow', [0.04, 0.8, 1.58, 2.34, 3.12, 4.64], 0.3),
   // Werkzeuge und Begleiter
   [ES('Tools, Hand, Shovel, Metal, Dig Dirt Soil'), 'dig', 0, 0.28, 0.7],                  // jeder Stich beim Graben
   [ES('Boats, Submarine, Radar Ping, Classic, Beep, Meme Redesign'), 'ping', 0, 1.7, 0.6, { fadeOut: 0.6 }],   // Rundflug des Robo-Papageis
@@ -85,6 +110,12 @@ const SOUNDS = [
   [ES('Wind, Gust, Strong Wind, Howling, Desert, Moon Valley Atacama, Chile'), 'amb_wind', 5, 50, 0.7, { loop: 3, stereo: true, kbps: 96 }],   // an Deck der Arche
   [ES('Birds, Tropical, Rainforest, Morning, Singing Birds, Ambience, Baratang Island 01'), 'amb_birds', 20, 60, 0.7, { loop: 3, stereo: true, kbps: 96 }],
   [ES('Rain, Vegetation, Moderate Intensity, Dripping On Leaves, Steady'), 'amb_rain', 20, 40, 0.7, { loop: 3, stereo: true, kbps: 96 }],
+  // aus dem Zoo-Spiel: Eiszeit-Wind, Nacht (Grillen), Fluss, Aquarium (Riff, wie unter Wasser), Schneekanonen (Wasserfall-Rauschen)
+  ['Eis Ambient.mp3', 'amb_ice', 0.1, 12.2, 0.7, { loop: 1.5, stereo: true, kbps: 96 }],
+  ['Wald Nacht.mp3', 'amb_night', 600, 45, 0.7, { loop: 2, stereo: true, kbps: 96 }],
+  ['Wald FLuss Ambient.mp3', 'amb_river', 0, 8.5, 0.7, { loop: 1.5, stereo: true, kbps: 96 }],
+  ['Riff Ambient.mp3', 'amb_reef', 1, 20, 0.7, { loop: 1.5, stereo: true, kbps: 96 }],
+  ['Wasserfall ambient.mp3', 'amb_cannon', 1, 40, 0.7, { loop: 2, stereo: true, kbps: 96 }],
 ];
 
 function decode(file, ch, af) {

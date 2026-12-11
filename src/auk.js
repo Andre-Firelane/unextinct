@@ -109,7 +109,7 @@ export class Auks {
         if (this.walk(a, a.home, WALK_V * 2, dt)) { a.mode = 'stand'; a.modeT = 0; }
       } else if (a.mode === 'toBeg') {
         if (!fishing) { a.mode = 'swim'; a.modeT = 0; a.lured = false; continue; }
-        if (this.swimTo(a, a.begAt, dt)) { a.mode = 'beg'; a.modeT = 0; callAt(s, 'rail', a, { vol: 0.6, detune: -300 }); if (tellOnce('aukBeg')) radio(t('aukBeg')); }
+        if (this.swimTo(a, a.begAt, dt)) { a.mode = 'beg'; a.modeT = 0; callAt(s, 'auk', a, { vol: 0.6 }); if (tellOnce('aukBeg')) radio(t('aukBeg')); }
       } else if (a.mode === 'beg') {
         s.faceTo(a, g, true); a.bubbleT = 0.6; a.bubbleKey = 'fx-bubbleFish';
         if (!fishing && a.modeT > 6) { a.mode = 'swim'; a.modeT = 0; a.lured = false; }   // Ivy angelt nicht mehr: schwimmt wieder herum
@@ -120,7 +120,7 @@ export class Auks {
         const onL = s.onLand(a.x, a.y);
         if (onL ? this.walk(a, stop, WALK_V * 1.6, dt) : this.swimTo(a, stop, dt, true)) { a.mode = 'gulp'; a.modeT = 0; s.faceTo(a, f, true); this.eat(a); }
       } else if (a.mode === 'gulp') {
-        if (a.modeT >= GULP_T) { a.mode = 'joy'; a.modeT = 0; callAt(s, 'rail', a, { vol: 0.7, detune: -200 }); }
+        if (a.modeT >= GULP_T) { a.mode = 'joy'; a.modeT = 0; callAt(s, 'auk', a, { vol: 0.7, detune: 100 }); }
       } else if (a.mode === 'joy') {
         if (a.modeT >= JOY_T) { a.mode = 'ready'; a.modeT = 0; if (tellOnce('aukReady')) radio(t('aukReady'), null, () => a.mode === 'ready' && a.state === 'wild'); }
       }

@@ -4,6 +4,7 @@ import { RefugeScene } from './scenes/RefugeScene.js';
 import { ArkScene } from './scenes/ArkScene.js';
 import { JumpScene } from './scenes/JumpScene.js';
 import { TransitScene } from './scenes/TransitScene.js';
+import { ValleyScene } from './scenes/ValleyScene.js';
 import { viewZoom } from './view.js';
 import { TEST_MAP, pickIsle } from './maps.js';
 import { startRun, exp, rollCards, startClearing } from './expedition.js';
@@ -60,7 +61,7 @@ async function start() {
   // Testkarte: die übrigen Szenen trotzdem anmelden (nach dem Endling geht es von dort direkt in die Zuflucht)
   if (TEST_MAP) {
     game.scene.add('clearing', ClearingScene, true);
-    for (const [k, S] of [['refuge', RefugeScene], ['ark', ArkScene], ['jump', JumpScene], ['transit', TransitScene]]) game.scene.add(k, S, false);
+    for (const [k, S] of [['refuge', RefugeScene], ['ark', ArkScene], ['jump', JumpScene], ['transit', TransitScene], ['valley', ValleyScene]]) game.scene.add(k, S, false);
     game.registry.set('depart', () => { game.scene.stop('refuge'); startRun(); game.scene.start('transit', { mode: 'undock', next: ['jump', { dir: 'out' }] }); });
   } else {
     document.getElementById('loading').classList.add('gone');
@@ -71,6 +72,7 @@ async function start() {
     game.scene.add('ark', ArkScene, false);
     game.scene.add('jump', JumpScene, false);
     game.scene.add('transit', TransitScene, false);
+    game.scene.add('valley', ValleyScene, false);   // kurzes Bild vom Tal nach der Heimkehr, über der Zuflucht
     const depart = () => {
       game.scene.stop('refuge');
       startRun();
@@ -126,6 +128,18 @@ async function start() {
         // Weiterspielen ist keine Heimkehr: kein Wissen aus der Abwesenheit, keine neuen Wünsche, Eier schlüpfen nicht
         // (vorher zählte jedes Laden als Rückkehr von der Expedition, Andre 9. Dezember 2026)
         // ?hatch: gerade mit der Arche gelandet, damit das Schlüpfen losgeht (wie nach einer Expedition)
+        // ?valley: Heimkehr mit 3 neuen Tieren (Tafel, Freude, Bild vom Tal, plan.md 8d.1); ohne Sammlung kommen ein paar
+        // Bewohner dazu. ?valley=ice: Eiszeit frei (klare Glaswand, Mammut und Nashorn im Schnee)
+        const valley = new URLSearchParams(location.search).get('valley');
+        if (valley !== null && !room) {
+          if (valley === 'ice') coll.wissenTotal = Math.max(coll.wissenTotal, 40);
+          if (!coll.animals.length) {
+            addAnimals(['dodo', 'dodo', 'tortoise', 'hippo', 'lemur', 'parrot', 'rail', 'mammoth', 'mammoth', 'rhino'].map((sp) => ({ sp })));
+            coll.arrivals.length = 0;
+          }
+          addAnimals([{ sp: 'dodo' }, { sp: 'lemur' }, { sp: valley === 'ice' ? 'mammoth' : 'tortoise' }]);
+          game.scene.start('refuge', { section: 'ledge', arrive: true });
+        } else
         if (new URLSearchParams(location.search).has('hatch') && !room) game.scene.start('refuge', { section: 'ledge', arrive: true });
         else if (coll.animals.length || room) game.scene.start('refuge', { section: room || 'ledge' });
         else openBiomes(depart);

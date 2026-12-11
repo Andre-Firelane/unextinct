@@ -11,7 +11,7 @@ import { t } from './text.js';
 import { tellOnce } from './told.js';
 
 export const LOUD = new Set(['dodo', 'tortoise', 'hippo', 'parrot', 'mammoth', 'rhino']);   // laut in der Schlange
-export const SHY = new Set(['skink', 'flyingfox', 'rail']);              // erschrecken vor der Schlange
+export const SHY = new Set(['skink', 'flyingfox', 'rail', 'deer']);              // erschrecken vor der Schlange
 const FORCE = +new URLSearchParams(location.search).get('loud') || 0;   // ?loud=5: als wäre es die 5. Lichtung (zum Testen)
 const WARN = 1.6;        // so viel mal die Hörweite: ein scheues Tier ist nah, die Kritzel werden warm
 const FLASH = 0.7;       // so lange blitzen die Kritzel am Verursacher auf
@@ -55,7 +55,7 @@ export class LineNoise {
       a.lineHeard = true;                       // danach hat es sich an die Schlange gewöhnt
       if (a.spooked) continue;                  // war schon aufgeschreckt: kein sanfter Fang mehr zu verlieren
       a.spooked = true; a.alertT = this.k.ALERT_T;
-      if (a.sp === 'skink') s.scare(a, who.x, who.y, 'line');   // flieht einmal ins Loch (oder wird wachsam)
+      if (a.sp === 'skink' || a.sp === 'deer') s.scare(a, who.x, who.y, 'line');   // Hirsch: Alarm   // flieht einmal ins Loch (oder wird wachsam)
       who.lineFlash = FLASH;
       if (tellOnce('lineNoise')) s.time.delayedCall(700, () => radio(t('lineNoise')));
     }

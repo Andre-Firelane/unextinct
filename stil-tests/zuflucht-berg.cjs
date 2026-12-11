@@ -230,11 +230,11 @@ const warmRock = (s2 = 1) => `<g transform="scale(${s2})">${shadow(20)}<path d="
 // Umriss mit „?“. Im Spiel steht je nach Sammlung die eine oder die andere (cond).
 const FIGS = { dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
   parrot: require('./parrot.cjs'), lemur: require('./lemur.cjs'), hippo: require('./hippo.cjs'), flyingfox: require('./flyingfox.cjs'),
-  elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs'), mammoth: require('./mammoth.cjs'), rhino: require('./rhino.cjs'), auk: require('./auk.cjs') };
+  elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs'), mammoth: require('./mammoth.cjs'), rhino: require('./rhino.cjs'), auk: require('./auk.cjs'), deer: require('./deer.cjs'), smilodon: require('./smilodon.cjs') };
 const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
-  mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68] };
+  mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68], deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6] };
 // axis: in welcher Ebene der Bildschirm steht (isometrisch, Andre 10. Dezember 2026): 'x' parallel zur hinteren Scheibe
 // (Glas bei kleinerem y), 'y' parallel zur linken (Glas bei kleinerem x). Der flache Bildschirm wird dafür geschert.
 const holoSvg = (hx, hy, sp, owned, axis = 'x') => {
@@ -252,7 +252,7 @@ const holoSvg = (hx, hy, sp, owned, axis = 'x') => {
 };
 // beide Fassungen einer Holo-Tafel in die Szene (fürs Bild zählt die gerettete)
 // Plätze zum Studieren (Forscher, plan.md 7.0): zwei neben jeder Holo-Tafel, Blick durchs Glas ins Gehege (-y oder -x)
-const studyAt = (hx, hy, sp, face = '-y') => (face === '-y' ? [[hx - 1.1, hy + 0.4], [hx + 1.1, hy + 0.4]] : [[hx + 0.4, hy - 1.1], [hx + 0.4, hy + 1.1]])
+const studyAt = (hx, hy, sp, face = '-y', sd = 1.1) => (face === '-y' ? [[hx - sd, hy + 0.4], [hx + sd, hy + 0.4]] : [[hx + 0.4, hy - 1.1], [hx + 0.4, hy + 1.1]])
   .map((at) => ({ at, face, sp }));
 const holo = (S, hx, hy, sp, axis = 'x') => { for (const owned of [true, false]) S.putAbs(hx + 0.42, hy + 0.42, holoSvg(hx, hy, sp, owned, axis), { foot: { c: [hx, hy], r: 0.5 }, cond: { sp, owned }, tag: 'holo-' + sp }); };
 
@@ -332,6 +332,16 @@ const roomCut = (X, Y, WH, T) =>
 // =====================================================================
 // Bild 1: die Höhle (vorne), dunkel, Fels mit Sci-Fi-Einrichtung
 // =====================================================================
+// Film zur Bedrohung (plan.md 8d.4, Andre 11. Dezember 2026): läuft groß auf dem Riesenbildschirm hinter Prof. Noah (im Spiel
+// lebendig, src/film.js). Fürs Vorschaubild: CAVE_SCREEN = { film: Bild (data-URL), W, H, label } (stil-tests/film-bildschirm.cjs).
+let CAVE_SCREEN = null;
+// Bild auf eine senkrechte Fläche: von (ax, ay) nach (bx, by) (Kacheln), oben z1, unten z0; Ausschnitt u0..u1 des Bilds
+let filmClip = 0;
+const filmOn = (ax, ay, bx, by, z0, z1, u0 = 0, u1 = 1) => {
+  const F = CAVE_SCREEN, [x0, y0] = P(ax, ay, z1), [x1, y1] = P(bx, by, z1), w = (u1 - u0) * F.W, id = `fclip${filmClip++}`;
+  return `<clipPath id="${id}" clipPathUnits="userSpaceOnUse"><rect x="0" y="0" width="${w}" height="${F.H}"/></clipPath>` +
+    `<g transform="matrix(${(x1 - x0) / w} ${(y1 - y0) / w} 0 ${(z1 - z0) / F.H} ${x0} ${y0})"><g clip-path="url(#${id})"><image href="${F.film}" x="${-u0 * F.W}" y="0" width="${F.W}" height="${F.H}" preserveAspectRatio="none"/></g></g>`;
+};
 const hoehle = (draw = true) => {
   seed = 11;
   const T = ROCK.cave, X = 17, Y = 13, WH = 230;
@@ -380,28 +390,27 @@ const hoehle = (draw = true) => {
   back += line(atR(0.5, 160), atR(10.8, 168), C.steelD, 7) + line(atR(0.5, 158), atR(10.8, 166), C.steelL, 2);
   back += line(atR(1, 30), atR(10.6, 30), C.screen, 2, ' opacity="0.7"');
 
-  // Kommandostand: erhöhte Metallplattform mit gebogener Bildschirmwand
-  const PX = 6.2, PY = 1.0, PW = 5.2, PD = 5.4, KW = PW / 6.8;   // schmaler als im Vorschaubild: rechts daneben das Tor zur Werkstatt
+  // Kommandostand: erhöhte Metallplattform, dahinter ein riesiger flacher Bildschirm auf zwei Füßen (Andre 11. Dezember 2026:
+  // statt der runden Bildschirmwand; Plattform schmaler, damit Ivy näher an Prof. Noah und den Bildschirm kommt)
+  const PX = 6.2, PY = 1.0, PW = 5.2, PD = 3.4, ND = -1.0;
   let cmd = box(PX, PY, PW, PD, 0, 14, C.steel, C.steelL, C.steelD);
   for (let i = 1; i < PW; i++) cmd += line(P(PX + i, PY, 14), P(PX + i, PY + PD, 14), C.steelD, 1);
   for (let j = 1; j < PD; j++) cmd += line(P(PX, PY + j, 14), P(PX + PW, PY + j, 14), C.steelD, 1);
   cmd += line(P(PX, PY + PD, 14), P(PX + PW, PY + PD, 14), C.screen, 2.5) + line(P(PX + PW, PY + PD, 14), P(PX + PW, PY, 14), C.screen, 2.5);
   cmd += box(PX + 1.8, PY + PD, 1.6, 0.5, 0, 7, C.steelL, C.steelL, C.steelD);
-  const scr = [[PX + 0.6 * KW, PY + 3.4, PX + 1.0 * KW, PY + 1.6], [PX + 1.0 * KW, PY + 1.6, PX + 2.4 * KW, PY + 0.6], [PX + 2.4 * KW, PY + 0.6, PX + 4.2 * KW, PY + 0.4], [PX + 4.2 * KW, PY + 0.4, PX + 5.6 * KW, PY + 0.8], [PX + 5.6 * KW, PY + 0.8, PX + 6.4 * KW, PY + 2.0]];
-  scr.forEach(([ax, ay, bx, by], i) => {
-    cmd += poly([P(ax, ay, 40), P(bx, by, 40), P(bx, by, 118), P(ax, ay, 118)], C.steelD);
-    cmd += poly([P(ax + (bx - ax) * 0.06, ay + (by - ay) * 0.06, 46), P(bx - (bx - ax) * 0.06, by - (by - ay) * 0.06, 46), P(bx - (bx - ax) * 0.06, by - (by - ay) * 0.06, 112), P(ax + (bx - ax) * 0.06, ay + (by - ay) * 0.06, 112)], i === 2 ? C.screen : C.screenD);
-    const m = (t, z) => P(ax + (bx - ax) * t, ay + (by - ay) * t, z);
-    if (i === 2) {
-      cmd += poly([m(0.15, 60), m(0.4, 70), m(0.45, 96), m(0.2, 100)], C.tealD) + poly([m(0.55, 64), m(0.85, 62), m(0.8, 92), m(0.6, 98)], C.tealD);
-      cmd += `<circle cx="${m(0.3, 84)[0]}" cy="${m(0.3, 84)[1]}" r="3" fill="${C.coral}"/><circle cx="${m(0.7, 76)[0]}" cy="${m(0.7, 76)[1]}" r="3" fill="${C.ochre}"/>`;
-    } else for (let k = 0; k < 3; k++) cmd += line(m(0.15, 60 + k * 14), m(0.15 + 0.5 * rnd() + 0.2, 60 + k * 14), C.tealD, 2);
-  });
-  cmd += box(PX + 1.3, PY + 2.2, 2.6, 0.7, 14, 26, C.steelL, C.steel, C.steelD);
-  cmd += poly([P(PX + 1.4, PY + 2.2, 40), P(PX + 3.8, PY + 2.2, 40), P(PX + 3.8, PY + 2.6, 40), P(PX + 1.4, PY + 2.6, 40)], C.screenD);
-  for (let k = 0; k < 6; k++) { const [x, y] = P(PX + 1.6 + k * 0.38, PY + 2.75, 40); cmd += `<rect x="${x - 2}" y="${y - 2}" width="4" height="2.4" fill="${[C.coral, C.ochre, C.screen][k % 3]}"/>`; }
+  // Bildschirm: eigenes Bild hinter dem Pult (im Spiel liegt der Film darüber, unter dem Pult); Füße auf der Plattform
+  const FS = { a: [PX - 0.6, PY + 0.35], b: [PX + PW + 0.6, PY + 0.35], z0: 40, z1: 162 }, [sa, sb, yy] = [FS.a[0], FS.b[0], FS.a[1]];
+  for (const fx of [sa + 1.2, sb - 1.2]) cmd += box(fx - 0.12, yy - 0.12, 0.24, 0.24, 14, 22, C.steelL, C.steel, C.steelD);
+  let scrn = poly([P(sa - 0.12, yy, 34), P(sb + 0.12, yy, 34), P(sb + 0.12, yy, 168), P(sa - 0.12, yy, 168)], C.steelD);
+  scrn += poly([P(sa, yy, FS.z0), P(sb, yy, FS.z0), P(sb, yy, FS.z1), P(sa, yy, FS.z1)], '#0E1A20');
+  if (draw && CAVE_SCREEN) scrn += filmOn(sa, yy, sb, yy, FS.z0, FS.z1);
+  scrn += line(P(sa - 0.12, yy, 168), P(sb + 0.12, yy, 168), C.screen, 2, ' opacity="0.7"');
+  S.putAbs(sb + 0.12, yy, scrn, { foot: [sa - 0.12, yy - 0.1, sb + 0.12, yy + 0.1], tag: 'film' });
+  cmd += box(PX + 1.3, PY + 2.2 + ND, 2.6, 0.7, 14, 26, C.steelL, C.steel, C.steelD);
+  cmd += poly([P(PX + 1.4, PY + 2.2 + ND, 40), P(PX + 3.8, PY + 2.2 + ND, 40), P(PX + 3.8, PY + 2.6 + ND, 40), P(PX + 1.4, PY + 2.6 + ND, 40)], C.screenD);
+  for (let k = 0; k < 6; k++) { const [x, y] = P(PX + 1.6 + k * 0.38, PY + 2.75 + ND, 40); cmd += `<rect x="${x - 2}" y="${y - 2}" width="4" height="2.4" fill="${[C.coral, C.ochre, C.screen][k % 3]}"/>`; }
   // Prof. Noah steht auf dem Pult (14 hoch): im Vorschaubild fest, im Spiel animiert (workers unten, look 'ez')
-  if (draw) cmd += `<g transform="translate(${P(PX + 2.6, PY + 3.6, 14)[0]} ${P(PX + 2.6, PY + 3.6, 14)[1]}) scale(-1 1)">${fig(profEZ())}</g>`;
+  if (draw) cmd += `<g transform="translate(${P(PX + 2.6, PY + 3.6 + ND, 14)[0]} ${P(PX + 2.6, PY + 3.6 + ND, 14)[1]}) scale(-1 1)">${fig(profEZ())}</g>`;
   S.putAbs(PX + PW, PY + PD, cmd, box2(PX - 0.2, 0, PX + PW + 0.1, PY + PD + 0.5));
 
   // Holo-Tisch: Holo-Globus über einem runden Tisch
@@ -428,11 +437,12 @@ const hoehle = (draw = true) => {
     for (let k = 0; k <= 3; k++) st += line(P(5.6, 2.2 + k * 1.2, 6), P(5.6, 2.2 + k * 1.2, 26), C.steelL, 2);
     st += line(P(5.6, 2.2, 26), P(5.6, 5.8, 26), C.steelL, 2.4);
     S.putAbs(5.6, 5.8, st, box2(4.6, 2.2, 5.6, 5.8)); }
-  // Ausrüstungsregal an der rechten Wand, Kisten
-  S.putAbs(16.6, 1.4, openShelf(14.6, 0.3, 2.0, 1.1, 92, [0, 30, 60], 'y', [
-    [[0.1, 0.5, 16, C.coral, C.coralD], [0.75, 0.4, 12, C.metalL, C.steel]],
-    [[0.2, 0.6, 14, C.ochre, C.ochreD], [0.9, 0.35, 20, C.screenD, C.tealD]],
-    [[0.05, 0.4, 12, C.screenD, C.tealD], [0.6, 0.7, 10, C.coral, C.coralD]]]), box2(14.5, 0, 16.7, 1.5));
+  // Tür zur Alk-Halle (rechte Wand, wo früher das Regal stand, Andre 11. Dezember 2026): kaltes blaues Licht, bereift
+  { const dr = [atR(14.5, 0), atR(16.7, 0), atR(16.7, 118), atR(16.2, 128), atR(15.0, 128), atR(14.5, 118)];   // so hoch, dass Erwachsene durchpassen (Andre)
+    back += poly(dr, '#4F7E92') + poly([atR(14.8, 0), atR(16.4, 0), atR(16.4, 112), atR(14.8, 112)], '#CFE9F2');
+    back += poly(dr, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
+    back += poly([P(14.5, 0), P(16.7, 0), P(17.0, 2.6), P(14.9, 2.6)], '#BFE3EE', ' opacity="0.14"'); }
+  // Kisten neben der Tür
   S.putT(15.6, 4.2, `${shadow(16)}${box(-0.35, -0.35, 0.7, 0.7, 0, 22, C.steelL, C.steel, C.steelD)}${line(P(-0.35, 0.35, 11), P(0.35, 0.35, 11), C.ochre, 2)}`, false, box2(15.2, 3.8, 16.0, 4.6));
   S.putT(14.8, 4.8, `${shadow(12)}${box(-0.25, -0.25, 0.5, 0.5, 0, 16, C.steelL, C.steel, C.steelD)}`, false, box2(14.5, 4.5, 15.1, 5.1));
   // Tropfsteine am Boden, Lampen mit warmem Licht, Pflanze
@@ -449,7 +459,7 @@ const hoehle = (draw = true) => {
   S.putT(14.2, 7.0, fig(scientist({ hair: '#2C3A44', hairD: '#1E2A32', skin: ['#B9805A', '#9E6A48'] })), false, SKIP);
 
   const c = P(8.5, 6.5);
-  if (draw) finish('zuflucht-berg-hoehle', [c[0], c[1] - 70, 1280, 720], T.cut, back + S.svg() + roomCut(X, Y, WH, T), 'Im Berg: die Höhle (Prof. Noah am Kommandostand)');
+  if (draw) finish('zuflucht-berg-hoehle' + (CAVE_SCREEN ? '-film' : ''), [c[0], c[1] - 70, 1280, 720], T.cut, back + S.svg() + roomCut(X, Y, WH, T), CAVE_SCREEN ? CAVE_SCREEN.label : 'Im Berg: die Höhle (Prof. Noah am Kommandostand)');
   // Spieldaten: Türen in der Wand (zone = Kacheln, in die man hineinläuft; spawn = wo man ankommt)
   return { id: 'cave', X, Y, sky: T.cut, bg: back, room: S.items(), front: roomCut(X, Y, WH, T),
     walk: { rects: [[0.4, 0.4, X, Y]], holes: [{ e: [3.2, 3.4, 3.1, 2.6] }] },
@@ -459,11 +469,13 @@ const hoehle = (draw = true) => {
     spots: [{ tag: 'pin', at: [0.9, 5.3], r: 1.7, label: 'actPin', icon: 'pin', board: [0, 3.9, 6.7, 46, 138] }],
     doors: [{ id: 'ledge', to: 'ledge', zone: [0, 7.3, 0.6, 9.3], spawn: [1.3, 8.3], label: { at: [0, 8.3], z: 150 } },   // Höhlendurchgang: offen, ohne Tür
       { id: 'workshop', to: 'workshop', zone: [11.6, 0, 14.0, 0.6], spawn: [12.8, 1.3], gate: { plane: 'y', at: 0, u0: 11.7, u1: 13.9, h: 90, kind: 'metal' } },
-      { id: 'observe', to: 'observe', zone: [0, 11.1, 0.6, 12.5], spawn: [1.3, 11.8], gate: { plane: 'x', at: 0, u0: 11.15, u1: 12.45, h: 78, kind: 'metal' } }],
+      { id: 'observe', to: 'observe', zone: [0, 11.1, 0.6, 12.5], spawn: [1.3, 11.8], gate: { plane: 'x', at: 0, u0: 11.15, u1: 12.45, h: 78, kind: 'metal' } },
+      { id: 'aukhall', to: 'aukhall', zone: [14.8, 0, 16.4, 0.6], spawn: [15.6, 1.4], gate: { plane: 'y', at: 0, u0: 14.85, u1: 16.35, h: 110, kind: 'frost' } }],
     // Assistent (Andre): schreibt am Platz mit, prüft das Regal und die Kisten, Klemmbrett immer in der Hand ('carry' = Laufen mit Klemmbrett)
     // Prof. Noah: steht (14 hoch) auf dem Pult, daher 14/32 Kacheln nach hinten versetzt, damit er an derselben Stelle im Bild steht
-    workers: [{ look: 'ez', at: [PX + 2.6 - 14 / 32, PY + 3.6 - 14 / 32], steps: [['do', 'idle', 600, '+y']] },
-      { look: 'assist', at: [14.2, 7.0], steps: [['do', 'idle', 8, '+x'], ['go', 15.4, 2.3, 'carry'], ['do', 'idleBack', 4, '-y'],
+    film: FS,   // Riesenbildschirm: Film darauf (src/film.js)
+    workers: [{ look: 'ez', at: [PX + 2.6 - 14 / 32, PY + 3.6 + ND - 14 / 32], steps: [['do', 'idle', 600, '+y']] },
+      { look: 'assist', at: [14.2, 7.0], steps: [['do', 'idle', 8, '+x'], ['go', 13.6, 4.2, 'carry'], ['do', 'idle', 4, '+x'],
       ['go', 15.6, 5.5, 'carry'], ['do', 'idleBack', 3, '-y'], ['go', 14.2, 7.0, 'carry'], ['do', 'idle', 7, '+x']] }],
     start: [8.0, 11.0] };
 };
@@ -1119,8 +1131,8 @@ const habitat = (draw = true) => {
   back += poly(door, C.warmD) + poly([atL(15.7, 0), atL(17.5, 0), atL(17.5, 86), atL(15.7, 86)], C.warm) + poly(door, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
   back += poly([P(0, 15.4), P(0, 17.8), P(2.6, 18.6), P(2.6, 16.2)], C.warm, ' opacity="0.14"');
   // Tür zum Aquarium (plan.md 5.7), bläuliches Licht
-  { const aq = [atL(13.45, 0), atL(15.05, 0), atL(15.05, 86), atL(14.65, 96), atL(13.85, 96), atL(13.45, 86)];
-    back += poly(aq, '#1E3A52') + poly([atL(13.65, 0), atL(14.85, 0), atL(14.85, 80), atL(13.65, 80)], '#3E7FA8') + poly(aq, 'none', ` stroke="${C.steelL}" stroke-width="6" stroke-linejoin="round"`);
+  { const aq = [atL(13.45, 0), atL(15.05, 0), atL(15.05, 118), atL(14.65, 128), atL(13.85, 128), atL(13.45, 118)];
+    back += poly(aq, '#1E3A52') + poly([atL(13.65, 0), atL(14.85, 0), atL(14.85, 112), atL(13.65, 112)], '#3E7FA8') + poly(aq, 'none', ` stroke="${C.steelL}" stroke-width="6" stroke-linejoin="round"`);
     back += poly([P(0, 13.45), P(0, 15.05), P(2.0, 15.7), P(2.0, 14.1)], '#7FD3E8', ' opacity="0.12"'); }
   back += line(atL(0.4, 200), atL(18.6, 204), C.steelD, 7) + line(atL(0.4, 198), atL(18.6, 202), C.steelL, 2);
 
@@ -1252,7 +1264,7 @@ const habitat = (draw = true) => {
     walk: { rects: [[0.4, GY + 0.5, X - 0.3, Y]], holes: [] },
     gates: HGT.map(([a, b, pen]) => ({ plane: 'y', at: GY, u0: a, u1: b, h: 92, kind: 'glass', frame: true, pen, link: [a + 0.1, GY - 1.0, b - 0.1, GY + 0.6] })),
     doors: [{ id: 'cave', to: 'cave', zone: [0, 15.6, 0.6, 17.6], spawn: [1.3, 16.6], gate: { plane: 'x', at: 0, u0: 15.7, u1: 17.5, h: 86, kind: 'metal' } },
-      { id: 'aquarium', to: 'aquarium', zone: [0, 13.6, 0.6, 14.9], spawn: [1.3, 14.25], gate: { plane: 'x', at: 0, u0: 13.65, u1: 14.85, h: 80, kind: 'metal' } },
+      { id: 'aquarium', to: 'aquarium', zone: [0, 13.6, 0.6, 14.9], spawn: [1.3, 14.25], gate: { plane: 'x', at: 0, u0: 13.65, u1: 14.85, h: 110, kind: 'metal' } },
       { id: 'valley', to: 'valley', zone: [X - 0.8, GY + 1.5, X, GY + 3.5], spawn: [X - 1.6, GY + 2.5], gate: { plane: 'x', at: X - 0.25, u0: GY + 1.4, u1: GY + 3.6, h: 96, kind: 'glass', front: true } }], start: [10.6, GY + 1.4] };
 };
 
@@ -1347,8 +1359,8 @@ const aquarium = (v = 'A', draw = true) => {
   inner += line(P(0, GY + 1.8), P(X, GY + 1.8), C.screen, 2, ' opacity="0.7"');
   // bläuliches Licht vom Becken auf dem Boden
   inner += poly([P(0, GY + 1.8), P(X, GY + 1.8), P(X, GY + 5), P(0, GY + 5.4)], deep ? '#3E7FA8' : '#8FD3E8', ' opacity="0.1"');
-  const door = [atL(9.6, 0), atL(11.8, 0), atL(11.8, 92), atL(11.2, 104), atL(10.2, 104), atL(9.6, 92)];
-  inner += poly(door, C.warmD) + poly([atL(9.9, 0), atL(11.5, 0), atL(11.5, 86), atL(9.9, 86)], C.warm) + poly(door, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
+  const door = [atL(9.6, 0), atL(11.8, 0), atL(11.8, 118), atL(11.2, 128), atL(10.2, 128), atL(9.6, 118)];   // so hoch wie die Alk-Tür (Andre)
+  inner += poly(door, C.warmD) + poly([atL(9.9, 0), atL(11.5, 0), atL(11.5, 112), atL(9.9, 112)], C.warm) + poly(door, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
   inner += poly([P(0, 9.6), P(0, 11.8), P(2.4, 12.6), P(2.4, 10.4)], C.warm, ' opacity="0.14"');
   const I = scene();
   // Fisch-Pult: schräger Bildschirm mit Fischumriss (E öffnet das Fischbuch)
@@ -1369,7 +1381,7 @@ const aquarium = (v = 'A', draw = true) => {
     tank: { sea: [0.7, RX - 0.5], river: [RX + 0.5, X - 0.6], ty: [GY - 3.4, GY - 0.6], z: [16, 96], top: WL, gy: GY },
     walk: { rects: [[0.4, GY + 0.5, X - 0.3, Y]], holes: [] },
     spots: [{ tag: 'fishbook', at: [8.0, GY + 1.7], r: 1.8, label: 'actFishBook', icon: 'rod' }],
-    doors: [{ id: 'observe', to: 'observe', zone: [0, 9.8, 0.6, 11.6], spawn: [1.3, 10.7], gate: { plane: 'x', at: 0, u0: 9.9, u1: 11.5, h: 86, kind: 'metal' } }], start: [8.0, GY + 2.6] };
+    doors: [{ id: 'observe', to: 'observe', zone: [0, 9.8, 0.6, 11.6], spawn: [1.3, 10.7], gate: { plane: 'x', at: 0, u0: 9.9, u1: 11.5, h: 110, kind: 'metal' } }], start: [8.0, GY + 2.6] };
 };
 
 // =====================================================================
@@ -1417,7 +1429,7 @@ const schnee = (draw = true) => {
   // Gehege: eckig, hinter der Wand, um den Erker herum (Abstand, sonst ragen Tiere ins Deck); drei Ausbaustufen nach hinten
   const notch = (x0, x1, y1) => [[x1, -0.6], [E.x1 + 1.4, -0.6], [E.x1 + 1.4, E.y0 - 1.4], [E.x0 - 1.4, E.y0 - 1.4], [E.x0 - 1.4, -0.6], [x0, -0.6], [x0, y1], [x1, y1]];
   const SP = [notch(-2, 17, -9), notch(-3.5, 20, -11.5), notch(-5, 23, -14)];   // links bleibt Platz bis zur Felsecke (RX, RY)
-  const pens = [{ id: 'snow', sp: ['mammoth', 'rhino', 'auk'], polys: SP, layer: 0 }];
+  const pens = [{ id: 'snow', sp: ['mammoth', 'rhino', 'deer', 'smilodon'], polys: SP, layer: 0 }];   // der Riesenalk wohnt seit 11. Dezember 2026 in der Alk-Halle
   for (const q of pens) q.poly = q.polys[0];
   const ringAt = (tx, ty) => { for (const q of pens) for (let k = 1; k < q.polys.length; k++) if (inPoly(q.polys[k], tx, ty)) return { q, k }; return null; };
   // hinter der Wand: Lärchen, Findlinge, Zwergweiden, Schneewehen; im Gehege nur Grasbüschel und Wehen; im Ring weicht beim Ausbau das meiste
@@ -1474,7 +1486,8 @@ const schnee = (draw = true) => {
   let front = pane([E.x1, -0.3], [E.x1, E.y0]);   // rechte Erkerwand steht vor dem Deck
 
   // Einrichtung: Holo-Tafeln an der Erker-Rückwand, Bank, Wärmestrahler; vorne Inselgrün (Palmen, Farne, Büsche)
-  holo(F, 4.8, E.y0 + 0.9, 'mammoth'); holo(F, 6.8, E.y0 + 0.9, 'rhino'); holo(F, 8.8, E.y0 + 0.9, 'auk');
+  // Rückwand: Mammut, Nashorn, Säbelzahnkatze (seit 11. Dezember 2026 drei, enger); Riesenhirsch: linke Erkerwand
+  holo(F, 4.8, E.y0 + 0.9, 'mammoth'); holo(F, 6.9, E.y0 + 0.9, 'rhino'); holo(F, 9.0, E.y0 + 0.9, 'smilodon'); holo(F, E.x0 + 0.9, -2.9, 'deer', 'y');
   F.putAbs(7.6, -1.4, box(5.8, -2.0, 1.8, 0.6, 0, 14, '#B9874F', '#9A6E3E', '#7F5A32') + box(5.9, -1.9, 1.6, 0.4, 14, 6, '#57B3AE', C.teal, C.tealD), box2(5.7, -2.1, 7.7, -1.3));
   const green = [[1.2, 4.4, 'palm', 1], [5.0, 4.6, 'bush', 1], [7.6, 4.5, 'fern', 1.1], [11.2, 4.4, 'palm', 0], [13, 4.0, 'bush', 1.1], [12.2, 1.2, 'fern', 1.2],
     [1.2, 1.3, 'fern', 1], [0.5, 1.0, 'bush', 1.2], [0.5, 4.5, 'bush', 1.3], [0.6, 4.0, 'fern', 1.2], [15, 1.4, 'palm', 1], [16, 4.2, 'bush', 1], [3.0, 4.7, 'fern', 0.9], [9.4, 4.7, 'shrub', 1], [14.2, 2.6, 'flower', 1]];
@@ -1498,15 +1511,151 @@ const schnee = (draw = true) => {
 
   const c = P(6, -1);
   if (draw) finish('zuflucht-berg-schnee', [c[0], c[1] - 60, 1280, 720], SNOW[1], g + B.svg() + walls + F.svg() + front, 'Schneegehege (Eiszeit)');
-  return { id: 'snow', snowGuns: snowGuns.map((q) => ({ ...q, tip: [q.dir * 20, -78] })), snowArea: [[-6, -14], [22, -0.8]], snowSkip: [E.x0 - 0.5, E.y0 - 0.5, E.x1 + 0.5, WY + 1], study: [...studyAt(5.4, E.y0 + 0.9, 'mammoth'), ...studyAt(8.1, E.y0 + 0.9, 'rhino')], sky: SNOW[1], bg: g, jungle: B.items(), glass: walls, room: F.items(), front, pens,
+  return { id: 'snow', snowGuns: snowGuns.map((q) => ({ ...q, tip: [q.dir * 20, -78] })), snowArea: [[-6, -14], [22, -0.8]], snowSkip: [E.x0 - 0.5, E.y0 - 0.5, E.x1 + 0.5, WY + 1], study: [...studyAt(4.8, E.y0 + 0.9, 'mammoth', '-y', 0.85), ...studyAt(6.9, E.y0 + 0.9, 'rhino', '-y', 0.85), { at: [8.15, E.y0 + 1.3], face: '-y', sp: 'smilodon' }, { at: [9.0, E.y0 + 2.2], face: '-y', sp: 'smilodon' }, ...studyAt(E.x0 + 0.9, -2.9, 'deer', '-x')], sky: SNOW[1], bg: g, jungle: B.items(), glass: walls, room: F.items(), front, pens,
     walk: { rects: [[0.35, WY + 0.4, X, Y - 0.3], [E.x0 + 0.3, E.y0 + 0.3, E.x1 - 0.3, WY + 0.6]], holes: [] },
     doors: [{ id: 'valley', to: 'valley', zone: [0, DV[0], 0.6, DV[1]], spawn: [1.2, (DV[0] + DV[1]) / 2], gate: { plane: 'x', at: 0, u0: DV[0], u1: DV[1], h: 96, kind: 'glass' } }],
     gates: [{ plane: 'y', at: WY, u0: GT[0] + 0.1, u1: GT[1] - 0.1, h: 88, kind: 'glass', frame: true, pen: 'snow', link: [GT[0] + 0.2, -1.6, GT[1] - 0.2, WY + 0.9] }],
     start: [6.8, -0.3], bounds: { x: P(-2, Y + 2)[0] - 100, y: P(-6, -12)[1] - 200, w: P(X + 2, -8)[0] - P(-2, Y + 2)[0] + 200, h: P(X + 2, Y + 2)[1] - P(-6, -12)[1] + 260 } };
 };
 
-module.exports = { sections: () => [hoehle(false), werkstatt(false), balkon(false), korridor(false), habitat(false), aquarium('C', false), schnee(false)], P, person, profEZ, qType };
+// =====================================================================
+// Bild 8: Alk-Halle (Andre, 11. Dezember 2026, Entwurf C „Tauchfenster“, stil-tests/alk-halle.cjs). Kleine Kühlhalle im Berg,
+// Tür von der Höhle (rechte Wand, neben der Werkstatt). Hinten Höhlenfels mit Eiszapfen, links Rippenblech. Das Gehege ist
+// ein erhöhter Block: links ein Felssockel mit Schnee (Ivy kommt über Felsstufen und ein Glastor hinauf), rechts ein Becken
+// mit zwei großen Eisschollen; vorn am Becken das Unterwasserfenster, hinter dem die Alke tauchen.
+// Höhen (heights): Treppe steigt von 0 auf Z, der Sockel ist Z hoch. Das Spiel hebt Ivy, Hilde und die Alke um diese Höhe an.
+// =====================================================================
+const alkhalle = (draw = true) => {
+  seed = 61;
+  const T = ROCK.cave, X = 13, Y = 10, WH = 210;
+  const R = 5, PX = 5, Z = 48, WZ = Z - 8;        // R: Vorderkante Gehege, PX: Sockel | Becken, Z: Sockelhöhe, WZ: Wasserspiegel
+  const ST = [0.35, 1.6], SD = 2.0;               // Treppe: x von … bis, Tiefe nach vorn
+  const DC = [R + 2.6, R + 4.2];                  // Tür zur Höhle (linke Wand)
+  const SNOWC = ['#EEF2F3', '#E2E9EC', '#F6F8F8'], ICE = { top: '#E4F6FB', side: '#BFE3EE', sideD: '#8FC6D8' };
+  const WAT = { top: '#3F8FB0', deep: '#235A74', mid: '#2C6F8E', light: '#6FB6D0', sand: '#5E7480' };
+  const sh = roomShell(X, Y, WH, T, { stalactites: false, band: 44 });
+  let back = sh.s;
+  const { atL, atR } = sh;
+  // linke Wand: Kühlhalle aus Rippenblech (hinten bleibt die Felskante des Berges sichtbar), Kühlrohre, Raureif unten
+  const q = (at, u0, u1, z0, z1, col, ex = '') => poly([at(u0, z0), at(u1, z0), at(u1, z1), at(u0, z1)], col, ex);
+  back += q(atL, 1.0, Y, 0, WH - 26, '#B4C1C8');
+  for (let u = 1.25; u < Y; u += 0.25) back += line(atL(u, 0), atL(u, WH - 26), '#A2B0B8', 1.1);
+  back += q(atL, 1.0, Y, WH - 30, WH - 26, '#8E9CA4') + poly([atL(0.75, 0), atL(1.0, 0), atL(1.0, WH - 26), atL(0.82, WH - 10), atL(0.7, WH * 0.6)], T.crack);
+  back += line(atL(1.0, 150), atL(Y, 150), '#4F9CBF', 4) + line(atL(1.0, 158), atL(Y, 158), '#7FC4E0', 2);
+  back += q(atL, 1.0, Y, 0, 14, '#FFFFFF', ' opacity="0.55"');
+  // Rückwand: Eiszapfen an der Felskante oben, Eiskruste unten, Kältedüse mit Nebel
+  for (let u = 0.4; u < X; u += 0.35 + rnd() * 0.6) { const a = atR(u - 0.08, WH), b = atR(u + 0.08, WH), t = atR(u, WH - 14 - rnd() * 34); back += poly([a, b, t], rnd() < 0.5 ? ICE.top : ICE.side); }
+  back += poly([atR(0, Z), atR(X, Z), atR(X, Z + 18), atR(0, Z + 26)], ICE.top, ' opacity="0.45"');
+  // Kältemaschine an der Rückwand: Gehäuse mit Lamellen vorn und Lämpchen; der kalte Nebel pustet im Spiel (chiller)
+  const CH = { nx: 10.2, nz: 168 };
+  { const { nx, nz } = CH; back += box(nx - 0.45, 0, 0.9, 0.55, nz - 14, 26, C.metalL, C.metal, C.metalD);
+    for (let k = 0; k < 4; k++) back += line(P(nx - 0.38, 0.55, nz - 9 + k * 5), P(nx + 0.38, 0.55, nz - 9 + k * 5), C.metalD, 1.6);
+    back += line(P(nx - 0.2, 0, nz + 12), P(nx - 0.2, 0, nz + 40), C.metalD, 3) + line(P(nx + 0.2, 0, nz + 12), P(nx + 0.2, 0, nz + 40), C.metalD, 3);
+    if (draw) for (let i = 0; i < 6; i++) { const k = (i + 1) / 6, [x, y] = P(nx - k * 0.6, k * 2.2, nz - 14 - k * 46); back += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(8 + k * 24).toFixed(1)}" ry="${(4 + k * 9).toFixed(1)}" fill="#FFFFFF" opacity="${(0.32 - k * 0.22).toFixed(2)}"/>`; } }
+  // Boden vorn: Stahlplatten, bläuliches Licht aus dem Fenster
+  back += poly([P(0, R), P(X, R), P(X, Y), P(0, Y)], C.steel);
+  for (let u = 1.3; u < X; u += 1.3) back += line(P(u, R), P(u, Y), C.steelD, 1);
+  for (let v = R + 1.3; v < Y; v += 1.3) back += line(P(0, v), P(X, v), C.steelD, 1);
+  back += poly([P(PX, R), P(X, R), P(X, R + 2.6), P(PX + 0.6, R + 2.4)], '#6FB6D0', ' opacity="0.1"');
+  // Tür zur Höhle (linke Wand): warmes Licht aus der Höhle, Rahmen
+  { const door = [atL(DC[0] - 0.2, 0), atL(DC[1] + 0.2, 0), atL(DC[1] + 0.2, 118), atL(DC[1] - 0.4, 130), atL(DC[0] + 0.4, 130), atL(DC[0] - 0.2, 118)];   // Erwachsene passen durch
+    back += poly(door, C.warmD) + q(atL, DC[0], DC[1], 0, 112, C.warm) + poly(door, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
+    back += poly([P(0, DC[0]), P(0, DC[1]), P(2.2, DC[1] + 0.6), P(2.2, DC[0] + 0.6)], C.warm, ' opacity="0.13"'); }
+  // ---- Gehege-Block ----
+  // Becken: Wasserfläche (WZ), darüber die Seitenwand des Sockels; Schollen
+  back += poly([P(PX, 0, WZ), P(X, 0, WZ), P(X, R, WZ), P(PX, R, WZ)], WAT.top);
+  back += poly([P(PX, 0, WZ), P(X, 0, WZ), P(X - 0.6, 0.6, WZ), P(PX + 0.6, 0.6, WZ)], WAT.mid, ' opacity="0.6"');
+  for (let i = 0; i < 10; i++) { const u = PX + 0.6 + rnd() * (X - PX - 1.6), v = 0.8 + rnd() * (R - 1.2); back += line(P(u, v, WZ), P(u + 0.7, v, WZ), WAT.light, 2, ' opacity="0.7" stroke-linecap="round"'); }
+  back += poly([P(PX, 0, WZ), P(PX, R, WZ), P(PX, R, Z), P(PX, 0, Z)], T.base) + poly([P(PX, 0, Z - 3), P(PX, R, Z - 3), P(PX, R, Z), P(PX, 0, Z)], T.ledge);
+  const FLOES = [[9.6, 1.6, 1.35], [7.2, 3.3, 1.05]];
+  for (const [cx, cy, r] of FLOES) {
+    const base = Array.from({ length: 6 }, (_, i) => { const a = i / 6 * Math.PI * 2 + rnd() * 0.4, k = 0.82 + rnd() * 0.25; return [cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k * 0.8]; });
+    for (let i = 0; i < 6; i++) { const a = base[i], b = base[(i + 1) % 6]; back += poly([P(...a, WZ), P(...b, WZ), P(...b, WZ + 6), P(...a, WZ + 6)], i < 3 ? ICE.sideD : ICE.side); }
+    back += poly(base.map(([x, y]) => P(x, y, WZ + 6)), ICE.top) + poly(base.map(([x, y]) => P(cx + (x - cx) * 0.6, cy + (y - cy) * 0.6, WZ + 6)), '#FFFFFF', ' opacity="0.5"');
+  }
+  // Sockel: Oberseite Schnee mit Felsflecken, Vorderseite Fels in Schichten
+  back += poly([P(0, 0, Z), P(PX, 0, Z), P(PX, R, Z), P(0, R, Z)], SNOWC[0]);
+  for (let i = 0; i < 26; i++) { const tx = 0.3 + rnd() * (PX - 0.6), ty = 0.3 + rnd() * (R - 0.6); back += poly(isoCircle(tx, ty, 0.25 + rnd() * 0.5, Z, 6), SNOWC[i % 3]); }
+  back += strata((u, z) => P(u, R, z), 0, PX, 0, Z, { ...T, base: '#5A554D', alt: '#635D54' }, { band: 16, cracks: 2 });
+  back += poly([P(0, R, Z), P(PX, R, Z), P(PX, R, Z - 4), P(0, R, Z - 3)], '#FFFFFF', ' opacity="0.8"');
+  // Treppe: sechs Felsstufen vom Steg hinauf, hinten die höchste
+  const NS = 6, sd = SD / NS;
+  for (let k = 0; k < NS; k++) { const h = Z * (NS - k) / NS - Z / NS * 0.5;
+    back += box(ST[0] - 0.35, R + k * sd, ST[1] - ST[0] + 0.35, sd, 0, h, '#8A8275', '#6E685E', '#5A554D');
+    back += poly([P(ST[0] - 0.35, R + k * sd, h), P(ST[1], R + k * sd, h), P(ST[1], R + k * sd + 0.06, h), P(ST[0] - 0.35, R + k * sd + 0.06, h)], '#FFFFFF', ' opacity="0.5"'); }
+  // Steg-Sockel unter dem Fenster
+  back += poly([P(PX, R, 0), P(X, R, 0), P(X, R, 6), P(PX, R, 6)], C.steelD);
+
+  // ---- Unterwasserfenster (penMid: vor den Tieren auf dem Wasser, hinter den Tauchern) ----
+  const W0 = PX, W1 = X;
+  let win = poly([P(W0, R, 6), P(W1, R, 6), P(W1, R, WZ), P(W0, R, WZ)], '#1F5F80');
+  win += poly([P(W0, R, WZ - 10), P(W1, R, WZ - 10), P(W1, R, WZ), P(W0, R, WZ)], WAT.light, ' opacity="0.5"');
+  win += poly([P(W0, R, 6), P(W1, R, 6), P(W1, R, 14), P(W0, R, 13)], WAT.sand);
+  for (let u = W0 + 0.4; u < W1 - 0.3; u += 0.5 + rnd() * 0.8) { const [x, y] = P(u, R, 12); win += `<path d="M${x - 8} ${y + 2} L${x - 5} ${y - 5 - rnd() * 4} L${x + 3} ${y - 7} L${x + 8} ${y + 2} Z" fill="${rnd() < 0.5 ? '#4A5A64' : '#55666F'}"/>`; }
+  for (const u of [W0 + 1.2, W0 + 3.6, W0 + 6.2]) win += poly([P(u, R, WZ), P(u + 0.5, R, WZ), P(u + 1.1, R, 8), P(u + 0.6, R, 8)], '#E8FAFF', ' opacity="0.1"');
+  // rechte Seite: ebenso eine Scheibe mit Wasserkörper, Sand und Steinen (Andre: sonst wie in eine Schachtel geschaut)
+  back += poly([P(X, 0, 0), P(X, R, 0), P(X, R, 6), P(X, 0, 6)], C.steelD);
+  win += poly([P(X, 0, 6), P(X, R, 6), P(X, R, WZ), P(X, 0, WZ)], '#1A5472');
+  win += poly([P(X, 0, WZ - 10), P(X, R, WZ - 10), P(X, R, WZ), P(X, 0, WZ)], WAT.light, ' opacity="0.45"');
+  win += poly([P(X, 0, 6), P(X, R, 6), P(X, R, 13), P(X, 0, 14)], WAT.sand);
+  for (let v = 0.5; v < R - 0.3; v += 0.6 + rnd() * 0.8) { const [x, y] = P(X, v, 12); win += `<path d="M${x - 6} ${y + 2} L${x - 3} ${y - 4 - rnd() * 3} L${x + 4} ${y - 5} L${x + 7} ${y + 2} Z" fill="${rnd() < 0.5 ? '#46565F' : '#51626B'}"/>`; }
+  for (const v of [0.8, 2.9]) win += poly([P(X, v, WZ), P(X, v + 0.45, WZ), P(X, v + 0.9, 8), P(X, v + 0.45, 8)], '#E8FAFF', ' opacity="0.1"');
+  // ---- Glas: Rahmen des Fensters, Scheibe über dem Rand, Brüstung auf dem Sockel (Lücke fürs Tor) ----
+  let glass = poly([P(W0, R, 6), P(W1, R, 6), P(W1, R, Z + 34), P(W0, R, Z + 34)], C.glassL, ' fill-opacity="0.1"');
+  for (const u of [W0 + 1.0, W0 + 4.0]) glass += poly([P(u, R, 12), P(u + 0.4, R, 12), P(u + 1.0, R, Z + 28), P(u + 0.6, R, Z + 28)], '#FFFFFF', ' opacity="0.14"');
+  for (let u = W0; u <= W1 + 0.01; u += (W1 - W0) / 4) glass += line(P(u, R, 4), P(u, R, Z + 34), C.metal, 3);
+  glass += line(P(W0, R, Z + 34), P(W1, R, Z + 34), C.metalD, 3.5) + line(P(W0, R, 5), P(W1, R, 5), C.metalD, 4) + line(P(W0, R, WZ + 1), P(W1, R, WZ + 1), C.metalL, 1.5, ' opacity="0.6"');
+  const rail = (u0, u1) => { let s = poly([P(u0, R, Z + 2), P(u1, R, Z + 2), P(u1, R, Z + 32), P(u0, R, Z + 32)], C.glassL, ' fill-opacity="0.3"');
+    const n = Math.max(1, Math.round(u1 - u0)); for (let i = 0; i <= n; i++) { const u = u0 + (u1 - u0) * i / n; s += line(P(u, R, Z), P(u, R, Z + 32), C.metal, 2); }
+    return s + line(P(u0, R, Z + 32), P(u1, R, Z + 32), C.metalD, 3); };
+  glass += rail(ST[1] + 0.1, PX);
+  // Scheibe rechts mit Rahmen (wie vorn), oben Brüstung bis zur Ecke
+  glass += poly([P(X, 0, 6), P(X, R, 6), P(X, R, Z + 34), P(X, 0, Z + 34)], C.glassL, ' fill-opacity="0.1"');
+  glass += poly([P(X, 1.2, 12), P(X, 1.6, 12), P(X, 2.2, Z + 28), P(X, 1.8, Z + 28)], '#FFFFFF', ' opacity="0.12"');
+  for (let v = 0; v <= R + 0.01; v += R / 2) glass += line(P(X, v, 4), P(X, v, Z + 34), C.metal, 3);
+  glass += line(P(X, 0, Z + 34), P(X, R, Z + 34), C.metalD, 3.5) + line(P(X, 0, 5), P(X, R, 5), C.metalD, 4) + line(P(X, 0, WZ + 1), P(X, R, WZ + 1), C.metalL, 1.5, ' opacity="0.6"');
+
+  // ---- Gehege-Bilder (mit den Alken sortiert): Felsbrocken und Eisbrocken auf dem Sockel ----
+  const Pn = scene();
+  const rockAt = (tx, ty, s, ice = false) => { const [x, y] = P(tx, ty, Z), k = s;
+    const [a, b, c] = ice ? [ICE.side, ICE.top, ICE.sideD] : ['#6E685E', '#8A8275', '#57524A'];
+    Pn.putAbs(tx, ty, `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-20 0 L-16 -16 L-4 -24 L10 -22 L20 -10 L18 0 Z" fill="${a}"/><path d="M-16 -16 L-4 -24 L10 -22 L4 -14 L-10 -12 Z" fill="${b}"/><path d="M20 -10 L18 0 L6 0 L4 -14 L10 -22 Z" fill="${c}"/><path d="M-16 -16 L-4 -24 L2 -22 L-8 -18 Z" fill="#FFFFFF" opacity="0.7"/></g>`, { foot: { c: [tx, ty], r: 0.45 * k } }); };
+  rockAt(0.9, 0.9, 1.3); rockAt(3.8, 0.7, 1.0); rockAt(4.3, 1.6, 0.7, true);
+  if (draw) { const AUK = require('./auk.cjs');
+    for (const [tx, ty, z, fl] of [[1.6, 2.4, Z, false], [3.0, 3.4, Z, true], [9.3, 1.4, WZ + 6, false], [9.9, 1.9, WZ + 6, true], [7.2, 3.3, WZ + 6, true]]) { const [x, y] = P(tx, ty, z); Pn.putAbs(tx, ty, `<g transform="translate(${x} ${y})${fl ? ' scale(-1 1)' : ''}">${fig(AUK.idle(0.3))}</g>`, SKIP); }
+    { const [x, y] = P(11.4, 3.8, WZ); Pn.putAbs(11.4, 3.8, `<g transform="translate(${x} ${y})">${fig(AUK.swim(0.2))}</g>`, SKIP); }
+    { const [x, y] = P(8.6, R, 24); win += `<g transform="translate(${x} ${y})">${fig(AUK.dive(0.2))}</g>`; } }
+
+  // ---- Innen: Holo-Säule, Bank, Handlauf an der Treppe, Pflanze ----
+  const I = scene();
+  const HX = 3.4, HY = R + 1.1;   // vor dem Sockel, das Fenster bleibt frei
+  holo(I, HX, HY, 'auk');
+  I.putAbs(11.6, R + 2.6, box(9.4, R + 2.0, 2.2, 0.6, 0, 12, C.steelL, C.steel, C.steelD) + box(9.5, R + 2.1, 2.0, 0.4, 12, 4, '#57B3AE', C.teal, C.tealD), box2(9.4, R + 2.0, 11.6, R + 2.6));
+  { const hz = (v) => Z * (1 - (v - R) / SD) + 30; let h = '';
+    for (const v of [R + 0.15, R + SD / 2, R + SD]) h += line(P(ST[1] + 0.05, v, Math.max(0, hz(v) - 30)), P(ST[1] + 0.05, v, hz(v)), C.steelL, 2.4);
+    h += line(P(ST[1] + 0.05, R + 0.15, hz(R + 0.15)), P(ST[1] + 0.05, R + SD, hz(R + SD)), C.screenD, 2.6);
+    I.putAbs(ST[1] + 0.3, R + SD, h, box2(ST[1], R, ST[1] + 0.3, R + SD + 0.05)); }
+  I.putT(12.3, Y - 0.8, bigPlant(1.0, C.steel, C.steelD)); I.putT(4.4, Y - 0.6, stalagmite(T, 0.9));
+  if (draw) I.putT(7.6, R + 1.3, fig(girl()), false, SKIP);
+
+  const c = P(6.5, 5);
+  if (draw) finish('zuflucht-berg-alkhalle', [c[0], c[1] - 80, 1100, 620], T.cut, back + Pn.svg() + win + glass + I.svg() + roomCut(X, Y, WH, T), 'Alk-Halle (Kühlhalle in der Höhle)');
+  return { id: 'aukhall', X, Y, sky: T.cut, bg: back, pen: Pn.items().map((o) => ({ ...o, layer: 0 })), penMid: win, glass, room: I.items(), front: roomCut(X, Y, WH, T),
+    pens: [{ id: 'auks', sp: ['auk'], poly: [[0.3, 0.3], [X - 0.3, 0.3], [X - 0.3, R - 0.25], [0.3, R - 0.25]], layer: 0,
+      hall: { land: [0.35, 0.35, PX - 0.3, R - 0.3], landZ: Z, pool: [PX + 0.5, 0.5, X - 0.45, R - 0.4], waterZ: WZ,
+        floes: FLOES.map(([cx, cy, r]) => [cx, cy, +(r * 0.55).toFixed(2), WZ + 6]), win: { u0: W0 + 0.3, u1: W1 - 0.3, at: R, z0: 12, z1: WZ - 8 } } }],
+    heights: [{ r: [0, R - 0.02, ST[1] + 0.05, R + SD + 0.05], ramp: [R, Z, R + SD, 0] }, { r: [0, 0, PX, R], z: Z }],
+    gates: [{ plane: 'y', at: R, u0: ST[0] - 0.2, u1: ST[1], z0: Z, h: 34, kind: 'glass', frame: true, pen: 'auks', link: [ST[0] - 0.2, R - 1.1, ST[1], R + 0.45] }],
+    study: studyAt(HX, HY, 'auk'),
+    walk: { rects: [[0.35, R + 0.35, X - 0.3, Y - 0.3]], holes: [] },
+    doors: [{ id: 'cave', to: 'cave', zone: [0, DC[0], 0.6, DC[1]], spawn: [1.3, (DC[0] + DC[1]) / 2], gate: { plane: 'x', at: 0, u0: DC[0] + 0.05, u1: DC[1] - 0.05, h: 110, kind: 'metal' } }],
+    start: [6.0, R + 2.6],
+    chiller: { at: [CH.nx, 0.55], z: CH.nz - 12, lamp: [CH.nx + 0.3, 0.55, CH.nz + 6] } };
+};
+
+module.exports = { caveScreen: (o) => { CAVE_SCREEN = o; filmClip = 0; hoehle(true); CAVE_SCREEN = null; }, sections: () => [hoehle(false), werkstatt(false), balkon(false), korridor(false), habitat(false), aquarium('C', false), schnee(false), alkhalle(false)], P, person, profEZ, qType };
 // node zuflucht-berg.cjs aquarium: nur die Aquarium-Entwürfe
 if (require.main === module && process.argv[2] === 'aquarium') { for (const v of ['A', 'B', 'C']) aquarium(v); console.log('ok'); }
 else if (require.main === module && process.argv[2] === 'schnee') { schnee(); console.log('ok'); }
+else if (require.main === module && process.argv[2] === 'alk') { alkhalle(); console.log('ok'); }
 else if (require.main === module) { hoehle(); werkstatt(); balkon(); korridor(); habitat(); console.log('ok'); }

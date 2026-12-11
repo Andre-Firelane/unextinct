@@ -82,10 +82,6 @@ export const ICONS = {
     <path d="M31 12 Q36 20 31 28 M35 9 Q41 20 35 31" fill="none" stroke="#8FD3CC" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
     <path d="M20 8 L27 6 L27 11 L20 13 Z" fill="#2E7C74"/><path d="M20 8 L20 26" stroke="#2E7C74" stroke-width="2.6"/>
     <ellipse cx="17" cy="27" rx="5" ry="4" fill="#3E9E9A" transform="rotate(-20 17 27)"/>`),
-  // Ruhepuls: Herz mit ruhiger Pulslinie
-  bonusCalm: svg(`<path d="M20 34 L6 20 C2 15 4 7 11 7 C15 7 18 9.5 20 13 C22 9.5 25 7 29 7 C36 7 38 15 34 20 Z" fill="#E9876D"/>
-    <path d="M20 34 L6 20 C2 15 4 7 11 7 C9 10 8.5 15 12 19 L22 32 Z" fill="#F2A285"/>
-    <path d="M5 21 L14 21 L17 16 L21 25 L24 21 L35 21" fill="none" stroke="#FFF7EA" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`),
   // Köder: Frucht auf einem Blatt, darum türkise Duftwellen
   bonusLure: svg(`<path d="M8 13 Q4 20 8 27 M32 13 Q36 20 32 27" fill="none" stroke="#8FD3CC" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M10 31 C13 24 22 23 30 27 C24 33 15 34 10 31 Z" fill="#4FAE5E"/><path d="M12 30.5 C17 28 23 27.5 28 27.5" stroke="#3A8A48" stroke-width="1.4" fill="none"/>

@@ -328,6 +328,15 @@ body.touch .abort kbd { display: none; }
 .route .rclue { position: absolute; right: -12px; top: -14px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 3px 4px;
   font-size: 14px; font-weight: 700; color: #2E7C74; background: #FFF7EA; border: 2px solid #3FC1B0; box-shadow: 3px 3px 0 #2E7C74; transform: rotate(3deg); }
 .route .rclue img { width: 24px; height: 24px; }
+/* Beuteblick (Säbelzahnkatze): Tausch-Knopf unten an der Karte, benutzt grau */
+.route .rswap { position: relative; align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px 3px 6px;
+  font-size: 14px; font-weight: 700; color: #2C3A44; background: #FBF3E4; border: 2px solid #2C3A44; box-shadow: 3px 3px 0 #2C3A44; cursor: pointer; }
+.route .rswap img { width: 30px; height: 22px; object-fit: contain; }
+.route .rswap.used { opacity: .4; cursor: default; box-shadow: none; }
+.route .rswap kbd { display: none; left: auto; right: -9px; top: -10px; }
+.route.rail .rcard.sel .rswap:not(.used) kbd { display: block; }
+body.touch .route .rswap kbd { display: none; }
+.route .rcard.swapped { animation: card-roll .35s ease-out; }
 /* an der Reling der Arche: Karten als Leiste unten, oben sieht man das Wolkenloch; ausgewählte Karte hebt sich */
 .route.rail { background: none; pointer-events: none; }
 .route.rail .route-in { top: auto; bottom: 10px; transform-origin: 50% 100%; width: 700px; pointer-events: auto; }

@@ -6,7 +6,7 @@ import { edge } from '../view.js';
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { run, REROLLS } from '../supply.js';
-import { exp, rollCards, nextCost, costOf, minCost, RIVER } from '../expedition.js';
+import { exp, rollCards, nextCost, costOf, minCost, RIVER, swapHere, swapUsed, swapCard } from '../expedition.js';
 import { biomeOf } from '../maps.js';
 import { isWinter } from '../collection.js';
 import { tankHtml } from './tank.js';
@@ -47,8 +47,14 @@ function cardHtml(c, i) {
   return `<button class="rcard r-${c.reward}${c.tier ? ` t-${c.tier}` : ''}${c.clue ? ' has-clue' : ''}" data-i="${i}"><kbd>${i + 1}</kbd>${clue}
     ${rewardHtml(c)}
     <div class="place"><b>${t(`map_${c.map}`)}</b><span class="wx">${ICONS[c.weather] || ''}${t(`weather_${c.weather}`)}</span></div>
-    <div class="beasts">${beasts}</div>${c.map === RIVER && exp.boni.riverJump ? `<div class="rpath">${t('riverPath', costOf(c))}</div>`
+    <div class="beasts">${beasts}</div>${swapTag(i)}${c.map === RIVER && exp.boni.riverJump ? `<div class="rpath">${t('riverPath', costOf(c))}</div>`
       : biomeOf(c.map) === 'iceage' && exp.boni.iceJump ? `<div class="rpath">${t('icePath', costOf(c))}</div>` : ''}</button>`;
+}
+
+// Beuteblick (Säbelzahnkatze): Tausch-Knopf unten an jeder Karte; benutzt wird er grau (für diese Reling)
+function swapTag(i) {
+  if (!swapHere()) return '';
+  return `<span class="rswap${swapUsed() ? ' used' : ''}" data-s="${i}" title="${t('sb_smilodon')}">${animalImg('smilodon')}${t('swapBtn')}<kbd>T</kbd></span>`;
 }
 
 function savedHtml() {
@@ -121,6 +127,7 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     const ab = el.querySelector('.abort');
     if (ab) ab.addEventListener('pointerdown', (e) => { e.preventDefault(); abort(); });
     el.querySelectorAll('.rcard').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (rail) select(+b.dataset.i); else pick(+b.dataset.i); }));
+    el.querySelectorAll('.rswap').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); swap(+b.dataset.s); }));
     el.querySelector('.reroll').addEventListener('pointerdown', (e) => { e.preventDefault(); reroll(); });
     const go = el.querySelector('.go');
     if (go) go.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(sel); });
@@ -135,6 +142,14 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     sel = 0;
     render();
     el.querySelector('.rcards').classList.add('roll');
+  };
+  const swap = (i) => {
+    if (!swapCard(cards, i)) return;
+    exp.offer = { step: exp.step, cards };
+    sel = i;
+    render();
+    const b = el.querySelector(`.rcard[data-i="${i}"]`);
+    if (b) b.classList.add('swapped');
   };
   const pick = (i) => {
     const c = cards[i];
@@ -154,6 +169,7 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     if (n !== undefined) { if (rail) select(n); else pick(n); }
     else if (rail && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space')) pick(sel);
     else if (e.code === 'KeyR') reroll();
+    else if (rail && e.code === 'KeyT') swap(sel);
     e.stopPropagation(); e.preventDefault();
   };
   const close = () => { window.removeEventListener('keydown', onKey, true); off(); el.remove(); };
