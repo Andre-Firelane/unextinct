@@ -3,7 +3,7 @@
 import { edge } from '../view.js';
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
-import { coll, INVENTIONS, inventionState, build, PENS, PEN_SHOW, penLevel } from '../collection.js';
+import { coll, INVENTIONS, inventionState, build, PENS, penShow, penLevel } from '../collection.js';
 
 export function openWorkshop(onBack) {
   const el = document.createElement('div');
@@ -29,10 +29,10 @@ export function openWorkshop(onBack) {
   const penCard = (pen) => {
     const lv = penLevel(pen), v = INVENTIONS.find((x) => x.pen === pen && x.lv === lv + 1), name = t(`pen_${pen}`);
     const pics = PENS[pen].filter((sp) => coll.animals.some((a) => a.sp === sp)).map((sp) => `<img src="art/icon-${sp}.svg" alt="">`).join('');
-    if (!v) return `<div class="inv pen s-built"><span class="pics">${pics}</span><b>${name}</b><span class="eff">${t('penFull', PEN_SHOW[lv])}</span>
+    if (!v) return `<div class="inv pen s-built"><span class="pics">${pics}</span><b>${name}</b><span class="eff">${t('penFull', penShow(pen)[lv])}</span>
       <div class="ifoot"><span class="tag built">${t('penMax')}</span></div></div>`;
     const st = inventionState(v);
-    return `<div class="inv pen s-${st}"><span class="pics">${pics}</span><b>${name}</b><span class="eff">${t('penEff', PEN_SHOW[lv], PEN_SHOW[lv + 1])}</span>
+    return `<div class="inv pen s-${st}"><span class="pics">${pics}</span><b>${name}</b><span class="eff">${t('penEff', penShow(pen)[lv], penShow(pen)[lv + 1])}</span>
       <span class="price">${ICONS.wissen}<b>${v.price}</b></span><div class="ifoot"><button class="go small" data-b="${v.id}"${st === 'poor' ? ' disabled' : ''}>${t('invBuild')}</button>${st === 'poor' ? `<small>${t('invPoor')}</small>` : ''}</div></div>`;
   };
   const render = () => {

@@ -24,7 +24,7 @@ const SHADOWS = [3, 5];                  // Schatten je Lichtung
 const BIG_SHARE = 0.45;                  // so viele Schatten sind groß (ein Fisch), die anderen Schwärme
 const RARITY = { common: 82, rare: 15, veryRare: 3 };   // Gewichte; fehlt eine Stufe im Pool (Schwärme haben kein „sehr selten“), eine Stufe tiefer
 
-// Arten: pool (reef = Meer und Lagune, river = Fluss), tier, big (großer Schatten, allein) oder Schwarm, cm (Größe),
+// Arten: pool (reef = Meer und Lagune, river = Fluss; Eiszeit: iceRiver = Süßwasser, iceSea = Meer der Felsküste), tier, big (großer Schatten, allein) oder Schwarm, cm (Größe),
 // col/colD: Farbe des Umrisses in der Blase. Fische aus plan.md 5.7 (Spielspaß vor Genauigkeit).
 export const TIERS = ['common', 'rare', 'veryRare'];
 export const FISH = {
@@ -40,6 +40,17 @@ export const FISH = {
   // super selten (Andre, 9. Dezember 2026: 2 je Biom, je Meer und Fluss), nur aus großen Schatten
   helicoprion: { pool: 'reef', tier: 'veryRare', big: true, cm: [240, 340], col: 0x5E7F96, colD: 0x3F5E74, extinct: true },   // Kreissägenhai
   hyneria: { pool: 'river', tier: 'veryRare', big: true, cm: [200, 290], col: 0x6E7A4E, colD: 0x4E5A38, extinct: true },
+  // Eiszeit (Andre, 11. Dezember 2026, stil-tests/fische.cjs eis): je Gewässer 2 häufig, 2 selten, 1 sehr selten
+  arcticChar: { pool: 'iceRiver', tier: 'common', big: true, cm: [30, 70], col: 0x6E7E5A, colD: 0x4E5E40 },          // Seesaibling
+  grayling: { pool: 'iceRiver', tier: 'common', big: false, cm: [20, 40], col: 0xA9B2B8, colD: 0x6E7A84 },           // Äsche
+  sturgeon: { pool: 'iceRiver', tier: 'rare', big: true, cm: [120, 200], col: 0x7E7A6A, colD: 0x5E5A4E, extinct: true },   // Ur-Stör
+  kilch: { pool: 'iceRiver', tier: 'rare', big: false, cm: [20, 30], col: 0xC9D4DA, colD: 0x7E98AE, extinct: true },        // Renke, seit ~1970 ausgestorben
+  saberSalmon: { pool: 'iceRiver', tier: 'veryRare', big: true, cm: [200, 270], col: 0xB8584A, colD: 0x4E5A3E, extinct: true },   // Säbelzahnlachs
+  cod: { pool: 'iceSea', tier: 'common', big: true, cm: [50, 120], col: 0x9A8E62, colD: 0x6E6544 },                  // Kabeljau
+  herring: { pool: 'iceSea', tier: 'common', big: false, cm: [20, 35], col: 0xC9D6DC, colD: 0x3E7A86 },              // Hering
+  chimaera: { pool: 'iceSea', tier: 'rare', big: true, cm: [80, 120], col: 0xA8A08E, colD: 0x7A6E5A, extinct: true },   // Seekatze (uralte Familie)
+  icefish: { pool: 'iceSea', tier: 'rare', big: false, cm: [25, 45], col: 0xDCE6EA, colD: 0xB4C4CC, extinct: true },    // Eisfisch (Spielspaß vor Genauigkeit)
+  megalodon: { pool: 'iceSea', tier: 'veryRare', big: true, cm: [250, 350], col: 0x7A8A8E, colD: 0x56656A, extinct: true },   // Megalodon-Jungtier
 };
 // Seltenheitsfarben wie überall: normal grün, selten blau, episch (sehr selten) lila
 const TIER_COL = { common: 0x4FAE5E, rare: 0x4F8FD6, veryRare: 0x9A6FD0 };
@@ -105,7 +116,7 @@ export class Fishing {
         const q = at(i, j);
         if (s.walkable(q.x, q.y)) { shore = q; break; }
       }
-      if (shore) cands.push({ ...p, shore, pool: inRiver || (pond && !isl.sea) ? 'river' : 'reef' });
+      if (shore) cands.push({ ...p, shore, pool: isl.edge ? (inRiver || !isl.sea ? 'iceRiver' : 'iceSea') : inRiver ? 'river' : 'reef' });
     }
     const n = SHADOWS[0] + Math.floor(Math.random() * (SHADOWS[1] - SHADOWS[0] + 1));
     const chosen = [];

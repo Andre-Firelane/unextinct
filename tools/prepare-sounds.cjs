@@ -56,6 +56,10 @@ const SOUNDS = [
   ['Pinguin.mp3', 'auk_1', 6.55, 1.0, 0.8, { fadeOut: 0.2 }],
   ['Pinguin.mp3', 'auk_2', 7.75, 0.7, 0.8, { fadeOut: 0.15 }],
   ['Pinguin.mp3', 'auk_3', 1.42, 0.5, 0.8, { fadeOut: 0.12 }],
+  // aus dem Zoo-Spiel (11. Dezember 2026): Teratorn krächzt wie der Geier (zwei Krächzer und beide zusammen)
+  ['Geier.wav', 'teratorn_1', 0, 0.42, 0.8, { fadeOut: 0.1 }],
+  ['Geier.wav', 'teratorn_2', 0.96, 0.39, 0.8, { fadeOut: 0.1 }],
+  ['Geier.wav', 'teratorn_3', 0, 1.35, 0.8, { fadeOut: 0.12 }],
   // Wollnashorn: das lange Schnauben und zwei kurze Schnaufer
   ['Rhino.mp3', 'rhino_1', 0.15, 1.5, 0.8, { fadeOut: 0.35 }],
   ['Rhino.mp3', 'rhino_2', 2.1, 0.6, 0.8, { fadeOut: 0.2 }],

@@ -40,14 +40,15 @@ function portrait(r) {
 }
 
 // ark: am Kartentisch der Arche: neue Tiere tragen „neu“, Tank und Würfel wirken erst ab der nächsten Expedition
-function cardHtml(a, better = false, ark = false) {
+// drag: Karte lässt sich ziehen (nur Globus/Abflug/Arche); sonst kein data-drag, damit man auf Touch über die Karte scrollen kann
+function cardHtml(a, better = false, ark = false, drag = false) {
   const sv = speciesValue(a);
   const owner = ownerOf(a.id);
   const sb = a.egg ? `<span class="sb">${t('ebEggText')}</span>` : isEndling(a) ? `<span class="sb"><b>${t(a.sp === 'ebchick' ? 'ebChickTag' : 'endlingTag')}</b> ${t(a.sp === 'ebchick' ? 'ebChickText' : 'endlingCardText')}</span>` : sv === null ? `<span class="sb none">${t('sbLater')}</span>`
     : `<span class="sb"><b>${t(`sb_${a.sp}`)}</b> ${t(`sbText_${a.sp}`, sv)}${ark && (a.sp === 'tortoise' || sv.dice) ? `<em class="later">${t('nextRunOnly')}</em>` : ''}</span>`;
   // Stufe 1–3 als Punkte vor dem Namen (Stufe 3 lila wie episch)
   const traits = a.traits.map((tr) => `<li class="lv${tr.lv}"><span class="lvd" title="${t('trLv', tr.lv)}">${dots(tr.lv, 3)}</span><b>${t(`tr_${tr.id}`)}</b> ${t(`trText_${tr.id}`, traitValue(tr))}</li>`).join('');
-  return `<div class="acard t-${a.tier}${owner ? ' in' : ''}" data-drag="a:${a.id}">
+  return `<div class="acard t-${a.tier}${owner ? ' in' : ''}"${drag ? ` data-drag="a:${a.id}"` : ''}>
     ${isEndling(a) ? '' : `<span class="cost">${dots(POINTS[a.tier], POINTS[a.tier])}</span>`}
     ${better ? `<span class="better" title="${t('betterTip')}">▲ ${t('better')}</span>` : ''}
     ${owner ? `<span class="who">${t('withR', short(owner))}</span>` : ark && coll.arrivals.includes(a.id) ? `<span class="who fresh">${t('freshTag')}</span>` : ''}
@@ -176,7 +177,7 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
       : coll.seats.slice(0, seatSlots()).map((id, i) => seatHtml(id && rById(id), i)).join('')}</div>
     ${!ark && companions().length > 1 ? compHtml() : ''}
     <div class="sum">${summary(crewBoni(), ark)}</div>
-    <div class="ref-grid fill sc" data-sc="grid" data-drop="grid">${sorted((ark ? boardAnimals() : coll.animals).filter((a) => !isEndling(a))).map((a) => cardHtml(a, false, ark)).join('')}</div>`;
+    <div class="ref-grid fill sc" data-sc="grid" data-drop="grid">${sorted((ark ? boardAnimals() : coll.animals).filter((a) => !isEndling(a))).map((a) => cardHtml(a, false, ark, true)).join('')}</div>`;
 
   // Begleiter wählen (plan.md 4.9), erst sobald Q den Robo-Hund gebaut hat: gilt für die ganze Expedition
   const compHtml = () => `<div class="comps"><h4>${t('companionTitle')}</h4>${companions().map((id) =>
@@ -496,8 +497,9 @@ export function openSpecies(sp, onBack) {
       asking = false; const r = giveAway(a.id); render();
       if (r) { letter = letter || r.letter; toast(t('gaveTo', animalName(a), t(`place_${r.place}`), r.fame) + (r.letter ? ` · ${t('newMail')}` : '')); }
     };
-    if (a.tier === 'normal') doIt();
-    else { asking = true; confirmBox({ title: t('giveAsk'), text: t('giveAskText', animalName(a), FAME[a.tier]), yes: t('giveYes'), no: t('giveNo') }, doIt, () => { asking = false; }); }
+    if (a.tier === 'normal' && !a.name) doIt();
+    // benannte Tiere immer mit Rückfrage (Andre: schon aus Versehen abgegeben)
+    else { asking = true; confirmBox({ title: t('giveAsk'), text: a.name ? t('giveAskNamed', esc(a.name), FAME[a.tier]) : t('giveAskText', animalName(a), FAME[a.tier]), yes: t('giveYes'), no: t('giveNo') }, doIt, () => { asking = false; }); }
   };
   const close = (e) => {
     if (e && e.preventDefault) e.preventDefault();

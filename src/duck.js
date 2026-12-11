@@ -11,8 +11,9 @@
 // - Erst ab NEED_PLUGS zugeschobenen Löchern (Andre 11. Dezember 2026) meidet sie Ivys Loch nicht mehr und lässt sich
 //   fangen: Taucht sie dann an dem Loch auf, an dem Ivy wartet (READY_R), sitzt sie in der Falle = bereit. Vorher kommt
 //   sie nie neben Ivy hoch.
-// - Mammuts an der Tränke: ab und zu zieht die Herde zum Trinken an den See und tritt am Ufer ein Loch auf (eine Scholle
-//   rutscht weg, oder es bricht ein neues). Reihenfolge-Frage: die Ente vorher holen oder erst die Mammuts.
+// - Mammut an der Tränke (umgebaut 11. Dezember 2026, Andre: die ganze Herde am Ufer verdeckte den See): Die Herde bleibt
+//   auf ihrem Platz. Ab und zu geht ein Mammut allein ans Ufer, bleibt an Land und stößt mit dem Rüssel von dort aus ein
+//   Loch ins Eis (eine Scholle rutscht weg, oder es bricht ein neues auf), dann geht es zur Herde zurück.
 // - Futter ist ihr egal.
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
@@ -36,8 +37,7 @@ const UNDER = [2.4, 3.6];     // so lange bleibt sie unter dem Eis
 const ALARM_T = 4.5, GRACE = 0.8;
 const AWAY = [14, 20];        // so lange ist sie nach dem Auffliegen fort
 const NOISE_R = 400;          // so weit reicht ihr Schnattern beim Auffliegen
-const DRINK_FIRST = [45, 70], DRINK = [70, 100];   // so oft ziehen die Mammuts zur Tränke
-const DRINK_R = 90;           // so nah an der Tränke tritt ein Mammut das Eis auf
+const DRINK_FIRST = [45, 70], DRINK = [70, 100];   // so oft geht ein Mammut zum See
 const NAP = [12, 18], NAP_GAP = [8, 14];   // Nacht: so lange schläft sie auf dem Eis am Lochrand, so lange schwimmt sie dazwischen
 const FREEZE_FIRST = [12, 18], FREEZE = [22, 32];   // Schneefall: so oft friert ein offenes Loch von selbst zu (6d.5)
 const NAP_SEE = 0.5;         // schlafend merkt sie Ivy nur so nah (Anteil von SEE)
@@ -63,7 +63,7 @@ export class Ducks {
     this.makeFloes();
     this.iceG = scene.add.graphics().setDepth(-9.8e4);
     this.dirty = true;
-    this.drinkT = rnd(DRINK_FIRST); this.drink = null;
+    this.drinkT = rnd(DRINK_FIRST);
     for (const a of this.list) {
       const h = this.holes[a.i % this.holes.length];
       a.hole = h; a.x = h.x; a.y = h.y + 4; a.home = { x: a.x, y: a.y }; a.trail = [{ x: a.x, y: a.y }];
@@ -168,6 +168,7 @@ export class Ducks {
     if (tellOnce('duckFreeze')) radio(t('duckFreeze'));
     else if (this.cornered() && tellOnce('duckTwo')) radio(t('duckTwo'));
   }
+
   // Mammut an der Tränke: Scholle rutscht aus dem Loch, sonst bricht ein neues Loch nahe am Ufer auf
   breakNear(p) {
     const plugged = this.holes.filter((h) => h.plug).sort((a, b) => dist(a, p) - dist(b, p))[0];
@@ -188,6 +189,35 @@ export class Ducks {
       .sort((a, b) => dist(a, p) - dist(b, p))[0];
     if (cand && dist(cand, p) < 220) { this.holes.push({ x: cand.x, y: cand.y, plug: null }); this.dirty = true; return true; }
     return false;
+  }
+
+  // ---------- Mammut stößt ein Loch ins Eis ----------
+  updateDrink(dt) {
+    const s = this.s, herds = s.herds;
+    if (!herds || !herds.list.length || s.phase !== 'play' || !this.lake) return;
+    if (herds.list.some((h) => h.members.some((m) => m.mode === 'drinkGo' || m.mode === 'sip'))) return;   // eins ist schon unterwegs
+    if ((this.drinkT -= dt) > 0) return;
+    this.drinkT = rnd(DRINK);
+    // ein ruhiges Mammut, dem See am nächsten (nie die ganze Herde)
+    const cands = herds.list.filter((h) => h.mode === 'calm').flatMap((h) => h.members)
+      .filter((m) => m.state === 'wild' && !m.calf && ['graze', 'stand', 'stroll'].includes(m.mode));
+    let best = null;
+    for (const m of cands) {
+      const q = herds.pokeSpot(m, this.edgeTiles());
+      if (q && (!best || dist(m, q.spot) < dist(best.m, best.q.spot))) best = { m, q };
+    }
+    if (!best) return;
+    herds.sendToPoke(best.m, best.q.spot, best.q.ice, () => {
+      if (this.breakNear(best.q.ice)) {
+        sfx('splash', { vol: 0.6, detune: -600 });
+        if (dist(s.girl, best.q.ice) < 700 && tellOnce('duckDrink')) radio(t('duckDrink'));
+      }
+    });
+  }
+  // Seekacheln am Ufer (mindestens ein Nachbar ist Land): dort reicht der Rüssel hin
+  edgeTiles() {
+    if (!this.edge) this.edge = this.tiles.filter(([a, b]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !this.isLake(a + dx, b + dy))).map(([a, b]) => at(a, b));
+    return this.edge;
   }
 
   // ---------- Ente ----------
@@ -327,43 +357,6 @@ export class Ducks {
     callAt(s, 'duck_1', a, { vol: 1, range: 800 });
     s.makeNoise(a.x, a.y, 'duck', NOISE_R);
     if (scared && tellOnce('duckFled')) s.time.delayedCall(1200, () => radio(t('duckFled')));
-  }
-
-  // ---------- Mammuts an der Tränke ----------
-  updateDrink(dt) {
-    const s = this.s, herds = s.herds && s.herds.list;
-    if (!herds || !herds.length || s.phase !== 'play') return;
-    if (this.drink) {
-      const { h, p } = this.drink;
-      if (h.mode !== 'calm') { this.drink = null; this.drinkT = rnd(DRINK); return; }
-      if (h.members.some((m) => m.state === 'wild' && !m.calf && dist(m, p) < DRINK_R)) {
-        this.drink = null; this.drinkT = rnd(DRINK);
-        if (this.breakNear(p)) {
-          sfx('splash', { vol: 0.6, detune: -600 });
-          if (dist(s.girl, p) < 700 && tellOnce('duckDrink')) radio(t('duckDrink'));
-        }
-      } else if ((this.drink.t -= dt) <= 0) { this.drink = null; this.drinkT = rnd(DRINK); }
-      return;
-    }
-    if ((this.drinkT -= dt) > 0) return;
-    const h = herds.find((q) => q.mode === 'calm' && q.members.some((m) => m.state === 'wild' && !m.calf));
-    if (!h) { this.drinkT = 10; return; }
-    const p = this.shore(h.c);
-    if (!p) { this.drinkT = rnd(DRINK); return; }
-    h.c = { x: p.x, y: p.y };                      // die Herde grast jetzt dort (src/herd.js: um h.c)
-    this.drink = { h, p, t: 40 };
-  }
-  // Uferplatz am See (begehbar für Mammuts), der Herde am nächsten
-  shore(from) {
-    const s = this.s;
-    let best = null;
-    for (const [a, b] of this.tiles) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      if (this.isLake(a + dx, b + dy)) continue;
-      const q = at(a + dx * 2, b + dy * 2);
-      if (!s.walkable(q.x, q.y, 14, null, true)) continue;
-      if (!best || dist(q, from) < dist(best, from)) best = q;
-    }
-    return best;
   }
 
   // ---------- Zeichnen ----------

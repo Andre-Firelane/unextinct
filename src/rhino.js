@@ -74,9 +74,12 @@ export class Rhinos {
         if (playing && !busy && a.coolT <= 0 && d < SCRAPE_R * seeK) { this.startScrape(a); continue; }
         this.roam(a, dt);
       } else if (a.mode === 'scrape') {
-        s.faceTo(a, g, true);
-        if (!playing) { a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); continue; }
-        if (a.modeT >= (a.irritated ? SCRAPE_IRR : SCRAPE_T) * (s.isNight ? 1.5 : s.fog ? 0.7 : 1) && !busy) this.charge(a, g);   // nachts verschlafen: Ansage länger (6d.5)
+        // Ziel Teratorn: ist er schon in der Luft, beruhigt es sich wieder
+        if (a.target && (a.target.state !== 'wild' || a.target.lift > 20)) { a.target = null; a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); a.coolT = COOL_T; continue; }
+        const tg = a.target || g;
+        s.faceTo(a, tg, true);
+        if (!playing) { a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); a.target = null; continue; }
+        if (a.modeT >= (a.irritated ? SCRAPE_IRR : SCRAPE_T) * (s.isNight ? 1.5 : s.fog ? 0.7 : 1) && !busy) this.charge(a, tg);   // nachts verschlafen: Ansage länger (6d.5)
       } else if (a.mode === 'charge') this.run(a, dt);
       else if (a.mode === 'brake') {
         const v = RUN_V * Math.max(0, 1 - a.modeT / BRAKE_T);
@@ -85,7 +88,7 @@ export class Rhinos {
         if (a.modeT >= BRAKE_T) this.snort(a);
       } else if (a.mode === 'snort') {
         if (a.modeT > 0.5) s.faceTo(a, g, true);   // dreht sich nach Ivy um
-        if (a.modeT >= SNORT_T) { a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); a.coolT = COOL_T; }
+        if (a.modeT >= SNORT_T) { a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); a.coolT = COOL_T; a.target = null; }
       } else if (a.mode === 'stuck') {
         if (busy) a.modeT -= dt;                    // während der Aufnahme läuft die Zeit nicht ab
         if (a.modeT >= STUCK_T) this.free(a);
@@ -117,11 +120,12 @@ export class Rhinos {
     return { x: c.x, y: c.y };
   }
 
-  startScrape(a) {
-    a.mode = 'scrape'; a.modeT = 0; a.goal = null;
-    this.s.faceTo(a, this.s.girl, true);
+  // target: ein anderes Ziel als Ivy (der Teratorn, src/teratorn.js: Nashörner mögen ihn nicht)
+  startScrape(a, target = null) {
+    a.mode = 'scrape'; a.modeT = 0; a.goal = null; a.target = target;
+    this.s.faceTo(a, target || this.s.girl, true);
     callAt(this.s, 'rhino', a, { vol: 0.7 });
-    if (tellOnce('rhinoScrape')) radio(t('rhinoScrape'), null, () => a.mode === 'scrape');
+    if (!target && tellOnce('rhinoScrape')) radio(t('rhinoScrape'), null, () => a.mode === 'scrape');
   }
 
   // los: geradeaus knapp an Ivy vorbei und ein Stück hinter sie. Von den beiden Seiten nimmt es die, deren Bahn in einen

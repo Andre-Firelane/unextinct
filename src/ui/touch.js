@@ -92,6 +92,10 @@ export function setupTouch(g) {
   // der Joystick sonst für immer und Ivy lief nicht mehr (Tablet, 9. Dezember 2026)
   const reset = () => { id = null; stick.x = 0; stick.y = 0; base.classList.remove('show'); knob.style.transform = ''; };
   zone.addEventListener('pointerdown', (e) => {
+    // Zwischensequenz (Zeitsprung, Übergang, Tal): Tippen überspringt, auch in dieser Hälfte (Andre 11.12.2026: ging
+    // auf dem Tablet nicht, die Zone fing jedes Tippen ab)
+    const cut = game && game.scene.getScenes(true).find((s) => s.skipCut);
+    if (cut) { e.preventDefault(); cut.skipCut(); return; }
     if (id !== null) { try { zone.releasePointerCapture(id); } catch { /* schon weg */ } reset(); }
     e.preventDefault();
     id = e.pointerId;

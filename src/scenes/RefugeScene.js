@@ -12,27 +12,31 @@ import { radio, clearRadio, radioLook } from '../ui/radio.js';
 import { lookOf as lookOfR } from '../looks.js';
 import { setAction, removeAction } from '../ui/actionHint.js';
 import { t } from '../text.js';
-import { arrivals, byId, coll, ensureVariants, FIELD, study, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, randomName, NAME_MAX, takeLevelUps, rById, isEndling, readyEggs, firstHatch, hatchEgg, gainWissen, pendingNews, markNews, friendLevel, friendHearts, FRIEND_GREET, FRIEND_FOLLOW, FRIEND_ARK } from '../collection.js';
+import { arrivals, byId, coll, ensureVariants, FIELD, study, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, randomName, NAME_MAX, takeLevelUps, rById, isEndling, readyEggs, firstHatch, hatchEgg, gainWissen, pendingNews, markNews, friendLevel, friendHearts, friendProgress, FRIEND_GREET, FRIEND_FOLLOW, FRIEND_ARK } from '../collection.js';
 import { openNews } from '../ui/news.js';
 import { ICONS } from '../ui/icons.js';
 import { openRefuge, openArrivals, openSpecies } from '../ui/refugePanel.js';
 import { openBiomes } from '../ui/biomePanel.js';
 import { tellOnce } from '../told.js';
 import { WissenHud } from '../ui/wissen.js';
-import { preloadSounds, loadBigSounds, step, stepAt, Loop, callAt, ANIMAL_SOUND, CALL_DETUNE, sfx } from '../sound.js';
+import { preloadSounds, loadBigSounds, step, stepAt, Loop, callAt, ANIMAL_SOUND, CALL_DETUNE, sfx, voiceFx } from '../sound.js';
 import { openWorkshop } from '../ui/qPanel.js';
 import { stickDir } from '../ui/touch.js';
 import { preloadFilm, setupFilm } from '../film.js';
-import { trackTextures } from '../texMem.js';
+import { trackTextures, sheetRes, sliceSheet, fitRes, HEAVY } from '../texMem.js';
 import { Aquarium, tankShown } from '../aquarium.js';
 import { openBook } from '../ui/book.js';
 import { AukHall, hallCall } from '../aukHall.js';
 
 const FPS = 25, SPEED = 72, CADENCE = 1.9, CS = 0.8, WORKER_SPEED = 42, NAME_Y = 94;   // NAME_Y: Name über dem Kopf
+const CALL_R = 230, CALL_N = 5;   // Füttern: wer so nah ist, kommt zu Hilde (Weltpunkte, y doppelt), höchstens so viele
+const PERCH_PRE = { teratorn: ['fly', 'sleep'] };   // Sitzplätze: Flug und Schlafen gleich laden (klein)
+const HEAVY_RES = 0.8;   // große Eiszeit-Tiere in der Zuflucht am Tablet (texMem.js)
 const D = { clouds: -1.1e6, bg: -1e6, pen0: -5e5, penMid: -5e5 + 1.5e4, pen2: -5e5 + 2e4, glass: -3e5, front: 5e5 };
 const SLIDE = [15, 30, 45, 60, 75];
 const PAD = 0.14;                       // Abstand zu Möbeln (Kacheln)
 // Tempo (Weltpixel/s) und besondere Ruhe-Animation je Art
+const FRIEND_BAR_R = 180;   // so nah muss Ivy sein, damit der Freundschafts-Balken erscheint (Abstand mit doppeltem y)
 const SPX = {
   dodo: { v: 22, extra: 'eat' }, tortoise: { v: 9, extra: 'eat' }, skink: { v: 12, extra: 'doze' }, rail: { v: 26 },
   lemur: { v: 22, extra: 'sun' }, hippo: { v: 15, extra: 'graze' }, parrot: { fly: true }, flyingfox: { roost: true },
@@ -41,14 +45,15 @@ const SPX = {
   mammoth: { v: 14, extra: 'graze' },      // Eiszeit, im Schneegehege hinter der bereiften Tür (plan.md 6d.7b)
   rhino: { v: 16, extra: 'graze' },        // Wollnashorn, auch im Schneegehege
   deer: { v: 18, extra: 'graze' },         // Riesenhirsch, auch im Schneegehege
-  smilodon: { v: 22, extra: 'doze' },      // Säbelzahnkatze, auch im Schneegehege
+  smilodon: { v: 22, extra: 'doze', perch: true },   // Säbelzahnkatze, Raubtiergehege: springt auf den Fels
+  teratorn: { v: 16, extra: 'eat', perch: true, flier: true },   // Teratorn, Raubtiergehege: läuft am Boden, fliegt auf Äste und Stangen
   auk: { v: 18, extra: 'call' },           // Riesenalk, in der Alk-Halle (src/aukHall.js)
   duck: { v: 16, extra: 'call' },          // Labradorente, auch in der Alk-Halle
   pika: { v: 20, extra: 'eat' },           // Riesenpfeifhase, ebenerdig rechts in der Alk-Halle (Geröll, Baue, Heuhaufen)
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
   parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
-  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'] };   // joy, hide, run …: Freude und Spielen
+  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], teratorn: ['eat', 'call', 'spreadUp', 'alarm', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'] };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
@@ -112,6 +117,7 @@ export class RefugeScene extends Phaser.Scene {
     this.letterMark = null;
     this.panelOpen = false;
     this.guideW = null; this.nest = null; this.hatchCall = false; this.noahSaid = false;
+    this.wanted = new Set();              // nachgeladene Bögen (wantSheet)
   }
 
   // Tiere dieses Abschnitts: je Gehege die geretteten Tiere seiner Arten (mit Variante, wenn es ihre Bilder gibt)
@@ -137,10 +143,12 @@ export class RefugeScene extends Phaser.Scene {
     const looks = this.looksHere(art, sec);
     for (const lk of looks) for (const k of Object.keys(art.sheets)) if (k.startsWith(`w${lk}-`)) sheets.add(k);
     if (this.eggsHere().length) { sheets.add('elephantbird-eggRoll'); for (const k of ['idle', 'idleBack', 'walk', 'walkBack', 'eat', 'joy']) sheets.add(`ebchick-${k}`); }
-    for (const a of this.animalsHere()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', ...(ANIMS[a.sp] || [])]) sheets.add(`${a.vk}-${k}`);
+    // große Eiszeit-Tiere: nur Stehen, Laufen und ihre Gehege-Bewegung gleich; Freude, Spiel und Rufe erst, wenn ein Tier sie
+    // braucht (wantSheet). Alle Varianten mit allen Bögen waren über 600 MB, das Schneegehege ruckelte am Tablet
+    for (const a of this.animalsHere()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', ...(HEAVY.has(a.sp) ? [SPX[a.sp].extra, ...(PERCH_PRE[a.sp] || [])] : ANIMS[a.sp] || [])]) sheets.add(`${a.vk}-${k}`);
     // Ankunft auf dem Felsvorsprung: die neu geretteten Tiere (freuen sich, rennen los, plan.md 8d.1)
     if (this.arriveScene()) for (const a of this.arrivers()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', 'idleGround', 'fly', 'flyBack', 'joy']) sheets.add(`${a.vk}-${k}`);
-    for (const k of sheets) if (art.sheets[k] && !this.textures.exists(k)) this.load.svg(k, `art/${k}.svg`, { scale: RES });
+    for (const k of sheets) if (art.sheets[k] && !this.textures.exists(k)) this.load.svg(k, `art/${k}.svg`, { scale: sheetRes(k, RES, HEAVY_RES) });
     for (const L of sec.layers) for (const c of this.chunksOf(sec, L)) if (!this.textures.exists(c.key)) this.load.svg(c.key, `art/${c.key}.svg`, { scale: Math.min(RES, 2) });
     for (const s of sec.sprites) if (this.showSprite(s) && !this.textures.exists(s.key)) this.load.svg(s.key, `art/${s.key}.svg`, { scale: RES });
     if (sec.film) preloadFilm(this, art, RES);   // Film zur Bedrohung auf dem Riesenbildschirm (plan.md 8d.4)
@@ -196,9 +204,7 @@ export class RefugeScene extends Phaser.Scene {
     const R = this.RES;
     for (const [name, m] of Object.entries(this.S)) {
       if (!this.textures.exists(name)) continue;
-      const tex = this.textures.get(name);
-      if (tex.has(0)) continue;
-      { const C = m.C || 12; for (let i = 0; i < m.N; i++) tex.add(i, 0, (i % C) * m.CW * R, Math.floor(i / C) * m.CH * R, m.CW * R, m.CH * R); }   // m.C: Spalten (große Tiere weniger, sonst zu breit für die Grafikkarte)
+      sliceSheet(this.textures.get(name), m, R);   // m.C: Spalten (große Tiere weniger, sonst zu breit für die Grafikkarte)
     }
     const sec = this.sec = this.secNow();
     this.cameras.main.setBackgroundColor(sec.sky || '#24221F');
@@ -324,7 +330,7 @@ export class RefugeScene extends Phaser.Scene {
   soundsHere() {
     // Schneegehege: Rauschen der Schneekanonen statt Vögel; Aquarium: leises Riff-Rauschen wie unter Wasser (Töne aus dem Zoo-Spiel)
     const birds = { valley: 0.8, ledge: 0.4 }[this.secId], cannon = this.secId === 'snow' ? 1 : 0, reef = this.sec?.tank ? 0.8 : 0;
-    return { ground: { ledge: 'stone', valley: 'wood', snow: 'wood' }[this.secId] || 'hall', amb: birds ? 'amb_birds' : cannon ? 'amb_cannon' : reef ? 'amb_reef' : null, ambVol: birds || cannon || reef,
+    return { ground: { ledge: 'stone', valley: 'wood', snow: 'wood', predators: 'wood' }[this.secId] || 'hall', amb: birds ? 'amb_birds' : cannon ? 'amb_cannon' : reef ? 'amb_reef' : null, ambVol: birds || cannon || reef,
       hum: this.secId === 'ledge' ? 0.35 : 0, humFade: false };   // Schiffsbrummen: an Bord (ArkScene) und hier am Arche-Anleger
   }
   // was nach dem Betreten zuerst passiert
@@ -571,10 +577,15 @@ export class RefugeScene extends Phaser.Scene {
   feedPoint(penId) {
     const pen = this.sec.pens.find((q) => q.id === penId), G = (this.sec.gates || []).find((q) => q.pen === penId);
     if (!pen || !G) return null;
-    const u = (G.u0 + G.u1) / 2;
-    for (let d = 2.4; d < 7; d += 0.3) {
-      const [tx, ty] = G.plane === 'y' ? [u, G.at - d] : [G.at - d, u];
-      const w = toW(tx, ty);
+    const u = (G.u0 + G.u1) / 2, at = (d) => (G.plane === 'y' ? [u, G.at - d] : [G.at - d, u]);
+    // etwas weiter hinein (Andre 11.12.2026: am Tor gab es ein Knäuel): gut ein Drittel der Tiefe, höchstens 7 Felder
+    let far = 2.4;
+    for (let d = 2.4; d < 18 && inPoly(pen.poly, ...at(d)); d += 0.4) far = d;
+    const want = Math.max(2.4, Math.min(far * 0.4, 7));
+    for (let s = 0; s < 40; s++) {
+      const d = want + (s % 2 ? -1 : 1) * Math.ceil(s / 2) * 0.3;
+      if (d < 2.4 || d > far) continue;
+      const [tx, ty] = at(d), w = toW(tx, ty);
       if (inPoly(pen.poly, tx, ty) && this.walkable(w.x, w.y)) return { tx, ty, x: w.x, y: w.y, pen, face: G.plane === 'y' ? '-y' : '-x' };
     }
     return null;
@@ -585,9 +596,14 @@ export class RefugeScene extends Phaser.Scene {
     if (!fp) return;
     this.food = this.food || {};
     this.food[penId] = fp;
-    for (const a of this.animals) {
-      if (a.pen.id !== penId || a.mode === 'roost' || a.mode === 'brood') continue;
+    // nur die Tiere in der Nähe kommen (Andre 11.12.2026: sonst rannte das ganze Schneegehege zum Tor), höchstens CALL_N,
+    // dazu bis zu 2 benannte, die Hilde beim Namen ruft (keeperCall)
+    const near = (a) => Math.hypot(a.x - fp.x, (a.y - fp.y) * 2);
+    const can = this.animals.filter((a) => a.pen.id === penId && a.mode !== 'roost' && a.mode !== 'brood' && a.mode !== 'perch' && !(a.mode === 'fly' && a.perch)).sort((a, b) => near(a) - near(b));
+    const come = new Set([...can.filter((a) => near(a) < CALL_R).slice(0, CALL_N), ...can.filter((a) => a.name).slice(0, 2)]);
+    for (const a of come) {
       a.excited = true;
+      if (a.toPerch) { a.toPerch = null; a.perch = null; }
       let goal = null;
       for (let k = 0; k < 40 && !goal; k++) {
         const an = Math.random() * Math.PI * 2, r = rand(30, 58 + k * 2), g = { x: fp.x + Math.cos(an) * r, y: fp.y + Math.sin(an) * r * 0.5 };
@@ -609,7 +625,7 @@ export class RefugeScene extends Phaser.Scene {
   }
   // Hilde ruft benannte Tiere des Geheges beim Namen (höchstens 2), kleine Sprechblase über ihr
   keeperCall(w, penId) {
-    const names = [...new Set(this.animals.filter((a) => a.name && a.pen.id === penId).map((a) => a.name))].slice(0, 2);
+    const names = [...new Set(this.animals.filter((a) => a.name && a.excited && a.pen.id === penId).map((a) => a.name))].slice(0, 2);
     if (!names.length) return;
     const txt = this.add.text(0, 0, t('keeperCall', names.join(', ')), { fontFamily: 'Bahnschrift, Barlow, Segoe UI, sans-serif', fontSize: '10px', fontStyle: 'bold', color: '#2C3A44', resolution: 4 }).setOrigin(0.5);
     const bw = txt.width + 12, bh = txt.height + 6, g = this.add.graphics();
@@ -640,7 +656,9 @@ export class RefugeScene extends Phaser.Scene {
     for (const a of this.animals) {
       if (a.pen.id !== penId || !a.excited) continue;
       a.excited = false; a.hop = 0;
-      if (a.mode === 'idle') { a.t = rand(5, 9); a.frame = 0; a.anim = a.S.fly ? 'idleGround' : a.S.extra && a.S.extra !== 'sun' ? a.S.extra : 'idle'; }
+      // danach verteilen sie sich gleich wieder (Andre 11.12.2026: Mammuts hingen lange aufeinander): kurz, gestaffelt warten,
+      // dann jedes zu einem Platz weit weg von den anderen, etwas zügiger (spread, siehe updateAnimal)
+      if (a.mode === 'idle') { a.t = rand(0.4, 2.2); a.frame = 0; a.spread = true; a.anim = a.S.fly ? 'idleGround' : a.S.extra && a.S.extra !== 'sun' ? a.S.extra : 'idle'; }
     }
   }
 
@@ -764,10 +782,13 @@ export class RefugeScene extends Phaser.Scene {
   updateGates(dt) {
     const { tx, ty } = toT(this.girl.x, this.girl.y);
     for (const G of this.gates) {
-      const near = Math.hypot(tx - G.c.tx, ty - G.c.ty) < 2.2 || (this.arr && this.arr.near(G.c))
+      // Ivy erst ganz nah (Andre: Türen dicht beieinander gingen auf, ohne dass man hindurch wollte); Helfer früher
+      const dI = Math.hypot(tx - G.c.tx, ty - G.c.ty);
+      const near = dI < 1.4 || (this.arr && this.arr.near(G.c))
         || this.workers.some((w) => w.img.visible && (() => { const q = toT(w.x, w.y); return Math.hypot(q.tx - G.c.tx, q.ty - G.c.ty) < 2.2; })());
       const goal = near ? 1 : 0;
       if (G.open === goal) continue;
+      if (G.open === 0 && goal === 1 && dI < 7) sfx('door');   // Ton beim Aufgehen, nicht beim Hindurchgehen
       G.open = goal > G.open ? Math.min(1, G.open + dt * 3.2) : Math.max(0, G.open - dt * 2.2);
       const k = G.open * G.open * (3 - 2 * G.open), du = G.w * 0.96 * k;
       G.L.setPosition(-G.dv.x * du, -G.dv.y * du);
@@ -917,6 +938,37 @@ export class RefugeScene extends Phaser.Scene {
       if (pen.hall) this.aukHall.place(m);
       return m;
     });
+    // Raubtiergehege: gut die Hälfte sitzt beim Betreten schon oben
+    for (const a of this.animals) if (a.S.perch && Math.random() < 0.55) { const q = this.freePerch(a); if (q) this.sitOn(a, q, rand(4, 30)); }
+  }
+  // ---------- Sitzplätze (Raubtiergehege, pen.perches): Katzen auf dem Fels, Teratorne auf Ästen und Stangen ----------
+  freePerch(a) {
+    const L = (a.pen.perches || []).filter((q) => q.sp === a.sp && !this.animals.some((o) => o.perch === q));
+    return L.length ? L[Math.floor(Math.random() * L.length)] : null;
+  }
+  sitOn(a, q, t) {
+    a.perch = q; a.mode = 'perch'; a.x = q.x; a.y = q.y; a.z = q.z; a.t = t; a.hop = 0; a.frame = 0; a.back = false;
+    const r = Math.random();
+    a.anim = a.sp === 'smilodon' ? (r < 0.65 ? 'doze' : 'idle') : r < 0.55 ? 'idle' : r < 0.85 ? 'sleep' : 'spreadUp';
+  }
+  // hinauf: der Teratorn fliegt hin, die Katze läuft zum Fuß des Felsens (q.base) und springt von dort
+  goPerch(a, q) {
+    a.perch = q;
+    if (a.S.flier) { this.hopTo(a, q, 'fly'); return; }
+    const b = { x: q.base[0], y: q.base[1] }, path = this.findPath(a, b);
+    a.toPerch = q; a.route = path && path.length ? path : [b]; a.mode = 'walk'; a.goal = a.route.shift();
+  }
+  // herunter (Zeit um oder ein Wunsch: Ivy muss hinkommen, Andre 11.12.2026)
+  leavePerch(a) {
+    const q = a.perch, g = q.base ? { x: q.base[0], y: q.base[1] } : this.randomIn(a, a.pen) || { x: a.x, y: a.y + 40 };
+    a.perch = null;
+    this.hopTo(a, { x: g.x, y: g.y, z: 0 }, a.S.flier ? 'fly' : 'walk');
+  }
+  // Sprung oder Flug im Bogen (mode 'fly'); z: Höhe am Ziel
+  hopTo(a, to, anim) {
+    a.mode = 'fly'; a.from = { x: a.x, y: a.y, z: a.z || 0 }; a.to = { x: to.x, y: to.y, z: to.z || 0 }; a.ft = 0;
+    a.fd = anim === 'fly' ? Math.max(0.9, dist(a, to) / 110) : 0.65; a.flyAnim = anim;
+    a.mirror = to.x > a.x; a.back = false; a.frame = 0; a.route = null;
   }
   makeAnimal(a, p) {
     const S = SPX[a.sp] || { v: 18 };
@@ -939,6 +991,18 @@ export class RefugeScene extends Phaser.Scene {
     const parts = [nm, hr];
     if (gold) parts.unshift(this.add.graphics().fillStyle(0xF2C14E, 0.95).fillRoundedRect(-w / 2 - 4, -7, w + 8, 14, 4));
     return this.add.container(0, 0, parts).setDepth(D.front + 9).setAlpha(gold ? 1 : 0.85);
+  }
+  // Fortschritt zur nächsten Freundschaftsstufe: dünner Balken über dem Namensschild, nur wenn Ivy nah ist (wie im Zoo);
+  // auf der höchsten Stufe keiner mehr
+  friendBar(a, top) {
+    const c = a.lv && coll.animals.find((x) => x.id === a.id), frac = c ? friendProgress(c) : null;
+    const g = this.girl, near = frac !== null && a.nameTag && a.nameTag.visible && a.img.visible && Math.hypot(g.x - a.x, (g.y - a.y) * 2) < FRIEND_BAR_R;
+    if (!near) { if (a.fBar) a.fBar.setVisible(false); return; }
+    if (!a.fBar) a.fBar = this.add.graphics();
+    const w = 30, x = Math.round(a.x - w / 2), y = Math.round(top - 12);
+    a.fBar.clear().setVisible(true).setDepth(D.front + 9);
+    a.fBar.fillStyle(0x2C3A44, 0.85).fillRoundedRect(x - 1, y - 1, w + 2, 4, 2);
+    if (frac > 0) a.fBar.fillStyle(0xE9876D, 1).fillRoundedRect(x, y, Math.max(3, w * frac), 2, 1);
   }
   okFor(a, x, y) {
     const { tx, ty } = toT(x, y), pen = a.pen;
@@ -963,7 +1027,16 @@ export class RefugeScene extends Phaser.Scene {
     return null;
   }
   inWater(a) { if (a.pen.hall) return a.hz !== 'land'; const { tx, ty } = toT(a.x, a.y); return inEll(a.pen.water, tx, ty); }   // Alk-Halle: auch auf der Scholle (dort keine Wünsche)
+  // Bogen nachladen, sobald ein Tier ihn braucht; bis dahin zeigt sheet() Stehen
+  wantSheet(key) {
+    if (!this.S[key] || this.textures.exists(key) || this.wanted.has(key)) return;
+    this.wanted.add(key);
+    this.load.once(`filecomplete-svg-${key}`, () => sliceSheet(this.textures.get(key), this.S[key], this.RES));
+    this.load.svg(key, `art/${key}.svg`, { scale: sheetRes(key, this.RES, HEAVY_RES) });
+    if (!this.load.isLoading()) this.load.start();
+  }
   sheet(a, anim) {
+    if (HEAVY.has(a.sp)) this.wantSheet(`${a.vk}-${anim}`);
     const has = (n) => this.S[`${a.vk}-${n}`] && this.textures.exists(`${a.vk}-${n}`);
     if (has(anim)) return `${a.vk}-${anim}`;
     const front = anim.replace(/Back$/, '');                  // ohne Rückansicht (Pfeifhase): dieselbe Bewegung von vorn
@@ -971,19 +1044,41 @@ export class RefugeScene extends Phaser.Scene {
     return `${a.vk}-${anim.endsWith('Back') && has('idleBack') ? 'idleBack' : 'idle'}`;
   }
 
+  // Platz im Gehege möglichst weit weg von den anderen Tieren dort (nach dem Füttern)
+  spreadSpot(a) {
+    const others = this.animals.filter((o) => o !== a && o.pen.id === a.pen.id);
+    let best = null, bd = -1;
+    for (let k = 0; k < 10; k++) {
+      const p = this.randomIn(a, a.pen);
+      if (!p) continue;
+      const d = Math.min(...others.map((o) => Math.hypot(o.x - p.x, (o.y - p.y) * 2)), 1e4);
+      if (d > bd) { bd = d; best = p; }
+    }
+    return best;
+  }
   updateAnimal(a, dt) {
     const S = a.S;
     if (a.script) { if (!a.holdFrame) a.frame += dt * FPS; return; }   // spielt gerade mit Ivy (playWith)
     if (a.pen.hall) { this.aukHall.update(a, dt); return; }             // Alk-Halle: Sockel, Schollen, Wasser, Tauchen
     if (a.mode === 'roost') { a.anim = 'sleep'; a.frame += dt * FPS; return; }
     if (a.mode === 'brood') { a.anim = 'sit'; a.frame += dt * FPS; return; }   // Elefantenvogel brütet auf seinen Eiern
+    if (a.mode === 'perch') {   // oben auf Fels, Ast oder Stange; mit einem Wunsch kommt es herunter, damit Ivy hinkommt (Andre)
+      a.frame += dt * FPS; a.t -= dt;
+      if (a.t <= 0 || a.need) this.leavePerch(a);
+      return;
+    }
     if (a.mode === 'fly') {
       a.ft += dt / a.fd;
       const k = Math.min(1, a.ft);
       a.x = a.from.x + (a.to.x - a.from.x) * k; a.y = a.from.y + (a.to.y - a.from.y) * k;
-      a.hop = -Math.sin(Math.PI * k) * 70;
-      a.anim = a.back ? 'flyBack' : 'fly'; a.frame += dt * FPS;
-      if (k >= 1) { a.mode = 'idle'; a.hop = 0; a.t = a.excited ? 999 : rand(3, 8); a.anim = 'idleGround'; }
+      if (a.from.z !== undefined) a.z = a.from.z + (a.to.z - a.from.z) * k;   // Sitzplätze: Höhe
+      a.hop = -Math.sin(Math.PI * k) * (a.flyAnim === 'walk' ? 26 : 70);
+      a.anim = a.flyAnim || (a.back ? 'flyBack' : 'fly'); a.frame += dt * FPS;
+      if (k >= 1) {
+        a.hop = 0; a.flyAnim = null;
+        if (a.perch && a.to.z > 0) { this.sitOn(a, a.perch, rand(12, 35)); return; }
+        a.z = 0; a.mode = 'idle'; a.t = a.excited ? 999 : rand(3, 8); a.anim = a.S.fly ? 'idleGround' : 'idle';
+      }
       return;
     }
     if (a.mode === 'idle') {
@@ -992,7 +1087,9 @@ export class RefugeScene extends Phaser.Scene {
       if (a.excited && !this.inWater(a)) { a.hopT = (a.hopT || Math.random() * 3) + dt; a.hop = -Math.abs(Math.sin(a.hopT * 7)) * (a.S.fly ? 2 : 3); }
       if (a.t > 0) return;
       if (a.need && !a.excited) { a.t = 1.5; return; }   // wartet mit seinem Wunsch auf Ivy
-      const p = this.randomIn(a, a.pen);
+      if (S.perch && !a.excited && !a.spread && Math.random() < 0.35) { const q = this.freePerch(a); if (q) { this.goPerch(a, q); return; } }
+      const p = a.spread ? this.spreadSpot(a) : this.randomIn(a, a.pen);
+      a.hurry = a.spread ? 1.5 : 1; a.spread = false;
       if (!p) { a.t = 2; return; }
       if (S.fly) {
         a.mode = 'fly'; a.from = { x: a.x, y: a.y }; a.to = p; a.ft = 0; a.fd = Math.max(0.8, dist(a, p) / 110);
@@ -1003,7 +1100,7 @@ export class RefugeScene extends Phaser.Scene {
       return;
     }
     // laufen (Flusspferd im Wasser: schwimmen)
-    const dx = a.goal.x - a.x, dy = a.goal.y - a.y, l = Math.hypot(dx, dy), v = Math.min(l, S.v * dt);
+    const dx = a.goal.x - a.x, dy = a.goal.y - a.y, l = Math.hypot(dx, dy), v = Math.min(l, S.v * (a.hurry || 1) * dt);
     const nx = a.x + dx / l * v, ny = a.y + dy / l * v;
     if (l < 1 && a.route && a.route.length) { a.goal = a.route.shift(); return; }   // nächster Wegpunkt
     if (!this.okFor(a, nx, ny) && a.route && a.route.length && (a.skip = (a.skip || 0) + 1) < 40) {
@@ -1012,7 +1109,12 @@ export class RefugeScene extends Phaser.Scene {
     }
     if (l < 1 || (!this.okFor(a, nx, ny))) {
       a.route = null; a.skip = 0;
-      a.mode = 'idle'; a.t = a.excited ? 999 : rand(3, 9); a.frame = 0;
+      if (a.toPerch) {   // am Fuß des Felsens: hinaufspringen (sonst Platz wieder frei)
+        const q = a.toPerch; a.toPerch = null;
+        if (!a.need && Math.hypot(a.x - q.base[0], a.y - q.base[1]) < 30) { this.hopTo(a, q, 'walk'); return; }
+        a.perch = null;
+      }
+      a.mode = 'idle'; a.t = a.excited ? 999 : rand(3, 9); a.frame = 0; a.hurry = 1;
       if (a.excited) { const kp = this.workers.find((o) => o.keeper); a.back = false; a.anim = 'idle'; if (kp) a.mirror = kp.x > a.x; return; }
       const water = a.sp === 'hippo' && this.inWater(a);
       a.anim = water ? 'float' : S.extra && Math.random() < 0.4 ? S.extra : a.back ? 'idleBack' : 'idle';
@@ -1037,7 +1139,8 @@ export class RefugeScene extends Phaser.Scene {
     img.setFrame(((Math.floor(frame) % m.N) + m.N) % m.N);
     img.setOrigin(m.FX / m.CW, m.FY / m.CH);
     img.setFlipX(!!mirror);
-    img.flipOff = mirror ? (2 * m.FX - m.CW) * img.scaleX * this.RES : 0;
+    const k = fitRes(img);                                  // große Tiere am Tablet kleiner geladen (texMem.js)
+    img.flipOff = mirror ? (2 * m.FX - m.CW) * img.scaleX * this.RES * k : 0;
   }
 
   // ---------- Ablauf ----------
@@ -1090,7 +1193,7 @@ export class RefugeScene extends Phaser.Scene {
       // Noah freut sich über den Film: einmal je Besuch der Halle, Sprechblase über seinem Kopf (kein Funkspruch)
       if (look > 60 && !this.noahSaid) {
         const nw = this.workers.find((o) => o.look === 'ez');
-        if (nw) { this.noahSaid = true; this.say(nw, t('noahFilm'), 5200); }
+        if (nw) { this.noahSaid = true; this.say(nw, t('noahFilm'), 5200, 'left'); }   // links neben ihm, nicht vor dem Film (Andre 11.12.2026)
       }
     }
     this.filmLook = (this.filmLook || 0) + (look - (this.filmLook || 0)) * Math.min(1, dt * 3);
@@ -1103,7 +1206,8 @@ export class RefugeScene extends Phaser.Scene {
       const wy = (w.jy || 0) - this.heightAt(w.x, w.y);
       w.img.setPosition(w.x + (w.img.flipOff || 0), w.y + wy).setDepth(wp ? (wp.layer === 2 ? D.pen2 : D.pen0) + w.y : this.roomDepth(w));
       if (w.nameTag) w.nameTag.setPosition(w.x, w.y - NAME_Y + wy);
-      if (w.bub) w.bub.setPosition(w.x, w.y - (w.nameTag ? NAME_Y + 10 : 84) + wy + (w.bub.bob ? Math.sin(time / 180) * 2 : 0));
+      if (w.bub && w.bub.side === 'left') w.bub.setPosition(w.x - 22, w.y - 50 + wy);
+      else if (w.bub) w.bub.setPosition(w.x, w.y - (w.nameTag ? NAME_Y + 10 : 84) + wy + (w.bub.bob ? Math.sin(time / 180) * 2 : 0));
     }
     this.checkHatch();
     if (this.arr) this.updateArrival(dt);
@@ -1112,7 +1216,7 @@ export class RefugeScene extends Phaser.Scene {
       if (a.follow) this.followIvy(a, dt); else if (!this.updateFriend(a, dt)) this.updateAnimal(a, dt);
       // Tiere im Gehege rufen ab und zu (alle 12–30 s, leiser je weiter weg; Schildkröte und Skink nicht, Zischen ist Abwehr)
       const snd = a.sp !== 'tortoise' && a.sp !== 'skink' && ANIMAL_SOUND[a.sp];
-      if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6, detune: CALL_DETUNE[a.sp] || 0 }); a.sndT = (a.sp === 'elephantbird' || a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'deer' ? 40 : 12) + Math.random() * 18; }   // große Rufe seltener
+      if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6, detune: CALL_DETUNE[a.sp] || 0 }); a.sndT = (a.sp === 'elephantbird' || a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'deer' || a.sp === 'teratorn' ? 40 : 12) + Math.random() * 18; }   // große Rufe seltener
       // Schwimmbilder (Flusspferd) gibt es nur von vorn: nach hinten wie von vorn spiegeln, sonst schwimmt es rückwärts
       const frontOnly = a.back && (a.anim === 'swim' || a.anim === 'float' || a.anim === 'dive');
       this.show(a.img, this.sheet(a, a.anim), a.frame, frontOnly ? !a.mirror : a.mirror);
@@ -1122,6 +1226,7 @@ export class RefugeScene extends Phaser.Scene {
       if (a.pen.hall) a.img.setAngle(a.ang || 0);
       const top = a.y + a.hop - az - a.img.displayHeight * a.img.originY * 0.8 - 4;
       if (a.nameTag) a.nameTag.setPosition(a.x, top);
+      this.friendBar(a, top);
       if (a.bub) a.bub.setPosition(a.x, top - (a.nameTag ? 22 : 12) + Math.sin(time / 300 + a.id) * 1.5);
     }
   }
@@ -1134,7 +1239,7 @@ export class RefugeScene extends Phaser.Scene {
     this.leaving = true;
     this.target = null;
     removeAction();
-    if (!d.label) sfx('door');                // echte Tür (offene Durchgänge mit Schild bleiben still)
+    if (!d.label && !d.gate) sfx('door');     // Tür ohne Schleuse; Schleusentore klingen schon beim Aufgehen (updateGates)
     this.cameras.main.fadeOut(220, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => { this.keepTextures = true; this.scene.restart({ section: d.to, from: this.secId }); });
   }
@@ -1224,6 +1329,7 @@ export class RefugeScene extends Phaser.Scene {
     this.panelOpen = true; this.target = null; setAction(null);
     g.back = false; g.mirror = a.x < g.x; g.anim = 'reach'; g.frame = 0; g.hold = true; g.loop = false;
     a.script = true; a.mode = 'idle'; a.t = 999; a.back = false; a.mirror = g.x > a.x; a.anim = 'idle'; a.hop = 0;
+    if (a.z && !a.pen.hall) { a.z = 0; a.perch = null; a.toPerch = null; }   // war gerade auf dem Weg vom Sitzplatz herunter
     this.clearNeed(a);
     // Spielen: bricht das Spiel ab (Fehler) oder hängt es, geht es nach höchstens 15 s trotzdem weiter, sonst stünde Ivy für immer
     if (kind === 'play') {
@@ -1414,6 +1520,7 @@ export class RefugeScene extends Phaser.Scene {
     } else if (sp === 'mammoth') {
       // Ivy ruft mit dem Rekorder, das Mammut dreht sich zu ihr, trompetet zurück und freut sich
       g.anim = 'record'; g.frame = 0; g.loop = true;
+      voiceFx(sp, 'radio', { delay: 0.2 });   // der Ruf aus dem Rekorder, knisternd
       this.notes(g.x + (g.mirror ? 8 : -8), g.y - 70 * CS, 3);
       await this.wait(1200);
       g.loop = false; g.anim = 'idle'; g.hold = true; g.frame = 0;
@@ -1424,6 +1531,7 @@ export class RefugeScene extends Phaser.Scene {
     } else if (sp === 'deer') {
       // Ivy ruft mit dem Rekorder, der Hirsch hebt den Kopf, röhrt zurück und freut sich
       g.anim = 'record'; g.frame = 0; g.loop = true;
+      voiceFx(sp, 'radio', { delay: 0.2 });   // der Ruf aus dem Rekorder, knisternd
       this.notes(g.x + (g.mirror ? 8 : -8), g.y - 70 * CS, 3);
       await this.wait(1200);
       g.loop = false; g.anim = 'idle'; g.hold = true; g.frame = 0;
@@ -1443,6 +1551,18 @@ export class RefugeScene extends Phaser.Scene {
       await this.playOnce(a, 'pounce');
       this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
       await this.loopAnim(a, 'joy', 1000);
+    } else if (sp === 'teratorn') {
+      // Ivy ruft mit dem Rekorder: der Teratorn faucht zurück, breitet die Flügel aus und hüpft vor Freude
+      g.anim = 'record'; g.frame = 0; g.loop = true;
+      voiceFx(sp, 'radio', { delay: 0.2 });   // der Ruf aus dem Rekorder, knisternd
+      this.notes(g.x + (g.mirror ? 8 : -8), g.y - 70 * CS, 3);
+      await this.wait(1200);
+      g.loop = false; g.anim = 'idle'; g.hold = true; g.frame = 0;
+      a.back = false; a.mirror = g.x > a.x;
+      callAt(this, 'tortoise', a, { detune: -400 });
+      await this.playOnce(a, 'call');
+      await this.playOnce(a, 'spreadUp');
+      await this.loopAnim(a, 'joy', 1200);
     } else if (sp === 'rhino') {
       // Ivy rollt einen Schneeball weg: das Nashorn scharrt, stürmt im Trab hinterher, schnaubt und freut sich
       const p = this.spotNear(a, a, 70, 110, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 60, y: a.y };
@@ -1476,6 +1596,7 @@ export class RefugeScene extends Phaser.Scene {
     } else if (sp === 'auk' || sp === 'duck') {
       // Ivy ruft mit dem Rekorder, der Riesenalk (die Ente) ruft zurück und freut sich (wackelt, Flügelchen)
       g.anim = 'record'; g.frame = 0; g.loop = true;
+      voiceFx(sp, 'radio', { delay: 0.2 });   // der Ruf aus dem Rekorder, knisternd
       this.notes(g.x + (g.mirror ? 8 : -8), g.y - 70 * CS, 3);
       await this.wait(1100);
       g.loop = false; g.anim = 'idle'; g.hold = true; g.frame = 0;
@@ -1484,13 +1605,17 @@ export class RefugeScene extends Phaser.Scene {
       await this.playOnce(a, 'call');
       await this.loopAnim(a, 'joy', 1000);
     } else if (sp === 'parrot') {
-      // Ivy pfeift mit dem Rekorder, der Papagei pfeift es nach
+      // Ivy spielt mit dem Rekorder den Ruf einer anderen Art vor (knisternd), der Papagei plappert ihn verzerrt nach
+      const others = [...new Set(this.animals.map((b) => b.sp).filter((q) => q !== 'parrot' && ANIMAL_SOUND[q]))];
+      const echo = others.length ? others[Math.floor(Math.random() * others.length)] : 'dodo';
       g.anim = 'record'; g.frame = 0; g.loop = true;
+      voiceFx(echo, 'radio', { delay: 0.2 });
       this.notes(g.x + (g.mirror ? 8 : -8), g.y - 70 * CS, 3);
       await this.wait(1300);
       g.loop = false; g.anim = 'idle'; g.hold = true; g.frame = 0;
       a.mirror = g.x > a.x;
       this.notes(a.x, a.y - 26, 3, 0x2E7C74);
+      voiceFx(echo, 'parrot', { at: { scene: this, p: a } });
       await this.loopAnim(a, 'chatter', 1300);
       await this.loopAnim(a, 'call', 700);
     }
@@ -1538,7 +1663,7 @@ export class RefugeScene extends Phaser.Scene {
   }
   // Stufe 3: Folgt Ivy, solange sie in seinem Gehege ist (auf der Arche: an Deck). true: hat sich selbst bewegt
   updateFriend(a, dt) {
-    if (!a.name || a.script || a.need || a.excited || a.mode === 'roost' || a.mode === 'brood' || a.mode === 'fly' || this.inWater(a)) return false;
+    if (!a.name || a.script || a.need || a.excited || a.mode === 'roost' || a.mode === 'brood' || a.mode === 'fly' || a.mode === 'perch' || this.inWater(a)) return false;
     if (a.joyT > 0) { a.joyT -= dt; return false; }   // freut sich gerade (Wunsch erfüllt): erst ausfreuen lassen
     const g = this.girl, dx = g.x - a.x, dy = g.y - a.y, l = Math.hypot(dx, dy);
     const follow = a.lv >= FRIEND_FOLLOW && (a.pen.room || (this.penOfGirl() || {}).id === a.pen.id);
@@ -1781,13 +1906,15 @@ export class RefugeScene extends Phaser.Scene {
     w.route = this.findPath(w, near) || [near];
   }
   // Sprechblase über dem Kopf; '!' bleibt (ms 0), bis die nächste kommt
-  say(w, text, ms = 4200) {
+  // side 'left': Blase links neben der Figur, etwa auf Brusthöhe (Prof. Noah vor dem Film-Bildschirm)
+  say(w, text, ms = 4200, side = null) {
     if (w.bub) w.bub.destroy();
     const big = text === '!';
     w.bub = this.add.text(w.x, w.y, text, { fontFamily: 'Bahnschrift, Barlow, Segoe UI, sans-serif', fontStyle: 'bold', resolution: 4,
       fontSize: big ? '15px' : '11px', color: '#2C3A44', backgroundColor: '#FFF7EA', padding: { x: big ? 7 : 7, y: big ? 2 : 4 },
       wordWrap: { width: 150 }, align: 'center' }).setOrigin(0.5, 1).setDepth(D.front + 12);
-    w.bub.bob = big;
+    w.bub.bob = big; w.bub.side = side;
+    if (side === 'left') w.bub.setOrigin(1, 0.5);
     if (ms) { const b = w.bub; this.time.delayedCall(ms, () => { if (w.bub === b) { b.destroy(); w.bub = null; if (w.mode === 'lead') this.say(w, '!', 0); } }); }
   }
   // ein Schritt des Boten zu goal; true, wenn er da ist
@@ -2086,6 +2213,7 @@ export class RefugeScene extends Phaser.Scene {
       const c = coll.animals.find((x) => x.id === a.id), n = c && c.name, lv = friendLevel(c);
       if (n === a.name && lv === (a.lv || 0)) continue;
       if (a.nameTag) a.nameTag.destroy();
+      if (a.fBar) { a.fBar.destroy(); a.fBar = null; }
       a.name = n; a.lv = lv; a.nameTag = this.friendTag(n, lv);
       if (a.nameTag) a.nameTag.setPosition(a.x, a.y);
     }

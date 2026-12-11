@@ -88,6 +88,8 @@ export class JumpScene extends Phaser.Scene {
     this.year = this.add.text(0, 0, '', { fontFamily: font, fontStyle: 'bold', fontSize: `${Math.round(64 * this.u)}px`, color: '#2C3A44', resolution: 2 }).setDepth(41).setLetterSpacing(4);
     this.words = this.dir === 'out' ? (isWinter() ? [t('jumpPlace_iceage'), t('jumpYear_iceage')] : [t('jumpPlace'), t('jumpYear')]) : [t('homePlace'), t('homeYear')];
     const skip = () => this.finish(true);
+    this.skipCut = skip;
+    document.body.classList.add('cut'); this.events.once('shutdown', () => document.body.classList.remove('cut'));   // Knöpfe unten links weg (verdeckten die Schrift, style.css)   // Tablet: Tippen in die Joystick-Hälfte (src/ui/touch.js)
     this.input.on('pointerdown', skip);
     this.input.keyboard.on('keydown', skip);
     this.scale.on('resize', this.layout, this);

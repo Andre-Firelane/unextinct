@@ -796,6 +796,8 @@ body.touch #game { touch-action: none; }
 .fullbtn .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(-1.2deg); }
 .fullbtn .ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .fullbtn svg { display: block; }
+/* Zwischensequenzen (Zeitsprung, Übergang, Tal): Knöpfe unten links ausblenden, sie lagen auf der Schrift */
+body.cut .fullbtn, body.cut .bookbtn, body.cut .menubtn { display: none; }
 @media (max-height: 500px) { .fullbtn { left: 12px; bottom: 12px; zoom: .85; } }
 
 /* Hauptmenü beim Start (src/ui/mainMenu.js): wie der Ladebalken, Knöpfe als leicht schiefe Kästen */

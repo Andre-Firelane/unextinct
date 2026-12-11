@@ -6,7 +6,7 @@
 
 import { bonus } from './supply.js';
 import { buddyLevel, BUDDY } from './collection.js';
-import { sfx } from './sound.js';
+import { sfx, voiceFx } from './sound.js';
 
 const SCALE = 0.62;                 // Größe im Verhältnis zu Ivy
 const TRIP_EVERY = [15, 25];        // so lange sitzt er, dann ein Ausflug …
@@ -166,7 +166,7 @@ export class Robo {
       this.frame += F;
     } else if (this.once) {
       const o = this.once, key = o.list[o.i];
-      if (this.anim !== key) { this.anim = key; this.frame = 0; }
+      if (this.anim !== key) { this.anim = key; this.frame = 0; if (key === 'chatter' && o.sp) voiceFx(o.sp, 'robo'); }   // blechern nachplappern
       this.frame += F;
       if (this.frame >= s.S[`robo-${key}`].N) { o.i++; if (o.i >= o.list.length) { this.once = null; this.anim = 'idle'; this.frame = 0; } }
     } else {

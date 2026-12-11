@@ -164,6 +164,103 @@ const FISH = {
       for (const [x, h] of [[5, 2], [12, 1.6]]) s += poly([[x - 0.7, 4 + x * 0.12], [x + 0.7, 4 + x * 0.12], [x, 4 + x * 0.12 - h]], '#F2EBD9');
       return s + eye(9, -5, 1.7, '#E8B84E');
     } },
+  // ---- Eiszeit (Vorschlag 11. Dezember 2026): Süßwasser und Meer ----
+  arcticChar: { name: 'Seesaibling', biome: 'Eiszeit', tier: 'Häufig', water: 'Süßwasser', cm: 50, note: 'Olivgrüner Rücken, roter Bauch, weiße Flossensäume',
+    draw() {
+      let s = poly([[84, -4], [99, -16], [95, 0], [99, 16], [84, 4]], '#5E6E48') + rays(87, -12, 97, 12, 5, '#3E4A30');
+      s += poly([[38, -15], [44, -24], [54, -22], [56, -14]], '#5E6E48') + rays(40, -15, 53, -22, 5, '#3E4A30') + poly([[70, -10], [73, -14], [76, -9]], '#5E6E48');
+      const b = [[0, 2], [3, -5], [10, -11], [24, -15], [45, -16], [66, -12], [80, -6], [86, -4], [86, 4], [80, 6], [66, 10], [45, 14], [24, 13], [10, 10], [3, 6]];
+      const fin = (pts) => poly(pts, '#E0683A') + `<line x1="${pts[0][0]}" y1="${pts[0][1]}" x2="${pts[1][0]}" y2="${pts[1][1]}" stroke="#FFFFFF" stroke-width="1.4"/>`;
+      s += fin([[48, 12], [53, 20], [58, 12]]) + fin([[62, 10], [67, 18], [72, 9]]);
+      const dots = [[22, -9], [30, -11], [38, -8], [46, -12], [54, -9], [62, -7], [70, -5], [28, -4], [44, -3], [58, -2], [74, -1], [36, 1], [52, 2], [66, 2]]
+        .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.1 : 1.4}" fill="${i % 4 === 3 ? '#E0683A' : '#EFE4B8'}"/>`).join('');
+      s += body(b, '#6E7E5A', '#4E5E40', '#E8743E', dots + '<path d="M16 -10 Q19 -1 16 9" stroke="#3E4A30" stroke-width="0.9" fill="none"/>', -0.25, 0.12);
+      s += fin([[20, 6], [31, 15], [34, 13], [27, 6]]);
+      return s + '<path d="M0 3 L8 4" stroke="#2C3A44" stroke-width="0.8"/>' + eye(9, -4, 1.9, '#E8B84E');
+    } },
+  grayling: { name: 'Äsche', biome: 'Eiszeit', tier: 'Häufig', water: 'Süßwasser', cm: 30, note: 'Silbergrau, riesige Rückenflosse wie eine Fahne',
+    draw() {
+      let s = poly([[84, -3], [100, -15], [94, 0], [100, 15], [84, 3]], '#7E7A90');
+      s += poly([[24, -10], [28, -30], [40, -34], [56, -28], [62, -9]], '#6E6A8A') + rays(26, -11, 58, -31, 9, '#4E4A6A', 0.8);
+      s += [[32, -26], [40, -28], [48, -25], [36, -19], [46, -18], [54, -20], [30, -16]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#C25A6E" opacity="0.85"/>`).join('');
+      s += poly([[56, -27], [62, -9], [58, -9], [54, -25]], '#2E8F86', 'opacity="0.5"') + poly([[70, -8], [73, -12], [76, -7]], '#7E7A90');
+      s += poly([[44, 9], [48, 16], [53, 8]], '#B85C6E') + poly([[64, 7], [68, 13], [73, 5]], '#B85C6E');
+      const b = [[0, 1], [3, -4], [10, -8], [24, -11], [45, -12], [66, -9], [80, -5], [86, -3], [86, 3], [80, 5], [66, 8], [45, 10], [24, 10], [10, 8], [3, 5]];
+      const spots = [[18, -4], [23, -1], [27, -5], [21, 3], [30, -2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.9" fill="#2C3A44"/>`).join('');
+      const lines = [-5, -1, 3].map((y) => `<path d="M22 ${y} L84 ${y * 0.5}" stroke="#6E7A84" stroke-width="0.6" opacity="0.6"/>`).join('');
+      s += body(b, '#A9B2B8', '#6E7A84', '#E8ECEA', lines + spots + crescents(20, 84, -12, 10, 4.5, '#6E7A84', 0.35));
+      s += poly([[18, 5], [27, 11], [29, 8], [23, 5]], '#A88A98');
+      return s + '<path d="M0 2 L4 2.5" stroke="#2C3A44" stroke-width="0.7"/>' + eye(7, -2.5, 1.9, '#E8B84E');
+    } },
+  sturgeon: { name: 'Ur-Stör', biome: 'Eiszeit', tier: 'Selten', water: 'Süßwasser', cm: 160, note: 'Reihen aus Knochenplatten, spitze Schnauze mit Barteln',
+    draw() {
+      let s = poly([[88, -4], [104, -17], [106, -15], [96, 1], [100, 6], [97, 7], [88, 3]], '#5E5A4E');
+      s += poly([[70, -8], [76, -14], [80, -6]], '#5E5A4E') + poly([[70, 5], [75, 11], [78, 5]], '#5E5A4E') + poly([[52, 8], [57, 13], [60, 7]], '#6E6A5C');
+      const b = [[0, -1], [6, -3], [16, -6], [30, -10], [50, -11], [70, -8], [84, -4], [90, -3], [90, 3], [84, 3], [70, 5], [50, 8], [30, 9], [16, 7], [6, 3]];
+      s += body(b, '#7E7A6A', '#5E5A4E', '#E2DCCB', '<path d="M18 -7 Q22 0 18 7" stroke="#4E4A40" stroke-width="0.9" fill="none"/>', -0.2, 0.25);
+      const dia = (x, y, r) => poly([[x - r, y], [x, y - r * 0.8], [x + r, y], [x, y + r * 0.8]], '#E2D9C2', 'stroke="#5E5A4E" stroke-width="0.5"');
+      for (let x = 24; x < 72; x += 5) s += dia(x, -9.6 + Math.max(0, x - 50) * 0.08, 1.9);
+      for (let x = 26; x < 86; x += 5) s += dia(x, -1.2 + (x - 26) * 0.01, 1.5);
+      for (let x = 30; x < 66; x += 6) s += dia(x, 7.2 - Math.max(0, x - 50) * 0.08, 1.3);
+      s += poly([[22, 6], [34, 14], [36, 11], [28, 6]], '#6E6A5C');
+      for (const x of [5, 7, 9, 11]) s += `<line x1="${x}" y1="${2 + x * 0.12}" x2="${x - 0.5}" y2="${6 + x * 0.12}" stroke="#4E4A40" stroke-width="0.6"/>`;
+      return s + eye(13, -3.5, 1.1, '#E8B84E', '#4E4A40');
+    } },
+  kilch: { name: 'Kilch', biome: 'Eiszeit', tier: 'Selten', water: 'Süßwasser', cm: 25, note: 'Kleine silberne Renke, seit etwa 1970 ausgestorben',
+    draw() {
+      let s = poly([[84, -3], [101, -18], [93, 0], [101, 18], [84, 3]], '#9AAAB8');
+      s += poly([[34, -14], [40, -24], [46, -23], [50, -13]], '#9AAAB8') + poly([[68, -9], [71, -13], [74, -8]], '#9AAAB8');
+      s += poly([[46, 12], [50, 18], [55, 11]], '#C9D4DA') + poly([[62, 9], [66, 14], [72, 7]], '#C9D4DA');
+      const b = [[0, 0], [3, -6], [10, -11], [24, -14], [45, -14], [64, -10], [78, -5], [86, -3], [86, 3], [78, 5], [64, 9], [45, 12], [24, 12], [10, 9], [3, 5]];
+      s += body(b, '#C9D4DA', '#7E98AE', '#F4F6F4', crescents(20, 84, -14, 12, 5, '#8EA2B4', 0.45) + poly([[20, -2], [84, -1], [84, 1], [20, 1.5]], '#FFFFFF', 'opacity="0.5"'));
+      s += poly([[18, 4], [28, 10], [30, 7], [24, 4]], '#C9D4DA');
+      return s + '<path d="M16 -9 Q19 0 16 8" stroke="#7E98AE" stroke-width="0.8" fill="none"/><path d="M0 1 L4 1.5" stroke="#2C3A44" stroke-width="0.7"/>' + eye(9, -3, 2.4, '#E2E6E8');
+    } },
+  cod: { name: 'Kabeljau', biome: 'Eiszeit', tier: 'Häufig', water: 'Meer', cm: 80, note: 'Gefleckt braungrün, drei Rückenflossen, Bartfaden am Kinn',
+    draw() {
+      let s = poly([[84, -4], [97, -14], [98, -5], [99, 5], [97, 14], [84, 4]], '#7A7050');
+      s += poly([[28, -14], [32, -23], [42, -14]], '#7A7050') + poly([[46, -14], [50, -21], [60, -11]], '#7A7050') + poly([[63, -10], [67, -16], [76, -6]], '#7A7050');
+      s += poly([[42, 13], [46, 19], [58, 10]], '#B8AE8A') + poly([[62, 9], [66, 14], [76, 6]], '#B8AE8A');
+      const b = [[0, 2], [2, -5], [9, -11], [22, -15], [40, -15], [60, -11], [76, -6], [86, -4], [86, 4], [76, 6], [60, 9], [40, 13], [22, 14], [9, 11], [2, 7]];
+      let dots = '';
+      for (let x = 14; x < 84; x += 4.5) for (let y = -14; y < 4; y += 4) dots += `<circle cx="${f(x + (y % 8 ? 2 : 0))}" cy="${y}" r="0.8" fill="#4E4630" opacity="0.6"/>`;
+      s += body(b, '#9A8E62', '#6E6544', '#EEE8D8', dots + '<path d="M14 -6 Q40 -9 86 0" stroke="#EEE8D8" stroke-width="1.1" fill="none"/>', -0.25, 0.3);
+      s += poly([[20, 4], [30, 10], [31, 5]], '#8A8058');
+      return s + '<path d="M0 3 L9 4" stroke="#2C3A44" stroke-width="0.8"/><path d="M5 9 L6 14" stroke="#6E6544" stroke-width="0.9"/><circle cx="6" cy="14.4" r="0.8" fill="#6E6544"/>' + eye(9, -6, 2.2, '#E8B84E');
+    } },
+  herring: { name: 'Hering', biome: 'Eiszeit', tier: 'Häufig', water: 'Meer', cm: 28, note: 'Blaugrüner Rücken, silberne Seiten, Schwarmfisch',
+    draw() {
+      let s = poly([[84, -3], [100, -16], [92, 0], [100, 16], [84, 3]], '#6E8A9A');
+      s += poly([[40, -10], [44, -17], [52, -9]], '#5E8A96') + poly([[44, 9], [48, 13], [52, 8]], '#C9D6DC') + poly([[64, 6], [68, 10], [74, 4]], '#C9D6DC');
+      const b = [[0, 0], [3, -4], [10, -8], [24, -10], [45, -10], [66, -8], [80, -4], [86, -3], [86, 3], [80, 4], [66, 6], [45, 9], [24, 9], [10, 7], [3, 4]];
+      s += body(b, '#C9D6DC', '#3E7A86', '#F4F6F4', crescents(18, 84, -10, 9, 4, '#8EA6B0', 0.4) + poly([[16, -1], [84, -1], [84, 0.5], [16, 1]], '#FFFFFF', 'opacity="0.55"'), -0.1, 0.3);
+      s += poly([[16, 3], [24, 7], [25, 4]], '#C9D6DC');
+      return s + '<path d="M13 -6 Q16 0 13 6" stroke="#6E8A9A" stroke-width="0.7" fill="none"/><path d="M-0.5 0.5 L5 -1" stroke="#2C3A44" stroke-width="0.7"/>' + eye(8, -1.5, 2.3, '#E2E6E8');
+    } },
+  chimaera: { name: 'Seekatze', biome: 'Eiszeit', tier: 'Selten', water: 'Meer', cm: 100, note: 'Chimäre: riesige grüne Augen, Flossen wie Flügel, Rattenschwanz',
+    draw() {
+      let s = poly([[22, -16], [26, -32], [30, -31], [36, -14]], '#6E6250') + '<line x1="22.5" y1="-16" x2="26.5" y2="-33" stroke="#F2EBD9" stroke-width="1"/>';
+      s += poly([[40, -12], [44, -17], [76, -6], [80, -3]], '#7A6E5A') + poly([[76, -2.5], [100, -1.6], [100, 2], [76, 4.5]], '#6E6250');
+      s += poly([[40, 10], [44, 16], [48, 10]], '#8E8A7A');
+      const b = [[0, 2], [1, -6], [6, -13], [16, -17], [30, -16], [46, -11], [62, -6], [78, -2.5], [100, -0.4], [100, 0.4], [78, 2.5], [62, 5], [46, 9], [30, 13], [16, 14], [6, 11], [1, 7]];
+      const spots = [[24, -12], [32, -11], [40, -8], [48, -7], [56, -5], [28, -6], [38, -3], [64, -3], [50, -2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1" fill="#F2EBD9" opacity="0.9"/>`).join('');
+      s += body(b, '#A8A08E', '#7A6E5A', '#E8E2D6', spots + '<path d="M8 -1 Q14 3 20 0 T32 1 T46 0 T62 0 T80 0" stroke="#5E5444" stroke-width="0.7" fill="none"/>', -0.25, 0.3);
+      s += poly([[16, 6], [38, 12], [50, 23], [30, 25], [15, 12]], '#8E8A7A', 'opacity="0.95"') + '<path d="M16 6 L38 12 L50 23" stroke="#5E5444" stroke-width="1" fill="none"/>';
+      s += '<rect x="0" y="3.5" width="2.6" height="2" fill="#F2EBD9"/><path d="M0 5.5 L4 6" stroke="#2C3A44" stroke-width="0.7"/>';
+      return s + eye(10, -6, 4.2, '#5FD08E', '#2E5E44');
+    } },
+  icefish: { name: 'Eisfisch', biome: 'Eiszeit', tier: 'Selten', water: 'Meer', cm: 35, note: 'Fast durchsichtig, Blut ohne Rot, flache Entenschnauze',
+    draw() {
+      let s = poly([[86, -3], [99, -11], [101, 0], [99, 11], [86, 3]], '#D2DCE0', 'opacity="0.8"') + rays(88, -8, 99, 8, 5, '#9AAAB4');
+      s += poly([[30, -10.5], [34, -22], [42, -20], [44, -10]], '#2C3A44', 'opacity="0.85"') + poly([[48, -10], [52, -15], [80, -6], [82, -3.5]], '#8E9EA8', 'opacity="0.7"');
+      s += poly([[52, 9], [56, 13], [80, 6], [82, 3.5]], '#C9D4DA', 'opacity="0.8"') + poly([[24, 8], [30, 18], [34, 16], [30, 8]], '#2C3A44', 'opacity="0.85"');
+      const b = [[0, 1], [2, -2], [14, -4], [22, -8], [34, -11], [54, -10], [72, -6], [84, -3.5], [88, -3], [88, 3], [84, 3.5], [72, 6], [54, 9], [34, 10], [22, 8], [14, 4], [2, 3]];
+      let ribs = '<path d="M20 -1 L88 -0.4" stroke="#AFC0C8" stroke-width="1.2"/>';
+      for (let x = 24; x < 84; x += 3.5) ribs += `<line x1="${x}" y1="-5" x2="${x + 1.5}" y2="4" stroke="#BFCDD4" stroke-width="0.5"/>`;
+      s += `<g opacity="0.85">${body(b, '#DCE6EA', '#B4C4CC', '#F4F8F8', ribs + '<ellipse cx="32" cy="3" rx="7" ry="3.5" fill="#E8EEF0"/>', -0.25, 0.3)}</g>`;
+      s += poly([[30, 2], [42, 8], [46, 16], [36, 14], [30, 6]], '#E8EEF0', 'opacity="0.85"') + rays(32, 4, 44, 14, 5, '#AFC0C8');
+      return s + '<path d="M0 1.5 L18 2.5" stroke="#5E6E78" stroke-width="0.7"/>' + eye(22, -5, 2.4, '#C9D2D6', '#5E6E78');
+    } },
   // ---- super selten, Vorschläge für die anderen Biome (nur Entwürfe) ----
   megalodon: { name: 'Megalodon-Jungtier', biome: 'Eiszeit', tier: 'Sehr selten', water: 'Meer', cm: 280, note: 'Junger Riesenhai: gedrungen, breites Maul voller Dreieckszähne',
     draw() {
@@ -245,7 +342,8 @@ FISH.coelacanth.draw = () => `<g transform="translate(55 0) scale(0.78)">${coel.
 const gameLen = (cm) => 82 * Math.sqrt(cm / 150);
 
 // halbe Höhe je Fisch (Ausschnitt fürs Spiel: x von -3 bis 105, y ±HALF)
-const HALF = { parrotfish: 30, surgeonfish: 33, damselfish: 28, dapedium: 37, coelacanth: 30, eel: 10, goby: 18, lungfish: 22, bothriolepis: 20, helicoprion: 30, hyneria: 20, megalodon: 33, saberSalmon: 22, dunkleosteus: 30, gogonasus: 20, xiphactinus: 30, onchopristis: 20 };
+const HALF = { parrotfish: 30, surgeonfish: 33, damselfish: 28, dapedium: 37, coelacanth: 30, eel: 10, goby: 18, lungfish: 22, bothriolepis: 20, helicoprion: 30, hyneria: 20, megalodon: 33, saberSalmon: 22, dunkleosteus: 30, gogonasus: 20, xiphactinus: 30, onchopristis: 20,
+  arcticChar: 26, grayling: 36, sturgeon: 20, kilch: 26, cod: 24, herring: 20, chimaera: 36, icefish: 24 };
 function files() {
   return Object.keys(FISH).map((id) => [`fish-${id}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 ${-HALF[id]} 108 ${HALF[id] * 2}" width="108" height="${HALF[id] * 2}"><defs>${DEFS}</defs>${FISH[id].draw()}</svg>`]);
 }
@@ -267,6 +365,33 @@ if (require.main === module && process.argv[2] === 'super') {
   let x = 10; for (const id of [...ids, 'coelacanth']) { const L = gameLen(FISH[id].cm); out += `<g transform="translate(${f(x)} ${id === 'gogonasus' ? 90 : 55}) scale(${f(L / 100)})">${FISH[id].draw()}</g>`; x += L + 6; }
   out += `<g transform="translate(1050 150) scale(0.8)">${girl.idle(0)}</g></g>`;
   fs.writeFileSync(path.join(__dirname, 'fische-super.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${CH * 4 + SZ}" width="${W}" height="${CH * 4 + SZ}"><defs>${DEFS}</defs>${out}</svg>`);
+} else if (require.main === module && process.argv[2] === 'eis') {
+  // Eiszeit (Vorschlag 11. Dezember 2026): oben Süßwasser, unten Meer, je 2 häufig, 2 selten, 1 sehr selten
+  const rows = [['arcticChar', 'grayling', 'sturgeon', 'kilch', 'saberSalmon'], ['cod', 'herring', 'chimaera', 'icefish', 'megalodon']];
+  const CW = 380, CH = 240, W = CW * 5, SZ = 250, TC = { 'Häufig': '#4FAE5E', 'Selten': '#4F8FD6', 'Sehr selten': '#9A6FD0' };
+  FISH.saberSalmon.water = 'Süßwasser';
+  const T = (x, y, sz, t, w = 'normal', op = 1) => `<text x="${x}" y="${y}" font-family="Bahnschrift, sans-serif" font-size="${sz}" font-weight="${w}" fill="${C.ink}" opacity="${op}">${t}</text>`;
+  let out = `<rect width="${W}" height="${CH * 2 + SZ * 2}" fill="#E8E2D4"/>`;
+  rows.forEach((row, r) => row.forEach((id, i) => {
+    const F = FISH[id], x0 = i * CW, y0 = r * CH;
+    out += `<rect x="${x0 + 6}" y="${y0 + 6}" width="${CW - 12}" height="${CH - 12}" rx="10" fill="#F6F1E6"/>` + T(x0 + 20, y0 + 34, 19, F.name, 'bold');
+    out += `<rect x="${x0 + CW - 118}" y="${y0 + 17}" width="96" height="22" rx="6" fill="${TC[F.tier]}"/><text x="${x0 + CW - 70}" y="${y0 + 33}" text-anchor="middle" font-family="Bahnschrift, sans-serif" font-size="13" font-weight="bold" fill="#FFF">${F.tier}</text>`;
+    out += T(x0 + 20, y0 + 54, 12, `${F.water} · ~${F.cm} cm · ${['sturgeon', 'saberSalmon', 'arcticChar', 'cod', 'chimaera', 'megalodon'].includes(id) ? 'großer Schatten' : 'Schwarm'}`, 'normal', 0.75);
+    out += T(x0 + 20, y0 + CH - 18, 11.5, F.note, 'normal', 0.8);
+    const k = id === 'sturgeon' || id === 'chimaera' ? 2.9 : id === 'grayling' ? 2.5 : 2.75;
+    out += `<g transform="translate(${x0 + CW / 2 - 50 * k} ${y0 + (id === 'grayling' ? 140 : id === 'chimaera' || id === 'megalodon' ? 142 : 130)}) scale(${k})">${F.draw()}</g>`;
+  }));
+  rows.forEach((row, r) => {
+    const y0 = CH * 2 + r * SZ;
+    out += `<rect x="6" y="${y0 + 6}" width="${W - 12}" height="${SZ - 12}" rx="10" fill="#F6F1E6"/>` + T(20, y0 + 30, 15, `Spielgröße (2× gezoomt), ${r ? 'Meer' : 'Süßwasser'}, mit Ivy`, 'bold');
+    const AW = 14 + row.reduce((a, id) => a + gameLen(FISH[id].cm) + 14, 0);
+    out += `<g transform="translate(20 ${y0 + 40}) scale(2)"><rect width="${f(AW)}" height="95" rx="5" fill="${r ? '#3E7A96' : '#5E9AAA'}"/>`;
+    let x = 14; for (const id of row) { const L = gameLen(FISH[id].cm); out += `<g transform="translate(${f(x)} 48) scale(${f(L / 100)})">${FISH[id].draw()}</g>`; x += L + 14; }
+    out += `<g transform="translate(${f(AW + 30)} 95) scale(0.8)">${girl.idle(0)}</g></g>`;
+  });
+  const file = path.join(__dirname, 'fische-eis.svg');
+  fs.writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${CH * 2 + SZ * 2}" width="${W}" height="${CH * 2 + SZ * 2}"><defs>${DEFS}</defs>${out}</svg>`);
+  console.log(file, W, CH * 2 + SZ * 2);
 } else if (require.main === module) {
 const order = ['parrotfish', 'surgeonfish', 'damselfish', 'coelacanth', 'dapedium', 'eel', 'goby', 'lungfish', 'bothriolepis'];
 const CW = 380, CH = 250, W = CW * 3, AQ = 340;

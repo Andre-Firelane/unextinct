@@ -15,9 +15,11 @@ import { tellOnce } from './told.js';
 import { callAt, stepAt } from './sound.js';
 
 const ROCK_H = 40;          // so hoch liegt sie auf dem Findling (Weltpixel)
-const DOZE = [9, 15];       // so lange döst sie
+const DOZE = [5, 10];       // so lange döst sie am Anfang (Andre 11.12.2026: nicht so viel schlafen, vorher 9–15)
+const REST = [3, 6];        // nach der Rückkehr auf den Felsen nur kurz, dann jagt sie wieder
+const SNOW_DOZE = 1.2;      // Schneefall: döst etwas länger (vorher 1,6)
 const DOZE_WAKE = 95;       // so nah darf Ivy an die Dösende (Abstand mit doppeltem y)
-const HUNT_R = 950;         // so weit sucht sie Beute
+const HUNT_R = 1300;        // so weit sucht sie Beute (vorher 950: der aufgescheuchte Trupp landete oft weiter weg)
 const LURK_D = 190;         // so weit vor der Beute legt sie sich auf die Lauer
 const LURK_T = [14, 20];    // so lange lauert sie, dann springt sie
 const SEE_FRONT = 280;      // beim Lauern: so weit sieht sie nach vorn (Bewegung)
@@ -55,7 +57,7 @@ export class Smilodons {
     for (const a of this.list) {
       a.rockAt = a.rockAt || this.nearestRock(a);
       if (a.rockAt) { a.x = a.rockAt.x - 4; a.y = a.rockAt.y + 3; a.lift = ROCK_H; }
-      a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(DOZE) * (0.4 + 0.6 * Math.random()) * (this.s.isNight ? 0.4 : this.s.isSnow ? 1.6 : 1);   // nachts wach: döst kaum, pirscht (6d.5)
+      a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(DOZE) * (0.4 + 0.6 * Math.random()) * (this.s.isNight ? 0.4 : this.s.isSnow ? SNOW_DOZE : 1);   // nachts wach: döst kaum, pirscht (6d.5)
     }
   }
 
@@ -94,6 +96,20 @@ export class Smilodons {
       birds.push(b);
     }
     this.flocks.push({ x: c.x, y: c.y, birds, mode: 'peck', t: 0 });
+  }
+  // Trupp zur Katze holen: fliegt zu einem Platz 300–550 von ihr entfernt; gibt es keinen Trupp, kommt ein neuer
+  recallFlock(a) {
+    const s = this.s;
+    let F = this.flocks.filter((q) => q.mode === 'peck').sort((p, q) => dist(p, a) - dist(q, a))[0];
+    if (!F) { const n = this.flocks.length; this.addFlock(a); return this.flocks.length > n; }
+    for (let k = 0; k < 40; k++) {
+      const an = Math.random() * Math.PI * 2, r = 300 + Math.random() * 250;
+      const p = { x: a.x + Math.cos(an) * r, y: a.y + Math.sin(an) * r * 0.5 };
+      if (!s.walkable(p.x, p.y, 20) || dist(p, s.girl) < 260) continue;
+      F.mode = 'fly'; F.t = 0; F.from = { x: F.x, y: F.y }; F.goal = p; F.dur = Math.max(1.6, dist(F, p) / 220);
+      return true;
+    }
+    return false;
   }
   flushFlock(F, from) {
     if (F.mode === 'fly') return;
@@ -238,7 +254,7 @@ export class Smilodons {
         }
         case 'pounce': {
           const p = Math.min(1, a.modeT / POUNCE_T), jump = p > 0.35 && p < 0.75;
-          if (jump) { const dir = a.mirror ? 1 : -1; a.x += dir * POUNCE_D / (POUNCE_T * 0.4) * dt; }
+          if (jump) { const dir = a.mirror ? 1 : -1, nx = a.x + dir * POUNCE_D / (POUNCE_T * 0.4) * dt; if (s.walkable(nx, a.y, 6, null, true)) a.x = nx; }   // nicht ins Wasser springen
           if (!a.pounced && p > 0.5) { a.pounced = true; this.scarePrey(a, PREY_SCARE); }
           if (p >= 1) this.sulk(a);
           break;
@@ -252,7 +268,13 @@ export class Smilodons {
         case 'sulk': case 'flee': case 'roam': {
           const foot = this.rockFoot(a.rockAt);
           if (this.walk(a, foot, a.mode === 'flee' ? RUN_V : a.mode === 'sulk' ? SULK_V : WALK, dt)) {
-            a.x = foot.x; a.y = foot.y; a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(DOZE) * (this.s.isNight ? 0.4 : this.s.isSnow ? 1.6 : 1);   // Schneefall: döst länger a.lift = ROCK_H; a.back = false;
+            if (a.stuck && dist(a, foot) > 12) {   // kommt nicht hin: anderer Felsen, sonst döst sie, wo sie ist
+              const r2 = this.otherRock(a); a.routeTo = null;
+              if (r2 !== a.rockAt) { a.rockAt = r2; break; }
+              a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(REST); a.lift = 0; a.back = false; break;
+            }
+            a.x = foot.x; a.y = foot.y; a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(REST) * (this.s.isNight ? 0.4 : this.s.isSnow ? SNOW_DOZE : 1);   // Schneefall: döst etwas länger
+            a.lift = ROCK_H; a.back = false;
           }
           break;
         }
@@ -270,7 +292,7 @@ export class Smilodons {
     let best = null, bd = Infinity;
     for (const off of [0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8]) {
       const an = (side > 0 ? 0 : Math.PI) + off, L = LURK_D * (this.s.fog ? 0.7 : 1), q = { x: pp.x + Math.cos(an) * L, y: pp.y + Math.sin(an) * L * 0.5 };   // Nebel: pirscht näher heran
-      if (!s.walkable(q.x, q.y, 14, null, true) || !this.clearRun(a, q)) continue;
+      if (!s.walkable(q.x, q.y, 14, null, true)) continue;   // freie Bahn nicht nötig: sie hat eine Wegsuche (walk)
       const k = dist(a, q);
       if (k < bd) { bd = k; best = q; }
     }
@@ -290,8 +312,17 @@ export class Smilodons {
     return d < SEE_NEAR * 0.8 || (front && moving && d < r * this.s.seeK());
   }
   // ein Stück zum Ziel; true, wenn angekommen
+  // Weg um Wasser und Felsen herum (Wegsuche der Herde, src/herd.js); nie einen Schritt aufs Wasser (Andre 11.12.2026: lief
+  // übers Wasser). a.stuck: kam nicht weiter (dann ist sie nicht angekommen)
   walk(a, goal, v, dt) {
-    const s = this.s, st = s.step(a, goal, v * dt, false, true);
+    const s = this.s;
+    if (!a.routeTo || Math.hypot(a.routeTo.x - goal.x, a.routeTo.y - goal.y) > 2) { a.routeTo = { x: goal.x, y: goal.y }; a.route = s.herds.path(a, goal) || [goal]; }
+    let next = a.route[0];
+    while (next && dist(a, next) < 3 && a.route.length > 1) { a.route.shift(); next = a.route[0]; }
+    const ox = a.x, oy = a.y, wasOk = s.walkable(ox, oy, 6, null, true);
+    let st = s.step(a, next || goal, v * dt, false, true);
+    if (st > 0.01 && wasOk && !s.walkable(a.x, a.y, 6, null, true)) { a.x = ox; a.y = oy; st = 0; }
+    a.stuck = st <= 0.01 && dist(a, goal) >= 4;
     if (st > 0.01) {
       a.moving = true;
       a.walkAcc += st / (((a.mode === 'flee' ? this.k.runTravel : a.mode === 'stalk' ? this.k.stalkTravel : a.mode === 'sulk' ? this.k.sulkTravel : this.k.travel)) * this.k.CS / (a.mode === 'flee' ? 8 : 12));
@@ -302,7 +333,12 @@ export class Smilodons {
   hunt(a) {
     const prey = this.findPrey(a);
     a.back = false;
-    if (!prey) { a.rockAt = this.otherRock(a); a.mode = 'roam'; a.modeT = 0; return; }
+    if (!prey) {
+      // keine Beute in Reichweite: der Trupp Schneehühner kommt in ihre Nähe (fehlt er, ein neuer), sie döst kurz und jagt
+      // dann (Andre 11.12.2026: pendelte sonst nur zwischen Felsen und lauerte nie)
+      if (this.recallFlock(a)) { a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(REST); return; }
+      a.rockAt = this.otherRock(a); a.mode = 'roam'; a.modeT = 0; return;
+    }
     a.prey = prey;
     const q = this.lurkSpot(a);
     if (!q) { a.prey = null; a.rockAt = this.otherRock(a); a.mode = 'roam'; a.modeT = 0; return; }

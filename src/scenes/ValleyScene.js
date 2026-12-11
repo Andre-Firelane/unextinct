@@ -7,12 +7,12 @@
 // Läuft über der Zuflucht (scene.launch); data: { arrivals: [{ id, sp, vk, size }], done }.
 import Phaser from 'phaser';
 import { coll, SPECIES_BIOME, BIOMES, biomeOpen } from '../collection.js';
-import { trackTextures } from '../texMem.js';
+import { trackTextures, sheetRes, sliceSheet, fitRes } from '../texMem.js';
 
 const CS = 0.8, FPS = 25;
 const TROPIC = new Set(['lemur', 'parrot', 'flyingfox', 'skink']), WATER = new Set(['hippo']);
 const FLY = new Set(['parrot', 'flyingfox']);
-const SPEED = { dodo: 22, tortoise: 9, skink: 12, rail: 26, lemur: 22, hippo: 15, elephantbird: 20, ebchick: 24, mammoth: 14, rhino: 16, auk: 18, duck: 16, deer: 18, smilodon: 22 };
+const SPEED = { dodo: 22, tortoise: 9, skink: 12, rail: 26, lemur: 22, hippo: 15, elephantbird: 20, ebchick: 24, mammoth: 14, rhino: 16, auk: 18, duck: 16, deer: 18, smilodon: 22, teratorn: 16 };
 const PER_SPECIES = 3, MAX_RESIDENTS = 20;
 const T_IN = 0.35, T_SHOW = 4.4, T_OUT = 0.4;   // Andre: 2 s länger stehen lassen (11. Dezember 2026)
 const P = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
@@ -48,7 +48,7 @@ export class ValleyScene extends Phaser.Scene {
     for (const k of ['valley', this.glassKey]) if (!this.textures.exists(k)) this.load.svg(k, `art/${k}.svg`, { scale: s });
     for (const a of [...this.list, ...this.newOnes]) for (const k of ['idle', 'walk', 'fly']) {
       const key = `${a.vk}-${k}`;
-      if (art.sheets[key] && !this.textures.exists(key)) this.load.svg(key, `art/${key}.svg`, { scale: RES });
+      if (art.sheets[key] && !this.textures.exists(key)) this.load.svg(key, `art/${key}.svg`, { scale: sheetRes(key, RES) });
     }
   }
   create() {
@@ -58,8 +58,7 @@ export class ValleyScene extends Phaser.Scene {
     for (const a of [...this.list, ...this.newOnes]) for (const k of ['idle', 'walk', 'fly']) {
       const name = `${a.vk}-${k}`, m = this.S[name], R = this.RES;
       if (!m || !this.textures.exists(name) || this.textures.get(name).has(0)) continue;
-      const tex = this.textures.get(name), C = m.C || 12;
-      for (let i = 0; i < m.N; i++) tex.add(i, 0, (i % C) * m.CW * R, Math.floor(i / C) * m.CH * R, m.CW * R, m.CH * R);
+      sliceSheet(this.textures.get(name), m, R);
     }
     const [x0, y0, w, h] = V.vb, cam = this.cameras.main;
     this.add.image(x0, y0, 'valley').setOrigin(0).setDisplaySize(w, h).setDepth(0);
@@ -84,6 +83,8 @@ export class ValleyScene extends Phaser.Scene {
     });
     // Überblenden von der Zuflucht: die Kamera wird sichtbar; Antippen oder Taste: gleich wieder zurück
     cam.setAlpha(0);
+    this.skipCut = () => this.leave();
+    document.body.classList.add('cut'); this.events.once('shutdown', () => document.body.classList.remove('cut'));   // Knöpfe unten links weg (verdeckten die Schrift, style.css)   // Tablet: Tippen in die Joystick-Hälfte (src/ui/touch.js)
     this.input.on('pointerdown', () => this.leave());
     this.input.keyboard.on('keydown', () => this.leave());
   }
@@ -104,7 +105,7 @@ export class ValleyScene extends Phaser.Scene {
     if (!m) { f.img.setVisible(false); return; }
     if (f.img.texture.key !== key) f.img.setTexture(key);
     f.img.setFrame(((Math.floor(f.frame) % m.N) + m.N) % m.N).setOrigin(m.FX / m.CW, m.FY / m.CH).setFlipX(!!f.mirror);
-    const off = f.mirror ? (2 * m.FX - m.CW) * f.img.scaleX * this.RES : 0;
+    const off = f.mirror ? (2 * m.FX - m.CW) * f.img.scaleX * this.RES * fitRes(f.img) : 0;   // große Tiere am Tablet kleiner geladen (texMem.js)
     f.img.setPosition(f.x + off, f.y + f.hop - (f.fly ? 46 : 0)).setDepth((f.snow ? 1 : 2e5) + f.y);
   }
   // läuft zu (gx, gy); gibt true zurück, wenn angekommen

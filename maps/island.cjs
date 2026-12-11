@@ -391,8 +391,21 @@ function buildIsland(cfg) {
     }
     return null;
   };
+  // Eiszeit-Karten: Brückenköpfe der Steinfurten bleiben frei (Andre 11.12.2026: Findling, Busch und große Schneehaufen
+  // standen vor den Furten). Je Ende drei Punkte vom Ufer weg; dort setzt put nichts, und free meldet sie als belegt.
+  // Nur auf Eiszeit-Karten, damit die Inselkarten ihre Verteilung behalten.
+  const FORD_R = 60;
+  const fordKeep = [];
+  if (cfg.edge && river) for (const c of river.crossings) for (const e of [c.a, c.b]) {
+    const dx = e[0] - c.at[0], dy = e[1] - c.at[1], l = Math.hypot(dx, dy) || 1;
+    for (const k of [0, 1.1, 2.2]) fordKeep.push(iso(e[0] + dx / l * k, e[1] + dy / l * k));
+  }
+  for (const q of fordKeep) occupy(q.x, q.y, FORD_R);
+  const FORD_SMALL = new Set(['pebble', 'tuft', 'vtuft', 'steppetuft', 'cotton', 'flowers']);   // flach, darf näher heran
+  const nearFord = (p, kind) => fordKeep.some((q) => Math.hypot(q.x - p.x, (q.y - p.y) * 2) < (FORD_SMALL.has(kind) ? FORD_R : FORD_R + 40));
   const put = (kind, p, extra = {}) => {
     const [tx, ty] = tileOf(p.x, p.y);
+    if (nearFord(p, kind)) return;
     if ((kind === 'tuft' || kind === 'flowers') && isTall(tx, ty)) return;     // verschwänden im hohen Gras
     props.push({ kind, x: Math.round(p.x), y: Math.round(p.y), ...(isHigh(tx, ty) ? { high: 1 } : {}), ...extra });
   };

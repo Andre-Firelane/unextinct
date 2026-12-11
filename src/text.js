@@ -267,6 +267,14 @@ const T = {
     en: ['Still too close to the herd.', 'Lead it a bit further away with more grass.'],
     de: ['Noch zu nah an der Herde.', 'Lock es mit mehr Gras noch ein Stück weiter weg.'],
   },
+  duckDrink: {
+    en: ['A mammoth is poking the ice with its trunk.', 'It broke the ice. A hole is open again!'],
+    de: ['Ein Mammut stochert mit dem Rüssel im Eis.', 'Das Eis ist gebrochen. Ein Loch ist wieder offen!'],
+  },
+  cargoFirst: {
+    en: ['Too heavy for our lift!', 'Big animals ride up alone on their own platform.'],
+    de: ['Zu schwer für unseren Aufzug!', 'Große Tiere fahren einzeln auf einer eigenen Plattform hoch.'],
+  },
   mammothCalf: {
     en: ['Her calf is coming along!', 'A bonus: mother and calf stay together.'],
     de: ['Ihr Junges kommt mit!', 'Ein Bonus: Mutter und Kind bleiben zusammen.'],
@@ -435,10 +443,6 @@ const T = {
     en: ['She came up right next to you!', 'Now record her!'],
     de: ['Sie ist direkt neben dir aufgetaucht!', 'Jetzt nimm sie auf!'],
   },
-  duckDrink: {
-    en: ['The mammoths are drinking at the lake.', 'They broke the ice. A hole is open again!'],
-    de: ['Die Mammuts trinken am See.', 'Sie haben das Eis aufgetreten. Ein Loch ist wieder offen!'],
-  },
   pikaIntro: {
     en: ['A giant pika! It lives in the scree.', 'It carries grass into its burrow. While it is inside, put grass next to it and step back.'],
     de: ['Ein Riesenpfeifhase! Er wohnt im Geröll.', 'Er trägt Gras in seinen Bau. Ist er drin, leg Gras daneben und geh ein Stück zurück.'],
@@ -466,6 +470,42 @@ const T = {
   firstDuck: {
     en: ['Got it! A Labrador duck!', 'It sieved snails and mussels with its soft, wide bill.'],
     de: ['Geschafft! Eine Labradorente!', 'Mit ihrem weichen, breiten Schnabel siebte sie Schnecken und Muscheln.'],
+  },
+  terIntro: {
+    en: ['A teratorn! A giant vulture.', 'Up there you cannot reach it. Put down food and step back, then it lands.'],
+    de: ['Ein Teratorn! Ein Riesengeier.', 'Dort oben kommst du nicht an ihn heran. Leg Futter hin und geh ein Stück weg, dann landet er.'],
+  },
+  terLand: {
+    en: ['It lands at your food!', 'While it eats, you can record it. Do not come from the front.'],
+    de: ['Er landet an deinem Futter!', 'Solange er frisst, kannst du ihn aufnehmen. Komm nicht von vorn.'],
+  },
+  terAlarm: {
+    en: ['It spreads its wings and hisses!', 'Stand still, or it flies off.'],
+    de: ['Er breitet die Flügel aus und faucht!', 'Bleib stehen, sonst fliegt er auf.'],
+  },
+  terFled: {
+    en: ['It flew off.', 'Put down food again, it will come back.'],
+    de: ['Er ist aufgeflogen.', 'Leg wieder Futter hin, dann kommt er zurück.'],
+  },
+  terSmall: {
+    en: ['The small animals fear it!', 'Do not put food too close to them.'],
+    de: ['Die kleinen Tiere fürchten ihn!', 'Leg das Futter nicht zu nah an sie.'],
+  },
+  terRhino: {
+    en: ['The rhino does not like it!', 'It chased it away. Put the food further from the rhino.'],
+    de: ['Das Nashorn mag ihn nicht!', 'Es hat ihn verjagt. Leg das Futter weiter weg vom Nashorn.'],
+  },
+  terMammoth: {
+    en: ['The mammoth wants the food too!', 'The teratorn always gives way. Put the food further from the herd.'],
+    de: ['Das Mammut will das Futter auch!', 'Der Teratorn weicht immer. Leg das Futter weiter weg von der Herde.'],
+  },
+  firstTeratorn: {
+    en: ['Got it! A teratorn!', 'With over three metres of wingspan, it was one of the biggest birds that ever flew.'],
+    de: ['Geschafft! Ein Teratorn!', 'Mit über drei Metern Spannweite war er einer der größten Vögel, die je flogen.'],
+  },
+  firstTeratornMore: {
+    en: ['Got it! A teratorn!', 'Its call is recorded. For the next one, put down food again.'],
+    de: ['Geschafft! Ein Teratorn!', 'Sein Ruf ist gespeichert. Für den nächsten leg wieder Futter hin.'],
   },
   firstDuckMore: {
     en: ['Got it! A Labrador duck!', 'Its call is recorded. For the next one, walk up when she surfaces next to you.'],
@@ -558,6 +598,7 @@ const T = {
   name_deer: { en: 'Giant deer', de: 'Riesenhirsch' },
   name_duck: { en: 'Labrador duck', de: 'Labradorente' },
   name_pika: { en: 'Giant pika', de: 'Riesenpfeifhase' },
+  name_teratorn: { en: 'Teratorn', de: 'Teratorn' },
   name_smilodon: { en: 'Sabre-toothed cat', de: 'Säbelzahnkatze' },
   name_parrot: { en: 'Broad-billed parrot', de: 'Breitschnabelpapagei' },
   name_elephantbird: { en: 'Elephant bird', de: 'Elefantenvogel' },
@@ -596,6 +637,7 @@ const T = {
   fact_lemur: { en: 'Some giant lemurs on Madagascar were as big as a gorilla. They ate leaves high up in the trees.', de: 'Manche Riesenlemuren auf Madagaskar waren so groß wie ein Gorilla. Sie fraßen Blätter hoch in den Bäumen.' },
   fact_smilodon: { en: 'Smilodon was as heavy as a lion, with fangs up to 28 centimetres long. It could open its mouth extremely wide.', de: 'Smilodon war so schwer wie ein Löwe, mit Säbelzähnen bis 28 Zentimeter lang. Es konnte sein Maul extrem weit öffnen.' },
   fact_pika: { en: 'A pika as big as a rabbit from the Ice Age steppe. Pikas have no tail and whistle to warn each other.', de: 'Ein Pfeifhase so groß wie ein Kaninchen aus der Eiszeit-Steppe. Pfeifhasen haben keinen Schwanz und warnen sich mit Pfiffen.' },
+  fact_teratorn: { en: 'Teratornis was a giant vulture of the Ice Age in America, with over three metres of wingspan. It soared for hours without flapping.', de: 'Teratornis war ein Riesengeier der Eiszeit in Amerika, mit über drei Metern Spannweite. Er segelte stundenlang, ohne mit den Flügeln zu schlagen.' },
   fact_duck: { en: 'A sea duck of the North American coast with a strange soft bill. The last one was shot in 1878.', de: 'Eine Meerente der Küste Nordamerikas mit seltsam weichem Schnabel. Die letzte wurde 1878 geschossen.' },
   fact_deer: { en: 'The largest deer that ever lived, also called the Irish elk. Its antlers spanned up to 3.6 metres.', de: 'Der größte Hirsch, der je lebte, auch Irischer Elch genannt. Sein Geweih maß bis zu 3,6 Meter.' },
   fact_auk: { en: 'A flightless seabird of the North Atlantic, the original "penguin". The last pair was seen in 1844.', de: 'Ein flugunfähiger Seevogel des Nordatlantiks, der ursprüngliche „Pinguin“. Das letzte Paar wurde 1844 gesehen.' },
@@ -647,6 +689,8 @@ const T = {
   bookFishTank: { en: (n) => `in the aquarium: ${n}`, de: (n) => `im Aquarium: ${n}` },
   water_reef: { en: 'Sea and lagoon', de: 'Meer und Lagune' },
   water_river: { en: 'River', de: 'Fluss' },
+  water_iceRiver: { en: 'Ice Age · fresh water', de: 'Eiszeit · Süßwasser' },
+  water_iceSea: { en: 'Ice Age · sea', de: 'Eiszeit · Meer' },
   fishRecord: { en: 'New record!', de: 'Neuer Rekord!' },
   fishKeep: { en: 'Extinct! Comes along', de: 'Ausgestorben! Kommt mit' },
   fish_parrotfish: { en: 'Parrotfish', de: 'Papageifisch' },
@@ -660,6 +704,16 @@ const T = {
   fish_lungfish: { en: 'Ancient lungfish', de: 'Urzeit-Lungenfisch' },
   fish_helicoprion: { en: 'Buzzsaw shark', de: 'Kreissägenhai' },
   fish_hyneria: { en: 'Hyneria', de: 'Hyneria' },
+  fish_arcticChar: { en: 'Arctic char', de: 'Seesaibling' },
+  fish_grayling: { en: 'Grayling', de: 'Äsche' },
+  fish_sturgeon: { en: 'Ancient sturgeon', de: 'Ur-Stör' },
+  fish_kilch: { en: 'Kilch', de: 'Kilch' },
+  fish_saberSalmon: { en: 'Saber-toothed salmon', de: 'Säbelzahnlachs' },
+  fish_cod: { en: 'Cod', de: 'Kabeljau' },
+  fish_herring: { en: 'Herring', de: 'Hering' },
+  fish_chimaera: { en: 'Ratfish', de: 'Seekatze' },
+  fish_icefish: { en: 'Icefish', de: 'Eisfisch' },
+  fish_megalodon: { en: 'Baby megalodon', de: 'Megalodon-Jungtier' },
   doneTitle: { en: 'Clearing complete', de: 'Lichtung geschafft' },
   // „3 dodos and 2 giant tortoises rescued“ aus den Anzahlen je Art
   doneLine: {
@@ -817,7 +871,8 @@ const T = {
   room_observe: { en: 'Habitat', de: 'Habitat' },
   room_aquarium: { en: 'Aquarium', de: 'Aquarium' },
   room_snow: { en: 'Snow pen', de: 'Schneegehege' },
-  room_aukhall: { en: 'Auk hall', de: 'Alk-Halle' },
+  room_predators: { en: 'Predator pen', de: 'Raubtiergehege' },
+  room_aukhall: { en: 'Ice pen', de: 'Eisgehege' },
   actFishBook: { en: 'Fish book', de: 'Fischbuch' },
   // Namen über den Leuten, die man ansprechen kann (Q: Arbeitsname, noch offen)
   npcEZ: { en: 'Prof. Noah', de: 'Prof. Noah' },
@@ -948,7 +1003,8 @@ const T = {
   pen_clearing: { en: 'Clearing', de: 'Lichtung' },
   pen_hippos: { en: 'Hippo pond', de: 'Flusspferd-Teich' },
   pen_snow: { en: 'Snow pen', de: 'Schneegehege' },
-  pen_auks: { en: 'Auk hall', de: 'Alk-Halle' },
+  pen_predators: { en: 'Predator pen', de: 'Raubtiergehege' },
+  pen_auks: { en: 'Ice pen', de: 'Eisgehege' },
   pen_giants: { en: 'Elephant bird meadow', de: 'Elefantenvogel-Wiese' },
   pen_forest: { en: 'Forest', de: 'Wald' },
   pen_bats: { en: 'Bat cave', de: 'Flughund-Höhle' },
@@ -998,6 +1054,9 @@ const T = {
   ins_pika_pet: { en: 'Giant pikas like a scratch behind their round ears.', de: 'Riesenpfeifhasen mögen es, hinter den runden Ohren gekrault zu werden.' },
   ins_pika_feed: { en: 'Giant pikas nibble grass and keep the rest for later.', de: 'Riesenpfeifhasen knabbern Gras und heben den Rest für später auf.' },
   ins_pika_play: { en: 'Giant pikas whistle back when you call.', de: 'Riesenpfeifhasen pfeifen zurück, wenn du rufst.' },
+  ins_teratorn_pet: { en: 'Teratorns like a gentle scratch on their soft neck ruff.', de: 'Teratorns mögen es, sanft an ihrer weichen Halskrause gekrault zu werden.' },
+  ins_teratorn_feed: { en: 'Teratorns eat whatever they find and fly far for it.', de: 'Teratorns fressen, was sie finden, und fliegen dafür weit.' },
+  ins_teratorn_play: { en: 'Teratorns hop and spread their huge wings when they are happy.', de: 'Teratorns hüpfen und breiten ihre riesigen Flügel aus, wenn sie sich freuen.' },
   ins_duck_pet: { en: 'Labrador ducks like a stroke along their white wings.', de: 'Labradorenten mögen es, über die weißen Flügel gestreichelt zu werden.' },
   ins_duck_feed: { en: 'Labrador ducks sieve small snails out of the water.', de: 'Labradorenten sieben kleine Schnecken aus dem Wasser.' },
   ins_duck_play: { en: 'Labrador ducks quack back when you call.', de: 'Labradorenten quaken zurück, wenn du rufst.' },
@@ -1057,6 +1116,7 @@ const T = {
   giveNone: { en: 'No animals left to give.', de: 'Keine Tiere zum Abgeben.' },
   withR: { en: (n) => `with ${n}`, de: (n) => `bei ${n}` },
   giveAsk: { en: 'Really give it away?', de: 'Wirklich abgeben?' },
+  giveAskNamed: { en: (name, n) => `${name} has a name! Moves to a partner refuge, friendship is lost. Fame +${n}`, de: (name, n) => `${name} hat einen Namen! Zieht in eine Partner-Zuflucht, die Freundschaft ist weg. Ansehen +${n}` },
   giveAskText: { en: (name, n) => `${name} moves to a partner refuge. Fame +${n}`, de: (name, n) => `${name} zieht in eine Partner-Zuflucht. Ansehen +${n}` },
   giveYes: { en: 'Give away', de: 'Abgeben' },
   giveNo: { en: 'Keep', de: 'Behalten' },
@@ -1113,6 +1173,8 @@ const T = {
   sb_smilodon: { en: 'Prey eye:', de: 'Beuteblick:' },
   sb_pika: { en: 'Winter store:', de: 'Wintervorrat:' },
   sbText_pika: { en: (v) => `+${v.n} energy on arrival at ${v.every > 1 ? 'every 2nd' : 'every'} clearing`, de: (v) => `beim Ankommen auf ${v.every > 1 ? 'jeder zweiten' : 'jeder'} Lichtung +${v.n}` },
+  sb_teratorn: { en: 'Tailwind:', de: 'Rückenwind:' },
+  sbText_teratorn: { en: (v) => `you walk ${Math.round(v * 100)} % faster on clearings`, de: (v) => `auf den Lichtungen ${Math.round(v * 100)} % schneller laufen` },
   sbText_smilodon: { en: (v) => `swap 1 card at ${v.every > 1 ? 'every 2nd' : 'every'} railing${v.keep ? ', new one at least as rare' : ''}`, de: (v) => `an ${v.every > 1 ? 'jeder zweiten' : 'jeder'} Reling 1 Karte tauschen${v.keep ? ', neue mindestens so selten' : ''}` },
   swapBtn: { en: 'Swap', de: 'Tauschen' },
   sbText_auk: { en: (v) => `first ${v} fish per clearing +1 each`, de: (v) => `die ersten ${v} Fische je Lichtung je +1` },
@@ -1212,10 +1274,10 @@ const T = {
 const PLURAL = {
   en: { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
     flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'], mammoth: ['woolly mammoth', 'woolly mammoths'], rhino: ['woolly rhino', 'woolly rhinos'],
-    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'] },
+    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], teratorn: ['teratorn', 'teratorns'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'] },
   de: { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
     flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'], mammoth: ['Wollhaarmammut', 'Wollhaarmammuts'], rhino: ['Wollnashorn', 'Wollnashörner'],
-    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'] },
+    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], teratorn: ['Teratorn', 'Teratorns'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'] },
 };
 function list(counts, names, and) {
   const parts = Object.entries(counts).map(([sp, n]) => `${n} ${names[sp][n === 1 ? 0 : 1]}`);

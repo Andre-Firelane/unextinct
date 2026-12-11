@@ -31,6 +31,7 @@ export const SPECIES_BONUS = {
   duck: [{ more: 0.35 }, { more: 0.35, max: 3 }, { more: 0.35, max: 3, four: 1 }],   // Zugvogel: Kapsel-Karten öfter, II höchstens 3 Kapseln, III Kapsel 1 aus 4 (Andre, 11. Dezember 2026)
   pika: [{ every: 2, n: 1 }, { every: 1, n: 1 }, { every: 1, n: 2 }],   // Wintervorrat: beim Ankommen auf jeder (zweiten) Lichtung +n Energie (Andre, 11. Dezember 2026)
   smilodon: [{ every: 2 }, { every: 1 }, { every: 1, keep: 1 }],  // Beuteblick: an jeder (zweiten) Reling eine Karte tauschen; III: neue Karte mindestens so selten (Andre, 11. Dezember 2026)
+  teratorn: [0.06, 0.1, 0.15],                                   // Rückenwind: Ivy läuft auf den Lichtungen so viel schneller, zählt zu Flinke Schuhe aus der Kapsel dazu (Andre, 11. Dezember 2026)
 };
 
 // Nebeneigenschaften: Werte je Stufe [1, 2, 3] (plan.md 3b.12). Die Stufe wird je Tier ausgewürfelt (TRAIT_LV).
@@ -47,7 +48,7 @@ const TRAIT_LV = { normal: [0.85, 0.15, 0], rare: [0.65, 0.30, 0.05], epic: [0.4
 
 // Fachgebiete (plan.md 3b.4)
 export const FIELD = { tortoise: 'reptiles', skink: 'reptiles', dodo: 'birds', rail: 'birds', parrot: 'birds',
-  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals', mammoth: 'mammals', rhino: 'mammals', deer: 'mammals', smilodon: 'mammals', pika: 'mammals', auk: 'birds', duck: 'birds', elephantbird: 'birds', ebchick: 'birds' };
+  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals', mammoth: 'mammals', rhino: 'mammals', deer: 'mammals', smilodon: 'mammals', pika: 'mammals', auk: 'birds', duck: 'birds', teratorn: 'birds', elephantbird: 'birds', ebchick: 'birds' };
 export const FIELDS = ['reptiles', 'birds', 'mammals'];
 // Forscher (plan.md 3b.10, 3b.12, Schätzwerte): Punkte am Anfang und höchstens, je Seltenheit; Prof. Noah ist Generalist
 // (field null) mit 2, höchstens 5. Erfahrung = Lichtungen, auf denen er mitfuhr; an den Schwellen XP_STEPS +1 Punkt.
@@ -100,14 +101,17 @@ export const BUDDY = { charge: 22, round: 8 };
 // Gehege der Zuflucht (Abschnittsdaten in stil-tests/zuflucht-berg.cjs): je Art zeigt ein Gehege nur die besten Tiere,
 // erst 4, Q baut es zweimal aus (6, 8). Alle Tiere bleiben in der Sammlung. Im Tal wird das Gehege sichtbar größer
 // (Dschungel weicht), in der Höhle kommt Einrichtung dazu.
-export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], snow: ['mammoth', 'rhino', 'deer', 'smilodon'], auks: ['auk', 'duck'], pikas: ['pika'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'], giants: ['elephantbird', 'ebchick'] };
+export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], snow: ['mammoth', 'rhino', 'deer'], predators: ['smilodon', 'teratorn'], auks: ['auk', 'duck'], pikas: ['pika'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'], giants: ['elephantbird', 'ebchick'] };
 export const PEN_SHOW = [4, 6, 8];
+// Gehege der großen Eiszeit-Tiere zeigen nur halb so viele (Andre 11.12.2026: das Schneegehege war zu voll), der Rest lebt im Tal
+const BIG_SHOW = [2, 3, 4], BIG_PENS = new Set(['snow', 'predators']);
+export const penShow = (pen) => (BIG_PENS.has(pen) ? BIG_SHOW : PEN_SHOW);
 const YOUNG_SHOW = 6;   // Küken im Endling-Gehege (kein Ausbau)
 const PEN_PRICE = [8, 20];
 for (const pen of Object.keys(PENS).filter((k) => !PENS[k].some((sp) => ENDLINGS.includes(sp)))) PEN_PRICE.forEach((price, i) => INVENTIONS.push({ id: `pen_${pen}_${i + 1}`, pen, lv: i + 1, price, ...(i ? { needs: `pen_${pen}_1` } : {}) }));
 export const penOfSp = (sp) => Object.keys(PENS).find((k) => PENS[k].includes(sp));
 export const penLevel = (pen) => INVENTIONS.filter((v) => v.pen === pen && coll.built.includes(v.id)).length;
-export const showMax = (sp) => (Object.values(YOUNG).includes(sp) ? YOUNG_SHOW : PEN_SHOW[penLevel(penOfSp(sp))] || PEN_SHOW[0]);
+export const showMax = (sp) => (Object.values(YOUNG).includes(sp) ? YOUNG_SHOW : penShow(penOfSp(sp))[penLevel(penOfSp(sp))] || penShow(penOfSp(sp))[0]);
 // die Tiere einer Art, die man im Gehege sieht: benannt zuerst, dann episch, selten, mit Variante, dann die ältesten
 export function shownOf(sp) {
   const rank = (a) => (a.name ? 8 : 0) + (a.tier === 'epic' ? 4 : a.tier === 'rare' ? 2 : 0) + (a.variant ? 1 : 0);
@@ -166,6 +170,8 @@ function migrate(c) {
   if (typeof c.stayN !== 'number') c.stayN = 0;   // Zahl der Rückkehren (Schlüpfen der Eier)
   if (typeof c.amber !== 'number') c.amber = 0;   // Bernstein-Vorrat (plan.md 3b.1b)
   if (!Array.isArray(c.built)) c.built = [];
+  // Säbelzahnkatze und Teratorn zogen ins Raubtiergehege (11. Dezember 2026): es übernimmt die Ausbaustufe des Schneegeheges
+  for (const n of [1, 2]) if (c.built.includes(`pen_snow_${n}`) && !c.built.includes(`pen_predators_${n}`)) c.built.push(`pen_predators_${n}`);
   // dritter Platz bei Q gestrichen (8. Dezember 2026): wer ihn gebaut hat, bekommt das Wissen zurück
   if (c.built.includes('seat3')) { c.built = c.built.filter((id) => id !== 'seat3'); c.wissen += 120; }
   // zweiter Platz bei Q gestrichen (9. Dezember 2026): ebenso das Wissen zurück
@@ -197,12 +203,12 @@ export const coll = load();
 // aufgenommene Rufe (bleiben, auch wenn der Durchlauf sie vergisst); caught: gerettet je Art und Variante (N = normal,
 // zählt weiter, auch wenn Tiere abgegeben werden); tools: an der Art ausprobierte Werkzeuge (auch die, die nicht wirken);
 // clues: je gefundene Art von Hinweis; fresh: was seit dem letzten Aufschlagen neu ist (Punkt am Knopf, „Neu“ an der Karte)
-export const BOOK_SPECIES = ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'flyingfox', 'lemur', 'hippo', 'mammoth', 'rhino', 'auk', 'deer', 'smilodon', 'duck', 'pika'];
+export const BOOK_SPECIES = ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'flyingfox', 'lemur', 'hippo', 'mammoth', 'rhino', 'auk', 'deer', 'smilodon', 'duck', 'pika', 'teratorn'];
 export const BOOK_TOOLS = ['food', 'soles'];
 // Biom jeder Art (fürs Tierbuch; ohne Eintrag: Inseln)
-export const SPECIES_BIOME = { mammoth: 'iceage', rhino: 'iceage', auk: 'iceage', deer: 'iceage', smilodon: 'iceage', duck: 'iceage', pika: 'iceage' };
+export const SPECIES_BIOME = { mammoth: 'iceage', rhino: 'iceage', auk: 'iceage', deer: 'iceage', smilodon: 'iceage', duck: 'iceage', pika: 'iceage', teratorn: 'iceage' };
 // welches Werkzeug bei welcher Art wirkt (so, wie es in ClearingScene programmiert ist)
-export const TOOL_WORKS = { dodo: ['food'], tortoise: ['food', 'soles'], skink: ['soles'], rail: ['soles'], parrot: [], flyingfox: ['food'], lemur: ['soles'], hippo: [], mammoth: ['food'], rhino: [], auk: [], deer: ['soles'], smilodon: ['soles'], duck: ['soles'], pika: ['food'] };
+export const TOOL_WORKS = { dodo: ['food'], tortoise: ['food', 'soles'], skink: ['soles'], rail: ['soles'], parrot: [], flyingfox: ['food'], lemur: ['soles'], hippo: [], mammoth: ['food'], rhino: [], auk: [], deer: ['soles'], smilodon: ['soles'], duck: ['soles'], pika: ['food'], teratorn: ['food'] };
 function freshBook() { return { found: [], calls: [], caught: {}, tools: {}, clues: [], fresh: [] }; }
 // Das Buch zählt mindestens die Tiere, die gerade da sind (alte Stände, Geschenke der Test-Schalter, Varianten, die
 // ensureVariants nachträgt). Abgegebene fehlen bei alten Ständen. Wer eine Art hat, hat ihr begegnet und ihren Ruf aufgenommen.
@@ -353,7 +359,7 @@ if (params.has('arrivals') && !coll.arrivals.length) { coll.arrivals = coll.anim
 // ?fill: jedes Gehege mit Tieren füllen (je Art mindestens 3, eins davon selten) und mindestens 4 Forscher außer Prof. Noah
 // (je Fachgebiet einer, dazu einer); bleibt im Spielstand, wie ein Geschenk
 if (params.has('fill')) {
-  for (const sp of ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'lemur', 'hippo', 'flyingfox', 'mammoth', 'rhino', 'auk', 'deer', 'smilodon', 'duck', 'pika']) {
+  for (const sp of ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'lemur', 'hippo', 'flyingfox', 'mammoth', 'rhino', 'auk', 'deer', 'smilodon', 'duck', 'pika', 'teratorn']) {
     for (let k = coll.animals.filter((a) => a.sp === sp).length; k < (+params.get('fill') || 3); k++) {
       const tier = k === 1 ? 'rare' : 'normal', id = coll.next++;
       coll.animals.push({ id, sp, variant: null, tier, traits: rollTraits(tier), at: Date.now(), gift: true });
@@ -642,6 +648,7 @@ const SPECIES_NAMES = {
   smilodon: { de: ['Säbel', 'Fauchi', 'Streifen'], en: ['Sabre', 'Hissy', 'Stripes'] },
   duck: { de: ['Quaki', 'Schnatter', 'Tauchi'], en: ['Quacky', 'Splash', 'Dipper'] },
   pika: { de: ['Pfiffi', 'Heu', 'Knöpfchen'], en: ['Whistle', 'Hay', 'Button'] },
+  teratorn: { de: ['Kondor', 'Segler', 'Glatze'], en: ['Condor', 'Glider', 'Baldy'] },
 };
 // zufälliger Name, der in der Sammlung noch nicht vergeben ist (und nicht der gerade angezeigte)
 export function randomName(sp, current = '') {
@@ -672,6 +679,13 @@ export const friendLevel = (a) => (a && a.name ? 1 + FRIEND_STEPS.filter((s) => 
 export const friendHearts = (lv) => '♥'.repeat(lv);
 // noch so viele Wünsche bis zur nächsten Stufe (null: höchste Stufe)
 export const friendNext = (a) => { const s = FRIEND_STEPS[friendLevel(a) - 1]; return s === undefined ? null : s - (a.bond || 0); };
+// Fortschritt bis zur nächsten Stufe, 0–1 (null: höchste Stufe oder kein Name), für den Balken am Namensschild (wie im Zoo)
+export const friendProgress = (a) => {
+  const lv = friendLevel(a), hi = FRIEND_STEPS[lv - 1];
+  if (!lv || hi === undefined) return null;
+  const lo = lv >= 2 ? FRIEND_STEPS[lv - 2] : 0;
+  return Math.max(0, Math.min(1, ((a.bond || 0) - lo) / (hi - lo)));
+};
 export const friendsForArk = () => coll.animals.filter((a) => friendLevel(a) >= FRIEND_ARK);
 export const passenger = () => { const a = byId(coll.passenger); return a && friendLevel(a) >= FRIEND_ARK ? a : null; };
 export function setPassenger(id) { coll.passenger = id || null; save(); }
@@ -780,7 +794,7 @@ export const traitValue = (tr) => TRAITS[tr.id][(tr.lv || 1) - 1];
 export function crewBoni() {
   const b = { tank: 0, sun: 0, mounds: 0, bigAmber: 0, dice: 0, cards: 2, luck: 0,
     amberPlus: 0, amberBigPlus: 0, insectMul: 1, gentleK: 0, completePlus: 0, rarePlus: 0, epicPlus: 0, weatherPlus: 0,
-    clueBoth: 0, clueStart: 0, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0 };
+    clueBoth: 0, clueStart: 0, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0, wind: 0 };
   const best = {};
   // Passagier auf Stufe 5: seine stärkste Nebeneigenschaft zählt eine Stufe stärker. Trägt ihn ein Forscher, wird sie dort
   // stärker; sonst bringt er nur diese eine mit (keinen Arten-Bonus)
@@ -820,6 +834,7 @@ export function crewBoni() {
     else if (sp === 'smilodon') { b.swapEvery = v.every; b.swapKeep = v.keep || 0; }
     else if (sp === 'pika') { b.hayEvery = v.every; b.hayN = v.n; }
     else if (sp === 'duck') { b.dropMore = v.more; b.dropMax = v.max || 0; b.dropFour = v.four || 0; }
+    else if (sp === 'teratorn') b.wind = v;
   }
   // Sanftmut: Stufen zählen zusammen (zwei auf Stufe 1 = Stufe 2), höchstens 3 = jeder sanfte Fang
   b.gentleEvery = b.gentleK ? TRAITS.gentle[Math.min(3, b.gentleK) - 1] : 0;
@@ -828,6 +843,8 @@ export function crewBoni() {
   // ?zug=1/2/3: Zugvogel auf dieser Stufe, ohne Ente in der Crew (zum Testen)
   if (params.get('zug')) { const v = SPECIES_BONUS.duck[Math.min(3, +params.get('zug') || 1) - 1]; b.dropMore = v.more; b.dropMax = v.max || 0; b.dropFour = v.four || 0; }
   // ?hay=1/2/3: Wintervorrat auf dieser Stufe, ohne Pfeifhase in der Crew (zum Testen)
+  // ?wind=1/2/3: Rückenwind auf dieser Stufe, ohne Teratorn in der Crew (zum Testen)
+  if (params.get('wind')) b.wind = SPECIES_BONUS.teratorn[Math.min(3, +params.get('wind') || 1) - 1];
   if (params.get('hay')) { const v = SPECIES_BONUS.pika[Math.min(3, +params.get('hay') || 1) - 1]; b.hayEvery = v.every; b.hayN = v.n; }
   return b;
 }

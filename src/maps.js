@@ -102,7 +102,7 @@ MAPS.steppe = {
   food: 'grass',                     // Futterbeutel mit Gras (plan.md 6d.1)
   tools: ['food', 'soles'],
   herd: true,                        // Tiere als Herde (src/herd.js), im Durchlauf so viele, wie die Karte zeigt
-  animals: (spots, md) => { const h = herdOf(spots, md); const o = [...h, ...rhinosOf(spots, md, 2, h[0]), ...pikasOf(spots, md, 2, h[0])]; return [...o, ...catsOf(spots, md, 1, o)]; },
+  animals: (spots, md) => { const h = herdOf(spots, md); const o = [...h, ...rhinosOf(spots, md, 2, h[0]), ...pikasOf(spots, md, 2, h[0])]; return [...o, ...catsOf(spots, md, 1, o), ...teratornsOf(md, 1)]; },
 };
 
 // Eiszeit, Felsküste (plan.md 6d.2, Look D Basalt): Meer an einer Seite, Basaltsäulen an der Wasserkante. Riesenalke auf
@@ -111,7 +111,7 @@ MAPS.coast = {
   intro: 'introCoast',
   food: 'grass',
   tools: ['food', 'soles'],
-  animals: (spots) => (spots.auk || []).slice(0, 3).map((p, i) => ({ sp: 'auk', x: p.x, y: p.y, mirror: i % 2 === 1 })),
+  animals: (spots, md) => [...(spots.auk || []).slice(0, 3).map((p, i) => ({ sp: 'auk', x: p.x, y: p.y, mirror: i % 2 === 1 })), ...teratornsOf(md, 1)],
 };
 
 // Eiszeit, Schmelzwassertal (plan.md 6d.8, Look B2): Bach aus dem Nebel durch einen eckigen See, Furten aus Steinplatten.
@@ -130,8 +130,27 @@ MAPS.glacier = {
   intro: 'introGlacier',
   food: 'grass',
   tools: ['food', 'soles'],
-  animals: (spots, md) => { const o = [...rhinosOf(spots, md, 2, null), ...pikasOf(spots, md, 2, null)]; return [...o, ...catsOf(spots, md, 1, o)]; },
+  animals: (spots, md) => { const o = [...rhinosOf(spots, md, 2, null), ...pikasOf(spots, md, 2, null)]; return [...o, ...catsOf(spots, md, 1, o), ...teratornsOf(md, 1)]; },
 };
+
+// Teratorn (src/teratorn.js): kreist hoch über der Lichtung. Mittelpunkt seiner Kreisbahn nahe der Kartenmitte, weit weg von
+// der Plattform; x, y ist der Boden unter ihm (die Szene hebt ihn mit a.lift in die Luft)
+const TER_LIFT = 320;
+function teratornsOf(md, n) {
+  if (!n) return [];
+  const lift = (md && md.lift) || { x: 0, y: 0 }, N = (md && md.N) || 40, mid = { x: 0, y: N * 16 + 16 };
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    let c = null;
+    for (let k = 0; k < 40 && !c; k++) {
+      const an = Math.random() * Math.PI * 2, r = 80 + Math.random() * 220, p = { x: mid.x + Math.cos(an) * r, y: mid.y + Math.sin(an) * r * 0.5 };
+      if (Math.hypot(p.x - lift.x, p.y - lift.y) > TER_LIFT && out.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 260)) c = p;
+    }
+    if (!c) c = { x: mid.x + (i ? 200 : -200), y: mid.y };
+    out.push({ sp: 'teratorn', x: Math.round(c.x), y: Math.round(c.y), circle: { x: Math.round(c.x), y: Math.round(c.y) }, mirror: i % 2 === 1 });
+  }
+  return out;
+}
 
 // Riesenpfeifhasen (src/pika.js): je einer an einem Bau (spots.pika), möglichst weit weg von der Herde (die frisst das Gras)
 function pikasOf(spots, md, n, herd) {
@@ -219,11 +238,11 @@ export const HABITAT = {
   volcano: { tortoise: 3, skink: 3, flyingfox: 1, parrot: 2 },
   grassland: { dodo: 3, tortoise: 3, rail: 3, skink: 3, lemur: 1, flyingfox: 1 },
   river: { dodo: 3, rail: 3, hippo: 1, lemur: 1, parrot: 2, flyingfox: 1 },
-  steppe: { mammoth: 3, rhino: 2, smilodon: 2, pika: 2 },  // Eiszeit: eine Herde (2–3 Mammuts), Wollnashörner, Säbelzahnkatzen, 1–2 Riesenpfeifhasen
-  coast: { auk: 3 },                                       // Eiszeit, Felsküste: 2–3 Riesenalke
+  steppe: { mammoth: 3, rhino: 2, smilodon: 2, pika: 2, teratorn: 2 },  // Eiszeit: eine Herde (2–3 Mammuts), Wollnashörner, Säbelzahnkatzen, 1–2 Riesenpfeifhasen
+  coast: { auk: 3, teratorn: 2 },                                       // Eiszeit, Felsküste: 2–3 Riesenalke
   valley: { mammoth: 3, deer: 2, smilodon: 2, duck: 2 },
   taiga: { deer: 2, smilodon: 2, duck: 2 },                // Eiszeit, Nadelwald: Riesenhirsche, Säbelzahnkatzen, Labradorenten auf dem Waldweiher
-  glacier: { rhino: 2, smilodon: 2, pika: 3 },             // Eiszeit, Gletscherrand: Wollnashörner, Säbelzahnkatzen, 1–3 Riesenpfeifhasen (Teratorn später)   // Eiszeit, Schmelzwassertal: Herde, 1–2 Riesenhirsche, Säbelzahnkatzen, 1–2 Labradorenten
+  glacier: { rhino: 2, smilodon: 2, pika: 3, teratorn: 2 }, // Eiszeit, Gletscherrand: Wollnashörner, Säbelzahnkatzen, 1–3 Riesenpfeifhasen, 1–2 Teratorns   // Eiszeit, Schmelzwassertal: Herde, 1–2 Riesenhirsche, Säbelzahnkatzen, 1–2 Labradorenten
 };
 // Biom jedes Kartentyps (plan.md 6a): der Durchlauf bietet nur Karten des gewählten Bioms an
 export const MAP_BIOME = { steppe: 'iceage', coast: 'iceage', valley: 'iceage', glacier: 'iceage', taiga: 'iceage' };
@@ -279,8 +298,13 @@ export function clearingConfig(card) {
     animals: base.herd ? (spots, md) => {
       const h = card.counts.mammoth ? herdOf(spots, md, card.counts.mammoth) : [];
       const o = [...h, ...rhinosOf(spots, md, card.counts.rhino || 0, h[0]), ...deerOf(spots, md, card.counts.deer || 0, h[0]), ...ducksOf(md, card.counts.duck || 0), ...pikasOf(spots, md, card.counts.pika || 0, h[0])];
-      return [...o, ...catsOf(spots, md, card.counts.smilodon || 0, o)];
-    } : (spots) => placeAnimals(spots, card.counts, true),
+      return [...o, ...catsOf(spots, md, card.counts.smilodon || 0, o), ...teratornsOf(md, card.counts.teratorn || 0)];
+    } : (spots, md) => {
+      // ohne Herde: Arten mit festen Plätzen aus placeAnimals, die übrigen Eiszeit-Arten eigens (Enten auf dem See, Pfeifhasen
+      // an ihren Bauen, Katzen auf Findlingen; fehlten vorher im Durchlauf auf Gletscherrand und Nadelwald), dazu Teratorns
+      const o = [...placeAnimals(spots, card.counts, true), ...ducksOf(md, card.counts.duck || 0), ...pikasOf(spots, md, card.counts.pika || 0, null)];
+      return [...o, ...catsOf(spots, md, card.counts.smilodon || 0, o), ...teratornsOf(md, card.counts.teratorn || 0)];
+    },
   };
 }
 

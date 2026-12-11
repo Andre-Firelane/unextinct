@@ -126,7 +126,8 @@ function headBack(v, o) {
 
 // Bein: vorn kräftig und gerade, hinten mit Sprunggelenk; runde Pfote. bend 0..1 (geduckt)
 function leg(v, x, top, len, w, col, back, dx = 0, lift = 0, bend = 0) {
-  const kx = x + dx * 0.5 + (back ? 4 + 7 * bend : -1 - 5 * bend), ky = -len * 0.5 - lift * 0.6;
+  // geduckt knickt das Vorderbein am Ellbogen nach hinten (Andre 11.12.2026: knickte nach vorn, falsch herum)
+  const kx = x + dx * 0.5 + (back ? 4 + 7 * bend : -1 + 6 * bend), ky = -len * 0.5 - lift * 0.6;
   const fx = x + dx, fy = -lift, tw = back ? w * 1.4 : w;
   let s = `<polygon points="${f(x - tw / 2)},${f(-top)} ${f(x + tw / 2)},${f(-top)} ${f(kx + w * 0.38)},${f(ky)} ${f(fx + w * 0.36)},${f(fy - 4)} ${f(fx - w * 0.36)},${f(fy - 4)} ${f(kx - w * 0.38)},${f(ky)}" fill="${col}"/>`;
   s += `<path d="M${f(fx - w * 0.55 - 2)} ${f(fy)} Q${f(fx - w * 0.55 - 2)} ${f(fy - 5.5)} ${f(fx)} ${f(fy - 5.5)} Q${f(fx + w * 0.45)} ${f(fy - 5.5)} ${f(fx + w * 0.45)} ${f(fy)} Z" fill="${col}"/>`;

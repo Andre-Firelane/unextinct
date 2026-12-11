@@ -76,6 +76,8 @@ export class TransitScene extends Phaser.Scene {
     });
     this.flash = this.add.rectangle(0, 0, 10, 10, 0xFFFFFF, 0).setOrigin(0);
     const skip = () => this.finish(true);
+    this.skipCut = skip;
+    document.body.classList.add('cut'); this.events.once('shutdown', () => document.body.classList.remove('cut'));   // Knöpfe unten links weg (verdeckten die Schrift, style.css)   // Tablet: Tippen in die Joystick-Hälfte (src/ui/touch.js)
     this.input.on('pointerdown', skip);
     this.input.keyboard.on('keydown', skip);
     this.scale.on('resize', this.layout, this);

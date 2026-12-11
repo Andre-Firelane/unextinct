@@ -3,9 +3,11 @@
 // (nie zweimal dieselbe hintereinander). Kurze Töne lädt jede Szene in preload, die großen Dauerschleifen danach im
 // Hintergrund (bis dahin bleibt es still). Lautstärken stehen hier an einer Stelle.
 
+import { isWinter } from './collection.js';
+
 export const VOL = {
   step: 0.24, ui: 0.5, pop: 0.45, radio: 0.28, dodo: 0.55, lift: 0.35, ark: 0.5,
-  tortoise: 0.5, rail: 0.85, auk: 0.5, duck: 0.55, pika: 0.5, rhino: 0.55, deer: 0.5, splash: 0.45, line: 0.4, door: 0.4, success: 0.45, bat: 0.85, ebird: 0.6, lemur: 0.2, parrot: 0.4, hippo: 0.55, mammoth: 0.6,
+  tortoise: 0.5, rail: 0.85, auk: 0.5, duck: 0.55, pika: 0.5, rhino: 0.55, deer: 0.5, splash: 0.45, line: 0.4, door: 0.4, success: 0.45, bat: 0.85, ebird: 0.6, lemur: 0.2, parrot: 0.4, hippo: 0.55, mammoth: 0.6, teratorn: 0.5,
   dig: 0.45, ping: 0.35, warp: 0.45,
   amb_birds: 0.22, amb_rain: 0.32, amb_ark: 0.32, amb_wind: 0.26,
   amb_ice: 0.3, amb_night: 0.3, amb_river: 0.22, amb_reef: 0.3, amb_cannon: 0.18,
@@ -14,7 +16,7 @@ export const VOL = {
 // Grundverstimmung je Ton in Cent (Lemur: tiefer, Andre: zu hoch)
 export const PITCH = { lemur: -400 };
 // Ruf je Tierart (der Skink zischt wie die Schildkröte, nur höher: CALL_DETUNE)
-export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', skink: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird', mammoth: 'mammoth', rhino: 'rhino', auk: 'auk', duck: 'duck', pika: 'pika', deer: 'deer', smilodon: 'rhino' };   // Katze: vorerst das Schnauben des Nashorns, höher (eigener Ton fehlt)
+export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', skink: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird', mammoth: 'mammoth', rhino: 'rhino', auk: 'auk', duck: 'duck', pika: 'pika', deer: 'deer', smilodon: 'rhino', teratorn: 'teratorn' };   // Katze: vorerst das Schnauben des Nashorns, höher
 // Ruf höher oder tiefer (Cent) je Art, wenn sie den Ton einer anderen Art leiht
 export const CALL_DETUNE = { skink: 400, smilodon: 700 };
 const BIG = /^(amb_|ark|lift|music_)/;     // erst nach dem Start nachladen
@@ -173,9 +175,13 @@ export function callAt(scene, key, p, { range = 520, vol = 1, gap = 300, len = 0
 
 // Hintergrundmusik: je Szene ein Stück (musicFor), läuft über Szenenwechsel weiter, solange es dasselbe bleibt; ein
 // Wechsel blendet über (das alte aus, das neue ein, kommt es wieder, beginnt es von vorn). Zuflucht „Refuge“, Lichtungen
-// und Arche „Tree Tops“, Eiszeit-Lichtungen „Iceage“; Zeitsprung und Abflug behalten, was gerade läuft. ?nomusic schaltet sie aus.
+// und Arche „Tree Tops“, Eiszeit-Lichtungen und Arche im Eis-Durchlauf „Iceage“; Zeitsprung und Abflug behalten, was gerade läuft. ?nomusic schaltet sie aus.
 const MUSIC_BY_SCENE = { refuge: 'music_refuge', clearing: 'music_treetops', ark: 'music_treetops' };
-const musicFor = (scene) => (scene.isl?.edge ? 'music_iceage' : MUSIC_BY_SCENE[scene.sys.settings.key]) || null;   // Eiszeit-Karten (Rand statt Meer): „Iceage“
+const musicFor = (scene) => {
+  const key = scene.sys.settings.key;
+  if (scene.isl?.edge || (key === 'ark' && isWinter())) return 'music_iceage';   // Eiszeit-Karten (Rand statt Meer) und die Arche auf dem Eis-Durchlauf: „Iceage“
+  return MUSIC_BY_SCENE[key] || null;
+};
 const tracks = {};          // Name → { el, gain, v }
 let wantMusic = null, musicLoop = false, heard = false;   // heard: schon einmal ganz eingeblendet
 const playEl = (el) => { const p = el.play(); if (p && p.catch) p.catch(() => {}); };
@@ -220,4 +226,84 @@ function setMusic(name) {
       } else if (!t.el.paused) { t.el.pause(); t.el.currentTime = 0; }
     }
   });
+}
+
+// ---------- Verzerrte Rufe (Andre 11.12.2026: keine Papageienstimmen zu finden) ----------
+// Derselbe Tierruf, nur über Web Audio verbogen, ohne eigene Dateien:
+//   'radio'  aus Ivys Rekorder: kleiner Lautsprecher (Band 380–3000 Hz), leicht übersteuert, dazu Knistern
+//   'parrot' ein Papagei plappert nach: höher, grob gerastert (Bitcrush), erst ein Stück angestottert, dann ganz
+//   'robo'   der Robo-Papagei: wie parrot, dazu Ringmodulation (blechern)
+// at: { scene, p } = leiser mit Abstand zur Bildmitte (wie callAt); delay in Sekunden
+const FX = {
+  radio: { cents: 0, hp: 380, lp: 3000, vol: 0.75, crackle: 0.6 },
+  parrot: { cents: 380, hp: 520, lp: 5200, vol: 0.85, crush: 10, stutter: 0.16, max: 1.8 },
+  robo: { cents: 520, hp: 450, lp: 4200, vol: 0.8, crush: 7, stutter: 0.14, max: 1.6, ring: 85 },
+};
+const curves = {};
+function curve(kind, n) {
+  const id = kind + n;
+  if (curves[id]) return curves[id];
+  const c = new Float32Array(1024);
+  for (let i = 0; i < c.length; i++) {
+    const x = i / (c.length - 1) * 2 - 1;
+    c[i] = kind === 'clip' ? Math.tanh(n * x) / Math.tanh(n) : Math.round(x * n) / n;   // weich übersteuert oder in n Stufen
+  }
+  return (curves[id] = c);
+}
+let noise = null;
+function crackleBuf(ctx) {
+  if (noise) return noise;
+  const len = ctx.sampleRate * 1.5, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.12 + (Math.random() < 0.0009 ? (Math.random() * 2 - 1) * 0.9 : 0);   // Rauschen und Knackser
+  return (noise = b);
+}
+export function voiceFx(sp, mode, { vol = 1, delay = 0, at = null } = {}) {
+  const g = game(), ctx = g?.sound?.context, P = FX[mode], key = ANIMAL_SOUND[sp];
+  if (!ctx || !P || !key || !g.sound.destination) return;
+  let k = 1;
+  if (at) {
+    const v = at.scene.cameras.main.worldView, dx = at.p.x - v.centerX, dy = at.p.y - v.centerY;
+    k = Math.max(0, 1 - Math.hypot(dx, dy * 1.4) / 520) ** 1.5;
+    if (k < 0.03) return;
+  }
+  const n = pickName(key);
+  if (!ready(n)) return;
+  const buf = g.cache.audio.get(n);
+  if (!(buf instanceof AudioBuffer)) return;
+  const t0 = ctx.currentTime + delay;
+  const rate = 2 ** (((PITCH[key] ?? 0) + (CALL_DETUNE[sp] || 0) + P.cents + (Math.random() * 2 - 1) * 60) / 1200);
+  const len = Math.min(buf.duration / rate, P.max || 99);
+  const out = ctx.createGain(), peak = (VOL[key] ?? 0.5) * vol * P.vol * k;
+  out.gain.setValueAtTime(peak, t0);
+  out.gain.setValueAtTime(peak, t0 + (P.stutter ? P.stutter + 0.06 : 0) + len - 0.12);
+  out.gain.linearRampToValueAtTime(0, t0 + (P.stutter ? P.stutter + 0.06 : 0) + len);
+  out.connect(g.sound.destination);
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = P.hp;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = P.lp;
+  const sh = ctx.createWaveShaper(); sh.curve = P.crush ? curve('crush', P.crush) : curve('clip', 3.5);
+  hp.connect(sh); sh.connect(lp);
+  let tail = lp;
+  if (P.ring) {   // Ringmodulation: blechern
+    const rm = ctx.createGain(); rm.gain.value = 0;
+    const osc = ctx.createOscillator(); osc.type = 'square'; osc.frequency.value = P.ring;
+    osc.connect(rm.gain); lp.connect(rm);
+    const dry = ctx.createGain(); dry.gain.value = 0.45; lp.connect(dry); dry.connect(out);
+    rm.connect(out);
+    osc.start(t0); osc.stop(t0 + len + (P.stutter || 0) + 0.3);
+    tail = null;
+  }
+  if (tail) tail.connect(out);
+  const play = (when, offset, dur) => {
+    const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate;
+    s.connect(hp); s.start(when, offset, dur * rate);
+  };
+  if (P.stutter) { play(t0, 0, P.stutter); play(t0 + P.stutter + 0.06, 0, len); }   // „Do- Dodo!“
+  else play(t0, 0, len);
+  if (P.crackle) {
+    const nz = ctx.createBufferSource(); nz.buffer = crackleBuf(ctx); nz.loop = true;
+    const ng = ctx.createGain(); ng.gain.value = P.crackle;
+    const nb = ctx.createBiquadFilter(); nb.type = 'bandpass'; nb.frequency.value = 1800; nb.Q.value = 0.7;
+    nz.connect(nb); nb.connect(ng); ng.connect(out);
+    nz.start(t0, Math.random()); nz.stop(t0 + len + 0.05);
+  }
 }

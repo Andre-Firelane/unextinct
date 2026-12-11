@@ -155,6 +155,7 @@ const SOUND_DEER = '#4E7A3E';     // Riesenhirsch (Waldgrün)
 const SOUND_CAT = '#3E4A7A';      // Säbelzahnkatze (Indigo)
 const SOUND_DUCK = '#2F6FB0';     // Labradorente (Saphirblau)
 const SOUND_PIKA = '#C07A3A';     // Riesenpfeifhase (Heubraun)
+const SOUND_TER = '#A33C52';      // Teratorn (Beerenrot)
 const SOUND_MAMMOTH = '#3F86A8';   // Mammut (Eisblau: Brauntöne sind schon vergeben)
 const SOUND_PARROT = '#8E5BA6';   // Breitschnabelpapagei (lila: grau-blau und rot sind schon vergeben)
 const fx = {
@@ -175,6 +176,7 @@ const fx = {
   arcsCat: arcsOf(SOUND_CAT), noteCat: noteOf(SOUND_CAT, false), progressCat: progressOf(SOUND_CAT),
   arcsDuck: arcsOf(SOUND_DUCK), noteDuck: noteOf(SOUND_DUCK, false), progressDuck: progressOf(SOUND_DUCK),
   arcsPika: arcsOf(SOUND_PIKA), notePika: noteOf(SOUND_PIKA, false), progressPika: progressOf(SOUND_PIKA),
+  arcsTer: arcsOf(SOUND_TER), noteTer: noteOf(SOUND_TER, false), progressTer: progressOf(SOUND_TER),
 };
 // Futterblase über einem Tier, das Futter entdeckt hat (Dodo, Makak): helle Sprechblase mit Frucht, Spitze unten links
 function bubbleFood() {
@@ -209,6 +211,74 @@ function alert() {
 }
 fx.alert = alert;
 
+// ---- Lastenplattform für große Tiere (plan.md 2, 11. Dezember 2026): achteckig, an vier Seilen, Geländer nur hinten,
+// vorn offen (das Tier steigt von selbst auf), türkiser Rand wie die Geräte des Professors. Ursprung = Mitte der Oberseite.
+const CR = 92, CRY = 46, CT = 7, CRAIL = 15;
+const CARGO_RIM = '#2E7C74', CARGO_RIM_L = '#4FA398';
+const oct = Array.from({ length: 8 }, (_, i) => { const a = Math.PI / 8 + i * Math.PI / 4; return [CR * Math.cos(a), CRY * Math.sin(a)]; });
+// oct (y > 0 = vorn): 0 rechts, 1 vorn rechts, 2 vorn links, 3 links, 4 hinten links, 5/6 hinten, 7 hinten rechts
+const cRope = (c) => `<path d="M${f(c[0])} ${f(c[1] - CRAIL)} L${f(c[0] * 0.4)} ${ROPE_TOP}" stroke="${ROPE}" stroke-width="1.8"/>`;
+const cPost = (c, col = WOOD_D) => `<rect x="${f(c[0] - 1.8)}" y="${f(c[1] - CRAIL - 1)}" width="3.6" height="${CRAIL + 1}" fill="${col}"/>`;
+const cRails = (...pts) => {
+  const d = (h) => 'M' + pts.map((q) => `${f(q[0])} ${f(q[1] - h)}`).join(' L');
+  return `<path d="${d(CRAIL)}" fill="none" stroke="${WOOD_D}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<path d="${d(CRAIL * 0.5)}" fill="none" stroke="${WOOD_D}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>`;
+};
+const polyD = (pts) => 'M' + pts.map((q) => `${f(q[0])} ${f(q[1])}`).join(' L') + ' Z';
+function cargoBack() {
+  // Seitenflächen (Dicke) der vorderen Kanten, Rand in Türkis
+  let sides = '';
+  for (let i = 7; i < 12; i++) {
+    const a = oct[i % 8], b = oct[(i + 1) % 8];
+    if (a[1] < -1 && b[1] < -1) continue;
+    const col = (a[0] + b[0]) > 0 ? WOOD_DD : WOOD_D;
+    sides += `<path d="${polyD([a, b, [b[0], b[1] + CT], [a[0], a[1] + CT]])}" fill="${col}"/>`;
+    sides += `<path d="${polyD([a, b, [b[0], b[1] + 2.4], [a[0], a[1] + 2.4]])}" fill="${CARGO_RIM}"/>`;
+  }
+  let planks = '';
+  for (let i = -3; i <= 3; i++) {
+    const x = i * CR / 4, h = CRY * Math.sqrt(Math.max(0, 1 - (x / CR) ** 2)) * 0.94;
+    planks += `<path d="M${f(x)} ${f(-h)} L${f(x)} ${f(h)}" stroke="${WOOD_D}" stroke-width="0.9" opacity="0.5"/>`;
+  }
+  const inner = oct.map((q) => [q[0] * 0.9, q[1] * 0.9]);
+  return `
+  ${cRope(oct[5])}${cRope(oct[6])}
+  ${sides}
+  <path d="${polyD(oct)}" fill="${CARGO_RIM_L}"/>
+  <path d="${polyD(inner)}" fill="${WOOD}"/>
+  <path d="${polyD([inner[3], inner[4], inner[5], inner[6], inner[7], [inner[7][0] * 0.9, inner[7][1] * 0.6], [inner[3][0] * 0.9, inner[3][1] * 0.6]])}" fill="${WOOD_L}" opacity="0.7"/>
+  ${planks}
+  ${cPost(oct[3])}${cPost(oct[4])}${cPost(oct[5], WOOD_DD)}${cPost(oct[6], WOOD_DD)}${cPost(oct[7], WOOD_DD)}${cPost(oct[0], WOOD_DD)}
+  ${cRails(oct[3], oct[4], oct[5], oct[6], oct[7], oct[0])}`;
+}
+// vorn: nur die zwei vorderen Seile mit ihren Pfosten, die Vorderseite bleibt offen
+function cargoFront() {
+  return `
+  ${cRope(oct[1])}${cRope(oct[2])}
+  ${cPost(oct[1], WOOD_DD)}${cPost(oct[2])}`;
+}
+function cargoShadow() {
+  return `<path d="${polyD(oct)}" fill="${C.ink}" opacity="0.18"/>`;
+}
+// Futter auf der Plattform (Ursprung = Bodenpunkt): Bild 0 Grasbündel (Mammut, Nashorn), Bild 1 Weidenzweige (Hirsch)
+function cargoFeed(p) {
+  const sh = `<ellipse cx="0" cy="0" rx="17" ry="5" fill="${C.ink}" opacity="0.16"/>`;
+  if (p < 0.5) {
+    const blade = (x, lean, h, col) => `<path d="M${f(x - 2)} 0 L${f(x + 2)} 0 L${f(x + lean)} ${f(-h)} Z" fill="${col}"/>`;
+    let b = '';
+    [[-11, -9, 17, STRAW_D], [-7, -6, 23, STRAW], [-3, -2, 27, STRAW_L], [1, 1, 29, STRAW_G], [5, 4, 26, STRAW], [9, 8, 22, STRAW_L], [12, 11, 16, STRAW_D],
+      [-5, -4, 19, STRAW_G], [3, 3, 20, STRAW_D], [7, 7, 15, STRAW_G]].forEach(([x, l, h, c]) => { b += blade(x, l, h, c); });
+    return sh + b + `<path d="M-9 -7 L9 -7 L8.4 -4 L-8.4 -4 Z" fill="${BAND}"/>`;
+  }
+  const TW = '#7A5A3A', TW_L = '#9A7650', LF = '#6E9A4E', LF_L = '#8DB866';
+  const twig = (x0, x1, y1, col) => `<path d="M${x0} 0 L${x1} ${y1}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`;
+  const leaf = (x, y, a, col) => `<path d="M0 0 L4 -2 L8 0 L4 2 Z" fill="${col}" transform="translate(${x} ${y}) rotate(${a})"/>`;
+  return sh + twig(-8, -16, -18, TW) + twig(-2, -6, -26, TW_L) + twig(4, 10, -24, TW) + twig(9, 18, -14, TW_L) + twig(-4, 2, -20, TW) +
+    leaf(-16, -18, -150, LF) + leaf(-13, -11, 160, LF_L) + leaf(-6, -26, -110, LF_L) + leaf(-4, -18, -40, LF) + leaf(10, -24, -60, LF) +
+    leaf(7, -16, 20, LF_L) + leaf(18, -14, -20, LF) + leaf(14, -8, 30, LF_L) + leaf(2, -20, -80, LF);
+}
+Object.assign(fx, { cargoBack, cargoFront, cargoShadow, cargoFeed });
+
 const CELLS = {
   arcsBlue: { CW: 60, CH: 40, FX: 52, FY: 20 }, arcsTeal: { CW: 60, CH: 40, FX: 52, FY: 20 },
   rings: { CW: 56, CH: 36, FX: 28, FY: 18 },
@@ -229,8 +299,11 @@ const CELLS = {
   progressCat: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsCat: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteCat: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressDuck: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsDuck: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteDuck: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressPika: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsPika: { CW: 60, CH: 40, FX: 52, FY: 20 }, notePika: { CW: 34, CH: 50, FX: 17, FY: 32 },
+  progressTer: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsTer: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteTer: { CW: 34, CH: 50, FX: 17, FY: 32 },
   grassFood: { CW: 20, CH: 22, FX: 10, FY: 19 }, bubbleGrass: { CW: 40, CH: 38, FX: 4, FY: 35 }, bubbleFish: { CW: 40, CH: 38, FX: 4, FY: 35 },
   liftBack: { CW: 150, CH: 480, FX: 75, FY: 445 }, liftFront: { CW: 150, CH: 480, FX: 75, FY: 445 },
   liftShadow: { CW: 150, CH: 72, FX: 75, FY: 36 }, liftRamp: { CW: 160, CH: 110, FX: 85, FY: 50 },
+  cargoBack: { CW: 210, CH: 480, FX: 105, FY: 440 }, cargoFront: { CW: 210, CH: 480, FX: 105, FY: 440 },
+  cargoShadow: { CW: 210, CH: 104, FX: 105, FY: 52 }, cargoFeed: { CW: 50, CH: 40, FX: 25, FY: 34 },
 };
 module.exports = { ...fx, CELLS, CELL: CELLS.rings };

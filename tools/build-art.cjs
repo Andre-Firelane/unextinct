@@ -38,7 +38,7 @@ const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join
   elephantbird: require(path.join(ST, 'elephantbird.cjs')), ebchick: require(path.join(ST, 'ebchick.cjs')),
   mammoth: require(path.join(ST, 'mammoth.cjs')), rhino: require(path.join(ST, 'rhino.cjs')), auk: require(path.join(ST, 'auk.cjs')),
   deer: require(path.join(ST, 'deer.cjs')), smilodon: require(path.join(ST, 'smilodon.cjs')), ptarmigan: require(path.join(ST, 'ptarmigan.cjs')),
-  duck: require(path.join(ST, 'duck.cjs')), pika: require(path.join(ST, 'pika.cjs')) };
+  duck: require(path.join(ST, 'duck.cjs')), pika: require(path.join(ST, 'pika.cjs')), teratorn: require(path.join(ST, 'teratorn.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
@@ -93,6 +93,9 @@ const ANIMS = {
   duck: { idle: 48, walk: 12, swim: 24, dive: 24, surface: 24, fly: 8, takeoff: 18, land: 18, sleep: 48, call: 24, joy: 24, under: 24 },
   // Riesenpfeifhase (Eiszeit, plan.md 6d, Aussehen B): Fang „Heuhaufen“, nur von vorn wie Alk und Ente
   pika: { idle: 48, walk: 12, carry: 12, eat: 24, enter: 18, emerge: 24, whistle: 24, alert: 24, joy: 24, call: 18, sleep: 48 },
+  // Teratorn (Eiszeit, plan.md 6d, Aussehen A): Fang „Landet am Futter“; nur von vorn, in der Luft seitlich (fly, glide ohne Höhe:
+  // das Spiel hebt ihn mit a.lift), shadow = Schatten am Boden in 16 Flugrichtungen
+  teratorn: { idle: 48, walk: 12, eat: 24, spreadUp: 12, alarm: 24, takeoff: 24, fly: 12, glide: 24, land: 24, sleep: 48, call: 24, joy: 24, hop: 24, shadow: 16 },
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
@@ -159,7 +162,8 @@ const FX = { arcsBlue: 12, arcsTeal: 12, rings: 12, noteBlue: 24, noteTeal: 24, 
   arcsLemur: 12, noteLemur: 24, progressLemur: 25,
   arcsHippo: 12, noteHippo: 24, progressHippo: 25,
   arcsParrot: 12, noteParrot: 24, progressParrot: 25,
-  arcsMammoth: 12, noteMammoth: 24, progressMammoth: 25, arcsRhino: 12, noteRhino: 24, progressRhino: 25, arcsAuk: 12, noteAuk: 24, progressAuk: 25, arcsDeer: 12, noteDeer: 24, progressDeer: 25, arcsCat: 12, noteCat: 24, progressCat: 25, arcsDuck: 12, noteDuck: 24, progressDuck: 25, arcsPika: 12, notePika: 24, progressPika: 25, grassFood: 4, bubbleGrass: 1, bubbleFish: 1 };
+  arcsMammoth: 12, noteMammoth: 24, progressMammoth: 25, arcsRhino: 12, noteRhino: 24, progressRhino: 25, arcsAuk: 12, noteAuk: 24, progressAuk: 25, arcsDeer: 12, noteDeer: 24, progressDeer: 25, arcsCat: 12, noteCat: 24, progressCat: 25, arcsDuck: 12, noteDuck: 24, progressDuck: 25, arcsPika: 12, notePika: 24, progressPika: 25, arcsTer: 12, noteTer: 24, progressTer: 25, grassFood: 4, bubbleGrass: 1, bubbleFish: 1,
+  cargoBack: 1, cargoFront: 1, cargoShadow: 1, cargoFeed: 2 };
 for (const [kind, N] of Object.entries(FX)) sheet(`fx-${kind}`, N, fx.CELLS[kind], (p) => fx[kind](N > 1 ? p : 0));
 
 // ---- Insel: Boden als ein Bild ----
@@ -347,7 +351,7 @@ const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
   mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68],
-  deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6], duck: [-37, -47, 62, 50], pika: [-36, -50, 66, 53] };
+  deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6], duck: [-37, -47, 62, 50], pika: [-36, -50, 66, 53], teratorn: [-46.4, -57.2, 89.2, 58] };
 // Ei des Elefantenvogels (Rückkehr-Tafel, solange es noch nicht geschlüpft ist)
 fs.writeFileSync(path.join(OUT, 'icon-ebegg.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -19 28 24.6" width="28" height="24.6"><defs>${DEFS}</defs>${figs.elephantbird.egg(0, false)}</svg>`);
 for (const [sp, [x, y, w, h]] of Object.entries(ICON_BOX)) {

@@ -34,6 +34,7 @@ const SHAKE_R = 300;         // so weit spürt man es
 const SHAKE = 0.00027;       // Stärke ganz nah (Anteil der Bildgröße; Andre: nur ganz subtil, erst 0.0016, dann 0.00053 zu stark)
 const SHAKE_MS = 130;
 const THUD_GAP = 0.28;       // höchstens so oft (Sekunden)
+const TURN_MIN = 0.5;        // umdrehen nur, wenn es deutlich in die andere Richtung geht (Andre: große Tiere zappeln sonst)
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 
@@ -140,7 +141,7 @@ export class Herds {
     if (s.phase !== 'play' && s.phase !== 'open') return;
     let best = null, bd = THUD_R;
     for (const a of s.animals) {
-      if (a.sp !== 'mammoth' || a.calf || !a.moving || (a.state !== 'wild' && a.state !== 'follow')) continue;
+      if (a.sp !== 'mammoth' || a.calf || !a.moving || (a.state !== 'wild' && a.state !== 'follow' && a.state !== 'cargo')) continue;
       const d = dist(a, g);
       if (d < bd) { bd = d; best = a; }
     }
@@ -238,12 +239,12 @@ export class Herds {
     return { x: c.x, y: c.y };
   }
 
-  // Gras in Riechweite (das nächste, das noch keiner frisst)
+  // Gras in Riechweite (das nächste, das noch keiner frisst; dem Teratorn nehmen sie es weg, src/teratorn.js mammothCheck)
   // from: von wo aus (nach dem Fressen: von dem Büschel aus, das es gerade gefressen hat, der Rüssel war ja dort)
   smell(a, from = a) {
     const s = this.s;
     const r = SMELL * this.k.smellK();
-    return s.fruits.filter((f) => !f.eater && dist(f, from) < r).sort((p, q) => dist(p, from) - dist(q, from))[0] || null;
+    return s.fruits.filter((f) => (!f.eater || (f.eater.sp === 'teratorn' && f.eater.state === 'wild')) && dist(f, from) < r).sort((p, q) => dist(p, from) - dist(q, from))[0] || null;
   }
 
   // Boden für Mammuts: kein Wasser, keine Findlinge und Bäume, nicht in den Randgürtel; Weiden, Schneewehen und Gras gehen
@@ -257,7 +258,7 @@ export class Herds {
     if (!a.route) return -1;
     let next = a.route[0];
     while (next && dist(a, next) < 1.5 && a.route.length > 1) { a.route.shift(); next = a.route[0]; }
-    const st = s.step(a, next, v * dt);
+    const st = this.steady(a, () => s.step(a, next, v * dt));
     if (st > 0.01) { a.moving = true; s.walkFrames(a, st, dt); a.stuckT = 0; return st; }
     // steckt fest (anderes Tier, Stufe): neu planen, nach dem dritten Mal aufgeben
     if ((a.stuckT = (a.stuckT || 0) + dt) > 0.8) {
@@ -267,6 +268,43 @@ export class Herds {
       if (!a.route) return -1;
     }
     return 0;
+  }
+
+  // Ufer für den Rüssel (src/duck.js updateDrink): eine Rüssellänge seitlich vor einer Seekachel am Ufer, an Land und erreichbar
+  pokeSpot(a, ice) {
+    const R = REACH * this.k.CS;
+    const near = ice.slice().sort((p, q) => dist(p, a) - dist(q, a)).slice(0, 8);
+    for (const f of near) for (const sx of a.x < f.x ? [-1, 1] : [1, -1]) {
+      const p = { x: f.x + sx * R, y: f.y - 3 };
+      if (dist(p, a) < 900 && this.ok(p.x, p.y) && this.path(a, p)) return { spot: p, ice: f };
+    }
+    return null;
+  }
+  sendToPoke(a, spot, ice, done) {
+    a.mode = 'drinkGo'; a.modeT = 0; a.goal = spot; a.pokeAt = ice; a.onPoke = done; a.stuckT = 0;
+  }
+
+  // Blickrichtung ruhig halten: Mammuts werden nur von vorn gezeichnet, links oder rechts; ein Wechsel ist ein harter Sprung.
+  // Nach einem Schritt bleibt die alte Richtung, solange es nicht deutlich (TURN_MIN) in die andere Richtung geht.
+  steady(a, move) {
+    const x0 = a.x, face0 = a.back ? !a.mirror : a.mirror;
+    const st = move();
+    if (st > 0.01) {
+      const ux = (a.x - x0) / st, face = a.back ? !a.mirror : a.mirror;
+      a.back = false;
+      a.mirror = face !== face0 && Math.abs(ux) < TURN_MIN ? face0 : face;
+    }
+    return st;
+  }
+  // Bummelziel in der Herde: möglichst vor dem Mammut (in Blickrichtung), damit es sich nicht umdreht
+  strollGoal(a, h) {
+    const face = (a.back ? !a.mirror : a.mirror) ? 1 : -1, r = this.herdR();
+    for (let k = 0; k < 10; k++) {
+      const an = (Math.random() - 0.5) * 1.1, d = 35 + Math.random() * 55;
+      const p = { x: a.x + face * Math.cos(an) * d, y: a.y + Math.sin(an) * d * 0.5 };
+      if (dist(p, h.c) < r && this.ok(p.x, p.y) && this.clear(a, p)) return p;
+    }
+    return this.spotNear(h.c, r * (0.3 + 0.7 * Math.random()));   // vorn kein Platz mehr (Rand der Herde): dann doch umdrehen
   }
 
   // Weg auf einem 16-px-Raster (A*), dann geglättet; null = nicht erreichbar
@@ -355,7 +393,7 @@ export class Herds {
     if (a.mode === 'graze' || a.mode === 'stand') {
       if (a.modeT > a.modeFor) {
         if (a.mode === 'graze') { a.mode = 'stand'; a.modeFor = rnd(STAND) * (this.s.isNight ? 2.5 : 1); }
-        else { a.mode = 'stroll'; a.goal = this.spotNear(h.c, this.herdR() * (0.3 + 0.7 * Math.random())); a.stuckT = 0; }
+        else { a.mode = 'stroll'; a.goal = this.strollGoal(a, h); a.stuckT = 0; }
         a.modeT = 0;
       }
     } else if (a.mode === 'stroll') {
@@ -390,6 +428,14 @@ export class Herds {
       if (!a.goal) a.goal = this.spotNear(h.c, this.herdR() * 0.6);
       if (this.walk(a, a.goal, WALK, dt) < 0) a.goal = { x: a.x, y: a.y };
       if (dist(a, a.goal) < 1) { a.mode = 'graze'; a.modeT = 0; a.modeFor = rnd(GRAZE); a.goal = null; }
+    } else if (a.mode === 'drinkGo') {
+      // allein zum See (die Herde bleibt, wo sie ist), an Land bleiben
+      if (this.walk(a, a.goal, WALK * 1.4, dt) < 0) { a.mode = 'return'; a.modeT = 0; a.goal = null; return; }
+      if (dist(a, a.goal) < 1) { a.mode = 'sip'; a.modeT = 0; a.back = false; a.mirror = a.pokeAt.x > a.x; }
+    } else if (a.mode === 'sip') {
+      // Rüssel ins Eis: nach einem Moment bricht es, dann noch kurz trinken und zurück zur Herde
+      if (a.onPoke && a.modeT > 1.6) { const f = a.onPoke; a.onPoke = null; f(); }
+      if (a.modeT > 4) { a.mode = 'return'; a.modeT = 0; a.goal = null; }
     } else if (a.mode === 'circle') {
       if (dist(a, a.slot) > 1) { if (this.walk(a, a.slot, CIRCLE_V * (s.isNight ? 0.6 : 1), dt) < 0) a.slot = { x: a.x, y: a.y }; }
       else { a.back = false; a.mirror = a.slot.x > h.cc.x; }   // Stoßzähne nach außen
@@ -422,7 +468,7 @@ export class Herds {
     const d = dist(c, to);
     if (d > 3) {
       const v = Math.min(CALF_V, 12 + d * 0.9);
-      const st = s.step(c, to, v * dt, true);
+      const st = this.steady(c, () => s.step(c, to, v * dt, true));
       if (st > 0) { c.moving = true; c.walkAcc += st / (this.k.travelCalf * CS / 12); }
     } else { c.back = false; c.mirror = m.mirror; }
   }
@@ -439,7 +485,7 @@ export class Herds {
     if (a.state === 'wild') {
       if (a.mode === 'circle' && !a.moving) return ['mammoth-defend', fr];
       if (a.mode === 'eat') return ['mammoth-graze', a.eatT * FPS];
-      if (a.mode === 'graze' && !a.moving) return ['mammoth-graze', fr];
+      if ((a.mode === 'graze' || a.mode === 'sip') && !a.moving) return ['mammoth-graze', fr];
     }
     if (a.moving) return ['mammoth-walk', a.walkAcc];
     return ['mammoth-idle', fr];

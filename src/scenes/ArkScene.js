@@ -22,6 +22,7 @@ import { setAction } from '../ui/actionHint.js';
 import { tellOnce } from '../told.js';
 import { t } from '../text.js';
 import { lookOf } from '../looks.js';
+import { sheetRes } from '../texMem.js';
 
 const PAD = 0.14;
 const RISE = 150;                          // so tief unter dem Boden beginnt der Aufzug
@@ -101,7 +102,7 @@ export class ArkScene extends RefugeScene {
     const art = this.registry.get('art'), RES = this.registry.get('RES');
     for (const a of this.animalsHere()) if (a.fresh) for (const k of ['fly', 'flyBack', 'idleGround']) {
       const key = `${a.vk}-${k}`;
-      if (art.sheets[key] && !this.textures.exists(key)) this.load.svg(key, `art/${key}.svg`, { scale: RES });
+      if (art.sheets[key] && !this.textures.exists(key)) this.load.svg(key, `art/${key}.svg`, { scale: sheetRes(key, RES) });
     }
   }
 

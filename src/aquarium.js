@@ -33,7 +33,7 @@ export class Aquarium {
     this.bub = []; this.nextBub = rnd(0.3, 1.2);
     this.g = scene.add.graphics().setDepth(depth0 + 1.4e4);
     this.fish = tankShown(tank).map((f) => {
-      const W = FISH[f.id].pool === 'river' ? box.river : box.sea;
+      const W = /river/i.test(FISH[f.id].pool) ? box.river : box.sea;
       const len = lenOf(f.cm), big = FISH[f.id].big;
       const tx = rnd(W[0] + 0.6, W[1] - 0.6), ty = rnd(box.ty[0], box.ty[1]);
       const o = { id: f.id, W, box, tx, ty, z: rnd(box.z[0], box.z[1]), zTo: 0, dir: Math.random() < 0.5 ? -1 : 1,
