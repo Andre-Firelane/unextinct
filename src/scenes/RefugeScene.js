@@ -357,7 +357,7 @@ export class RefugeScene extends Phaser.Scene {
       const link = this.linkAt(tx, ty), pen = this.penAt(tx, ty);
       if (!link && !pen) return false;
       if (pen && (inEll(pen.hole, tx, ty) || inEll(pen.water, tx, ty))) return false;
-      if (pen && pen.hall && !inRect(pen.hall.land, tx, ty)) return false;   // Alk-Halle: nur auf dem Sockel, nicht ins Becken
+      if (pen && pen.hall && !link && !inRect(pen.hall.land, tx, ty)) return false;   // Alk-Halle: nur auf dem Sockel, nicht ins Becken (am Tor kein Spalt)
       for (const f of this.penFoot) if (this.inFoot(f, tx, ty, PAD)) return false;
       return true;
     }
@@ -389,7 +389,10 @@ export class RefugeScene extends Phaser.Scene {
     return 0;
   }
   linkAt(tx, ty) { return (this.sec.gates || []).find((G) => { const [a, b, c, d] = G.link; return tx >= a && tx <= c && ty >= b && ty <= d; }); }
-  penAt(tx, ty) { return this.sec.pens.find((q) => inPoly(q.poly, tx, ty)); }
+  // Liegen Gehege ineinander (Pfeifhasen in der Alk-Halle), gilt das ohne Becken
+  penAt(tx, ty) { const hit = this.sec.pens.filter((q) => inPoly(q.poly, tx, ty)); return hit.find((q) => !q.hall) || hit[0]; }
+  // Boden unter den Füßen für die Schritte: im Schneegehege Schnee, sonst der Boden des Abschnitts (Andre, 11. Dezember 2026)
+  groundAt(p) { return this.secId === 'snow' && this.penOf(p) ? 'snow' : this.ground; }
   // Ist Ivy hinter der Scheibe (im Gehege oder im Durchgang jenseits des Tors)? Dann das Gehege, sonst null
   penOfGirl() { return this.penOf(this.girl); }
   penOf(p) {
@@ -535,7 +538,7 @@ export class RefugeScene extends Phaser.Scene {
       w.walkAcc += step / (this.art.figs.worker.TRAVEL * CS / 12);
       w.frame = w.walkAcc;
       const sn = Math.floor(w.walkAcc / 6);   // Schritte der Leute: leiser als Ivy, je weiter weg desto leiser
-      if (sn !== w.stepN) { w.stepN = sn; stepAt(this, this.ground, w); }
+      if (sn !== w.stepN) { w.stepN = sn; stepAt(this, this.groundAt(w), w); }
     }
     if (d - step < 0.5) w.route.shift();
   }
@@ -1163,7 +1166,7 @@ export class RefugeScene extends Phaser.Scene {
           g.walkAcc += moved / (SPEED / (CADENCE * 12));
           g.frame = g.walkAcc;
           const sn = Math.floor(g.walkAcc / 6);   // zwei Schritte je Zyklus
-          if (sn !== g.stepN) { g.stepN = sn; step(this.ground); }
+          if (sn !== g.stepN) { g.stepN = sn; step(this.groundAt(g)); }
         }
       }
       this.checkDoors();
@@ -1190,10 +1193,10 @@ export class RefugeScene extends Phaser.Scene {
       const F = this.sec.film, q = toT(g.x, g.y), mx = (F.a[0] + F.b[0]) / 2;
       const d = Math.hypot(Math.max(0, Math.abs(q.tx - mx) - 2.5), q.ty - F.a[1] - 2.5);
       look = 90 * (1 - Math.min(1, Math.max(0, d - 1.5) / 3));
-      // Noah freut sich über den Film: einmal je Besuch der Halle, Sprechblase über seinem Kopf (kein Funkspruch)
+      // Noah freut sich über den Film: nur ein einziges Mal (Andre 11.12.2026: einmal reicht), Sprechblase, kein Funkspruch
       if (look > 60 && !this.noahSaid) {
         const nw = this.workers.find((o) => o.look === 'ez');
-        if (nw) { this.noahSaid = true; this.say(nw, t('noahFilm'), 5200, 'left'); }   // links neben ihm, nicht vor dem Film (Andre 11.12.2026)
+        if (nw) { this.noahSaid = true; if (tellOnce('noahFilm')) this.say(nw, t('noahFilm'), 5200, 'left'); }   // links neben ihm, nicht vor dem Film (Andre 11.12.2026)
       }
     }
     this.filmLook = (this.filmLook || 0) + (look - (this.filmLook || 0)) * Math.min(1, dt * 3);
@@ -1218,8 +1221,11 @@ export class RefugeScene extends Phaser.Scene {
       const snd = a.sp !== 'tortoise' && a.sp !== 'skink' && ANIMAL_SOUND[a.sp];
       if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6, detune: CALL_DETUNE[a.sp] || 0 }); a.sndT = (a.sp === 'elephantbird' || a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'deer' || a.sp === 'teratorn' ? 40 : 12) + Math.random() * 18; }   // große Rufe seltener
       // Schwimmbilder (Flusspferd) gibt es nur von vorn: nach hinten wie von vorn spiegeln, sonst schwimmt es rückwärts
-      const frontOnly = a.back && (a.anim === 'swim' || a.anim === 'float' || a.anim === 'dive');
-      this.show(a.img, this.sheet(a, a.anim), a.frame, frontOnly ? !a.mirror : a.mirror);
+      // Ohne Rückansicht (Alk, Pfeifhase …) zeigt sheet() die Bewegung von vorn: dann ebenso umgekehrt spiegeln, sonst liefen sie
+      // rückwärts (Andre, 11. Dezember 2026, auf der Arche)
+      const key = this.sheet(a, a.anim);
+      const frontOnly = a.back && (a.anim === 'swim' || a.anim === 'float' || a.anim === 'dive' || (a.anim.endsWith('Back') && !key.endsWith('Back')));
+      this.show(a.img, key, a.frame, frontOnly ? !a.mirror : a.mirror);
       const base = this.animalDepth(a);
       const az = a.z || 0;   // Alk-Halle: Höhe über dem Steg (Sockel, Scholle, Wasser)
       a.img.setPosition(a.x + (a.img.flipOff || 0), a.y + a.hop - az).setDepth(base);
@@ -1927,7 +1933,7 @@ export class RefugeScene extends Phaser.Scene {
       w.anim = w.back ? 'walkBack' : 'walk';
       w.walkAcc += st / (this.art.figs.worker.TRAVEL * CS / 12); w.frame = w.walkAcc;
       const sn = Math.floor(w.walkAcc / 6);
-      if (sn !== w.stepN) { w.stepN = sn; stepAt(this, this.ground, w); }
+      if (sn !== w.stepN) { w.stepN = sn; stepAt(this, this.groundAt(w), w); }
     }
     return d - st < 0.5;
   }
@@ -2188,7 +2194,8 @@ export class RefugeScene extends Phaser.Scene {
         }
       }
       const bob = f.S.roost ? Math.sin(this.time.now / 140 + f.id) * 3 : 0;
-      this.show(f.img, this.sheet(f, f.anim), f.frame, f.mirror);
+      const fk = this.sheet(f, f.anim);
+      this.show(f.img, fk, f.frame, f.anim.endsWith('Back') && !fk.endsWith('Back') ? !f.mirror : f.mirror);   // ohne Rückansicht: von vorn, umgekehrt gespiegelt
       f.img.setPosition(f.x + (f.img.flipOff || 0), f.y + (f.lift || 0) + f.hop + (f.hover || 0) + bob).setDepth(f.y);
     }
   }

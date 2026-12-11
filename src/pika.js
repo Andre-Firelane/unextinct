@@ -24,6 +24,8 @@ const HAY = 2;                 // so viele Portionen, dann ist der Haufen voll
 const FORAGE = [55, 100];      // so weit hoppelt er zum Knabbern
 const EAT = [1.6, 2.8];        // so lange knabbert er
 const LOOK = 1.1;              // so lange schaut er sich nach dem Herauskommen um
+const GRASS_WAIT = 1.2;        // liegt Gras am Bau, kommt er nach höchstens so vielen Sekunden heraus (Andre: dauerte zu lange)
+const GRASS_K = 1.5;           // und hoppelt so viel schneller hin und zurück, Umschauen halb so lang
 const HOP = 34, FLEE = 80;     // Tempo
 const ALARM_T = 6;             // so lange bleibt er nach einem Pfiff im Bau (Ring)
 const NOISE_R = 320;           // so weit reicht der Pfiff
@@ -77,6 +79,7 @@ export class Pikas {
       if (a.mode === 'in') {
         a.seen = 0; a.x = a.den.x; a.y = a.den.y;
         if (a.alarmLeft > 0) { a.alarmLeft -= dt * this.k.calmK() / ALARM_T; a.modeT = 0; continue; }
+        if (this.grassAt(a)) a.modeFor = Math.min(a.modeFor, GRASS_WAIT);   // riecht das Gras: kommt bald heraus
         if (a.modeT > a.modeFor) { a.mode = 'emerge'; a.modeT = 0; a.seen = 1; a.mirror = Math.random() < 0.5; }
       } else if (a.mode === 'emerge') {
         if (a.modeT * this.k.FPS >= T_EMERGE) {
@@ -84,9 +87,9 @@ export class Pikas {
           if (playing && iso(g, a.den) < NEAR) { this.whistle(a, true); continue; }
         }
       } else if (a.mode === 'look') {
-        if (a.modeT > LOOK) this.next(a);
+        if (a.modeT > LOOK * (this.grassAt(a) ? 0.5 : 1)) this.next(a);
       } else if (a.mode === 'forage' || a.mode === 'fetch' || a.mode === 'home' || a.mode === 'carry' || a.mode === 'flee') {
-        const v = (a.mode === 'flee' ? FLEE : HOP) * dt;
+        const v = (a.mode === 'flee' ? FLEE : HOP * (a.mode === 'fetch' || (a.mode === 'carry' && a.brought) ? GRASS_K : 1)) * dt;
         if (a.mode === 'fetch' && (!a.grass || !s.fruits.includes(a.grass))) { a.grass = null; a.mode = 'home'; a.goal = a.den; }
         const st = s.step(a, a.goal, v, false, true);
         if (st > 0.01) { a.moving = true; s.walkFrames(a, st, dt); }
@@ -115,6 +118,8 @@ export class Pikas {
     }
   }
 
+  // Gras am Bau, das er holen darf
+  grassAt(a) { return this.s.fruits.some((f) => iso(f, a.den) < GRASS_R && (!f.eater || f.eater === a)); }
   // nach dem Umschauen: Gras am Bau holen, sonst in der Nähe knabbern
   next(a) {
     const s = this.s;

@@ -1799,7 +1799,8 @@ export class ClearingScene extends Phaser.Scene {
   needed() { return this.animals.filter((a) => !a.leaves && !a.bonus).length; }
   caughtN() { return this.rescued().filter((a) => !a.bonus).length; }   // ohne Bonus-Tiere (Mammut-Kalb)
   // alle geretteten Tiere: Schlange und Lastenplattformen (unterwegs oder schon oben)
-  rescued() { return this.cargo ? [...this.followers, ...this.cargo.all()] : this.followers; }
+  // Plattform-Tiere zuerst: sie sind schon oben, die Arche zeigt nur die letzten (fresh) als gerade angekommen
+  rescued() { return this.cargo ? [...this.cargo.all(), ...this.followers] : this.followers; }
 
   liftSpot(a) {
     const k = a.calf ? 'mammothCalf' : a.sp;
@@ -2432,19 +2433,17 @@ export class ClearingScene extends Phaser.Scene {
       if (shell || ring) {
         // wie lange noch? Schreckzeit nach Krach, sonst die Ruhe, die sie mit Abstand zu dir braucht
         const left = ring ? (a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' ? Math.max(0, a.alarmLeft) : a.alertLeft || 0) : a.scaredT > 0 ? a.scaredT / T_SCARED : 1 - Math.min(1, (a.calmT || 0) / (a.calmNeed || CALM));
-        const r = 13 * CS;
+        // Aufmerksamkeits-Ring für alle Tiere gleich (Andre, 11. Dezember 2026): zwei Augen im Ring, die zu Ivy schauen,
+        // der helle Bogen läuft ab
+        const r = 15 * CS, look = Math.sign(this.girl.x - a.x) * 1.4 * CS;
+        g.fillStyle(0x2C3A44, 0.45).fillCircle(x, y, r);
         g.lineStyle(3, 0x2C3A44, 0.35).strokeCircle(x, y, r);
         g.lineStyle(3, 0xFFF7EA, 0.95).beginPath();
         g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + left * Math.PI * 2, false);
         g.strokePath();
-        if (a.sp === 'deer') {
-          // Hirsch im Alarm: zwei Augen neben dem Ring (er beobachtet dich, wie der Wolf im Zoo-Spiel)
-          const ex = x + r + 19 * CS, look = Math.sign(this.girl.x - a.x) * 1.8;
-          for (const dx of [-7, 7]) {
-            g.fillStyle(0x2C3A44, 0.35).fillEllipse(ex + dx * CS, y + 1.5, 13 * CS, 16 * CS);
-            g.fillStyle(0xFFF7EA, 1).fillEllipse(ex + dx * CS, y, 12 * CS, 15 * CS);
-            g.fillStyle(0x2C3A44, 1).fillCircle(ex + (dx + look) * CS, y + 1.5 * CS, 3.4 * CS);
-          }
+        for (const dx of [-4.4, 4.4]) {
+          g.fillStyle(0xFFF7EA, 1).fillEllipse(x + dx * CS, y, 6.6 * CS, 9 * CS);
+          g.fillStyle(0x2C3A44, 1).fillCircle(x + dx * CS + look, y + 1 * CS, 2 * CS);
         }
       }
     }
@@ -4111,7 +4110,7 @@ export class ClearingScene extends Phaser.Scene {
     // weiter geht es auf der Arche (src/scenes/ArkScene.js): der Aufzug kommt im Unterdeck an, die nächste Lichtung wählt
     // man an der Reling
     if (runOver()) showRunDone(() => this.scene.start('jump', { dir: 'home' }));   // Tank leer: zurück in die Zuflucht
-    else this.scene.start('ark', { section: 'hold', arrive: true, fresh: this.rescued().length });
+    else this.scene.start('ark', { section: 'hold', arrive: true, fresh: this.followers.length });   // nur die Schlange kommt mit dem Aufzug, große Tiere sind schon an Bord (src/cargo.js)
   }
 
   showDone() {

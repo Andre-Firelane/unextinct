@@ -303,7 +303,7 @@ const CELLS = {
   grassFood: { CW: 20, CH: 22, FX: 10, FY: 19 }, bubbleGrass: { CW: 40, CH: 38, FX: 4, FY: 35 }, bubbleFish: { CW: 40, CH: 38, FX: 4, FY: 35 },
   liftBack: { CW: 150, CH: 480, FX: 75, FY: 445 }, liftFront: { CW: 150, CH: 480, FX: 75, FY: 445 },
   liftShadow: { CW: 150, CH: 72, FX: 75, FY: 36 }, liftRamp: { CW: 160, CH: 110, FX: 85, FY: 50 },
-  cargoBack: { CW: 210, CH: 480, FX: 105, FY: 440 }, cargoFront: { CW: 210, CH: 480, FX: 105, FY: 440 },
+  cargoBack: { CW: 210, CH: 500, FX: 105, FY: 440 }, cargoFront: { CW: 210, CH: 500, FX: 105, FY: 440 },   // unten Platz für Kante + Dicke (sonst abgeschnitten)
   cargoShadow: { CW: 210, CH: 104, FX: 105, FY: 52 }, cargoFeed: { CW: 50, CH: 40, FX: 25, FY: 34 },
 };
 module.exports = { ...fx, CELLS, CELL: CELLS.rings };

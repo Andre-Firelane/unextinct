@@ -1010,6 +1010,7 @@ const T = {
   pen_bats: { en: 'Bat cave', de: 'Flughund-Höhle' },
   pen_skinks: { en: 'Skink rocks', de: 'Skink-Felsen' },
   pen_tortoises: { en: 'Tortoise wallow', de: 'Schildkröten-Suhle' },
+  pen_pikas: { en: 'Pika burrows', de: 'Pfeifhasen-Bau' },
   penEff: { en: (a, b) => `Shows ${b} instead of ${a} animals per species`, de: (a, b) => `Zeigt ${b} statt ${a} Tiere je Art` },
   penFull: { en: (n) => `${n} animals per species`, de: (n) => `${n} Tiere je Art` },
   penMax: { en: 'Fully built', de: 'Ganz ausgebaut' },
@@ -1286,6 +1287,8 @@ function list(counts, names, and) {
 // Gibt es eine eigene Touch-Fassung (Schlüssel + "Touch"), wird sie auf Touch-Geräten genommen.
 // Texte mit Werten (z. B. Anzahlen) sind Funktionen: t('aboard', 5)
 export const t = (key, ...args) => {
-  const v = (touch() && T[key + 'Touch'] ? T[key + 'Touch'] : T[key])[LANG];
+  const e = touch() && T[key + 'Touch'] ? T[key + 'Touch'] : T[key];
+  if (!e) { console.warn('Text fehlt:', key); return key; }   // ein fehlender Text darf kein Fenster leer lassen
+  const v = e[LANG];
   return typeof v === 'function' ? v(...args) : v;
 };

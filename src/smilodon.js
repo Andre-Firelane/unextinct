@@ -37,6 +37,7 @@ const PRED_R = 220;         // unterwegs: so nah an Hirsch und Mammuts schrecken
 const TRAIL_R = 26;         // so nah an einer Mammut-Spur ist der Schnee festgetreten und still
 const WALK = 34, STALK_V = 30, SULK_V = 28, RUN_V = 130;
 const POUNCE_T = 2, POUNCE_D = 110;
+const SMELL_CD = 20;        // unterwegs: so oft wittert sie dasselbe Tier höchstens
 const LINE_CD = 6;          // in der Schlange: so oft schreckt sie dasselbe Tier höchstens auf
 const NOISE_R = 320;        // Krach so nah stört Jagd und Dösen
 const FLOCK_N = [3, 4];     // Schneehühner je Trupp
@@ -280,8 +281,13 @@ export class Smilodons {
         }
       }
       // unterwegs (nicht beim Lauern): Hirsch und Mammuts in der Nähe wittern sie
+      // je Tier höchstens alle SMELL_CD s: sonst hielt eine Katze, die nach dem Abbruch in der Nähe herumlief, den Hirsch
+      // dauerhaft im Alarm, und weil alarmierte Beute nicht zählt, kam sie selbst nie zum Lauern (Andre, 11. Dezember 2026, nachts)
       if (playing && a.moving && a.mode !== 'stalk') for (const o of s.animals)
-        if (o.state === 'wild' && (o.sp === 'deer' || (o.sp === 'mammoth' && !o.calf)) && dist(o, a) < PRED_R * (s.fog ? 0.7 : 1)) s.scare(o, a.x, a.y, 'cat');
+        if (o.state === 'wild' && (o.sp === 'deer' || (o.sp === 'mammoth' && !o.calf)) && dist(o, a) < PRED_R * (s.fog ? 0.7 : 1) && (o.smellT || 0) < s.time_) {
+          o.smellT = s.time_ + SMELL_CD;
+          s.scare(o, a.x, a.y, 'cat');
+        }
       if (a.moving && (a.stepT = (a.stepT || 0) - dt) <= 0) { a.stepT = 0.4; if (a.mode === 'flee') stepAt(s, 'mammoth', a, 0.2, 1200); }
     }
   }

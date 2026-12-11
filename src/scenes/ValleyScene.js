@@ -23,7 +23,7 @@ export class ValleyScene extends Phaser.Scene {
   constructor() { super('valley'); }
   init(data) {
     this.onDone = data.done || null;
-    this.newOnes = (data.arrivals || []).slice(0, 3);
+    this.newOnes = data.arrivals || [];   // alle behaltenen Tiere kommen aus dem Tor (Andre, 11. Dezember 2026; vorher höchstens 3)
     this.t = 0; this.leaving = false;
   }
   // Tiere der Sammlung (ohne die gerade ankommenden), je Art höchstens 3
@@ -73,11 +73,12 @@ export class ValleyScene extends Phaser.Scene {
       const [hx, hy] = home[a.sp], tx = hx + Phaser.Math.FloatBetween(-1, 1), ty = hy + Phaser.Math.FloatBetween(-1, 1);
       return this.fig(a, P(tx, ty), { home: P(hx, hy), snow: z === 'snow' });
     });
-    // Neuankömmlinge: aus dem Tor ihrer Zone, hintereinander
-    this.newOnes.forEach((a, i) => {
-      const g = V.gates[zoneOf(a.sp) === 'snow' && this.ice ? 'snow' : 'meadow'];
-      const from = P(...g.from), to = P(g.to[0] + (i % 2 ? 1.2 : -0.6) * Math.min(i, 1), g.to[1] + i * 0.4);
-      const f = this.fig(a, from, { snow: g === V.gates.snow, delay: 0.15 + i * 0.35, from, to, hearts: [] });
+    // Neuankömmlinge: aus dem Tor ihrer Zone, hintereinander; davor verteilt in Reihen zu dritt (je Tor gezählt)
+    const perGate = {};
+    this.newOnes.forEach((a) => {
+      const gid = zoneOf(a.sp) === 'snow' && this.ice ? 'snow' : 'meadow', g = V.gates[gid], i = perGate[gid] = (perGate[gid] ?? -1) + 1;
+      const from = P(...g.from), to = P(g.to[0] + ((i % 3) - 1) * 1.1 + (Math.floor(i / 3) % 2) * 0.5, g.to[1] + Math.floor(i / 3) * 0.8);
+      const f = this.fig(a, from, { snow: g === V.gates.snow, delay: 0.15 + i * Math.min(0.35, 2.4 / Math.max(1, this.newOnes.length)), from, to, hearts: [] });
       f.img.setAlpha(0);
       this.figs.push(f);
     });

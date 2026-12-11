@@ -31,6 +31,7 @@ const STUCK_T = 8;          // so lange steckt es in der Wehe fest
 const SOFT_HIT = { bigdrift: 46 };   // so nah an der Mitte eines großen Schneehaufens steckt sein Kopf fest
 const SOFT_BACK = -8;       // ein Stück vor der Fußlinie des Haufens: Das Nashorn steht immer davor, nur der Kopf (Schneeklumpen im Bild) steckt drin
 const SOFT_DY = 7;          // so nah an der Fußlinie des Haufens (sonst stünde es davor oder dahinter)
+const SOFT_PASS = 24;       // so weit daneben (Höhe) zählt ein Haufen beim Durchrennen noch als Treffer
 const HEADX = 84;           // Kopf so weit seitlich vor der Mitte (Tiere werden immer von vorn gezeichnet)
 const BEHIND = 150, BEHIND_ANG = 0.5;   // Schneehaufen so nah hinter Ivy (und in diesem Winkel): darauf zielt es
 const HIT_ANIMAL = 46;      // so nah vor einem anderen Tier bremst es
@@ -181,10 +182,10 @@ export class Rhinos {
 
   // großer Schneehaufen bei p (oder null)
   // Nur auf gleicher Höhe (SOFT_DY): Der Kopf geht seitlich hinein, sonst schaute er unter dem Haufen hervor (Andre).
-  softAt(p) {
+  softAt(p, dy = SOFT_DY) {
     for (const b of this.s.blocks) {
       const r = SOFT_HIT[b.kind];
-      if (r && Math.abs(p.x - b.x) < r && Math.abs(p.y - (b.y - SOFT_BACK)) < SOFT_DY) return b;
+      if (r && Math.abs(p.x - b.x) < r && Math.abs(p.y - (b.y - SOFT_BACK)) < dy) return b;
     }
     return null;
   }
@@ -203,8 +204,10 @@ export class Rhinos {
     const s = this.s, CS = this.k.CS;
     const v = RUN_V * (this.s.isSnow ? 0.8 : 1) * dt, p = { x: a.x + a.dir.x * v, y: a.y + a.dir.y * v };
     // Kopf im Schneehaufen: festgerannt
-    const soft = this.softAt(this.head(p, a.dir, a.headSg));
-    if (soft) { a.x = p.x; a.y = p.y; return this.stick(a, soft); }
+    // Nie durch einen großen Haufen hindurch (Andre, 11. Dezember 2026: es rannte oft durch): streift der Kopf ihn auch nur
+    // schräg (SOFT_PASS), bleibt es stecken und rückt auf die Fußlinie des Haufens (sonst schaute der Kopf darunter hervor)
+    const soft = this.softAt(this.head(p, a.dir, a.headSg)) || this.softAt(this.head(p, a.dir, a.headSg), SOFT_PASS);
+    if (soft) { a.x = p.x; a.y = soft.y - SOFT_BACK; return this.stick(a, soft); }
     // andere Tiere in der Bahn: bremst, sie stieben auseinander
     const hit = s.animals.find((b) => b !== a && b.state === 'wild' && this.inPath(a, b));
     if (hit) { this.scatter(a, hit); return this.brake(a); }

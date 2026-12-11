@@ -8,7 +8,7 @@ import { ValleyScene } from './scenes/ValleyScene.js';
 import { viewZoom } from './view.js';
 import { TEST_MAP, pickIsle } from './maps.js';
 import { startRun, exp, rollCards, startClearing } from './expedition.js';
-import { coll, addAnimals, INVENTIONS, seat, built } from './collection.js';
+import { coll, addAnimals, INVENTIONS, seat, built, BIOMES } from './collection.js';
 import { loadSoundList, initUiSounds } from './sound.js';
 import { openBiomes } from './ui/biomePanel.js';
 import { setupTouch } from './ui/touch.js';
@@ -93,6 +93,15 @@ async function start() {
     // ?biome=iceage: dieses Biom gewählt (zum Ansehen der Zwischensequenzen, auch wenn es noch nicht spielbar ist)
     const biomeP = new URLSearchParams(location.search).get('biome');
     if (biomeP) coll.biome = biomeP;
+    // ?fly=iceage: das Biom ist freigeschaltet (gesammeltes Wissen mindestens bis zu seiner Schwelle, bleibt es also auch nach
+    // der Heimkehr) und es geht gleich los (Zeitsprung, dann an der Reling die erste Lichtung wählen), ohne Zuflucht und
+    // Biomwahl; zusammen mit ?test ein frisches Test-Spiel direkt in der Eiszeit
+    const fly = new URLSearchParams(location.search).get('fly');
+    if (fly) {
+      const b = BIOMES.find((x) => x.id === fly);
+      if (b) coll.wissenTotal = Math.max(coll.wissenTotal, b.need);
+      coll.biome = fly; startRun(); game.scene.start('jump', { dir: 'out' });
+    } else
     if (transit) {
       startRun();
       if (transit === 'lower') {   // wie an der Reling: eine Karte wählen, hinunter, dann auf die Insel
