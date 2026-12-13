@@ -32,7 +32,7 @@ const tallgrass = require(path.join(ST, 'tallgrass.cjs'));
 const vol = require(path.join(ST, 'volcano.cjs'));
 const terrain = require(path.join(__dirname, '..', 'maps', 'terrain.cjs'));
 const amb = require(path.join(ST, 'ambient.cjs'));
-const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join(ST, 'dodo.cjs')), tortoise: require(path.join(ST, 'tortoise.cjs')), skink: require(path.join(ST, 'skink.cjs')), macaque: require(path.join(ST, 'macaque.cjs')),
+const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join(ST, 'dodo.cjs')), dodobaby: require(path.join(ST, 'dodobaby.cjs')), tortoise: require(path.join(ST, 'tortoise.cjs')), skink: require(path.join(ST, 'skink.cjs')), macaque: require(path.join(ST, 'macaque.cjs')),
   flyingfox: require(path.join(ST, 'flyingfox.cjs')), rail: require(path.join(ST, 'rail.cjs')), lemur: require(path.join(ST, 'lemur.cjs')), hippo: require(path.join(ST, 'hippo.cjs')),
   parrot: require(path.join(ST, 'parrot.cjs')), robo: require(path.join(ST, 'robo-parrot.cjs')), dog: require(path.join(ST, 'robo-dog.cjs')),
   elephantbird: require(path.join(ST, 'elephantbird.cjs')), ebchick: require(path.join(ST, 'ebchick.cjs')),
@@ -60,11 +60,22 @@ function sheet(name, N, cell, draw, defs = DEFS) {
   meta.sheets[name] = { N, CW, CH, FX, FY, ...(cell.C ? { C: cell.C } : {}) };
 }
 
+{ const VJ = require(path.join(ST, 'vogeljunge.cjs')); for (const k of ['aukbaby', 'duckbaby', 'railbaby', 'parrotbaby']) figs[k] = VJ[k];
+  const RJ = require(path.join(ST, 'reptiljunge.cjs')); for (const k of ['tortoisebaby', 'skinkbaby']) figs[k] = RJ[k];
+  const SJ = require(path.join(ST, 'saeugerjunge.cjs')); for (const k of ['lemurbaby', 'flyingfoxbaby', 'pikababy']) figs[k] = SJ[k]; }
 // ---- Figuren ----
 const ANIMS = {
   girl: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, dig: 24,
     fishCast: 14, fishCastBack: 14, fishWait: 48, fishWaitBack: 48, fishBite: 12, fishBiteBack: 12, fishReel: 24, fishReelBack: 24 },   // Angeln (Pose B)
   dodo: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, call: 24, joy: 24, eat: 24 },
+  // Dodo-Nachwuchs in der Aufzuchtstation (plan.md 7.0c): baby* Flaumkugel, teen* halbwüchsig; seltene Eltern vererben ihre Farben
+  dodobaby: figs.dodobaby.ANIMS,
+  // Vogeljunge (stil-tests/vogeljunge.cjs): Riesenalk, Labradorente, Ralle, Papagei; Ei, Küken, halbwüchsig im Jugendkleid
+  aukbaby: figs.aukbaby.ANIMS, duckbaby: figs.duckbaby.ANIMS, railbaby: figs.railbaby.ANIMS, parrotbaby: figs.parrotbaby.ANIMS,
+  // Reptilienjunge (stil-tests/reptiljunge.cjs): Schildkröte, Skink; Bewegungen der Eltern, kleiner
+  tortoisebaby: figs.tortoisebaby.ANIMS, skinkbaby: figs.skinkbaby.ANIMS,
+  // Säugerjunge (stil-tests/saeugerjunge.cjs): Katta, Flughund, Pfeifhase; kein Ei
+  lemurbaby: figs.lemurbaby.ANIMS, flyingfoxbaby: figs.flyingfoxbaby.ANIMS, pikababy: figs.pikababy.ANIMS,
   tortoise: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, hide: 12, eat: 24, call: 24, joy: 24 },
   skink: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, doze: 48, call: 24, joy: 24 },
   macaque: { sit: 48, restless: 24, run: 12, runFruit: 12, climb: 12, climbFruit: 12, eat: 24 },
@@ -105,7 +116,7 @@ for (const [fig, anims] of Object.entries(ANIMS)) {
     const hands = [], shoulders = [];
     const r1 = (v) => v && v.map((x) => +x.toFixed(1));
     const eyes = [], tips = [];
-    sheet(`${fig}-${kind}`, N, cell, (p) => { const s = M[kind](p); if (M.HAND) { hands.push(r1(M.HAND.near)); shoulders.push(r1(M.HAND.shoulder)); } if (M.EYE) eyes.push(r1(M.EYE.at)); if (M.ROD) tips.push(r1(M.ROD.tip)); return s; });
+    sheet(`${fig}-${kind}`, N, cell, (p) => { const s = M[kind](p); if (M.HAND) { hands.push(r1(M.HAND.near)); shoulders.push(r1(M.HAND.shoulder)); } if (M.EYE) eyes.push(r1(M.EYE.at)); if (M.ROD) tips.push(r1(M.ROD.tip)); return s; }, M.DEFS ? DEFS + M.DEFS : DEFS);
     if (tips.some((x) => x)) meta.sheets[`${fig}-${kind}`].tips = tips;   // Spitze der Blasenangel je Bild (Schnur)
     if (M.EYE) meta.sheets[`${fig}-${kind}`].eyes = eyes;   // Auge je Bild (Elefantenvogel: Augen bei Nacht)
     // Hand: Werkzeug in der Hand; Schulter: Sitzplatz des Robo-Papageis
@@ -117,7 +128,7 @@ for (const [fig, anims] of Object.entries(ANIMS)) {
     meta.variants[fig] = {};
     for (const [id, v] of Object.entries(M.RARE)) {
       M.setLook(v.look);
-      for (const [kind, N] of Object.entries(anims)) sheet(`${fig}${id}-${kind}`, N, (M.CELLS && M.CELLS[kind]) || M.CELL, (p) => M[kind](p));
+      for (const [kind, N] of Object.entries(anims)) sheet(`${fig}${id}-${kind}`, N, (M.CELLS && M.CELLS[kind]) || M.CELL, (p) => M[kind](p), M.DEFS ? DEFS + M.DEFS : DEFS);
       meta.variants[fig][id] = { tier: v.tier, size: v.size || 1, name: v.name, say: v.say };
     }
     M.setLook();
@@ -352,6 +363,13 @@ const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
   mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68],
   deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6], duck: [-37, -47, 62, 50], pika: [-36, -50, 66, 53], teratorn: [-46.4, -57.2, 89.2, 58] };
+// Bild der Aufzuchtstation für die Tafel vor dem Freischalten (src/scenes/RefugeScene.js unlockDoor): warmes Licht, Stroh,
+// Dodo-Ei, Baby und halbwüchsiges Junges nebeneinander
+{ const DB = figs.dodobaby, g = (x, y, k, svg) => `<g transform="translate(${x} ${y}) scale(${k})">${svg}</g>`;
+  fs.writeFileSync(path.join(OUT, 'card-nursery.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150" width="320" height="150"><defs>${DEFS}${DB.DEFS}</defs>`
+    + `<rect width="320" height="150" rx="10" fill="#F4E3B4"/><circle cx="160" cy="40" r="120" fill="#FFF3D6" opacity="0.8"/>`
+    + `<ellipse cx="160" cy="128" rx="150" ry="18" fill="#E2C98A"/><path d="M30 126 l8 -6 M60 130 l10 -5 M250 128 l9 -6 M280 131 l8 -4 M120 133 l9 -4 M200 134 l10 -5" stroke="#C9A65E" stroke-width="2" stroke-linecap="round"/>`
+    + g(70, 128, 2.2, DB.egg(0)) + g(150, 130, 2.2, DB.babyIdle(0)) + g(245, 132, 1.9, DB.teenIdle(0)) + `</svg>`); }
 // Ei des Elefantenvogels (Rückkehr-Tafel, solange es noch nicht geschlüpft ist)
 fs.writeFileSync(path.join(OUT, 'icon-ebegg.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -19 28 24.6" width="28" height="24.6"><defs>${DEFS}</defs>${figs.elephantbird.egg(0, false)}</svg>`);
 for (const [sp, [x, y, w, h]] of Object.entries(ICON_BOX)) {

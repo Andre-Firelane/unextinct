@@ -12,7 +12,7 @@ import { radio, clearRadio, radioLook } from '../ui/radio.js';
 import { lookOf as lookOfR } from '../looks.js';
 import { setAction, removeAction } from '../ui/actionHint.js';
 import { t } from '../text.js';
-import { arrivals, byId, coll, ensureVariants, FIELD, study, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, randomName, NAME_MAX, takeLevelUps, rById, isEndling, readyEggs, firstHatch, hatchEgg, gainWissen, pendingNews, markNews, friendLevel, friendHearts, friendProgress, FRIEND_GREET, FRIEND_FOLLOW, FRIEND_ARK } from '../collection.js';
+import { nurseryLevel, arrivals, byId, coll, ensureVariants, FIELD, study, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, randomName, NAME_MAX, takeLevelUps, rById, isEndling, readyEggs, firstHatch, hatchEgg, gainWissen, pendingNews, markNews, friendLevel, friendHearts, friendProgress, FRIEND_GREET, FRIEND_FOLLOW, FRIEND_ARK } from '../collection.js';
 import { openNews } from '../ui/news.js';
 import { ICONS } from '../ui/icons.js';
 import { openRefuge, openArrivals, openSpecies } from '../ui/refugePanel.js';
@@ -27,6 +27,9 @@ import { trackTextures, sheetRes, sliceSheet, fitRes, HEAVY } from '../texMem.js
 import { Aquarium, tankShown } from '../aquarium.js';
 import { openBook } from '../ui/book.js';
 import { AukHall, hallCall } from '../aukHall.js';
+import { NurseryRoom } from '../nurseryRoom.js';
+import { nurseryOpen, unlockNursery, nurseryReturn, NURSERY_PRICE, isEgg } from '../nursery.js';
+import { confirmBox } from '../ui/confirm.js';
 
 const FPS = 25, SPEED = 72, CADENCE = 1.9, CS = 0.8, WORKER_SPEED = 42, NAME_Y = 94;   // NAME_Y: Name über dem Kopf
 const CALL_R = 230, CALL_N = 5;   // Füttern: wer so nah ist, kommt zu Hilde (Weltpunkte, y doppelt), höchstens so viele
@@ -89,6 +92,10 @@ const lookOf = (art, r) => lookOfR(r);   // src/looks.js: dasselbe Aussehen wie 
 // Schlüpf-Event (plan.md 7.0): beim allerersten Ei holt ein Forscher Ivy vom Landeplatz zum Nest. lead: er ist unterwegs
 // und wartet in jedem Abschnitt (Felsvorsprung, Tal) auf sie, bis sie am Nest ist
 const HATCH = { lead: false };
+// Neuigkeit aus der Aufzuchtstation nach der Rückkehr (plan.md 7.0c): Hilde sagt einen Satz, sobald Ivy in ihre Nähe kommt;
+// war sie nach NEWS_WAIT ms nicht bei ihr, kommt der Satz als kleiner Zettel. Beim Betreten der Station erledigt.
+const NEWS = { text: null, at: 0 };
+const NEWS_WAIT = 90000;
 const team = () => coll.team.filter((r) => r.id !== 'ez');
 const guideR = () => team()[1] || team()[0] || null;   // nicht der, der die Tiere abholt (wenn es zwei gibt)
 const rName = (r) => (r ? `Dr. ${r.name.split(' ').slice(-1)[0]}` : t('keeperName'));
@@ -127,7 +134,7 @@ export class RefugeScene extends Phaser.Scene {
     for (const pen of sec.pens) for (const sp of pen.sp) {
       shownOf(sp).forEach((a) => {
         const v = a.variant && art.variants[sp] && art.variants[sp][a.variant];
-        out.push({ id: a.id, name: a.name, lv: friendLevel(a), sp, pen, vk: v ? sp + a.variant : sp, size: v ? v.size || 1 : 1 });
+        out.push({ id: a.id, name: a.name, lv: friendLevel(a), raised: !!a.raised, sp, pen, vk: v ? sp + a.variant : sp, size: v ? v.size || 1 : 1 });
       });
     }
     return out;
@@ -148,6 +155,7 @@ export class RefugeScene extends Phaser.Scene {
     for (const a of this.animalsHere()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', ...(HEAVY.has(a.sp) ? [SPX[a.sp].extra, ...(PERCH_PRE[a.sp] || [])] : ANIMS[a.sp] || [])]) sheets.add(`${a.vk}-${k}`);
     // Ankunft auf dem Felsvorsprung: die neu geretteten Tiere (freuen sich, rennen los, plan.md 8d.1)
     if (this.arriveScene()) for (const a of this.arrivers()) for (const k of ['idle', 'idleBack', 'walk', 'walkBack', 'idleGround', 'fly', 'flyBack', 'joy']) sheets.add(`${a.vk}-${k}`);
+    if (sec.nursery) for (const k of NurseryRoom.sheets()) sheets.add(k);   // Aufzuchtstation: die Jungen, die gerade dort sind
     for (const k of sheets) if (art.sheets[k] && !this.textures.exists(k)) this.load.svg(k, `art/${k}.svg`, { scale: sheetRes(k, RES, HEAVY_RES) });
     for (const L of sec.layers) for (const c of this.chunksOf(sec, L)) if (!this.textures.exists(c.key)) this.load.svg(c.key, `art/${c.key}.svg`, { scale: Math.min(RES, 2) });
     for (const s of sec.sprites) if (this.showSprite(s) && !this.textures.exists(s.key)) this.load.svg(s.key, `art/${s.key}.svg`, { scale: RES });
@@ -192,6 +200,8 @@ export class RefugeScene extends Phaser.Scene {
     const c = s.cond;
     if (!c) return true;
     if (c.winter !== undefined) return c.winter === this.winterHere();
+    if (c.nl !== undefined) return nurseryLevel() >= c.nl;     // Aufzuchtstation: Plätze und Auslauf mit dem Ausbau
+    if (c.nlb !== undefined) return nurseryLevel() < c.nlb;
     if (c.pen) return c.below !== undefined ? penLevel(c.pen) < c.below : penLevel(c.pen) >= c.min;
     return c.owned === owned(c.sp);
   }
@@ -266,6 +276,7 @@ export class RefugeScene extends Phaser.Scene {
     this.setupAnimals();
     this.setupEggs();
     this.setupWorkers();
+    this.nursery = sec.nursery ? new NurseryRoom(this) : null;   // Aufzuchtstation (plan.md 7.0c, src/nurseryRoom.js)
     this.setupResearchers();
     this.setupKeeper();
     this.setupHatch();
@@ -320,6 +331,16 @@ export class RefugeScene extends Phaser.Scene {
   // hat, ein Zettel je Forscher fliegt nacheinander in die Anzeige
   setupHud() {
     const reports = this.arrive ? beginStay() : [];
+    // Aufzuchtstation (plan.md 7.0c): bei der Rückkehr bekommt ein Tier Nachwuchs, wenn ein Platz frei ist
+    if (this.arrive) {
+      const { young, ready, remind } = nurseryReturn();
+      const egg = ready.find((y) => y.stage === 0 && isEgg(y)), born = ready.find((y) => y.stage === 0 && !isEgg(y)), grew = ready.find((y) => y.stage > 0);
+      const sp = young && t(`name_${young.sp}`);
+      NEWS.text = egg ? t('newsHatch') : born ? t('newsAwake') : grew ? t('newsGrew', grew.name || t(`name_${grew.sp}`))
+        : young ? t(isEgg(young) ? 'newsEgg' : 'newsYoung', sp) : remind ? t('newsWaiting') : null;
+      NEWS.at = Date.now();
+    }
+    if (this.nursery) NEWS.text = null;
     const sum = reports.reduce((s, x) => s + x.n, 0);
     this.hud = this.wissen = new WissenHud(coll.wissen - sum);
     reports.forEach((x, i) => this.time.delayedCall(900 + i * 450, () =>
@@ -669,7 +690,7 @@ export class RefugeScene extends Phaser.Scene {
   // Schleusentüren (Andre): an jedem Übergang und an jedem Gehege-Tor zwei Hälften, die zur Seite in die Wand fahren,
   // wenn Ivy nahe kommt. Über den Übergängen ein Schild mit dem Ziel (wie im Zoo-Spiel).
   setupGates() {
-    const list = [...this.sec.doors.filter((d) => d.gate).map((d) => ({ ...d.gate, to: d.to })), ...(this.sec.gates || [])];
+    const list = [...this.sec.doors.filter((d) => d.gate).map((d) => ({ ...d.gate, to: d.to, lock: d.lock })), ...(this.sec.gates || [])];
     this.gates = list.map((G) => {
       const pt = (u, z) => { const w = G.plane === 'y' ? toW(u, G.at) : toW(G.at, u); return { x: w.x, y: w.y - z - (G.z0 || 0) }; };   // z0: Tor oben auf dem Sockel (Alk-Halle)
       const dv = G.plane === 'y' ? { x: 32, y: 16 } : { x: -32, y: 16 };
@@ -710,9 +731,18 @@ export class RefugeScene extends Phaser.Scene {
         f.lineStyle(5, 0x6e7f8a, 1).strokePoints([pt(G.u0, 0), pt(G.u0, G.h + 4), pt(G.u1, G.h + 4), pt(G.u1, 0)], false);
         f.lineStyle(3, 0x8fe3da, 1).lineBetween(pt(G.u0, G.h + 9).x, pt(G.u0, G.h + 9).y, pt(G.u1, G.h + 9).x, pt(G.u1, G.h + 9).y);
       }
-      if (G.to) { const top = pt(um, G.h + 26); this.sign(top.x, top.y, `${t('room_' + G.to)} ▸`); }
+      if (G.to) { const top = pt(um, G.h + 60); this.sign(top.x, top.y, `${t('room_' + G.to)} ▸`); }   // über dem Symbolschild (stil-tests/zuflucht-berg.cjs doorSign)
       const c = G.plane === 'y' ? { tx: um, ty: G.at } : { tx: G.at, ty: um };
-      return { ...G, L, R, mask: m, dv, c, open: 0, w: (G.u1 - G.u0) / 2 };
+      // verschlossen (Aufzuchtstation vor dem Freischalten): Vorhängeschloss in der Mitte
+      let lockG = null;
+      if (G.lock && this.locked(G.lock)) {
+        const p = pt(um, G.h * 0.5);
+        lockG = this.add.graphics().setDepth(depth + 2);
+        lockG.lineStyle(3, 0x2c3a44, 1).strokeCircle(p.x, p.y - 7, 5);
+        lockG.fillStyle(0xe8b84e, 1).fillRoundedRect(p.x - 7, p.y - 5, 14, 12, 2).lineStyle(1.5, 0x2c3a44, 1).strokeRoundedRect(p.x - 7, p.y - 5, 14, 12, 2);
+        lockG.fillStyle(0x2c3a44, 1).fillCircle(p.x, p.y, 1.8);
+      }
+      return { ...G, L, R, mask: m, dv, c, open: 0, w: (G.u1 - G.u0) / 2, lockG };
     });
   }
   // Die Pinnwand in der Höhle zeigt dasselbe wie die Tafel (Andre): oben der älteste offene Brief (3 Bewerber, Streifen in
@@ -789,7 +819,7 @@ export class RefugeScene extends Phaser.Scene {
       const dI = Math.hypot(tx - G.c.tx, ty - G.c.ty);
       const near = dI < 1.4 || (this.arr && this.arr.near(G.c))
         || this.workers.some((w) => w.img.visible && (() => { const q = toT(w.x, w.y); return Math.hypot(q.tx - G.c.tx, q.ty - G.c.ty) < 2.2; })());
-      const goal = near ? 1 : 0;
+      const goal = near && !(G.lock && this.locked(G.lock)) ? 1 : 0;
       if (G.open === goal) continue;
       if (G.open === 0 && goal === 1 && dI < 7) sfx('door');   // Ton beim Aufgehen, nicht beim Hindurchgehen
       G.open = goal > G.open ? Math.min(1, G.open + dt * 3.2) : Math.max(0, G.open - dt * 2.2);
@@ -978,20 +1008,22 @@ export class RefugeScene extends Phaser.Scene {
     const img = this.add.image(p.x, p.y, `${a.vk}-idle`, 0).setScale(CS / this.RES * a.size);
     return { ...a, S, x: p.x, y: p.y, img, mode: S.roost ? 'roost' : 'idle', t: rand(0.5, 4), frame: Math.random() * 48, walkAcc: 0,
       back: Math.random() < 0.3, mirror: Math.random() < 0.5, anim: S.roost ? 'sleep' : S.fly ? 'idleGround' : 'idle', hop: 0,
-      nameTag: this.friendTag(a.name, a.lv) };
+      nameTag: this.friendTag(a.name, a.lv, a.raised) };
   }
   // Namensschild eines Tiers: Name und daneben die Freundschaftsstufe als kleine Herzen (wie im Zoo: „Pip ♥♥“);
   // ab Stufe 4 (darf mit auf die Arche) golden
-  friendTag(name, lv = 0) {
+  // raised: Ziehkind aus der Aufzuchtstation, kleines Ei vor dem Namen (plan.md 7.0c)
+  friendTag(name, lv = 0, raised = false) {
     if (!name) return null;
-    if (!lv) return this.sign(0, 0, name, 'name');
+    if (!lv && !raised) return this.sign(0, 0, name, 'name');
     const font = { fontFamily: 'Bahnschrift, Barlow, Segoe UI, sans-serif', fontStyle: 'bold', resolution: 4 };
     const gold = lv >= FRIEND_ARK;
     const nm = this.add.text(0, 0, name, { ...font, fontSize: '9px', color: gold ? '#2C3A44' : '#FFF7EA', ...(gold ? {} : { stroke: '#2C3A44', strokeThickness: 2 }) }).setOrigin(0, 0.5);
     const hr = this.add.text(0, 0, friendHearts(lv), { ...font, fontSize: '8px', color: gold ? '#C0493A' : '#E9876D', ...(gold ? {} : { stroke: '#2C3A44', strokeThickness: 2 }) }).setOrigin(0, 0.5);
-    const gap = 2, w = nm.width + gap + hr.width;
-    nm.setX(-w / 2); hr.setX(-w / 2 + nm.width + gap);
+    const gap = 2, ew = raised ? 8 : 0, w = ew + nm.width + gap + hr.width;
+    nm.setX(-w / 2 + ew); hr.setX(-w / 2 + ew + nm.width + gap);
     const parts = [nm, hr];
+    if (raised) parts.push(this.add.graphics().fillStyle(0x2C3A44, 1).fillEllipse(-w / 2 + 2.5, 0.5, 7, 9).fillStyle(0xF2E8D2, 1).fillEllipse(-w / 2 + 2.5, 0.5, 5, 7));
     if (gold) parts.unshift(this.add.graphics().fillStyle(0xF2C14E, 0.95).fillRoundedRect(-w / 2 - 4, -7, w + 8, 14, 4));
     return this.add.container(0, 0, parts).setDepth(D.front + 9).setAlpha(gold ? 1 : 0.85);
   }
@@ -1175,6 +1207,8 @@ export class RefugeScene extends Phaser.Scene {
     this.updateNeeds(dt);
     this.updateGates(dt);
     if (this.aquarium) this.aquarium.update(dt);
+    if (this.nursery) this.nursery.update(dt, time);
+    if (NEWS.text) this.tellNews();
     if (this.sec.snowGuns) this.updateSnowGuns(dt);
     if (this.sec.chiller) this.updateChiller(dt);
     if (moved <= 0.05) {
@@ -1237,9 +1271,49 @@ export class RefugeScene extends Phaser.Scene {
     }
   }
 
+  // ---------- Verschlossene Tür (Aufzuchtstation, plan.md 7.0c) ----------
+  locked(kind) { return kind === 'nursery' && !nurseryOpen(); }
+  lockedNear() {
+    const { tx, ty } = toT(this.girl.x, this.girl.y);
+    return this.sec.doors.find((d) => d.lock && this.locked(d.lock) && Math.hypot(tx - (d.zone[0] + d.zone[2]) / 2, ty - (d.zone[1] + d.zone[3]) / 2) < 1.6) || null;
+  }
+  // Freischalten (Andre, 12. Dezember 2026): Tafel mit Bild, die den Raum kurz erklärt, „Freischalten · 60“ und „Später“;
+  // zu wenig Wissen: die Tafel kommt trotzdem, beim Freischalten nur ein Hinweis
+  unlockDoor() {
+    this.panelOpen = true; this.target = null; setAction(null);
+    const done = () => { if (this.keys) for (const k of Object.values(this.keys)) k.reset && k.reset(); this.time.delayedCall(150, () => { this.panelOpen = false; }); };
+    let first = null;
+    confirmBox({ title: t('nurseryUnlockTitle'), text: t('nurseryUnlockText', NURSERY_PRICE), yes: `${t('nurseryUnlockYes')} · ${NURSERY_PRICE}`, no: t('nurseryUnlockNo'), img: 'art/card-nursery.svg' }, () => {
+      if (coll.wissen < NURSERY_PRICE) this.noteToast(t('nurseryPoor', NURSERY_PRICE));
+      else if ((first = unlockNursery()) !== false) {
+        this.wissen.set(coll.wissen);
+        for (const G of this.gates) if (G.lockG) { G.lockG.destroy(); G.lockG = null; }
+        sfx('success_2', { group: 'success' });
+        this.noteToast(first && first.sp ? t(isEgg(first) ? 'nurseryFirstEgg' : 'nurseryFirstYoung', t(`name_${first.sp}`)) : t('nurseryOpened'), first && first.sp ? t('nurseryOpened') : '');
+      }
+      done();
+    }, done);
+  }
+  // Hildes Satz zur Station: sichtbar in der Nähe → Sprechblase; nach NEWS_WAIT ohne Treffen → Zettel
+  tellNews() {
+    if (this.panelOpen || this.phase !== 'play') return;
+    const k = this.workers && this.workers.find((w) => w.keeper && w.img.visible);
+    if (k && Math.hypot(k.x - this.girl.x, k.y - this.girl.y) < 260) { this.say(k, NEWS.text, 6000); NEWS.text = null; return; }
+    if (Date.now() - NEWS.at > NEWS_WAIT) { this.noteToast(NEWS.text, t('keeperName')); NEWS.text = null; }
+  }
+  // kurzer Zettel oben in der Mitte (wie eine Erkenntnis)
+  noteToast(text, small = '') {
+    const el = document.createElement('div');
+    el.className = 'insight';
+    el.innerHTML = `${small ? `<small>${small}</small>` : ''}<b>${text}</b>`;
+    document.getElementById('ui').append(el);
+    setTimeout(() => el.classList.add('out'), 3400);
+    setTimeout(() => el.remove(), 3900);
+  }
+
   checkDoors() {
     const { tx, ty } = toT(this.girl.x, this.girl.y);
-    const d = this.sec.doors.find((q) => tx >= q.zone[0] - 0.05 && tx <= q.zone[2] + 0.05 && ty >= q.zone[1] - 0.05 && ty <= q.zone[3] + 0.05);
+    const d = this.sec.doors.find((q) => !(q.lock && this.locked(q.lock)) && tx >= q.zone[0] - 0.05 && tx <= q.zone[2] + 0.05 && ty >= q.zone[1] - 0.05 && ty <= q.zone[3] + 0.05);
     if (!d) { this.armed = true; return; }
     if (!this.armed) return;
     this.leaving = true;
@@ -1260,6 +1334,8 @@ export class RefugeScene extends Phaser.Scene {
       let best = 56;
       for (const a of this.animals) if (a.need && a.pen.id === inPen.id) { const d = Math.hypot(a.x - g.x, (a.y - g.y) * 1.6); if (d < best) { best = d; near = { tag: 'need', a, label: `act_${a.need}`, icon: a.need === 'pet' ? 'heart' : a.need === 'play' ? 'ball' : 'food' }; } }
     }
+    if (!near && this.nursery) near = this.nursery.near();   // Junges in der Aufzuchtstation: pflegen
+    if (!near && this.lockedNear()) near = { tag: 'unlock', label: 'actUnlock', icon: 'lock' };   // verschlossene Tür (Aufzuchtstation)
     const plan = this.room.find((o) => o.tag === 'plan');
     if (near) { /* Wunsch geht vor */ } else
     if (plan) { const f = plan.foot, cx = (f[0] + f[2]) / 2, cy = (f[1] + f[3]) / 2; if (Math.hypot(tx - cx, ty - cy) < 2.4) near = { tag: 'plan', label: 'actPlan', icon: 'scanner' }; }
@@ -1281,6 +1357,8 @@ export class RefugeScene extends Phaser.Scene {
     this.actionQueued = false;
     if (near && go) {
       if (near.tag === 'need') this.doNeed(near.a);
+      else if (near.tag === 'young') this.nursery.open(near.o);
+      else if (near.tag === 'unlock') this.unlockDoor();
       else if (near.tag === 'holo') this.openHolo(near.sp);
       else this.useSpot(near);
     }
@@ -2209,10 +2287,24 @@ export class RefugeScene extends Phaser.Scene {
   openHolo(sp) {
     this.panelOpen = true; this.target = null;
     setAction(null); clearRadio();
-    openSpecies(sp, (letter) => {
+    openSpecies(sp, (letter, freed) => {
       this.panelOpen = false; this.markLetters(); this.syncNames();
+      if (freed) { this.showFreed(freed, letter); return; }
       if (letter) this.openPlan('board', null, t('newMail'));   // neuer Brief durch die Abgabe: gleich die Pinnwand (Andre)
     });
+  }
+  // Ziehkind ins Tal entlassen (plan.md 7.0c): aus dem Gehege weg, dann das Bild vom weiten Tal, in dem es aus dem Tor läuft
+  showFreed(a, letter) {
+    const art = this.registry.get('art'), v = a.variant && art.variants[a.sp] && art.variants[a.sp][a.variant];
+    for (const x of this.animals.filter((q) => q.id === a.id)) { x.img.destroy(); if (x.nameTag) x.nameTag.destroy(); if (x.fBar) x.fBar.destroy(); }
+    this.animals = this.animals.filter((q) => q.id !== a.id);
+    this.panelOpen = true;
+    this.scene.launch('valley', { arrivals: [{ id: a.id, sp: a.sp, vk: v ? a.sp + a.variant : a.sp, size: v ? v.size || 1 : 1 }], done: () => {
+      this.panelOpen = false;
+      this.noteToast(t('freedToast', a.name || t(`name_${a.sp}`)));
+      if (letter) this.openPlan('board', null, t('newMail'));
+    } });
+    this.scene.bringToTop('valley');
   }
   // Namen nach dem Benennen: Schilder über den Tieren neu
   syncNames() {
@@ -2221,7 +2313,7 @@ export class RefugeScene extends Phaser.Scene {
       if (n === a.name && lv === (a.lv || 0)) continue;
       if (a.nameTag) a.nameTag.destroy();
       if (a.fBar) { a.fBar.destroy(); a.fBar = null; }
-      a.name = n; a.lv = lv; a.nameTag = this.friendTag(n, lv);
+      a.name = n; a.lv = lv; a.nameTag = this.friendTag(n, lv, c && c.raised);
       if (a.nameTag) a.nameTag.setPosition(a.x, a.y);
     }
   }

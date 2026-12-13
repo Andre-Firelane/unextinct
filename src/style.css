@@ -263,6 +263,9 @@ body.touch .supply kbd, body.touch .route kbd { display: none; }
 /* Rückfrage (src/ui/confirm.js), sonst wie die Tafel „Lichtung geschafft“ */
 .confirm { z-index: 6; }
 .confirm p { margin: 8px 20px 22px; text-align: center; }
+.confirm .cimg { display: block; width: 320px; height: 150px; margin: 8px auto 0; border-radius: 10px; }
+.confirm.tall { width: 460px; height: 420px; }
+.confirm.tall p { font-size: 17px; margin: 10px 30px 18px; }
 .confirm .btns { display: flex; gap: 18px; }
 .confirm button { position: relative; }
 .confirm button.no { background: #E3D6BC; color: #2C3A44; }
@@ -727,6 +730,18 @@ body.touch .route .ref .go kbd { display: none; }
 body.touch .askname button kbd { display: none; }
 .askname .nmrow input { font: inherit; font-size: 16px; width: 150px; padding: 5px 8px; border: 3px solid #2C3A44; background: #FFF; transform: rotate(-1deg); }
 .askname .nmrow .nmok { background: #4FAE5E; color: #FFF7EA; }
+/* Aufzuchtstation (plan.md 7.0c): Pflege-Fenster mit 3 Pflegen (Symbol, Name, Preis in Wissen) */
+.askname.care p b { color: #2E7C74; }
+.askname.care .cares { gap: 8px; }
+.askname.care button.cb { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 82px; padding: 6px 4px 5px; background: #FFF; }
+.askname.care button.cb svg { width: 30px; height: 30px; display: block; }
+.askname.care button.cb b { font-size: 13px; white-space: nowrap; }
+.askname.care button.cb small { display: flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; color: #2C3A44; }
+.askname.care button.cb small svg { width: 16px; height: 16px; }
+.askname.care button.cb.did { background: #DCEFD9; opacity: .75; cursor: default; }
+.askname.care button.cb.did small { color: #2E7D3A; }
+.askname.care button.cb.off { opacity: .45; cursor: default; }
+.askname.care .cnote { margin-top: 9px; font-size: 13px; font-weight: 700; color: #6C7E88; white-space: nowrap; }
 /* Namen würfeln (wie im Zoo): kleiner heller Knopf mit Würfel zwischen Feld und OK */
 .ref .kg.nmrow button.dice, .askname .nmrow button.dice { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 2px 5px; background: #E3D6BC; color: #2C3A44; }
 .nmrow button.dice svg { width: 26px; height: 26px; display: block; }
@@ -834,6 +849,10 @@ body.cut .fullbtn, body.cut .bookbtn, body.cut .menubtn { display: none; }
 .news .cols i { height: 6px; background: #B9AE98; }
 .ref .choice.dup { position: relative; }
 .ref .choice .duptag { position: absolute; right: 8px; top: -8px; z-index: 3; padding: 1px 8px 2px; font-size: 13px; font-weight: 700; color: #FFF7EA; background: #4FAE5E; transform: rotate(2deg); }
+.ref .choice .duptag.valley { color: #4A3B28; background: #E9DFC8; }
+.acard.rest { opacity: .55; }
+.arr-foot .back:disabled { opacity: .45; cursor: default; }
+.acard .who.resting { background: #8A8F98; color: #FFF7EA; }
 .ref .choice.dup .kg button.give { background: #4FAE5E; color: #FFF7EA; box-shadow: 0 0 0 3px #FFF7EA, 0 0 0 5px #4FAE5E; animation: dupPulse 1.4s ease-in-out infinite; }
 @keyframes dupPulse { 50% { box-shadow: 0 0 0 3px #FFF7EA, 0 0 0 8px rgba(79, 174, 94, 0.35); } }
 
@@ -1008,3 +1027,4 @@ body.touch .fishtoast { bottom: 80px; transform-origin: 50% 100%; }
 #testpanel tr.grp td { font-weight: 800; padding-top: 12px; border-bottom: 2px solid #9AA; }
 #testpanel input:not([type=checkbox]) { width: 150px; font: inherit; padding: 3px 5px; }
 #testpanel input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
+.acard .nm .egm { display: inline-block; margin-right: 3px; vertical-align: -1px; font-style: normal; }

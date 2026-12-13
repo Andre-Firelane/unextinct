@@ -10,7 +10,7 @@ import { ICONS } from './icons.js';
 import { sfx, ANIMAL_SOUND, CALL_DETUNE } from '../sound.js';
 
 const TABS = ['species', 'calls', 'endlings', 'fish'];
-const BLOCKERS = '.route, .biomes, .supply, .ref, .news, .confirm, .gmenu, #menu:not(.gone), #loading:not(.gone)';
+const BLOCKERS = '.askname, .route, .biomes, .supply, .ref, .news, .confirm, .gmenu, #menu:not(.gone), #loading:not(.gone)';
 const BOOK_ICON = `<svg viewBox="0 0 40 40" width="34" height="34">
   <path d="M7 9 C13 6 17 7 20 10 C23 7 27 6 33 9 L33 32 C27 29 23 30 20 33 C17 30 13 29 7 32 Z" fill="#2E7C74"/>
   <path d="M9 10 C14 8 17 9 19 11 L19 30 C17 28 14 27 9 29 Z M21 11 C23 9 26 8 31 10 L31 29 C26 27 23 28 21 30 Z" fill="#FFF7EA"/>
@@ -40,7 +40,7 @@ export function setupBook() {
   btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
   document.getElementById('ui').append(btn);
   window.addEventListener('keydown', (e) => {
-    if (el || e.code !== 'KeyI' || e.repeat) return;
+    if (el || e.code !== 'KeyI' || e.repeat || /INPUT|TEXTAREA/.test(e.target?.tagName || '')) return;   // beim Tippen eines Namens nicht
     if (document.querySelector(BLOCKERS)) return;
     e.stopPropagation(); e.preventDefault();
     openBook();
@@ -135,7 +135,7 @@ function speciesCard(sp) {
     ? `<button class="bk-play" data-call="${sp}">▶ ${t('bookListen')}</button>` : `<span class="bk-none">${t('bookNoCall')}</span>`;
   const named = namedOf(sp);
   return `<div class="bk-card${n === of ? ' done' : ''}${fresh ? ' new' : ''}">${fresh}
-    <div class="bk-head"><img class="bk-pic" src="art/icon-${sp}.svg" alt=""><div><b>${name(sp)}</b><small>${t(`biome_${SPECIES_BIOME[sp] || 'islands'}`)} · ${t('bookSaved', total(sp))}</small></div>
+    <div class="bk-head"><img class="bk-pic" src="art/icon-${sp}.svg" alt=""><div><b>${name(sp)}</b><small>${t(`biome_${SPECIES_BIOME[sp] || 'islands'}`)} · ${t('bookSaved', total(sp))}${(coll.bornFree || {})[sp] ? ` · ${t('bookBornFree', coll.bornFree[sp])}` : ''}</small></div>
       <span class="bk-prog">${n}/${of}</span></div>
     <span class="bk-bar"><i style="width:${Math.round((100 * n) / of)}%"></i></span>
     <div class="bk-row"><span class="bk-lbl">${t('bookVariants')}</span><span class="bk-vars">${vars}</span></div>

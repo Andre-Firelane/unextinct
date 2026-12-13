@@ -38,7 +38,7 @@ function build(list = ZB.sections()) {
         const X = x + dx, Y = y - dy; if (inPoly(big(q), (X / 32 + Y / 16) / 2, (Y / 16 - X / 32) / 2)) return true; } return false; });
     };
     const penSort = (o) => (o.cond && o.cond.pen && !o.decal ? pens.find((q) => q.id === o.cond.pen) : null) || penOf(o) || overPen(o);
-    const groundCond = (o) => o.decal && o.cond && o.cond.pen;   // Boden, der erst mit dem Ausbau kommt: eigenes flaches Bild
+    const groundCond = (o) => o.decal && o.cond && (o.cond.pen || o.cond.nl !== undefined);   // Boden, der erst mit dem Ausbau kommt: eigenes flaches Bild
     const room = s.room || [];
     // Hintergrund: flache Dinge aus dem Innenraum und Pflanzen hinter dem Glas, die in keinem Gehege stehen
     const flat = [...room.filter((o) => o.decal && !groundCond(o)), ...(s.jungle || []).filter((o) => !groundCond(o) && !penSort(o))].sort((a, b) => a.y - b.y);
@@ -61,7 +61,7 @@ function build(list = ZB.sections()) {
     for (const o of room) if (!o.decal) add(o, 'room');
     out[s.id] = {
       layers, sprites, sky: s.sky, walk: s.walk, doors: s.doors, gates: s.gates || [], names: s.names || [], spots: s.spots || [], workers: s.workers || [], study: s.study || [], start: s.start, pad: s.pad || null, bounds: s.bounds || null,
-      ...(s.side ? { side: s.side } : {}), ...(s.hatch ? { hatch: s.hatch } : {}), ...(s.hole ? { hole: s.hole } : {}), ...(s.core ? { core: s.core } : {}), ...(s.tank ? { tank: s.tank } : {}), ...(s.heights ? { heights: s.heights } : {}), ...(s.film ? { film: s.film } : {}), ...(s.chiller ? { chiller: s.chiller } : {}), ...(s.snowGuns ? { snowGuns: s.snowGuns, snowArea: s.snowArea, snowSkip: s.snowSkip } : {}),
+      ...(s.side ? { side: s.side } : {}), ...(s.hatch ? { hatch: s.hatch } : {}), ...(s.hole ? { hole: s.hole } : {}), ...(s.core ? { core: s.core } : {}), ...(s.tank ? { tank: s.tank } : {}), ...(s.heights ? { heights: s.heights } : {}), ...(s.film ? { film: s.film } : {}), ...(s.chiller ? { chiller: s.chiller } : {}), ...(s.nursery ? { nursery: s.nursery } : {}), ...(s.snowGuns ? { snowGuns: s.snowGuns, snowArea: s.snowArea, snowSkip: s.snowSkip } : {}),
       pens: pens.map((q) => ({ id: q.id, sp: q.sp, poly: q.poly.map((p) => p.map(round)), layer: q.layer || 0, ...(q.polys ? { polys: q.polys.map((pl) => pl.map((p) => p.map(round))) } : {}),
         ...(q.water ? { water: q.water } : {}), ...(q.nest ? { nest: q.nest } : {}), ...(q.hole ? { hole: q.hole } : {}), ...(q.roosts ? { roosts: q.roosts.map((p) => p.map(round)) } : {}), ...(q.perches ? { perches: q.perches } : {}),
         ...(q.room ? { room: true } : {}), ...(q.gap ? { gap: q.gap } : {}), ...(q.hall ? { hall: q.hall } : {}) })),

@@ -145,6 +145,8 @@ export const ICONS = {
   dice: `<svg viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" fill="#FFF7EA" stroke="#2C3A44" stroke-width="3" transform="rotate(-8 20 20)"/>`
     + [[14, 14], [26, 14], [20, 20], [14, 26], [26, 26]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#2C3A44" transform="rotate(-8 20 20)"/>`).join('') + '</svg>',
   heart: `<svg viewBox="0 0 40 40"><circle cx="14" cy="15" r="8" fill="#E9876D"/><circle cx="26" cy="15" r="8" fill="#E9876D"/><path d="M6.5 18 L33.5 18 L20 33 Z" fill="#E9876D"/><circle cx="12" cy="13" r="2.6" fill="#F7B9A6"/></svg>`,
+  eggMark: '<svg viewBox="0 0 12 14" width="10" height="12"><path d="M6 1 C9.5 1 11 7 11 9 C11 11.8 8.8 13 6 13 C3.2 13 1 11.8 1 9 C1 7 2.5 1 6 1 Z" fill="#F2E8D2" stroke="#2C3A44" stroke-width="1.2"/></svg>',
+  egg: `<svg viewBox="0 0 40 40"><ellipse cx="20" cy="34" rx="13" ry="3.5" fill="#C9A85A"/><path d="M20 5 C29 5 32 20 32 25 C32 32 27 36 20 36 C13 36 8 32 8 25 C8 20 11 5 20 5 Z" fill="#F2E8D2"/><path d="M9 26 C12 33 28 33 31 26 C30 32 26 36 20 36 C14 36 10 32 9 26 Z" fill="#D8CCB2"/><ellipse cx="15" cy="14" rx="3" ry="4.5" fill="#FFFFFF" opacity="0.7"/></svg>`,
   ball: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#4A90C8"/><rect x="7" y="17" width="26" height="5" fill="#FFF7EA"/><circle cx="20" cy="19.5" r="4" fill="#E8B84E"/></svg>`,
   lock: `<svg viewBox="0 0 20 20" width="18" height="18"><path d="M6 9 L6 6 A4 4 0 0 1 14 6 L14 9" fill="none" stroke="#2C3A44" stroke-width="2"/><rect x="4" y="9" width="12" height="9" fill="#2C3A44"/></svg>`,
 };

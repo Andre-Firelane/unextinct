@@ -11,7 +11,7 @@ import { t, LANG } from '../text.js';
 import { ICONS } from './icons.js';
 import { confirmBox } from './confirm.js';
 import { coll, ensureVariants, POINTS, FAME, crewBoni, speciesValue, traitValue, byId, rById, usedPoints, ownerOf, fits,
-  assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint, friendLevel, friendHearts, friendNext, FRIEND_ARK } from '../collection.js';
+  assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint, resting, friendLevel, friendHearts, friendNext, FRIEND_ARK, releaseAnimal } from '../collection.js';
 import { tankSize } from '../expedition.js';
 import { lookIndex, R_LOOKS } from '../looks.js';
 
@@ -48,12 +48,13 @@ function cardHtml(a, better = false, ark = false, drag = false) {
     : `<span class="sb"><b>${t(`sb_${a.sp}`)}</b> ${t(`sbText_${a.sp}`, sv)}${ark && (a.sp === 'tortoise' || sv.dice) ? `<em class="later">${t('nextRunOnly')}</em>` : ''}</span>`;
   // Stufe 1–3 als Punkte vor dem Namen (Stufe 3 lila wie episch)
   const traits = a.traits.map((tr) => `<li class="lv${tr.lv}"><span class="lvd" title="${t('trLv', tr.lv)}">${dots(tr.lv, 3)}</span><b>${t(`tr_${tr.id}`)}</b> ${t(`trText_${tr.id}`, traitValue(tr))}</li>`).join('');
-  return `<div class="acard t-${a.tier}${owner ? ' in' : ''}"${drag ? ` data-drag="a:${a.id}"` : ''}>
+  const rest = resting(a);
+  return `<div class="acard t-${a.tier}${owner ? ' in' : ''}${rest ? ' rest' : ''}"${drag ? ` data-drag="a:${a.id}"` : ''}>
     ${isEndling(a) ? '' : `<span class="cost">${dots(POINTS[a.tier], POINTS[a.tier])}</span>`}
     ${better ? `<span class="better" title="${t('betterTip')}">▲ ${t('better')}</span>` : ''}
-    ${owner ? `<span class="who">${t('withR', short(owner))}</span>` : ark && coll.arrivals.includes(a.id) ? `<span class="who fresh">${t('freshTag')}</span>` : ''}
+    ${rest ? `<span class="who resting">${t('restTag', rest)}</span>` : owner ? `<span class="who">${t('withR', short(owner))}${a.trips ? ` · ${t('lastTrip')}` : ''}</span>` : ark && coll.arrivals.includes(a.id) ? `<span class="who fresh">${t('freshTag')}</span>` : ''}
     <span class="pic"><img src="${iconSrc(a)}" alt="" draggable="false">${a.tier !== 'normal' ? '<i class="star">★</i>' : ''}</span>
-    <span class="nm">${a.name ? `${esc(a.name)} <i class="fh${friendLevel(a) >= FRIEND_ARK ? ' gold' : ''}" title="${t('friendUp', esc(a.name), friendLevel(a))}">${friendHearts(friendLevel(a))}</i> <small>· ${animalName(a)}</small>` : animalName(a)}</span>
+    <span class="nm">${a.raised ? `<i class="egm" title="${t('raisedTip')}">${ICONS.eggMark}</i>` : ''}${a.name ? `${esc(a.name)} <i class="fh${friendLevel(a) >= FRIEND_ARK ? ' gold' : ''}" title="${t('friendUp', esc(a.name), friendLevel(a))}">${friendHearts(friendLevel(a))}</i> <small>· ${animalName(a)}</small>` : animalName(a)}</span>
     ${a.tier !== 'normal' ? `<span class="tier">${t(a.tier === 'epic' ? 'tierEpic' : 'tierRare')}</span>` : ''}
     ${sb}
     ${traits ? `<ul class="tr">${traits}</ul>` : ''}
@@ -248,7 +249,7 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
     if (kind(drag) === 'a') {
       const a = byId(+val(drag));
       if (!a) return false;
-      if (kind(drop) === 'r') { const f = fits(rById(val(drop)), a); return f === 'ok' ? 'ok' : f === 'field' ? 'noField' : 'noPoints'; }
+      if (kind(drop) === 'r') { const f = fits(rById(val(drop)), a); return f === 'ok' ? 'ok' : f === 'field' ? 'noField' : f === 'rest' ? 'noRest' : 'noPoints'; }
       if (drop === 'grid') return 'ok';
       return false;
     }
@@ -403,24 +404,29 @@ export function openArrivals(onDone) {
   const home = new Map(list.map((a) => [a.id, randomPlace()]));   // wohin es käme, steht gleich unter dem Knopf
   const dup = new Set(dupHint());   // einmalig „Doppelte abgeben“ (plan.md 8c.1): diese Karten sind markiert
   const { el, fit, off } = frame('arrive');
+  // Zieht ins Tal (Andre, 12. Dezember 2026): ein neues Tier, das im Gehege seiner Art keinen Platz hätte (gerechnet ohne die,
+  // die man schon abgibt). Der Knopf unten gibt nur die gewöhnlichen davon ab: am Anfang füllt man die Gehege, danach gehen
+  // die Doppelten weg.
+  const valley = () => list.filter((a) => !give.has(a.id) && !isEndling(a) && !a.egg && !shownOf(a.sp, give).some((x) => x.id === a.id));
   const render = () => {
     const sc = el.querySelector('.sc'), top = sc ? sc.scrollTop : 0;
     const plus = list.filter((a) => give.has(a.id)).reduce((s, a) => s + FAME[a.tier], 0);
+    const out = new Set(valley().map((a) => a.id)), outNormal = valley().filter((a) => a.tier === 'normal').length;
     el.innerHTML = `<div class="route-in ref">
       <h1 class="ref-h">${t('arrTitle')}</h1><p class="line">${t(dup.size ? 'dupLine' : 'arrLine')}</p>
       <div class="arr-why"><span><i class="ico">${ICONS.wissen}</i>${t('whyKeep')}</span><span><i class="ico">${ICONS.pin}</i>${t('whyGive')}</span></div>
-      <div class="ref-grid fill sc">${list.map((a) => `<div class="choice${give.has(a.id) ? ' out' : ''}${dup.has(a.id) && !give.has(a.id) ? ' dup' : ''}">${dup.has(a.id) ? `<span class="duptag">${t('dupTag')}</span>` : ''}${cardHtml(a, best.has(a.id))}
+      <div class="ref-grid fill sc">${list.map((a) => `<div class="choice${give.has(a.id) ? ' out' : ''}${dup.has(a.id) && !give.has(a.id) ? ' dup' : ''}">${dup.has(a.id) ? `<span class="duptag">${t('dupTag')}</span>` : out.has(a.id) ? `<span class="duptag valley">${t('toValley')}</span>` : ''}${cardHtml(a, best.has(a.id))}
         ${isEndling(a) ? `<div class="kg"><button class="on">${t('endlingStays')}</button></div>` : `<div class="kg"><button class="${give.has(a.id) ? '' : 'on'}" data-k="${a.id}">${t('keep')}</button><button class="${give.has(a.id) ? 'on give' : 'give'}" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button></div>`}
         ${give.has(a.id) ? `<small class="home">${t('newHome', t(`place_${home.get(a.id)}`))}</small>` : ''}</div>`).join('')}</div>
       <div class="arr-foot">${fameHtml(plus)}
-        <button class="back" data-all="give">${t('giveNormals')}</button><button class="back" data-all="keep">${t('keepAll')}</button>
+        <button class="back" data-all="give"${outNormal ? '' : ' disabled'}>${t('giveNormals', outNormal)}</button><button class="back" data-all="keep">${t('keepAll')}</button>
         <button class="go">${t('arrDone')}<kbd>↵</kbd></button></div></div>
       <div class="ref-toast"></div>`;
     el.querySelector('.sc').scrollTop = top;
     el.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => { give.delete(+b.dataset.k); render(); }));
     el.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => { give.add(+b.dataset.g); render(); }));
     el.querySelectorAll('[data-all]').forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.all === 'keep') give.clear(); else list.forEach((a) => { if (a.tier === 'normal' && !isEndling(a)) give.add(a.id); });
+      if (b.dataset.all === 'keep') give.clear(); else valley().forEach((a) => { if (a.tier === 'normal') give.add(a.id); });
       render();
     }));
     el.querySelector('.go').addEventListener('click', done);
@@ -453,7 +459,7 @@ export function openSpecies(sp, onBack) {
   // Benennen: nur ein Tier je Art (Andre); ist eins benannt, haben die anderen keinen Knopf dafür
   const nameRow = (a, named) => editing === a.id
     ? `<div class="kg nmrow"><input class="nmin" maxlength="${NAME_MAX}" value="${esc(a.name || randomName(a.sp))}" placeholder="${t('namePh')}" spellcheck="false"><button class="dice" title="${t('nameDice')}" aria-label="${t('nameDice')}">${ICONS.dice}</button><button class="nmok">${t('nameOk')}</button></div>`
-    : `${a.name ? `<div class="fnext">${friendNext(a) === null ? t('friendMax') : t('friendNext', friendNext(a))}</div>` : ''}<div class="kg">${!named || named === a ? `<button class="nmb" data-n="${a.id}">${t(a.name ? 'rename' : 'nameIt')}</button>` : ''}${isEndling(a) ? '' : `<button class="give" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button>`}</div>`;
+    : `${a.name ? `<div class="fnext">${friendNext(a) === null ? t('friendMax') : t('friendNext', friendNext(a))}</div>` : ''}<div class="kg">${!named || named === a ? `<button class="nmb" data-n="${a.id}">${t(a.name ? 'rename' : 'nameIt')}</button>` : ''}${a.raised ? `<button class="free" data-f="${a.id}">${t('freeIt')}</button>` : ''}${isEndling(a) ? '' : `<button class="give" data-g="${a.id}">${t('giveN', FAME[a.tier])}</button>`}</div>`;
   const render = () => {
     const shown = new Set(shownOf(sp).map((a) => a.id)), named = namedOf(sp);
     const all = sorted(coll.animals.filter((a) => a.sp === sp)), list = [...all.filter((a) => shown.has(a.id)), ...all.filter((a) => !shown.has(a.id))];   // erst die im Gehege
@@ -464,6 +470,7 @@ export function openSpecies(sp, onBack) {
       <div class="arr-foot">${fameHtml(0)}<button class="back">${t('back')}<kbd>Esc</kbd></button></div></div>
       <div class="ref-toast"></div>`;
     el.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => ask(byId(+b.dataset.g))));
+    el.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => askFree(byId(+b.dataset.f))));
     el.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => { editing = +b.dataset.n; render(); }));
     const inp = el.querySelector('.nmin');
     if (inp) {
@@ -501,10 +508,19 @@ export function openSpecies(sp, onBack) {
     // benannte Tiere immer mit Rückfrage (Andre: schon aus Versehen abgegeben)
     else { asking = true; confirmBox({ title: t('giveAsk'), text: a.name ? t('giveAskNamed', esc(a.name), FAME[a.tier]) : t('giveAskText', animalName(a), FAME[a.tier]), yes: t('giveYes'), no: t('giveNo') }, doIt, () => { asking = false; }); }
   };
+  // Ziehkind ins Tal entlassen: Rückfrage, dann geht die Tafel zu und das Bild vom Tal zeigt, wie es hinausläuft
+  let freed = null;
+  const askFree = (a) => {
+    if (!a) return;
+    asking = true;
+    confirmBox({ title: t('freeAsk'), text: t('freeAskText', esc(a.name || animalName(a))), yes: t('freeYes'), no: t('freeNo') }, () => {
+      asking = false; freed = releaseAnimal(a.id); if (freed) close();
+    }, () => { asking = false; });
+  };
   const close = (e) => {
     if (e && e.preventDefault) e.preventDefault();
     window.removeEventListener('keydown', onKey, true);
-    off(); el.remove(); onBack(letter);
+    off(); el.remove(); onBack(letter, freed);
   };
   const onKey = (e) => {
     if (asking || document.querySelector('.done.confirm') || e.target.classList.contains('nmin')) return;

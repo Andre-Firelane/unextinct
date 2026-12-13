@@ -10,7 +10,7 @@
 // Der Durchlauf ist nur im Speicher (src/expedition.js): Welche Tiere an Bord sind, sagt exp.saved.
 import Phaser from 'phaser';
 import { RefugeScene, D, CS, FPS, SPX, toW, toT, inPoly, rand } from './RefugeScene.js';
-import { exp, nextCost, minCost, startClearing, throwAmber, runOver, refreshBoni, CLUE_MAX } from '../expedition.js';
+import { exp, nextCost, minCost, startClearing, throwAmber, runOver, refreshBoni, CLUE_MAX, travelCost } from '../expedition.js';
 import { pickIsle } from '../maps.js';
 import { sfx } from '../sound.js';
 import { coll, rById, crewHint, passenger, friendLevel, isWinter } from '../collection.js';
@@ -126,6 +126,7 @@ export class ArkScene extends RefugeScene {
   // Prof. Noah: beim ersten Mal die Arche; reicht der Tank nicht für den nächsten Sprung, der Hinweis auf den Zeitkern
   hello() {
     if (exp.energy < minCost() && !runOver()) this.time.delayedCall(500, () => radio(t('arkLow')));
+    else if (this.first && travelCost() && tellOnce(`travel_${coll.biome}`)) this.time.delayedCall(700, () => radio(t('travelLess', travelCost())));
     else if (this.first && tellOnce('arkStart')) this.time.delayedCall(700, () => radio(t('arkStart')));
     else if (tellOnce('arkHello')) this.time.delayedCall(500, () => radio(t('arkHello')));
     else if (this.secId === 'deck' && crewHint() && tellOnce('arkCrew')) this.time.delayedCall(500, () => radio(t('arkCrew')));

@@ -77,10 +77,14 @@ export function startRun() {
   exp.boni = crewBoni();
   // Spur (plan.md 3b.5): Duftmarke vom letzten Durchlauf, Nachtflug III startet mit einem Hinweis
   exp.clues = Math.min(CLUE_MAX, exp.clues + takeWarmClues() + exp.boni.clueStart);
-  exp.energy = START_ENERGY + exp.boni.tank + coreBonus();   // Zeitkern aus Qs Werkstatt
+  exp.energy = Math.max(1, START_ENERGY + exp.boni.tank + coreBonus() - travelCost());   // Zeitkern aus Qs Werkstatt, minus Anreise
   run.rerolls = REROLLS + exp.boni.dice;
   run.maxRerolls = run.rerolls;
 }
+// Anreise (Andre, 12. Dezember 2026, plan.md 3b.15): die Reise in ein späteres Biom verbraucht mehr, man startet mit weniger
+// im Tank. Beim ersten Mal in einem Biom erklärt es Prof. Noah (ArkScene.hello, travel_<biom>). Nach Freischalt-Reihenfolge.
+export const TRAVEL = { islands: 0, iceage: 3, australia: 5, cretaceous: 8 };
+export const travelCost = () => TRAVEL[coll.biome] || 0;
 export const tankSize = (b = crewBoni()) => START_ENERGY + b.tank + coreBonus();   // + Zeitkern aus Qs Werkstatt
 
 // ?maps=grassland,river: nur diese Kartentypen anbieten (zum Testen)

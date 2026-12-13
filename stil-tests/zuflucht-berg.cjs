@@ -355,9 +355,11 @@ const hoehle = (draw = true) => {
     const tx = rnd() * (X - 1.4), ty = rnd() * (Y - 1.4), w = 0.8 + rnd() * 1.4, d = 0.6 + rnd() * 1.2;
     back += poly([P(tx + rnd() * 0.3, ty), P(tx + w, ty + rnd() * 0.3), P(tx + w - rnd() * 0.3, ty + d), P(tx, ty + d - rnd() * 0.3)], T.floorL);
   }
-  // Unterirdischer See hinten links
-  back += poly(isoCircle(3.2, 3.4, 2.9, 0, 36, 2.4), T.cut) + poly(isoCircle(3.2, 3.4, 2.6, -4, 36, 2.1), '#1F3A3C');
-  for (let k = 0; k < 5; k++) { const [x, y] = P(2 + rnd() * 2.6, 2.4 + rnd() * 2, -4); back += `<path d="M${x - 10} ${y} L${x + 10} ${y}" stroke="${C.screenD}" stroke-width="1.5" opacity="0.5"/>`; }
+  // Unterirdischer See hinten links, klein in der Ecke unter dem Wasserfall (Andre, 12. Dezember 2026: vorher so groß, dass
+  // die Tür zur Aufzuchtstation in eine Lücke links gequetscht war; jetzt steht sie an der Rückwand dahinter)
+  const LAKE = [1.5, 3.5, 1.25, 1.3];
+  back += poly(isoCircle(LAKE[0], LAKE[1], LAKE[2] + 0.25, 0, 32, LAKE[3] + 0.25), T.cut) + poly(isoCircle(LAKE[0], LAKE[1], LAKE[2], -4, 32, LAKE[3]), '#1F3A3C');
+  for (let k = 0; k < 3; k++) { const [x, y] = P(0.9 + rnd() * 1.2, 2.9 + rnd() * 1.2, -4); back += `<path d="M${x - 8} ${y} L${x + 8} ${y}" stroke="${C.screenD}" stroke-width="1.5" opacity="0.5"/>`; }
   // dünner Wasserfall aus einem Spalt in der linken Wand
   back += poly([atL(2.6, 0), atL(3.0, 0), atL(3.0, 150), atL(2.6, 150)], '#2E5F60') + poly([atL(2.72, 0), atL(2.86, 0), atL(2.86, 150), atL(2.72, 150)], C.screenD, ' opacity="0.6"');
 
@@ -388,7 +390,7 @@ const hoehle = (draw = true) => {
 
   // Leitungen und ein Lichtband
   back += line(atR(0.5, 160), atR(10.8, 168), C.steelD, 7) + line(atR(0.5, 158), atR(10.8, 166), C.steelL, 2);
-  back += line(atR(1, 30), atR(10.6, 30), C.screen, 2, ' opacity="0.7"');
+  back += line(atR(3.0, 30), atR(10.6, 30), C.screen, 2, ' opacity="0.7"');   // erst rechts der Tür zur Aufzuchtstation
 
   // Kommandostand: erhöhte Metallplattform, dahinter ein riesiger flacher Bildschirm auf zwei Füßen (Andre 11. Dezember 2026:
   // statt der runden Bildschirmwand; Plattform schmaler, damit Ivy näher an Prof. Noah und den Bildschirm kommt)
@@ -431,17 +433,17 @@ const hoehle = (draw = true) => {
       h += `</g>`; }
     S.putAbs(hx + 1.1, hy + 1.1, h, { foot: { c: [hx, hy], r: 1.2 }, tag: 'plan' }); }   // Holo-Globus = Expedition planen (Andre)
 
-  // Steg über den See mit Geländer
-  { let st = box(4.6, 2.2, 1.0, 3.6, 0, 6, C.steelL, C.steel, C.steelD);
-    st += line(P(5.6, 2.2, 6), P(5.6, 5.8, 6), C.screen, 1.5, ' opacity="0.6"');
-    for (let k = 0; k <= 3; k++) st += line(P(5.6, 2.2 + k * 1.2, 6), P(5.6, 2.2 + k * 1.2, 26), C.steelL, 2);
-    st += line(P(5.6, 2.2, 26), P(5.6, 5.8, 26), C.steelL, 2.4);
-    S.putAbs(5.6, 5.8, st, box2(4.6, 2.2, 5.6, 5.8)); }
   // Tür zur Alk-Halle (rechte Wand, wo früher das Regal stand, Andre 11. Dezember 2026): kaltes blaues Licht, bereift
   { const dr = [atR(14.5, 0), atR(16.7, 0), atR(16.7, 118), atR(16.2, 128), atR(15.0, 128), atR(14.5, 118)];   // so hoch, dass Erwachsene durchpassen (Andre)
     back += poly(dr, '#4F7E92') + poly([atR(14.8, 0), atR(16.4, 0), atR(16.4, 112), atR(14.8, 112)], '#CFE9F2');
     back += poly(dr, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
     back += poly([P(14.5, 0), P(16.7, 0), P(17.0, 2.6), P(14.9, 2.6)], '#BFE3EE', ' opacity="0.14"'); }
+  // Tür zur Aufzuchtstation (plan.md 7.0c, Andre 12. Dezember 2026): Rückwand hinter dem See, gleich an der Ecke,
+  // groß wie die Tür zur Alk-Halle, warmes Licht wie im Brutlabor; bis zum Freischalten verschlossen (Schloss zeichnet das Spiel)
+  { const dr = [atR(0.85, 0), atR(2.75, 0), atR(2.75, 108), atR(2.3, 118), atR(1.3, 118), atR(0.85, 108)];
+    back += poly(dr, C.warmD) + poly([atR(1.1, 0), atR(2.5, 0), atR(2.5, 104), atR(1.1, 104)], '#F4D9A0');
+    back += poly(dr, 'none', ` stroke="${C.steelL}" stroke-width="7" stroke-linejoin="round"`);
+    back += poly([P(0.9, 0), P(2.7, 0), P(3.0, 1.8), P(1.3, 1.8)], C.warm, ' opacity="0.12"'); }
   // Kisten neben der Tür
   S.putT(15.6, 4.2, `${shadow(16)}${box(-0.35, -0.35, 0.7, 0.7, 0, 22, C.steelL, C.steel, C.steelD)}${line(P(-0.35, 0.35, 11), P(0.35, 0.35, 11), C.ochre, 2)}`, false, box2(15.2, 3.8, 16.0, 4.6));
   S.putT(14.8, 4.8, `${shadow(12)}${box(-0.25, -0.25, 0.5, 0.5, 0, 16, C.steelL, C.steel, C.steelD)}`, false, box2(14.5, 4.5, 15.1, 5.1));
@@ -462,7 +464,7 @@ const hoehle = (draw = true) => {
   if (draw) finish('zuflucht-berg-hoehle' + (CAVE_SCREEN ? '-film' : ''), [c[0], c[1] - 70, 1280, 720], T.cut, back + S.svg() + roomCut(X, Y, WH, T), CAVE_SCREEN ? CAVE_SCREEN.label : 'Im Berg: die Höhle (Prof. Noah am Kommandostand)');
   // Spieldaten: Türen in der Wand (zone = Kacheln, in die man hineinläuft; spawn = wo man ankommt)
   return { id: 'cave', X, Y, sky: T.cut, bg: back, room: S.items(), front: roomCut(X, Y, WH, T),
-    walk: { rects: [[0.4, 0.4, X, Y]], holes: [{ e: [3.2, 3.4, 3.1, 2.6] }] },
+    walk: { rects: [[0.4, 0.4, X, Y]], holes: [{ e: [LAKE[0], LAKE[1], LAKE[2] + 0.2, LAKE[3] + 0.2] }] },
     // Namen über den Leuten, die man ansprechen kann (at: Fußpunkt in Kacheln, z: Höhe über dem Boden)
     // Prof. Noah ist vorerst nicht ansprechbar (Andre: keine Story-Dialoge), daher kein Namensschild; später spricht er Ivy von sich aus an
     // Stellen, an denen Ivy etwas tun kann (E): Pinnwand mit den Bewerbungen öffnet die Tafel „Bewerbungen“
@@ -470,7 +472,9 @@ const hoehle = (draw = true) => {
     doors: [{ id: 'ledge', to: 'ledge', zone: [0, 7.3, 0.6, 9.3], spawn: [1.3, 8.3], label: { at: [0, 8.3], z: 150 } },   // Höhlendurchgang: offen, ohne Tür
       { id: 'workshop', to: 'workshop', zone: [11.6, 0, 14.0, 0.6], spawn: [12.8, 1.3], gate: { plane: 'y', at: 0, u0: 11.7, u1: 13.9, h: 90, kind: 'metal' } },
       { id: 'observe', to: 'observe', zone: [0, 11.1, 0.6, 12.5], spawn: [1.3, 11.8], gate: { plane: 'x', at: 0, u0: 11.15, u1: 12.45, h: 78, kind: 'metal' } },
-      { id: 'aukhall', to: 'aukhall', zone: [14.8, 0, 16.4, 0.6], spawn: [15.6, 1.4], gate: { plane: 'y', at: 0, u0: 14.85, u1: 16.35, h: 110, kind: 'frost' } }],
+      { id: 'aukhall', to: 'aukhall', zone: [14.8, 0, 16.4, 0.6], spawn: [15.6, 1.4], gate: { plane: 'y', at: 0, u0: 14.85, u1: 16.35, h: 110, kind: 'frost' } },
+      // Aufzuchtstation: lock = erst nach dem Freischalten (60 Wissen, src/nursery.js)
+      { id: 'nursery', to: 'nursery', lock: 'nursery', zone: [1.1, 0, 2.5, 0.6], spawn: [1.8, 1.25], gate: { plane: 'y', at: 0, u0: 1.1, u1: 2.5, h: 104, kind: 'metal' } }],
     // Assistent (Andre): schreibt am Platz mit, prüft das Regal und die Kisten, Klemmbrett immer in der Hand ('carry' = Laufen mit Klemmbrett)
     // Prof. Noah: steht (14 hoch) auf dem Pult, daher 14/32 Kacheln nach hinten versetzt, damit er an derselben Stelle im Bild steht
     film: FS,   // Riesenbildschirm: Film darauf (src/film.js)
@@ -2037,7 +2041,43 @@ const raubtier = (V = 'A', draw = true) => {
     start: [6.2, -0.3], bounds: { x: P(-2, Y + 2)[0] - 100, y: P(-6, -14)[1] - 200, w: P(X + 2, -8)[0] - P(-2, Y + 2)[0] + 200, h: P(X + 2, Y + 2)[1] - P(-6, -14)[1] + 260 } };
 };
 
-module.exports = { caveScreen: (o) => { CAVE_SCREEN = o; filmClip = 0; hoehle(true); CAVE_SCREEN = null; }, sections: () => [hoehle(false), werkstatt(false), balkon(false), korridor(false), habitat(false), aquarium('C', false), schnee(false), raubtier('C', false), alkhalle(false)], P, person, profEZ, qType };
+// sections: zuletzt die Aufzuchtstation (plan.md 7.0c) aus stil-tests/aufzucht.cjs
+// Schilder über den Türen (Andre, 12. Dezember 2026: wie die Schneeflocke zum Schneegehege; man sieht, wohin es geht):
+// dunkle Tafel in der Wand über dem Tor mit einem Symbol je Ziel. Die Schrift „Raum ▸“ zeichnet das Spiel darüber.
+const SIGN_ICON = {
+  workshop: (c) => `<path d="M-9 9 L3 -3" stroke="${c}" stroke-width="4.4" stroke-linecap="round"/><path d="M2 -9 A6.5 6.5 0 1 0 9 -2 L5 -2 L2 -5 Z" fill="${c}"/>`,
+  observe: (c) => `<ellipse cx="0" cy="4" rx="5.5" ry="4.6" fill="${c}"/>` + [[-7.5, -2.5], [-3, -7], [3, -7], [7.5, -2.5]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.4" ry="3" fill="${c}"/>`).join(''),
+  valley: (c) => `<path d="M0 -10 L8 3 L3 3 L3 10 L-3 10 L-3 3 L-8 3 Z" fill="${c}"/>`,
+  nursery: (c) => `<path d="M0 -10 C7 -10 8 3 7 5 C5.5 9.5 -5.5 9.5 -7 5 C-8 3 -7 -10 0 -10 Z" fill="${c}"/><circle cx="-2.4" cy="-3" r="1.5" fill="#2C3A44" opacity="0.25"/>`,
+  snow: (c) => [0, 60, 120].map((a) => `<path d="M0 -10 L0 10 M-3 -7 L0 -4.5 L3 -7 M-3 7 L0 4.5 L3 7" transform="rotate(${a})" stroke="${c}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`).join(''),
+  aukhall: (c) => `<path d="M-9 4 L-4 -9 L1 -3 L4 -7 L9 4 Z" fill="${c}"/><path d="M-10 7 Q-5 4 0 7 T10 7" stroke="#9ED8F5" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  aquarium: (c) => `<path d="M-9 0 C-5 -7 4 -7 7 0 C4 7 -5 7 -9 0 Z M6 0 L11 -5 L11 5 Z" fill="${c}"/><circle cx="-4" cy="-1" r="1.3" fill="#2C3A44"/>`,
+  predators: (c) => [-5, 0, 5].map((x) => `<path d="M${x + 3} -9 Q${x} 0 ${x - 3} 9" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join(''),
+  ledge: (c) => `<ellipse cx="0" cy="-3" rx="10" ry="5.5" fill="${c}"/><path d="M-5 2 L-3 6 M5 2 L3 6" stroke="${c}" stroke-width="1.4"/><rect x="-4.5" y="5.5" width="9" height="4" rx="1" fill="${c}"/>`,
+  cave: (c) => `<circle r="9.5" fill="none" stroke="${c}" stroke-width="1.8"/><ellipse rx="4" ry="9.5" fill="none" stroke="${c}" stroke-width="1.3"/><path d="M-9.5 0 L9.5 0 M-8 -5 L8 -5 M-8 5 L8 5" stroke="${c}" stroke-width="1.3"/>`,
+};
+const SIGN_TINT = { nursery: '#F4D9A0', snow: '#9ED8F5', aukhall: '#9ED8F5', workshop: C.ochre, predators: C.coral, valley: C.leafL, observe: C.leafL };
+// Tafel in der Wandebene: plane 'x' (Wand bei x = at, u = ty) oder 'y' (Wand bei y = at, u = tx); um Mitte, z unten
+function doorSign(plane, at, um, z, to) {
+  const ic = SIGN_ICON[to];
+  if (!ic) return '';
+  const [cx, cy] = plane === 'y' ? P(um, at, z + 15) : P(at, um, z + 15);
+  const m = plane === 'y' ? '0.894 0.447' : '0.894 -0.447';   // Leserichtung in der Wand
+  return `<g transform="matrix(${m} 0 1 ${cx.toFixed(1)} ${cy.toFixed(1)})"><rect x="-17" y="-15" width="34" height="30" rx="3" fill="#2C3A44"/>`
+    + `<rect x="-17" y="-15" width="34" height="4" rx="2" fill="${SIGN_TINT[to] || C.screen}"/><g transform="translate(0 2)">${ic('#FFF7EA')}</g></g>`;
+}
+function signDoors(list) {
+  for (const s of list) for (const d of s.doors || []) {
+    const G = d.gate;
+    if (G) { const svg = doorSign(G.plane, G.at, (G.u0 + G.u1) / 2, G.h + 8, d.to); if (G.front) s.front = (s.front || '') + svg; else s.bg += svg; }
+    else if (d.label && d.label.at[0] === 0) { s.bg += doorSign('x', 0, d.label.at[1], d.label.z + 4, d.to); d.label = { ...d.label, z: d.label.z + 44 }; }
+  }
+  return list;
+}
+module.exports = { caveScreen: (o) => { CAVE_SCREEN = o; filmClip = 0; hoehle(true); CAVE_SCREEN = null; }, sections: () => signDoors([hoehle(false), werkstatt(false), balkon(false), korridor(false), habitat(false), aquarium('C', false), schnee(false), raubtier('C', false), alkhalle(false), require('./aufzucht.cjs').section()]), P, person, profEZ, qType,
+  // Bausteine für eigene Entwurfs-Skripte (z. B. stil-tests/aufzucht.cjs)
+  kit: { C, ROCK, P, poly, line, pts, box, isoCircle, strata, stalactites, stalagmite, roomShell, roomCut, scene, finish, holo, openShelf,
+    tree, broad, shrub, bigFern, bigPlant, mossPatch, warmRock, fig, SKIP, DECAL, box2, setSeed: (s) => { seed = s; } } };
 // node zuflucht-berg.cjs aquarium: nur die Aquarium-Entwürfe
 if (require.main === module && process.argv[2] === 'aquarium') { for (const v of ['A', 'B', 'C']) aquarium(v); console.log('ok'); }
 else if (require.main === module && process.argv[2] === 'schnee') { schnee(); console.log('ok'); }

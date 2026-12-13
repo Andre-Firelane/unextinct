@@ -4,6 +4,7 @@ import { edge } from '../view.js';
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { coll, INVENTIONS, inventionState, build, PENS, penShow, penLevel } from '../collection.js';
+import { nurseryOpen, PLACES } from '../nursery.js';
 
 export function openWorkshop(onBack) {
   const el = document.createElement('div');
@@ -18,11 +19,11 @@ export function openWorkshop(onBack) {
   let toastT = 0;
   const card = (v) => {
     const st = inventionState(v), name = t(`inv_${v.id}`);
-    const eff = v.tank ? t('invTank', v.tank) : v.companion ? t('invDog') : v.buddy ? t(`invEff_${v.id}`) : t('invSeat');
+    const eff = v.tank ? t('invTank', v.tank) : v.companion ? t('invDog') : v.buddy ? t(`invEff_${v.id}`) : v.nursery ? t('invNursery', PLACES[v.nursery]) : t('invSeat');
     const foot = st === 'built' ? `<span class="tag built">${t('invBuilt')}</span>`
       : st === 'locked' ? `<span class="tag">${t('invNeeds', t(`inv_${v.needs}`))}</span>`
         : `<button class="go small" data-b="${v.id}"${st === 'poor' ? ' disabled' : ''}>${t('invBuild')}</button>${st === 'poor' ? `<small>${t('invPoor')}</small>` : ''}`;
-    return `<div class="inv s-${st}"><span class="ico">${ICONS[v.tank ? 'energy' : v.companion || v.buddy === 'dog' ? 'dog' : v.buddy ? 'robo' : 'lift']}</span><b>${name}</b><span class="eff">${eff}</span>
+    return `<div class="inv s-${st}"><span class="ico">${ICONS[v.tank ? 'energy' : v.companion || v.buddy === 'dog' ? 'dog' : v.buddy ? 'robo' : v.nursery ? 'egg' : 'lift']}</span><b>${name}</b><span class="eff">${eff}</span>
       <span class="price">${ICONS.wissen}<b>${v.price}</b></span><div class="ifoot">${foot}</div></div>`;
   };
   // Gehege-Ausbau: je Gehege mit geretteten Tieren eine Karte mit der nächsten Stufe
@@ -39,7 +40,8 @@ export function openWorkshop(onBack) {
     // Gebautes verschwindet ganz (Andre, 9. Dezember 2026), auch voll ausgebaute Gehege
     const pens = Object.keys(PENS).filter((pen) => INVENTIONS.some((v) => v.pen === pen && v.lv === penLevel(pen) + 1) && PENS[pen].some((sp) => coll.animals.some((a) => a.sp === sp)));   // ohne Endling-Gehege (nichts auszubauen)
     // Begleiter-Stufen: nur die nächste (Hund erst, wenn er gebaut ist)
-    const invs = INVENTIONS.filter((v) => !v.pen && !coll.built.includes(v.id) && (!v.buddy || !v.needs || coll.built.includes(v.needs)));
+    const invs = INVENTIONS.filter((v) => !v.pen && !coll.built.includes(v.id) && (!v.buddy || !v.needs || coll.built.includes(v.needs))
+      && (!v.nursery || (nurseryOpen() && (!v.needs || coll.built.includes(v.needs)))));   // Aufzuchtstation: erst wenn offen, nur die nächste Stufe
     el.innerHTML = `<div class="route-in ref">
       <h1 class="ref-h">${t('qTitle')}</h1><p class="line">${t('qLine')}</p>
       ${invs.length ? `<div class="invs">${invs.map(card).join('')}</div>` : ''}

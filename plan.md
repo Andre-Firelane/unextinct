@@ -377,6 +377,20 @@ Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Ber
 
 ---
 
+### 3b.14 Pause für die Tiere und Abgeben, was ins Tal zieht (eingebaut 12. Dezember 2026, Andre: zum Testen)
+
+Problem: Nach 3–4 Durchläufen hat man 2–3 epische Tiere, mehr braucht man für die wenigen Plätze nicht, und die Jagd nach besseren Tieren ist vorbei.
+
+- **Pause statt Ruhestand (zum Testen):** Ein Tier fährt höchstens 2 Durchläufe hintereinander mit, danach ruht es 2 Durchläufe in der Zuflucht. Es wird bei der Rückkehr automatisch vom Forscher genommen; die Karte ist blass und zeigt „Ruht · noch N Durchläufe“. Während der 2. Fahrt zeigt der Forscher-Stempel „danach Pause“. Wer einen Durchlauf aussetzt, fängt wieder bei 0 an. So braucht man etwa doppelt so viele gute Tiere wie Plätze. Gilt für alle Tiere, auch benannte; der Freund als Passagier (Stufe 4) ist nicht betroffen. Zahlen: TRIPS_MAX / REST_RUNS in src/collection.js.
+- **Verworfen fürs Erste:** Echter Ruhestand ins große Tal (mit Erbe/Jungtier, benannte Tiere als Mentoren). Kommt wieder auf den Tisch, falls die Pause nicht reicht.
+- **Abgeben, was ins Tal zieht:** Der Knopf bei der Rückkehr gibt nicht mehr alle gewöhnlichen ab, sondern nur die gewöhnlichen, die im Gehege ihrer Art keinen Platz mehr hätten (Gehege zeigt 4/6/8, große Eiszeit-Tiere 2/3/4). Am Anfang füllt man so die Gehege, danach gehen die Doppelten weg. Solche Karten tragen den Zettel „Zieht ins Tal“ (auch seltene, die gibt der Knopf aber nicht ab).
+
+### 3b.15 Anreise: weniger im Tank in späteren Biomen (eingebaut 12. Dezember 2026, Andre)
+
+Wer in die Eiszeit kommt, ist schon viel besser ausgestattet. Darum startet der Durchlauf mit weniger Zeitenergie im Tank, weil die Reise dorthin mehr verbraucht hat. Nach Freischalt-Reihenfolge, nicht nach Jahreszahl (der Beutelwolf 1936 passt sonst nicht): Inseln 0, Eiszeit −3, Australien −5, Kreidezeit −8 (Schätzwerte, `TRAVEL` in src/expedition.js). Die Tankgröße selbst bleibt gleich. Beim ersten Durchlauf in einem neuen Biom sagt Prof. Noah an der Arche einen Satz dazu („Die Reise so weit zurück hat mehr Zeitenergie gekostet, Ivy. Wir starten mit 3 weniger im Tank.“), danach nie wieder.
+
+Damit sich die teurere Anreise trotzdem lohnt, kommen später Events und Aufträge, die gezielt Tiere aus bestimmten Biomen verlangen (Andre, 12. Dezember 2026). Bis dahin ziehen nur die neuen Arten.
+
 ## 4. Die Expedition (Roguelite)
 
 ### 4.1 Ablauf eines Durchlaufs
@@ -497,7 +511,7 @@ Jeder Hinweis bekommt einen kurzen, besonderen Moment (etwa 4 Sekunden, ohne Ges
 | Biom | Endling | Hinweise vorher | Phase 1 | Phase 2 | Phase 3 |
 |---|---|---|---|---|---|
 | Inseln | **Elefantenvogel** (3 m groß, erster Endling) | riesiger Fußabdruck, Federn, Stück Eierschale, tiefes Dröhnen | Folgen: Kopf über dem Hochgras, nur beim Schrei herankommen | Ei zurück ins Nest bringen | Nacht, Leise-Sohlen: anschleichen, er findet Ivy am Geruch |
-| Eiszeit | **das letzte Mammut** (Wrangelinsel, Vorschlag 6d.7) | Stoßzahn-Kratzer an Bäumen, Haarbüschel, Trompeten | Folgen zu den Orten der alten Herde | Trompeten, Ivy antwortet mit dem Rekorder | bleibt draußen, gibt Ivy etwas mit |
+| Eiszeit | **die letzte Höhlenbärin** (entschieden 13. Dezember 2026, 6d.7) | Kratzspuren an der Felswand, Bärenhaar, Höhlenmalerei mit Bär | Eingang: ihr folgen, das Brummen hallt aus dem richtigen Gang | Gänge: das wache Junge zur Mutter zurückbringen | Schlafkammer (Koloss-Pose): anschleichen, sie vertraut Ivy das Junge an |
 | Australien | offen (Beutelwolf Benjamin vorerst nicht) | | | | |
 | Kreidezeit | **Dino-Mutter am Nest** | Nestmulde, Federn, Eierschale | offen (ohne Locktuch) | Futter | Vertrauen; Belohnung die Eier (Prägung, 5.3) |
 
@@ -870,6 +884,8 @@ Die Welten unterscheiden sich nach Ort *und* Zeit. Das Weltenmenü ist eine Zeit
 - Flugsaurier-Küken
 - Nest mit Dino-Eiern (Prägung)
 - Kleine Velociraptoren: eigentlich so groß wie ein Truthahn und gefiedert, das überrascht Kinder
+
+**Kolosse (Idee Andre, entschieden 13. Dezember 2026):** siehe 6e.
 
 Nebenbei lernen Kinder, dass auch Menschen Tiere ausgerottet haben. Das ist sanft erzählt, aber ehrlich.
 
@@ -1446,8 +1462,23 @@ Tageszeit und Wetter: siehe 6d.5.
 - **Crew:** jeder Forscher-Look (rA–rF, `src/looks.js`) bekommt eine Winterfassung in seiner Hauptfarbe (Parka/Mantel, Mütze, Schal), damit man ihn wiedererkennt. Auch die Porträts bekommen eine Winterfassung.
 - **Vorgehen:** erst 4 Entwürfe für Ivy als Bild, Andre wählt; dann Bewegungen (Stehen, Laufen, alle Richtungen); dann die Crew.
 
-### 6d.7 Endling: das letzte Mammut (Vorschlag)
-Ersetzt die Mammut-Matriarchin in 4.8 (deren Herde haben jetzt die normalen Mammuts).
+### 6d.7 Endling: die letzte Höhlenbärin (entschieden 13. Dezember 2026, Andre; noch nicht gebaut)
+Ersetzt das letzte Mammut als Eiszeit-Endling (Vorschlag unten, vielleicht später als zweiter Endling im Wechsel). Verworfen: Mammut-Matriarchin als Koloss (das Mammut ist schon das Kerntier der Eiszeit, ein größeres überrascht kaum).
+- **Warum der Bär trotz „Weniger Riesen“ (6d.2):** Als normale Art bleibt er gestrichen. Endlinge zählen nicht als Art; er kommt nur als Einzelne zurück.
+- **Eine kleine Höhlenexpedition in drei Räumen**, je Phase ein Raum, dazwischen ein Schnitt mit Abblenden. Die Höhle ist der Kontrast zu den offenen, hellen Eiszeit-Karten: eng, dunkel, nur Ivys Lichtkreis (wie die Nacht, 6c).
+- **Hinweise vorher:** Kratzspuren an einer Felswand, ein Büschel Bärenhaar, eine **Höhlenmalerei mit einem Bären** (erzählt ohne Dialog, dass hier Menschen waren). Robo-Hund (optional): schnüffelt in der Höhle an Abzweigungen den richtigen Gang.
+- **Ankunft:** Bergflanke am Gletscherrand, ein Schneesturm zieht auf. Riesige Kratzspuren am Höhleneingang. Prof. Noah: „Something big lives in there.“
+- **Phase 1, Eingang (Dämmerlicht):** Die Bärin trottet vor dem Sturm in die Höhle. Ivy folgt den Tatzen im Schnee, dann im Schlamm. Ihr Brummen hallt aus dem richtigen Gang; falsche Gänge führen ohne Strafe zurück. Teil 1 nimmt Ivy beim Echo auf.
+- **Phase 2, Gänge (dunkel):** Das Junge (ein Jährling vom letzten Jahr) ist vom Sturm aufgewacht und kann nicht wieder einschlafen. Es tapst unruhig herum und fiept in einer Nebenkammer. Es läuft Ivy hinterher, sie bringt es zur Mutter (wie das Ei beim Elefantenvogel). Die Mutter ruft Teil 2.
+- **Phase 3, Schlafkammer = erster Koloss (6e):** Die Bärin liegt riesig in fester Pose zum Winterschlaf und atmet langsam. Ivy schleicht mit Leise-Sohlen heran und hält die Hand hin. Die Bärin brummt im Halbschlaf Teil 3.
+- **Warum sie Ivy das Junge überlässt (Idee Andre):** Das Junge wird immer wieder wach und findet keinen Schlaf mehr. Die Mutter muss durchschlafen, sonst reichen ihre Reserven nicht durch den Winter, und ein waches Junge würde allein hinaus in die Kälte laufen. Also schiebt sie es mit der Schnauze zu Ivy. Phase 2 erklärt damit Phase 3. Dann Schnitt, ab nach Hause (wie beim Ei, 4.8).
+- **In der Zuflucht:** Das Junge schläft endlich ein, z. B. beim Ankommen im Schneegehege, eingerollt (kleiner rührender Moment). Jede Jagd bringt ein Junges (wie die Eier).
+- **Biologie (Spaß vor Genauigkeit):** Echt ist: Bären sind im Winterschlaf leichter zu wecken als z. B. Murmeltiere, jedes Aufwachen kostet viel Fettreserve, und Jährlinge überwintern oft noch mit der Mutter in der Höhle. Dass ein Junges danach nicht wieder einschlafen kann, ist nicht belegt, passt aber gut.
+- **Größter Aufwand:** Höhlen-Optik (Boden, Wände, Eiszapfen, Malerei) als eigene Karte wie Madagaskar, Bärin und Junges mit allen Bewegungen, die feste Koloss-Pose in der Schlafkammer.
+- **Risiko:** Folgen, zurückbringen, anschleichen ist dasselbe Muster wie beim Elefantenvogel (vertraut, für Kinder gut). Falls mehr Abwechslung gewünscht: eine Phase anders, z. B. mit einem Eisspiegel Licht in einen Gang lenken.
+
+**Früherer Vorschlag: das letzte Mammut** (vielleicht später als zweiter Eiszeit-Endling im Wechsel)
+Ersetzte die Mammut-Matriarchin in 4.8 (deren Herde haben jetzt die normalen Mammuts).
 - **Geschichte:** Die letzten Mammuts lebten auf der **Wrangelinsel** im Nordpolarmeer, noch etwa 4000 Jahre nach der Eiszeit, als in Ägypten schon die Pyramiden standen.
 - **Allein statt Herde:** Normale Mammuts trifft man immer in der Gruppe; das letzte ist eine alte Kuh, die allein über die Insel zieht. Gerade der Unterschied zur Herde macht es besonders.
 - **Aussehen:** sehr alt, graubraun bis silbrig, riesige eingerollte Stoßzähne, einer abgebrochen. Nicht weiß (das bleibt die seltene Variante der normalen Mammuts).
@@ -1455,6 +1486,18 @@ Ersetzt die Mammut-Matriarchin in 4.8 (deren Herde haben jetzt die normalen Mamm
 - **Phasen (Idee):** 1 folgen: Sie zieht zu Orten ihrer früheren Herde (alte Knochen, Kratzspuren) und bleibt dort stehen. 2 Vertrauen: Sie trompetet, niemand antwortet; Ivy antwortet mit dem Rekorder, sie wendet sich ihr zu. 3 Sie bleibt selbst draußen (wie der Elefantenvogel) und gibt Ivy etwas mit (ein letztes Junges oder ein Haarbüschel).
 
 <!-- Abschnitte 7, 7b, 8b, 8c, 9 und 10 am 11. Dezember 2026 aus b6eee1f wiederhergestellt (beim Eiszeit-Commit efda666 verloren gegangen) -->
+## 6e. Kolosse: Riesen nur in festen Posen (Idee Andre, entschieden 13. Dezember 2026; noch nicht gebaut)
+**Problem:** Riesenschlangen und große Dinos sind zu groß oder bewegen sich zu wild, um frei herumzulaufen wie die anderen Tiere. **Ein Mammut ist das absolute Maximum** für frei laufende Tiere.
+**Lösung:** Solche Tiere sieht man **nie ganz** oder nur in **festen Posen an einem festen Platz**. Sie gehen nirgendwo anders hin.
+- **Auf der Lichtung:** Das Tier hat einen festen Platz mit fest gebauter Bewegung (Schleife). Dort fängt man es, ähnlich wie die Phasen eines Endlings (4.8). Nach dem Fang spielt eine **feste Transport-Szene** (z. B. auf der Lastenplattform, src/cargo.js).
+- **In der Zuflucht:** wieder ein fester Platz mit fester Bewegung, Bedürfnis-Blasen am Kopf.
+- **Titanoboa (entschieden):** liegt an einer festen Stelle, etwa um einen umgestürzten Baum oder in einer Flussbiegung geschlungen. Man sieht nur Schlingen und den Kopf, der sich hebt, züngelt und senkt; der Rest verschwindet im Wasser oder Dickicht. Fang am Platz, dann Transport-Szene, im Gehege ein warmer Tümpel mit Baum als fester Platz.
+  - **Fang (entschieden):** ohne Geschick, in Phasen wie beim Endling. Erst ist sie misstrauisch und hebt drohend den Kopf. Ivy beruhigt sie mit dem Ruf-Rekorder (5.2), Schritt für Schritt senkt sie den Kopf, bis sie ruhig liegt. Wie viele Schritte und was zwischen ihnen passiert, ist noch offen.
+  - **Transport (entschieden):** feste Szene, die Schlange liegt zusammengerollt auf der Lastenplattform (src/cargo.js).
+  - **Gehege:** Bedürfnis-Blasen erscheinen am Kopf.
+- **Dinos in der Kreidezeit (entschieden):** Brachiosaurus nur als Hälse und Köpfe, die aus einer Schlucht ragen, oder ein Kopf, der sich von der Seite ins Bild senkt. Weitere Möglichkeiten: nur stampfende Füße, ein Schatten, der übers Bild zieht. Kleine Dinos (Truthahn-Größe) laufen weiter frei wie alle anderen Tiere. So hat die Kreidezeit beides: Kolosse als Kulisse und Begegnung, kleine Tiere zum Fangen.
+- **Vorteil:** kein Wegfinden und keine Zusammenstöße für Riesen, und die Tiere dürfen größer als der Bildschirm wirken.
+
 ## 7. Die Zuflucht (Gegenwart)
 
 **Grundsatz (Andre, 6. Dezember 2026):** Das meiste spielt sich **in der Welt** ab, nicht in Menüs und Tafeln. Die Zuflucht ist lebendig: Forscher arbeiten, Tiere tun etwas. Es gibt einen echten Grund, die Habitate zu besuchen und mit den Tieren etwas zu machen (streicheln, füttern, spielen).
@@ -1646,33 +1689,66 @@ Zeitenergie ist nur noch Treibstoff (3b.1), Baumaterial ist gestrichen, Besucher
 
 Reihenfolge: **1. Aufzuchtstation**, 2. Präparationswerkstatt, 3. Gewächshaus. Später vielleicht eine Krankenstation (geschwächte Tiere über 2–3 Rückkehren gesund pflegen).
 
-**1. Aufzuchtstation (ersetzt die „Kinderstube“ aus 7.1)**
-- **Nachwuchs:** Bei der Rückkehr bekommt ein glückliches Tier, das man behalten hat, manchmal ein Junges (höchstens eins je Rückkehr). Vögel und Reptilien legen ein Ei ins Nest, bei Säugetieren steht ein Junges neben der Mutter.
-- **Hilde holt Ivy:** Sie kommt zu Ivy gelaufen, wo immer Ivy gerade ist, und winkt aufgeregt (Pfeil am Rand, wenn sie weit weg ist). In der Zuflucht ist immer etwas los.
+**1. Aufzuchtstation (ersetzt die „Kinderstube“ aus 7.1; Mechanik genau festgelegt 12. Dezember 2026, Andre)**
+- **Freischalten:** geschlossene Tür in der Höhle mit Preisschild, E: **60 Wissen**, Stufe 1 mit **2 Plätzen**. Erst danach gibt es Nachwuchs (vorher verpasst man nichts). Ausbau bei Q (Karte in der Werkstatt, sobald die Station offen ist): **4 Plätze** 80 Wissen → **6 Plätze + größerer Auslauf** 120 Wissen. Brutplätze und Babyboxen kommen sichtbar dazu, der Zaun des Auslaufs rückt nach vorn (kein Kälte-Brutkasten mehr, siehe „Gleiche Stufen für alle“).
+- **Nachwuchs:** Bei **jeder Rückkehr mit freiem Platz** bekommt ein glückliches Tier, das man behalten hat, ein Junges (höchstens eins je Rückkehr; die Menge steuert der Spieler über die Plätze). Es liegt gleich in der Station (Ei bzw. neugeborener Säuger an einem Brutplatz); Ivy muss es nicht aus dem Gehege holen, und niemand holt Ivy ab (Andre, 12. Dezember 2026: sonst doppelt mit Hildes Satz). Hildes einer Satz nach der Rückkehr sagt auch neuen Nachwuchs an. **Die Seltenheit und die Farben erbt es von den Eltern.**
+- **Gleiche Stufen für alle, jede Stufe mit eigenen Plätzen (Andre, 13. Dezember 2026):** Jedes Junge macht dieselben Stufen durch. Säugern fehlt nur das Ei, dafür sind sie in Stufe 0 **neugeboren**: Sie liegen eingerollt und schlafend in einem Nestkörbchen am Brutplatz. Ihre Pflegen sind Wärmen, Zudecken und Herzschlag. Ist es so weit, **macht es die Augen auf** („Die Augen sind auf!“, Hilde: „Das Kleine macht gleich die Augen auf!“) und zieht in die Babybox. Säuger sind damit nicht mehr eine Expedition schneller. **Eine neue Stufe geht nur, wenn dort ein Platz frei ist.** Jeder Bereich (Brutplätze, Babyboxen, Auslauf) hat so viele Plätze, wie die Station Junge aufnimmt (2, 4, 6), also ist immer Platz frei, und warten muss nie jemand. **Der Brutplatz hat kein festes Aussehen:** Leer ist die Lampe aus. Mit einem Jungen passt er sich an: warmes Licht für normale Eier, kaltes Blau mit Raureif für Eiszeit-Eier (Riesenalk, Labradorente), warmes Licht mit Nestkörbchen für neugeborene Säuger. Die Anzeige vorn füllt sich mit den Pflegen. Es gibt keinen festen Kälte-Brutkasten.
+- **Name gleich am Anfang:** Beim Schlüpfen bzw. wenn das Neugeborene die Augen aufmacht, fragt das Spiel nach dem Namen. Ziehkinder zählen **nicht** zur Regel „ein Name je Art“.
+- **Hilde sagt Bescheid (Andre, 12. Dezember 2026, ersetzt „Hilde holt Ivy“):** Kein Holen mit „!“ nach jeder Rückkehr, das bleibt für echte Events. Ist in der Station etwas passiert, sagt Hilde **einen Satz** als Sprechblase, sobald Ivy nach der Landung zum ersten Mal in ihre Nähe kommt: „Ivy, schau in die Station! Ich glaube, das Ei schlüpft gleich!“, „Krümel ist ganz schön gewachsen!“, „Wir haben Nachwuchs: ein Dodo-Ei!“ (Vorrang in dieser Reihenfolge). Trifft Ivy sie 90 s lang nicht, kommt der Satz als kleiner Zettel oben. Ist nichts passiert, sagt sie nichts. Betritt Ivy die Station vorher, entfällt der Satz.
 - **Kurzer Moment, dann ein Schnitt:** Ivy geht ins Gehege, E: Sie kniet sich hin, streichelt das Junge oder hält die Hände über das Ei (ein paar Sekunden). Dann **Schnitt (Abblenden, wie beim Endling)**: Ivy steht mit dem Ei oder dem Jungen in der Aufzuchtstation. Ivy trägt nichts herum, also gibt es auch kein Problem, wenn man danach auf Expedition geht.
 - **Ivy kommt nicht:** Bricht man vorher auf, bringt Hilde das Junge selbst in die Station. Es geht nichts verloren, man verpasst nur den Moment.
 - **Station voll:** Dann bekommen die Tiere keinen Nachwuchs, bis ein Platz frei ist. Es stapelt sich nichts.
-- **Aufzucht in 4 Stufen, jede Pflege kostet Wissen:**
+- **Aufzucht in 4 Stufen, jede Pflege kostet Wissen:** Ivy geht an den Platz, E: **3 Symbole mit Preis** (die Pflegen der aktuellen Stufe).
 
-  | Stufe | Pflege (Beispiele) |
-  |---|---|
-  | Ei | wärmen (Lampe), wenden, horchen; es schlüpft, Ivy ist dabei |
-  | Baby | Fläschchen, kuscheln, schlafen legen |
-  | Halbwüchsig | spielen, putzen, erste Schritte im Auslauf |
-  | Fast erwachsen | Ausflug, selbst Futter suchen, am Tor die Familie riechen |
+  | Stufe | Pflege 1 | Pflege 2 | Pflege 3 | Preis je Pflege |
+  |---|---|---|---|---|
+  | Ei | wärmen (Lampe) | wenden | horchen | 3 |
+  | Baby | Fläschchen | kuscheln | schlafen legen | 5 |
+  | Halbwüchsig | spielen | putzen | Auslauf | 7 |
+  | Fast erwachsen | Futter suchen | Ausflug | Familie riechen (am Tor) | 10 |
 
-  - Jede Pflege ist eine kurze Szene (vorhandene Animationen) und füllt einen Wachstumsbalken. Ist er voll, wächst das Junge sichtbar in die nächste Stufe.
-  - **Tempo A (Andre): jede Pflege höchstens einmal je Rückkehr** (wie die Pause bei der Freundschaft im Zoo). Ein Junges wächst über mehrere Durchläufe auf. Damit trotzdem genug Wissen abfließt, wachsen in der Station mehrere Junge gleichzeitig.
-  - Die Preise steigen mit der Stufe, seltene Junge kosten mehr. Schätzwert: 60–120 Wissen je Junges vom Ei bis zum Abschied.
-- **Zurück zur Familie:** Ist das Tier groß, bringt Ivy es zum Tor ins große Tal (ValleyScene). Es läuft zur Herde seiner Art und schaut sich noch einmal um.
-- **Was es bringt, ohne Bonus:** Die Familie im Tal wächst sichtbar, im Tierbuch gibt es je Art einen Zähler „im Tal geboren“. Ab und zu kommt ein selbst aufgezogenes Tier mit eigenem Nachwuchs ans Tor zurück (Event).
-- **Ausbaustufen (Wissen):** 1 Brutkasten → mehr Plätze und ein Kälteinkubator für die Eiszeit → Auslauf für Säugetiere.
+  - Jede Pflege ist eine kurze Szene (ein paar Sekunden) und füllt **ein Drittel** des Wachstumsbalkens.
+  - **Wachsen über die Expedition (Andre, 12. Dezember 2026, ersetzt Tempo A):** Jede der 3 Pflegen einmal je Stufe. Beim Pflegen gibt es sofort Rückmeldung (Herzen, Freude, Ei wackelt), und der Balken füllt sich gleich. Ist er voll (golden), wächst es **nicht sofort**: „Rundum versorgt! Auf deiner nächsten Reise wächst es“ (beim Ei „schlüpft es“). Während der nächsten Expedition wird es „so weit“; bei der Rückkehr sagt Hilde Bescheid (siehe oben). Das Schlüpfen oder Wachsen spielt erst, **wenn Ivy hinkommt und E drückt** („Schlüpfen sehen“ / „Ansehen“), bis dahin funkelt es ab und zu golden, ein schlüpfbereites Ei wackelt oft. Verpassen kann man nichts. So wächst es höchstens **eine Stufe je Rückkehr**, vom Ei bis groß mindestens 4 Rückkehren.
+  - Kosten je Junges: normal **75**, selten (×1,5) **~110**, episch (×2) **150 Wissen**. Mit 6 Plätzen bis zu ~100 Wissen je Rückkehr.
+- **Wenn man nichts macht, passiert nichts Schlimmes:** Das Junge bleibt in seiner Stufe, stirbt nicht, wird nicht krank, ist nicht traurig. Hilde füttert es sichtbar, es wächst aber nicht von allein. Einzige Folge: Die Plätze bleiben voll, also kommt kein neuer Nachwuchs. Erinnerung (Andre, 13. Dezember 2026, statt einer Fläschchen-Blase, die man nur in der Station sähe): Ist nach einer Rückkehr nichts passiert, warten aber Junge auf Pflege oder aufs Gehege, sagt Hilde jede zweite solche Rückkehr „Die Kleinen in der Station warten auf dich.“ (niedrigster Vorrang, `remind` aus `nurseryReturn`).
+- **Ziehkinder behält man (Andre: nach dem Großziehen will man es behalten, „einfach weg“ ist unbefriedigend):**
+  - Auf Ivy geprägt: Die Freundschaft startet bei **Stufe 2 von 5** und wächst normal weiter. Kleines Ei-Zeichen am Namen. Es läuft zu Ivy, wenn sie ins Gehege kommt.
+  - Ist es groß, bringt Ivy es **ins Gehege seiner Art** (kleine Szene wie die Ankunft). Ziehkinder werden im Gehege **immer gezeigt**, egal wie selten (vor den besten 4/6/8 der Art). Sind es mehr Ziehkinder als Platz, zeigt das Gehege nur so viele, wie hineinpassen.
+  - Die Forscher studieren Ziehkinder wie andere behaltene Tiere (kleiner Rückfluss, weit unter den Pflegekosten). Kein Expeditions-Bonus.
+- **Ins Tal entlassen (freiwillig):** Über die Holo-Tafel kann man ein Ziehkind jederzeit ins große Tal entlassen (ValleyScene): Es läuft zur Herde seiner Art und schaut sich noch einmal um. Im Tierbuch zählt je Art „im Tal geboren“. Ab und zu kommt ein entlassenes Tier mit eigenem Nachwuchs ans Tor zurück (Event).
 - Das Endling-Ei bleibt, wie es ist (Gehege „giants“, 4.8).
+- **Aussehen: Entwurf A „Brutlabor“ (Andre, 12. Dezember 2026, stil-tests/aufzucht.cjs):** heller Laborraum in der Höhle, Brutkästen an der Rückwand (seit 13. Dezember 2026 ohne festen Kälte-Brutkasten, siehe oben), Babyboxen mit Glas, Stroh und Decken in einer Reihe, eingezäunter Auslauf rechts direkt vor dem Taltor, Tafel mit den 4 Stufen als Bilder. Junge sollen eigene, extra niedliche Figuren bekommen (für die meisten Arten). Eigene Figur nur für Baby und halbwüchsig; fast erwachsen = normale Figur etwas kleiner (85 %). Dodo (Andre, 12. Dezember 2026, stil-tests/dodobaby-varianten.cjs): Baby = Entwurf A (Flaumkugel), halbwüchsig = Entwurf C gestreckt (längere Beine, kleinerer Kopf, Flaum schon dunkler; TEEN in dodobaby-varianten.cjs, untere Reihe in dodobaby-reihe.png). **Bewegungen gebaut (12. Dezember 2026, Andre: passt):** stil-tests/dodobaby.cjs, Baby: stehen, laufen, freuen, schlafen; halbwüchsig: stehen, laufen, freuen, fressen; Stehen und Laufen auch von hinten (Vorschau dodobaby-animation.html). Seltene Eltern vererben ihre Farben (gleiche Ids wie beim Dodo: S1, S2, E1, E4; Flaum aus den Elternfarben abgeleitet, Sprenkel, Schopf und großer Schwanz gehen mit; dodobaby-selten.png). Bögen in tools/build-art.cjs (dodobaby-…, etwa 1 MB je Farbe, Flaumränder als gemeinsame Formen).
+- **Im Spiel gebaut (12. Dezember 2026, nicht committet), Schritt 1:** Raum als Abschnitt `nursery` (stil-tests/aufzucht.cjs `section()`, Entwurf A ohne Glas an den Babyboxen), Tür in der Höhle in der Lücke zwischen Durchgang und Beobachtungshöhle (Andre), verschlossen mit Schloss bis zum Freischalten (E an der Tür, Rückfrage, 60 Wissen). Daten und Regeln in src/nursery.js, Raum und Pflege-Fenster in src/nurseryRoom.js: Nachwuchs bei jeder Rückkehr mit freiem Platz (2 Plätze), vorerst nur Dodos (einzige Art mit Jungen-Figur), Ei im Brutkasten, Baby in der Babybox, halbwüchsig und fast erwachsen im Auslauf; E am Jungen öffnet 3 Pflegen mit Preis (Taste 1–3), Balken mit 3 Feldern und 4 Stufenpunkten; Schlüpfen mit Schalen und Namensfrage; groß: „Ins Gehege“ (Abblenden, Ziehkind mit Freundschaft Stufe 2, im Gehege immer gezeigt, zählt nicht zur Namensregel). Hilde läuft im Raum herum. Test: ?test&room=nursery&nursery (=big: dazu ein großes). **Umbau 12. Dezember 2026:** Wachsen über die Expedition und Hildes Satz (siehe oben; `ready` am Jungen, `nurseryReturn` gibt `{ young, ready }`, `NEWS`/`tellNews` in RefugeScene; im Test `?nursery` ist das Ei schlüpfbereit). **Junge der kleinen Arten (Andre, 12. Dezember 2026: „passen alle“):** Entwürfe in `stil-tests/jungtiere-entwuerfe.cjs` für Riesenalk, Labradorente, Ralle, Papagei (Ei, Flaumküken wie Dodo-Baby A, halbwüchsig als Mini-Eltern im **Jugendkleid**: Farben etwa halb zwischen Küken und Eltern, Alk ohne Schnabelrillen, Ralle zottig, Papagei-Schnabel rosa-rot), Katta-Riese, Flughund, Pfeifhase (kein Ei; großer Kopf, große Augen, kurze Schnauze), Riesenschildkröte (kugelrundes Ei, Schlüpfling wie die Eltern in klein), Riesenskink (Schlüpfling mit hellen Jugendstreifen). Nicht in der Station: Zwergflusspferd, Teratorn und die großen Eiszeit-Tiere. **Vögel eingebaut (12. Dezember 2026):** `stil-tests/vogeljunge.cjs` (Bögen aukbaby, duckbaby, railbaby, parrotbaby: Ei, Küken vorn und hinten, halbwüchsig mit den Bewegungen der Eltern im Jugendkleid; Alk und Ente von hinten = gespiegeltes Vorderbild; seltene Eltern: Küken übernehmen 60 % der Farbänderung), `YOUNG_SP`/`adultAnim` in src/nursery.js, Test `?test&room=nursery&nursery=birds`. **Reptilien eingebaut (13. Dezember 2026):** `stil-tests/reptiljunge.cjs` (Bögen tortoisebaby, skinkbaby: Bewegungen der Eltern verkleinert, Schildkröte schläft eingezogen, Skink-Junge mit hellen Streifen; seltene Eltern geben ihr Aussehen ganz weiter), Test `?nursery=reptiles`. **Säuger eingebaut (13. Dezember 2026):** `stil-tests/saeugerjunge.cjs` (Bögen lemurbaby, flyingfoxbaby, pikababy; kein Ei, das Junge liegt gleich in der Babybox; großer Kopf, große Augen; Flughund am Boden sitzend, krabbelt mit kleinen Hüpfern, fast erwachsen bleibt er sitzen; Flughund und Pfeifhase von hinten = gespiegeltes Vorderbild), Test `?nursery=mammals`. Damit haben alle kleinen Arten Junge. **Erstes Junges beim Freischalten (Andre, 12. Dezember 2026):** sonst wäre die Station bis zur nächsten Expedition leer; Zettel „Ein erstes Dodo-Ei wartet schon!“. **Tür und Schilder (Andre, 12. Dezember 2026):** Der See in der Höhle ist kleiner, die Tür steht groß an der Rückwand dahinter (Ecke links vom Bildschirm). E an der verschlossenen Tür öffnet eine Tafel mit Bild (Ei, Baby, halbwüchsig; `public/art/card-nursery.svg` aus build-art), kurzer Erklärung, „Freischalten · 60“ und „Später“. Über **allen** Türen der Zuflucht hängt jetzt ein Symbolschild (Schraubenschlüssel Werkstatt, Tatze Habitat, Baum Außenstation, Ei Aufzuchtstation, Schneeflocke Schneegehege, Eisberg Eisgehege, Fisch Aquarium, Krallen Raubtiergehege, Luftschiff Arche-Anleger, Globus Höhle; `doorSign` in stil-tests/zuflucht-berg.cjs), die Schrift „Raum ▸“ steht darüber. **Nur kleine Tiere (Andre, 12. Dezember 2026):** Große Tiere passen nicht in die Station. Vorerst nur kleine Arten. Später können Junge großer Arten (Hirschkalb, Säbelzahn-Junges) Stufen überspringen: Sie sind etwa so groß wie ein erwachsener Dodo und kommen gleich in den Auslauf, ohne Ei und Babybox. **Gleiche Stufen und mitwachsende Plätze gebaut (13. Dezember 2026, nicht committet):** Säuger starten neugeboren im Nestkörbchen (Pflegen Wärmen, Zudecken, Herzschlag; `careList`/`isEgg` in src/nursery.js), der Brutplatz wird im Spiel angemalt (`drawSlot` in src/nurseryRoom.js: Lampe, Licht warm oder kalt, Raureif, Körbchen, Anzeige). Raum mit 6 Brutplätzen und 6 Babyboxen, je nach Ausbaustufe sichtbar (`cond.nl`/`cond.nlb` in stil-tests/aufzucht.cjs, `showSprite` in RefugeScene), Ausbaustufe 2 mit größerem Auslauf (`yardBig`, Zaun vorn bei 8,0, Gras dazu). Ausbau als Erfindungen `nursery1` (80) und `nursery2` (120) in Qs Werkstatt, erst wenn die Station offen ist. Alte Spielstände: `fixSlots` rückt Junge auf vorhandene Plätze. Test `?nlv=0–2` (Ausbaustufe), `?nursery=mammals` mit zwei Neugeborenen, `=birds` mit kaltem Enten-Ei. **Ei-Zeichen und Entlassen gebaut (13. Dezember 2026, nicht committet):** Ziehkinder haben ein kleines Ei vor dem Namen (Schild im Gehege, `friendTag(…, raised)`; Karte auf der Holo-Tafel). Auf der Holo-Tafel hat jedes Ziehkind den Knopf „Ins Tal entlassen“: Rückfrage („lebt dann frei im großen Tal und kommt nicht mehr in die Zuflucht“), dann verschwindet es aus dem Gehege, das Bild vom weiten Tal zeigt es aus dem Tor laufen (ValleyScene), Zettel „… lebt jetzt frei im Tal“. Es verlässt die Sammlung (`releaseAnimal`), kein Ansehen, im Tierbuch je Art „N im Tal geboren“ (`coll.bornFree`). Rückkehr mit eigenem Nachwuchs (Event) noch nicht. **Noch offen:** Jungen-Figuren für weitere Arten, Hilde füttert sichtbar, später Junge großer Arten (Stufen überspringen).
 
-**2. Präparationswerkstatt (Vorschlag)**
-- Auf den Lichtungen sind Fossilien vergraben, die der Robo-Hund findet: Knochen von Arten, die man nicht retten kann (etwa Dinos vor der Kreidezeit, ein Urwal).
-- In der Werkstatt legt Ivy den Fund frei, indem sie mit dem Pinsel über den Stein wischt, ohne Zeitdruck und ohne Geschick. Jede Präparation kostet Wissen.
-- Die fertigen Teile kommen an ein Skelett in der Halle. Ist es vollständig, steht ein großes Skelett in der Zuflucht. Es lohnt sich, den Hund mitzunehmen.
+**2. Fossillabor (Idee und Entscheidungen 13. Dezember 2026, Andre; noch nicht gebaut; ersetzt die alte „Präparationswerkstatt“)**
+**Wozu:** Tiere ins Spiel holen, die wir unbedingt haben wollen, die aber in keins der Biome passen (allen voran das **Megatherium**, Riesenfaultier). Ein vollständiges Skelett verrät, wo und wann man das Tier findet. Dazu ein Sammelziel, das über viele Durchläufe trägt, und ein Grund mehr, jeden Erdhügel auszugraben.
+- **Name:** Fossillabor (entschieden).
+- **Der erste Fund (entschieden):** **Ab dem 3. Durchlauf** (entschieden, Andre 13. Dezember 2026; nicht erst ab der Eiszeit) kann in einem Erdhügel (3b.8) zusätzlich zum Bernstein ein Fossil stecken, auch schon **bevor** das Labor freigeschaltet ist. Der erste Fund ist der Vorgeschmack: ein seltsamer Knochen, Prof. Noah funkt eine Zeile („Ivy, was ist das denn? Bring das mit!“). Ab da gibt es im **Tierbuch einen Reiter Fossilien** mit der Sammlung (Sets als Umrisse, gefundene Teile gefüllt). Das Labor selbst muss man trotzdem freischalten: Tür mit Preisschild, **gleicher Preis wie die Aufzuchtstation (60 Wissen)** (entschieden).
+- **Keine doppelten Teile (entschieden):** Man findet **nur Teile, die man noch nicht hat**. Ein Fund ist also immer Fortschritt. Das einzige Pech: Die Funde verteilen sich auf viele Sets, und lange wird keins voll.
+  - **Keine feste Reihenfolge der Sets (entschieden).** Zum Start erst einmal **4 Sets**. Ob eine Regel gegen verteilte Sets nötig ist, bleibt offen, bis wir es spielen.
+  - **Vorschlag, falls nötig:** höchstens **2 Sets gleichzeitig offen**. Ein neues Set beginnt erst, wenn eins der offenen fertig ist (oder: Funde gehen zu ~70 % an das Set, das am weitesten ist). So kommt regelmäßig ein Set zum Abschluss.
+- **Fundchance:** mit einer bestimmten Wahrscheinlichkeit je Erdhügel, Zahl offen. Der Robo-Hund (4.9) könnte die Chance erhöhen oder in seiner versteckten Stelle immer ein Fossil finden.
+- **Im Labor:** Ivy setzt die gefundenen Teile ans Skelett, Teile antippen, sie rasten von selbst ein (kein Puzzle, kein Zeitdruck, kein Geschick). Jedes Einsetzen kostet etwas Wissen (Sinn von 7.0c: Wissen dauerhaft ausgeben). Je Set ein Umriss an der Wand oder auf dem Tisch, gefundene Knochen leuchten darin auf.
+- **Der Clou, das Skelett ist vollständig:** Prof. Noah funkt (eine Zeile, kein Dialog): „Ivy! Das ist ja fantastisch. Jetzt wissen wir, wo und wann wir das Megatherium finden und retten können!“ Das fertige Skelett bleibt als Ausstellungsstück im Labor stehen.
+- **Nebenausflug:** Danach gibt es bei der Abflug-Planung (Biom-Panel, 6a) eine eigene Karte **Sonderziel** für dieses Tier: eine einzelne Lichtung auf einer eigenen Karte, kein ganzer Durchlauf. Man kann immer wieder hinfliegen (wie die Endling-Jagd: jeder Ausflug bringt ein Tier). Verlieren kann man nicht.
+- **Wissen ausgeben (Frage von Andre 13. Dezember 2026, Vorschlag: beides, unterschiedlich gewichtet):**
+  - **Knochen einsetzen: wenig**, etwa 3–5 Wissen je Teil. Die Sets sind endlich, das ist nur ein kleiner Anteil, fühlt sich aber an wie die Pflegen in der Aufzuchtstation.
+  - **Ausflüge: das dauerhafte Ausgeben**, etwa 30–60 Wissen je Ausflug (großes Set mehr). Beliebig oft wiederholbar, löst also das Wissen-Problem dieses Abschnitts.
+  - **Der erste Ausflug ist gratis**, als Belohnung für das fertige Skelett, damit der große Moment nicht wie eine Rechnung wirkt.
+- **Größe des Sets = Größe des Tiers:**
+
+  | Set | Teile (Schätzung) | Tiere (Ideen) | spielt sich wie |
+  |---|---|---|---|
+  | klein | 4–5 | Macrauchenia, Riesenpinguin (Thylacoleo nicht, gehört zu Australien) | normaler Fang mit eigener Hürde |
+  | mittel | 6–8 | Glyptodon (Riesengürteltier), Terrorvogel | Fang mit Besonderheit |
+  | groß | 10–12 | **Megatherium**, **Titanoboa**, Chalicotherium, Sivatherium | wie ein Endling, in Phasen (4.8); Titanoboa als Koloss (6e) |
+
+- **Die ersten 4 Sets (entschieden 13. Dezember 2026; Andre: Schlange statt Terrorvogel, zu viele Vögel):** Macrauchenia (klein), Glyptodon (mittel), **Titanoboa** (groß, Koloss mit festem Platz, 6e), **Megatherium** (groß). Damit eine Südamerika-Gruppe und ein drittes Reptil.
+
+- **Abgrenzung:** keine Dinos und nichts, was in ein geplantes Biom gehört (Kreidezeit, Australien), sonst nimmt das Labor den Biomen das Besondere. Das Labor ist für die Tiere, die nirgends sonst hinpassen.
+- **Wo die Tiere leben (entschieden):** teils mit in passenden bestehenden Gehegen, teils in eigenen Gehegen (vor allem die großen).
+- **Aussehen (entschieden, Richtung):** wie ein kleines **Museum**: hohe Schränke mit vielen Schubladen, in die die Fossilien einsortiert sind, ein Bücherregal, Sockel mit Glaskästen darüber für die Ausstellungsstücke, die fertigen Skelette frei stehend. Entwürfe als stil-tests, Andre wählt.
+- **Noch offen:** Fundchance je Erdhügel, welche 4 Sets zuerst, welches Tier in welches Gehege, Regel gegen verteilte Sets (nur falls nötig).
 
 **3. Gewächshaus (Vorschlag)**
 - Samen von Urzeitpflanzen findet man auf den Lichtungen. Ivy pflanzt sie in Klimabeete (tropisch, Steppe, Moor), ein Beet kostet Wissen. Die Pflanzen wachsen über mehrere Rückkehren und blühen (manche nur nachts).

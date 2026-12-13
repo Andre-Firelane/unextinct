@@ -94,7 +94,11 @@ export const INVENTIONS = [
   { id: 'dog1', price: 20, buddy: 'dog', needs: 'dog' },
   { id: 'dog2', price: 35, buddy: 'dog', needs: 'dog1' },
   { id: 'dog3', price: 100, buddy: 'dog', needs: 'dog2' },
+  // Aufzuchtstation ausbauen (plan.md 7.0c): mehr Plätze, Stufe 2 dazu ein größerer Auslauf; erst wenn sie offen ist
+  { id: 'nursery1', price: 80, nursery: 1 },
+  { id: 'nursery2', price: 120, nursery: 2, needs: 'nursery1' },
 ];
+export const nurseryLevel = () => INVENTIONS.filter((v) => v.nursery && coll.built.includes(v.id)).length;
 // Stufe eines Begleiters (0–3) und was Stufe 1 und 2 bringen (kleiner als der Boost aus der Versorgungskapsel)
 export const buddyLevel = (kind) => INVENTIONS.filter((v) => v.buddy === kind && coll.built.includes(v.id)).length;
 export const BUDDY = { charge: 22, round: 8 };
@@ -112,10 +116,12 @@ for (const pen of Object.keys(PENS).filter((k) => !PENS[k].some((sp) => ENDLINGS
 export const penOfSp = (sp) => Object.keys(PENS).find((k) => PENS[k].includes(sp));
 export const penLevel = (pen) => INVENTIONS.filter((v) => v.pen === pen && coll.built.includes(v.id)).length;
 export const showMax = (sp) => (Object.values(YOUNG).includes(sp) ? YOUNG_SHOW : penShow(penOfSp(sp))[penLevel(penOfSp(sp))] || penShow(penOfSp(sp))[0]);
-// die Tiere einer Art, die man im Gehege sieht: benannt zuerst, dann episch, selten, mit Variante, dann die ältesten
-export function shownOf(sp) {
-  const rank = (a) => (a.name ? 8 : 0) + (a.tier === 'epic' ? 4 : a.tier === 'rare' ? 2 : 0) + (a.variant ? 1 : 0);
-  return coll.animals.filter((a) => a.sp === sp && !a.egg).sort((a, b) => rank(b) - rank(a) || a.id - b.id).slice(0, showMax(sp));
+// die Tiere einer Art, die man im Gehege sieht: Ziehkinder zuerst, dann benannt, dann episch, selten, mit Variante, dann die ältesten
+// without: ids, die nicht zählen (bei der Rückkehr die, die man gerade abgeben will)
+export function shownOf(sp, without = null) {
+  const rank = (a) => (a.raised ? 16 : 0) + (a.name ? 8 : 0) +   // Ziehkinder (Aufzuchtstation, plan.md 7.0c) immer zuerst
+     (a.tier === 'epic' ? 4 : a.tier === 'rare' ? 2 : 0) + (a.variant ? 1 : 0);
+  return coll.animals.filter((a) => a.sp === sp && !a.egg && !(without && without.has(a.id))).sort((a, b) => rank(b) - rank(a) || a.id - b.id).slice(0, showMax(sp));
 }
 
 // Partner-Zufluchten: Ansehen je abgegebenem Tier, Schwellen der Pinnwand (danach je +15)
@@ -528,6 +534,7 @@ export function beginStay() {
   // Eier vom vorletzten Besuch sind jetzt so weit (die eben angekommenen erst bei der nächsten Rückkehr). Sie schlüpfen
   // aber erst, wenn Ivy am Nest steht (Schlüpf-Event, plan.md 7.0, RefugeScene.hatch)
   coll.stayN++;
+  restAfterRun();
   for (const a of coll.animals) if (a.egg && coll.stayN >= a.laid + 2) a.ready = true;
   const reports = studyAway();
   addWissen(reports.reduce((s, x) => s + x.n, 0));
@@ -536,6 +543,24 @@ export function beginStay() {
   askedName.clear();
   save();
   return reports;
+}
+// Pause (Andre, 12. Dezember 2026, plan.md 3b.14): ein Tier fährt höchstens 2 Durchläufe hintereinander mit, dann
+// ruht es 2 Durchläufe in der Zuflucht. So braucht man mehr gute Tiere als Plätze. Gezählt wird bei jeder Rückkehr:
+// trips = Durchläufe am Stück, rest = wie viele es noch aussetzt. Wer einen Durchlauf aussetzt, fängt wieder bei 0 an.
+export const TRIPS_MAX = 2, REST_RUNS = 2;
+export const resting = (a) => (a && a.rest) || 0;
+function restAfterRun() {
+  const carried = new Set(seated().flatMap((r) => r.animals));
+  for (const a of coll.animals) {
+    if (carried.has(a.id)) {
+      a.trips = (a.trips || 0) + 1;
+      if (a.trips >= TRIPS_MAX) { a.trips = 0; a.rest = REST_RUNS; unassign(a.id); }
+    } else {
+      if (a.rest) a.rest--;
+      if (!a.rest) delete a.rest;
+      delete a.trips;
+    }
+  }
 }
 // Was die Forscher in der Abwesenheit studiert haben: [{ r, n }] je Forscher mit Ergebnis. Reihum wählt jeder das Tier,
 // das ihm am meisten bringt (so verteilt sich das Fachgebiet), bis jeder STUDY_CAP hat oder nichts mehr übrig ist.
@@ -572,6 +597,7 @@ export const fieldFits = (r, a) => !r.field || r.field === FIELD[a.sp];
 export function fits(r, a) {
   if (isEndling(a)) return 'endling';
   if (isHome(r)) return 'home';
+  if (resting(a)) return 'rest';
   if (!fieldFits(r, a)) return 'field';
   const mine = r.animals.includes(a.id) ? POINTS[a.tier] : 0;
   return usedPoints(r) - mine + POINTS[a.tier] <= r.points ? 'ok' : 'points';
@@ -623,7 +649,8 @@ export const crewHint = () => arrivals().some((a) => !ownerOf(a.id) && seated().
 export const randomPlace = () => pick(PLACES);
 // Benennen (Andre): kostenlos, aber nur ein Tier je Art trägt einen Namen; leer = Name weg
 export const NAME_MAX = 12;
-export const namedOf = (sp) => coll.animals.find((a) => a.sp === sp && a.name);
+// Ziehkinder aus der Aufzuchtstation (raised) haben immer ihren eigenen Namen und zählen nicht mit (plan.md 7.0c)
+export const namedOf = (sp) => coll.animals.find((a) => a.sp === sp && a.name && !a.raised);
 // Namen für den Würfel (wie im Zoo): je Sprache eine Liste, dazu ein paar passende je Art. Nicht Ivy oder Noah.
 const NAMES = {
   de: ['Lotta', 'Bruno', 'Fiete', 'Mia', 'Kalle', 'Smilla', 'Paul', 'Emmi', 'Juri', 'Lilli', 'Oskar', 'Frieda', 'Momo', 'Pünktchen', 'Krümel', 'Hugo',
@@ -663,7 +690,8 @@ export function nameAnimal(id, name) {
   if (!a) return false;
   const n = String(name || '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
   const other = namedOf(a.sp);
-  if (n && other && other !== a) return false;
+  if (n && other && other !== a && !a.raised) return false;
+  if (!n && a.raised) return false;   // ein Ziehkind behält immer einen Namen
   // Name weg = Freundschaft weg (Andre, Variante A): ein anderes Tier der Art fängt wieder bei Stufe 1 an
   if (n) a.name = n; else { delete a.name; delete a.bond; if (coll.passenger === a.id) coll.passenger = null; }
   save();
@@ -703,6 +731,19 @@ export function boostTrait(a) {
   if (!a || friendLevel(a) < FRIEND_BOOST) return null;
   const list = a.traits.filter((tr) => tr.lv < 3).sort((p, q) => q.lv - p.lv);
   return list[0] || null;
+}
+// Ziehkind ins große Tal entlassen (plan.md 7.0c, freiwillig über die Holo-Tafel): es lebt dann frei, verlässt die Sammlung,
+// im Tierbuch zählt je Art „im Tal geboren“ (coll.bornFree). Kein Ansehen, kein Wissen.
+export function releaseAnimal(id) {
+  const a = byId(id);
+  if (!a || !a.raised) return null;
+  unassign(id);
+  coll.animals = coll.animals.filter((x) => x.id !== id);
+  coll.arrivals = coll.arrivals.filter((x) => x !== id);
+  coll.bornFree = coll.bornFree || {};
+  coll.bornFree[a.sp] = (coll.bornFree[a.sp] || 0) + 1;
+  save();
+  return a;
 }
 export function giveAway(id, place = randomPlace()) {
   const a = byId(id);
