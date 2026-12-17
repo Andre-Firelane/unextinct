@@ -3,7 +3,12 @@
 // Reling zeigt ihn vorher. Suchen muss man ihn nicht: Beim Ankommen meldet ihn Prof. Noah, ein Pfeil am Rand zeigt hin, er
 // liegt offen (ohne Robo-Hund gibt es keine vergrabenen). Ivy untersucht ihn mit E (Lupe), er fliegt in die Spur-Anzeige.
 
-export const CLUES = ['feather', 'footprint', 'shell'];
+import { isWinter } from './collection.js';
+
+// je Biom eine Spur: Inseln der Elefantenvogel, Eiszeit die Höhlenbärin (stil-tests/baer-hinweise.cjs)
+export const CLUE_SETS = { islands: ['feather', 'footprint', 'shell'], iceage: ['claws', 'fur', 'painting'] };
+export const CLUES = CLUE_SETS.islands;
+export const cluesNow = (biome) => CLUE_SETS[(biome || (isWinter() ? 'iceage' : 'islands')) === 'iceage' ? 'iceage' : 'islands'];   // die Spur des gewählten Bioms (Lichtung: ihres Bioms)
 export const CLUE_NEAR = 44;             // so nah, und man kann ihn untersuchen
 export const LOOK_T = 1.8;               // Sekunden untersuchen
 const TEAL = 0x3FC1B0, WHITE = 0xFFFFFF;

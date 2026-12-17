@@ -11,14 +11,15 @@ import { CompanionButton } from '../ui/companion.js';
 import { Robo } from '../robo.js';
 import { Dog } from '../robodog.js';
 import { ElephantBird, ENDLING_TEST } from '../endling.js';
-import { MAPS, TEST_MAP, TEST_ISLE, clearingConfig, pickIsle } from '../maps.js';
-import { exp, startClearing, finishClearing, runOver, startRun, variantOdds, gain, GAIN, jumpCost } from '../expedition.js';
+import { CaveBear } from '../caveBear.js';
+import { MAPS, TEST_MAP, TEST_ISLE, clearingConfig, pickIsle, biomeOf } from '../maps.js';
+import { exp, startClearing, finishClearing, runOver, startRun, variantOdds, gain, GAIN, gentleAllGain, jumpCost } from '../expedition.js';
 import { addAnimals, AMBER_MAX, companion, dogFirstTime, bookFound, bookCall, bookTool, bookClue, BOOK_SPECIES, addFish, fishResult, isWinter } from '../collection.js';
 import { Tank } from '../ui/tank.js';
 import { Finds, DIG_T } from '../finds.js';
 import { Fishing, FISH, FISH_IDS } from '../fishing.js';
 import { fishToast, removeFishToast } from '../ui/fishToast.js';
-import { Clue, CLUES, LOOK_T } from '../clue.js';
+import { Clue, cluesNow, LOOK_T } from '../clue.js';
 import { showRunDone } from '../ui/routePanel.js';
 import { confirmBox } from '../ui/confirm.js';
 import { AbortButton, askAbort } from '../ui/abort.js';
@@ -333,8 +334,8 @@ export class ClearingScene extends Phaser.Scene {
     this.isleId = this.card ? (this.card.isle && maps[this.card.isle] ? this.card.isle : pickIsle(maps, this.card, exp.isles)) : maps[TEST_ISLE] ? TEST_ISLE : this.mapId;
     if (this.card) exp.isles.push(this.isleId);
     // Hinweis auf den Endling (src/clue.js): der nächste der Reihe, wenn die Karte einen zeigt
-    const clue = (this.card ? this.card.clue : CLUE_TEST) && !this.cfg.endling && exp.clues < CLUES.length;
-    this.clueKind = clue ? CLUES[exp.clues] : null;
+    const clue = (this.card ? this.card.clue : CLUE_TEST) && !this.cfg.endling && exp.clues < cluesNow(biomeOf(this.mapId)).length;
+    this.clueKind = clue ? cluesNow(biomeOf(this.mapId))[exp.clues] : null;
   }
 
   preload() {
@@ -353,7 +354,8 @@ export class ClearingScene extends Phaser.Scene {
     const kinds = new Set([this.gk, this.mapId !== 'tutorial' && companion() === 'dog' ? 'dog' : 'robo', 'fx', 'tile', 'prop', 'prof', ...Object.keys(rolls)]);
     if (cfg.monkeys) kinds.add('macaque');
     if (rolls.smilodon) kinds.add('ptarmigan');   // Schneehühner: Beute der Säbelzahnkatze (src/smilodon.js)
-    if (ENDLING_TEST || cfg.endling) kinds.add('elephantbird');   // Endling (src/endling.js), ?endling: zum Ansehen auf jeder Lichtung
+    if (ENDLING_TEST || cfg.endling) kinds.add(cfg.endling === 'bear' ? 'bear' : 'elephantbird');
+    if (cfg.endling === 'bear') { kinds.add('smilodon'); kinds.add('cavebat'); }   // Bärenhöhle: die Säbelzahnkatze jagt das Junge   // Höhlenbärin (src/caveBear.js)   // Endling (src/endling.js), ?endling: zum Ansehen auf jeder Lichtung
     this.variantQueue = null;
     const queue = {};
     for (const [sp, n] of Object.entries(rolls)) {
@@ -379,7 +381,8 @@ export class ClearingScene extends Phaser.Scene {
       if (!kinds.has(name.split('-')[0]) || this.textures.exists(name)) continue;
       this.load.svg(name, `art/${name}.svg`, { scale: sheetRes(name, RES) });
     }
-    for (const c of [...md.chunks, ...(md.fogChunks || [])]) if (!this.textures.exists(c.key)) this.load.svg(c.key, `art/${c.key}.svg`, { scale: Math.min(RES, 2) });
+    const plugWalls = Object.values(md.plugs || {}).flatMap((p) => p.walls);
+    for (const c of [...md.chunks, ...(md.fogChunks || []), ...(md.walls || []), ...plugWalls]) if (!this.textures.exists(c.key)) this.load.svg(c.key, `art/${c.key}.svg`, { scale: Math.min(RES, 2) });
     // Fische für die Blasen beim Angeln (nicht auf der Übungsinsel, der Endling-Lichtung und Karten ohne Wasser, wie src/fishing.js)
     if (this.mapId !== 'tutorial' && !cfg.endling && (!md.edge || md.pond)) for (const id of FISH_IDS) if (!this.textures.exists(`fish-${id}`)) this.load.svg(`fish-${id}`, `art/fish-${id}.svg`, { scale: RES });
     const ck = this.clueKind && `clue-${this.clueKind}`;
@@ -422,6 +425,31 @@ export class ClearingScene extends Phaser.Scene {
     for (const c of isl.chunks) this.add.image(c.x, c.y, c.key).setOrigin(0, 0).setScale(1 / Math.min(this.RES, 2)).setDepth(-1e5);
     // Karten ohne Meer (Eiszeit, plan.md 6d.8): Nebel hinter dem Randgürtel, über allen Figuren und Objekten
     this.fogImgs = (isl.fogChunks || []).map((c) => this.add.image(c.x, c.y, c.key).setOrigin(0, 0).setScale(1 / Math.min(this.RES, 2)).setDepth(9.5e4));
+    // Höhle (maps/cave.cjs): Felswände in Streifen, jeder mit seiner Tiefe (hinten hoch, vorn ein niedriger Rand)
+    for (const w of isl.walls || []) this.add.image(w.x, w.y, w.key).setOrigin(0, 0).setScale(1 / Math.min(this.RES, 2)).setDepth(w.d);
+    // Geröllwände: je Durchlauf ist nur einer der drei Gänge offen (zufällig, ?cave=up|right|down zum Testen); die anderen
+    // sperrt eine Wand weit hinten im Dunkeln, man sieht von der Gabelung aus nicht, welcher es ist
+    if (isl.plugs) {
+      const ids = Object.keys(isl.plugs), q = new URLSearchParams(location.search).get('cave');
+      this.caveOpen = ids.includes(q) ? q : ids[Math.floor(Math.random() * ids.length)];
+      this.land = isl.land.slice();
+      for (const [id, pl] of Object.entries(isl.plugs)) {
+        if (id === this.caveOpen) continue;
+        for (const [tx, ty] of pl.tiles) this.land[tx * this.N + ty] = 0;
+        for (const w of pl.walls) this.add.image(w.x, w.y, w.key).setOrigin(0, 0).setScale(1 / Math.min(this.RES, 2)).setDepth(w.d);
+      }
+      for (const b of isl.spots.cave.branches) b.ok = b.id === this.caveOpen;
+      // Merkspiel: draußen an der Wand ein Bär mit Zeichen (zufällig je Durchlauf); nur der Stein am offenen Gang zeigt dasselbe
+      const cs = isl.spots.cave, n = this.S['prop-paintstone'].N, key = Math.floor(Math.random() * n);
+      const others = [...Array(n).keys()].filter((i) => i !== key).sort(() => Math.random() - 0.5);
+      this.cavePaint = key;
+      if (cs.paintWall) this.sprite('prop-paintwall', key, cs.paintWall.x, cs.paintWall.y).setDepth(cs.paintWall.d);
+      for (const b of cs.branches) {
+        if (!b.stone) continue;
+        const img = this.sprite('prop-paintstone', b.ok ? key : others.pop(), b.stone.x, b.stone.y).setDepth(b.stone.y);
+        this.blocks.push({ x: b.stone.x, y: b.stone.y - 2, r: 14, kind: 'paintstone', img });
+      }
+    }
 
     // Höhenstufe: Plateau-Kacheln vor den Figuren dahinter, Rampen flach unter den Figuren darauf.
     // Lavaseen glühen (ein- und ausgeblendetes Glühen darüber, siehe drawLife)
@@ -473,9 +501,11 @@ export class ClearingScene extends Phaser.Scene {
     // Begleiter: Robo-Papagei sitzt auf ihrer Schulter, schon beim Hinunterfahren (src/robo.js); oder der Robo-Hund, wenn er
     // vor dem Aufbruch gewählt wurde (src/robodog.js, nicht auf der Übungsinsel)
     this.species = (sp) => SPECIES[sp];
-    this.robo = this.mapId !== 'tutorial' && companion() === 'dog' ? new Dog(this, CS, FPS) : new Robo(this, CS, FPS);
+    // auf der Endling-Lichtung kein Begleiter (Andre, 17. Dezember 2026): ein leerer Platzhalter mit derselben Schnittstelle
+    const NO_ROBO = { kind: 'none', unlocked: false, always: false, charge: 0, state: 'none', update() {}, draw() {}, targets: () => [], caught() {}, use: () => false };
+    this.robo = this.cfg.endling ? NO_ROBO : this.mapId !== 'tutorial' && companion() === 'dog' ? new Dog(this, CS, FPS) : new Robo(this, CS, FPS);
     this.robo.tutorial = this.mapId === 'tutorial';
-    this.endling = this.cfg.endling ? new ElephantBird(this, CS, FPS, this.isl.spots.endling) : ENDLING_TEST ? new ElephantBird(this, CS, FPS) : null;
+    this.endling = this.cfg.endling === 'bear' ? new CaveBear(this, CS, FPS, this.isl.spots.cave) : this.cfg.endling ? new ElephantBird(this, CS, FPS, this.isl.spots.endling) : ENDLING_TEST ? new ElephantBird(this, CS, FPS) : null;
     // Tiere
     this.animals = ANIMALS.map((a) => a.tree || a.rock ? a : { ...a, ...this.outOfShadow(a) }).map((a, i) => this.withVariant({
       i, sp: a.sp, S: SPECIES[a.sp], x: a.x, y: a.y, home: { x: a.x, y: a.y }, state: 'wild', back: false, mirror: !!a.mirror,
@@ -569,7 +599,8 @@ export class ClearingScene extends Phaser.Scene {
     // Kamera
     const cam = this.cameras.main;
     cam.setBackgroundColor(isl.fog || isl.deep || '#3A968F');
-    this.camTarget = { x: G_START.x, y: G_START.y - 40 };
+    this.camFocus = null;
+    this.camTarget = { x: this.girl.x, y: this.girl.y - 40 };   // (Test ?bear=find|echo: Ivy steht schon woanders)
     this.fitCamera();
     cam.centerOn(this.camTarget.x, this.camTarget.y);
     const onResize = () => this.fitCamera();
@@ -597,7 +628,9 @@ export class ClearingScene extends Phaser.Scene {
     this.rain = wid === 'rain' ? new Rain(this) : null;
     this.snow = wid === 'snow' ? new Snow(this) : null;   // Flocken und heller Schleier
     this.fog = wid === 'fog' ? new Fog(this) : null;
-    this.nightFx = wid === 'night' ? new Night(this) : null;   // dunkel, Lichtkreis um die Antenne, Glühwürmchen
+    this.nightFx = wid === 'night' || isl.cave ? new Night(this) : null;   // dunkel, Lichtkreis um die Antenne, Glühwürmchen; in der Höhle immer (je nach Tiefe)
+    // Höhle der Bärin: draußen Schneesturm, im Höhlenmund flaut er ab, drinnen ist es still
+    this.storm = isl.cave ? new Snow(this, () => Math.max(0, Math.min(1, (isl.spots.cave.mouth.x - 60 - this.girl.x) / 220))) : null;
     this.cloudVeil = this.add.rectangle(0, 0, 10, 10, 0x55606A).setOrigin(0).setDepth(1.05e5).setAlpha(0);
     this.cloudShade = this.add.graphics().setDepth(-9e4);
     this.sunRays = this.add.graphics().setDepth(1.06e5).setBlendMode(Phaser.BlendModes.ADD);   // Durchbruch der Sonne
@@ -883,21 +916,24 @@ export class ClearingScene extends Phaser.Scene {
     return tx >= 0 && ty >= 0 && tx < this.N && ty < this.N && !this.elev(x, y) && this.isl.snow[tx * this.N + ty] === 1;
   }
   // je Schritt ein Abdruck, abwechselnd links und rechts der Laufrichtung; sie verblassen langsam (höchstens PRINT_MAX)
-  footprint(x, y, dir, n) {
+  // paw: Tatze der Höhlenbärin { k: Größe, white: 0..1 Restschnee in der Höhle (weiß), life: Sekunden }
+  footprint(x, y, dir, n, paw = null) {
     // Richtung auf dem Boden (Bild-y doppelt, iso), quer dazu der Versatz für links und rechts
     let gx = dir.x, gy = dir.y * 2; const l = Math.hypot(gx, gy) || 1; gx /= l; gy /= l;
     const side = n % 2 ? 1 : -1;
     if (!this.prints) { this.prints = []; this.printG = this.add.graphics().setDepth(-9.55e4); }   // über dem Boden, unter allem anderen
-    this.prints.push({ x: x - gy * 5.2 * side, y: y + gx * 5.2 * side * 0.5 + 1, gx, gy, t: 0 });
-    if (this.prints.length > PRINT_MAX) this.prints.shift();
+    const w = paw ? 9 * paw.k : 5.2;
+    this.prints.push({ x: x - gy * w * side, y: y + gx * w * side * 0.5 + 1, gx, gy, t: 0, paw });
+    if (this.prints.length > PRINT_MAX) { const i = this.prints.findIndex((q) => !q.paw); this.prints.splice(i < 0 ? 0 : i, 1); }   // Tatzen der Bärin bleiben
   }
   drawPrints(dt) {
     if (!this.prints) return;
     const g = this.printG; g.clear();
     for (const p of this.prints) p.t += dt;
     const life = PRINT_LIFE * (this.snow ? SNOW_PRINT : 1);   // Schneefall: verweht schneller
-    while (this.prints.length && this.prints[0].t > life) this.prints.shift();
+    for (let i = this.prints.length - 1; i >= 0; i--) { const p = this.prints[i]; if (p.t > (p.paw ? p.paw.life : life)) this.prints.splice(i, 1); }
     for (const p of this.prints) {
+      if (p.paw) { this.drawPaw(g, p); continue; }
       const a = 0.8 * Math.min(1, (life - p.t) / 6);          // die letzten 6 Sekunden blenden aus
       // Sohle: Oval auf dem Boden, in Laufrichtung länglich, dann flach gedrückt wie der Boden (iso)
       const pts = [];
@@ -907,6 +943,18 @@ export class ClearingScene extends Phaser.Scene {
       }
       g.fillStyle(0x9CAFBB, a).fillPoints(pts, true);
     }
+  }
+
+  // Tatze: Ballen und vier Zehen, flach auf dem Boden (iso); im Schnee grau-blau eingedrückt, in der Höhle weißer Restschnee
+  drawPaw(g, p) {
+    const P = p.paw, fade = Math.min(1, (P.life - p.t) / 8), k = P.k;
+    const col = P.white ? 0xF4F7F8 : 0x9CAFBB, a = (P.white ? 0.9 * P.white : 0.85) * fade;
+    if (a <= 0.01) return;
+    const at = (al, ac) => ({ x: p.x + p.gx * al - p.gy * ac, y: p.y + (p.gy * al + p.gx * ac) * 0.55 });
+    const pts = [];
+    for (let i = 0; i < 10; i++) { const w = (i / 10) * Math.PI * 2; pts.push(at(Math.cos(w) * 5.5 * k, Math.sin(w) * 6.5 * k)); }
+    g.fillStyle(col, a).fillPoints(pts, true);
+    for (const ac of [-5.5, -1.9, 1.9, 5.5]) { const q = at((8.5 - Math.abs(ac) * 0.35) * k, ac * k); g.fillEllipse(q.x, q.y, 3.4 * k, 2.2 * k); }
   }
 
   onScree(x, y) {
@@ -1325,7 +1373,7 @@ export class ClearingScene extends Phaser.Scene {
   updateEdgeMarkers() {
     if (this.phase !== 'play') { this.edgeMarkers.hideAll(); return; }
     const all = this.caughtN() >= this.needed();
-    const targets = [{ id: 'lift', x: LIFT.x, y: LIFT.y, icon: 'lift', state: all ? 'ready' : 'calm' }, ...this.robo.targets()];
+    const targets = [...(this.cfg.endling ? [] : [{ id: 'lift', x: LIFT.x, y: LIFT.y, icon: 'lift', state: all ? 'ready' : 'calm' }]), ...this.robo.targets()];   // Endling: kein Pfeil zur Plattform (Andre)
     const drop = this.drop.target();
     if (drop) targets.push(drop);
     if (this.clue && this.clue.state === 'lying') targets.push({ id: 'clue', x: this.clue.x, y: this.clue.y - 20, img: `art/icon-clue-${this.clue.kind}.svg`, state: 'calm' });
@@ -1360,6 +1408,7 @@ export class ClearingScene extends Phaser.Scene {
       else if (a) st = { label: this.recorded[a.sp] ? 'actPlay' : 'actRecord', active: true, icon: 'recorder' };
       else if (this.endling && this.endling.canRecord()) st = { label: 'actRecord', active: true, icon: 'recorder' };   // Endling: Teil seines Rufs
       else if (this.endling && this.endling.canOffer()) st = { label: 'actOffer', active: true, icon: 'hand' };          // Endling bei Nacht
+      else if (this.endling && this.endling.canTorch && this.endling.canTorch()) st = { label: 'actTorch', active: true, icon: 'torch' };   // Bärenhöhle: Fackel anzünden
       else if (this.parrotStage()) st = { label: 'actPlayFor', active: true, icon: 'recorder' };
       else if (this.parrotStage(true)) st = { label: 'actNeedCall', active: false, icon: 'recorder' };   // noch kein Ruf zum Vorspielen
       else if (this.clueNear) st = { label: 'actInspect', active: true, icon: 'lens' };
@@ -1508,6 +1557,11 @@ export class ClearingScene extends Phaser.Scene {
         this.seq = { type: 'endOffer', t: 0 };
         return;
       }
+      else if (action && this.endling && this.endling.canTorch && this.endling.canTorch()) {   // Bärenhöhle: an der alten Feuerstelle eine Fackel anzünden
+        this.target = null; this.tapAnimal = null; this.route = [];
+        this.endling.lightTorch();
+        return;
+      }
       else if (clueHere && action) {                              // Hinweis auf den Endling: mit der Lupe untersuchen
         this.target = null; this.tapAnimal = null; this.route = [];
         this.seq = { type: 'clue', t: 0 };
@@ -1568,7 +1622,7 @@ export class ClearingScene extends Phaser.Scene {
           this.tank.addClue((c.x - wv.x) * cam.zoom, (c.y - c.e - 40 - wv.y) * cam.zoom, c.kind);
         }
         line();
-        if (n >= CLUES.length) radio(t('clueAll'));
+        if (n >= cluesNow(biomeOf(this.mapId)).length) radio(t(biomeOf(this.mapId) === 'iceage' ? 'clueAllBear' : 'clueAll'));
       }
       return;
     }
@@ -1594,9 +1648,11 @@ export class ClearingScene extends Phaser.Scene {
     }
     if (s.type === 'endOffer') {
       this.faceGirlTo(this.endling);
-      if (g.anim !== 'reach') { g.anim = 'reach'; g.frame = 0; }
-      g.frame = Math.min(14, g.frame + dt * FPS);          // Arm ausgestreckt halten
-      if (this.endling.offerStep()) { this.seq = null; g.anim = 'idle'; g.frame = 0; }
+      const oa = this.endling.offerAnim || 'reach';          // Höhlenbärin: eigene Pose (in die Hocke, Hand flach nach vorn)
+      if (g.anim !== oa) { g.anim = oa; g.frame = 0; }
+      if (oa === 'offer') { g.frame += dt * FPS; if (g.frame >= 48) g.frame = 16 + (g.frame - 16) % 32; }   // ab Bild 16: halten
+      else g.frame = Math.min(14, g.frame + dt * FPS);       // Arm ausgestreckt halten
+      if (this.endling.offerStep(dt)) { this.seq = null; g.anim = 'idle'; g.frame = 0; }
       return;
     }
     if (s.type === 'endRec') {
@@ -1697,7 +1753,9 @@ export class ClearingScene extends Phaser.Scene {
     }
     let k = delay ? 1 : 0;   // wie viele Funken schon da sind (jeder weitere etwas später und höher)
     const v = a.variant && this.art.variants[a.sp][a.variant];
-    if (v) { this.addEnergy(a, GAIN[v.tier] + (v.tier === 'epic' ? b.epicPlus : b.rarePlus), v.tier, k * 450, k * -38); k++; }   // + Strahlend
+    // sanft gefangen gibt mehr, Strahlend nur dann (plan.md 3b.16); aufgeschreckt: selten 0 (kein Funke), episch 1
+    const vn = v && (a.spooked ? GAIN[v.tier] : GAIN[v.tier + 'Gentle'] + (v.tier === 'epic' ? b.epicPlus : b.rarePlus));
+    if (vn) { this.addEnergy(a, vn, v.tier, k * 450, k * -38); k++; }
     // Funkenfang (Kapsel-Bonus): jedes 3. / 2. gerettete Tier, seit man ihn hat
     const every = bonus('sparks');
     if (every && ++run.sparkN % every === 0) this.addEnergy(a, 1, 'sparks', k * 450, k * -38);
@@ -1832,7 +1890,13 @@ export class ClearingScene extends Phaser.Scene {
     const ready = this.followers.every((a) => dist(a, this.liftSpot(a)) < 3) && !this.cargo.busy() && (!this.endling || !this.endling.spots || !endlingMissing || this.leaveAnyway);
     if (ready && this.onLiftStill > 0.6) {
       this.phase = 'close'; this.phaseT = 0; this.target = null;
-      if (this.tank && this.caughtN() >= this.needed()) this.addEnergy(this.girl, GAIN.complete + exp.boni.completePlus + (isWinter() ? exp.boni.iceComplete || 0 : 0), 'complete');   // + Gründlich, + Durchbruch (Wollnashorn, nur Eiszeit)
+      if (this.tank && this.caughtN() >= this.needed()) {
+        // komplett: nur noch Gründlich und Durchbruch (Wollnashorn, nur Eiszeit); komplett sanft: eigener Funke, wächst mit der Tiefe (plan.md 3b.16)
+        const n = GAIN.complete + exp.boni.completePlus + (isWinter() ? exp.boni.iceComplete || 0 : 0);
+        const soft = this.rescued().every((a) => !a.spooked);
+        if (n) this.addEnergy(this.girl, n, 'complete');
+        if (soft) this.addEnergy(this.girl, gentleAllGain(exp.step + 1), 'gentleAll', n ? 450 : 0, n ? -38 : 0);
+      }
     }
   }
 
@@ -2416,6 +2480,20 @@ export class ClearingScene extends Phaser.Scene {
 
   // „!“ über Tieren in dem Moment, in dem sie aufgeschreckt werden (sanfter Fang verloren, markT); bei der Schildkröte im Panzer
   // und den Mammuts im Kreis ein Ring, der abläuft (ohne „!“, wenn sie dabei nicht aufgeschreckt wurden)
+  // Aufmerksamkeits-Ring (auch für die Höhlenbärin, src/caveBear.js): left 1 … 0 läuft ab, Augen schauen zu Ivy
+  drawAlertRing(x, y, left, ax) {
+    if (!this.alertRing) this.alertRing = this.add.graphics().setDepth(9.2e4);
+    const g = this.alertRing, r = 15 * CS, look = Math.sign(this.girl.x - ax) * 1.4 * CS;
+    g.fillStyle(0x2C3A44, 0.45).fillCircle(x, y, r);
+    g.lineStyle(3, 0x2C3A44, 0.35).strokeCircle(x, y, r);
+    g.lineStyle(3, 0xFFF7EA, 0.95).beginPath();
+    g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + left * Math.PI * 2, false);
+    g.strokePath();
+    for (const dx of [-4.4, 4.4]) {
+      g.fillStyle(0xFFF7EA, 1).fillEllipse(x + dx * CS, y, 6.6 * CS, 9 * CS);
+      g.fillStyle(0x2C3A44, 1).fillCircle(x + dx * CS + look, y + 1 * CS, 2 * CS);
+    }
+  }
   drawAlerts() {
     if (!this.alertRing) this.alertRing = this.add.graphics().setDepth(9.2e4);
     const g = this.alertRing;
@@ -2435,16 +2513,7 @@ export class ClearingScene extends Phaser.Scene {
         const left = ring ? (a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' ? Math.max(0, a.alarmLeft) : a.alertLeft || 0) : a.scaredT > 0 ? a.scaredT / T_SCARED : 1 - Math.min(1, (a.calmT || 0) / (a.calmNeed || CALM));
         // Aufmerksamkeits-Ring für alle Tiere gleich (Andre, 11. Dezember 2026): zwei Augen im Ring, die zu Ivy schauen,
         // der helle Bogen läuft ab
-        const r = 15 * CS, look = Math.sign(this.girl.x - a.x) * 1.4 * CS;
-        g.fillStyle(0x2C3A44, 0.45).fillCircle(x, y, r);
-        g.lineStyle(3, 0x2C3A44, 0.35).strokeCircle(x, y, r);
-        g.lineStyle(3, 0xFFF7EA, 0.95).beginPath();
-        g.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + left * Math.PI * 2, false);
-        g.strokePath();
-        for (const dx of [-4.4, 4.4]) {
-          g.fillStyle(0xFFF7EA, 1).fillEllipse(x + dx * CS, y, 6.6 * CS, 9 * CS);
-          g.fillStyle(0x2C3A44, 1).fillCircle(x + dx * CS + look, y + 1 * CS, 2 * CS);
-        }
+        this.drawAlertRing(x, y, left, a.x);
       }
     }
   }
@@ -2691,6 +2760,7 @@ export class ClearingScene extends Phaser.Scene {
     if (!this.cloudDrawn) this.drawCloudShade();
     this.cloudShade.setAlpha(w.k).setVisible(w.k > 0.01).setX((w.sun ? 1 : -1) * (1 - w.k) * 260);
     if (this.rain) this.rain.update(dt);
+    if (this.storm) this.storm.update(dt);
     if (this.snow) { this.snow.update(dt); return; }   // Schneefall: kein Sonnenflimmern
     if (this.fog) { this.cloudVeil.setAlpha(0); this.cloudShade.setVisible(false); this.fog.update(dt); }   // Nebel ist hell, keine Wolkenschatten
     if (this.nightFx) { this.nightFx.update(dt); return; }   // nachts kein Sonnenflimmern
@@ -3713,7 +3783,7 @@ export class ClearingScene extends Phaser.Scene {
     this.at(g.img, g.x, g.y + off(g)).setDepth(this.depthOf(g));
     // Werkzeug in der vorderen Hand (Hand-Position je Bild aus dem Bau; null = Hand nicht frei)
     if (!this.carry) this.carry = this.add.image(0, 0, 'fx-carry-food', 0).setScale(CS / this.RES);
-    const sh = this.S[girlKey], hand = this.belt.held === 'food' && sh.hands && sh.hands[((Math.floor(g.frame) % sh.N) + sh.N) % sh.N];
+    const sh = this.S[girlKey], hand = this.belt.held === 'food' && !(this.endling && this.endling.torch) && sh.hands && sh.hands[((Math.floor(g.frame) % sh.N) + sh.N) % sh.N];
     this.carry.setVisible(!!hand && this.phase !== 'done');
     if (hand) {
       const m = this.S['fx-carry-food'];
@@ -3835,7 +3905,10 @@ export class ClearingScene extends Phaser.Scene {
     for (let i = this.fxUsed; i < this.fxPool.length; i++) this.fxPool[i].setVisible(false);
 
     // Kamera folgt ihr (nicht während der Aufzug hochfährt)
-    if (this.phase === 'play' || this.phase === 'descend' || this.phase === 'open') {
+    if (this.camFocus) {                 // kleine Szene (Höhlenbärin, src/caveBear.js): die Kamera zeigt etwas anderes, sanfter
+      this.camTarget.x += (this.camFocus.x - this.camTarget.x) * Math.min(1, dt * 1.6);
+      this.camTarget.y += (this.camFocus.y - this.camTarget.y) * Math.min(1, dt * 1.6);
+    } else if (this.phase === 'play' || this.phase === 'descend' || this.phase === 'open') {
       this.camTarget.x += (g.x - this.camTarget.x) * Math.min(1, dt * 4);
       this.camTarget.y += (g.y - 40 * CS - this.camTarget.y) * Math.min(1, dt * 4);
     }
@@ -4092,11 +4165,13 @@ export class ClearingScene extends Phaser.Scene {
   // Endling-Ei an Bord (Andre, 8. Dezember 2026): der Durchlauf ist zu Ende, nicht mehr an Deck, sondern direkt in die Zuflucht.
   // Das Ei kommt ins Nest seines Geheges (übrige Energie verfällt). Ohne Durchlauf (?map=madagascar) wird es auch gespeichert.
   endlingHome() {
-    const bird = { sp: 'elephantbird', variant: null, tier: null };
+    // Höhlenbärin: ihr Junges kommt gleich mit in die Bärenhöhle der Alk-Halle (addAnimals, kein Ei; plan.md 6d.7)
+    const bear = this.cfg.endling === 'bear';
+    const bird = [{ sp: bear ? 'bear' : 'elephantbird', variant: null, tier: null }];
     if (this.card) finishClearing([...this.rescued().map((a) => ({ sp: a.sp, variant: a.variant || null,
-      tier: a.variant ? this.art.variants[a.sp][a.variant].tier : null })), bird]);
-    else addAnimals([bird]);
-    radio(t('endlingHome'), () => {
+      tier: a.variant ? this.art.variants[a.sp][a.variant].tier : null })), ...bird]);
+    else addAnimals(bird);
+    radio(t(bear ? 'caveHome' : 'endlingHome'), () => {
       this.scene.pause(); clearRadio();
       this.scene.start('jump', { dir: 'home' }); });
   }

@@ -48,7 +48,7 @@ const TRAIT_LV = { normal: [0.85, 0.15, 0], rare: [0.65, 0.30, 0.05], epic: [0.4
 
 // Fachgebiete (plan.md 3b.4)
 export const FIELD = { tortoise: 'reptiles', skink: 'reptiles', dodo: 'birds', rail: 'birds', parrot: 'birds',
-  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals', mammoth: 'mammals', rhino: 'mammals', deer: 'mammals', smilodon: 'mammals', pika: 'mammals', auk: 'birds', duck: 'birds', teratorn: 'birds', elephantbird: 'birds', ebchick: 'birds' };
+  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals', mammoth: 'mammals', rhino: 'mammals', deer: 'mammals', smilodon: 'mammals', pika: 'mammals', auk: 'birds', duck: 'birds', teratorn: 'birds', elephantbird: 'birds', ebchick: 'birds', bear: 'mammals', bearcub: 'mammals' };
 export const FIELDS = ['reptiles', 'birds', 'mammals'];
 // Forscher (plan.md 3b.10, 3b.12, Schätzwerte): Punkte am Anfang und höchstens, je Seltenheit; Prof. Noah ist Generalist
 // (field null) mit 2, höchstens 5. Erfahrung = Lichtungen, auf denen er mitfuhr; an den Schwellen XP_STEPS +1 Punkt.
@@ -59,7 +59,7 @@ export const XP_STEPS = [5, 15, 30];
 export const maxPoints = (r) => (r.id === 'ez' ? EZ_MAX : R_MAX[r.tier]);
 // nächste Schwelle (null: schon am Höchstwert oder alle Schwellen erreicht)
 export const nextXp = (r) => (r.points >= maxPoints(r) ? null : XP_STEPS.find((s) => s > (r.xp || 0)) ?? null);
-export const ENDLINGS = ['elephantbird'];
+export const ENDLINGS = ['elephantbird', 'bear'];
 // Plätze auf der Arche: einer von Anfang an, jeder weitere nur durch einen Endling (sein erstes Ei). Q baut keine Plätze mehr
 // (Andre, 9. Dezember 2026: Plätze sind mächtig, bei Q entwerteten sie die Endlinge; vorher baute Q den 2., davor den 2. und 3.)
 export const SEATS = 1 + ENDLINGS.length;
@@ -67,7 +67,9 @@ export const SEATS = 1 + ENDLINGS.length;
 // Hat er Ivy vertraut, gibt er ihr sein Ei mit. Es kommt ins Nest seines Geheges in der Zuflucht und schlüpft bei der nächsten
 // Rückkehr (laid = Besuch, in dem es ankam). Küken bleiben immer (nicht abgeben, keinem Forscher geben). Das erste Ei schaltet
 // einen weiteren Forscherplatz frei.
-const YOUNG = { elephantbird: 'ebchick' };
+// Höhlenbärin (plan.md 6d.7): kein Ei, ihr Junges kommt gleich mit (Bärenhöhle in der Alk-Halle)
+const YOUNG = { elephantbird: 'ebchick', bear: 'bearcub' };
+const PARENT = Object.fromEntries(Object.entries(YOUNG).map(([p, y]) => [y, p]));
 export const isEndling = (a) => !!a && (ENDLINGS.includes(a.sp) || Object.values(YOUNG).includes(a.sp));
 const hasYoung = (sp, c = coll) => c.animals.some((a) => a.sp === YOUNG[sp]);
 const endlingSeats = (c) => ENDLINGS.filter((sp) => hasYoung(sp, c)).length;   // je Endling ein Platz (Elefantenvogel der 2., der Eiszeit-Endling später der 3.)
@@ -105,7 +107,7 @@ export const BUDDY = { charge: 22, round: 8 };
 // Gehege der Zuflucht (Abschnittsdaten in stil-tests/zuflucht-berg.cjs): je Art zeigt ein Gehege nur die besten Tiere,
 // erst 4, Q baut es zweimal aus (6, 8). Alle Tiere bleiben in der Sammlung. Im Tal wird das Gehege sichtbar größer
 // (Dschungel weicht), in der Höhle kommt Einrichtung dazu.
-export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], snow: ['mammoth', 'rhino', 'deer'], predators: ['smilodon', 'teratorn'], auks: ['auk', 'duck'], pikas: ['pika'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'], giants: ['elephantbird', 'ebchick'] };
+export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], snow: ['mammoth', 'rhino', 'deer'], predators: ['smilodon', 'teratorn'], auks: ['auk', 'duck'], pikas: ['pika'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'], giants: ['elephantbird', 'ebchick'], bearcave: ['bear', 'bearcub'] };
 export const PEN_SHOW = [4, 6, 8];
 // Gehege der großen Eiszeit-Tiere zeigen nur halb so viele (Andre 11.12.2026: das Schneegehege war zu voll), der Rest lebt im Tal
 const BIG_SHOW = [2, 3, 4], BIG_PENS = new Set(['snow', 'predators']);
@@ -212,7 +214,7 @@ export const coll = load();
 export const BOOK_SPECIES = ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'flyingfox', 'lemur', 'hippo', 'mammoth', 'rhino', 'auk', 'deer', 'smilodon', 'duck', 'pika', 'teratorn'];
 export const BOOK_TOOLS = ['food', 'soles'];
 // Biom jeder Art (fürs Tierbuch; ohne Eintrag: Inseln)
-export const SPECIES_BIOME = { mammoth: 'iceage', rhino: 'iceage', auk: 'iceage', deer: 'iceage', smilodon: 'iceage', duck: 'iceage', pika: 'iceage', teratorn: 'iceage' };
+export const SPECIES_BIOME = { mammoth: 'iceage', rhino: 'iceage', auk: 'iceage', deer: 'iceage', smilodon: 'iceage', duck: 'iceage', pika: 'iceage', teratorn: 'iceage', bear: 'iceage', bearcub: 'iceage' };
 // welches Werkzeug bei welcher Art wirkt (so, wie es in ClearingScene programmiert ist)
 export const TOOL_WORKS = { dodo: ['food'], tortoise: ['food', 'soles'], skink: ['soles'], rail: ['soles'], parrot: [], flyingfox: ['food'], lemur: ['soles'], hippo: [], mammoth: ['food'], rhino: [], auk: [], deer: ['soles'], smilodon: ['soles'], duck: ['soles'], pika: ['food'], teratorn: ['food'] };
 function freshBook() { return { found: [], calls: [], caught: {}, tools: {}, clues: [], fresh: [] }; }
@@ -221,7 +223,7 @@ function freshBook() { return { found: [], calls: [], caught: {}, tools: {}, clu
 function syncBook() {
   const b = coll.book, have = {};
   for (const a of coll.animals) {
-    const sp = a.sp === YOUNG.elephantbird ? 'elephantbird' : a.sp, k = a.variant || 'N';
+    const sp = PARENT[a.sp] || a.sp, k = a.variant || 'N';
     (have[sp] || (have[sp] = {}))[k] = (have[sp][k] || 0) + 1;
   }
   let changed = false;
@@ -255,7 +257,7 @@ export function bookTool(sp, tool) {
 }
 export function bookClue(kind) {
   if (coll.book.clues.includes(kind)) return;
-  coll.book.clues.push(kind); fresh_('elephantbird'); save();
+  coll.book.clues.push(kind); if (['feather', 'footprint', 'shell'].includes(kind)) fresh_('elephantbird'); save();   // Spur der Bärin: Tierbuch folgt mit ihrem Gehege
 }
 export function bookSeen() { if (coll.book.fresh.length) { coll.book.fresh = []; save(); } }
 // Vollständigkeit einer Art: begegnet, Ruf, jede Variante einmal, jedes Werkzeug ausprobiert (die Zahl der Tiere zählt nicht)
@@ -334,7 +336,7 @@ export function addAnimals(list) {
     if (bookCount(coll.book, a.sp, a.variant)) fresh_(a.sp);
     if (ENDLINGS.includes(a.sp)) {   // er selbst bleibt draußen: sein Ei kommt
       coll.arrivals.push(coll.next);
-      coll.animals.push({ id: coll.next++, sp: YOUNG[a.sp], variant: null, tier: 'normal', traits: [], egg: true, laid: coll.stayN, at: Date.now() });
+      coll.animals.push({ id: coll.next++, sp: YOUNG[a.sp], variant: null, tier: 'normal', traits: [], ...(a.sp === 'bear' ? {} : { egg: true, laid: coll.stayN }), at: Date.now() });
       continue;
     }
     const tier = a.tier || 'normal';
@@ -393,6 +395,11 @@ if (params.has('names')) {
 if (params.has('eb') && !coll.animals.some((a) => a.sp === 'ebchick')) {
   const n = +params.get('eb') || 1;
   for (let i = 0; i < n; i++) coll.animals.push({ id: coll.next++, sp: 'ebchick', variant: null, tier: 'normal', traits: [], at: Date.now(), ...(i === n - 1 ? { egg: true, laid: coll.stayN } : {}) });
+  save();
+}
+// ?cubs=2: so viele Junge der Höhlenbärin (Bärenhöhle in der Alk-Halle testen)
+if (params.has('cubs') && !coll.animals.some((a) => a.sp === 'bearcub')) {
+  for (let i = 0; i < (+params.get('cubs') || 1); i++) coll.animals.push({ id: coll.next++, sp: 'bearcub', variant: null, tier: 'normal', traits: [], at: Date.now() });
   save();
 }
 // ?hatch: alle Eier sind so weit und man kommt gerade mit der Arche an (Schlüpf-Event testen, src/main.js). Ohne Ei gibt es
@@ -668,6 +675,7 @@ const SPECIES_NAMES = {
   hippo: { de: ['Pummelchen', 'Blubb', 'Matsch'], en: ['Bubbles', 'Puddle', 'Squish'] },
   parrot: { de: ['Schnabel', 'Krakeel', 'Kiwi'], en: ['Beaky', 'Squawk', 'Kiwi'] },
   ebchick: { de: ['Streifi', 'Riesenbaby', 'Ei'], en: ['Stripes', 'Big Baby', 'Eggy'] },
+  bearcub: { de: ['Brummel', 'Tapsi', 'Knuddel'], en: ['Bumble', 'Paws', 'Cuddles'] },
   mammoth: { de: ['Zottel', 'Rüssel', 'Wolle'], en: ['Shaggy', 'Trunky', 'Woolly'] },
   rhino: { de: ['Brummer', 'Hornig', 'Schnauber'], en: ['Grumble', 'Pointy', 'Snorty'] },
   auk: { de: ['Pinguin', 'Flosse', 'Kugel'], en: ['Pingu', 'Flipper', 'Pebble'] },
@@ -791,7 +799,7 @@ function pickField() {
   let open;   // BIOMES steht weiter unten: Testschalter (?fill, ?demo) laufen schon beim Laden, dann gleich verteilt
   try { open = new Set(BIOMES.filter((b) => b.built && biomeOpen(b)).map((b) => b.id)); } catch { return pick(FIELDS); }
   const w = Object.fromEntries(FIELDS.map((f) => [f, 0]));
-  for (const [sp, f] of Object.entries(FIELD)) if (sp !== 'elephantbird' && sp !== 'ebchick' && open.has(SPECIES_BIOME[sp] || 'islands')) w[f]++;
+  for (const [sp, f] of Object.entries(FIELD)) if (!ENDLINGS.includes(sp) && !PARENT[sp] && open.has(SPECIES_BIOME[sp] || 'islands')) w[f]++;
   const sum = FIELDS.reduce((n, f) => n + w[f], 0);
   if (!sum) return pick(FIELDS);
   let r = Math.random() * sum;

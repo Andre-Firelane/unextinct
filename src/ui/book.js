@@ -4,7 +4,7 @@
 // A/D oder Pfeile wechseln den Reiter, 1–4 springen hin.
 import { t, LANG } from '../text.js';
 import { coll, namedOf, BOOK_SPECIES, BOOK_TOOLS, TOOL_WORKS, ENDLINGS, SPECIES_BIOME, bookProgress, bookSeen } from '../collection.js';
-import { CLUES } from '../clue.js';
+import { CLUE_SETS } from '../clue.js';
 import { FISH, TIER_HEX, fishSvg } from '../fishing.js';
 import { ICONS } from './icons.js';
 import { sfx, ANIMAL_SOUND, CALL_DETUNE } from '../sound.js';
@@ -163,17 +163,17 @@ function callsPage() {
 
 function endlingsPage() {
   return ENDLINGS.map((sp) => {
-    const n = total(sp), clues = coll.book.clues;
+    const n = total(sp), clues = coll.book.clues, CLUES = CLUE_SETS[sp === 'bear' ? 'iceage' : 'islands'];   // Höhlenbärin: Spur der Eiszeit
     const rows = CLUES.map((k) => clues.includes(k)
       ? `<div class="bk-clue got"><img src="art/icon-clue-${k}.svg" alt=""><span>${[].concat(t(`clueFound_${k}`)).join(' ')}</span></div>`
       : `<div class="bk-clue"><img class="sil" src="art/icon-clue-${k}.svg" alt=""><span>?</span></div>`).join('');
     const fresh = el.fresh.has(sp) ? `<span class="bk-new">${t('bookNew')}</span>` : '';
     return `<div class="bk-end${n ? ' done' : ''}">${fresh}
       <img class="bk-endpic${n ? '' : ' sil'}" src="art/icon-${sp}.svg" alt="">
-      <div class="bk-endinfo"><b>${n ? name(sp) : '?'}</b><small>${t('place_madagascar')}</small>
+      <div class="bk-endinfo"><b>${n ? name(sp) : '?'}</b><small>${t(sp === 'bear' ? 'place_cave' : 'place_madagascar')}</small>
         <h4>${t('bookClues')} · ${CLUES.filter((k) => clues.includes(k)).length}/${CLUES.length}</h4>${rows}
-        ${n ? `<p class="bk-eggs">${t('bookEggs', n)}</p><button class="bk-play" data-call="${sp}">▶ ${t('bookListen')}</button><p class="bk-fact">${t(`fact_${sp}`)}</p>`
-          : `<p class="bk-none">${t('bookEndlingLocked')}</p>`}
+        ${n ? `<p class="bk-eggs">${t(sp === 'bear' ? 'bookCubs' : 'bookEggs', n)}</p><button class="bk-play" data-call="${sp}">▶ ${t('bookListen')}</button><p class="bk-fact">${t(`fact_${sp}`)}</p>`
+          : `<p class="bk-none">${t(sp === 'bear' ? 'bookEndlingLockedBear' : 'bookEndlingLocked')}</p>`}
       </div></div>`;
   }).join('');
 }

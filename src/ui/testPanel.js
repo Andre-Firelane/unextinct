@@ -4,7 +4,7 @@
 // Neuer Schalter im Code? Hier in PARAMS eintragen.
 import { BONI } from '../supply.js';
 
-const MAPS = ['tutorial', 'mauritius', 'volcano', 'grassland', 'forest', 'river', 'madagascar', 'steppe', 'coast', 'valley', 'glacier', 'taiga'];
+const MAPS = ['tutorial', 'mauritius', 'volcano', 'grassland', 'forest', 'river', 'madagascar', 'steppe', 'coast', 'valley', 'glacier', 'taiga', 'cave'];
 // [Name, Beschreibung, Werte] – ohne Werte ist es ein reiner Schalter; Werte: Liste (Vorschläge) oder 'n' (Zahl) oder 'text'
 const PARAMS = [
   ['— Wohin', ''],
@@ -27,6 +27,8 @@ const PARAMS = [
   ['seatmonkey', 'Makak an jedem Lemur'],
   ['ice', 'zugefrorener See mit Löchern und Schollen auch ohne Labradorente (Schmelzwassertal)'],
   ['endling', 'Elefantenvogel auf jeder Lichtung (mit transit: schaut heraus)'],
+  ['cave', 'Bärenhöhle (map=cave): dieser Gang ist offen, die anderen sperrt Geröll (sonst zufällig)', ['up', 'right', 'down']],
+  ['bear', 'Bärenhöhle ohne Ankunft: find (Ivy in Raum 1), echo (Ivy am Anfang der Gänge, Teil 1 gleich aufnehmen) trap (Teil 1 fertig, Katze lauert, Fackel holen), saved (Junges folgt, vor der Halle mit den Fledermäusen) oder mom (Junges folgt, vor der Schlafkammer, Teil 1 fertig)', ['find', 'echo', 'trap', 'saved', 'mom']],
   ['clue', 'Endling-Hinweis schon bei der ersten Wahl bzw. auf der Testkarte'],
   ['— Durchlauf', ''],
   ['energy', 'Starttank', 'n'],
@@ -50,6 +52,7 @@ const PARAMS = [
   ['friend', 'benannte Tiere auf diese Freundschaftsstufe', ['1', '2', '3', '4', '5']],
   ['pens', 'alle Gehege auf diese Stufe', ['0', '1', '2']],
   ['eb', 'so viele Elefantenvogel-Junge, das letzte ist ein Ei', 'n'],
+  ['cubs', 'so viele Junge der Höhlenbärin (Bärenhöhle in der Alk-Halle)', 'n'],
   ['hatch', 'Schlüpf-Event: Ei (falls keins) schlüpfbereit, Ankunft auf dem Felsvorsprung (mit eb=2: ein späteres Ei)'],
   ['dog', 'Robo-Hund gebaut und Begleiter'],
   ['wissen', 'so viel Wissen', 'n'],

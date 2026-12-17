@@ -5,6 +5,10 @@
 //   dir 'out':  Gegenwart → Mauritius 1681 (Andre: vorerst immer Mauritius), weiter an Deck der Arche
 //   dir 'home': Mauritius → „Die Zuflucht · Gegenwart“, weiter zur Ankunft in der Zuflucht
 // Antippen oder eine Taste überspringt. data.next = [Szene, Daten].
+// Aufbruch (Andre 15. Dezember 2026, Entwurf stil-tests/ankunft.cjs): nach dem Lichtblitz nicht derselbe Himmel, sondern
+// vorn groß das Biom mit einem Tier (wie die Biomwahl). Ort und Zeit erscheinen, dann öffnet sich hinten im Himmel der Riss,
+// der Himmel hellt auf, das Tier reagiert (Dodo schaut hoch und kreischt, Mammut trompetet), die Arche bricht heraus und
+// das Tier zieht ab. Inseln: Dodo rechts, Riss links oben; Eiszeit: Mammut ganz nah links, Riss rechts, Schrift rechts.
 import Phaser from 'phaser';
 import { endRun } from '../expedition.js';
 import { bakeTex, bakedImage, frontCloud } from '../bake.js';
@@ -25,6 +29,11 @@ const SKY = {
 export const pastSky = () => (isWinter() ? SKY.ice : SKY.past);
 const TONES = [[0xFFFFFF, 0xD5E0E8], [0xE9E3F7, 0xC9BCE6], [0xC9BCE6, 0x9F8FD1], [0xA9E3DC, 0x6FBFB6], [0xFFE7A0, 0xF2C14E]];
 const T_END = 7.8;                         // so lange dauert der Sprung (Sekunden), danach weiß abblenden
+const GONE = 4.0;                          // Lichtblitz: die Arche ist im Wirbel verschwunden
+// Ankunft (Sekunden nach dem Blitz): Riss geht auf, Arche bricht heraus, Tier zieht ab, Ende
+const A_TXT = 0.15, A_CH = 0.05, A_OPEN = 1.35, A_OUT = 2.25, A_FLEE = 3.35, A_CLOSE = 3.5, A_END = 4.9;
+const bump = (x, a, b) => (x <= a || x >= b ? 0 : Math.sin(Math.PI * (x - a) / (b - a)));
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const seg = (t, a, b) => ease((t - a) / (b - a));
 const mix = (a, b, k) => {
@@ -41,6 +50,11 @@ export class JumpScene extends Phaser.Scene {
     // heim: erst das Anlegen am Berg von außen (src/scenes/TransitScene.js), dann die Ankunft auf dem Felsvorsprung
     this.next = data.next || (this.dir === 'home' ? ['transit', { mode: 'dock', next: ['refuge', { section: 'ledge', arrive: true }] }] : ['ark', { section: 'deck', first: true }]);
     this.t = 0; this.done = false; this.warped = false;
+    const art = this.registry.get('art');
+    this.arr = this.dir === 'out' && art && art.arrive ? (isWinter() ? 'iceage' : 'islands') : null;   // Ankunft im Biom
+    this.arrM = this.arr ? art.arrive[this.arr] : null;
+    this.arrOn = false; this.arrReady = false; this.arrSfx = {};
+    this.tEnd = this.arr ? GONE + A_END : T_END;
   }
   preload() {
     preloadSounds(this);
@@ -97,7 +111,11 @@ export class JumpScene extends Phaser.Scene {
     this.hum = new Loop('amb_ark');
     this.humK = -1;
     loadBigSounds(this);
-    this.events.once('shutdown', () => { this.scale.off('resize', this.layout, this); this.hum.stop(); });
+    this.events.once('shutdown', () => {
+      this.scale.off('resize', this.layout, this); this.hum.stop();
+      for (const k of this.arrKeys || []) if (this.textures.exists(k)) this.textures.remove(k);   // große Bilder der Ankunft wieder frei (Tablet)
+    });
+    if (this.arr) this.loadArrival();
     this.cameras.main.fadeIn(350, 255, 255, 255);   // vorher (Ablegen am Berg) weiß abgeblendet
     this.layout();
     this.draw();
@@ -107,26 +125,162 @@ export class JumpScene extends Phaser.Scene {
     const W = this.scale.width, H = this.scale.height;
     this.u = Math.min(W / 1600, H / 900);
     this.flash.setSize(W, H);
-    const x = 80 * this.u, y = H - 70 * this.u;
-    this.year.setPosition(x, y).setOrigin(0, 1);
-    this.place.setPosition(x + 2 * this.u, y - 70 * this.u).setOrigin(0, 1);
+    if (this.arrM && this.arrM.right) {   // Eiszeit: das Mammut steht links, die Schrift rechts
+      const x = W - 80 * this.u, y = H - 70 * this.u;
+      this.year.setPosition(x, y).setOrigin(1, 1);
+      this.place.setPosition(x - 2 * this.u, y - 70 * this.u).setOrigin(1, 1);
+    } else {
+      const x = 80 * this.u, y = H - 70 * this.u;
+      this.year.setPosition(x, y).setOrigin(0, 1);
+      this.place.setPosition(x + 2 * this.u, y - 70 * this.u).setOrigin(0, 1);
+    }
+    if (this.arrWhite) this.arrWhite.setSize(W, H);
+  }
+  // ---- Ankunft im Biom ----
+  // Bilder in Bildeinheiten (1600 × 900, art.arrive aus stil-tests/ankunft.cjs); füllen den Schirm (wie cover), Mitte bleibt
+  cover() {
+    const W = this.scale.width, H = this.scale.height, uc = Math.max(W / 1600, H / 900);
+    return { uc, ox: (W - 1600 * uc) / 2, oy: (H - 900 * uc) / 2 };
+  }
+  // während die Arche auf den Wirbel zufliegt im Hintergrund laden; der Blitz wartet, falls es länger dauert
+  loadArrival() {
+    const id = this.arr, M = this.arrM, { uc } = this.cover();
+    const kBg = Math.min(uc, 1.3), kAn = Math.min(uc, id === 'iceage' ? 0.75 : 1);   // Tablet: große Bögen nicht schärfer als nötig
+    this.arrKeys = [];
+    for (const part of ['back', 'front']) {
+      const key = `arrive-${id}-${part}`; this.arrKeys.push(key);
+      if (!this.textures.exists(key)) this.load.svg(key, `art/${key}.svg`, { scale: kBg });
+    }
+    for (const g of Object.keys(M.groups)) {
+      const key = `arrive-${id}-${g}`; this.arrKeys.push(key);
+      if (!this.textures.exists(key)) this.load.svg(key, `art/${key}.svg`, { scale: kAn });
+    }
+    const ready = () => {
+      for (const [g, m] of Object.entries(M.groups)) {
+        const key = `arrive-${id}-${g}`; if (!this.textures.exists(key)) continue;
+        const tex = this.textures.get(key), got = tex.source[0].width / (Math.min(m.N, m.C) * m.CW);
+        tex.arrK = got;
+        if (!tex.has(0)) for (let i = 0; i < m.N; i++) tex.add(i, 0, (i % m.C) * m.CW * got, Math.floor(i / m.C) * m.CH * got, m.CW * got, m.CH * got);
+      }
+      this.arrReady = true;
+    };
+    if (!this.load.list.size) { ready(); return; }
+    this.load.once('complete', ready);
+    this.load.start();
+  }
+  buildArrival() {
+    this.arrOn = true;
+    const id = this.arr;
+    this.sky.setVisible(false); this.sun.setVisible(false);
+    for (const c of this.front) c.g.setVisible(false);
+    const k = (key) => this.textures.get(key).source[0].width / 1600;
+    this.arrBack = this.add.image(0, 0, `arrive-${id}-back`).setOrigin(0).setDepth(0.5);
+    this.arrFront = this.add.image(0, 0, `arrive-${id}-front`).setOrigin(0).setDepth(30);
+    this.arrBack.kk = k(`arrive-${id}-back`); this.arrFront.kk = k(`arrive-${id}-front`);
+    // heller Schein um den Riss (weiche Kreise), der ganze Himmel wird etwas heller
+    this.arrLight = bakedImage(this, bakeTex(this, 'arrive-light', [-200, -200, 400, 400], 0.5, (g) => {
+      for (let r = 200; r > 8; r -= 8) g.fillStyle(0xFFFBF0, 0.045).fillCircle(0, 0, r);
+    })).setDepth(2);
+    this.arrWhite = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0xFFFFFF, 0).setOrigin(0).setDepth(3);
+    const g0 = Object.keys(this.arrM.groups)[0];
+    this.arrAnimal = this.add.image(0, 0, `arrive-${id}-${g0}`, 0).setDepth(25);
+    // Eiszeit: Schneeflocken fallen vor allem
+    this.snow = [];
+    if (id === 'iceage') {
+      const flake = bakeTex(this, 'arrive-flake', [-6, -6, 12, 12], 2, (g) => g.fillStyle(0xFFFFFF, 1).fillCircle(0, 0, 5));
+      for (let i = 0; i < 70; i++) this.snow.push({ g: bakedImage(this, flake).setDepth(28).setAlpha(0.6 + Math.random() * 0.4),
+        x: Math.random() * 1600, y: Math.random() * 900, r: 0.4 + Math.random() * 0.8, v: 40 + Math.random() * 50, w: Math.random() * 6 });
+    }
+  }
+  // Bild des Tiers: Bewegung und Bild je nach Zeit a (Sekunden seit dem Blitz); gibt [Bogen, Bild, dx] zurück
+  arrivalPose(a) {
+    if (this.arr === 'islands') {
+      if (a < A_OPEN + 0.1) return ['eat', Math.floor(a * 10) % 8, 0];
+      if (a < A_OUT + 0.05) return ['up', Math.min(3, Math.floor((a - A_OPEN - 0.1) * 10)), 0];
+      if (a < A_FLEE) return ['call', Math.min(9, Math.floor((a - A_OUT - 0.05) * 11)), 0];
+      const r = a - A_FLEE;   // rennt nach rechts aus dem Bild, kommt schnell auf Tempo
+      return ['walk', Math.floor(r * 20) % 8, 700 * r * clamp01(r * 3 + 0.3)];
+    }
+    if (a < A_OPEN) return ['graze', Math.floor(a * 6) % 8, 0];
+    if (a < A_OUT + 0.2) return ['trumpet', Math.min(5, Math.floor((a - A_OPEN) * 7)), 0];
+    if (a < A_FLEE + 0.25) return ['defend', Math.floor((a - A_OUT - 0.2) * 7) % 4, 0];
+    const r = a - A_FLEE - 0.25;   // dreht um und stapft nach links davon
+    return ['walk', Math.floor(r * 9) % 8, -170 * r];
+  }
+  drawArrival() {
+    const t = this.t, a = t - GONE, M = this.arrM, { uc, ox, oy } = this.cover(), u = this.u;
+    const X = (x) => ox + x * uc, Y = (y) => oy + y * uc;
+    for (const im of [this.arrBack, this.arrFront]) im.setPosition(ox, oy).setScale(uc / im.kk);
+    // Riss: öffnet sich, dreht ruhig, schließt sich, wenn die Arche durch ist
+    const [rx, ry, rs] = M.rift, open = seg(a, A_OPEN, A_OPEN + 0.7) * (1 - seg(a, A_CLOSE, A_CLOSE + 1.2));
+    const cx = X(rx), cy = Y(ry), S = rs * uc * (0.4 + 0.6 * open), spin = a * 0.6 + seg(a, A_OUT - 0.5, A_OUT) * 2;
+    this.arrLight.setPosition(cx, cy).setScale(900 * rs * uc * open / 200 / 0.5).setAlpha(open);
+    this.arrWhite.setFillStyle(0xFFFFFF, 0.12 * open);
+    this.glow.setPosition(cx, cy).setScale(S / this.glowTex.k).setAlpha(open);
+    for (const p of this.puffs) {
+      const ang = p.arm * Math.PI / 2 + p.f * 4.2 + spin, r = 470 * (1 - p.f) + 40;
+      p.g.setPosition(cx + Math.cos(ang) * r * S, cy + Math.sin(ang) * r * 0.66 * S).setRotation(ang + Math.PI / 2)
+        .setScale(p.s * S / this.puffK).setAlpha(open);
+    }
+    // Arche bricht aus dem Riss heraus (wird schnell groß) und bleibt dann hinten im Himmel stehen: richtet sich nur
+    // langsam gerade und treibt ein kleines Stück (Andre 15. Dezember 2026: auf das Tier zufliegen wirkte bedrohlich)
+    const ar = this.ark, out = 1 - (1 - clamp01((a - A_OUT) / 0.9)) ** 3, on = seg(a, A_OUT + 0.9, A_END);
+    const [x3, y3, k3, r3] = M.ark3;
+    const ax = Phaser.Math.Linear(rx, x3, out) + 25 * on, ay = Phaser.Math.Linear(ry, y3, out);
+    const ak = Phaser.Math.Linear(0.04, k3, out), aa = Phaser.Math.Linear(Phaser.Math.Linear(-20, r3, out), 0, on);
+    ar.setVisible(a > A_OUT).setPosition(X(ax), Y(ay) + Math.sin(t * 2.2) * 5 * uc * out).setScale(ak * uc / 2).setAngle(aa).setAlpha(seg(a, A_OUT, A_OUT + 0.12));
+    this.streaks.clear();
+    const sk = (1 - seg(a, A_OUT + 1.0, A_OUT + 2.2)) * out;
+    if (sk > 0 && a > A_OUT) for (const [dy, len] of [[-40, 320], [10, 420], [60, 300], [110, 260]]) {
+      const x0 = ar.x - 300 * ak * uc, y0 = ar.y + dy * 2 * ak * uc, L = len * ak * uc * 1.6;
+      this.streaks.lineStyle(10 * ak * uc, 0xFFFFFF, 0.6 * sk).lineBetween(x0, y0, x0 - L, y0 - L * 0.18);
+    }
+    // kurzer heller Blitz am Riss, wenn sie durchbricht
+    this.flash.setFillStyle(0xFFFFFF, (1 - seg(a, 0, 0.6)) * 0.85 + bump(a, A_OUT - 0.1, A_OUT + 0.35) * 0.22 + seg(t, this.tEnd - 0.4, this.tEnd));
+    // Tier
+    const [g, fr, dx] = this.arrivalPose(a), m = M.groups[g], key = `arrive-${this.arr}-${g}`;
+    if (this.textures.exists(key)) {
+      const im = this.arrAnimal;
+      if (im.texture.key !== key) im.setTexture(key, fr); else im.setFrame(fr);
+      im.setOrigin(m.FX / m.CW, m.FY / m.CH).setScale(uc / (im.texture.arrK || 1)).setPosition(X(M.animal[0] + dx), Y(M.animal[1]));
+    }
+    // Töne: das Tier ruft, wenn der Riss aufgeht (Mammut) oder die Arche durchbricht (Dodo); leiser Swoosh beim Durchbruch
+    const once = (k2, at, fn) => { if (!this.arrSfx[k2] && a >= at) { this.arrSfx[k2] = true; fn(); } };
+    once('warp', A_OUT - 0.6, () => sfx('warp', { vol: 0.7 }));
+    if (this.arr === 'islands') { once('a1', A_OPEN + 0.3, () => sfx('dodo', { vol: 0.6 })); once('a2', A_OUT + 0.1, () => sfx('dodo')); }
+    else once('a1', A_OPEN + 0.1, () => sfx('mammoth', { vol: 1.2 }));
+    // Schnee
+    for (const f of this.snow) {
+      const y = ((f.y + t * f.v) % 940) - 20, x = f.x + Math.sin(t * 0.8 + f.w) * 14;
+      f.g.setPosition(X(x), Y(y)).setScale(f.r * uc / 2);
+    }
+    // Ort und Zeit: schon bevor der Riss aufgeht
+    const [pl, yr] = this.words, ch = Math.min(A_CH, 1.05 / (pl.length + yr.length + 2));   // lange Schrift tippt schneller: fertig, bevor der Riss aufgeht
+    const n = Math.max(0, Math.floor((a - A_TXT) / ch));
+    this.place.setText(pl.slice(0, n));
+    this.year.setText(yr.slice(0, Math.max(0, n - pl.length - 2)));
   }
   update(time, deltaMs) {
     if (this.done) return;
     const dt = Math.min(0.12, deltaMs / 1000);   // auch bei wenigen Bildern pro Sekunde (Tablet) etwa in Echtzeit
     this.t += dt;
-    this.draw();
-    const GONE = 4.0, k = this.t > GONE - 0.25 && this.t < GONE + 0.7 ? 0 : 0.7;
+    if (this.arr && this.t >= GONE && !this.arrOn) {
+      if (!this.arrReady) { this.t = GONE; this.flash.setFillStyle(0xFFFFFF, 0.85); this.hum.update(dt); return; }   // lädt noch: im Blitz warten
+      this.buildArrival();
+    }
+    if (this.arrOn) this.drawArrival(); else this.draw();
+    // Brummen, solange die Arche zu sehen ist (bei der Ankunft erst, wenn sie aus dem Riss kommt)
+    const k = this.t > GONE - 0.25 && this.t < GONE + (this.arr ? A_OUT : 0.7) ? 0 : 0.7;
     if (k !== this.humK) { this.humK = k; this.hum.to(k, k ? 1.2 : 0.25); }
     this.hum.update(dt);
-    if (this.t >= T_END) this.finish(false);
+    if (this.t >= this.tEnd) this.finish(false);
   }
   draw() {
     const W = this.scale.width, H = this.scale.height, u = this.u, t = this.t;
     const cx = W * 0.5, cy = H * 0.46;
     // Ablauf (Andre): die Arche gleitet langsam auf den Strudel zu (bis SUCK), dann reißt er sie schnell hinein (bis GONE),
     // Blitz und Farbwechsel, sie bricht wieder heraus
-    const SUCK = 3.4, GONE = 4.0;
+    const SUCK = 3.4;
     // Himmel: Farbwechsel mitten im Wirbel
     const k = seg(t, SUCK + 0.2, GONE + 0.6), [from, to] = this.dir === 'out' ? [SKY.now, pastSky()] : [pastSky(), SKY.now];
     const C = (key) => mix(from[key], to[key], k);
@@ -169,7 +323,7 @@ export class JumpScene extends Phaser.Scene {
     // Sci-Fi-Swoosh, wenn die Arche durchs Portal fliegt: der Ton schwillt 0,8 s an und ist beim Lichtblitz (GONE) am lautesten
     if (!this.warped && t > GONE - 0.85) { this.warped = true; sfx('warp', { vol: 1.5 }); }
     // Lichtblitz beim Durchgang
-    this.flash.setFillStyle(0xFFFFFF, seg(t, GONE - 0.3, GONE) * (1 - seg(t, GONE, GONE + 0.6)) * 0.85 + seg(t, T_END - 0.4, T_END));
+    this.flash.setFillStyle(0xFFFFFF, seg(t, GONE - 0.3, GONE) * (1 - seg(t, GONE, GONE + 0.6)) * 0.85 + seg(t, this.tEnd - 0.4, this.tEnd));
     for (const c of this.front) c.g.setPosition(((c.x + t * c.v) % 1.3 - 0.15) * W, c.y * H).setScale(c.s * u * 1.6 / c.g.k);
     // Ort und Zeit, Buchstabe für Buchstabe
     const [pl, yr] = this.words, n = Math.max(0, Math.floor((t - 5.2) / 0.07));

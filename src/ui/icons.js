@@ -121,6 +121,10 @@ export const ICONS = {
     <path d="M20 20 L33 29 L20 37 L7 29 Z" fill="#B07A2A" opacity=".55"/><path d="M13 13 L20 9 L20 16 Z" fill="#F7E2A6"/>`),
   // Graben (Fundstelle): kleiner Spaten im Erdhügel
   // Hand hinhalten (Elefantenvogel bei Nacht): offene Hand, Handfläche nach oben
+  // Fackel (Bärenhöhle): schräger Stock, dunkle Wicklung, Flamme
+  torch: svg(`<path d="M11 35 L14 36.5 L23.5 18.5 L20.5 17 Z" fill="#8A5E36"/><path d="M18.6 13.6 L25.6 17.2 L23.6 21 L16.6 17.4 Z" fill="#4A3A30"/>
+    <path d="M22.5 15 C16.5 13 17.5 7 21.5 2.5 C21.5 6.5 24.5 6 25.5 9 C26.5 6 29.5 8 28.5 11 C27.5 14 25.5 15.5 22.5 15 Z" fill="#E8562A"/>
+    <path d="M23 13.5 C20 12 21 8.5 23 7 C23 9.5 25 9 25.5 11 C25.5 12.5 24.5 13.8 23 13.5 Z" fill="#FFD65A"/>`),
   hand: svg(`<path d="M6 26 C10 22 16 22 20 23 L33 22 C35 22 35 25 33 25.5 L24 26.5 L31 27 C33.5 27.2 33.5 30.2 31 30.2 L20 31 C14 31 9 30 6 30 Z" fill="#E9B08F"/>
     <path d="M6 30 C9 30 14 31 20 31 L31 30.2 C32.6 30.2 33.3 29 33 28 C31 29.6 22 29.4 20 29.4 C14 29.4 9 28.6 6 28 Z" fill="#C98E70"/>
     <path d="M2 24 L7 24 L7 32 L2 32 Z" fill="#3E9E9A"/>`),

@@ -377,7 +377,7 @@ export class ArkScene extends RefugeScene {
     this.panelOpen = true; this.target = null;
     setAction(null); clearRadio();
     if (exp.energy < minCost()) this.time.delayedCall(400, () => radio(t('arkLow')));   // jedes Mal: weiter nur mit Bernstein, sonst heim
-    else if (exp.clues >= CLUE_MAX && !isWinter() && !exp.toldEndCard) { exp.toldEndCard = true; this.time.delayedCall(400, () => radio(t('arkEndling'))); }   // Endling-Karte liegt dabei
+    else if (exp.clues >= CLUE_MAX && !exp.toldEndCard) { exp.toldEndCard = true; this.time.delayedCall(400, () => radio(t(isWinter() ? 'arkEndlingBear' : 'arkEndling'))); }   // Endling-Karte liegt dabei
     const g = this.girl; g.back = true; g.mirror = false;
     const H = this.sec.hole, cam = this.cameras.main;
     // Kamera: Loch oben im Bild, unten Platz für die Karten

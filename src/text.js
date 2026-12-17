@@ -32,8 +32,12 @@ const T = {
   endlingStill: { en: ['Now… hold out your hand.'], de: ['Jetzt… halt ihm die Hand hin.'] },
   endlingSmell: { en: ['He smells his egg on your hands!', 'He knows you now.'], de: ['Er riecht sein Ei an deinen Händen!', 'Jetzt kennt er dich.'] },
   endlingHome: { en: ['Straight home with his egg!', 'It goes into the nest in our valley.'], de: ['Mit seinem Ei geht es direkt nach Hause!', 'Es kommt ins Nest in unserem Tal.'] },
+  bearArrived: { en: ['The cub is safe in its cave!', 'One more researcher can join the ark now.'], de: ['Das Junge ist sicher in seiner Höhle!', 'Jetzt kann noch ein Forscher mit auf die Arche.'] },
   endlingArrived: { en: ['His egg is safe with us!', 'One more researcher can join the ark now.'], de: ['Sein Ei ist bei uns in Sicherheit!', 'Jetzt kann ein Forscher mehr auf die Arche.'] },
-  endlingGive: { en: ["He's giving you his egg!", "He stays here, the last of his kind. Let's take it home."], de: ['Er gibt dir sein Ei!', 'Er selbst bleibt hier, der Letzte seiner Art. Bringen wir es nach Hause.'] },
+  endlingGive: {
+    en: ["@He's giving me his egg…", "He stays here, the last of his kind. Let's take it home."],
+    de: ['@Er gibt mir sein Ei…', 'Er selbst bleibt hier, der Letzte seiner Art. Bringen wir es nach Hause.'],
+  },
   endlingTag: { en: 'Endling', de: 'Endling' },
   // Schlüpf-Event (plan.md 7.0): beim allerersten Ei holt ein Forscher Ivy; später funkt nur Prof. Noah
   noahFilm: { en: "Ivy, we can save these animals! Isn't that fantastic?", de: 'Ivy, wir können diese Tiere retten! Ist das nicht fantastisch?' },
@@ -44,12 +48,46 @@ const T = {
   ebEggText: { en: 'Hatches after the next expedition.', de: 'Schlüpft nach der nächsten Expedition.' },
   ebChickTag: { en: 'Chick', de: 'Küken' },
   ebChickText: { en: 'Stays with its mother in the refuge.', de: 'Bleibt bei seiner Mutter in der Zuflucht.' },
+  bearCubTag: { en: 'Cub', de: 'Junges' },
+  bearCubText: { en: 'Lives in the bear cave in the auk hall.', de: 'Lebt in der Bärenhöhle in der Alk-Halle.' },
   endlingCardText: { en: 'The last of his kind. Stays in the refuge, +1 seat on the ark.', de: 'Der Letzte seiner Art. Bleibt in der Zuflucht, +1 Platz auf der Arche.' },
   endlingStays: { en: 'Stays', de: 'Bleibt' },
   endlingPart3: { en: ['All three parts!', "Look, he's going back to his nest."], de: ['Alle drei Teile!', 'Schau, er geht zurück zu seinem Nest.'] },
   introMadagascar: {
-    en: ['Did you see that? Something huge just walked into the grass.', 'Follow it. Slowly.', "It'll be dark soon. We need to hurry!"],
-    de: ['Hast du das gesehen? Etwas Riesiges ist gerade ins Gras gegangen.', 'Folge ihm. Ganz langsam.', 'Bald wird es dunkel. Wir müssen uns beeilen!'],
+    en: ['@Did you see that? Something huge just walked into the grass!', 'Follow it. Slowly.', "It'll be dark soon. We need to hurry!"],
+    de: ['@Haben Sie das gesehen? Etwas Riesiges ist gerade ins Gras gegangen!', 'Folge ihm. Ganz langsam.', 'Bald wird es dunkel. Wir müssen uns beeilen!'],
+  },
+  caveCubLost: { en: ['Oh no, the cub woke up…', 'It should be asleep with its mother!'], de: ['Oh nein, das Junge ist aufgewacht …', 'Es sollte doch bei seiner Mutter schlafen!'] },
+  caveCat: { en: ['@Something else is out there…!', "…Ivy. Don't move."], de: ['@Da ist noch etwas …!', '…Ivy. Nicht bewegen.'] },
+  caveArrive: { en: ['A sabre-toothed cat! It is after the little one.', 'Follow its paw prints, Ivy. Quickly!'], de: ['Eine Säbelzahnkatze! Sie ist hinter dem Kleinen her.', 'Folg seinen Tatzen, Ivy. Schnell!'] },
+  caveEyes: { en: ['@Over there… two eyes!'], de: ['@Da hinten … zwei Augen!'] },
+  caveEcho: { en: ['@Squeaking… and something is humming far back.', 'Its mother! It echoes loudly here. Record her humming!'], de: ['@Es fiept … und ganz von hinten brummt etwas.', 'Die Mutter! Hier hallt es laut. Nimm ihr Brummen auf!'] },
+  caveTrap: { en: ['The first part of her call!', '@There! The cat is sneaking towards the little one!'], de: ['Der erste Teil ihres Rufs!', '@Da! Die Katze schleicht zum Kleinen!'] },
+  caveFire: { en: ['Search the cave. Maybe you will find something to chase it away.'], de: ['Durchsuche die Höhle. Vielleicht findest du etwas, um sie zu verjagen.'] },
+  caveHearth: { en: ['@An old fireplace… with torches!'], de: ['@Eine alte Feuerstelle … mit Fackeln!'] },
+  caveCatFled: { en: ['@It is running away!'], de: ['@Sie rennt weg!'] },
+  caveBatsSeen: { en: ['@Bats up there… lots of them.'], de: ['@Da oben hängen Fledermäuse … ganz viele.'] },
+  caveBatsCub: { en: ['The bats scared the little one! Go and get it.'], de: ['Die Fledermäuse haben das Kleine erschreckt! Hol es zurück.'] },
+  caveCubTrust: { en: ['It trusts you. Bring it to its mother!'], de: ['Es vertraut dir. Bring es zu seiner Mutter!'] },
+  caveBlocked: { en: ['@Rocks! This tunnel is blocked.'], de: ['@Geröll! Dieser Gang ist verschüttet.'] },
+  caveSleep: { en: ['@Shh… they are fast asleep.', 'Sneak up with your quiet soles and hold out your hand.'], de: ['@Pst… die beiden schlafen tief.', 'Schleich dich mit den Leise-Sohlen an und halt ihr die Hand hin.'] },
+  caveHeard: { en: ['She is stirring! She hears your steps.', 'Wait a moment, and use your quiet soles.'], de: ['Sie wird unruhig! Sie hört deine Schritte.', 'Warte kurz und nimm die Leise-Sohlen.'] },
+  caveStill: { en: ['Now… hold out your hand.'], de: ['Jetzt… halt ihr die Hand hin.'] },
+  caveMom: { en: ['@There she is… huge!', 'Listen, she is humming in her sleep. Record it!'], de: ['@Da ist sie … riesig!', 'Hör mal, sie brummt im Schlaf. Nimm es auf!'] },
+  caveTorchOut: { en: ['The second part!', '@Oh no… my torch is going out!'], de: ['Der zweite Teil!', '@Oh nein … meine Fackel geht aus!'] },
+  caveCatBack: { en: ['@Those eyes… it is back!'], de: ['@Die Augen … sie ist zurück!'] },
+  caveRoarDone: { en: ['The last part of her call!', '@The cat is running away!'], de: ['Der letzte Teil ihres Rufs!', '@Die Katze rennt weg!'] },
+  caveGive: {
+    en: ["@She's nudging her cub towards me!", 'It is not safe here, and she has to sleep through the winter. Look after the little one!'],
+    de: ['@Sie schiebt mir ihr Junges zu!', 'Hier ist es nicht sicher, und sie muss den Winter durchschlafen. Kümmere dich um das Kleine!'],
+  },
+  caveFeed: { en: ['@The little one is hungry.', 'Give it something to eat.'], de: ['@Der Kleine hat Hunger.', 'Gib ihm etwas zu fressen.'] },
+  caveFollow: { en: ['@He is following me!', 'He trusts you now. Off we go, home.'], de: ['@Er folgt mir!', 'Jetzt vertraut er dir. Ab nach Hause.'] },
+  caveHome: { en: ['Straight home with the cub!', 'She can finally sleep through the winter.'], de: ['Mit dem Jungen geht es direkt nach Hause!', 'Jetzt kann sie den Winter durchschlafen.'] },
+  caveBearPart2: { en: ['The second part!', '@Now the two of them are going to sleep.'], de: ['Der zweite Teil!', '@Jetzt gehen die beiden schlafen.'] },
+  introCave: {
+    en: ['@Prof. Noah, look at these scratch marks!', 'A cave in the mountain… something big lives in there.'],
+    de: ['@Prof. Noah, sehen Sie diese Kratzspuren?', 'Eine Höhle im Berg… da drin lebt etwas Großes.'],
   },
   introSteppe: {
     en: ['The Ice Age, Ivy! A real mammoth steppe.', 'See the trails in the snow? A herd came through here.'],
@@ -88,16 +126,16 @@ const T = {
     de: ['Ein Fluss, Ivy! Er teilt die Insel in zwei Hälften.', 'Hinüber kommst du über umgestürzte Stämme oder flache Felsen. Hier leben Dodos, Rallen im Schilf, ein Zwergflusspferd, ein Lemur und Papageien.'],
   },
   noisyLeaves: {
-    en: ['Crunch! Dry leaves.', 'Animals hear you from far away on them. Go around, or use your quiet soles.'],
-    de: ['Knack! Trockenes Laub.', 'Darauf hören dich die Tiere von Weitem. Geh außen herum oder nimm die Leise-Sohlen.'],
+    en: ['@Crunch! Dry leaves.', 'Animals hear you from far away on them. Go around, or use your quiet soles.'],
+    de: ['@Knack! Trockenes Laub.', 'Darauf hören dich die Tiere von Weitem. Geh außen herum oder nimm die Leise-Sohlen.'],
   },
   lineNoise: {
     en: ['Too loud!', 'The noisy animals behind you scared it. Fetch the quiet ones first, the loud ones last.'],
     de: ['Zu laut!', 'Die lauten Tiere hinter dir haben es erschreckt. Hol die leisen Tiere zuerst, die lauten zum Schluss.'],
   },
   noisyGround: {
-    en: ['Shh! The scree crunches.', 'Animals hear you from far away on it. Go around, or use your quiet soles.'],
-    de: ['Psst! Das Geröll knirscht.', 'Darauf hören dich die Tiere von Weitem. Geh außen herum oder nimm die Leise-Sohlen.'],
+    en: ['@Oops, the scree crunches!', 'Animals hear you from far away on it. Go around, or use your quiet soles.'],
+    de: ['@Uff, das Geröll knirscht!', 'Darauf hören dich die Tiere von Weitem. Geh außen herum oder nimm die Leise-Sohlen.'],
   },
   batIntro: {
     en: ['Two flying foxes are asleep up in that palm.', 'Fruit wakes them. But while one envies the other, neither sits still.'],
@@ -108,44 +146,44 @@ const T = {
     de: ['Futterneid! Jetzt sind beide weg.', 'Wenn der zweite losfliegt, wirf ihm eine eigene Frucht hin. Dann kannst du sie fangen.'],
   },
   firstFlyingfox: {
-    en: ['A small flying fox! Wonderful!', 'The other one flew off to find a new palm.'],
-    de: ['Ein Kleiner Flughund! Wunderbar!', 'Der andere ist davongeflogen, zu einer neuen Palme.'],
+    en: ['@Got him! A small flying fox!', 'The other one flew off to find a new palm.'],
+    de: ['@Hab ihn! Ein Kleiner Flughund!', 'Der andere ist davongeflogen, zu einer neuen Palme.'],
   },
   firstFlyingfoxMore: {
-    en: ['A small flying fox! Wonderful!', 'The other one flew off. Its call is recorded now.'],
-    de: ['Ein Kleiner Flughund! Wunderbar!', 'Der andere ist davongeflogen. Sein Ruf ist jetzt gespeichert.'],
+    en: ['@Got him! A small flying fox!', 'The other one flew off. Its call is recorded now.'],
+    de: ['@Hab ihn! Ein Kleiner Flughund!', 'Der andere ist davongeflogen. Sein Ruf ist jetzt gespeichert.'],
   },
   dodoAte: {
-    en: ['Hey, the dodo ate it!', 'Dodos gobble up any fruit nearby. Better bring them along first.'],
-    de: ['He, der Dodo hat es gefressen!', 'Dodos fressen jedes Futter in der Nähe. Hol sie besser zuerst.'],
+    en: ['@Hey, the dodo ate it!', 'Dodos gobble up any fruit nearby. Better bring them along first.'],
+    de: ['@He, der Dodo hat es gefressen!', 'Dodos fressen jedes Futter in der Nähe. Hol sie besser zuerst.'],
   },
   monkeyStole: {
-    en: ['Those cheeky monkeys!', 'Distract them with fruit, or wait until they move on. Then feed her and step back.'],
-    de: ['Diese frechen Affen!', 'Lenk sie mit Futter ab oder warte, bis sie weiterziehen. Dann füttern und zurückgehen.'],
+    en: ['@Those cheeky monkeys!', 'Distract them with fruit, or wait until they move on. Then feed her and step back.'],
+    de: ['@Diese frechen Affen!', 'Lenk sie mit Futter ab oder warte, bis sie weiterziehen. Dann füttern und zurückgehen.'],
   },
   rain: {
-    en: ['Rain! The animals hear much less now.', 'Noise only carries half as far. Many animals behave a little differently.'],
-    de: ['Regen! Jetzt hören die Tiere viel weniger.', 'Krach reicht nur halb so weit. Viele Tiere verhalten sich etwas anders.'],
+    en: ["@It's raining!", 'The animals hear much less now. Noise only carries half as far, and many animals behave a little differently.'],
+    de: ['@Es regnet!', 'Jetzt hören die Tiere viel weniger. Krach reicht nur halb so weit, und viele Tiere verhalten sich etwas anders.'],
   },
   snow: {
-    en: ['Snowfall, Ivy! Everything sounds muffled.', 'Your noise carries only half as far, and the gravel no longer crunches. But food smells weaker under the snow.'],
-    de: ['Schneefall, Ivy! Alles klingt gedämpft.', 'Dein Krach reicht nur halb so weit, und das Geröll knirscht nicht mehr. Aber Futter duftet unter dem Schnee schwächer.'],
+    en: ['@Snow! Everything sounds so muffled.', 'Your noise carries only half as far, and the gravel no longer crunches. But food smells weaker under the snow.'],
+    de: ['@Es schneit! Alles klingt so gedämpft.', 'Dein Krach reicht nur halb so weit, und das Geröll knirscht nicht mehr. Aber Futter duftet unter dem Schnee schwächer.'],
   },
   duckFreeze: {
     en: ['A hole froze over in the cold!', 'Snowfall helps you: the ducks have fewer places to come up.'],
     de: ['Ein Loch ist zugefroren!', 'Der Schneefall hilft dir: Die Enten haben weniger Stellen zum Auftauchen.'],
   },
   fog: {
-    en: ['Fog, Ivy! You can hardly see a thing.', 'But the animals can\'t see you either. Listen for their calls.'],
-    de: ['Nebel, Ivy! Man sieht kaum etwas.', 'Aber die Tiere sehen dich auch schlecht. Hör auf ihre Rufe.'],
+    en: ['@Fog! I can hardly see a thing.', "The animals can't see you well either. Listen for their calls."],
+    de: ['@Nebel! Ich sehe kaum etwas.', 'Die Tiere sehen dich auch schlecht. Hör auf ihre Rufe.'],
   },
   nightIce: {
-    en: ['Night in the Ice Age, Ivy! Look, the northern lights.', 'Prey animals are sleepy now. But the sabre-toothed cat is wide awake. Your antenna lights the way.'],
-    de: ['Nacht in der Eiszeit, Ivy! Schau, Polarlicht.', 'Die Beutetiere sind jetzt verschlafen. Aber die Säbelzahnkatze ist hellwach. Deine Antenne leuchtet dir.'],
+    en: ['@Prof. Noah, look! Northern lights!', 'Night in the Ice Age. Prey animals are sleepy now, but the sabre-toothed cat is wide awake. Your antenna lights the way.'],
+    de: ['@Prof. Noah, sehen Sie! Polarlicht!', 'Nacht in der Eiszeit. Die Beutetiere sind jetzt verschlafen, aber die Säbelzahnkatze ist hellwach. Deine Antenne leuchtet dir.'],
   },
   night: {
-    en: ['Night, Ivy! Most animals are asleep.', 'They notice you later now. Some only wake up for food. Your antenna lights the way.'],
-    de: ['Nacht, Ivy! Die meisten Tiere schlafen.', 'Sie bemerken dich jetzt später. Manche wachen nur für Futter auf. Deine Antenne leuchtet dir.'],
+    en: ["@It's getting dark already…", 'Most animals are asleep and notice you later. Some only wake up for food. Your antenna lights the way.'],
+    de: ['@Es wird schon dunkel…', 'Die meisten Tiere schlafen und bemerken dich später. Manche wachen nur für Futter auf. Deine Antenne leuchtet dir.'],
   },
   sunOut: {
     en: ['The sun is out! Watch the warm rocks.', 'Skinks love to bask. Once they doze off, you can walk up.'],
@@ -200,12 +238,12 @@ const T = {
     de: ['Dein Papagei plappert einen Ruf nach!', 'Tiere dieser Art in der Nähe kommen schauen. Bleib stehen, dann ruft er nach einer Weile wieder.'],
   },
   firstParrot: {
-    en: ['Got it! A broad-billed parrot!', 'Stand still with it, and it copies the call of the last animal you rescued. That lures others of that kind.'],
-    de: ['Geschafft! Ein Breitschnabelpapagei!', 'Bleib mit ihm stehen, dann plappert er den Ruf des zuletzt geretteten Tiers. Das lockt andere dieser Art an.'],
+    en: ['@Got it! A broad-billed parrot!', 'Stand still with it, and it copies the call of the last animal you rescued. That lures others of that kind.'],
+    de: ['@Geschafft! Ein Breitschnabelpapagei!', 'Bleib mit ihm stehen, dann plappert er den Ruf des zuletzt geretteten Tiers. Das lockt andere dieser Art an.'],
   },
   firstParrotMore: {
-    en: ['Got it! A broad-billed parrot!', 'The others flew to another tree. Its call is recorded: next time, just walk up when one sits low.'],
-    de: ['Geschafft! Ein Breitschnabelpapagei!', 'Die anderen sind in einen anderen Baum geflogen. Sein Ruf ist gespeichert: Beim nächsten lauf einfach hin, wenn einer unten sitzt.'],
+    en: ['@Got it! A broad-billed parrot!', 'The others flew to another tree. Its call is recorded: next time, just walk up when one sits low.'],
+    de: ['@Geschafft! Ein Breitschnabelpapagei!', 'Die anderen sind in einen anderen Baum geflogen. Sein Ruf ist gespeichert: Beim nächsten lauf einfach hin, wenn einer unten sitzt.'],
   },
   lemurIntro: {
     en: ['A giant lemur! Way up in that ebony tree.', "Up there, it's out of reach."],
@@ -224,12 +262,12 @@ const T = {
     de: ['Da sitzt ein Affe auf seinem Platz!', 'Solange er dort ist, kommt der Lemur nicht herunter. Lock den Affen mit Futter weg oder warte, bis er geht.'],
   },
   firstLemur: {
-    en: ['Got it! A giant lemur!', 'Lemurs this big lived on Madagascar a thousand years ago.'],
-    de: ['Geschafft! Ein Riesenlemur!', 'So große Lemuren lebten vor tausend Jahren auf Madagaskar.'],
+    en: ['@Got him! A giant lemur!', 'Lemurs this big lived on Madagascar a thousand years ago.'],
+    de: ['@Hab ihn! Ein Riesenlemur!', 'So große Lemuren lebten vor tausend Jahren auf Madagaskar.'],
   },
   firstLemurMore: {
-    en: ['Got it! A giant lemur!', 'Its call is recorded. Next time, just walk up while it sits low.'],
-    de: ['Geschafft! Ein Riesenlemur!', 'Sein Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn er unten sitzt.'],
+    en: ['@Got him! A giant lemur!', 'Its call is recorded. Next time, just walk up while it sits low.'],
+    de: ['@Hab ihn! Ein Riesenlemur!', 'Sein Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn er unten sitzt.'],
   },
   hippoIntro: {
     en: ['A pygmy hippo! Water, meadow, water: it always walks the same round.', "It hardly sees a thing, only movement. Stand still in its way and wait."],
@@ -252,8 +290,8 @@ const T = {
     de: ['Eine Mammutherde! Kommst du zu nah, rücken sie zusammen.', 'Leg eine Grasspur. Eins folgt ihr weg von den anderen.'],
   },
   mammothCircle: {
-    en: ['They formed a circle!', 'Tusks out, little one in the middle. Step back and wait until they calm down.'],
-    de: ['Sie bilden einen Kreis!', 'Stoßzähne nach außen, das Junge in der Mitte. Geh zurück und warte, bis sie sich beruhigen.'],
+    en: ['@They formed a circle!', 'Tusks out, little one in the middle. Step back and wait until they calm down.'],
+    de: ['@Sie bilden einen Kreis!', 'Stoßzähne nach außen, das Junge in der Mitte. Geh zurück und warte, bis sie sich beruhigen.'],
   },
   mammothFled: {
     en: ['Too close! The herd is moving off.', 'Next time, keep your distance while they stand in a circle.'],
@@ -268,8 +306,8 @@ const T = {
     de: ['Noch zu nah an der Herde.', 'Lock es mit mehr Gras noch ein Stück weiter weg.'],
   },
   duckDrink: {
-    en: ['A mammoth is poking the ice with its trunk.', 'It broke the ice. A hole is open again!'],
-    de: ['Ein Mammut stochert mit dem Rüssel im Eis.', 'Das Eis ist gebrochen. Ein Loch ist wieder offen!'],
+    en: ['@A mammoth is poking the ice with its trunk!', 'It broke the ice. A hole is open again!'],
+    de: ['@Ein Mammut stochert mit dem Rüssel im Eis!', 'Das Eis ist gebrochen. Ein Loch ist wieder offen!'],
   },
   cargoFirst: {
     en: ['Too heavy for our lift!', 'Big animals ride up alone on their own platform.'],
@@ -280,12 +318,12 @@ const T = {
     de: ['Ihr Junges kommt mit!', 'Ein Bonus: Mutter und Kind bleiben zusammen.'],
   },
   firstMammoth: {
-    en: ['Got it! A woolly mammoth!', 'Woolly mammoths roamed the cold steppes in herds.'],
-    de: ['Geschafft! Ein Wollhaarmammut!', 'Wollhaarmammuts zogen in Herden über die kalten Steppen.'],
+    en: ['@Wow, a real woolly mammoth!', 'Woolly mammoths roamed the cold steppes in herds.'],
+    de: ['@Wow, ein echtes Wollhaarmammut!', 'Wollhaarmammuts zogen in Herden über die kalten Steppen.'],
   },
   firstMammothMore: {
-    en: ['Got it! A woolly mammoth!', 'Its call is recorded. For the next one, a grass trail is enough.'],
-    de: ['Geschafft! Ein Wollhaarmammut!', 'Sein Ruf ist gespeichert. Beim nächsten genügt die Grasspur.'],
+    en: ['@Wow, a real woolly mammoth!', 'Its call is recorded. For the next one, a grass trail is enough.'],
+    de: ['@Wow, ein echtes Wollhaarmammut!', 'Sein Ruf ist gespeichert. Beim nächsten genügt die Grasspur.'],
   },
   rhinoIntro: {
     en: ['A woolly rhino! It ignores food.', 'Get close and it charges at you. Stand in front of a big snow pile.'],
@@ -296,8 +334,8 @@ const T = {
     de: ['Es scharrt mit dem Huf!', 'Gleich stürmt es auf dich zu. Schnell vor einen Schneehaufen!'],
   },
   rhinoStuck: {
-    en: ['It ran into the snow pile and is stuck!', 'Quick, record it now.'],
-    de: ['Es steckt im Schneehaufen fest!', 'Schnell, nimm es jetzt auf.'],
+    en: ["@It's stuck in the snow pile!", 'Quick, record it now.'],
+    de: ['@Es steckt im Schneehaufen fest!', 'Schnell, nimm es jetzt auf.'],
   },
   rhinoMiss: {
     en: ['It stopped in time. Now it is grumpy.', 'Stand so a big snow pile is right behind you.'],
@@ -328,16 +366,16 @@ const T = {
     de: ['Er ist weggelaufen. Warte auf das nächste Röhren.'],
   },
   deerStuck: {
-    en: ['Its antlers are caught in the willows!', 'Quick, record it now.'],
-    de: ['Sein Geweih hat sich in den Weiden verfangen!', 'Schnell, nimm ihn jetzt auf.'],
+    en: ['@Its antlers are caught in the willows!', 'Quick, record it now.'],
+    de: ['@Sein Geweih hängt in den Weiden fest!', 'Schnell, nimm ihn jetzt auf.'],
   },
   firstDeer: {
-    en: ['Got it! A giant deer!', 'Its antlers were wider than a car. It grew new ones every year.'],
-    de: ['Geschafft! Ein Riesenhirsch!', 'Sein Geweih war breiter als ein Auto. Jedes Jahr wuchs ihm ein neues.'],
+    en: ['@Got it! A giant deer!', 'Its antlers were wider than a car. It grew new ones every year.'],
+    de: ['@Geschafft! Ein Riesenhirsch!', 'Sein Geweih war breiter als ein Auto. Jedes Jahr wuchs ihm ein neues.'],
   },
   firstDeerMore: {
-    en: ['Got it! A giant deer!', 'Its call is recorded. For the next one, walk into it while it bellows.'],
-    de: ['Geschafft! Ein Riesenhirsch!', 'Sein Ruf ist gespeichert. Beim nächsten lauf hin, während er röhrt.'],
+    en: ['@Got it! A giant deer!', 'Its call is recorded. For the next one, walk into it while it bellows.'],
+    de: ['@Geschafft! Ein Riesenhirsch!', 'Sein Ruf ist gespeichert. Beim nächsten lauf hin, während er röhrt.'],
   },
   smiIntro: {
     en: ['A sabre-toothed cat! It is dozing on that rock.', 'Wait until it goes hunting and lies in wait. Then sneak up from behind.'],
@@ -368,20 +406,20 @@ const T = {
     de: ['Die anderen Tiere wittern die Katze hinter dir!', 'Hol sie nächstes Mal lieber zuletzt.'],
   },
   firstSmilodon: {
-    en: ['Got it! A sabre-toothed cat!', 'Its fangs were as long as your hand. It hunted big animals.'],
-    de: ['Geschafft! Eine Säbelzahnkatze!', 'Ihre Säbelzähne waren so lang wie deine Hand. Sie jagte große Tiere.'],
+    en: ['@Phew, got her! A sabre-toothed cat!', 'Its fangs were as long as your hand. It hunted big animals.'],
+    de: ['@Puh, geschafft! Eine Säbelzahnkatze!', 'Ihre Säbelzähne waren so lang wie deine Hand. Sie jagte große Tiere.'],
   },
   firstSmilodonMore: {
-    en: ['Got it! A sabre-toothed cat!', 'Its call is recorded. For the next one, walk into it while it lies in wait.'],
-    de: ['Geschafft! Eine Säbelzahnkatze!', 'Ihr Ruf ist gespeichert. Beim nächsten lauf hin, während sie lauert.'],
+    en: ['@Phew, got her! A sabre-toothed cat!', 'Its call is recorded. For the next one, walk into it while it lies in wait.'],
+    de: ['@Puh, geschafft! Eine Säbelzahnkatze!', 'Ihr Ruf ist gespeichert. Beim nächsten lauf hin, während sie lauert.'],
   },
   firstRhino: {
-    en: ['Got it! A woolly rhino!', 'Woolly rhinos used their horn to sweep snow off the grass.'],
-    de: ['Geschafft! Ein Wollnashorn!', 'Wollnashörner schoben mit dem Horn den Schnee vom Gras.'],
+    en: ['@Got it! A woolly rhino!', 'Woolly rhinos used their horn to sweep snow off the grass.'],
+    de: ['@Geschafft! Ein Wollnashorn!', 'Wollnashörner schoben mit dem Horn den Schnee vom Gras.'],
   },
   firstRhinoMore: {
-    en: ['Got it! A woolly rhino!', 'Its call is recorded. For the next one, walk into it while it is stuck.'],
-    de: ['Geschafft! Ein Wollnashorn!', 'Sein Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn es feststeckt.'],
+    en: ['@Got it! A woolly rhino!', 'Its call is recorded. For the next one, walk into it while it is stuck.'],
+    de: ['@Geschafft! Ein Wollnashorn!', 'Sein Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn es feststeckt.'],
   },
   aukIntro: {
     en: ['Great auks! On land they are shy.', 'Go fishing near them. They love fresh fish.'],
@@ -404,12 +442,12 @@ const T = {
     de: ['Er ist satt und zufrieden.', 'Jetzt nimm ihn auf!'],
   },
   firstAuk: {
-    en: ['Got it! A great auk!', 'Great auks could not fly, but they swam like penguins.'],
-    de: ['Geschafft! Ein Riesenalk!', 'Riesenalke konnten nicht fliegen, aber sie schwammen wie Pinguine.'],
+    en: ['@Got him! A great auk!', 'Great auks could not fly, but they swam like penguins.'],
+    de: ['@Hab ihn! Ein Riesenalk!', 'Riesenalke konnten nicht fliegen, aber sie schwammen wie Pinguine.'],
   },
   firstAukMore: {
-    en: ['Got it! A great auk!', 'Its call is recorded. For the next one, a fish is enough.'],
-    de: ['Geschafft! Ein Riesenalk!', 'Sein Ruf ist gespeichert. Beim nächsten genügt ein Fisch.'],
+    en: ['@Got him! A great auk!', 'Its call is recorded. For the next one, a fish is enough.'],
+    de: ['@Hab ihn! Ein Riesenalk!', 'Sein Ruf ist gespeichert. Beim nächsten genügt ein Fisch.'],
   },
   duckIntro: {
     en: ['Labrador ducks on the frozen lake!', 'They dive under the ice and pop up at another hole.'],
@@ -452,24 +490,24 @@ const T = {
     de: ['Er hat gepfiffen! Du warst zu nah.', 'Warte weiter weg, bis er herauskommt.'],
   },
   pikaHay: {
-    en: ['He takes your grass!', 'One more portion and his hay pile is full.'],
-    de: ['Er nimmt dein Gras!', 'Noch eine Portion, dann ist sein Heuhaufen voll.'],
+    en: ["@He's taking my grass!", 'One more portion and his hay pile is full.'],
+    de: ['@Er nimmt mein Gras!', 'Noch eine Portion, dann ist sein Heuhaufen voll.'],
   },
   pikaReady: {
     en: ['His hay pile is full!', 'He sits on top, happy. Now record him!'],
     de: ['Sein Heuhaufen ist voll!', 'Er sitzt zufrieden obendrauf. Jetzt nimm ihn auf!'],
   },
   firstPika: {
-    en: ['Got it! A giant pika!', 'Pikas whistle to warn each other and store hay for the winter.'],
-    de: ['Geschafft! Ein Riesenpfeifhase!', 'Pfeifhasen warnen sich mit Pfiffen und sammeln Heu für den Winter.'],
+    en: ['@Yes! A giant pika!', 'Pikas whistle to warn each other and store hay for the winter.'],
+    de: ['@Ja! Ein Riesenpfeifhase!', 'Pfeifhasen warnen sich mit Pfiffen und sammeln Heu für den Winter.'],
   },
   firstPikaMore: {
-    en: ['Got it! A giant pika!', 'His call is recorded. For the next one, fill his hay pile too.'],
-    de: ['Geschafft! Ein Riesenpfeifhase!', 'Sein Ruf ist gespeichert. Füll auch beim nächsten den Heuhaufen.'],
+    en: ['@Yes! A giant pika!', 'His call is recorded. For the next one, fill his hay pile too.'],
+    de: ['@Ja! Ein Riesenpfeifhase!', 'Sein Ruf ist gespeichert. Füll auch beim nächsten den Heuhaufen.'],
   },
   firstDuck: {
-    en: ['Got it! A Labrador duck!', 'It sieved snails and mussels with its soft, wide bill.'],
-    de: ['Geschafft! Eine Labradorente!', 'Mit ihrem weichen, breiten Schnabel siebte sie Schnecken und Muscheln.'],
+    en: ['@Got it! A Labrador duck!', 'It sieved snails and mussels with its soft, wide bill.'],
+    de: ['@Geschafft! Eine Labradorente!', 'Mit ihrem weichen, breiten Schnabel siebte sie Schnecken und Muscheln.'],
   },
   terIntro: {
     en: ['A teratorn! A giant vulture.', 'Up there you cannot reach it. Put down food and step back, then it lands.'],
@@ -496,44 +534,44 @@ const T = {
     de: ['Das Nashorn mag ihn nicht!', 'Es hat ihn verjagt. Leg das Futter weiter weg vom Nashorn.'],
   },
   terMammoth: {
-    en: ['The mammoth wants the food too!', 'The teratorn always gives way. Put the food further from the herd.'],
-    de: ['Das Mammut will das Futter auch!', 'Der Teratorn weicht immer. Leg das Futter weiter weg von der Herde.'],
+    en: ['@The mammoth wants the food too!', 'The teratorn always gives way. Put the food further from the herd.'],
+    de: ['@Das Mammut will das Futter auch!', 'Der Teratorn weicht immer. Leg das Futter weiter weg von der Herde.'],
   },
   firstTeratorn: {
-    en: ['Got it! A teratorn!', 'With over three metres of wingspan, it was one of the biggest birds that ever flew.'],
-    de: ['Geschafft! Ein Teratorn!', 'Mit über drei Metern Spannweite war er einer der größten Vögel, die je flogen.'],
+    en: ["@Wow, a teratorn! It's huge!", 'With over three metres of wingspan, it was one of the biggest birds that ever flew.'],
+    de: ['@Wow, ein Teratorn! Riesig!', 'Mit über drei Metern Spannweite war er einer der größten Vögel, die je flogen.'],
   },
   firstTeratornMore: {
-    en: ['Got it! A teratorn!', 'Its call is recorded. For the next one, put down food again.'],
-    de: ['Geschafft! Ein Teratorn!', 'Sein Ruf ist gespeichert. Für den nächsten leg wieder Futter hin.'],
+    en: ["@Wow, a teratorn! It's huge!", 'Its call is recorded. For the next one, put down food again.'],
+    de: ['@Wow, ein Teratorn! Riesig!', 'Sein Ruf ist gespeichert. Für den nächsten leg wieder Futter hin.'],
   },
   firstDuckMore: {
-    en: ['Got it! A Labrador duck!', 'Its call is recorded. For the next one, walk up when she surfaces next to you.'],
-    de: ['Geschafft! Eine Labradorente!', 'Ihr Ruf ist gespeichert. Bei der nächsten lauf hin, wenn sie neben dir auftaucht.'],
+    en: ['@Got it! A Labrador duck!', 'Its call is recorded. For the next one, walk up when she surfaces next to you.'],
+    de: ['@Geschafft! Eine Labradorente!', 'Ihr Ruf ist gespeichert. Bei der nächsten lauf hin, wenn sie neben dir auftaucht.'],
   },
   firstHippo: {
-    en: ['Got it! A pygmy hippo!', 'Dwarf hippos lived on Madagascar until about a thousand years ago.'],
-    de: ['Geschafft! Ein Zwergflusspferd!', 'Zwergflusspferde lebten bis vor etwa tausend Jahren auf Madagaskar.'],
+    en: ['@Got it! A pygmy hippo!', 'Dwarf hippos lived on Madagascar until about a thousand years ago.'],
+    de: ['@Geschafft! Ein Zwergflusspferd!', 'Zwergflusspferde lebten bis vor etwa tausend Jahren auf Madagaskar.'],
   },
   firstHippoMore: {
-    en: ['Got it! A pygmy hippo!', 'Its call is recorded. Next time, just stand in its way.'],
-    de: ['Geschafft! Ein Zwergflusspferd!', 'Sein Ruf ist gespeichert. Beim nächsten stell dich einfach in seinen Weg.'],
+    en: ['@Got it! A pygmy hippo!', 'Its call is recorded. Next time, just stand in its way.'],
+    de: ['@Geschafft! Ein Zwergflusspferd!', 'Sein Ruf ist gespeichert. Beim nächsten stell dich einfach in seinen Weg.'],
   },
   firstRail: {
-    en: ['Got it! A red rail!', 'Hardly anyone ever saw one. Sailors said they were impossible to catch.'],
-    de: ['Geschafft! Eine Rotralle!', 'Kaum jemand hat je eine gesehen. Seefahrer sagten, man könne sie nicht fangen.'],
+    en: ['@Finally! A red rail!', 'Hardly anyone ever saw one. Sailors said they were impossible to catch.'],
+    de: ['@Endlich! Eine Rotralle!', 'Kaum jemand hat je eine gesehen. Seefahrer sagten, man könne sie nicht fangen.'],
   },
   firstRailMore: {
-    en: ['Got it! A red rail!', 'Its call is recorded. Next time, just walk up once it\'s tired.'],
-    de: ['Geschafft! Eine Rotralle!', 'Ihr Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn sie müde ist.'],
+    en: ['@Finally! A red rail!', 'Its call is recorded. Next time, just walk up once it\'s tired.'],
+    de: ['@Endlich! Eine Rotralle!', 'Ihr Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn sie müde ist.'],
   },
   firstSkink: {
-    en: ['Wonderful! A giant skink!', 'They nap in the sun and hide when clouds come.'],
-    de: ['Wunderbar! Ein Riesenskink!', 'Sie dösen in der Sonne und verstecken sich, wenn Wolken kommen.'],
+    en: ['@Got him! A giant skink!', 'They nap in the sun and hide when clouds come.'],
+    de: ['@Hab ihn! Ein Riesenskink!', 'Sie dösen in der Sonne und verstecken sich, wenn Wolken kommen.'],
   },
   firstSkinkMore: {
-    en: ['Wonderful! A giant skink!', 'Its call is recorded. Next time, just walk up while one dozes.'],
-    de: ['Wunderbar! Ein Riesenskink!', 'Sein Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn er döst.'],
+    en: ['@Got him! A giant skink!', 'Its call is recorded. Next time, just walk up while one dozes.'],
+    de: ['@Hab ihn! Ein Riesenskink!', 'Sein Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn er döst.'],
   },
   firstDodo: {
     en: ['Splendid, Ivy! You rescued a dodo!', 'Dodos are the friendliest birds that ever waddled.'],
@@ -542,12 +580,12 @@ const T = {
   // seltene und epische Varianten (Name kommt aus der Variante, z. B. „weißer Dodo“)
   // n: Name mit Artikel („ein weißer Dodo“, „eine uralte Riesin“), aus der Variante
   rareCaught: {
-    en: (n) => [`Wait… ${n}? That's a rare one, Ivy!`],
-    de: (n) => [`Moment… ${n}? Das ist eine Seltenheit, Ivy!`],
+    en: (n) => ["@Oh! Something's different about this one!", `${n[0].toUpperCase() + n.slice(1)}? That's a rare one, Ivy!`],
+    de: (n) => ['@Oh! Irgendwas ist anders an diesem hier!', `${n[0].toUpperCase() + n.slice(1)}? Das ist eine Seltenheit, Ivy!`],
   },
   epicCaught: {
-    en: (n) => [`${n[0].toUpperCase() + n.slice(1)}!! I've only ever read about those!`, 'Ivy, that is an incredibly rare find!'],
-    de: (n) => [`${n[0].toUpperCase() + n.slice(1)}!! Davon habe ich bisher nur gelesen!`, 'Ivy, das ist ein unglaublich seltener Fund!'],
+    en: (n) => ['@Prof. Noah! Do you see this?!', `${n[0].toUpperCase() + n.slice(1)}!! I've only ever read about those! An incredibly rare find, Ivy!`],
+    de: (n) => ['@Prof. Noah! Sehen Sie das?!', `${n[0].toUpperCase() + n.slice(1)}!! Davon habe ich bisher nur gelesen! Ein unglaublich seltener Fund, Ivy!`],
   },
   firstDodoMore: {
     en: ['Splendid, Ivy! You rescued a dodo!', 'Its call is recorded now. For the next dodo, just walk right up to it!'],
@@ -603,6 +641,8 @@ const T = {
   name_parrot: { en: 'Broad-billed parrot', de: 'Breitschnabelpapagei' },
   name_elephantbird: { en: 'Elephant bird', de: 'Elefantenvogel' },
   name_ebchick: { en: 'Elephant bird chick', de: 'Elefantenvogel-Küken' },
+  name_bear: { en: 'Cave bear', de: 'Höhlenbär' },
+  name_bearcub: { en: 'Cave bear cub', de: 'Höhlenbärenjunges' },
   // Tierbuch (plan.md 7b, src/ui/book.js)
   book: { en: 'Animal book', de: 'Tierbuch' },
   bookTabSpecies: { en: 'Species', de: 'Arten' },
@@ -627,6 +667,8 @@ const T = {
   bookClues: { en: 'Trail', de: 'Spur' },
   bookEggs: { en: (n) => `Eggs brought home: ${n}`, de: (n) => `Eier heimgebracht: ${n}` },
   bookEndlingLocked: { en: 'Follow his trail: find 3 clues.', de: 'Folge seiner Spur: finde 3 Hinweise.' },
+  bookEndlingLockedBear: { en: 'Follow her trail: find 3 clues.', de: 'Folge ihrer Spur: finde 3 Hinweise.' },
+  bookCubs: { en: (n) => `Cubs brought home: ${n}`, de: (n) => `Junge heimgebracht: ${n}` },
   bookClose: { en: 'Close', de: 'Schließen' },
   fact_dodo: { en: 'Lived only on Mauritius and could not fly. Its closest living relative is the Nicobar pigeon.', de: 'Lebte nur auf Mauritius und konnte nicht fliegen. Sein nächster lebender Verwandter ist die Kragentaube.' },
   fact_tortoise: { en: 'Could live well over 100 years. Thousands of them once roamed Mauritius.', de: 'Konnte weit über 100 Jahre alt werden. Früher lebten Tausende davon auf Mauritius.' },
@@ -644,22 +686,50 @@ const T = {
   fact_rhino: { en: 'A shaggy rhino of the cold steppes. Its long front horn was flattened from sweeping snow.', de: 'Ein zotteliges Nashorn der kalten Steppen. Sein langes Vorderhorn war vom Schneeschieben flach geschliffen.' },
   fact_mammoth: { en: 'Roamed the cold steppes in herds. The last ones lived on Wrangel Island until about 4,000 years ago.', de: 'Zog in Herden über die kalten Steppen. Die letzten lebten bis vor etwa 4000 Jahren auf der Wrangelinsel.' },
   fact_hippo: { en: 'Lived on Madagascar and was hardly bigger than a large pig.', de: 'Lebte auf Madagaskar und war kaum größer als ein großes Schwein.' },
+  fact_bear: { en: 'Bigger than a brown bear, yet it lived mostly on plants. It slept through the winter in deep caves.', de: 'Größer als ein Braunbär und doch fast nur Pflanzenfresser. Den Winter verschlief er tief in Höhlen.' },
   fact_elephantbird: { en: 'Up to 3 metres tall, the heaviest bird ever. One of its eggs held as much as 150 hen eggs.', de: 'Bis zu 3 Meter groß, der schwerste Vogel aller Zeiten. Ein Ei fasste so viel wie 150 Hühnereier.' },
   actRecord: { en: 'Record call', de: 'Ruf aufnehmen' },
+  actTorch: { en: 'Light torch', de: 'Fackel anzünden' },
   actOffer: { en: 'Hold out hand', de: 'Hand hinhalten' },
   actInspect: { en: 'Inspect', de: 'Untersuchen' },
   // Spur zum Endling (plan.md 4.8, src/clue.js): Hinweise Feder, Fußabdruck, Eierschale
   clueTag: { en: 'Clue', de: 'Hinweis' },
   clueName: { en: 'Trail', de: 'Spur' },
   clueArriveFirst: {
-    en: ['Ivy, the scanner picked up something big!', 'Maybe an Endling, the last of its kind. Go and look!'],
-    de: ['Ivy, der Scanner hat etwas Großes gefunden!', 'Vielleicht ein Endling, der Letzte seiner Art. Schau es dir an!'],
+    en: ['@Prof. Noah, something big passed through here!', 'The scanner picked it up too. Maybe an Endling, the last of its kind. Go and look!'],
+    de: ['@Prof. Noah, hier war was Großes unterwegs!', 'Der Scanner hat es auch. Vielleicht ein Endling, der Letzte seiner Art. Schau es dir an!'],
   },
-  clueArrive: { en: ['Something big passed through here!', 'The scanner marks the spot.'], de: ['Hier war etwas Großes!', 'Der Scanner zeigt dir, wo.'] },
-  clueFound_feather: { en: ['A feather… as long as you are!', 'What kind of bird is THAT big?'], de: ['Eine Feder… so lang wie du!', 'Welcher Vogel ist SO groß?'] },
-  clueFound_footprint: { en: ['Look at the size of that footprint!', "It walks… and it's heavy."], de: ['Schau dir diesen Fußabdruck an!', 'Er läuft… und er ist schwer.'] },
-  clueFound_shell: { en: ['Eggshell! As big as a shield!', 'It must have an egg somewhere.'], de: ['Eierschale! Groß wie ein Schild!', 'Er muss irgendwo ein Ei haben.'] },
+  clueArrive: {
+    en: ['@Something big passed through here!', 'The scanner marks the spot.'],
+    de: ['@Hier war was Großes unterwegs!', 'Der Scanner zeigt dir, wo.'],
+  },
+  clueFound_feather: {
+    en: ['@A feather… as long as I am!', '@What kind of bird is THAT big?'],
+    de: ['@Eine Feder… so lang wie ich!', '@Welcher Vogel ist SO groß?'],
+  },
+  clueFound_footprint: {
+    en: ['@Prof. Noah, look at the size of this footprint!', "@It walks… and it's heavy."],
+    de: ['@Prof. Noah, sehen Sie sich diesen Fußabdruck an!', '@Er läuft… und er ist schwer.'],
+  },
+  clueFound_shell: {
+    en: ['@Eggshell! As big as a shield!', '@It must have an egg somewhere around here.'],
+    de: ['@Eierschale! Groß wie ein Schild!', '@Er muss hier irgendwo ein Ei haben.'],
+  },
   clueAll: { en: ['Three clues!', 'The trail leads to Madagascar.'], de: ['Drei Hinweise!', 'Die Spur führt nach Madagaskar.'] },
+  // Spur der Höhlenbärin (Eiszeit, plan.md 6d.7, stil-tests/baer-hinweise.cjs): Kratzspuren, Haarbüschel, bemalter Stein
+  clueFound_claws: {
+    en: ['@Claw marks… right into the rock!', '@Whatever did this is HUGE.'],
+    de: ['@Kratzspuren … mitten im Fels!', '@Wer das war, ist RIESIG.'],
+  },
+  clueFound_fur: {
+    en: ['@Fur! Thick and brown.', '@It got caught on this twig.'],
+    de: ['@Fell! Dick und braun.', '@Es ist an dem Zweig hängen geblieben.'],
+  },
+  clueFound_painting: {
+    en: ['@Someone painted a bear on this stone!', 'People of the ice age knew her. Her cave must be close.'],
+    de: ['@Jemand hat einen Bären auf den Stein gemalt!', 'Die Menschen der Eiszeit kannten sie. Ihre Höhle muss in der Nähe sein.'],
+  },
+  clueAllBear: { en: ['Three clues!', 'The trail leads to a cave bear.'], de: ['Drei Hinweise!', 'Die Spur führt zu einer Höhlenbärin.'] },
   actPlay: { en: 'Play call', de: 'Ruf abspielen' },
   actPlayFor: { en: 'Play a call', de: 'Ruf vorspielen' },
   actNeedCall: { en: 'First record another animal', de: 'Erst anderes Tier aufnehmen' },
@@ -741,6 +811,7 @@ const T = {
   tankMissing: { en: (n) => `${n} more to go on`, de: (n) => `für weiter fehlen ${n}` },
   spark_gentle: { en: 'gentle', de: 'sanft' },
   spark_complete: { en: 'all rescued', de: 'alle gerettet' },
+  spark_gentleAll: { en: 'all gentle!', de: 'alle sanft!' },
   spark_rare: { en: 'rare', de: 'selten' },
   spark_epic: { en: 'epic', de: 'episch' },
   spark_amber: { en: 'amber', de: 'Bernstein' },
@@ -753,7 +824,7 @@ const T = {
   findAmber: { en: ['Amber! That is stored time.', 'Feed it to the time core on the ark, or save it for home.'], de: ['Bernstein! Darin steckt gespeicherte Zeit.', 'Wirf ihn auf der Arche in den Zeitkern oder heb ihn auf.'] },
   amberName: { en: 'amber', de: 'Bernstein' },
   amberStock: { en: 'amber in store', de: 'Bernstein-Vorrat' },
-  findInsect: { en: ['Amber with an insect inside!', 'That is a lot of time, Ivy!'], de: ['Bernstein mit einem Insekt darin!', 'Da steckt viel Zeit drin, Ivy!'] },
+  findInsect: { en: ['@Amber with an insect inside!', 'That is a lot of time, Ivy!'], de: ['@Bernstein mit einem Insekt darin!', 'Da steckt viel Zeit drin, Ivy!'] },
   sparkFirst: {
     en: ['A gentle catch! It never got scared.', 'That gives us time energy. More energy, more jumps!'],
     de: ['Sanft gefangen! Es hat sich kein bisschen erschreckt.', 'Das gibt Zeitenergie. Mehr Energie, mehr Sprünge!'],
@@ -770,6 +841,7 @@ const T = {
   map_coast: { en: 'Rocky coast', de: 'Felsküste' },
   map_valley: { en: 'Meltwater valley', de: 'Schmelzwassertal' },
   map_taiga: { en: 'Conifer forest', de: 'Nadelwald' },
+  map_cave: { en: 'Bear cave', de: 'Bärenhöhle' },
   map_glacier: { en: 'Glacier edge', de: 'Gletscherrand' },
   weather_sun: { en: 'Sunny', de: 'Sonne' },
   weather_changeable: { en: 'Sun & clouds', de: 'Wechselhaft' },
@@ -784,8 +856,13 @@ const T = {
   rewardEndling: { en: 'Endling', de: 'Endling' },
   tankLast: { en: 'Last clearing', de: 'Letzte Lichtung' },
   endlingCardName: { en: 'The last elephant bird', de: 'Der letzte Elefantenvogel' },
+  endlingCardNameBear: { en: 'The last cave bear', de: 'Die letzte Höhlenbärin' },
   endlingLast: { en: 'Last clearing, then home', de: 'Letzte Lichtung, danach geht es heim' },
   map_madagascar: { en: 'Madagascar', de: 'Madagaskar' },
+  arkEndlingBear: {
+    en: ['Three clues, Ivy! The trail leads to a cave bear.', "That's our last stop: after her we fly home. You choose when."],
+    de: ['Drei Hinweise, Ivy! Die Spur führt zu einer Höhlenbärin.', 'Das ist unsere letzte Lichtung: danach geht es heim. Du entscheidest, wann.'],
+  },
   arkEndling: {
     en: ['Three clues, Ivy! The trail leads to Madagascar.', "That's our last stop: after him we fly home. You choose when."],
     de: ['Drei Hinweise, Ivy! Die Spur führt nach Madagaskar.', 'Das ist unsere letzte Lichtung: danach geht es heim. Du entscheidest, wann.'],
@@ -989,8 +1066,8 @@ const T = {
     de: ['Neue Tiere an Bord! Am Kartentisch kannst du sie der Crew geben.', 'Ihre Boni gelten ab der nächsten Lichtung.'],
   },
   arkStart: {
-    en: ['We made it, Ivy! Mauritius, 1681.', 'Pick our first clearing at the railing.'],
-    de: ['Geschafft, Ivy! Mauritius, 1681.', 'An der Reling wählst du unsere erste Lichtung.'],
+    en: ['@It worked! Mauritius, 1681!', 'Pick our first clearing at the railing, Ivy.'],
+    de: ['@Es hat geklappt! Mauritius, 1681!', 'An der Reling wählst du unsere erste Lichtung, Ivy.'],
   },
   // Zeitsprung (src/scenes/JumpScene.js): Ort klein, Zeit groß
   jumpPlace: { en: 'Mauritius', de: 'Mauritius' },
@@ -1146,6 +1223,9 @@ const T = {
   ins_elephantbird_play: { en: 'Elephant birds find you by smell.', de: 'Elefantenvögel finden dich am Geruch.' },
   ins_ebchick_pet: { en: 'Elephant bird chicks love soft down strokes.', de: 'Elefantenvogel-Küken lieben es, über den Flaum gestreichelt zu werden.' },
   ins_ebchick_feed: { en: 'Elephant bird chicks peck at seeds and berries.', de: 'Elefantenvogel-Küken picken Samen und Beeren.' },
+  ins_bearcub_pet: { en: 'Cave bear cubs love a scratch behind the ears.', de: 'Höhlenbärenjunge mögen es, hinter den Ohren gekrault zu werden.' },
+  ins_bearcub_feed: { en: 'Cave bear cubs munch berries and roots.', de: 'Höhlenbärenjunge mampfen Beeren und Wurzeln.' },
+  ins_bearcub_play: { en: 'Cave bear cubs tumble after anything that rolls.', de: 'Höhlenbärenjunge purzeln allem nach, was rollt.' },
   ins_ebchick_play: { en: 'Elephant bird chicks chase anything that rolls.', de: 'Elefantenvogel-Küken jagen allem nach, was rollt.' },
   ins_hippo_play: { en: 'Pygmy hippos fetch balls from the water.', de: 'Zwergflusspferde holen Bälle aus dem Wasser.' },
   ins_rhino_play: { en: 'Rhinos chase rolling snowballs.', de: 'Nashörner jagen rollenden Schneebällen nach.' },
@@ -1208,6 +1288,7 @@ const T = {
   noPoints: { en: 'Not enough points', de: 'Zu wenig Punkte' },
   place_mauritius: { en: 'Mauritius', de: 'Mauritius' },
   place_madagascar: { en: 'Madagascar', de: 'Madagaskar' },
+  place_cave: { en: 'Bear cave', de: 'Bärenhöhle' },
   place_newzealand: { en: 'New Zealand', de: 'Neuseeland' },
   place_costarica: { en: 'Costa Rica', de: 'Costa Rica' },
   place_borneo: { en: 'Borneo', de: 'Borneo' },
@@ -1348,10 +1429,10 @@ const T = {
 const PLURAL = {
   en: { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
     flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'], mammoth: ['woolly mammoth', 'woolly mammoths'], rhino: ['woolly rhino', 'woolly rhinos'],
-    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], teratorn: ['teratorn', 'teratorns'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'] },
+    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], bear: ['cave bear', 'cave bears'], bearcub: ['cave bear cub', 'cave bear cubs'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], teratorn: ['teratorn', 'teratorns'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'] },
   de: { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
     flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'], mammoth: ['Wollhaarmammut', 'Wollhaarmammuts'], rhino: ['Wollnashorn', 'Wollnashörner'],
-    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], teratorn: ['Teratorn', 'Teratorns'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'] },
+    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], bear: ['Höhlenbär', 'Höhlenbären'], bearcub: ['Höhlenbärenjunges', 'Höhlenbärenjunge'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], teratorn: ['Teratorn', 'Teratorns'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'] },
 };
 function list(counts, names, and) {
   const parts = Object.entries(counts).map(([sp, n]) => `${n} ${names[sp][n === 1 ? 0 : 1]}`);

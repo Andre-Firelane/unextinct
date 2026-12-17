@@ -44,7 +44,7 @@ function portrait(r) {
 function cardHtml(a, better = false, ark = false, drag = false) {
   const sv = speciesValue(a);
   const owner = ownerOf(a.id);
-  const sb = a.egg ? `<span class="sb">${t('ebEggText')}</span>` : isEndling(a) ? `<span class="sb"><b>${t(a.sp === 'ebchick' ? 'ebChickTag' : 'endlingTag')}</b> ${t(a.sp === 'ebchick' ? 'ebChickText' : 'endlingCardText')}</span>` : sv === null ? `<span class="sb none">${t('sbLater')}</span>`
+  const sb = a.egg ? `<span class="sb">${t('ebEggText')}</span>` : isEndling(a) ? `<span class="sb"><b>${t({ ebchick: 'ebChickTag', bearcub: 'bearCubTag' }[a.sp] || 'endlingTag')}</b> ${t({ ebchick: 'ebChickText', bearcub: 'bearCubText' }[a.sp] || 'endlingCardText')}</span>` : sv === null ? `<span class="sb none">${t('sbLater')}</span>`
     : `<span class="sb"><b>${t(`sb_${a.sp}`)}</b> ${t(`sbText_${a.sp}`, sv)}${ark && (a.sp === 'tortoise' || sv.dice) ? `<em class="later">${t('nextRunOnly')}</em>` : ''}</span>`;
   // Stufe 1–3 als Punkte vor dem Namen (Stufe 3 lila wie episch)
   const traits = a.traits.map((tr) => `<li class="lv${tr.lv}"><span class="lvd" title="${t('trLv', tr.lv)}">${dots(tr.lv, 3)}</span><b>${t(`tr_${tr.id}`)}</b> ${t(`trText_${tr.id}`, traitValue(tr))}</li>`).join('');

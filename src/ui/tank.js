@@ -3,7 +3,7 @@
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { sfx } from '../sound.js';
-import { CLUES } from '../clue.js';
+import { cluesNow } from '../clue.js';
 import { AMBER_MAX } from '../collection.js';
 
 // rechte Spalte oben: Tank, darunter der Knopf Abbrechen (src/ui/abort.js), damit er mitrutscht, wenn der Tank wächst
@@ -54,7 +54,7 @@ export class Tank {
     this.el.classList.toggle('short', this.cost !== null && jumpState(this.shown, this.cost, this.amber || 0) === 'short');
     this.el.innerHTML = tankHtml(this.shown, this.cost, this.amber || 0) + (this.amber === null ? ''
       : `<div class="tk-amber"><span class="ico">${ICONS.amber}</span><b>${this.amber}<i>/${AMBER_MAX}</i></b><small>${t('amberName')}</small></div>`)
-      + (!this.clues && !this.clueRow ? '' : `<div class="tk-clue"><small>${t('clueName')}</small>${CLUES.map((k, i) => (i < this.clues
+      + (!this.clues && !this.clueRow ? '' : `<div class="tk-clue"><small>${t('clueName')}</small>${cluesNow().map((k, i) => (i < this.clues
         ? `<i class="on"><img src="art/icon-clue-${k}.svg" alt=""></i>` : '<i></i>')).join('')}</div>`);
   }
 
@@ -66,7 +66,7 @@ export class Tank {
     f.style.left = `${x}px`; f.style.top = `${y}px`;
     document.getElementById('ui').append(f);
     this.sparks.push(f);
-    const i = CLUES.indexOf(kind);
+    const i = cluesNow().indexOf(kind);
     if (!this.clueRow) { this.clueRow = true; this.clues = i; this.render(); }   // Zeile erscheint (noch ohne den neuen)
     setTimeout(() => {
       if (!f.isConnected || !this.el.isConnected) return;

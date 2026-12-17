@@ -95,6 +95,16 @@ MAPS.madagascar = {
   animals: () => [],
 };
 
+// Endling-Höhle der Höhlenbärin (plan.md 6d.7, maps/cave.cjs): Bergflanke im Schneesturm, drei Räume (Eingang, Gänge,
+// Schlafkammer), dunkel bis auf Ivys Lichtkreis. Zum Testen ?map=cave; Bärin und Phasen folgen (Bauschritte 3–5).
+MAPS.cave = {
+  intro: 'introCave',
+  endling: 'bear',
+  food: 'fruit',   // Beeren fürs Junge (Phase 3)
+  tools: ['food', 'soles'],
+  animals: () => [],
+};
+
 // Eiszeit, Mammutsteppe (plan.md 6d.4, 6d.8): erste Karte ohne Meer (Randgürtel und Nebel). Eine Mammutherde und zwei
 // Wollnashörner (src/rhino.js), zum Testen ?map=steppe; Plätze für Felsspalten und Dösfelsen liegen schon in der Karte.
 MAPS.steppe = {
@@ -245,7 +255,7 @@ export const HABITAT = {
   glacier: { rhino: 2, smilodon: 2, pika: 3, teratorn: 2 }, // Eiszeit, Gletscherrand: Wollnashörner, Säbelzahnkatzen, 1–3 Riesenpfeifhasen, 1–2 Teratorns   // Eiszeit, Schmelzwassertal: Herde, 1–2 Riesenhirsche, Säbelzahnkatzen, 1–2 Labradorenten
 };
 // Biom jedes Kartentyps (plan.md 6a): der Durchlauf bietet nur Karten des gewählten Bioms an
-export const MAP_BIOME = { steppe: 'iceage', coast: 'iceage', valley: 'iceage', glacier: 'iceage', taiga: 'iceage' };
+export const MAP_BIOME = { cave: 'iceage', steppe: 'iceage', coast: 'iceage', valley: 'iceage', glacier: 'iceage', taiga: 'iceage' };
 export const biomeOf = (map) => MAP_BIOME[map] || 'islands';
 
 // Tiere aus den Plätzen der Karte, je Art so viele wie in counts (Flughunde und Papageien kommen über bats/parrots)

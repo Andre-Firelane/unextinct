@@ -10,7 +10,7 @@ import { exp, rollCards, nextCost, costOf, minCost, RIVER, swapHere, swapUsed, s
 import { biomeOf } from '../maps.js';
 import { isWinter } from '../collection.js';
 import { tankHtml } from './tank.js';
-import { CLUES } from '../clue.js';
+import { cluesNow } from '../clue.js';
 import { askAbort } from './abort.js';
 
 const animalImg = (sp, cls = '') => `<img class="${cls}" src="art/icon-${sp}.svg" alt="">`;
@@ -18,7 +18,7 @@ const animalImg = (sp, cls = '') => `<img class="${cls}" src="art/icon-${sp}.svg
 function rewardHtml(c) {
   if (c.reward === 'endling') {   // Endling: sein Umriss im Dunst, darunter die 3 gefundenen Hinweise
     return `<div class="rw endling"><div class="big">${animalImg(c.sp, 'ghost')}</div>
-      <span class="tag">${t('rewardEndling')}</span><small>${t('endlingCardName')}</small></div>`;
+      <span class="tag">${t('rewardEndling')}</span><small>${t(c.sp === 'bear' ? 'endlingCardNameBear' : 'endlingCardName')}</small></div>`;
   }
   if (c.reward === 'drop') {
     return `<div class="rw drop"><div class="big">${ICONS.drop}</div><span class="tag">${t('rewardDrop')}</span><small>${t('rewardDropText')}</small></div>`;
@@ -33,7 +33,7 @@ function rewardHtml(c) {
 
 function cardHtml(c, i) {
   if (c.reward === 'endling') {
-    const clues = CLUES.map((k) => `<img src="art/icon-clue-${k}.svg" alt="">`).join('');
+    const clues = cluesNow().map((k) => `<img src="art/icon-clue-${k}.svg" alt="">`).join('');
     return `<button class="rcard r-endling" data-i="${i}"><kbd>${i + 1}</kbd>
     ${rewardHtml(c)}
     <div class="place"><b>${t(`map_${c.map}`)}</b><span class="eclues">${clues}</span></div>
@@ -43,7 +43,7 @@ function cardHtml(c, i) {
   const lure = (sp) => (c.lured && c.lured[sp] ? `<i class="lure" title="${t('bonus_lure')}">+${c.lured[sp]}</i>` : '');
   const beasts = Object.entries(c.counts).map(([sp, n]) => `<span class="beast" title="${t(`name_${sp}`)}">${animalImg(sp)}<b>×${n}</b>${lure(sp)}</span>`).join('');
   // Hinweis auf den Endling (plan.md 4.8): Bild des nächsten Hinweises in der Ecke
-  const clue = c.clue ? `<span class="rclue"><img src="art/icon-clue-${CLUES[Math.min(exp.clues, CLUES.length - 1)]}.svg" alt="">${t('clueTag')}</span>` : '';
+  const clue = c.clue ? `<span class="rclue"><img src="art/icon-clue-${cluesNow()[Math.min(exp.clues, cluesNow().length - 1)]}.svg" alt="">${t('clueTag')}</span>` : '';
   return `<button class="rcard r-${c.reward}${c.tier ? ` t-${c.tier}` : ''}${c.clue ? ' has-clue' : ''}" data-i="${i}"><kbd>${i + 1}</kbd>${clue}
     ${rewardHtml(c)}
     <div class="place"><b>${t(`map_${c.map}`)}</b><span class="wx">${ICONS[c.weather] || ''}${t(`weather_${c.weather}`)}</span></div>

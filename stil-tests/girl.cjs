@@ -324,6 +324,20 @@ function reach(p) {
   });
 }
 
+// Hand hinhalten (48 Bilder; Höhlenbärin, plan.md 6d.7): Bild 0–15 langsam in die Hocke, leicht vorgebeugt, der vordere Arm
+// streckt sich flach nach vorn (Handfläche zum Tier); ab Bild 16 Schleife: still halten, ruhig atmen, die Hand zittert kaum
+function offer(p) {
+  const i = p * 48, e = i < 16 ? 0.5 - 0.5 * Math.cos(Math.PI * i / 16) : 1;
+  const q = i < 16 ? 0 : (i - 16) / 32, breath = Math.sin(TAU * q);
+  return pose({
+    bob: 5.5 * e + 0.5 * breath * e, roll: 9 * e + 0.4 * breath * e, near: STILL, far: STILL,
+    armNear: 0, armFar: 0.3 + 0.2 * e,
+    grip: { near: [-11 + 36 * e, -40 - 12 * e + 0.4 * Math.sin(TAU * q * 3) * e], bendN: 1 },   // Arm hebt sich nach vorn, Hand auf Brusthöhe
+    tail: 4 + 4 * e, ant: 1.5 * Math.sin(TAU * q * 2) * e,
+    headRot: 5 * e, look: 1.4, blink: q >= 0.55 && q < 0.6, glow: 0.4 + 0.3 * e,
+  });
+}
+
 // Graben (Schleife, 24 Bilder = ein Stich): in die Knie, weit nach vorn gebeugt, die Handschaufel in der vorderen Hand
 // sticht hinein (p 0 … 0.5) und hebt die Erde heraus (p 0.5 … 1, Brocken auf dem Blatt). Die andere Hand stützt sich
 // aufs Knie. Ohne freie Hand (HAND.near = null), damit der Futterbeutel im Spiel dabei verschwindet.
@@ -509,7 +523,7 @@ const fishReel = (p) => fishReelAt(false, p), fishReelBack = (p) => fishReelAt(t
 const FISH_CELL = { CW: 150, CH: 150, FX: 75, FY: 135 };
 
 const WINTER_PICK = 'B2';          // gewählt (Andre, 9. Dezember 2026): Polar-Orange mit Kapuze, ohne Brille und Schal
-module.exports = { WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
+module.exports = { WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
   fishWait, fishWaitBack, fishCast, fishCastBack, fishBite, fishBiteBack, fishReel, fishReelBack,
   CELL: { CW: 90, CH: 120, FX: 50, FY: 110 }, CELLS: { dig: { CW: 110, CH: 120, FX: 50, FY: 110 },
     fishWait: FISH_CELL, fishWaitBack: FISH_CELL, fishCast: FISH_CELL, fishCastBack: FISH_CELL, fishBite: FISH_CELL, fishBiteBack: FISH_CELL, fishReel: FISH_CELL, fishReelBack: FISH_CELL } };

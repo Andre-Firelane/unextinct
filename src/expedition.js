@@ -33,7 +33,11 @@ export const jumpCost = (n) => {
   const k = n - 4;
   return 10 + 4 * k + Math.floor(k * (k - 1) / 4);
 };
-export const GAIN = { gentle: 1, complete: 1, rare: 1, epic: 2 };   // episch war 3 (zu viel mit Strahlend, Andre 7. Dezember 2026)
+// Umgeschichtet zum sanften Fang (plan.md 3b.16, Andre 15. Dezember 2026): Lichtung komplett gibt selbst nichts mehr (nur Gründlich
+// und Durchbruch), dafür „komplett sanft“ (gentleAll, wächst mit der Tiefe); seltene und epische Tiere geben sanft gefangen mehr
+export const GAIN = { gentle: 1, complete: 0, rare: 0, epic: 1, rareGentle: 1, epicGentle: 2 };
+// Lichtung komplett und alle sanft: +1 auf Lichtung 1–3, +2 auf 4–6, +3 ab 7 (n = Nummer der Lichtung)
+export const gentleAllGain = (n) => (n >= 7 ? 3 : n >= 4 ? 2 : 1);
 const DEPTH_ODDS = 0.08;                 // je Lichtung tiefer: so viel mehr Chance auf seltene und epische Tiere (Faktor; war 0.12, plan.md 3b.12)
 const RECORD_KEY = 'unextinct.record';
 const loadRecord = () => +getItem(RECORD_KEY) || 0;
@@ -174,9 +178,8 @@ export function rollCards() {
     const c = makeCard(cards[0].reward, [], RIVER);
     if (c) { addLure(c); cards[0] = c; }
   }
-  // eine Karte mit Hinweis, nie alle: der Spur folgen kostet die andere Belohnung. Nur auf den Inseln: der Elefantenvogel
-  // lebt dort, die Eiszeit hat noch keinen Endling (plan.md 6d)
-  if (isWinter()) return cards;
+  // eine Karte mit Hinweis, nie alle: der Spur folgen kostet die andere Belohnung. Inseln: Spur des Elefantenvogels,
+  // Eiszeit: Spur der Höhlenbärin (plan.md 6d.7, src/clue.js)
   if (exp.step >= CLUE_FROM && exp.clues < CLUE_MAX && cards.length) {
     // Nachtflug (Flughund): manchmal tragen alle Karten einen Hinweis
     if (exp.boni.clueBoth && Math.random() < exp.boni.clueBoth) cards.forEach((c) => { c.clue = true; });
@@ -227,9 +230,10 @@ function addLure(c) {
   }
 }
 
-// Endling-Karte: die Madagaskar-Lichtung mit dem Elefantenvogel (MAPS.madagascar). Kostet wie ein normaler Sprung, ist immer
+// Endling-Karte: Inseln die Madagaskar-Lichtung mit dem Elefantenvogel, Eiszeit die Bärenhöhle (MAPS.cave). Kostet wie ein normaler Sprung, ist immer
 // die letzte Lichtung: danach geht es heim, übrige Energie verfällt.
 export function endlingCard() {
+  if (isWinter()) return { map: 'cave', isle: 'cave', weather: 'sun', counts: {}, reward: 'endling', sp: 'bear', tier: null };   // Höhlenbärin (plan.md 6d.7)
   return { map: 'madagascar', isle: 'madagascar', weather: 'sun', counts: {}, reward: 'endling', sp: 'elephantbird', tier: null };
 }
 

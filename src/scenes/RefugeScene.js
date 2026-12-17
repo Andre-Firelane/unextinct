@@ -45,6 +45,7 @@ const SPX = {
   lemur: { v: 22, extra: 'sun' }, hippo: { v: 15, extra: 'graze' }, parrot: { fly: true }, flyingfox: { roost: true },
   elephantbird: { v: 20, extra: 'eat' },   // Endling (plan.md 4.8), eigene Wiese im Tal
   ebchick: { v: 24, extra: 'eat' },        // seine Küken (ab dem 2. Fang)
+  bearcub: { v: 20, extra: 'sleep' },      // Junges der Höhlenbärin, Bärenhöhle vorn links in der Alk-Halle (plan.md 6d.7)
   mammoth: { v: 14, extra: 'graze' },      // Eiszeit, im Schneegehege hinter der bereiften Tür (plan.md 6d.7b)
   rhino: { v: 16, extra: 'graze' },        // Wollnashorn, auch im Schneegehege
   deer: { v: 18, extra: 'graze' },         // Riesenhirsch, auch im Schneegehege
@@ -56,7 +57,7 @@ const SPX = {
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
   parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
-  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], teratorn: ['eat', 'call', 'spreadUp', 'alarm', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'] };   // joy, hide, run …: Freude und Spielen
+  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], bearcub: ['sleep', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], teratorn: ['eat', 'call', 'spreadUp', 'alarm', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'] };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
@@ -429,7 +430,7 @@ export class RefugeScene extends Phaser.Scene {
   girlDepth() {
     const g = this.girl;
     const pen = this.penOfGirl();
-    if (pen) return (pen.layer === 2 ? D.pen2 : D.pen0) + g.y;   // im Gehege: hinter dem Glas, zwischen den Pflanzen
+    if (pen && !pen.room) return (pen.layer === 2 ? D.pen2 : D.pen0) + g.y;   // im Gehege: hinter dem Glas, zwischen den Pflanzen (Bärenhöhle: im Raum)
     return this.roomDepth(g);
   }
   // Tiefe einer stehenden Figur im Raum: nach Fußpunkt, aber sicher vor Dingen, vor denen sie steht, und hinter denen dahinter
@@ -662,7 +663,7 @@ export class RefugeScene extends Phaser.Scene {
   throwFood(w, penId) {
     const fp = this.food && this.food[penId];
     if (!fp) return;
-    const hz = this.heightAt(w.x, w.y), hand = { x: w.x + (w.mirror ? 26 : -26) * CS, y: w.y - 96 * CS - hz }, base = fp.pen.layer === 2 ? D.pen2 : D.pen0;
+    const hz = this.heightAt(w.x, w.y), hand = { x: w.x + (w.mirror ? 26 : -26) * CS, y: w.y - 96 * CS - hz }, base = fp.pen.room ? 0 : fp.pen.layer === 2 ? D.pen2 : D.pen0;
     for (let n = 0; n < 4; n++) {
       const an = Math.random() * Math.PI * 2, r = rand(16, 44);
       const col = [0xE9876D, 0xE8B84E, 0x5E9B5A, 0xE8B84E][n], to = { x: w.x + Math.cos(an) * r, y: w.y + Math.sin(an) * r * 0.5 - hz };
@@ -1153,6 +1154,7 @@ export class RefugeScene extends Phaser.Scene {
       if (a.excited) { const kp = this.workers.find((o) => o.keeper); a.back = false; a.anim = 'idle'; if (kp) a.mirror = kp.x > a.x; return; }
       const water = a.sp === 'hippo' && this.inWater(a);
       a.anim = water ? 'float' : S.extra && Math.random() < 0.4 ? S.extra : a.back ? 'idleBack' : 'idle';
+      if (a.anim === 'sleep') a.t = rand(12, 25);   // Bärenjunges: rollt sich regelmäßig zu einem richtigen Nickerchen ein
       if (S.fly) a.anim = Math.random() < 0.3 ? 'chatter' : 'idleGround';
       return;
     }
@@ -1241,7 +1243,7 @@ export class RefugeScene extends Phaser.Scene {
       this.show(w.img, `w${w.look}-${w.anim}`, w.frame, w.mirror);
       const wp = this.penOf(w);   // wer im Gehege ist (Pflegerin, Forscher), steht hinter dem Glas
       const wy = (w.jy || 0) - this.heightAt(w.x, w.y);
-      w.img.setPosition(w.x + (w.img.flipOff || 0), w.y + wy).setDepth(wp ? (wp.layer === 2 ? D.pen2 : D.pen0) + w.y : this.roomDepth(w));
+      w.img.setPosition(w.x + (w.img.flipOff || 0), w.y + wy).setDepth(wp && !wp.room ? (wp.layer === 2 ? D.pen2 : D.pen0) + w.y : this.roomDepth(w));
       if (w.nameTag) w.nameTag.setPosition(w.x, w.y - NAME_Y + wy);
       if (w.bub && w.bub.side === 'left') w.bub.setPosition(w.x - 22, w.y - 50 + wy);
       else if (w.bub) w.bub.setPosition(w.x, w.y - (w.nameTag ? NAME_Y + 10 : 84) + wy + (w.bub.bob ? Math.sin(time / 180) * 2 : 0));
@@ -1370,7 +1372,8 @@ export class RefugeScene extends Phaser.Scene {
     else this.openPlan(near.tag === 'pin' ? 'board' : near.tag);
   }
   // Tiefe eines Tiers: in seinem Gehege (Ebene 0 oder 2), Flughunde am Ast
-  animalDepth(a) { return a.mode === 'roost' ? this.roostDepth : (a.pen.layer === 2 ? D.pen2 : D.pen0) + a.y; }
+  // Gehege im Raum (room: Bärenhöhle vor dem Gang): zwischen den Scheiben und Ivy einsortiert
+  animalDepth(a) { return a.mode === 'roost' ? this.roostDepth : a.pen.room ? this.roomDepth(a) : (a.pen.layer === 2 ? D.pen2 : D.pen0) + a.y; }
   // ---------- Bedürfnisse (plan.md 7.0) ----------
   // Ab und zu wünscht sich ein sichtbares Tier etwas: Blase über ihm (Herz = streicheln, Futterstücke = füttern), höchstens
   // eins je Gehege. Nicht schlafende Flughunde, nicht im Wasser, nicht während Hilde füttert. Nach einer Minute vergeht der
@@ -1439,7 +1442,7 @@ export class RefugeScene extends Phaser.Scene {
     g.hold = false; g.loop = false; g.anim = 'idle'; g.frame = 0;
     a.script = false; a.holdFrame = false; a.mode = 'idle'; a.frame = 0; a.joyT = 3;
     const water = this.inWater(a);
-    if (kind === 'feed' && S.extra && S.extra !== 'sun' && S.extra !== 'doze') { a.anim = S.extra; a.t = rand(3, 5); }
+    if (kind === 'feed' && S.extra && S.extra !== 'sun' && S.extra !== 'doze' && S.extra !== 'sleep') { a.anim = S.extra; a.t = rand(3, 5); }
     else if (!water && this.S[`${a.vk}-joy`]) { a.anim = 'joy'; a.t = 24 / FPS; }
     else {
       a.anim = water ? 'float' : 'idle'; a.t = rand(3, 5);
@@ -1507,7 +1510,7 @@ export class RefugeScene extends Phaser.Scene {
     g.setPosition(x, y);
     return g;
   }
-  toyDepth(t, a) { t.setDepth((a.pen.layer === 2 ? D.pen2 : D.pen0) + t.y + (t.light ? -8 : 1)); }
+  toyDepth(t, a) { t.setDepth((a.pen.room ? 0 : a.pen.layer === 2 ? D.pen2 : D.pen0) + t.y + (t.light ? -8 : 1)); }
   // Notenzeichen steigen auf (Pfeifen mit dem Rekorder, Nachpfeifen des Papageis)
   notes(x, y, n, col = 0x2C3A44) {
     for (let k = 0; k < n; k++) {
@@ -1586,7 +1589,7 @@ export class RefugeScene extends Phaser.Scene {
       const t0 = this.time.now;
       while (this.time.now - t0 < 1400) { const q = top(); b.setPosition(q.x, q.y).setDepth(a.img.depth + 1); await this.wait(30); }
       this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
-    } else if (sp === 'ebchick') {
+    } else if (sp === 'ebchick' || sp === 'bearcub') {
       // Ball rollen: das Küken rennt hinterher, schubst ihn und freut sich
       const p = this.spotNear(a, a, 60, 90, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 40, y: a.y };
       const b = this.toy('ball', hand().x, hand().y); this.toyDepth(b, a);
@@ -2325,7 +2328,8 @@ export class RefugeScene extends Phaser.Scene {
     openArrivals((res) => {
       this.markLetters();
       const tell = () => {
-        if (endling && tellOnce('endlingArrived')) radio(t('endlingArrived'));   // erster Endling: +1 Forscherplatz
+        if (arrivals().some((a) => a.sp === 'bearcub') && tellOnce('bearArrived')) radio(t('bearArrived'));   // Junges der Höhlenbärin: der 3. Platz
+        else if (endling && tellOnce('endlingArrived')) radio(t('endlingArrived'));   // erster Endling: +1 Forscherplatz
         this.tellLevelUps();
         if (this.hatchCall) this.time.delayedCall(1800, () => this.callGuide());
       };

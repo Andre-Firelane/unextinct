@@ -228,10 +228,10 @@ const fig = (svg, s = 0.8) => `<g transform="scale(${s})">${svg}</g>`;
 const warmRock = (s2 = 1) => `<g transform="scale(${s2})">${shadow(20)}<path d="M-26 0 L-22 -10 L-6 -16 L14 -15 L26 -6 L24 0 Z" fill="#D8C9A6"/><path d="M-22 -10 L-6 -16 L14 -15 L4 -10 L-12 -7 Z" fill="#EADFC4"/><path d="M26 -6 L24 0 L8 0 L4 -10 L14 -15 Z" fill="#BFAE88"/></g>`;
 // Holo-Tafel je Tierart (Andre): durchsichtiger Bildschirm mit dem Tier auf einer Säule. Noch nicht gerettet: gestrichelter
 // Umriss mit „?“. Im Spiel steht je nach Sammlung die eine oder die andere (cond).
-const FIGS = { dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
+const FIGS = { bearcub: { icon: () => require('./bear.cjs').cubIdle(0) }, dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
   parrot: require('./parrot.cjs'), lemur: require('./lemur.cjs'), hippo: require('./hippo.cjs'), flyingfox: require('./flyingfox.cjs'),
   elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs'), mammoth: require('./mammoth.cjs'), rhino: require('./rhino.cjs'), auk: require('./auk.cjs'), duck: require('./duck.cjs'), deer: require('./deer.cjs'), smilodon: require('./smilodon.cjs'), pika: require('./pika.cjs'), teratorn: require('./teratorn.cjs') };
-const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
+const ICON_BOX = { bearcub: [-47.8, -43.3, 69.5, 48.1], dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
   mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68], duck: [-37, -47, 62, 50], deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6], pika: [-38.3, -48.7, 61.7, 52.3], teratorn: [-46.4, -57.2, 89.2, 58] };
@@ -1534,9 +1534,11 @@ const schnee = (draw = true) => {
 // mit zwei großen Eisschollen; vorn am Becken das Unterwasserfenster, hinter dem die Alke tauchen.
 // Höhen (heights): Treppe steigt von 0 auf Z, der Sockel ist Z hoch. Das Spiel hebt Ivy, Hilde und die Alke um diese Höhe an.
 // =====================================================================
-const alkhalle = (draw = true, PIKA = true) => {   // PIKA: Pfeifhasen ebenerdig rechts neben dem Becken (Andre, 11. Dezember 2026)
+const BEAR_TITLE = { A: 'Bärenhöhle A: Felsgrotte mit Überhang', B: 'Bärenhöhle B: hohler Baumstamm', C: 'Bärenhöhle C: Felshügel mit Bau' };
+const alkhalle = (draw = true, PIKA = true, BEAR = null) => {   // BEAR: Entwurf Bärenhöhle vorn links (A–C), die Halle wird dafür um DY tiefer   // PIKA: Pfeifhasen ebenerdig rechts neben dem Becken (Andre, 11. Dezember 2026)
   seed = 61;
-  const T = ROCK.cave, XA = 13, X = PIKA ? 18.6 : 13, Y = 10, WH = 210;   // XA: rechte Kante des Beckens; PIKA: Pfeifhasen-Sockel rechts daneben (Entwurf)
+  const DY = BEAR ? 7.2 : 0, Y0 = 10;   // Bärenhöhle: x 0…BW, y Y0…Y (vorn links, gegenüber vom Alk-Sockel)
+  const T = ROCK.cave, XA = 13, X = PIKA ? 18.6 : 13, Y = 10 + DY, WH = 210;   // XA: rechte Kante des Beckens; PIKA: Pfeifhasen-Sockel rechts daneben (Entwurf)
   const R = 5, PX = 5, Z = 48, WZ = Z - 8;        // R: Vorderkante Gehege, PX: Sockel | Becken, Z: Sockelhöhe, WZ: Wasserspiegel
   const ST = [0.35, 1.6], SD = 2.0;               // Treppe: x von … bis, Tiefe nach vorn
   const DC = [R + 2.6, R + 4.2];                  // Tür zur Höhle (linke Wand)
@@ -1615,6 +1617,60 @@ const alkhalle = (draw = true, PIKA = true) => {   // PIKA: Pfeifhasen ebenerdig
     PIK.push(GR);
   }
 
+  // ---- Entwurf Bärenhöhle (Andre, 17. Dezember 2026): kleine, muckelige Höhle fürs Junge der Höhlenbärin, vorn links
+  // gegenüber vom Alk-Sockel (die Halle ist dafür um DY tiefer). Rückwand ist die linke Hallenwand (dort Fels statt Blech).
+  // A Felsgrotte mit Überhang, B hohler Baumstamm, C Felshügel mit Bau. Stroh, warmes Licht; Glas zum Gang, Tür rechts vorn.
+  const BW = 5.8, BD = [Y - 1.9, Y - 0.5], ZB = 4;
+  const bearPn = [];
+  if (BEAR) {
+    const WARM = '#FFC46A', STRAW = ['#D9B866', '#C9A24E', '#E8CD84'], EARTH = '#5C4A3C', EARTHL = '#6B5646';
+    const RK = { top: '#6E685E', l: '#57524A', r: '#4A463F', hi: '#8A8275' }, RH = 150;
+    back += strata(atL, Y0, Y, 0, RH, { ...T, base: '#4F4840', alt: '#584F45' }, { band: 18, cracks: 2 });
+    { const e = [atL(Y0, 0), atL(Y0, RH)]; for (let u = Y0; u <= Y + 0.01; u += 0.5) e.push(atL(u, RH + 6 + rnd() * 16)); e.push(atL(Y, 0)); back += poly(e.slice(1, -1).concat([atL(Y, RH), atL(Y0, RH)]), '#4F4840'); }
+    const fl = [P(0, Y0, ZB), P(BW, Y0, ZB), P(BW, Y, ZB), P(0, Y, ZB)];
+    back += poly(fl, BEAR === 'B' ? '#8A6444' : EARTH);
+    if (BEAR === 'B') for (let u = 0.5; u < BW; u += 0.5) back += line(P(u, Y0, ZB), P(u, Y, ZB), '#6E4E34', 1.2);
+    else for (let i = 0; i < 40; i++) back += poly(isoCircle(rnd() * BW, Y0 + rnd() * DY, 0.15 + rnd() * 0.25, ZB, 6), EARTHL);
+    back += poly([P(BW, Y0, ZB), P(BW, Y, ZB), P(BW, Y, 0), P(BW, Y0, 0)], '#3E332A');
+    back += poly(isoCircle(1.9, Y0 + 2.3, 2.0, ZB, 28, 1.6), WARM, ' opacity="0.16"') + poly(isoCircle(1.9, Y0 + 2.3, 1.2, ZB, 28, 1.0), WARM, ' opacity="0.14"');
+    for (let i = 0; i < 14; i++) { const [x, y] = P(0.4 + rnd() * (BW - 0.8), Y0 + 0.4 + rnd() * (DY - 0.8), ZB); back += line([x, y], [x + 5, y - 1.5], STRAW[i % 3], 1.3); }
+    const strawBed = (tx, ty, r) => { let o = poly(isoCircle(tx, ty, r, ZB, 18, r * 0.8), STRAW[1]) + poly(isoCircle(tx, ty, r * 0.75, ZB + 3, 18, r * 0.6), STRAW[0]);
+      for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, d = rnd() * r, [x, y] = P(tx + Math.cos(a) * d, ty + Math.sin(a) * d * 0.8, ZB + 4), l = 4 + rnd() * 5, b2 = rnd() * 3.14;
+        o += line([x, y], [x + Math.cos(b2) * l, y + Math.sin(b2) * l * 0.5], rnd() < 0.5 ? STRAW[2] : '#B8913E', 1.3, ' stroke-linecap="round"'); }
+      return o; };
+    const Bm = require('./bear.cjs');
+    const cub = (tx, ty, f = false) => { if (!draw) return '';   // im Spiel liegen dort die echten Jungen
+      const [x, y] = P(tx, ty, ZB + 4); return `<g transform="translate(${x} ${y})${f ? ' scale(-1 1)' : ''}">${fig(Bm.cubSleep(0.3), 0.8)}</g>`; };
+    const put = (tx, ty, svg) => bearPn.push([P(tx, ty)[1], svg]);
+    const lamp = (tx, ty, z) => { const [x, y] = P(tx, ty, z); return `<circle cx="${x}" cy="${y}" r="30" fill="${WARM}" opacity="0.18"/><circle cx="${x}" cy="${y}" r="14" fill="${WARM}" opacity="0.3"/>`
+      + `<path d="M${x} ${y - 70} L${x} ${y - 8}" stroke="#2A2622" stroke-width="1.6"/><path d="M${x - 8} ${y - 6} L${x - 5} ${y - 12} L${x + 5} ${y - 12} L${x + 8} ${y - 6} Z" fill="#7A4E2E"/><circle cx="${x}" cy="${y - 3}" r="4" fill="#FFE2A0"/>`; };
+    put(1.8, Y - 1.4, strawBed(1.8, Y - 1.5, 1.0) + cub(1.8, Y - 1.5));   // zweites Nest vorn: Platz für ein weiteres Junges
+    if (BEAR === 'A') {   // Felsdach aus der Wand, darunter das Strohnest; Felsbank an der Wand
+      back += box(0, Y0, 0.6, DY, ZB, 26, RK.top, RK.l, RK.r);
+      put(1.0, Y0 + 0.3, box(0, Y0 + 0.4, 2.3, 4.0, 92, 24, RK.top, RK.l, RK.r)
+        + poly([P(2.3, Y0 + 0.4, 92), P(2.3, Y0 + 4.4, 92), P(2.3, Y0 + 3.6, 80), P(2.3, Y0 + 2.4, 86), P(2.3, Y0 + 1.2, 78)], RK.r));
+      put(1.7, Y0 + 2.4, strawBed(1.7, Y0 + 2.3, 1.15) + cub(1.75, Y0 + 2.3, true));
+      put(3.4, Y0 + 1.0, lamp(3.0, Y0 + 1.3, 96));
+    } else if (BEAR === 'B') {   // hohler Stamm an der Wand, Öffnung nach vorn; Stroh daneben; Wärmelampe auf Ständer
+      const [x0, y0] = P(1.1, Y0 + 0.5, ZB), [x1, y1] = P(1.1, Y0 + 4.4, ZB), r = 26;
+      put(1.1, Y0 + 4.4, `<path d="M${x0} ${y0 - 2 * r} L${x1} ${y1 - 2 * r} L${x1} ${y1} L${x0} ${y0} Z" fill="#7A5638"/>`
+        + `<path d="M${x0} ${y0 - 2 * r} L${x1} ${y1 - 2 * r} L${x1} ${y1 - 2 * r + 8} L${x0} ${y0 - 2 * r + 8} Z" fill="#94694A"/>`
+        + `<ellipse cx="${x1}" cy="${y1 - r}" rx="${r * 0.62}" ry="${r}" fill="#B98B5E"/><ellipse cx="${x1}" cy="${y1 - r}" rx="${r * 0.45}" ry="${r * 0.75}" fill="#2E2219"/>`);
+      put(3.0, Y0 + 2.6, strawBed(3.0, Y0 + 2.5, 1.1) + cub(3.0, Y0 + 2.5));
+      const [x, y] = P(4.5, Y0 + 0.6, ZB); put(4.5, Y0 + 0.6, `<path d="M${x} ${y} L${x} ${y - 90} L${x - 26} ${y - 100}" stroke="${C.metalD}" stroke-width="3" fill="none"/><path d="M${x - 18} ${y - 104} L${x - 36} ${y - 100} L${x - 30} ${y - 88} Z" fill="#B04A2E"/>`
+        + `<circle cx="${x - 30}" cy="${y - 90}" r="26" fill="#FF8A4A" opacity="0.16"/><circle cx="${x - 30}" cy="${y - 92}" r="5" fill="#FFB070"/>`);
+    } else if (BEAR === 'C') {   // runder Felshügel an der Wand, Eingang nach rechts zum Gang, warmes Licht drinnen
+      const [cx, cy] = P(1.2, Y0 + 2.0, ZB);
+      put(1.2, Y0 + 2.0, `<g transform="translate(${cx} ${cy}) scale(-1 1)"><path d="M-110 18 C-110 -70 -50 -120 10 -118 C80 -112 118 -50 110 22 Z" fill="${RK.l}"/>`
+        + `<path d="M-96 -30 C-80 -90 -30 -116 10 -116 C-20 -96 -60 -70 -70 -20 Z" fill="${RK.hi}" opacity="0.7"/>`
+        + `<path d="M40 -104 C90 -80 116 -30 110 22 L60 26 C70 -20 60 -70 40 -104 Z" fill="${RK.r}"/>`
+        + `<path d="M-30 28 C-32 -20 -10 -44 18 -44 C46 -44 66 -18 64 30 Z" fill="#1E1814"/><ellipse cx="18" cy="8" rx="40" ry="22" fill="${WARM}" opacity="0.22"/></g>`);
+      put(2.4, Y0 + 2.9, strawBed(2.4, Y0 + 2.8, 1.0) + cub(2.4, Y0 + 2.8, true));
+      put(3.6, Y0 + 0.8, lamp(3.4, Y0 + 0.9, 110));
+    }
+  }
+
+  back += bearPn.sort((a, b) => a[0] - b[0]).map((o) => o[1]).join('');
   // ---- Unterwasserfenster (penMid: vor den Tieren auf dem Wasser, hinter den Tauchern) ----
   const W0 = PX, W1 = XA;
   let win = poly([P(W0, R, 6), P(W1, R, 6), P(W1, R, WZ), P(W0, R, WZ)], '#1F5F80');
@@ -1648,6 +1704,23 @@ const alkhalle = (draw = true, PIKA = true) => {   // PIKA: Pfeifhasen ebenerdig
     if (draw) glass += poly([P(D0, R, 2), P(D1, R, 2), P(D1, R, 74), P(D0, R, 74)], C.ochre, ' fill-opacity="0.22"') + poly([P(D0, R, 2), P(D1, R, 2), P(D1, R, 74), P(D0, R, 74)], 'none', ` stroke="${C.ochreD}" stroke-width="3"`);
     const [hx, hy] = P(D1 - 0.25, R, 38); if (draw) glass += `<rect x="${hx - 2}" y="${hy - 8}" width="4" height="16" rx="2" fill="${C.ochreD}"/>`;
   }
+  // Bärenhöhle: Glas hinten (zum Gang) und rechts, rechts vorn die gelbe Pflegertür. Die Höhle liegt vor dem Gang, darum
+  // stehen die Scheiben im Spiel als Bilder im Innenraum (sortiert mit Ivy und den Jungen, Gehege room: true); das Tor zeichnet sich dort selbst
+  const bearGlass = [];
+  if (BEAR) {
+    const H = 80, side = (v0, v1) => { let g = poly([P(BW, v0, 0), P(BW, v1, 0), P(BW, v1, H), P(BW, v0, H)], C.glassL, ' fill-opacity="0.12"');
+      for (const v of [v0, v1]) g += line(P(BW, v, 0), P(BW, v, H), C.metal, 3);
+      return g + line(P(BW, v0, H), P(BW, v1, H), C.metalD, 3.5) + line(P(BW, v0, 2), P(BW, v1, 2), C.metalD, 4); };
+    let g = poly([P(0, Y0, 0), P(BW, Y0, 0), P(BW, Y0, H), P(0, Y0, H)], C.glassL, ' fill-opacity="0.1"');
+    for (const u of [0, BW / 2, BW]) g += line(P(u, Y0, 0), P(u, Y0, H), C.metal, 3);
+    g += line(P(0, Y0, H), P(BW, Y0, H), C.metalD, 3.5) + line(P(0, Y0, 2), P(BW, Y0, 2), C.metalD, 4);
+    bearGlass.push([BW / 2, Y0, g, [0, Y0 - 0.06, BW, Y0 + 0.06]]);
+    bearGlass.push([BW, (Y0 + BD[0]) / 2, side(Y0, BD[0]) + line(P(BW, Y0 + 1.6, 0), P(BW, Y0 + 1.6, H), C.metal, 3), [BW - 0.06, Y0, BW + 0.06, BD[0]]]);
+    let d = side(BD[1], Y);
+    if (draw) d = side(BD[0], BD[1]) + d + poly([P(BW, BD[0], 2), P(BW, BD[1], 2), P(BW, BD[1], 74), P(BW, BD[0], 74)], C.ochre, ' fill-opacity="0.22"')
+      + poly([P(BW, BD[0], 2), P(BW, BD[1], 2), P(BW, BD[1], 74), P(BW, BD[0], 74)], 'none', ` stroke="${C.ochreD}" stroke-width="3"`);
+    bearGlass.push([BW, (BD[1] + Y) / 2, d, [BW - 0.06, BD[1], BW + 0.06, Y]]);
+  }
   // Scheibe rechts mit Rahmen (wie vorn), oben Brüstung bis zur Ecke
   glass += poly([P(XA, 0, 6), P(XA, R, 6), P(XA, R, Z + 34), P(XA, 0, Z + 34)], C.glassL, ' fill-opacity="0.1"');
   glass += poly([P(XA, 1.2, 12), P(XA, 1.6, 12), P(XA, 2.2, Z + 28), P(XA, 1.8, Z + 28)], '#FFFFFF', ' opacity="0.12"');
@@ -1678,26 +1751,29 @@ const alkhalle = (draw = true, PIKA = true) => {   // PIKA: Pfeifhasen ebenerdig
   const HX = 2.8, HY = R + 1.1, HX2 = 4.9;   // vor dem Sockel, das Fenster bleibt frei; rechts die Tafel der Labradorenten
   holo(I, HX, HY, 'auk'); holo(I, HX2, HY, 'duck');
   if (PIKA) holo(I, XA + 2.7, HY + 0.2, 'pika');
+  if (BEAR) { holo(I, BW + 1.1, Y0 + 3.4, 'bearcub', 'y'); for (const [tx, ty, g, f] of bearGlass) I.putAbs(tx, ty, g, box2(...f)); }
   I.putAbs(11.6, R + 2.6, box(9.4, R + 2.0, 2.2, 0.6, 0, 12, C.steelL, C.steel, C.steelD) + box(9.5, R + 2.1, 2.0, 0.4, 12, 4, '#57B3AE', C.teal, C.tealD), box2(9.4, R + 2.0, 11.6, R + 2.6));
   { const hz = (v) => Z * (1 - (v - R) / SD) + 30; let h = '';
     for (const v of [R + 0.15, R + SD / 2, R + SD]) h += line(P(ST[1] + 0.05, v, Math.max(0, hz(v) - 30)), P(ST[1] + 0.05, v, hz(v)), C.steelL, 2.4);
     h += line(P(ST[1] + 0.05, R + 0.15, hz(R + 0.15)), P(ST[1] + 0.05, R + SD, hz(R + SD)), C.screenD, 2.6);
     I.putAbs(ST[1] + 0.3, R + SD, h, box2(ST[1], R, ST[1] + 0.3, R + SD + 0.05)); }
-  I.putT(X - 0.7, Y - 0.8, bigPlant(1.0, C.steel, C.steelD)); I.putT(4.4, Y - 0.6, stalagmite(T, 0.9));
+  I.putT(X - 0.7, Y - 0.8, bigPlant(1.0, C.steel, C.steelD)); I.putT(BEAR ? 8.6 : 4.4, Y - 0.6, stalagmite(T, 0.9));
   if (draw) I.putT(7.6, R + 1.3, fig(girl()), false, SKIP);
 
-  const c = P(PIKA ? 9.3 : 6.5, 5);
-  if (draw) finish(PIKA ? 'zuflucht-berg-alkhalle-pika' : 'zuflucht-berg-alkhalle', [c[0], c[1] - 80, PIKA ? 1340 : 1100, PIKA ? 754 : 620], T.cut, back + Pn.svg() + win + glass + I.svg() + roomCut(X, Y, WH, T), PIKA ? 'Alk-Halle mit Pfeifhasen (Entwurf)' : 'Alk-Halle (Kühlhalle in der Höhle)');
+  const c = P(PIKA ? 9.3 : 6.5, 5 + DY / 2);
+  if (draw) finish(BEAR ? 'baer-hoehle-' + BEAR : PIKA ? 'zuflucht-berg-alkhalle-pika' : 'zuflucht-berg-alkhalle', [c[0], c[1] - 80, PIKA ? 1340 : 1100, (PIKA ? 754 : 620) + DY * 64], T.cut, back + Pn.svg() + win + glass + I.svg() + roomCut(X, Y, WH, T), BEAR ? BEAR_TITLE[BEAR] : PIKA ? 'Alk-Halle mit Pfeifhasen (Entwurf)' : 'Alk-Halle (Kühlhalle in der Höhle)');
   return { id: 'aukhall', X, Y, sky: T.cut, bg: back, pen: Pn.items().map((o) => ({ ...o, layer: 0 })), penMid: win, glass, room: I.items(), front: roomCut(X, Y, WH, T),
     pens: [{ id: 'auks', sp: ['auk', 'duck'], poly: [[0.3, 0.3], [X - 0.3, 0.3], [X - 0.3, R - 0.25], [0.3, R - 0.25]], layer: 0,
       hall: { land: [0.35, 0.35, PX - 0.3, R - 0.3], landZ: Z, pool: [PX + 0.5, 0.5, X - 0.45, R - 0.4], waterZ: WZ,
         floes: FLOES.map(([cx, cy, r]) => [cx, cy, +(r * 0.55).toFixed(2), WZ + 6]), win: { u0: W0 + 0.3, u1: W1 - 0.3, at: R, z0: 12, z1: WZ - 8 } } },
+      ...(BEAR ? [{ id: 'bearcave', sp: ['bear', 'bearcub'], poly: [[0.85, Y0 + 0.35], [BW - 0.3, Y0 + 0.35], [BW - 0.3, Y - 0.3], [0.85, Y - 0.3]], layer: 0, room: true }] : []),
       ...(PIKA ? [{ id: 'pikas', sp: ['pika'], poly: [[XA + 0.45, 0.3], [X - 0.3, 0.3], [X - 0.3, R - 0.25], [XA + 0.45, R - 0.25]], layer: 0 }] : [])],
     heights: [{ r: [0, R - 0.02, ST[1] + 0.05, R + SD + 0.05], ramp: [R, Z, R + SD, 0] }, { r: [0, 0, PX, R], z: Z }],
     gates: [{ plane: 'y', at: R, u0: ST[0] - 0.2, u1: ST[1], z0: Z, h: 34, kind: 'glass', frame: true, pen: 'auks', link: [ST[0] - 0.2, R - 1.1, ST[1], R + 0.45] },
+      ...(BEAR ? [{ plane: 'x', at: BW, u0: BD[0], u1: BD[1], h: 74, kind: 'glass', frame: true, pen: 'bearcave', link: [BW - 0.6, BD[0] + 0.1, BW + 1.0, BD[1] - 0.1] }] : []),
       ...(PIKA ? [{ plane: 'y', at: R, u0: PD[0], u1: PD[1], h: 74, kind: 'glass', frame: true, pen: 'pikas', link: [PD[0] + 0.1, R - 1.0, PD[1] - 0.1, R + 0.6] }] : [])],
-    study: [...studyAt(HX, HY, 'auk', '-y', 0.85), ...studyAt(HX2, HY, 'duck', '-y', 0.85), ...(PIKA ? studyAt(XA + 2.7, HY + 0.2, 'pika', '-y', 0.85) : [])],
-    walk: { rects: [[0.35, R + 0.35, X - 0.3, Y - 0.3]], holes: [] },
+    study: [...studyAt(HX, HY, 'auk', '-y', 0.85), ...studyAt(HX2, HY, 'duck', '-y', 0.85), ...(PIKA ? studyAt(XA + 2.7, HY + 0.2, 'pika', '-y', 0.85) : []), ...(BEAR ? studyAt(BW + 1.1, Y0 + 3.4, 'bearcub', '-x') : [])],
+    walk: { rects: BEAR ? [[0.35, R + 0.35, X - 0.3, Y0 - 0.2], [BW + 0.2, Y0 - 0.3, X - 0.3, Y - 0.3]] : [[0.35, R + 0.35, X - 0.3, Y - 0.3]], holes: [] },
     doors: [{ id: 'cave', to: 'cave', zone: [0, DC[0], 0.6, DC[1]], spawn: [1.3, (DC[0] + DC[1]) / 2], gate: { plane: 'x', at: 0, u0: DC[0] + 0.05, u1: DC[1] - 0.05, h: 110, kind: 'metal' } }],
     start: [6.0, R + 2.6],
     chiller: { at: [CH.nx, 0.55], z: CH.nz - 12, lamp: [CH.nx + 0.3, 0.55, CH.nz + 6] } };
@@ -2074,7 +2150,7 @@ function signDoors(list) {
   }
   return list;
 }
-module.exports = { caveScreen: (o) => { CAVE_SCREEN = o; filmClip = 0; hoehle(true); CAVE_SCREEN = null; }, sections: () => signDoors([hoehle(false), werkstatt(false), balkon(false), korridor(false), habitat(false), aquarium('C', false), schnee(false), raubtier('C', false), alkhalle(false), require('./aufzucht.cjs').section()]), P, person, profEZ, qType,
+module.exports = { caveScreen: (o) => { CAVE_SCREEN = o; filmClip = 0; hoehle(true); CAVE_SCREEN = null; }, sections: () => signDoors([hoehle(false), werkstatt(false), balkon(false), korridor(false), habitat(false), aquarium('C', false), schnee(false), raubtier('C', false), alkhalle(false, true, 'A'), require('./aufzucht.cjs').section()]), P, person, profEZ, qType,
   // Bausteine für eigene Entwurfs-Skripte (z. B. stil-tests/aufzucht.cjs)
   kit: { C, ROCK, P, poly, line, pts, box, isoCircle, strata, stalactites, stalagmite, roomShell, roomCut, scene, finish, holo, openShelf,
     tree, broad, shrub, bigFern, bigPlant, mossPatch, warmRock, fig, SKIP, DECAL, box2, setSeed: (s) => { seed = s; } } };
@@ -2083,5 +2159,6 @@ if (require.main === module && process.argv[2] === 'aquarium') { for (const v of
 else if (require.main === module && process.argv[2] === 'schnee') { schnee(); console.log('ok'); }
 else if (require.main === module && process.argv[2] === 'raubtier') { for (const v of ['A', 'B', 'C', 'D']) raubtier(v); console.log('ok'); }
 else if (require.main === module && process.argv[2] === 'alk') { alkhalle(); console.log('ok'); }
+else if (require.main === module && process.argv[2] === 'baer') { for (const v of (process.argv[3] || 'A,B,C').split(',')) alkhalle(true, true, v); console.log('ok'); }
 else if (require.main === module && process.argv[2] === 'pika') { geroell(); console.log('ok'); }
 else if (require.main === module) { hoehle(); werkstatt(); balkon(); korridor(); habitat(); console.log('ok'); }

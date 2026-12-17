@@ -26,6 +26,7 @@ const vly = require(path.join(ST, 'eis-tal.cjs')).VALLEY;
 const glacierMap = require(path.join(__dirname, '..', 'maps', 'glacier.cjs'));
 const glc = require(path.join(ST, 'eis-gletscher.cjs')).GLACIER;
 const taigaMap = require(path.join(__dirname, '..', 'maps', 'taiga.cjs'));
+const caveMap = require(path.join(__dirname, '..', 'maps', 'cave.cjs'));   // Endling-Höhle der Bärin (plan.md 6d.7)
 const tga = require(path.join(ST, 'eis-wald.cjs')).TAIGA;
 const riv = require(path.join(ST, 'river.cjs'));
 const tallgrass = require(path.join(ST, 'tallgrass.cjs'));
@@ -38,7 +39,8 @@ const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join
   elephantbird: require(path.join(ST, 'elephantbird.cjs')), ebchick: require(path.join(ST, 'ebchick.cjs')),
   mammoth: require(path.join(ST, 'mammoth.cjs')), rhino: require(path.join(ST, 'rhino.cjs')), auk: require(path.join(ST, 'auk.cjs')),
   deer: require(path.join(ST, 'deer.cjs')), smilodon: require(path.join(ST, 'smilodon.cjs')), ptarmigan: require(path.join(ST, 'ptarmigan.cjs')),
-  duck: require(path.join(ST, 'duck.cjs')), pika: require(path.join(ST, 'pika.cjs')), teratorn: require(path.join(ST, 'teratorn.cjs')) };
+  bear: require(path.join(ST, 'bear.cjs')), duck: require(path.join(ST, 'duck.cjs')), pika: require(path.join(ST, 'pika.cjs')), teratorn: require(path.join(ST, 'teratorn.cjs')),
+  cavebat: require(path.join(ST, 'cavebat.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
@@ -63,9 +65,13 @@ function sheet(name, N, cell, draw, defs = DEFS) {
 { const VJ = require(path.join(ST, 'vogeljunge.cjs')); for (const k of ['aukbaby', 'duckbaby', 'railbaby', 'parrotbaby']) figs[k] = VJ[k];
   const RJ = require(path.join(ST, 'reptiljunge.cjs')); for (const k of ['tortoisebaby', 'skinkbaby']) figs[k] = RJ[k];
   const SJ = require(path.join(ST, 'saeugerjunge.cjs')); for (const k of ['lemurbaby', 'flyingfoxbaby', 'pikababy']) figs[k] = SJ[k]; }
+// Junges der Höhlenbärin in der Zuflucht (Bärenhöhle in der Alk-Halle): dieselben Bilder wie in der Höhle (bear-cub*), als eigene Art
+{ const Bm = figs.bear, K = { idle: 'cubIdle', idleBack: 'cubIdleBack', walk: 'cubWalk', walkBack: 'cubWalkBack', joy: 'cubJoy', sleep: 'cubSleep' };
+  figs.bearcub = { CELL: Bm.CELLS.cubIdle, CELLS: {}, TRAVEL: Bm.TRAVEL_CUB, icon: () => Bm.cubIdle(0) };
+  for (const [k, v] of Object.entries(K)) { figs.bearcub[k] = Bm[v]; figs.bearcub.CELLS[k] = Bm.CELLS[v]; } }
 // ---- Figuren ----
 const ANIMS = {
-  girl: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, dig: 24,
+  girl: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, offer: 48, dig: 24,
     fishCast: 14, fishCastBack: 14, fishWait: 48, fishWaitBack: 48, fishBite: 12, fishBiteBack: 12, fishReel: 24, fishReelBack: 24 },   // Angeln (Pose B)
   dodo: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, call: 24, joy: 24, eat: 24 },
   // Dodo-Nachwuchs in der Aufzuchtstation (plan.md 7.0c): baby* Flaumkugel, teen* halbwüchsig; seltene Eltern vererben ihre Farben
@@ -83,6 +89,7 @@ const ANIMS = {
   lemur: { idle: 48, idleBack: 48, wary: 48, cling: 48, climb: 12, walk: 12, walkBack: 12, sun: 48, call: 24, joy: 24 },
   hippo: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, run: 12, runBack: 12, graze: 48, sniff: 24, startle: 12, call: 24, joy: 24, float: 48, swim: 24, dive: 12 },
   parrot: { idle: 48, idleBack: 48, idleGround: 48, chatter: 24, call: 24, screech: 24, fly: 12, flyBack: 12, joy: 24 },
+  bearcub: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, joy: 24, sleep: 48 },   // Junges der Höhlenbärin (plan.md 6d.7)
   ebchick: figs.ebchick.ANIMS,             // Küken des Elefantenvogels (ab dem 2. Fang, Variante B Streifenküken)
   elephantbird: figs.elephantbird.ANIMS,   // erster Endling (plan.md 4.8), Variante C Helmvogel
   robo: figs.robo.ANIMS,                // Robo-Papagei (Begleiter, plan.md 4.9)
@@ -98,6 +105,12 @@ const ANIMS = {
   deer: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, trot: 8, trotBack: 8, graze: 48, bellow: 24, stuck: 24, joy: 24, alert: 24 },
   // Säbelzahnkatze (Eiszeit, plan.md 6d.2, Aussehen C2): Fang „Lauern“ (von hinten anschleichen)
   smilodon: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, stalk: 12, lurk: 48, lurkEar: 12, doze: 48, hiss: 24, pounce: 24, sulk: 12, sulkBack: 12, run: 8, runBack: 8, joy: 24 },
+  // Höhlenbärin (Eiszeit-Endling, plan.md 6d.7, Aussehen A2) samt Junges (cub*); schläft als Koloss in fester Pose (sleep*, nudge)
+  bear: { idle: 48, idleBack: 48, walk: 16, walkBack: 16, sniff: 24, call: 24, sleep: 48, sleepCall: 48, nudge: 36,
+    wake: 24, rise: 24, rear: 48, lieDown: 24,
+    cubIdle: 48, cubIdleBack: 48, cubWalk: 12, cubWalkBack: 12, cubWhimper: 24, cubJoy: 24, cubSleep: 48, cubCower: 24 },
+  // Höhlenfledermaus (Bärenhöhle, neues Konzept, Entwurf A): hängt an der Decke, schreckt ohne Leise-Sohlen auf und fliegt
+  cavebat: { hangIdle: 48, wake: 12, flyLoop: 8 },
   // Schneehuhn (Eiszeit, Deko-Beute der Säbelzahnkatze, kein eigener Fang)
   ptarmigan: { idle: 48, walk: 8, fly: 8 },
   // Labradorente (Eiszeit, plan.md 6d.2, Aussehen D): Fang „Eisschollen schieben“, nur von vorn wie der Alk
@@ -122,7 +135,7 @@ for (const [fig, anims] of Object.entries(ANIMS)) {
     // Hand: Werkzeug in der Hand; Schulter: Sitzplatz des Robo-Papageis
     if (M.HAND) { meta.sheets[`${fig}-${kind}`].hands = hands; meta.sheets[`${fig}-${kind}`].shoulders = shoulders; }
   }
-  meta.figs[fig] = { TRAVEL: M.TRAVEL, ...(M.RUN_TRAVEL ? { RUN_TRAVEL: M.RUN_TRAVEL } : {}), ...(M.TRAVEL_CALF ? { TRAVEL_CALF: M.TRAVEL_CALF } : {}) };
+  meta.figs[fig] = { TRAVEL: M.TRAVEL, ...(M.RUN_TRAVEL ? { RUN_TRAVEL: M.RUN_TRAVEL } : {}), ...(M.TRAVEL_CALF ? { TRAVEL_CALF: M.TRAVEL_CALF } : {}), ...(M.TRAVEL_CUB ? { TRAVEL_CUB: M.TRAVEL_CUB } : {}) };
   // seltene und epische Varianten (plan.md 5.9): eigene Bögen <Art><Id>-<Anim>, z. B. dodoE1-walk
   if (M.RARE) {
     meta.variants[fig] = {};
@@ -236,6 +249,12 @@ const profFrame = (p, i) => {
 sheet('prof', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg}"/>${portrait(profFrame(p, i))}`, '');
 // Eiszeit: Anorak und Bommelmütze
 sheet('profw', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg}"/>${portrait({ ...profFrame(p, i), winter: true })}`, '');
+// Ivy im Funk (Entwurf C, Hand am Ohr; stil-tests/ivy-funk.cjs): gleiche Zellen wie Prof. Noah. Kein Mund-Öffnen,
+// beim Sprechen nickt sie nur (0–23), ruhig wiegt der Kopf (24–47), 48 blinzeln
+{ const IV = require(path.join(ST, 'ivy-funk.cjs'));
+  const ivyFrame = (i) => i < 24 ? { nod: 2.2 * Math.sin(i * Math.PI / 6) } : i < 48 ? { nod: 1 * Math.sin(Math.PI * 2 * (i - 24) / 24) } : { blink: true };
+  sheet('ivy', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg}"/>${IV.portrait({ v: 'C', ...ivyFrame(i) })}`, '');
+  sheet('ivyw', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg}"/>${IV.portrait({ v: 'C', winter: true, ...ivyFrame(i) })}`, ''); }
 // Porträts der eingestellten Forscher, eins je Aussehen (rA … rF, wie die Figuren in der Zuflucht)
 { const FP = require(path.join(ST, 'forscher-portraits.cjs'));
   sheet('rportraits', FP.IDS.length, PROF, (p, i) => FP.portrait(FP.IDS[i]), ''); }
@@ -283,6 +302,16 @@ sheet('prop-icewall', 4, glc.CELLS.icewall, (p, i) => glc.icewall(p, i));
 sheet('prop-icegate', 1, glc.CELLS.icegate, () => glc.icegate());
 // Eiszeit, Nadelwald (Look C Dunkle Taiga): Fichten, Beerensträucher, umgestürzte Stämme
 for (const [k, n] of [['spruce', 3], ['berry', 2], ['tlog', 2]]) sheet(`prop-${k}`, n, tga.CELLS[k], (p, i) => tga[k](p, i));
+// Endling-Höhle der Bärin (maps/cave.cjs, Look C2): Stalagmiten, Knochen, Schneewehen am Eingang
+for (const [k, n] of [['stalagmite', 2], ['cavebone', 3], ['cavedrift', 1], ['paintstone', caveMap.PAINTS], ['paintwall', caveMap.PAINTS]]) sheet(`prop-${k}`, n, caveMap.CELLS[k], (p, i) => caveMap[k](p, i));
+// Fackel und Feuerstelle der Höhlenmenschen (Bärenhöhle, Entwurf A Ast mit Fellwickel): Fackel brennt (12, Flackern) oder aus;
+// Fußpunkt der Fackel = Griffende (in Ivys Hand), Feuerstelle = Mitte des Steinrings
+{ const T = require(path.join(ST, 'torch.cjs'));
+  const TC = { CW: 36, CH: 54, FX: 18, FY: 50 }, HC = { CW: 104, CH: 72, FX: 58, FY: 52 };
+  sheet('prop-torch', 12, TC, (p) => T.torch({ p }));
+  sheet('prop-torchoff', 1, TC, () => T.torch({ lit: false }));
+  sheet('prop-hearth', 1, HC, () => T.hearth());
+  sheet('prop-hearthlit', 12, HC, (p) => T.hearth({ lit: true, taken: true, p })); }
 const BLOCK = {
   palm: () => ({ x: 0, y: 0, r: 9 }), bush: (s) => ({ x: 0, y: -2, r: 24 * s }), rock: (s) => ({ x: 0, y: -2, r: 17 * s }),
   nest: () => ({ x: 0, y: -2, r: 15 }), lavarock: (s) => ({ x: 0, y: -2, r: 19 * s }), snag: () => ({ x: 0, y: 0, r: 7 }),
@@ -296,6 +325,7 @@ const BLOCK = {
   icegate: () => ({ x: 0, y: -4, r: 26 }),
   spruce: () => ({ x: 0, y: 0, r: 10 }), berry: () => ({ x: 0, y: -2, r: 15 }), tlog: () => ({ x: 0, y: -4, r: 26 }),
   darkrock: (s) => ({ x: 0, y: -2, r: 24 * s }), driftwood: () => ({ x: 0, y: -1, r: 16 }),
+  stalagmite: (s, q) => ({ x: 0, y: -2, r: (q.frame ? 8 : 13) * s }),
 };
 function addBigMap(id, M, type = id) {
   const B = M.bounds, CH = 1024, chunks = [], P = M.palette, T = P.tops.length;
@@ -322,6 +352,18 @@ function addBigMap(id, M, type = id) {
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${X} ${Y} ${Wd} ${Hd}" width="${Wd}" height="${Hd}"><defs><filter id="fb" filterUnits="userSpaceOnUse" x="${X - M2}" y="${Y - M2}" width="${Wd + 2 * M2}" height="${Hd + 2 * M2}"><feGaussianBlur stdDeviation="${M.fogBlur}"/></filter></defs><g filter="url(#fb)">${inside.map((q) => q.svg).join('')}</g></svg>`);
     fogChunks.push({ key, x: X, y: Y, w: Wd, h: Hd });
   }
+  // Felswände (Höhle, maps/cave.cjs): Streifen je Diagonale als eigene Bilder, Tiefe aus der Karte
+  const walls = (M.walls || []).map((q, k) => {
+    const key = `wall-${id}-${k}`, [x0, y0, x1, y1] = q.box;
+    fs.writeFileSync(path.join(OUT, `${key}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" width="${x1 - x0}" height="${y1 - y0}">${q.svg}</svg>`);
+    return { key, x: x0, y: y0, d: q.depth };
+  });
+  // Geröllwände der Höhle (je Gang eine, die Szene sperrt je Durchlauf alle bis auf einen Gang)
+  const plugs = M.plugs ? Object.fromEntries(Object.entries(M.plugs).map(([pid, pl]) => [pid, { tiles: pl.tiles, walls: pl.walls.map((q, k) => {
+    const key = `wall-${id}-plug-${pid}-${k}`, [x0, y0, x1, y1] = q.box;
+    fs.writeFileSync(path.join(OUT, `${key}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" width="${x1 - x0}" height="${y1 - y0}">${q.svg}</svg>`);
+    return { key, x: x0, y: y0, d: q.depth };
+  }) }])) : null;
   // Höhenstufe: Plateau-Kachel = Bild col*16 + left*8 + right*4 + bx*2 + by; Rampe = dir*(2T) + col*2 + side
   // Plateau- und Rampen-Kacheln hängen nur von den Farben ab: ein Bogen je Kartentyp, nicht je Insel
   const tileHigh = `tile-high-${type}`, tileRamp = `tile-ramp-${type}`;
@@ -339,10 +381,11 @@ function addBigMap(id, M, type = id) {
   }));
   meta.maps[id] = { type, N: M.N, land: M.land, height: M.height, lava: M.lava, scree: M.scree, tall: M.tall, patches: M.patches, tallColor: M.tallColor, E: M.E, high, ramps, tileHigh, tileRamp,
     shallow: P.shallow, deep: P.deep, ...(P.screeLeaves ? { leaves: 1 } : {}), bounds: B, chunks, props, lift: M.lift, spots: M.spots, ...(M.flow ? { flow: M.flow } : {}), ...(M.pond ? { pond: M.pond } : {}), ...(M.lake ? { lake: M.lake, lagoon: { x: M.lagoon.x, y: M.lagoon.y } } : {}), ...(M.sea ? { sea: 1 } : {}), ...(M.snow ? { snow: M.snow } : {}),
-    ...(fogChunks.length ? { edge: 'fog', fogChunks, fog: M.fogColor } : {}) };
+    ...(fogChunks.length ? { edge: 'fog', fogChunks, fog: M.fogColor } : {}),
+    ...(M.cave ? { cave: 1, edge: 'cave', walls, plugs } : {}) };   // Höhle: zählt wie die Eiszeit-Karten (Winterkleidung, Musik)
 }
 // je Kartentyp mehrere Inseln (eine je Startwert): grassland, grassland-2, … (die Lichtung nimmt eine davon)
-for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap], ['steppe', steppeMap], ['coast', coastMap], ['valley', valleyMap], ['glacier', glacierMap], ['taiga', taigaMap]]) {
+for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap], ['steppe', steppeMap], ['coast', coastMap], ['valley', valleyMap], ['glacier', glacierMap], ['taiga', taigaMap], ['cave', caveMap]]) {
   mod.SEEDS.forEach((seed, i) => addBigMap(i ? `${type}-${i + 1}` : type, i ? mod.make(seed) : mod, type));
 }
 
@@ -362,7 +405,9 @@ const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
   mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68],
-  deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6], duck: [-37, -47, 62, 50], pika: [-36, -50, 66, 53], teratorn: [-46.4, -57.2, 89.2, 58] };
+  deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6], duck: [-37, -47, 62, 50], pika: [-36, -50, 66, 53], teratorn: [-46.4, -57.2, 89.2, 58],
+  bear: [-99.7, -97.3, 156.7, 97.3],   // Höhlenbärin: Endling-Karte der Eiszeit
+  bearcub: [-47.8, -43.3, 69.5, 48.1] };   // ihr Junges (Zuflucht, Tierbuch)
 // Bild der Aufzuchtstation für die Tafel vor dem Freischalten (src/scenes/RefugeScene.js unlockDoor): warmes Licht, Stroh,
 // Dodo-Ei, Baby und halbwüchsiges Junges nebeneinander
 { const DB = figs.dodobaby, g = (x, y, k, svg) => `<g transform="translate(${x} ${y}) scale(${k})">${svg}</g>`;
@@ -440,9 +485,8 @@ for (const [sp, [x, y, w, h]] of Object.entries(ICON_BOX)) {
 // Hinweise auf den Endling (plan.md 4.8, stil-tests/endling-hinweise.cjs): Bild auf der Lichtung (Fußpunkt aus dem Ausschnitt)
 // und das kleine Bild für Spur-Anzeige und Lichtungskarte
 {
-  const H = require(path.join(ST, 'endling-hinweise.cjs'));
   meta.clues = {};
-  for (const c of H.CLUES) {
+  for (const H of [require(path.join(ST, 'endling-hinweise.cjs')), require(path.join(ST, 'baer-hinweise.cjs'))]) for (const c of H.CLUES) {   // Elefantenvogel, Höhlenbärin
     const b = H.BOX[c.k];
     fs.writeFileSync(path.join(OUT, `clue-${c.k}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.join(' ')}" width="${b[2]}" height="${b[3]}"><defs>${DEFS}</defs>${c.draw()}</svg>`);
     fs.writeFileSync(path.join(OUT, `icon-clue-${c.k}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${H.ICONS[c.k]}</svg>`);
@@ -462,6 +506,10 @@ for (const [name, svg] of require(path.join(ST, 'biomwahl.cjs')).files()) fs.wri
 { const F = require(path.join(ST, 'film-inseln.cjs')).files();
   for (const [name, svg] of F.files) fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);
   meta.film = F.meta; }
+// Ankunft nach dem Zeitsprung (src/scenes/JumpScene.js, stil-tests/ankunft.cjs): Nahaufnahme des Bioms mit Tier, Riss und Arche dahinter
+{ const A = require(path.join(ST, 'ankunft.cjs')).files();
+  for (const [name, svg] of A.files) fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);
+  meta.arrive = A.meta; }
 fs.writeFileSync(path.join(OUT, 'art.json'), JSON.stringify(meta));
 // Inseln von oben für das Wolkenloch an der Reling (nur neu, wenn sich eine Insel geändert hat)
 // Die Arche von der Seite für den Zeitsprung (src/scenes/JumpScene.js): die entschiedene Holz-Arche (stil-tests/arche-varianten.cjs)

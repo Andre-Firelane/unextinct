@@ -203,10 +203,14 @@ const FLAKES_PER_PX = 1 / 1400;
 const FLAKE_FALL = 62;                        // Fallgeschwindigkeit (Welt-Pixel pro Sekunde)
 const FLAKE_DRIFT = 0.35;                     // leichter Wind von links
 
+// storm: Schneesturm (Höhle der Bärin): mehr und schräger fliegende Flocken, dichterer Schleier; kOf() = Stärke 0…1
+// (in der Höhle 0, draußen 1)
 export class Snow {
-  constructor(scene) {
+  constructor(scene, storm = null) {
     this.s = scene;
     this.t = 0;
+    this.kOf = storm;
+    this.drift = storm ? 3.2 : 1;
     this.veil = scene.add.rectangle(0, 0, 10, 10, 0xDCE5EE).setOrigin(0).setDepth(1.05e5 + 1).setAlpha(0.2);
     this.flakeG = scene.add.graphics().setDepth(1.07e5);        // über allem
     this.flakes = [];
@@ -215,7 +219,9 @@ export class Snow {
     const v = this.s.cameras.main.worldView, g = this.flakeG;
     this.t += dt;
     this.veil.setSize(v.width + 40, v.height + 40).setPosition(v.x - 20, v.y - 20);
-    const want = Math.round(v.width * v.height * FLAKES_PER_PX);
+    const k = this.kOf ? this.kOf() : 1;
+    if (this.kOf) this.veil.setAlpha(0.32 * k);
+    const want = Math.round(v.width * v.height * FLAKES_PER_PX * (this.kOf ? 1.8 * k : 1));
     while (this.flakes.length < want) this.flakes.push(this.newFlake(true));
     if (this.flakes.length > want) this.flakes.length = want;
     g.clear();
@@ -224,7 +230,7 @@ export class Snow {
       if (f.h <= 0) { Object.assign(f, this.newFlake(false)); continue; }
       // Flocken gehören zum Ausschnitt wie die Regentropfen: Bodenpunkt relativ zum Ausschnitt, fallen aus der Höhe h
       const gx = v.x + f.u * v.width, gy = v.y + f.w * (v.height + 60);
-      const x = gx - f.h * FLAKE_DRIFT + Math.sin(this.t * f.sw + f.ph) * 7 * f.r, y = gy - f.h;
+      const x = gx - f.h * FLAKE_DRIFT * this.drift + Math.sin(this.t * f.sw + f.ph) * 7 * f.r, y = gy - f.h;
       if (y < v.y - 10 || y > v.bottom + 10 || x < v.x - 10 || x > v.right + 10) continue;
       const a = Math.min(1, f.h / 30);          // kurz vor dem Boden ausblenden (liegt dann im Schnee)
       g.fillStyle(0xFFFFFF, 0.85 * a).fillCircle(x, y, f.r);
@@ -328,6 +334,8 @@ export class Fog {
 // Tiere außerhalb des Lichtkreises sind nur dunkle Umrisse. Hinweise (Noten, Rufe, „!“, Blasen) liegen darüber und leuchten
 // so. Dazu Glühwürmchen. Spielwirkung: Tiere bemerken Ivy später (NIGHT_SEE); je Art in ClearingScene.js (NIGHT_*).
 const NIGHT_A = 0.72, NIGHT_COL = 0x0B1430, NIGHT_RGB = '11,20,48';   // Deckkraft und Farbe der Nacht
+const CAVE_A = 0.95, CAVE_COL = 0x0B0A0A, CAVE_RGB = '11,10,10';          // Höhle: so dunkel ganz hinten, Farbe des Felsdunkels
+const TORCH_K = 1.55;                         // Fackel: so viel größer wird der Lichtkreis
 const NIGHT_LAMP = 150;                       // Lichtkreis um die Antenne
 const NIGHT_LIT = [80, 190];                  // Tiere: ganz hell bis hier, ab hier ganz dunkler Umriss
 const FLY_GRID = 260;                         // etwa ein Glühwürmchen je Feld dieser Größe
@@ -338,17 +346,21 @@ export class Night {
     this.t = 0;
     const tx = scene.textures;
     // wie beim Nebel: ein Bild mit weichem Loch (innen klar, außen ganz dunkel), drumherum dunkle Flächen (kein Radieren)
-    if (!tx.exists('night-hole')) {
-      const N = 256, c = tx.createCanvas('night-hole', N, N), x = c.getContext();
+    // Höhle: Dunkelheit nach Tiefe (spots.cave.light: [x, Deckkraft], draußen hell), Felsdunkel statt Nachtblau, keine Glühwürmchen
+    this.cave = scene.isl.cave ? scene.isl.spots.cave.light : null;
+    const hk = this.cave ? 'cave-hole' : 'night-hole', rgb = this.cave ? CAVE_RGB : NIGHT_RGB;
+    if (!tx.exists(hk)) {
+      const N = 256, c = tx.createCanvas(hk, N, N), x = c.getContext();
       const gr = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
-      gr.addColorStop(0, `rgba(${NIGHT_RGB},0)`); gr.addColorStop(0.45, `rgba(${NIGHT_RGB},0.15)`); gr.addColorStop(1, `rgba(${NIGHT_RGB},1)`);
+      gr.addColorStop(0, `rgba(${rgb},0)`); gr.addColorStop(0.45, `rgba(${rgb},0.15)`); gr.addColorStop(1, `rgba(${rgb},1)`);
       x.fillStyle = gr; x.fillRect(0, 0, N, N); c.refresh();
     }
-    this.hole = scene.add.image(0, 0, 'night-hole').setDepth(8.5e4).setAlpha(NIGHT_A);
+    this.hole = scene.add.image(0, 0, hk).setDepth(8.5e4).setAlpha(NIGHT_A);
     this.rim = scene.add.graphics().setDepth(8.5e4);
     this.flyG = scene.add.graphics().setDepth(8.6e4).setBlendMode(Phaser.BlendModes.ADD);
     // Eiszeit (Karten ohne Meer): statt Glühwürmchen grünes Polarlicht, das in Bändern über den Schnee schimmert
-    this.aurora = !!scene.isl.edge;
+    this.aurora = !!scene.isl.edge && !this.cave;
+    this.alpha = this.cave ? this.cave[0][1] : NIGHT_A;
     if (this.aurora) {
       // Nebelrand mit abdunkeln (liegt über der Nacht)
       for (const f of scene.fogImgs || []) f.setTint(0x2A3346);
@@ -374,14 +386,21 @@ export class Night {
     this.flies = [];
     for (let y = b.y; y < b.y + b.h; y += FLY_GRID) for (let x = b.x; x < b.x + b.w; x += FLY_GRID) {
       const p = { x: x + rnd() * FLY_GRID, y: y + rnd() * FLY_GRID };
-      if (!this.aurora && scene.onLand(p.x, p.y)) this.flies.push({ ...p, ph: rnd() * 6.3, sp: 0.6 + rnd() * 0.8 });
+      if (!this.aurora && !this.cave && scene.onLand(p.x, p.y)) this.flies.push({ ...p, ph: rnd() * 6.3, sp: 0.6 + rnd() * 0.8 });
     }
   }
 
   // Tiere: hell im Lichtkreis, sonst dunkler Umriss (Tönung zum Nachtblau)
   darkAt(o) {
-    const g = this.s.girl, d = Math.hypot(o.x - g.x, o.y - g.y);
-    return Math.max(0, Math.min(1, (d - NIGHT_LIT[0]) / (NIGHT_LIT[1] - NIGHT_LIT[0])));
+    const g = this.s.girl, d = Math.hypot(o.x - g.x, o.y - g.y) / (this.lampK || 1);   // Fackel: größerer Lichtkreis
+    return Math.max(0, Math.min(1, (d - NIGHT_LIT[0]) / (NIGHT_LIT[1] - NIGHT_LIT[0]))) * (this.cave ? this.alpha / CAVE_A : 1);
+  }
+  // Deckkraft der Höhlen-Dunkelheit an einer Stelle (zwischen den Stützpunkten linear)
+  caveAlpha(x) {
+    const L = this.cave;
+    if (x <= L[0][0]) return L[0][1];
+    for (let i = 1; i < L.length; i++) if (x < L[i][0]) { const k = (x - L[i - 1][0]) / (L[i][0] - L[i - 1][0]); return L[i - 1][1] + (L[i][1] - L[i - 1][1]) * k; }
+    return L[L.length - 1][1];
   }
   tintOf(dark) { const mix = (a, b) => Math.round(a + (b - a) * dark); return (mix(255, 0x10) << 16) | (mix(255, 0x16) << 8) | mix(255, 0x26); }
 
@@ -391,10 +410,29 @@ export class Night {
     // Lichtkreis um die Antenne (fährt mit dem Aufzug mit)
     const ant = s.antenna(), g = s.girl, lifted = s.phase === 'descend' || s.phase === 'rise' || s.phase === 'done';
     const ge = s.elev(g.x, g.y) - (lifted && s.inLift(g, 1.05) ? s.liftH : 0);
-    const cx = ant.x, cy = ant.y - ge + 40, RX = NIGHT_LAMP, RY = NIGHT_LAMP * 0.78;
-    this.hole.setPosition(cx, cy).setDisplaySize(RX * 2, RY * 2);
+    // Fackel (Bärenhöhle, src/caveBear.js torchLight 0 … 1): Lichtkreis größer, warm, flackert leicht (Andre)
+    const tl = s.endling && s.endling.torchLight ? s.endling.torchLight() : 0;
+    const fl = tl ? 0.012 * Math.sin(this.t * 11) + 0.008 * Math.sin(this.t * 6.1 + 1) + 0.005 * Math.sin(this.t * 19.7 + 2) : 0;   // subtil (Andre)
+    this.lampK = 1 + tl * (TORCH_K - 1 + fl * 2);
+    const cx = ant.x, cy = ant.y - ge + 40, RX = NIGHT_LAMP * this.lampK, RY = RX * 0.78;
+    if (tl > 0.01) {
+      if (!this.warm) {
+        const tx = s.textures;
+        if (!tx.exists('torch-warm')) {
+          const N = 256, c = tx.createCanvas('torch-warm', N, N), x = c.getContext(), gr = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
+          gr.addColorStop(0, 'rgba(255,176,80,0.55)'); gr.addColorStop(0.5, 'rgba(255,140,50,0.22)'); gr.addColorStop(1, 'rgba(255,120,40,0)');
+          x.fillStyle = gr; x.fillRect(0, 0, N, N); c.refresh();
+        }
+        this.warm = s.add.image(0, 0, 'torch-warm').setDepth(8.5e4 + 1).setBlendMode(Phaser.BlendModes.ADD);
+      }
+      this.warm.setVisible(true).setPosition(cx, cy - 20).setDisplaySize(RX * 2.1, RY * 2.1).setAlpha(tl * (0.55 + fl * 2));
+    } else if (this.warm) this.warm.setVisible(false);
+    // soft (0 … 1): kurze Szene in der Höhle (src/caveBear.js) hellt die Dunkelheit sanft auf, damit man die Bären sieht
+    this.soft = (this.soft || 0) + ((this.softTo || 0) - (this.soft || 0)) * Math.min(1, dt * 1.5);
+    this.alpha = (this.cave ? this.caveAlpha(g.x) : NIGHT_A) * (1 - 0.15 * this.soft);
+    this.hole.setPosition(cx, cy).setDisplaySize(RX * 2, RY * 2).setAlpha(this.alpha);
     const r = this.rim;
-    r.clear().fillStyle(NIGHT_COL, NIGHT_A);
+    r.clear().fillStyle(this.cave ? CAVE_COL : NIGHT_COL, this.alpha);
     const L = cx - RX, T = cy - RY, Rr = cx + RX, B = cy + RY;
     if (L > v.x - pad) r.fillRect(v.x - pad, v.y - pad, L - v.x + pad, v.height + pad * 2);
     if (Rr < v.right + pad) r.fillRect(Rr, v.y - pad, v.right + pad - Rr, v.height + pad * 2);
@@ -425,6 +463,6 @@ export class Night {
   }
 
   destroy() {
-    for (const o of [this.hole, this.rim, this.flyG, this.au]) if (o) o.destroy();
+    for (const o of [this.hole, this.rim, this.flyG, this.au, this.warm]) if (o) o.destroy();
   }
 }
