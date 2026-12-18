@@ -1,0 +1,211 @@
+// Dingos (Australien, plan.md 6f „Störenfriede“, Aussehen F, stil-tests/dingo.cjs): ein kleines Rudel, nicht zu fangen.
+// - Streunt über die Karte: trabt zu einem Ziel, bleibt dort stehen, schnüffelt, zieht weiter. Die Tiere halten sich
+//   nahe beieinander (das erste führt, die anderen folgen versetzt).
+// - Riecht Futter (Ivys Beutel, FOOD_R), nimmt es auf, trägt es ein kurzes Stück weg (von Ivy weg) und frisst es dort:
+//   so lockt Ivy das Rudel woanders hin.
+// - Riecht volle gegrabene Löcher (WATER_R) und trinkt daran. Solange Dingos an einem Loch sind, traut sich kein Känguru hin
+//   (src/kangaroo.js calm). Trinkt dort gerade ein Känguru, jagen sie es weg (es flieht in den Schatten, zählt nicht als
+//   erschreckt: Grundregel Fairness).
+// - Ivy zu nah (IVY_R): das Rudel zieht ein Stück weiter. Ivy erschreckt sie nicht und kann sie nicht fangen.
+import { radio } from './ui/radio.js';
+import { t } from './text.js';
+
+const FOOD_R = 420;            // so weit riechen sie Futter
+const WATER_R = 560;           // so weit riechen sie ein volles Loch
+const IVY_R = 85;              // so nah lassen sie Ivy heran, dann ziehen sie weiter
+const ROAM = [260, 520];       // so weit liegt das nächste Streifziel
+const PAUSE = [3, 7];          // so lange bleiben sie an einem Ziel
+const DRINK = 5;               // so lange trinken sie
+const EAT = 3;                 // so lange frisst einer am Futter
+const CARRY = [90, 150];       // so weit trägt er es weg (weg von Ivy), dann frisst er dort
+const HOLE_CD = 45;            // danach lassen sie dieses Loch so lange in Ruhe
+const CHASE_T = 2.6;           // so lange jagen sie das Känguru hinterher
+const SNIFF_EVERY = [3, 7];    // unterwegs: so lange trabt ein Dingo, dann bleibt er kurz stehen und schnüffelt
+const SNIFF_STOP = [1.4, 2.8]; // so lange schnüffelt er dann
+const SPEED_K = { roam: 0.5, food: 1.5, carry: 0.9, water: 0.55, chase: 1.9 };   // zum Futter flitzen sie (stehlen, Andre)   // Tempo je Absicht (mal Ivys Tempo); langsam, man soll reagieren können
+const OFFS = [[0, 0], [-34, 16], [30, 20], [-10, 34]];   // Platz im Rudel relativ zum Ziel
+const rnd = ([a, b]) => a + Math.random() * (b - a);
+const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+
+export class Dingos {
+  // k: { CS, FPS, speed, travel, runTravel }
+  constructor(scene, n, k) {
+    this.s = scene; this.k = k;
+    this.list = [];
+    this.mode = 'pause'; this.t = 0; this.for = rnd(PAUSE); this.goal = null; this.hole = null; this.food = null; this.prey = null;
+    if (!n) return;
+    const start = this.spot(null, 500) || { x: scene.girl.x + 400, y: scene.girl.y };
+    this.goal = start;
+    for (let i = 0; i < n; i++) {
+      const p = { x: start.x + OFFS[i % OFFS.length][0], y: start.y + OFFS[i % OFFS.length][1] };
+      // jeder Dingo mit eigenem Takt (Andre: die zwei bewegten sich synchron): Schrittphase, Tempo, Bildversatz, Schnüffelpausen
+      const d = { i, x: p.x, y: p.y, state: 'wild', back: false, mirror: Math.random() < 0.5, walkAcc: Math.random() * 12, act: 'idle', actT: rnd([0, 4]),
+        pace: rnd([0.9, 1.1]), ph: Math.floor(Math.random() * 48), sniffIn: rnd(SNIFF_EVERY), stopT: 0,
+        img: scene.sprite('dingo-idle', 0, p.x, p.y).setScale(k.CS / scene.RES) };
+      this.list.push(d);
+    }
+  }
+
+  // ein freier Platz auf Land, weit genug weg von Ivy (und optional vom Punkt from)
+  spot(from, minIvy = 200) {
+    const s = this.s, g = s.girl;
+    for (let n = 0; n < 200; n++) {
+      const tx = Math.floor(Math.random() * s.N), ty = Math.floor(Math.random() * s.N);
+      const p = { x: (tx - ty) * 32, y: (tx + ty) * 16 + 16 };
+      if (!s.walkable(p.x, p.y, 14) || s.inLift(p, 1.4)) continue;
+      if (Math.hypot(p.x - g.x, (p.y - g.y) * 2) < minIvy) continue;
+      if (from) { const d = dist(from, p); if (d < ROAM[0] || d > ROAM[1]) continue; }
+      return p;
+    }
+    return null;
+  }
+  // ist ein Dingo in der Nähe dieses Punkts? (für das Känguru)
+  near(p, r) { return this.list.some((d) => Math.hypot(d.x - p.x, (d.y - p.y) * 2) < r); }
+  leader() { return this.list[0]; }
+
+  setMode(m, goal = null) { this.mode = m; this.t = 0; if (goal) this.goal = goal; }
+
+  update(dt) {
+    const s = this.s, g = s.girl, L = this.leader();
+    if (!L) return;
+    this.t += dt;
+    const playing = s.phase === 'play';
+    if (playing && !s.told.dingo && this.list.some((d) => dist(g, d) < 380)) { s.told.dingo = true; radio(t('dingoIntro')); }
+    if (s.seeps) for (const h of s.seeps.holes || []) if (h.dingoCd > 0) h.dingoCd -= dt;
+    // Futter schlägt alles (außer Fressen und Jagen)
+    if (!['eat', 'carry', 'chase'].includes(this.mode)) {
+      const f = (s.fruits || []).filter((q) => !q.monkey && !q.dingo && !(q.dingoCd > s.time_) && dist(q, L) < FOOD_R).sort((a, b) => dist(a, L) - dist(b, L))[0];
+      if (f) { this.food = f; f.dingo = true; this.setMode('food', { x: f.x, y: f.y }); }
+    }
+    // Wasser: ein volles Loch in Riechweite (nicht gerade erst besucht)
+    if (['roam', 'pause'].includes(this.mode) && s.seeps) {
+      const h = s.seeps.full().filter((q) => !(q.dingoCd > 0) && dist(q, L) < WATER_R).sort((a, b) => dist(a, L) - dist(b, L))[0];
+      if (h) { this.hole = h; this.setMode('water', { x: h.x + (L.x < h.x ? -26 : 26), y: h.y + 4 }); }
+    }
+    // Ivy zu nah: weiterziehen
+    if (['pause', 'drink'].includes(this.mode) && this.list.some((d) => Math.hypot(d.x - g.x, (d.y - g.y) * 2) < IVY_R)) {
+      this.leaveHole();
+      const p = this.spot(L, 260);
+      if (p) this.setMode('roam', p);
+    }
+    if (this.mode === 'pause') {
+      if (this.t > this.for) { const p = this.spot(L); if (p) this.setMode('roam', p); else this.t = 0; }
+    } else if (this.mode === 'roam') {
+      if (this.arrived()) { this.setMode('pause'); this.for = rnd(PAUSE); }
+    } else if (this.mode === 'food') {
+      const f = this.food;
+      if (!f || !s.fruits.includes(f)) { this.food = null; this.setMode('pause'); this.for = rnd([1, 3]); }
+      else if (this.t > 14) { f.dingo = false; f.dingoCd = s.time_ + 20; this.food = null; this.setMode('pause'); this.for = rnd([1, 3]); }   // kommt nicht hin: aufgeben
+      else if (dist(L, f) < 16) {
+        // aufnehmen (weg vom Boden) und ein Stück wegtragen
+        s.removeFruit(f); s.fruitStolen('dingo');
+        this.food = null;
+        this.setMode('carry', this.carrySpot(L) || { x: L.x, y: L.y });
+      }
+    } else if (this.mode === 'carry') {
+      if (this.arrived() || this.t > 6) {
+        // hinlegen und fressen: das Futter liegt vor der Schnauze
+        L.back = false;
+        const sx = L.mirror ? 1 : -1, k = this.k.CS;
+        const key = s.cfg.food === 'grass' ? 'fx-grassFood' : 'fx-fruit';
+        this.meal = s.sprite(key, 0, L.x + sx * 25 * k, L.y + 2).setScale(k / s.RES).setDepth(s.depthOf(L) - 0.1);
+        this.setMode('eat');
+      }
+    } else if (this.mode === 'eat') {
+      if (this.t > EAT) {
+        if (this.meal) { this.meal.destroy(); this.meal = null; }
+        this.setMode('pause'); this.for = rnd(PAUSE);
+      }
+    } else if (this.mode === 'water') {
+      const h = this.hole;
+      if (!h || !s.seeps.full().includes(h)) { this.hole = null; this.setMode('pause'); }
+      else {
+        // trinkt dort ein Känguru: jagen
+        const roo = s.roos && s.roos.list.find((a) => a.hole === h && ['drink', 'go', 'wait'].includes(a.mode));
+        if (roo && dist(L, h) < 170) { this.prey = roo; s.roos.chased(roo); this.setMode('chase'); if (!s.told.dingoChase && playing) { s.told.dingoChase = true; radio(t('dingoChase')); } }
+        else if (this.arrived()) { this.setMode('drink'); }
+        else if (this.t > 16) this.leaveHole();   // kommt nicht hin
+      }
+    } else if (this.mode === 'drink') {
+      if (this.t > DRINK) this.leaveHole();
+    } else if (this.mode === 'chase') {
+      if (this.prey) this.goal = { x: this.prey.x, y: this.prey.y };
+      if (this.t > CHASE_T) { this.prey = null; this.setMode(this.hole ? 'water' : 'pause', this.hole ? { x: this.hole.x + 26, y: this.hole.y + 4 } : null); this.for = rnd(PAUSE); }
+    }
+    // jeder Dingo zu seinem Platz im Rudel
+    const run = this.mode === 'chase' || this.mode === 'food';   // Galopp: jagen und zum Futter flitzen
+    const speed = (SPEED_K[this.mode] || SPEED_K.roam) * this.k.speed;
+    this.list.forEach((d, i) => {
+      d.actT += dt;
+      const o = OFFS[i % OFFS.length], at = ['eat', 'drink'].includes(this.mode) && i === 0;
+      const tgt = this.goal ? (i === 0 || run ? this.goal : { x: this.goal.x + o[0] * d.pace, y: this.goal.y + o[1] * d.pace }) : d;
+      // unterwegs (nicht beim Jagen) bleibt jeder ab und zu stehen und schnüffelt; wer hinterherhängt, holt etwas schneller auf
+      if (d.stopT > 0) d.stopT -= dt;
+      const far = dist(d, tgt);
+      let v = 0;
+      if (!(d.stopT > 0) || run) {
+        const k = d.pace * (i > 0 && far > 70 && !run ? 1.3 : 1);
+        v = this.move(d, tgt, speed * k * dt);
+        if (v > 0 && !run && this.mode !== 'food' && !(this.mode === 'carry' && i === 0)) {
+          d.sniffIn -= dt;
+          if (d.sniffIn <= 0 && far > 40) { d.sniffIn = rnd(SNIFF_EVERY); d.stopT = rnd(SNIFF_STOP); d.act = 'sniff'; d.actT = 0; v = 0; }
+        }
+      }
+      d.moving = v > 3 * dt;
+      if (d.moving) { d.walkAcc += v / ((run ? this.k.runTravel : this.k.travel) * this.k.CS / 12); d.run = run; }
+      else if (at && this.food) s.faceTo(d, this.food, true);
+      else if (at && this.hole) s.faceTo(d, this.hole, true);
+      if (!d.moving && d.wasMoving && !(d.stopT > 0)) { d.act = Math.random() < 0.5 ? 'sniff' : 'idle'; d.actT = 0; }
+      if (!d.moving && d.actT > (d.act === 'sniff' ? 2 : 4 + i)) { d.act = d.act === 'sniff' ? 'idle' : Math.random() < 0.4 ? 'sniff' : 'idle'; d.actT = 0; }
+      d.wasMoving = d.moving;
+    });
+  }
+  // ein Schritt Richtung Ziel, nur über begehbares Land (kein Wasser, keine Hindernisse); sonst seitlich ausweichen
+  move(d, tgt, maxV) {
+    const s = this.s, dx = tgt.x - d.x, dy = tgt.y - d.y, l = Math.hypot(dx, dy);
+    if (l < 0.5) return 0;
+    const v = Math.min(l, maxV), base = Math.atan2(dy, dx);
+    for (const off of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.8, -1.8]) {
+      const an = base + off * (d.side || 1), nx = d.x + Math.cos(an) * v, ny = d.y + Math.sin(an) * v;
+      if (!s.walkable(nx, ny, 3, d) && s.walkable(d.x, d.y, 3, d)) continue;
+      if (off) d.side = Math.sign(off) * (d.side || 1); else d.side = d.side || 1;
+      const fx = Math.cos(an), fy = Math.sin(an);
+      d.back = fy < -0.2 ? true : fy > 0.2 ? false : d.back;
+      d.mirror = d.back ? fx < 0 : fx > 0;
+      d.x = nx; d.y = ny;
+      return v;
+    }
+    return 0;
+  }
+  // ein Platz ein kurzes Stück weg, möglichst von Ivy weg
+  carrySpot(L) {
+    const s = this.s, g = s.girl, base = Math.atan2(L.y - g.y, L.x - g.x), r = rnd(CARRY);
+    for (const off of [0, 0.6, -0.6, 1.2, -1.2, 2, -2, Math.PI]) {
+      const p = { x: L.x + Math.cos(base + off) * r, y: L.y + Math.sin(base + off) * r * 0.6 };
+      if (s.walkable(p.x, p.y, 8)) return p;
+    }
+    return null;
+  }
+  arrived() { return dist(this.leader(), this.goal) < 14; }
+  leaveHole() {
+    if (this.hole) this.hole.dingoCd = HOLE_CD;
+    this.hole = null;
+    this.setMode('pause'); this.for = rnd([1, 2]);
+  }
+
+  draw() {
+    const s = this.s, F = this.k.FPS, now = s.time_;
+    this.list.forEach((d, i) => {
+      let key, fr;
+      if (d.moving && i === 0 && this.mode === 'carry') { key = 'dingo-carry'; fr = d.walkAcc; }   // Futter im Maul (nur von vorn)
+      else if (d.moving) { key = d.run ? 'dingo-run' : 'dingo-trot'; if (d.back) key += 'Back'; fr = d.walkAcc; }
+      else if (i === 0 && this.mode === 'eat') { key = 'dingo-eat'; fr = now * F; }
+      else if (this.mode === 'drink') { key = 'dingo-drink'; fr = now * F + d.ph; }
+      else if (d.act === 'sniff') { key = 'dingo-sniff'; fr = now * F * d.pace + d.ph; }
+      else { key = d.back ? 'dingo-idleBack' : 'dingo-idle'; fr = now * F * d.pace + d.ph; }
+      const frontOnly = !key.endsWith('Back') && d.back;   // Bewegungen ohne Rückansicht: von vorn zeigen
+      s.show(d.img, key, fr, frontOnly ? !d.mirror : d.mirror);
+      s.at(d.img, d.x, d.y).setDepth(s.depthOf(d));
+    });
+  }
+}

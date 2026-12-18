@@ -137,6 +137,10 @@ const T = {
     en: ['Too loud!', 'The noisy animals behind you scared it. Fetch the quiet ones first, the loud ones last.'],
     de: ['Zu laut!', 'Die lauten Tiere hinter dir haben es erschreckt. Hol die leisen Tiere zuerst, die lauten zum Schluss.'],
   },
+  noisyCrust: {
+    en: ['@Crack! The dry crust is loud.', 'Animals hear you on it from far away. Use your quiet soles.'],
+    de: ['@Krrk! Die trockene Kruste knackt.', 'Darauf hören dich die Tiere von Weitem. Nimm die Leise-Sohlen.'],
+  },
   noisyGround: {
     en: ['@Oops, the scree crunches!', 'Animals hear you from far away on it. Go around, or use your quiet soles.'],
     de: ['@Uff, das Geröll knirscht!', 'Darauf hören dich die Tiere von Weitem. Geh außen herum oder nimm die Leise-Sohlen.'],
@@ -160,6 +164,22 @@ const T = {
   dodoAte: {
     en: ['@Hey, the dodo ate it!', 'Dodos gobble up any fruit nearby. Better bring them along first.'],
     de: ['@He, der Dodo hat es gefressen!', 'Dodos fressen jedes Futter in der Nähe. Hol sie besser zuerst.'],
+  },
+  rooWarn: {
+    en: ['@It stood up and drums its foot. A warning!', 'Stand still until it calms down. If I keep going, it hops away.'],
+    de: ['@Es richtet sich auf und trommelt. Eine Warnung!', 'Ich bleibe stehen, bis es sich beruhigt. Gehe ich weiter, hüpft es weg.'],
+  },
+  dingoIntro: {
+    en: ['Dingos! They roam all over the place.', 'They eat any food they find and smell every waterhole. A kangaroo will not drink while they are near.'],
+    de: ['Dingos! Die streunen hier überall herum.', 'Sie fressen jedes Futter, das sie finden, und riechen jedes Wasserloch. Sind sie in der Nähe, trinkt kein Känguru.'],
+  },
+  dingoChase: {
+    en: ['The dingos chased the kangaroo away from the water!', 'Lure them somewhere else with food first.'],
+    de: ['Die Dingos haben das Känguru vom Wasser gejagt!', 'Lock sie vorher mit Futter woanders hin.'],
+  },
+  dingoAte: {
+    en: ['@The dingos ate the food.', 'Food lures them, so I can lead them away from the water.'],
+    de: ['@Die Dingos haben das Futter gefressen.', 'Futter lockt sie. So kann ich sie vom Wasser weglocken.'],
   },
   monkeyStole: {
     en: ['@Those cheeky monkeys!', 'Distract them with fruit, or wait until they move on. Then feed her and step back.'],
@@ -513,6 +533,22 @@ const T = {
     en: ['@Got it! A Labrador duck!', 'It sieved snails and mussels with its soft, wide bill.'],
     de: ['@Geschafft! Eine Labradorente!', 'Mit ihrem weichen, breiten Schnabel siebte sie Schnecken und Muscheln.'],
   },
+  rooIntro: {
+    en: ['A giant kangaroo! It is thirsty.', 'But it never goes to the waterhole, too many animals there.'],
+    de: ['Ein Riesenkänguru! Es hat Durst.', 'Aber ans Wasserloch geht es nie, dort ist zu viel los.'],
+  },
+  rooWaitIvy: {
+    en: ['@It smells the water, but I am standing right next to it.', 'Step away from the hole.'],
+    de: ['@Es riecht das Wasser, aber ich stehe direkt daneben.', 'Geh ein Stück weg vom Loch.'],
+  },
+  firstKangaroo: {
+    en: ['@A giant kangaroo! It hops right behind me!', 'It was over two metres tall and ate leaves, not grass.'],
+    de: ['@Ein Riesenkänguru! Es hüpft mir hinterher!', 'Es war über zwei Meter groß und fraß Laub statt Gras.'],
+  },
+  firstKangarooMore: {
+    en: ['@A giant kangaroo! It hops right behind me!', 'Its call is recorded. For the next one, dig another hole.'],
+    de: ['@Ein Riesenkänguru! Es hüpft mir hinterher!', 'Sein Ruf ist gespeichert. Für das nächste grab wieder ein Loch.'],
+  },
   terIntro: {
     en: ['A teratorn! A giant vulture.', 'Up there you cannot reach it. Put down food and step back, then it lands.'],
     de: ['Ein Teratorn! Ein Riesengeier.', 'Dort oben kommst du nicht an ihn heran. Leg Futter hin und geh ein Stück weg, dann landet er.'],
@@ -641,6 +677,7 @@ const T = {
   name_duck: { en: 'Labrador duck', de: 'Labradorente' },
   name_pika: { en: 'Giant pika', de: 'Riesenpfeifhase' },
   name_teratorn: { en: 'Teratorn', de: 'Teratorn' },
+  name_kangaroo: { en: 'Giant kangaroo', de: 'Riesenkänguru' },
   name_smilodon: { en: 'Sabre-toothed cat', de: 'Säbelzahnkatze' },
   name_parrot: { en: 'Broad-billed parrot', de: 'Breitschnabelpapagei' },
   name_elephantbird: { en: 'Elephant bird', de: 'Elefantenvogel' },
@@ -745,6 +782,7 @@ const T = {
   tool_cloth: { en: 'Lure cloth', de: 'Locktuch' },
   tool_lantern: { en: 'Dream lantern', de: 'Traumlicht' },
   tool_soles: { en: 'Quiet soles', de: 'Leise-Sohlen' },
+  tool_shovel: { en: 'Trowel', de: 'Handschaufel' },
   tool_scanner: { en: 'Track scanner', de: 'Spurenscanner' },
   tool_rod: { en: 'Bubble rod', de: 'Blasenangel' },
   // Angeln (src/fishing.js): kurze Texte (Handy)
@@ -823,6 +861,9 @@ const T = {
   spark_amberBig: { en: 'big amber', de: 'großer Bernstein' },
   spark_amberInsect: { en: 'amber with insect!', de: 'Bernstein mit Insekt!' },
   actDig: { en: 'Dig', de: 'Graben' },
+  actDigFar: { en: 'Too far from water', de: 'Zu weit vom Wasser' },
+  seepIntro: { en: ['The ground near the waterhole is damp.', 'Dig a hole with the trowel, water will seep in.'], de: ['Der Boden am Wasserloch ist feucht.', 'Grab mit der Handschaufel ein Loch, dann sickert Wasser hinein.'] },
+  seepWater: { en: ['Water! Thirsty animals can smell that.'], de: ['Wasser! Das riechen durstige Tiere.'] },
   findIntro: { en: ['Something glints in that mound!', 'Dig it up with E.'], de: ['In dem Erdhügel glitzert etwas!', 'Grab es mit E aus.'] },
   findIntroTouch: { en: ['Something glints in that mound!', 'Walk over and dig it up.'], de: ['In dem Erdhügel glitzert etwas!', 'Geh hin und grab es aus.'] },
   findAmber: { en: ['Amber! That is stored time.', 'Feed it to the time core on the ark, or save it for home.'], de: ['Bernstein! Darin steckt gespeicherte Zeit.', 'Wirf ihn auf der Arche in den Zeitkern oder heb ihn auf.'] },
@@ -1433,10 +1474,10 @@ const T = {
 const PLURAL = {
   en: { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
     flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'], mammoth: ['woolly mammoth', 'woolly mammoths'], rhino: ['woolly rhino', 'woolly rhinos'],
-    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], bear: ['cave bear', 'cave bears'], bearcub: ['cave bear cub', 'cave bear cubs'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], teratorn: ['teratorn', 'teratorns'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'] },
+    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], bear: ['cave bear', 'cave bears'], bearcub: ['cave bear cub', 'cave bear cubs'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], teratorn: ['teratorn', 'teratorns'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'], kangaroo: ['giant kangaroo', 'giant kangaroos'] },
   de: { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
     flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'], mammoth: ['Wollhaarmammut', 'Wollhaarmammuts'], rhino: ['Wollnashorn', 'Wollnashörner'],
-    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], bear: ['Höhlenbär', 'Höhlenbären'], bearcub: ['Höhlenbärenjunges', 'Höhlenbärenjunge'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], teratorn: ['Teratorn', 'Teratorns'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'] },
+    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], bear: ['Höhlenbär', 'Höhlenbären'], bearcub: ['Höhlenbärenjunges', 'Höhlenbärenjunge'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], teratorn: ['Teratorn', 'Teratorns'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'], kangaroo: ['Riesenkänguru', 'Riesenkängurus'] },
 };
 function list(counts, names, and) {
   const parts = Object.entries(counts).map(([sp, n]) => `${n} ${names[sp][n === 1 ? 0 : 1]}`);

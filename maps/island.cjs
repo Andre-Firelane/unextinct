@@ -522,11 +522,12 @@ function buildIsland(cfg) {
   // Werte: 1 Geröll (Steinchen), 2 Laub (Blätter und Zweige); beides knackt im Spiel
   const scree = new Array(N * N).fill(0);
   const LEAF = { base: P.leafBase || P.scree || '#5E6A45', L: P.screeL || '#C8964F', M: P.screeM || '#A8733A', D: P.screeD || '#7A5432', twig: P.twig || '#5A3F2B' };
-  const groundTiles = [...(cfg.scree ? cfg.scree(api).map((t) => [...t, P.screeLeaves ? 2 : 1]) : []), ...leafTiles.map((t) => [...t, 2])];
+  const groundTiles = [...(cfg.scree ? cfg.scree(api).map((t) => t.length > 2 ? t : [...t, P.screeLeaves ? 2 : 1]) : []), ...leafTiles.map((t) => [...t, 2])];
   {
     for (const [tx, ty, kind] of groundTiles) {
       if (!isLand(tx, ty) || isHigh(tx, ty) || isLava(tx, ty) || rampAt(tx, ty) || isTall(tx, ty) || scree[idx(tx, ty)]) continue;
       scree[idx(tx, ty)] = kind;
+      if (kind === 3) continue;   // 3 Trockenkruste (Outback): knackt, die Karte zeichnet sie selbst (Farbe, Risse)
       const { x, y } = iso(tx, ty);
       const base = kind === 2 ? LEAF.base : P.scree;
       let svg = `<polygon points="${diamond(x, y)}" fill="${base}" stroke="${base}" stroke-width="0.8" stroke-linejoin="round"/>`;

@@ -48,7 +48,7 @@ const TRAIT_LV = { normal: [0.85, 0.15, 0], rare: [0.65, 0.30, 0.05], epic: [0.4
 
 // Fachgebiete (plan.md 3b.4)
 export const FIELD = { tortoise: 'reptiles', skink: 'reptiles', dodo: 'birds', rail: 'birds', parrot: 'birds',
-  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals', mammoth: 'mammals', rhino: 'mammals', deer: 'mammals', smilodon: 'mammals', pika: 'mammals', auk: 'birds', duck: 'birds', teratorn: 'birds', elephantbird: 'birds', ebchick: 'birds', bear: 'mammals', bearcub: 'mammals' };
+  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals', mammoth: 'mammals', rhino: 'mammals', deer: 'mammals', smilodon: 'mammals', pika: 'mammals', auk: 'birds', duck: 'birds', teratorn: 'birds', kangaroo: 'mammals', elephantbird: 'birds', ebchick: 'birds', bear: 'mammals', bearcub: 'mammals' };
 export const FIELDS = ['reptiles', 'birds', 'mammals'];
 // Forscher (plan.md 3b.10, 3b.12, Schätzwerte): Punkte am Anfang und höchstens, je Seltenheit; Prof. Noah ist Generalist
 // (field null) mit 2, höchstens 5. Erfahrung = Lichtungen, auf denen er mitfuhr; an den Schwellen XP_STEPS +1 Punkt.

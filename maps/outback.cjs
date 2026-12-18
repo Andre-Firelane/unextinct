@@ -3,7 +3,7 @@
 // Ein trockenes Bachbett führt eckig, Kachel für Kachel, vom Ufer weg; auf jeder zweiten Karte staut am Ende Geröll die
 // Quelle (Wasserloch vergrößern, kommt später). Eukalypten (viele am Wasser), Grasbäume, ein Boab, Termitenhügel,
 // flache Sandsteinbrocken, Spinifex, Totholz. Keine Insel: Randgürtel aus Felsen, Spinifex und Bäumen, dahinter roter Dunst.
-// Plätze: spots.bed (Bachbett, dort gräbt Ivy später eine Tränke), spots.shade (Schatten unter großen Eukalypten weit weg
+// Plätze: spots.dig.tiles (Kacheln, auf denen Ivy mit der Handschaufel eine Tränke gräbt), spots.bed (Bachbett, nur mit Quelle), spots.shade (Schatten unter großen Eukalypten weit weg
 // vom Wasser: dort wartet das Riesenkänguru durstig), spots.spring (Geröll, falls da), spots.water (Mitte des Wasserlochs).
 const { buildIsland, iso } = require('./island.cjs');
 const { OUTBACK } = require('../stil-tests/outback.cjs');
@@ -12,12 +12,13 @@ const V = OUTBACK.palette;
 // 0–2 rote Erde, 3/4 Schlamm, 5/6 Trockenrisse, 7/8 Bachbett, 9/10 Randgürtel
 const TOPS = [V.land[0], V.land[1], V.land[2], V.mud[0], V.mud[1], V.dry[0], V.dry[1], V.bed[0], V.bed[1], '#B05436', '#B85C3C'];
 const FOG = V.haze;
+const DIG_MAX = 4;                                   // Grabzone und Trockenkruste: bis so viele Kacheln vom Wasser (Andre: nicht die ganze Karte)
 const SEEDS = [4411, 6827, 8053, 9461];
 
 function make(seed) {
   let s2 = seed * 29 + 11;
   const r2 = () => ((s2 = (s2 * 16807) % 2147483647) / 2147483647);
-  const spring = SEEDS.indexOf(seed) % 2 === 0;                      // jede zweite Karte: Geröll staut die Quelle am Ende des Bachbetts
+  const spring = (SEEDS.includes(seed) ? SEEDS.indexOf(seed) : seed) % 3 === 0;   // etwa jede dritte Karte: Bachbett, an dessen Ende Geröll die Quelle staut (plan.md 6f.0)
   let bed = null;                                      // Kacheln des Bachbetts (Set tx*1000+ty), beim ersten Färben angelegt
   let bedPath = [], bedEnd = null;
 
@@ -60,10 +61,10 @@ function make(seed) {
     palette: { tops: TOPS, cliffL: '#6A3A26', cliffR: '#56301F', foam: '#FFFFFF', surf: FOG, shallow: V.water[0], deep: V.deep, tallTop: V.spin[0], leafBase: V.spin[1] },
     grassy: () => false,
     color: (ctx, tx, ty) => {
-      if (!bed) makeBed(ctx);
+      if (!bed) { if (spring) makeBed(ctx); else bed = new Set(); }
       const d = ctx.ld(tx, ty);
       if (d === 1) return 3 + ((tx + ty) & 1);
-      if (d === 2 || d === 3) return 5 + ((tx + ty) & 1);
+      if ((d === 2 || d === 3 || (d >= 4 && d <= DIG_MAX && ctx.cd(tx, ty) >= 2)) && !inBed(tx, ty)) return 5 + ((tx + ty) & 1);   // Trockenkruste = Grabzone
       if (inBed(tx, ty)) return 7 + ((tx * 3 + ty) % 2);
       const v = ctx.nz.alt(tx * 1.7, ty * 1.3);
       return v > 0.66 ? 2 : v > 0.45 ? 1 : 0;
@@ -93,6 +94,9 @@ function make(seed) {
       const nearBed = (tx, ty, m = 1) => { for (let a = -m; a <= m; a++) for (let b = -m; b <= m; b++) if (inBed(tx + a, ty + b)) return true; return false; };
       const dry = (tx, ty) => ld(tx, ty) >= 4 && !nearBed(tx, ty);           // fester Boden, nicht am Wasser, nicht im Bett
       if (lagoon) spots.water = { x: lagoon.x, y: lagoon.y };
+      // Grabzone (Handschaufel, src/seeps.js) = Trockenkruste: Land 2–DIG_MAX Kacheln vom Wasser (nicht der Schlamm direkt am Ufer); kein Feld, kein Tierplatz
+      spots.dig = { tiles: [] };
+      for (let tx = 0; tx < N; tx++) for (let ty = 0; ty < N; ty++) { const d = ld(tx, ty); if (d >= 2 && d <= DIG_MAX && cd(tx, ty) >= 2) spots.dig.tiles.push(tx * 1000 + ty); }
       // Bachbett freihalten; Plätze zum Graben = Mitte der Bettkacheln (nicht direkt am Wasser)
       spots.bed = [];
       for (const [tx, ty] of bedPath) { const c = at(tx, ty); occupy(c.x, c.y, 26); if (ld(tx, ty) >= 3) spots.bed.push({ x: Math.round(c.x), y: Math.round(c.y) }); }
@@ -185,6 +189,8 @@ function make(seed) {
         occupy(p.x, p.y, 12);
       }
     },
+    // Trockenkruste (Grabzone, hell mit Rissen): knackt laut beim Drüberlaufen, ein trinkendes Känguru hört Ivy (Leise-Sohlen)
+    scree: ({ spots }) => spots.dig.tiles.filter((k) => !inBed(Math.floor(k / 1000), k % 1000)).map((k) => [Math.floor(k / 1000), k % 1000, 3]),
     // Bodenzeichen: Trockenrisse auf dem hellen Ring, Kiesel im Bachbett
     decals: ({ rnd, ld, isLand }) => {
       const out = [];
@@ -192,7 +198,7 @@ function make(seed) {
       for (let tx = 0; tx < 40; tx++) for (let ty = 0; ty < 40; ty++) {
         if (!isLand(tx, ty)) continue;
         const d = ld(tx, ty), c = iso(tx, ty), x = c.x, y = c.y;
-        if ((d === 2 || d === 3) && !inBed(tx, ty)) {
+        if (d >= 2 && d <= DIG_MAX && !inBed(tx, ty) && (d <= 3 || rnd() < 0.75)) {
           const j = () => (rnd() - 0.5) * 4;
           out.push({ svg: `<path d="M${f(x - 16 + j())} ${f(y + j() * 0.5)} L${f(x - 5)} ${f(y - 3 + j())} L${f(x + 2)} ${f(y + 4)} L${f(x + 14 + j())} ${f(y + 1)} M${f(x - 5)} ${f(y - 3)} L${f(x - 2 + j())} ${f(y - 10)} M${f(x + 2)} ${f(y + 4)} L${f(x + j())} ${f(y + 11)}" fill="none" stroke="${V.crack}" stroke-width="1.2" opacity="0.8"/>`, box: [x - 20, y - 14, x + 20, y + 14] });
         }

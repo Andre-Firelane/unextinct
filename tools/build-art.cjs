@@ -42,7 +42,7 @@ const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join
   mammoth: require(path.join(ST, 'mammoth.cjs')), rhino: require(path.join(ST, 'rhino.cjs')), auk: require(path.join(ST, 'auk.cjs')),
   deer: require(path.join(ST, 'deer.cjs')), smilodon: require(path.join(ST, 'smilodon.cjs')), ptarmigan: require(path.join(ST, 'ptarmigan.cjs')),
   bear: require(path.join(ST, 'bear.cjs')), duck: require(path.join(ST, 'duck.cjs')), pika: require(path.join(ST, 'pika.cjs')), teratorn: require(path.join(ST, 'teratorn.cjs')),
-  cavebat: require(path.join(ST, 'cavebat.cjs')), kangaroo: require(path.join(ST, 'kangaroo.cjs')) };
+  cavebat: require(path.join(ST, 'cavebat.cjs')), kangaroo: require(path.join(ST, 'kangaroo.cjs')), dingo: require(path.join(ST, 'dingo.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
@@ -144,6 +144,8 @@ const ANIMS = {
   // trinken an der Tränke, Alarm (trommelt), Laub fressen (browse, zieht Ast herunter), sich wehren (im Wasser), nass und
   // erschöpft (tired), Ruf, schlafen; Test ?roo, ?roo=<Bewegung> zeigt sie im Stehen
   kangaroo: { idle: 48, walk: 12, joy: 24, drink: 48, alarm: 24, run: 12, browse: 48, defend: 24, tired: 48, call: 24, sleep: 48 },
+  // Dingo (Australien, Störenfried, Aussehen F): streunt, schnüffelt, frisst Futter, trinkt, jagt das Känguru
+  dingo: figs.dingo.N,
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
@@ -290,7 +292,8 @@ sheet('profw', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg
 { const IV = require(path.join(ST, 'ivy-funk.cjs'));
   const ivyFrame = (i) => i < 24 ? { nod: 2.2 * Math.sin(i * Math.PI / 6) } : i < 48 ? { nod: 1 * Math.sin(Math.PI * 2 * (i - 24) / 24) } : { blink: true };
   sheet('ivy', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg}"/>${IV.portrait({ v: 'C', ...ivyFrame(i) })}`, '');
-  sheet('ivyw', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg}"/>${IV.portrait({ v: 'C', winter: true, ...ivyFrame(i) })}`, ''); }
+  sheet('ivyw', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg}"/>${IV.portrait({ v: 'C', winter: true, ...ivyFrame(i) })}`, '');
+  sheet('ivys', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg}"/>${IV.portrait({ v: 'C', summer: true, ...ivyFrame(i) })}`, ''); }   // Australien: Strohhut
 // Porträts der eingestellten Forscher, eins je Aussehen (rA … rF, wie die Figuren in der Zuflucht)
 { const FP = require(path.join(ST, 'forscher-portraits.cjs'));
   sheet('rportraits', FP.IDS.length, PROF, (p, i) => FP.portrait(FP.IDS[i]), ''); }
@@ -439,19 +442,22 @@ sheet('fx-butterfly', 18, amb.CELLS.butterfly, (p, i) => amb.butterfly((i % 6) /
 sheet('fx-bird', 8, amb.CELLS.bird, (p) => amb.bird(p));
 // Werkzeug in der Hand (Ursprung = Hand): Futterbeutel hängt an der Schnur
 sheet('fx-carry-food', 1, { CW: 20, CH: 32, FX: 10, FY: 4 }, () => amb.carryFood());
+// Handschaufel in der Hand (Australien): Griff in der Hand, Blatt hängt schräg nach vorn unten
+sheet('fx-carry-shovel', 1, { CW: 30, CH: 34, FX: 12, FY: 6 }, () => figs.girl.trowel([0, 0], -25, false));
 
 // ---- Tierbilder fürs HUD (Ruhe-Pose bzw. eigenes icon) ----
 // Ausschnitt = genaue Umrisse der Figur (mit getBBox im Browser gemessen) plus 2 Rand; nichts wird abgeschnitten.
 // Im HUD stehen alle Tiere gleich groß (Größenverhältnisse egal, siehe .roster img). Ändert sich eine Pose: neu messen.
 // Varianten mit Schopf und langem Busch brauchen mehr Platz
-const VARIANT_BOX = { duck: [-37, -49, 64, 52], pika: [-36, -50, 66, 53], dodo: [-36, -74, 80, 83], tortoise: [-57, -54, 94, 63], mammoth: [-179.3, -167.8, 248.6, 169.9] };
+const VARIANT_BOX = { duck: [-37, -49, 64, 52], pika: [-36, -50, 66, 53], dodo: [-36, -74, 80, 83], tortoise: [-57, -54, 94, 63], mammoth: [-179.3, -167.8, 248.6, 169.9], kangaroo: [-47.8, -130.7, 135.2, 137.7] };
 const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
   mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68],
   deer: [-105, -185, 161, 186], smilodon: [-77.6, -95.9, 139.5, 95.9], duck: [-37, -47, 62, 50], pika: [-36, -50, 66, 53], teratorn: [-46.4, -57.2, 89.2, 58],
   bear: [-99.7, -97.3, 156.7, 97.3],   // Höhlenbärin: Endling-Karte der Eiszeit
-  bearcub: [-47.8, -43.3, 69.5, 48.1] };   // ihr Junges (Zuflucht, Tierbuch)
+  bearcub: [-47.8, -43.3, 69.5, 48.1],   // ihr Junges (Zuflucht, Tierbuch)
+  kangaroo: [-47.3, -130.4, 123.3, 137.4] };   // Riesenkänguru (Australien)
 // Bild der Aufzuchtstation für die Tafel vor dem Freischalten (src/scenes/RefugeScene.js unlockDoor): warmes Licht, Stroh,
 // Dodo-Ei, Baby und halbwüchsiges Junges nebeneinander
 { const DB = figs.dodobaby, g = (x, y, k, svg) => `<g transform="translate(${x} ${y}) scale(${k})">${svg}</g>`;

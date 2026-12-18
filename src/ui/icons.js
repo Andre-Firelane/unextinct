@@ -131,6 +131,9 @@ export const ICONS = {
   // Lupe (Hinweis untersuchen): türkiser Ring, Glas, Griff
   lens: svg(`<path d="M24 24 L35 35" stroke="#A06A36" stroke-width="5" stroke-linecap="round"/><circle cx="17" cy="17" r="11" fill="#CDEFEA"/>
     <circle cx="17" cy="17" r="11" fill="none" stroke="#3FC1B0" stroke-width="4"/><path d="M11 14 C12 11 14 10 17 9.5" stroke="#FFFFFF" stroke-width="2.2" fill="none" stroke-linecap="round"/>`),
+  // Handschaufel (Werkzeug Australien): Griff, Blatt schräg
+  shovel: svg(`<path d="M27 4 L31 6 L24 19 L20 17 Z" fill="#A06A36"/><path d="M19 15 L26 19 L24.5 21.5 L17.5 17.5 Z" fill="#7E8B95"/>
+    <path d="M17 17 L25 21.5 L19 33 L12 34 L11 27 Z" fill="#9AAAB4"/><path d="M17 17 L21 19.3 L15 33.5 L12 34 L11 27 Z" fill="#C3CDD3"/>`),
   dig: svg(`<path d="M4 34 L12 26 L22 24 L32 27 L37 34 Z" fill="#B98A57"/><path d="M22 24 L32 27 L37 34 L26 34 Z" fill="#94683D"/>
     <path d="M24 4 L27 5 L21 23 L18 22 Z" fill="#A06A36"/><path d="M15 20 L24 23 L21 31 L13 28 Z" fill="#9AAAB4"/>
     <path d="M15 20 L19.5 21.5 L17 29.5 L13 28 Z" fill="#C3CDD3"/><path d="M22 3 L29 5.4 L28.4 7.4 L21.4 5 Z" fill="#2C3A44"/>`),

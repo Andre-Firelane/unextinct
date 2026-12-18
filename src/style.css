@@ -35,6 +35,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #3A968F; tou
 /* Ivy spricht (Zeile mit @ in text.js): ihr Bild und ein teal Namensschild */
 .radio .face.ivy .f { background-image: url(/art/ivy.svg); }
 .radio.winter .face.ivy .f { background-image: url(/art/ivyw.svg); }
+.radio.summer .face.ivy .f { background-image: url(/art/ivys.svg); }
 .radio .tag.ivy { background: #2E7C74; }
 .radio .face.pop { animation: radioPop .32s ease-out; }
 .radio .tag.pop { animation: radioPopTag .32s ease-out; }

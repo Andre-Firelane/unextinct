@@ -19,6 +19,7 @@ import { exp, startClearing, finishClearing, runOver, startRun, variantOdds, gai
 import { addAnimals, AMBER_MAX, companion, dogFirstTime, bookFound, bookCall, bookTool, bookClue, BOOK_SPECIES, addFish, fishResult, isWinter } from '../collection.js';
 import { Tank } from '../ui/tank.js';
 import { Finds, DIG_T } from '../finds.js';
+import { Seeps, SEEP_DIG_T } from '../seeps.js';
 import { Fishing, FISH, FISH_IDS } from '../fishing.js';
 import { fishToast, removeFishToast } from '../ui/fishToast.js';
 import { Clue, cluesNow, LOOK_T } from '../clue.js';
@@ -36,6 +37,8 @@ import { Auks } from '../auk.js';
 import { Deers } from '../deer.js';
 import { Ducks } from '../duck.js';
 import { Pikas } from '../pika.js';
+import { Roos } from '../kangaroo.js';
+import { Dingos } from '../dingo.js';
 import { Teratorns } from '../teratorn.js';
 import { Smilodons } from '../smilodon.js';
 import { Cargo, BIG } from '../cargo.js';
@@ -366,6 +369,7 @@ export class ClearingScene extends Phaser.Scene {
     if (ROO_TEST) rolls.kangaroo = (rolls.kangaroo || 0) + 1;   // Test-Känguru würfelt seine Variante wie jedes Tier (?variant=E3 erzwingt)
     const kinds = new Set([this.gk, this.mapId !== 'tutorial' && companion() === 'dog' ? 'dog' : 'robo', 'fx', 'tile', 'prop', 'prof', ...Object.keys(rolls)]);
     if (cfg.monkeys) kinds.add('macaque');
+    if (cfg.dingos) kinds.add('dingo');           // Dingos (src/dingo.js): Störenfriede im Outback
     if (rolls.smilodon) kinds.add('ptarmigan');   // Schneehühner: Beute der Säbelzahnkatze (src/smilodon.js)
     if (ENDLING_TEST || cfg.endling) kinds.add(cfg.endling === 'bear' ? 'bear' : 'elephantbird');
     if (cfg.endling === 'bear') { kinds.add('smilodon'); kinds.add('cavebat'); }   // Bärenhöhle: die Säbelzahnkatze jagt das Junge   // Höhlenbärin (src/caveBear.js)   // Endling (src/endling.js), ?endling: zum Ansehen auf jeder Lichtung
@@ -426,6 +430,7 @@ export class ClearingScene extends Phaser.Scene {
     const isl = this.art.maps[this.isleId];
     this.isl = isl;
     radioLook.winter = this.ice;                       // Eiszeit: Noah funkt mit Bommelmütze
+    radioLook.summer = isl.biome === 'australia';      // Australien: Ivy funkt mit Strohhut
     this.N = isl.N;
     this.land = isl.land;
     this.height = isl.height || null;           // 1 = Plateau (eine niedrige Stufe, isl.E Weltpixel)
@@ -565,6 +570,11 @@ export class ClearingScene extends Phaser.Scene {
     this.ducks = new Ducks(this, { CS, FPS, calmK });
     // Riesenpfeifhasen (src/pika.js): Bau im Geröll, Heuhaufen
     this.pikas = new Pikas(this, { CS, FPS, calmK });
+    // Riesenkängurus (src/kangaroo.js): warten durstig im Schatten, trinken an gegrabenen Sickerlöchern
+    this.roos = new Roos(this, { FPS });
+    // Dingos (src/dingo.js): streunendes Rudel, frisst Futter, trinkt an Löchern, jagt das Känguru weg
+    const df = this.art.figs.dingo || {};
+    this.dingos = new Dingos(this, this.cfg.dingos || 0, { CS, FPS, speed: SPEED, travel: df.TRAVEL || 24, runTravel: df.RUN_TRAVEL || 41 });
     // Teratorns (src/teratorn.js): kreisen, landen am Futter; kleine Tiere fürchten sie, Nashörner jagen sie fort
     this.teratorns = new Teratorns(this, { CS, FPS, calmK });
     // Flecken hohen Grases: Kachelmitten je Fleck (für die Fluchtziele der Rotralle)
@@ -694,6 +704,10 @@ export class ClearingScene extends Phaser.Scene {
       if (dogFirstTime()) this.robo.firstTime();
     }
     this.dogNear = false;
+    // Sickerlöcher (Australien): mit der Handschaufel nahe am Wasser graben, Wasser sickert hinein (src/seeps.js)
+    const dz = this.isl.spots && this.isl.spots.dig;
+    this.seeps = dz && dz.tiles.length && this.tools.includes('shovel') && !this.cfg.endling ? new Seeps(this, dz.tiles) : null;
+    this.seepNear = null; this.seepState = null;
     // Hinweis auf den Endling: liegt offen, weiter weg vom Tor, nicht bei den Fundstellen; die Spur-Zeile erscheint gleich
     const cs = this.clueKind && (this.placeFinds(1, 260, this.finds ? this.finds.list : [])[0] || this.placeFinds(1)[0]);
     this.clue = cs ? new Clue(this, cs, this.clueKind, CS) : null;
@@ -734,6 +748,7 @@ export class ClearingScene extends Phaser.Scene {
       if (this.tank) this.tank.destroy();
       if (this.abortBtn) this.abortBtn.destroy();
       if (this.finds) this.finds.destroy();
+      if (this.seeps) this.seeps.destroy();
       if (this.clue) this.clue.destroy();
       if (this.fishing) this.fishing.destroy();
       if (this.auks) this.auks.destroy();
@@ -1268,7 +1283,7 @@ export class ClearingScene extends Phaser.Scene {
 
   // ---------- Werkzeuge ----------
   onTool(held) {
-    if (held === 'soles') this.belt.hint(false);
+    if (held === 'soles' || held === 'shovel') this.belt.hint(false);
     else if (this.quietT > 0) { this.quietT = 0; this.quietCd = quietCd(); }   // Sohlen weggelegt: vorbei, laden
     if (held === 'food' && !this.told.foodHint && this.told.tortoise) {
       this.told.foodHint = true;
@@ -1389,6 +1404,7 @@ export class ClearingScene extends Phaser.Scene {
     this.drop.update(dt);
     this.drop.draw();
     if (this.finds) { this.finds.update(dt); this.finds.draw(); }
+    if (this.seeps && this.seeps.update(dt) && !exp.toldSeepWater) { exp.toldSeepWater = true; radio(t('seepWater')); }
     if (this.clue) this.clue.update(dt);
     if (this.fishing) { this.fishing.update(dt, this.belt.held); this.fishing.draw(this.belt.held, this.phase !== 'play'); }
     this.companion.show(this.phase === 'play' && this.robo.unlocked && !this.robo.always);   // Papagei Stufe 3: kein Knopf
@@ -1446,6 +1462,7 @@ export class ClearingScene extends Phaser.Scene {
       else if (this.parrotStage(true)) st = { label: 'actNeedCall', active: false, icon: 'recorder' };   // noch kein Ruf zum Vorspielen
       else if (this.clueNear) st = { label: 'actInspect', active: true, icon: 'lens' };
       else if (this.findNear) st = { label: 'actDig', active: true, icon: 'dig' };
+      else if (this.seepNear) st = { label: this.seepState === 'far' ? 'actDigFar' : 'actDig', active: this.seepState === 'ok', icon: 'dig' };   // Handschaufel
       else if (this.dogNear) st = { label: 'actDogDig', active: true, icon: 'paw' };
       else if (this.belt.held === 'rod' && this.fishing) st = this.fishing.action();
       else if (this.belt.held === 'food') st = { label: 'actFood', active: true, icon: 'food' };
@@ -1541,6 +1558,7 @@ export class ClearingScene extends Phaser.Scene {
     if (a.sp === 'deer') return this.deers.ready(a);
     if (a.sp === 'duck') return this.ducks.ready(a);
     if (a.sp === 'pika') return this.pikas.ready(a);
+    if (a.sp === 'kangaroo') return this.roos.ready(a);
     if (a.sp === 'teratorn') return this.teratorns.ready(a);
     if (a.sp === 'smilodon') return this.cats.ready(a);
     if (a.sp === 'lemur') return a.mode === 'seat' && a.modeT > 0.3;
@@ -1561,7 +1579,7 @@ export class ClearingScene extends Phaser.Scene {
     // Angeln läuft: E holt ein (oder wartet); kein Aufnehmen und Fangen nebenher
     if (!this.seq && this.fishing && this.fishing.busy()) {
       if (action) this.fishing.press();
-      this.readyNear = null; this.nearHint = null; this.findNear = null; this.clueNear = false; this.dogNear = false;
+      this.readyNear = null; this.nearHint = null; this.findNear = null; this.seepNear = null; this.clueNear = false; this.dogNear = false;
       return;
     }
     if (!this.seq) {
@@ -1575,7 +1593,15 @@ export class ClearingScene extends Phaser.Scene {
       this.clueNear = clueHere;
       const spot = !near && !clueHere && this.finds ? this.finds.near(g) : null;
       this.findNear = spot;
-      const dogHere = !near && !clueHere && !spot && this.robo.kind === 'dog' && this.robo.digNear(g);
+      // Handschaufel in der Hand: das Loch käme vor Ivy (schräg vorn unten), dort graben, wenn es nah genug am Wasser ist
+      const seep = !near && !clueHere && !spot && this.seeps && this.belt.held === 'shovel' ? { x: g.x + (g.mirror ? -20 : 20), y: g.y + 9 } : null;
+      this.seepState = seep ? this.seeps.where(seep) : null;
+      this.seepNear = seep;
+      if (this.seeps && !exp.toldSeep && this.phase === 'play' && this.seeps.inZone(g.x, g.y)) {   // zum ersten Mal nah am Wasser
+        exp.toldSeep = true; radio(t('seepIntro'));
+        if (this.belt.held !== 'shovel') this.belt.hint(true);
+      }
+      const dogHere = !near && !clueHere && !spot && !seep && this.robo.kind === 'dog' && this.robo.digNear(g);
       this.dogNear = dogHere;
       if (this.finds && !exp.toldFind && this.phase === 'play' && this.finds.closeTo(g, 110)) { exp.toldFind = true; radio(t('findIntro')); }
       if (touched) a = touched;                                   // Ruf schon aufgenommen: dagegenlaufen genügt
@@ -1608,6 +1634,13 @@ export class ClearingScene extends Phaser.Scene {
         this.findNear = null;
         return;
       }
+      else if (seep && action) {                                  // Handschaufel: Sickerloch graben (sonst passiert nichts, der Knopf sagt warum)
+        if (this.seepState !== 'ok' || !this.onLand(seep.x, seep.y)) return;
+        this.target = null; this.tapAnimal = null; this.route = [];
+        this.seq = { type: 'seep', f: seep, t: 0 };
+        this.seepNear = null;
+        return;
+      }
       else if (stage && action) {                                 // unter dem Papageienbaum: gespeicherten Ruf vorspielen
         this.target = null; this.tapAnimal = null;
         this.seq = { type: 'perform', F: stage, sp: this.lastCall, t: 0 };
@@ -1630,6 +1663,7 @@ export class ClearingScene extends Phaser.Scene {
     this.readyNear = null;
     this.nearHint = null;
     this.findNear = null;
+    this.seepNear = null;
     this.clueNear = false;
     this.dogNear = false;
     const s = this.seq, a = s.a;
@@ -1676,6 +1710,22 @@ export class ClearingScene extends Phaser.Scene {
         this.time.delayedCall(500, () => this.addAmber({ x: f.x, y: f.y - f.e + 10 }, found.n + exp.boni.amberPlus + (found.kind === 'amber' ? 0 : exp.boni.amberBigPlus), found.kind));   // + Bernsteinnase
         if (!exp.toldAmber) { exp.toldAmber = true; radio(t('findAmber')); }
         else if (found.kind === 'amberInsect') radio(t('findInsect'));
+      }
+      return;
+    }
+    if (s.type === 'seep') {
+      // Sickerloch: wie beim Erdhügel graben, nur etwas länger; dann sickert Wasser hinein (src/seeps.js)
+      this.faceGirlTo(s.f);
+      if (g.anim !== 'dig') { g.anim = 'dig'; g.frame = 0; g.digN = 0; }
+      g.frame += dt * FPS;
+      const dn = Math.floor((g.frame + 14) / 24);
+      if (dn !== g.digN) { g.digN = dn; sfx('dig', { detune: (Math.random() * 2 - 1) * 100 }); }
+      this.seeps.digging(s.f, dt);
+      if (s.t >= SEEP_DIG_T) {
+        this.seq = null;
+        g.anim = 'idle'; g.frame = 0;
+        this.seeps.open(s.f);
+        this.time.delayedCall(700, () => sfx('splash_1', { vol: 0.35, detune: -300 }));   // leises Gluckern, das Wasser kommt
       }
       return;
     }
@@ -1762,7 +1812,7 @@ export class ClearingScene extends Phaser.Scene {
     // Lob beim ersten Tier einer Art; gibt es noch weitere, sagt Prof. Noah gleich dazu, dass jetzt Dagegenlaufen genügt
     const more = this.animals.some((x) => x.sp === a.sp && x.state === 'wild');
     const nSame = this.rescued().filter((x) => x.sp === a.sp).length;
-    const first = { dodo: 'firstDodo', tortoise: 'firstTortoise', skink: 'firstSkink', flyingfox: 'firstFlyingfox', rail: 'firstRail', lemur: 'firstLemur', hippo: 'firstHippo', parrot: 'firstParrot', mammoth: 'firstMammoth', rhino: 'firstRhino', auk: 'firstAuk', deer: 'firstDeer', smilodon: 'firstSmilodon', duck: 'firstDuck', pika: 'firstPika', teratorn: 'firstTeratorn' }[a.sp];
+    const first = { dodo: 'firstDodo', tortoise: 'firstTortoise', skink: 'firstSkink', flyingfox: 'firstFlyingfox', rail: 'firstRail', lemur: 'firstLemur', hippo: 'firstHippo', parrot: 'firstParrot', mammoth: 'firstMammoth', rhino: 'firstRhino', auk: 'firstAuk', deer: 'firstDeer', smilodon: 'firstSmilodon', duck: 'firstDuck', pika: 'firstPika', teratorn: 'firstTeratorn', kangaroo: 'firstKangaroo' }[a.sp];
     if (nSame === 1 && tellOnce(first + (more ? 'More' : ''))) radio(t(first + (more ? 'More' : '')));
     if (a.variant) {
       const v = this.art.variants[a.sp][a.variant];
@@ -2048,7 +2098,7 @@ export class ClearingScene extends Phaser.Scene {
       if (a.joyT !== undefined && a.joyT < 2) a.joyT += dt;    // Freude, Noten und Klangband laufen nach dem Fang weiter
       if (a.callT !== undefined) { a.callT += dt; if (a.callT * FPS >= 24) { a.callT = undefined; a.fogNote = false; a.yawn = false; } }
       if (a.state !== 'wild') continue;
-      if (a.sp !== 'lemur' && a.sp !== 'flyingfox' && a.sp !== 'parrot' && a.sp !== 'skink' && a.sp !== 'auk' && a.sp !== 'duck' && a.sp !== 'pika' && a.sp !== 'teratorn') this.unstick(a, dt);
+      if (a.sp !== 'lemur' && a.sp !== 'flyingfox' && a.sp !== 'parrot' && a.sp !== 'skink' && a.sp !== 'auk' && a.sp !== 'duck' && a.sp !== 'pika' && a.sp !== 'teratorn' && a.sp !== 'kangaroo') this.unstick(a, dt);
       if (a.sp === 'tortoise') this.updateTortoise(a, dt);
       else if (a.sp === 'skink') this.updateSkink(a, dt);
       else if (a.sp === 'flyingfox') this.updateBat(a, dt);
@@ -2056,7 +2106,7 @@ export class ClearingScene extends Phaser.Scene {
       else if (a.sp === 'lemur') this.updateLemur(a, dt);
       else if (a.sp === 'hippo') this.updateHippo(a, dt);
       else if (a.sp === 'parrot') this.updateParrot(a, dt);
-      else if (a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn') continue;   // Herde, Nashörner, Alke, Hirsche, Katzen eigens (unten)
+      else if (a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' || a.sp === 'kangaroo') continue;   // Herde, Nashörner, Alke, Hirsche, Katzen eigens (unten)
       else this.updateDodo(a, dt);
     }
     this.herds.update(dt);
@@ -2066,6 +2116,8 @@ export class ClearingScene extends Phaser.Scene {
     this.cats.update(dt);
     this.ducks.update(dt);
     this.pikas.update(dt);
+    this.roos.update(dt);
+    this.dingos.update(dt);
     this.teratorns.update(dt);
     this.cargo.update(dt);
     this.updateMonkeys(dt);
@@ -2088,7 +2140,7 @@ export class ClearingScene extends Phaser.Scene {
         if (!(a.sp === 'lemur' && was === 'up')) a.spooked = true;   // Lemur herunterholen ist seine Hürde, kein Erschrecken
       }
     }
-    const noisy = this.groundKind === 2 ? 'noisyLeaves' : 'noisyGround';
+    const noisy = this.groundKind === 2 ? 'noisyLeaves' : this.groundKind === 3 ? 'noisyCrust' : 'noisyGround';
     if (scared && why === 'ground' && !this.told[noisy] && this.phase === 'play') {
       this.told[noisy] = true;
       this.time.delayedCall(600, () => radio(t(noisy)));
@@ -2105,6 +2157,7 @@ export class ClearingScene extends Phaser.Scene {
     if (a.sp === 'deer') return this.deers.scare(a, x, y, why);
     if (a.sp === 'duck') return this.ducks.scare(a, x, y, why);
     if (a.sp === 'pika') return this.pikas.scare(a, x, y, why);
+    if (a.sp === 'kangaroo') return this.roos.scare(a, x, y, why);
     if (a.sp === 'teratorn') return this.teratorns.scare(a, x, y, why);
     if (a.sp === 'smilodon') return this.cats.scare(a, x, y, why);
     if (a.sp === 'parrot') return why !== 'parrot' && this.parrotScare(a);
@@ -2560,16 +2613,16 @@ export class ClearingScene extends Phaser.Scene {
     for (const a of this.animals) {
       if (a.state !== 'wild') continue;
       const shell = a.sp === 'tortoise' && a.mode === 'hidden';
-      const ring = (a.sp === 'mammoth' && a.mode === 'circle') || (a.sp === 'deer' && a.mode === 'alarm') || (a.sp === 'smilodon' && a.mode === 'hiss') || (a.sp === 'duck' && a.mode === 'alarm') || (a.sp === 'teratorn' && (a.mode === 'alarm' || a.mode === 'spread')) || (a.sp === 'pika' && a.alarmLeft > 0 && (a.mode === 'in' || a.mode === 'whistle' || a.mode === 'flee' || a.mode === 'enter'));   // Mammuts im Kreis, Hirsch im Alarm: Ring zeigt, wie lange noch
+      const ring = (a.sp === 'mammoth' && a.mode === 'circle') || (a.sp === 'deer' && a.mode === 'alarm') || (a.sp === 'kangaroo' && a.mode === 'warn') || (a.sp === 'smilodon' && a.mode === 'hiss') || (a.sp === 'duck' && a.mode === 'alarm') || (a.sp === 'teratorn' && (a.mode === 'alarm' || a.mode === 'spread')) || (a.sp === 'pika' && a.alarmLeft > 0 && (a.mode === 'in' || a.mode === 'whistle' || a.mode === 'flee' || a.mode === 'enter'));   // Mammuts im Kreis, Hirsch im Alarm: Ring zeigt, wie lange noch
       if (!(a.markT > 0) && !shell && !ring) continue;
       const hanging = a.sp === 'flyingfox' && (a.mode === 'sleep' || a.mode === 'wake');
-      const [nx, ny] = a.sp === 'mammoth' ? [-60, -192] : a.sp === 'deer' ? [-36, -214] : a.sp === 'duck' ? [-10, -46] : a.sp === 'pika' ? [-8, -52] : a.sp === 'teratorn' ? [-20, -78] : a.sp === 'smilodon' ? [-40, -122] : a.sp === 'rhino' ? [-40, -150] : a.sp === 'hippo' ? [-12, -82] : a.sp === 'lemur' ? [-5, -88] : a.sp === 'tortoise' ? [-4, -58] : a.sp === 'flyingfox' ? (hanging ? [0, -12] : a.mode === 'fly' ? [-4, -34] : [-6, -44]) : [-8, -34];
+      const [nx, ny] = a.sp === 'mammoth' ? [-60, -192] : a.sp === 'deer' ? [-36, -214] : a.sp === 'kangaroo' ? [-14, -168] : a.sp === 'duck' ? [-10, -46] : a.sp === 'pika' ? [-8, -52] : a.sp === 'teratorn' ? [-20, -78] : a.sp === 'smilodon' ? [-40, -122] : a.sp === 'rhino' ? [-40, -150] : a.sp === 'hippo' ? [-12, -82] : a.sp === 'lemur' ? [-5, -88] : a.sp === 'tortoise' ? [-4, -58] : a.sp === 'flyingfox' ? (hanging ? [0, -12] : a.mode === 'fly' ? [-4, -34] : [-6, -44]) : [-8, -34];
       const x = a.x + (a.mirror ? -nx : nx) * CS, y = a.y + ny * CS - this.elev(a.x, a.y) - (a.lift || 0);
       const pop = a.markT > 0 ? Math.min(1, (ALERT_T - a.markT) / 0.12) : 1;
       if (a.markT > 0) this.fx('fx-alert', 0, x, y - 3 * (1 - pop), false, pop, 9.1e4);
       if (shell || ring) {
         // wie lange noch? Schreckzeit nach Krach, sonst die Ruhe, die sie mit Abstand zu dir braucht
-        const left = ring ? (a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' ? Math.max(0, a.alarmLeft) : a.alertLeft || 0) : a.scaredT > 0 ? a.scaredT / T_SCARED : 1 - Math.min(1, (a.calmT || 0) / (a.calmNeed || CALM));
+        const left = ring ? (a.sp === 'deer' || a.sp === 'kangaroo' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' ? Math.max(0, a.alarmLeft) : a.alertLeft || 0) : a.scaredT > 0 ? a.scaredT / T_SCARED : 1 - Math.min(1, (a.calmT || 0) / (a.calmNeed || CALM));
         // Aufmerksamkeits-Ring für alle Tiere gleich (Andre, 11. Dezember 2026): zwei Augen im Ring, die zu Ivy schauen,
         // der helle Bogen läuft ab
         this.drawAlertRing(x, y, left, a.x);
@@ -2606,7 +2659,7 @@ export class ClearingScene extends Phaser.Scene {
   fruitStolen(kind) {
     if (this.told['stolen_' + kind] || this.phase !== 'play') return;
     this.told['stolen_' + kind] = true;
-    this.time.delayedCall(700, () => radio(t(kind === 'dodo' ? 'dodoAte' : 'monkeyStole')));
+    this.time.delayedCall(700, () => radio(t(kind === 'dodo' ? 'dodoAte' : kind === 'dingo' ? 'dingoAte' : 'monkeyStole')));
   }
 
   // Dodo: wandert um seinen Platz; riecht er Futter, läuft er hin (Futterblase) und pickt es auf
@@ -3739,6 +3792,7 @@ export class ClearingScene extends Phaser.Scene {
     if (sp === 'smilodon') return this.cats.frame(a);
     if (sp === 'teratorn') return this.teratorns.frame(a);
     if (sp === 'kangaroo' && a.rooTest && ROO_ANIM && !a.moving) return [`kangaroo-${ROO_ANIM}`, this.time_ * FPS];
+    if (sp === 'kangaroo' && !a.rooTest && a.state === 'wild') return this.roos.frame(a);
     if (a.state === 'joy') return [`${sp}-joy`, Math.min(23, a.joyT * FPS)];
     if (a.callT !== undefined) return [`${sp}-call`, a.callT * FPS];
     // nachts Schlafende: stillstehendes Bild (noch keine eigenen Schlafbilder), dazu „z“ über dem Kopf (drawSleep)
@@ -3852,10 +3906,12 @@ export class ClearingScene extends Phaser.Scene {
     this.at(g.img, g.x, g.y + off(g)).setDepth(this.depthOf(g));
     // Werkzeug in der vorderen Hand (Hand-Position je Bild aus dem Bau; null = Hand nicht frei)
     if (!this.carry) this.carry = this.add.image(0, 0, 'fx-carry-food', 0).setScale(CS / this.RES);
-    const sh = this.S[girlKey], hand = this.belt.held === 'food' && !(this.endling && this.endling.torch) && sh.hands && sh.hands[((Math.floor(g.frame) % sh.N) + sh.N) % sh.N];
+    const carryKey = this.belt.held === 'shovel' ? 'fx-carry-shovel' : 'fx-carry-food';   // Futterbeutel oder Handschaufel
+    if (this.carry.texture.key !== carryKey && this.S[carryKey]) this.carry.setTexture(carryKey, 0);
+    const sh = this.S[girlKey], hand = (this.belt.held === 'food' || this.belt.held === 'shovel') && !(this.endling && this.endling.torch) && sh.hands && sh.hands[((Math.floor(g.frame) % sh.N) + sh.N) % sh.N];
     this.carry.setVisible(!!hand && this.phase !== 'done');
     if (hand) {
-      const m = this.S['fx-carry-food'];
+      const m = this.S[carryKey];
       this.carry.setOrigin(m.FX / m.CW, m.FY / m.CH).setFlipX(g.mirror)
         .setPosition(g.x + (g.mirror ? -hand[0] : hand[0]) * CS, g.y + off(g) + hand[1] * CS).setDepth(this.depthOf(g) + 0.01);
     }
@@ -3896,6 +3952,7 @@ export class ClearingScene extends Phaser.Scene {
       if (a.img.isCropped && a.sp === 'skink') a.img.x += (a.mirror ? -1 : 1) * 22 * a.img.scaleX * this.RES;
     }
     this.drawMonkeys();
+    this.dingos.draw();
     this.drawBatShade();
     this.drawNoise(dt);
     this.lineNoise.draw(dt);

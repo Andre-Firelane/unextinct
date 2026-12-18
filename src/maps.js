@@ -112,8 +112,10 @@ MAPS.cave = {
 MAPS.outback = {
   intro: 'introOutback',
   food: 'grass',
-  tools: ['food', 'soles'],
-  animals: () => [],
+  tools: ['food', 'soles', 'shovel'],      // Handschaufel: Sickerloch nahe am Wasser graben (src/seeps.js)
+  dingos: 2,                               // Störenfriede: ein kleines Rudel (src/dingo.js)
+  // Riesenkängurus warten im Schatten großer Eukalypten (spots.shade, src/kangaroo.js)
+  animals: (spots) => (spots.shade || []).slice(0, 2).map((p, i) => ({ sp: 'kangaroo', x: p.x, y: p.y, mirror: i % 2 === 1 })),
 };
 
 MAPS.steppe = {

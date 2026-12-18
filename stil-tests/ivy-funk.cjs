@@ -4,6 +4,8 @@ const fs = require('fs'), path = require('path');
 const { C } = require('./chars.cjs');
 const P = require('./prof.cjs').C;
 const W = { coat: '#F2883A', coatD: '#D16C24', fur: '#F1E6D0', furD: '#D9CBB0', mitt: '#3E9E9A' };
+// Australien (Look D, stil-tests/girl.cjs SUMMER_LOOKS.D): Strohhut, helles Hemd, türkises Halstuch, keine Brille
+const SU = { hatC: '#E8CB7E', hatD: '#C9A85A', band: '#E9876D', shirt: '#F1E6D0', shirtD: '#D9CBB0', neck: '#3E9E9A', neckD: '#2E7C74' };
 const SET = { set: '#3B4F63', setL: '#4E6378' };
 
 const VARIANTS = {
@@ -13,7 +15,15 @@ const VARIANTS = {
   D: { label: 'D  größerer Kopf, große Augen, keck', big: true },
 };
 
-function body(wi) {
+function body(wi, su) {
+  if (su) return `<path d="M8 100 C10 88 18 81 32 79 L68 79 C82 81 91 88 93 100 Z" fill="${SU.shirt}"/>
+    <path d="M8 100 C10 88 18 81 32 79 L40 79 L43 100 Z" fill="${C.ochre}"/>
+    <path d="M60 79 L68 79 C82 81 91 88 93 100 L59 100 Z" fill="${C.ochreD}"/>
+    <path d="M22 86 L32 86 L32 94 L22 94 Z" fill="${C.ochreD}"/>
+    <rect x="44" y="64" width="12" height="15" fill="${C.skinD}"/>
+    <path d="M38 76 L62 76 L63 82 L37 82 Z" fill="${SU.neck}"/>
+    <path d="M44 81 L56 81 L50 94 Z" fill="${SU.neckD}"/>
+    <path d="M14 98 L18 84 L22 83 L19 99 Z" fill="${C.coralD}"/>`;
   if (wi) return `<path d="M6 100 C8 88 17 80 31 78 L69 78 C83 80 92 88 94 100 Z" fill="${W.coat}"/>
     <path d="M62 78 L69 78 C83 80 92 88 94 100 L74 100 Z" fill="${W.coatD}"/>
     <path d="M50.5 82 L50.5 100" stroke="${W.coatD}" stroke-width="1.6"/>
@@ -29,7 +39,7 @@ function body(wi) {
 
 // o: v (Variante), winter, nod (Kopf neigen), blink
 function portrait(o = {}) {
-  const V = VARIANTS[o.v || 'A'], wi = !!o.winter, big = !!V.big;
+  const V = VARIANTS[o.v || 'A'], wi = !!o.winter, su = !wi && !!o.summer, big = !!V.big;
   const k = big ? 1.12 : 1;                      // größerer Kopf: um die Kopfmitte skaliert
   const ex = big ? 1.3 : 1;                      // größere Augen
   const eyes = o.blink
@@ -45,7 +55,7 @@ function portrait(o = {}) {
   const mouth = big
     ? `<path d="M55 60.5 Q60.5 64.6 66 60" fill="none" stroke="${C.ink}" stroke-width="1.5" stroke-linecap="round"/>`
     : `<path d="M56 61 Q60 63.6 64 61" fill="none" stroke="${C.ink}" stroke-width="1.4" stroke-linecap="round"/>`;
-  const goggles = wi ? '' : `<path d="M29.5 36 L72 32.5" stroke="${C.ink}" stroke-width="2.4"/>
+  const goggles = wi || su ? '' : `<path d="M29.5 36 L72 32.5" stroke="${C.ink}" stroke-width="2.4"/>
     <circle cx="54.5" cy="33" r="6" fill="${C.ink}"/><circle cx="54.5" cy="33" r="4.1" fill="${C.lens}"/>
     <ellipse cx="67.5" cy="32.5" rx="4.4" ry="5.5" fill="${C.ink}"/><ellipse cx="67.5" cy="32.5" rx="2.8" ry="3.8" fill="${C.lens}"/>
     <circle cx="53.2" cy="31.6" r="1.3" fill="${C.cream}"/>`;
@@ -53,7 +63,7 @@ function portrait(o = {}) {
     <rect x="23" y="44" width="11" height="14" rx="4" fill="${SET.set}"/><rect x="24.5" y="46" width="3.8" height="10" rx="1.8" fill="${SET.setL}"/>
     <path d="M29 57 C31 66 42 68.5 52 65.5" fill="none" stroke="${SET.set}" stroke-width="1.8" stroke-linecap="round"/>
     <circle cx="53" cy="65" r="2.5" fill="${C.coral}"/>` : '';
-  const hand = V.hand ? `<path d="M2 100 L10 100 C14 86 20 72 30 60 L24 55 C14 66 6 82 2 100 Z" fill="${wi ? W.coatD : C.tealD}"/>
+  const hand = V.hand ? `<path d="M2 100 L10 100 C14 86 20 72 30 60 L24 55 C14 66 6 82 2 100 Z" fill="${wi ? W.coatD : su ? SU.shirtD : C.tealD}"/>
     <circle cx="29" cy="52" r="${wi ? 6.2 : 5.6}" fill="${wi ? W.mitt : C.skin}"/>
     ${wi ? '' : `<path d="M27 46.5 L30 44 M30.5 47 L33.2 44.8 M33 49.5 L35.5 48" stroke="${C.skinD}" stroke-width="1.2" stroke-linecap="round"/>`}` : '';
 
@@ -79,10 +89,17 @@ function portrait(o = {}) {
   head += goggles + brows + eyes +
     `<path d="M62.5 51.5 L64.8 55.5 L62 56.2" fill="none" stroke="${C.skinD}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>` +
     mouth + `<circle cx="46.5" cy="56" r="3.6" fill="${C.coral}" opacity="0.45"/>` + headset;
+  // Strohhut: breite, flache Krempe schräg über der Stirn, flacher Kopf mit Band, Flechtstriche
+  if (su) head += `<ellipse cx="51" cy="31.5" rx="35" ry="8.6" fill="${SU.hatD}" transform="rotate(-6 51 31.5)"/>
+    <ellipse cx="51" cy="30.3" rx="34" ry="7.6" fill="${SU.hatC}" transform="rotate(-6 51 30.3)"/>
+    <path d="M33 30 L34.5 15 C42 12 60 11 68 13.5 L69.5 26 Z" fill="${SU.hatC}"/>
+    <path d="M60 12.2 C64 12.4 66.5 12.8 68 13.5 L69.5 26 L61 27.5 Z" fill="${SU.hatD}"/>
+    <path d="M33.6 24.5 L69 20.5 L69.5 26 L33 30 Z" fill="${SU.band}"/>
+    ${[20, 30, 40, 52, 64, 76].map((x) => `<path d="M${x} ${37 - (x - 50) * 0.1} L${x + 4} ${31.5 - (x - 50) * 0.1}" stroke="${SU.hatD}" stroke-width="1" opacity="0.6"/>`).join('')}`;
 
   const nod = (o.nod || 0) + (big ? -3 : 0);
   // ganzes Bild etwas größer, damit der Kopf den Rahmen so füllt wie bei Prof. Noah
-  return `<g transform="translate(50 64) scale(1.16) translate(-50 -60)">` + body(wi) +
+  return `<g transform="translate(50 64) scale(1.16) translate(-50 -60)">` + body(wi, su) +
     `<g transform="rotate(${nod} 50 72) translate(50 47) scale(${k}) translate(-50 -47)">${head}</g>` + hand + '</g>';
 }
 
