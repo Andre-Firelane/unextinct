@@ -89,6 +89,10 @@ const T = {
     en: ['@Prof. Noah, look at these scratch marks!', 'A cave in the mountain… something big lives in there.'],
     de: ['@Prof. Noah, sehen Sie diese Kratzspuren?', 'Eine Höhle im Berg… da drin lebt etwas Großes.'],
   },
+  introOutback: {
+    en: ['Australia, Ivy! The outback, dry as dust.', 'The waterhole is almost empty. Whoever is thirsty comes here.'],
+    de: ['Australien, Ivy! Das Outback, staubtrocken.', 'Das Wasserloch ist fast leer. Wer Durst hat, kommt hierher.'],
+  },
   introSteppe: {
     en: ['The Ice Age, Ivy! A real mammoth steppe.', 'See the trails in the snow? A herd came through here.'],
     de: ['Die Eiszeit, Ivy! Eine echte Mammutsteppe.', 'Siehst du die Pfade im Schnee? Hier ist eine Herde entlanggezogen.'],

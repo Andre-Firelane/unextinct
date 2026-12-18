@@ -26,7 +26,8 @@ function ebony(p, v) {
   s += `<path d="M-11 0 L-6 -8 L-6 ${-h} L6 ${-h} L6 -8 L11 0 L4 -3 L0 0 L-4 -3 Z" fill="${WOOD.T}"/>`;
   s += `<path d="M-11 0 L-6 -8 L-6 ${-h} L-1 ${-h} L-1 -4 L-4 -3 Z" fill="${WOOD.TL}"/>`;
   s += `<path d="M-4 ${-h + 6} L-18 ${-h - 14} L-14 ${-h - 16} L-1 ${-h} Z M3 ${-h + 4} L20 ${-h - 12} L17 ${-h - 15} L2 ${-h - 3} Z" fill="${WOOD.T}"/>`;
-  // Krone: dunkle Unterseite, Mitte, Licht oben links
+  // Krone: dunkle Unterseite, Mitte, Licht oben links (ab der Marke: eigenes Bild, wiegt sich im Spiel)
+  s += '<!--crown-->';
   s += blob(0, cy + 4, rx, ry, 11, v * 1.7, LEAF.D);
   s += blob(-rx * 0.38, cy - 2, rx * 0.62, ry * 0.7, 9, v + 0.4, LEAF.M);
   s += blob(rx * 0.34, cy - 4, rx * 0.6, ry * 0.66, 9, v + 1.3, LEAF.M);

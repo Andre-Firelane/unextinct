@@ -359,7 +359,7 @@ export class Night {
     this.rim = scene.add.graphics().setDepth(8.5e4);
     this.flyG = scene.add.graphics().setDepth(8.6e4).setBlendMode(Phaser.BlendModes.ADD);
     // Eiszeit (Karten ohne Meer): statt Glühwürmchen grünes Polarlicht, das in Bändern über den Schnee schimmert
-    this.aurora = !!scene.isl.edge && !this.cave;
+    this.aurora = !!scene.isl.edge && scene.isl.biome !== 'australia' && !this.cave;   // Polarlicht nur in der Eiszeit
     this.alpha = this.cave ? this.cave[0][1] : NIGHT_A;
     if (this.aurora) {
       // Nebelrand mit abdunkeln (liegt über der Nacht)

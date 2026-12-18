@@ -28,7 +28,8 @@ function mangrove(p, v) {
   }
   // Stamm
   s += `<path d="M-4 ${f(top + 2)} L-3 ${-h} L4 ${-h} L5 ${f(top + 2)} Z" fill="${ROOT.M}"/><path d="M-4 ${f(top + 2)} L-3 ${-h} L0 ${-h} L0 ${f(top + 2)} Z" fill="${ROOT.L}"/>`;
-  // Krone: breit und flach
+  // Krone: breit und flach (ab der Marke: eigenes Bild, wiegt sich im Spiel)
+  s += '<!--crown-->';
   const cy = -h - ry * 0.45;
   s += blob(0, cy + 3, rx, ry, 12, v * 1.3 + 0.2, LEAF.D);
   s += blob(-rx * 0.4, cy - 1, rx * 0.6, ry * 0.7, 9, v + 0.7, LEAF.M);

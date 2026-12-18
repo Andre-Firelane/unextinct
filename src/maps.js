@@ -107,6 +107,15 @@ MAPS.cave = {
 
 // Eiszeit, Mammutsteppe (plan.md 6d.4, 6d.8): erste Karte ohne Meer (Randgürtel und Nebel). Eine Mammutherde und zwei
 // Wollnashörner (src/rhino.js), zum Testen ?map=steppe; Plätze für Felsspalten und Dösfelsen liegen schon in der Karte.
+// Australien, erste Karte: Outback (plan.md 6f.2/6f.3). Noch Testkarte (?map=outback): Wasserloch, trockenes Bachbett,
+// Schattenplätze (spots.shade) fürs Riesenkänguru; Graben, Känguru und Dingos folgen.
+MAPS.outback = {
+  intro: 'introOutback',
+  food: 'grass',
+  tools: ['food', 'soles'],
+  animals: () => [],
+};
+
 MAPS.steppe = {
   intro: 'introSteppe',
   food: 'grass',                     // Futterbeutel mit Gras (plan.md 6d.1)
@@ -255,7 +264,7 @@ export const HABITAT = {
   glacier: { rhino: 2, smilodon: 2, pika: 3, teratorn: 2 }, // Eiszeit, Gletscherrand: Wollnashörner, Säbelzahnkatzen, 1–3 Riesenpfeifhasen, 1–2 Teratorns   // Eiszeit, Schmelzwassertal: Herde, 1–2 Riesenhirsche, Säbelzahnkatzen, 1–2 Labradorenten
 };
 // Biom jedes Kartentyps (plan.md 6a): der Durchlauf bietet nur Karten des gewählten Bioms an
-export const MAP_BIOME = { cave: 'iceage', steppe: 'iceage', coast: 'iceage', valley: 'iceage', glacier: 'iceage', taiga: 'iceage' };
+export const MAP_BIOME = { cave: 'iceage', steppe: 'iceage', coast: 'iceage', valley: 'iceage', glacier: 'iceage', taiga: 'iceage', outback: 'australia' };
 export const biomeOf = (map) => MAP_BIOME[map] || 'islands';
 
 // Tiere aus den Plätzen der Karte, je Art so viele wie in counts (Flughunde und Papageien kommen über bats/parrots)

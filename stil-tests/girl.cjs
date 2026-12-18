@@ -18,6 +18,45 @@ const WINTER_LOOKS = {
     scarf: '#E9876D', scarfD: '#C96B53', mitt: '#6B4A32', pants: '#3B4F63', pantsD: '#2F4052', boot: '#4A3A30', fur: '#F1E6D0' },
 };
 
+// Sonnenkleidung (Australien, plan.md 6f.2): SUMMER.look = ein Eintrag aus SUMMER_LOOKS (Entwürfe A–D), null = normal.
+// Sonst wie immer (kurze Hose, Weste); dazu ein Hut, bei manchen ein Halstuch oder ein helles Hemd.
+const SUMMER = { look: null };
+const SUMMER_PICK = 'D';           // gewählt (Andre, 18. Dezember 2026): Strohhut, helles Hemd, türkises Halstuch
+const SUMMER_LOOKS = {
+  A: { label: 'A  Buschhut mit breiter Krempe, Brille am Hutband', hat: 'bush', hatC: '#9A6A42', hatD: '#7A5234', band: '#3E9E9A' },
+  B: { label: 'B  Tropenhelm, Brille vorn am Helm', hat: 'pith', hatC: '#EADBB4', hatD: '#CDBB90', band: '#B8A57C' },
+  C: { label: 'C  Schirmmütze mit Nackentuch, Halstuch', hat: 'legion', hatC: '#3E9E9A', hatD: '#2E7C74', flap: '#F1E6D0', neck: '#E9876D', neckD: '#C96B53' },
+  D: { label: 'D  Strohhut, helles Hemd, Halstuch', hat: 'straw', hatC: '#E8CB7E', hatD: '#C9A85A', band: '#E9876D', shirt: '#F1E6D0', shirtD: '#D9CBB0', neck: '#3E9E9A', neckD: '#2E7C74' },
+};
+function summerNeck(S) {
+  if (!S.neck) return '';
+  return `<path d="M-7.5 -68 L8.5 -68 L9 -63 L-8 -63 Z" fill="${S.neck}"/><path d="M-4 -64 L4 -64 L0 -56 Z" fill="${S.neckD}"/>`;
+}
+function summerHat(S) {
+  const gog = (dy) => goggles(dy);
+  if (S.hat === 'bush') return `<ellipse cx="1.5" cy="-91" rx="23" ry="7.5" fill="${S.hatD}" transform="rotate(-3 1.5 -91)"/>` +
+    `<ellipse cx="1.5" cy="-92" rx="22" ry="6.6" fill="${S.hatC}" transform="rotate(-3 1.5 -92)"/>` +
+    `<path d="M-12.5 -93 C-13 -103 -6 -107 1.5 -107 C9 -107 16 -103 15.5 -94 Z" fill="${S.hatC}"/>` +
+    `<path d="M-4 -106.5 L-1 -103 L3 -106.8 Z" fill="${S.hatD}"/><path d="M6 -106.5 C12 -104.5 15.8 -100 15.5 -94 L9 -94 Z" fill="${S.hatD}"/>` +
+    `<path d="M-12.8 -96.5 L15.6 -97.5 L15.6 -94 L-12.8 -93 Z" fill="${S.band}"/>` + gog(7.5);
+  if (S.hat === 'pith') return `<ellipse cx="1.5" cy="-90" rx="19" ry="6.2" fill="${S.hatD}" transform="rotate(-3 1.5 -90)"/>` +
+    `<ellipse cx="1.5" cy="-91" rx="18" ry="5.4" fill="${S.hatC}" transform="rotate(-3 1.5 -91)"/>` +
+    `<path d="M-14 -92 C-14.5 -104 -6 -110 1.5 -110 C9.5 -110 17 -104 16.5 -93 Z" fill="${S.hatC}"/>` +
+    `<path d="M5 -109.5 C12 -107.5 17 -101 16.5 -93 L9 -93 Z" fill="${S.hatD}"/><circle cx="1.5" cy="-110" r="1.8" fill="${S.hatD}"/>` +
+    `<path d="M-14 -95.5 L16.6 -96.5 L16.6 -93 L-14 -92 Z" fill="${S.band}"/>` + gog(6);
+  if (S.hat === 'legion') return `<path d="M-15.5 -86 L-15 -66 C-12 -64 -8 -64.5 -6 -67 L-5.5 -86 Z" fill="${S.flap}"/><path d="M-15 -70 L-6.5 -70" stroke="#D9CBB0" stroke-width="1"/>` +
+    `<path d="M-15.5 -86 C-16 -99 -8 -103.5 1 -103.5 C10 -103.5 17 -98 16.5 -88 Z" fill="${S.hatC}"/>` +
+    `<path d="M6 -103 C12 -101.5 16.5 -96 16.5 -88 L9 -87 Z" fill="${S.hatD}"/>` +
+    `<path d="M9 -89 C15 -91 22 -90.5 25 -87.5 C21 -85.5 14 -85.5 9 -86.5 Z" fill="${S.hatD}"/>` + gog(4);
+  // Strohhut: sehr breite, flache Krempe, Flechtstreifen
+  return `<ellipse cx="1.5" cy="-91" rx="26" ry="8.4" fill="${S.hatD}" transform="rotate(-3 1.5 -91)"/>` +
+    `<ellipse cx="1.5" cy="-92" rx="25" ry="7.6" fill="${S.hatC}" transform="rotate(-3 1.5 -92)"/>` +
+    `<path d="M-11 -93 L-10.5 -103 C-5 -105 7 -105.5 13.5 -103.5 L14 -94 Z" fill="${S.hatC}"/>` +
+    `<path d="M6 -104.8 C10 -104.6 12.5 -104.2 13.5 -103.5 L14 -94 L8 -94 Z" fill="${S.hatD}"/>` +
+    `<path d="M-11 -97.5 L14 -98.5 L14 -94.5 L-11 -93.5 Z" fill="${S.band}"/>` +
+    [-18, -10, -2, 6, 14, 21].map((x) => `<path d="M${x} -89 L${x + 3} -93.5" stroke="${S.hatD}" stroke-width="0.8" opacity="0.6"/>`).join('');
+}
+
 // Längere Schritte (A) = ruhigere Schrittfolge bei gleichem Tempo; Hüfte sinkt nur wenig, damit die Knie nicht einknicken
 const WALK = { A: 10.5, STANCE: 0.55, LIFT: 3.2, TILT: 16 };
 const DIR = [-1, -0.3];
@@ -222,17 +261,17 @@ function pose(o) {
   ${leg(o.far, [4.5, -31.5 + o.bob], [4.5, -9], W ? W.pantsD : C.skinD, C.creamD, C.creamD, legLen(-31.5, [4.5, -9]))}
   ${leg(o.near, [-4.5, -29 + o.bob], [-4.5, -7], W ? W.pants : C.skin, C.cream, C.cream, legLen(-29, [-4.5, -7]))}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
-    ${o.grip && o.grip.far ? armTo([12.6, -61.5], o.grip.far, C.tealD, C.skinD, o.grip.bendF ?? 1) : arm(o.armFar, [12.6, -61.5], W ? W.coatD : C.tealD, W ? W.coatD : C.skinD)}${o.tool ? trowel(arm.last, o.tool.a, o.tool.dirt) : ''}
+    ${o.grip && o.grip.far ? armTo([12.6, -61.5], o.grip.far, C.tealD, C.skinD, o.grip.bendF ?? 1) : arm(o.armFar, [12.6, -61.5], W ? W.coatD : SUMMER.look && SUMMER.look.shirtD || C.tealD, W ? W.coatD : C.skinD)}${o.tool ? trowel(arm.last, o.tool.a, o.tool.dirt) : ''}
     ${W ? winterTorso(W) : `<path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -28 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
     <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="${C.shortsL}"/>
-    <path d="M-10 -63 L10 -63 L11 -37 L-11 -37 Z" fill="${C.teal}"/>
+    <path d="M-10 -63 L10 -63 L11 -37 L-11 -37 Z" fill="${SUMMER.look && SUMMER.look.shirt || C.teal}"/>
     <path d="M-11 -63 L-2 -64 L-1 -36 L-11.5 -36 Z" fill="${C.ochre}"/>
     <path d="M3 -64 L11 -63 L11.5 -36 L2.5 -36 Z" fill="${C.ochreD}"/>
     <path d="M-9.5 -49 L-3 -49 L-3 -43 L-9.5 -43 Z" fill="${C.ochreD}"/>
     <path d="M4.5 -49 L10 -49 L10 -43 L4.5 -43 Z" fill="#B07F2A"/>
     <path d="M-9 -63.5 L-6 -63.8 L-5 -46 L-8 -46 Z" fill="${C.coralD}"/>`}
-    ${o.rod && !o.rodFront ? rod(o.rod) : ''}${o.ear ? '' : o.grip && o.grip.near ? armTo([-12.8, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? 1) : arm(o.armNear, [-12.8, -61.5], W ? W.coat : C.teal, W ? W.coat : C.skin)}${(HAND.near = o.ear || o.grip ? null : bodyPt(arm.last, o)) ? '' : ''}${o.rod && o.rodFront ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
-    <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>${W ? winterScarf(W) : ''}
+    ${o.rod && !o.rodFront ? rod(o.rod) : ''}${o.ear ? '' : o.grip && o.grip.near ? armTo([-12.8, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? 1) : arm(o.armNear, [-12.8, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin)}${(HAND.near = o.ear || o.grip ? null : bodyPt(arm.last, o)) ? '' : ''}${o.rod && o.rodFront ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
+    <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>${W ? winterScarf(W) : SUMMER.look ? summerNeck(SUMMER.look) : ''}
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <g transform="rotate(${f(o.tail)} -11 -90)"${W && W.hat === 'hood' ? ' display="none"' : ''}>
         <path d="M-9 -93 C-17 -96 -25 -91 -26 -82 C-27 -74 -24 -66 -19 -58 C-18.5 -62 -17.5 -66 -17 -70 C-16 -78 -14 -85 -8 -88 Z" fill="${C.hair}"/>
@@ -243,7 +282,7 @@ function pose(o) {
       <path d="M-14 -79 L-15 -88 L-11 -94 L-9 -86 L-10 -77 L-13 -75 Z" fill="${C.hairD}"/>
       <ellipse cx="-9" cy="-78" rx="3" ry="4" fill="${C.skinD}"/>
       <path d="M-15.5 -92.5 L-12.8 -93.5 L-11.2 -88.3 L-13.9 -87.4 Z" fill="${C.coral}"/>
-      ${W ? winterHat(W) : `<path d="M-14.5 -88 L15.5 -90" stroke="${C.ink}" stroke-width="2"/>
+      ${W ? winterHat(W) : SUMMER.look ? summerHat(SUMMER.look) : `<path d="M-14.5 -88 L15.5 -90" stroke="${C.ink}" stroke-width="2"/>
       <circle cx="4.5" cy="-90.5" r="4.2" fill="${C.ink}"/>
       <circle cx="4.5" cy="-90.5" r="2.8" fill="${C.lens}"/>
       <ellipse cx="12" cy="-90.5" rx="3" ry="3.8" fill="${C.ink}"/>
@@ -390,6 +429,16 @@ function winterBack(W) {
   s += `<path d="M${-hw} ${L - 3} L${hw} ${L - 3} L${hw} ${L} L${-hw} ${L} Z" fill="${W.trim}"/>`;
   return s;
 }
+// Strohhut von hinten: Krempe ganz, Kopfteil darüber, Hutband; Halstuch als Band im Nacken
+function summerHatBack(S) {
+  return `<ellipse cx="1.5" cy="-89" rx="26" ry="8.4" fill="${S.hatD}" transform="rotate(3 1.5 -89)"/>` +
+    `<ellipse cx="1.5" cy="-90" rx="25" ry="7.6" fill="${S.hatC}" transform="rotate(3 1.5 -90)"/>` +
+    `<path d="M-11.5 -91 L-11 -101 C-5 -103.5 7 -103.5 13.5 -101.5 L14 -92 Z" fill="${S.hatC}"/>` +
+    `<path d="M3 -103 C8 -103 12 -102.5 13.5 -101.5 L14 -92 L4 -92 Z" fill="${S.hatD}"/>` +
+    `<path d="M-11.5 -95.5 L14 -96.5 L14 -92.5 L-11.5 -91.5 Z" fill="${S.band}"/>` +
+    [-18, -10, -2, 6, 14, 21].map((x) => `<path d="M${x} -86.5 L${x - 3} -91" stroke="${S.hatD}" stroke-width="0.8" opacity="0.6"/>`).join('');
+}
+const summerNeckBack = (S) => S.neck ? `<path d="M-7.5 -68.5 L8.5 -68.5 L9 -63 L-8 -63 Z" fill="${S.neck}"/><path d="M1 -68.5 L8.5 -68.5 L9 -63 L1 -63 Z" fill="${S.neckD}"/>` : '';
 // Kapuze von hinten: deckt den Hinterkopf, unten schaut der Pferdeschwanz heraus; am Rand links ein Streifen Fell
 function hoodFromBack(W) {
   const shape = 'M-15.5 -78 C-17 -95 -6 -100.5 2 -100.5 C11 -100.5 19 -94 18 -78 C17.5 -71 13 -66.5 8 -65.5 L-6 -66 C-11 -67.5 -15 -72 -15.5 -78 Z';
@@ -409,7 +458,7 @@ function poseBack(o) {
   ${legB(o.far, [4.5, -31.5 + o.bob], [4.5, -9], W ? W.pantsD : C.skinD, C.creamD, C.creamD, legLen(-31.5, [4.5, -9]))}
   ${legB(o.near, [-4.5, -29 + o.bob], [-4.5, -7], W ? W.pants : C.skin, C.cream, C.cream, legLen(-29, [-4.5, -7]))}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
-    ${armB(o.armFar, [12.6, -61.5], W ? W.coatD : C.tealD, W ? W.coatD : C.skinD)}${o.rod ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
+    ${armB(o.armFar, [12.6, -61.5], W ? W.coatD : SUMMER.look && SUMMER.look.shirtD || C.tealD, W ? W.coatD : C.skinD)}${o.rod ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
     ${W ? winterBack(W) : `<path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -27 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
     <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="${C.shortsL}"/>
     <path d="M-11 -63 L0 -64 L0 -36 L-11.5 -36 Z" fill="${C.ochre}"/>
@@ -426,15 +475,15 @@ function poseBack(o) {
       <circle cx="26.4" cy="-91" r="2.8" fill="${C.lens}"/>
       <circle cx="25.6" cy="-91.8" r="0.9" fill="${C.cream}"/>
     </g>
-    ${o.grip ? armTo([-12.6, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? -1) : armB(o.armNear, [-12.6, -61.5], W ? W.coat : C.teal, W ? W.coat : C.skin)}${(HAND.near = o.grip ? null : bodyPt(armB.last, o)) ? '' : ''}
-    <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>${W ? `<path d="M-8.5 -69.5 L9.5 -69.5 L10.5 -61 L-9.5 -61 Z" fill="${W.coat}"/><path d="M1 -69.5 L9.5 -69.5 L10.5 -61 L1 -61 Z" fill="${W.coatD}"/>` : ''}
+    ${o.grip ? armTo([-12.6, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? -1) : armB(o.armNear, [-12.6, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin)}${(HAND.near = o.grip ? null : bodyPt(armB.last, o)) ? '' : ''}
+    <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>${W ? `<path d="M-8.5 -69.5 L9.5 -69.5 L10.5 -61 L-9.5 -61 Z" fill="${W.coat}"/><path d="M1 -69.5 L9.5 -69.5 L10.5 -61 L1 -61 Z" fill="${W.coatD}"/>` : SUMMER.look ? summerNeckBack(SUMMER.look) : ''}
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <circle cx="1" cy="-80" r="14" fill="${C.skin}"/>
       <path d="M-12.16 -84.79 A14 14 0 1 1 8 -67.88 L3 -68 C-2 -69.5 -6 -72.5 -6.8 -78.5 C-7.3 -83 -9 -85.3 -12.16 -84.79 Z" fill="${C.hair}"/>
       <path d="M7 -92.6 A14 14 0 0 1 8 -67.88 L6 -68.5 C11 -73 12 -86 7 -92.6 Z" fill="${C.hairD}"/>
       <ellipse cx="-7.4" cy="-78" rx="2.9" ry="4" fill="${C.skin}"/>
       <ellipse cx="-7" cy="-77.8" rx="1.3" ry="2.2" fill="${C.skinD}"/>
-      ${W && W.noGoggles ? '' : `<path d="M-10.4 -88.2 Q2.5 -93 14.1 -84.6" fill="none" stroke="${C.ink}" stroke-width="2"/>
+      ${(W && W.noGoggles) || SUMMER.look ? '' : `<path d="M-10.4 -88.2 Q2.5 -93 14.1 -84.6" fill="none" stroke="${C.ink}" stroke-width="2"/>
       <g transform="rotate(34 -10.6 -88.4)">
         <ellipse cx="-10.6" cy="-88.4" rx="1.5" ry="3.4" fill="${C.ink}"/>
         <ellipse cx="-11.1" cy="-88.4" rx="0.7" ry="2.3" fill="${C.lens}"/>
@@ -443,7 +492,7 @@ function poseBack(o) {
         <path d="M2.2 -87.5 C-1.5 -80 -2.5 -70 -0.5 -61 C0.5 -57 2 -54 3.5 -51 C5 -55 7.5 -58 8.5 -60 C10.5 -70 10.2 -80 9 -87.5 Z" fill="${C.hair}"/>
         <path d="M6.2 -87.5 C7.6 -79 7.8 -68 6 -56.5 C7.5 -58 8 -59 8.5 -60 C10.5 -70 10.2 -80 9 -87.5 Z" fill="${C.hairD}"/>
       </g>
-      <path d="M2.8 -90.5 L8.2 -90 L8 -86.4 L3 -86.8 Z" fill="${C.coral}"/>${W && W.hat === 'hood' ? hoodFromBack(W) : ''}
+      <path d="M2.8 -90.5 L8.2 -90 L8 -86.4 L3 -86.8 Z" fill="${C.coral}"/>${W && W.hat === 'hood' ? hoodFromBack(W) : ''}${SUMMER.look ? summerHatBack(SUMMER.look) : ''}
     </g>
   </g>`;
 }
@@ -523,7 +572,7 @@ const fishReel = (p) => fishReelAt(false, p), fishReelBack = (p) => fishReelAt(t
 const FISH_CELL = { CW: 150, CH: 150, FX: 75, FY: 135 };
 
 const WINTER_PICK = 'B2';          // gewählt (Andre, 9. Dezember 2026): Polar-Orange mit Kapuze, ohne Brille und Schal
-module.exports = { WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
+module.exports = { SUMMER, SUMMER_LOOKS, SUMMER_PICK, WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
   fishWait, fishWaitBack, fishCast, fishCastBack, fishBite, fishBiteBack, fishReel, fishReelBack,
   CELL: { CW: 90, CH: 120, FX: 50, FY: 110 }, CELLS: { dig: { CW: 110, CH: 120, FX: 50, FY: 110 },
     fishWait: FISH_CELL, fishWaitBack: FISH_CELL, fishCast: FISH_CELL, fishCastBack: FISH_CELL, fishBite: FISH_CELL, fishBiteBack: FISH_CELL, fishReel: FISH_CELL, fishReelBack: FISH_CELL } };

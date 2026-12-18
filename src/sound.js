@@ -179,7 +179,7 @@ export function callAt(scene, key, p, { range = 520, vol = 1, gap = 300, len = 0
 const MUSIC_BY_SCENE = { refuge: 'music_refuge', clearing: 'music_treetops', ark: 'music_treetops' };
 const musicFor = (scene) => {
   const key = scene.sys.settings.key;
-  if (scene.isl?.edge || (key === 'ark' && isWinter())) return 'music_iceage';   // Eiszeit-Karten (Rand statt Meer) und die Arche auf dem Eis-Durchlauf: „Iceage“
+  if ((scene.isl?.edge && scene.isl.biome !== 'australia') || (key === 'ark' && isWinter())) return 'music_iceage';   // Eiszeit-Karten (Rand statt Meer) und die Arche auf dem Eis-Durchlauf: „Iceage“
   return MUSIC_BY_SCENE[key] || null;
 };
 const tracks = {};          // Name → { el, gain, v }

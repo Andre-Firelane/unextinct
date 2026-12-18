@@ -28,6 +28,8 @@ const glc = require(path.join(ST, 'eis-gletscher.cjs')).GLACIER;
 const taigaMap = require(path.join(__dirname, '..', 'maps', 'taiga.cjs'));
 const caveMap = require(path.join(__dirname, '..', 'maps', 'cave.cjs'));   // Endling-Höhle der Bärin (plan.md 6d.7)
 const tga = require(path.join(ST, 'eis-wald.cjs')).TAIGA;
+const outbackMap = require(path.join(__dirname, '..', 'maps', 'outback.cjs'));
+const obk = require(path.join(ST, 'outback.cjs')).OUTBACK;
 const riv = require(path.join(ST, 'river.cjs'));
 const tallgrass = require(path.join(ST, 'tallgrass.cjs'));
 const vol = require(path.join(ST, 'volcano.cjs'));
@@ -40,7 +42,7 @@ const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join
   mammoth: require(path.join(ST, 'mammoth.cjs')), rhino: require(path.join(ST, 'rhino.cjs')), auk: require(path.join(ST, 'auk.cjs')),
   deer: require(path.join(ST, 'deer.cjs')), smilodon: require(path.join(ST, 'smilodon.cjs')), ptarmigan: require(path.join(ST, 'ptarmigan.cjs')),
   bear: require(path.join(ST, 'bear.cjs')), duck: require(path.join(ST, 'duck.cjs')), pika: require(path.join(ST, 'pika.cjs')), teratorn: require(path.join(ST, 'teratorn.cjs')),
-  cavebat: require(path.join(ST, 'cavebat.cjs')) };
+  cavebat: require(path.join(ST, 'cavebat.cjs')), kangaroo: require(path.join(ST, 'kangaroo.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
@@ -48,7 +50,25 @@ const EB_ARK = [540, 300, 226];   // Elefantenvogel auf der Arche: Fuß (x, y), 
 const meta = { sheets: {}, figs: {}, maps: {}, variants: {} };
 
 // Ein Bogen: N Bilder aus draw(p, i), Zelle CW x CH, Fußpunkt FX/FY
+// Bäume, deren Krone sich im Wind wiegt: die Zeichnung enthält die Marke <!--crown-->; davor = Stamm (prop-<Art>), danach =
+// Krone (prop-<Art>c, Ursprung = Drehpunkt). Drehpunkt je Bild [x, y] relativ zum Fuß; die Lichtung dreht die Krone leicht.
+const CROWN = '<!--crown-->';
+const SWAY = {
+  ebony: (i) => [0, -[78, 70, 88][i]], baobab: (i) => [0, -[150, 118][i]], tamarind: () => [0, -64], mangrove: (i) => [0, -[46, 58][i]],
+  pandanus: (i) => [[7, -6][i], -58], larch: (i) => [0, -10 * [0.9, 1.15][i]], spruce: (i) => [0, -14 * [0.85, 1.0, 1.15][i]],
+};
 function sheet(name, N, cell, draw, defs = DEFS) {
+  const sw = name.startsWith('prop-') && SWAY[name.slice(5)];
+  if (sw) {
+    const piv = Array.from({ length: N }, (_, i) => sw(i)), maxY = Math.max(...piv.map((q) => q[1]));
+    sheetRaw(name, N, cell, (p, i) => draw(p, i).split(CROWN)[0], defs);
+    sheetRaw(`${name}c`, N, { ...cell, FY: cell.FY + maxY }, (p, i) => `<g transform="translate(${-piv[i][0]} ${-piv[i][1]})">${draw(p, i).split(CROWN)[1] || ''}</g>`, defs);
+    meta.sheets[name].pivots = piv;
+    return;
+  }
+  sheetRaw(name, N, cell, draw, defs);
+}
+function sheetRaw(name, N, cell, draw, defs = DEFS) {
   const { CW, CH, FX, FY } = cell, C = cell.C || COLS;   // C: weniger Spalten für große Tiere (Bogen sonst zu breit für die Grafikkarte)
   const rows = Math.ceil(N / C), cols = Math.min(N, C);
   let cells = '';
@@ -120,6 +140,10 @@ const ANIMS = {
   // Teratorn (Eiszeit, plan.md 6d, Aussehen A): Fang „Landet am Futter“; nur von vorn, in der Luft seitlich (fly, glide ohne Höhe:
   // das Spiel hebt ihn mit a.lift), shadow = Schatten am Boden in 16 Flugrichtungen
   teratorn: { idle: 48, walk: 12, eat: 24, spreadUp: 12, alarm: 24, takeoff: 24, fly: 12, glide: 24, land: 24, sleep: 48, call: 24, joy: 24, hop: 24, shadow: 16 },
+  // Riesenkänguru (Australien, plan.md 6f, Aussehen A, Größe 1,0): hüpfen (ein Satz je Zyklus, auf den Zehen), flüchten (run),
+  // trinken an der Tränke, Alarm (trommelt), Laub fressen (browse, zieht Ast herunter), sich wehren (im Wasser), nass und
+  // erschöpft (tired), Ruf, schlafen; Test ?roo, ?roo=<Bewegung> zeigt sie im Stehen
+  kangaroo: { idle: 48, walk: 12, joy: 24, drink: 48, alarm: 24, run: 12, browse: 48, defend: 24, tired: 48, call: 24, sleep: 48 },
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
@@ -177,6 +201,18 @@ for (const [kind, N] of Object.entries(ANIMS.girl)) {
     for (const k of ['hands', 'shoulders', 'tips']) if (meta.sheets[`girl-${kind}`][k]) meta.sheets[`girlw-${kind}`][k] = meta.sheets[`girl-${kind}`][k];
   }
   M.WINTER.look = null;
+}
+// Ivy in Sonnenkleidung (Australien, plan.md 6f.2, Entwurf D Strohhut): Bögen girls-*, auf Australien-Karten statt girl-*
+{
+  const M = figs.girl;
+  M.SUMMER.look = M.SUMMER_LOOKS[M.SUMMER_PICK];
+  for (const [kind, N] of Object.entries(ANIMS.girl)) {
+    const cell = (M.CELLS && M.CELLS[kind]) || M.CELL;
+    sheet(`girls-${kind}`, N, cell, (p) => M[kind](p));
+    sheet(`girls-shoes-${kind}`, N, cell, (p, i) => M.shoeLayer(() => M[kind](p), `sms-${kind}-${i}`));
+    for (const k of ['hands', 'shoulders', 'tips']) if (meta.sheets[`girl-${kind}`][k]) meta.sheets[`girls-${kind}`][k] = meta.sheets[`girl-${kind}`][k];
+  }
+  M.SUMMER.look = null;
 }
 
 // ---- Effekte und Aufzug ----
@@ -312,7 +348,12 @@ for (const [k, n] of [['stalagmite', 2], ['cavebone', 3], ['cavedrift', 1], ['pa
   sheet('prop-torchoff', 1, TC, () => T.torch({ lit: false }));
   sheet('prop-hearth', 1, HC, () => T.hearth());
   sheet('prop-hearthlit', 12, HC, (p) => T.hearth({ lit: true, taken: true, p })); }
+// Australien, Outback (Look D Roter Sandstein): Eukalyptus, Grasbaum, Boab, Termitenhügel, Sandstein, Spinifex, Totholz, Binsen, Geröll
+for (const [k, n] of [['ogum', 3], ['ogumc', 3], ['grasstree', 3], ['boab', 1], ['termite', 2], ['redrock', 3], ['spinifex', 3], ['deadlog', 2], ['otuft', 3], ['reeds', 2], ['rubble', 1], ['tower', 3], ['rockwall', 2], ['ledge', 2]]) sheet(`prop-${k}`, n, obk.CELLS[k], (p, i) => obk[k](p, i));
+sheet('fx-dustdevil', 12, { CW: 90, CH: 150, FX: 45, FY: 140 }, (p) => obk.dustDevil(p));   // Staubteufel im Outback
 const BLOCK = {
+  ogum: () => ({ x: 0, y: 0, r: 8 }), grasstree: () => ({ x: 0, y: 0, r: 7 }), boab: () => ({ x: 0, y: -2, r: 24 }), termite: () => ({ x: 0, y: -2, r: 14 }),
+  redrock: (s, q) => ({ x: 0, y: -2, r: [16, 22, 28][q.frame || 0] * s }), rubble: () => ({ x: 0, y: -4, r: 30 }), deadlog: () => ({ x: 0, y: -2, r: 16 }),
   palm: () => ({ x: 0, y: 0, r: 9 }), bush: (s) => ({ x: 0, y: -2, r: 24 * s }), rock: (s) => ({ x: 0, y: -2, r: 17 * s }),
   nest: () => ({ x: 0, y: -2, r: 15 }), lavarock: (s) => ({ x: 0, y: -2, r: 19 * s }), snag: () => ({ x: 0, y: 0, r: 7 }),
   baskrock: () => ({ x: 0, y: -2, r: 14 }), limebask: () => ({ x: 0, y: -2, r: 14 }),
@@ -327,6 +368,7 @@ const BLOCK = {
   darkrock: (s) => ({ x: 0, y: -2, r: 24 * s }), driftwood: () => ({ x: 0, y: -1, r: 16 }),
   stalagmite: (s, q) => ({ x: 0, y: -2, r: (q.frame ? 8 : 13) * s }),
 };
+const BIOME = { outback: 'australia' };   // Karten mit Rand, die keine Eiszeit sind (keine Winterkleidung, kein Eiswind)
 function addBigMap(id, M, type = id) {
   const B = M.bounds, CH = 1024, chunks = [], P = M.palette, T = P.tops.length;
   for (let y = B.y; y < B.y + B.h; y += CH) for (let x = B.x; x < B.x + B.w; x += CH) {
@@ -377,15 +419,17 @@ function addBigMap(id, M, type = id) {
     ...(q.kind === 'flowers' ? { frame: q.variant } : q.frame !== undefined ? { frame: q.frame } : {}),
     scale: q.scale, flip: q.flip, phase: q.phase, block: BLOCK[q.kind] ? BLOCK[q.kind](q.scale || 1, q) : null, ...(q.high ? { high: 1 } : {}),
     // Palmen: Kronenpunkt relativ zum Fuß (dort sitzen die Makaken; der Stamm biegt sich dorthin)
+    ...(SWAY[q.kind] ? { crown: { x: (q.flip ? -1 : 1) * SWAY[q.kind](q.frame || 0)[0] * (q.scale || 1), y: SWAY[q.kind](q.frame || 0)[1] * (q.scale || 1) } } : {}),
+    ...(q.kind === 'ogum' ? { crown: { x: (q.flip ? -1 : 1) * obk.GUM_PIVOT[q.frame || 0][0] * (q.scale || 1), y: obk.GUM_PIVOT[q.frame || 0][1] * (q.scale || 1) } } : {}),
     ...(q.kind === 'palm' ? { crown: { x: (q.flip ? -1 : 1) * PALM_V[q.variant][1] * (q.scale || 1), y: -PALM_V[q.variant][0] * (q.scale || 1) } } : {}),
   }));
   meta.maps[id] = { type, N: M.N, land: M.land, height: M.height, lava: M.lava, scree: M.scree, tall: M.tall, patches: M.patches, tallColor: M.tallColor, E: M.E, high, ramps, tileHigh, tileRamp,
     shallow: P.shallow, deep: P.deep, ...(P.screeLeaves ? { leaves: 1 } : {}), bounds: B, chunks, props, lift: M.lift, spots: M.spots, ...(M.flow ? { flow: M.flow } : {}), ...(M.pond ? { pond: M.pond } : {}), ...(M.lake ? { lake: M.lake, lagoon: { x: M.lagoon.x, y: M.lagoon.y } } : {}), ...(M.sea ? { sea: 1 } : {}), ...(M.snow ? { snow: M.snow } : {}),
-    ...(fogChunks.length ? { edge: 'fog', fogChunks, fog: M.fogColor } : {}),
+    ...(fogChunks.length ? { edge: 'fog', fogChunks, fog: M.fogColor } : {}), ...(BIOME[type] ? { biome: BIOME[type] } : {}),
     ...(M.cave ? { cave: 1, edge: 'cave', walls, plugs } : {}) };   // Höhle: zählt wie die Eiszeit-Karten (Winterkleidung, Musik)
 }
 // je Kartentyp mehrere Inseln (eine je Startwert): grassland, grassland-2, … (die Lichtung nimmt eine davon)
-for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap], ['steppe', steppeMap], ['coast', coastMap], ['valley', valleyMap], ['glacier', glacierMap], ['taiga', taigaMap], ['cave', caveMap]]) {
+for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap], ['steppe', steppeMap], ['coast', coastMap], ['valley', valleyMap], ['glacier', glacierMap], ['taiga', taigaMap], ['cave', caveMap], ['outback', outbackMap]]) {
   mod.SEEDS.forEach((seed, i) => addBigMap(i ? `${type}-${i + 1}` : type, i ? mod.make(seed) : mod, type));
 }
 
@@ -405,7 +449,7 @@ const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
   mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68],
-  deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6], duck: [-37, -47, 62, 50], pika: [-36, -50, 66, 53], teratorn: [-46.4, -57.2, 89.2, 58],
+  deer: [-105, -185, 161, 186], smilodon: [-77.6, -95.9, 139.5, 95.9], duck: [-37, -47, 62, 50], pika: [-36, -50, 66, 53], teratorn: [-46.4, -57.2, 89.2, 58],
   bear: [-99.7, -97.3, 156.7, 97.3],   // Höhlenbärin: Endling-Karte der Eiszeit
   bearcub: [-47.8, -43.3, 69.5, 48.1] };   // ihr Junges (Zuflucht, Tierbuch)
 // Bild der Aufzuchtstation für die Tafel vor dem Freischalten (src/scenes/RefugeScene.js unlockDoor): warmes Licht, Stroh,

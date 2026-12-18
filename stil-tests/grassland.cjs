@@ -50,7 +50,7 @@ function pandanus(p, v) {
     <path d="M-12 0 L${lean * 0.3 - 2} -16 L${lean * 0.3 + 1} -15 L-9 0 Z M12 0 L${lean * 0.3 + 3} -16 L${lean * 0.3} -14 L9 0 Z M-2 0 L${lean * 0.3 - 1} -15 L${lean * 0.3 + 2} -15 L2 0 Z" fill="${TD}"/>
     <path d="M${lean * 0.3 - 3} -14 L${lean - 3} -58 L${lean + 3} -58 L${lean * 0.3 + 3} -14 Z" fill="${T}"/>
     <path d="M${lean * 0.3 + 1} -14 L${lean + 1} -58 L${lean + 3} -58 L${lean * 0.3 + 3} -14 Z" fill="${TD}"/>
-    ${leaves}`;
+    <!--crown-->${leaves}`;
 }
 
 // Sonnenfelsen aus Kalk (flache, warme Platte) und Felsspalte im Kalk: wie auf dem Vulkan, nur hell (Wohnung des Skinks)

@@ -46,7 +46,7 @@ const shadow = (w) => `<ellipse cx="0" cy="0" rx="${f(w)}" ry="${f(w * 0.36)}" f
 // Fichte: schmal, spitz, kantige Stufen; Schneelast auf den Ästen (load 0–1)
 function spruce(v, s, r) {
   const [d, m, l] = v.spruce, hT = 150 * s;
-  let o = shadow(26 * s) + poly([[-3 * s, 0], [-2 * s, -30 * s], [2 * s, -30 * s], [3 * s, 0]], v.trunk);
+  let o = shadow(26 * s) + poly([[-3 * s, 0], [-2 * s, -30 * s], [2 * s, -30 * s], [3 * s, 0]], v.trunk) + '<!--crown-->';   // danach: Krone (wiegt sich)
   const T = 6;
   for (let i = 0; i < T; i++) {
     const y = -18 * s - i * (hT - 30 * s) / T, w = (28 - i * 4) * s, h = 36 * s - i * 2 * s;

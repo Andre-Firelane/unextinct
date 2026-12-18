@@ -22,8 +22,20 @@ const Cv = VARIANTS.C;
 Object.assign(VARIANTS, {
   C1: { ...Cv, label: 'C1: wie C, Kopf gesenkt, Buckel über den Schultern', hump: 6, neck0: -14 },
   C2: { ...Cv, label: 'C2: wie C, Kopf tiefer, hoher Buckel wie beim Wollnashorn, Rücken fällt stark ab', hump: 12, neck0: -24 },
+  // Profil-Entwürfe (Andre, 17. Dezember 2026): lange Beine, tiefe Brust, schmale Taille, Kopf vorn auf Schulterhöhe, längerer Schwanz
+  G1: { ...Cv, label: 'G1: schlank und kantig – lange Beine, tiefe Brust, schmale Taille, kräftiges Kinn, längerer Schwanz', lean: true, leg: 1.3, body: 0.95, neck0: -2, chin: true, longTail: true },
+  G2: { ...Cv, label: 'G2: schlank und weich – runde Formen, Backenbart nach hinten, kräftiges Kinn, längerer Schwanz', lean: true, angular: false, smooth: true, leg: 1.3, body: 0.95, neck0: 0, head: 1.1, chin: true, cheeks: true, longTail: true,
+    fur: '#B07E4A', furD: '#8A5F36', furL: '#CCA06C' },
 });
-const VARIANT = { id: 'C2' };   // gewählt (Andre, 11. Dezember 2026): kantig, Kopf tief, hoher Buckel
+// Kopf-Entwürfe auf G1 (Andre, 17. Dezember 2026: alter Kopf zu rund, lieber langgezogen)
+Object.assign(VARIANTS, {
+  H1: { ...VARIANTS.G1, label: 'H1: G1 mit langem Kopf – lange Schnauze, flache Stirn, niedriger Schädel', longHead: 8 },
+  H2: { ...VARIANTS.G1, label: 'H2: G1 mit langem Kopf und Stirnwulst – noch länger, schmale Augen unter der Braue, Kinn kantiger', longHead: 11, brow: true },
+  // nicht nach vorn, nach unten lang (Andre, 17. Dezember 2026): Gesicht fällt steil ab, Schnauze hängt tief, großes Kinn
+  T1: { ...VARIANTS.G1, label: 'T1: G1, Gesicht nach unten lang – Stirn fällt steil ab, Schnauze tief, Unterkiefer flach, Kinn vorn', tallHead: 6, shortJaw: true },
+  T2: { ...VARIANTS.G1, label: 'T2: wie T1, noch tiefer, mit Stirnwulst und schmalem Auge', tallHead: 9, brow: true },
+});
+const VARIANT = { id: 'T1' };   // gewählt (Andre, 17. Dezember 2026): schlank wie Diego, Gesicht nach unten lang, Stirn eingewölbt (vorher C2)
 // seltene (blau) und epische (lila) Varianten, gewählt von Andre am 11. Dezember 2026 (Kandidaten waren S1–S4, E1–E4)
 const RARE = {
   S1: { tier: 'rare', name: { en: 'rosette cat', de: 'Rosettenkatze' }, say: { en: 'a sabre-toothed cat with rosettes', de: 'eine Säbelzahnkatze mit Rosetten' },
@@ -50,6 +62,9 @@ function head(o = {}) {
   const g = (o.mouth || 0) * 40;   // nicht zu weit (Andre)   // Öffnungswinkel des Unterkiefers
   const rot = (x, y) => { const a = -g * D2R, dx = x + 4, dy = y - 6; return [-4 + dx * Math.cos(a) - dy * Math.sin(a), 6 + dx * Math.sin(a) + dy * Math.cos(a)]; };
   const sl = 5 + 15 * v.saber;     // Säbel-Länge unter dem Oberkiefer
+  const sx = -(v.longHead || 0);   // langer Kopf: Schnauze, Nase und Säbel rücken nach vorn
+  const sy = v.tallHead || 0;      // hohes Gesicht: Schnauze, Nase, Säbel und Kiefer rücken nach unten
+  const fw = (t) => sx || sy ? `<g transform="translate(${sx} ${sy})">${t}</g>` : t;
   // Ohr (hinten oben)
   const ear = (far) => {
     const col = far ? v.furD : v.fur;
@@ -61,29 +76,47 @@ function head(o = {}) {
   };
   s += ear(true);
   // ferner Säbel (etwas versetzt, dunkler)
-  if (!v.broken) s += `<path d="M-23 4 C-23.5 10 -22.5 ${f(4 + sl * 0.7)} -19.6 ${f(4 + sl)} C-20.4 ${f(4 + sl * 0.6)} -19.8 9 -18.6 4 Z" fill="${v.toothD}"/>`;
+  if (!v.broken) s += fw(`<path d="M-23 4 C-23.5 10 -22.5 ${f(4 + sl * 0.7)} -19.6 ${f(4 + sl)} C-20.4 ${f(4 + sl * 0.6)} -19.8 9 -18.6 4 Z" fill="${v.toothD}"/>`);
   // Mundhöhle, Unterkiefer
+  if (sy) s += `<g transform="translate(0 ${sy})">`;
   if (g > 1) {
-    const c1 = rot(-27, 7), c2 = rot(-10, 9);
-    s += `<polygon points="-4,6 -28,5 ${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])}" fill="#7A2E2E"/>`;
+    const c1 = rot(-27 + sx, 7), c2 = rot(-10, 9);
+    s += `<polygon points="-4,6 ${-28 + sx},5 ${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])}" fill="#7A2E2E"/>`;
     const tg = rot(-16, 7.5);
     s += `<ellipse cx="${f(tg[0])}" cy="${f(tg[1])}" rx="6" ry="2" fill="#D9837A" transform="rotate(${f(-g * 0.8)} ${f(tg[0])} ${f(tg[1])})"/>`;
   }
-  s += `<g transform="rotate(${f(-g)} -4 6)"><path d="M-27 6 L-4 5 L-3 9 C-10 12 -20 12 -25 10 Z" fill="${v.fur}"/><path d="M-25 10 C-20 12 -10 12 -3 9 L-4 11 C-12 13.5 -20 13 -25 10 Z" fill="${v.belly}"/>${g > 10 ? '<path d="M-25 6 L-24 3.5 L-23 6 Z M-21 6 L-20.2 4.2 L-19.4 6 Z" fill="#FFFFFF"/>' : ''}</g>`;
+  const X = -28 + sx;   // Kinnspitze
+  s += `<g transform="rotate(${f(-g)} -4 6)">${v.longHead
+    ? `<path d="M${X} 6 L-4 5 L-3 10 L-14 ${v.brow ? 15 : 14} L${X + 4} ${v.brow ? 15.5 : 14.5} L${X - 0.5} 11 Z" fill="${v.fur}"/><path d="M${X} 11 L${X + 4} ${v.brow ? 15.5 : 14.5} L-14 ${v.brow ? 15 : 14} L-5 11 L-6 13 L-14 ${v.brow ? 17 : 16} L${X + 4} ${v.brow ? 17 : 16} Z" fill="${v.belly}"/>`
+    : v.shortJaw
+    ? `<path d="M-29 6 L-4 5 L-3 8 L-12 10 L-26.5 10.5 L-29.5 8.5 Z" fill="${v.fur}"/><path d="M-29.5 8.5 L-26.5 10.5 L-12 10 L-4.5 8 L-5.5 10 L-12 12 L-26.5 12.2 Z" fill="${v.belly}"/>`
+    : v.chin
+    ? (v.smooth ? `<path d="M-28 6 L-4 5 L-3 10 C-8 14 -18 16 -24 15 C-28 14 -29 10 -28 6 Z" fill="${v.fur}"/><path d="M-27 12 C-22 15.5 -12 15 -5 11 L-6 13 C-12 16.5 -22 17 -26 14 Z" fill="${v.belly}"/>`
+      : `<path d="M-28 6 L-4 5 L-3 10 L-12 14.5 L-25 15 L-28.5 11 Z" fill="${v.fur}"/><path d="M-28 11 L-25 15 L-12 14.5 L-5 11 L-6 13 L-12 16.5 L-25 16.5 Z" fill="${v.belly}"/>`)
+    : `<path d="M-27 6 L-4 5 L-3 9 C-10 12 -20 12 -25 10 Z" fill="${v.fur}"/><path d="M-25 10 C-20 12 -10 12 -3 9 L-4 11 C-12 13.5 -20 13 -25 10 Z" fill="${v.belly}"/>`}${g > 10 ? (sx ? fw : (t) => t)('<path d="M-25 6 L-24 3.5 L-23 6 Z M-21 6 L-20.2 4.2 L-19.4 6 Z" fill="#FFFFFF"/>') : ''}</g>`;
+  if (sy) s += '</g>';
   // Schädel
-  s += v.angular
+  s += sy
+    ? `<path d="M6 -4 L1 -13 L-13 -16 L-19 -14.5 L-23 -8 L-26.5 -3 L-32.5 ${-2 + sy} L-31 ${5 + sy} L-6 ${7 + sy} L4 4 Z" fill="${v.fur}"/>`
+    : v.longHead
+    ? (v.brow ? `<path d="M6 -4 L2 -12 L-10 -14 L-20 -12.5 L-24 -10 L${f(-30 + sx * 0.5)} -8 L${-35 + sx} -4 L${-37 + sx} 0 L${-36 + sx} 5 L-6 7 L4 4 Z" fill="${v.fur}"/>`
+      : `<path d="M6 -4 L2 -12.5 L-12 -14.5 L-24 -11.5 L${-33 + sx} -5 L${-35 + sx} 0 L${-34 + sx} 5 L-6 7 L4 4 Z" fill="${v.fur}"/>`)
+    : v.angular
     ? `<path d="M6 -4 L1 -13 L-13 -16 L-25 -11 L-31 -3 L-30 5 L-6 7 L4 4 Z" fill="${v.fur}"/>`
     : v.round
       ? `<path d="M7 -3 C7 -15 -6 -19 -16 -16 C-25 -13 -29 -6 -29 0 C-29 4 -27 6 -24 6 L-4 7 C4 7 7 3 7 -3 Z" fill="${v.fur}"/>`
       : `<path d="M6 -4 C6 -12 -2 -16 -12 -15 C-21 -14 -27 -9 -30 -3 C-32 1 -31 5 -28 6 L-6 7 C2 7 6 3 6 -4 Z" fill="${v.fur}"/>`;
   // Stirn hell, Schnauze hell
   s += `<path d="M-4 -13 C-10 -14 -18 -12 -22 -8 C-16 -10 -10 -10 -4 -9 Z" fill="${v.furL}" opacity="0.8"/>`;
-  s += v.angular ? `<path d="M-31 -2 L-24 -4 L-16 2 L-18 6 L-30 5 Z" fill="${v.belly}"/>` : `<ellipse cx="${v.round ? -23 : -25}" cy="3" rx="6.5" ry="3.8" fill="${v.belly}"/>`;
-  if (v.angular) s += `<path d="M-14 -2 L-6 -4 L-4 4 L-12 6 Z" fill="${v.belly}" opacity="0.75"/>`;   // helle Wange
+  s += sy ? fw(`<path d="M-31 -2 L-24 -4 L-16 2 L-18 6 L-30 5 Z" fill="${v.belly}"/>`) : v.longHead ? `<path d="M${-31 + sx} -2 L${-24 + sx} -4 L-16 0 L-15 6 L${-30 + sx} 5 Z" fill="${v.belly}"/>`
+    : v.angular ? `<path d="M-31 -2 L-24 -4 L-16 2 L-18 6 L-30 5 Z" fill="${v.belly}"/>` : `<ellipse cx="${v.round ? -23 : -25}" cy="3" rx="6.5" ry="3.8" fill="${v.belly}"/>`;
+  if (v.angular && sy) s += `<path d="M-16 -1 L-8 -3 L-2 ${f(sy * 0.3)} L-6 ${f(1 + sy * 0.45)} L0 ${f(3 + sy * 0.7)} L-5 ${f(4 + sy * 0.8)} L-2 ${f(7 + sy)} L-13 ${5 + sy} Z" fill="${v.belly}" opacity="0.75"/>`;   // Backenbart nach hinten
+  else if (v.angular) s += `<path d="M-14 -2 L-6 -4 L-4 ${4 + sy} L-12 ${6 + sy} Z" fill="${v.belly}" opacity="0.75"/>`;   // helle Wange
   // Nase, Schnurrhaarpunkte, Tränenlinie
-  s += v.round ? `<path d="M-29.5 -2.4 C-27.5 -3.6 -25.4 -3.2 -24.8 -2.2 C-25.6 -0.6 -27.6 -0.2 -29.2 -1 Z" fill="${v.nose}"/>` : `<path d="M-31.5 -3.2 C-29.5 -4.6 -27.2 -4.2 -26.6 -3 C-27.4 -1.2 -29.6 -0.6 -31.2 -1.6 Z" fill="${v.nose}"/>`;
-  for (const [x, y] of [[-27, 2], [-25, 3.2], [-23, 2]]) s += `<circle cx="${x + (v.round ? 2 : 0)}" cy="${y}" r="0.6" fill="${v.mark}"/>`;
-  s += `<path d="M-19 -3 C-20 -1 -21 1 -22 3" fill="none" stroke="${v.mark}" stroke-width="1" stroke-linecap="round" opacity="0.5"/>`;
+  s += sx || sy ? fw(`<path d="M-31.5 -3.2 C-29.5 -4.6 -27.2 -4.2 -26.6 -3 C-27.4 -1.2 -29.6 -0.6 -31.2 -1.6 Z" fill="${v.nose}"/>`) : v.round ? `<path d="M-29.5 -2.4 C-27.5 -3.6 -25.4 -3.2 -24.8 -2.2 C-25.6 -0.6 -27.6 -0.2 -29.2 -1 Z" fill="${v.nose}"/>` : `<path d="M-31.5 -3.2 C-29.5 -4.6 -27.2 -4.2 -26.6 -3 C-27.4 -1.2 -29.6 -0.6 -31.2 -1.6 Z" fill="${v.nose}"/>`;
+  for (const [x, y] of [[-27, 2], [-25, 3.2], [-23, 2]]) s += `<circle cx="${x + sx + (v.round ? 2 : 0)}" cy="${y + sy}" r="0.6" fill="${v.mark}"/>`;
+  if (v.brow) s += `<path d="M-9 -11 L-23 -10 L-26 -7 L-12 -7.5 Z" fill="${v.furD}" opacity="0.55"/>`;
+  if (!sy) s += `<path d="M${-19 + sx * 0.6} -3 C${-20 + sx * 0.6} -1 ${-21 + sx * 0.6} ${1 + sy * 0.6} ${-22 + sx * 0.6} ${3 + sy}" fill="none" stroke="${v.mark}" stroke-width="1" stroke-linecap="round" opacity="0.5"/>`;
   // Backenflausch / Halskrause am Kiefer
   if (v.cheeks || v.ruff) {
     let d = 'M-8 -4';
@@ -91,7 +124,7 @@ function head(o = {}) {
     s += `<path d="${d} L4 8 L4 -2 Z" fill="${v.ruff ? v.belly : v.furL}"/>`;
   }
   // Auge
-  const ex = v.round ? -16 : -17, ey = -6, r = 1.5 * v.eye, e = o.eye || 'open';
+  const ex = v.round ? -16 : -17, ey = v.brow ? -5.5 : -6, r = 1.5 * v.eye * (v.brow ? 0.85 : 1), e = o.eye || 'open';
   if (e === 'closed') s += `<path d="M${ex - r - 0.8} ${ey} Q${ex} ${ey + r + 0.5} ${ex + r + 0.8} ${ey}" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>`;
   else if (e === 'half') s += `<ellipse cx="${ex}" cy="${ey + 0.4}" rx="${f(r + 0.9)}" ry="${f((r + 0.4) * 0.55)}" fill="${v.eyeCol || '#E8C24A'}"/><circle cx="${ex - 0.3}" cy="${ey + 0.5}" r="${f(r * 0.55)}" fill="${C.ink}"/><path d="M${ex - r - 1.4} ${ey - 0.2} L${ex + r + 1.4} ${ey - 0.6}" stroke="${v.furD}" stroke-width="1.6" stroke-linecap="round"/>`;
   else if (e === 'happy') s += `<path d="M${ex - r - 0.8} ${ey + 0.8} Q${ex} ${ey - r - 0.5} ${ex + r + 0.8} ${ey + 0.8}" fill="none" stroke="${C.ink}" stroke-width="1.2" stroke-linecap="round"/>`;
@@ -107,10 +140,11 @@ function head(o = {}) {
   // vorderer Säbel: lang, leicht nach hinten gebogen, Schattenkante
   if (v.scar) s += `<path d="M-13 -12 L-20 -1 M-15 -12.5 L-14 -10 M-17.5 -8 L-16 -6.5 M-19.5 -4.5 L-18 -3" stroke="${v.belly}" stroke-width="1.5" stroke-linecap="round"/>`;
   const sl2 = v.broken ? sl * 0.45 : sl, tx = -22.4 + 1.5 * v.saber * (v.broken ? 0.5 : 1), ty = 4 + sl2;
-  s += v.broken
+  if (!sx && !sy) s += v.broken
     ? `<path d="M-25.5 4 C-25.8 7 -25.6 ${f(ty - 1)} -25.2 ${f(ty + 0.6)} L-23.6 ${f(ty - 1)} L-22.4 ${f(ty + 0.4)} L-21 ${f(ty - 0.8)} C-21 8 -20.8 6 -20.5 4 Z" fill="${v.tooth}"/>`
     : `<path d="M-25.5 4 C-26 10 -25 ${f(4 + sl * 0.8)} ${f(tx)} ${f(ty)} C${f(tx - 0.6)} ${f(4 + sl * 0.55)} -22 9 -20.5 4 Z" fill="${v.tooth}"/>`;
-  if (!v.broken) s += `<path d="M-21 5 C-21.6 9 -21.8 ${f(4 + sl * 0.6)} ${f(tx)} ${f(ty)}" fill="none" stroke="${v.toothD}" stroke-width="1"/>`;
+  if (sx || sy) s += fw(`<path d="M-25.5 4 C-26 10 -25 ${f(4 + sl * 0.8)} ${f(tx)} ${f(ty)} C${f(tx - 0.6)} ${f(4 + sl * 0.55)} -22 9 -20.5 4 Z" fill="${v.tooth}"/><path d="M-21 5 C-21.6 9 -21.8 ${f(4 + sl * 0.6)} ${f(tx)} ${f(ty)}" fill="none" stroke="${v.toothD}" stroke-width="1"/>`);
+  else if (!v.broken) s += `<path d="M-21 5 C-21.6 9 -21.8 ${f(4 + sl * 0.6)} ${f(tx)} ${f(ty)}" fill="none" stroke="${v.toothD}" stroke-width="1"/>`;
   s += ear(false);
   return `<g transform="rotate(${f(o.rot || 0)}) scale(${f(v.head)})">${s}</g>`;
 }
@@ -135,7 +169,40 @@ function leg(v, x, top, len, w, col, back, dx = 0, lift = 0, bend = 0) {
   return s;
 }
 
+// geschlossener weicher Pfad durch Punkte (Catmull-Rom)
+function smoothPath(pts, P) {
+  const n = pts.length, q = (i) => pts[(i + n) % n];
+  let d = `M${P(...q(0))}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = q(i - 1), p1 = q(i), p2 = q(i + 1), p3 = q(i + 2);
+    d += ` C${P(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)} ${P(p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)} ${P(...p2)}`;
+  }
+  return d + ' Z';
+}
+const shape = (v, pts, P) => v.smooth ? smoothPath(pts, P) : `M${pts.map((p) => P(...p)).join(' L')} Z`;
+
+// schlanker Rumpf (G1/G2): tiefe Brust, hochgezogene Taille, Keule hinten im Rumpf, Rücken fast gerade
+function bodyLean(v, P, B) {
+  const TOP = [[-22, 38], [-6, 35], [10, 32], [30, 33], [42, 27]];
+  let r = `<path d="${shape(v, [[-42, 14], [-35, 27], [-22, 38], [-6, 35], [10, 32], [30, 33], [42, 27], [46, 16], [43, 5], [33, -1], [22, 6], [16, 10], [4, 6], [-10, -4], [-24, -9], [-37, -2]], P)}" fill="${v.fur}"/>`;
+  // Keule und Schulter
+  r += `<path d="${shape(v, [[24, 9], [33, 1], [41, 6], [42, 18], [35, 25], [27, 19]], P)}" fill="${v.furD}" opacity="0.3"/>`;
+  r += `<path d="${shape(v, [[-30, 30], [-16, 31], [-13, 16], [-24, 8], [-32, 18]], P)}" fill="${v.furL}" opacity="0.55"/>`;
+  // Brust und Bauch hell
+  r += `<path d="${shape(v, [[-37, -2], [-24, -9], [-10, -4], [4, 6], [16, 10], [13, 13], [2, 10], [-10, 2], [-24, -3], [-33, 3]], P)}" fill="${v.belly}"/>`;
+  r += `<path d="${shape(v, [[-42, 14], [-37, -2], [-30, 2], [-35, 15]], P)}" fill="${v.belly}"/>`;
+  const backY = (x) => { for (let i = 1; i < TOP.length; i++) if (x <= TOP[i][0]) { const [a, ay] = TOP[i - 1], [b2, by] = TOP[i]; return ay + (by - ay) * (x - a) / (b2 - a); } return TOP[TOP.length - 1][1]; };
+  if (v.stripes) for (const x of [-10, -2, 6, 14, 22, 30]) { const y = backY(x) + 0.5, sl = v.smooth ? 7 : 9;
+    r += v.smooth ? `<path d="M${P(x - 2, y)} Q${P(x, y - sl * 0.5)} ${P(x - 1.5, y - sl)} Q${P(x + 1, y - sl * 0.5)} ${P(x + 2, y)} Z" fill="${v.mark}" opacity="0.7"/>`
+      : `<path d="M${P(x - 2, y)} L${P(x + 2, y)} L${P(x - 1, y - sl)} Z" fill="${v.mark}" opacity="0.85"/>`; }
+  if (v.rosettes) for (const [x, y] of [[-20, 26], [-6, 24], [8, 22], [22, 24], [32, 18], [-14, 14], [0, 15], [14, 18], [-26, 18]])
+    r += `<path d="M${P(x - 2.6, y)} L${P(x, y + 2.4)} L${P(x + 2.6, y)} L${P(x, y - 2.4)} Z" fill="none" stroke="${v.mark}" stroke-width="1.4" opacity="0.75"/><path d="M${P(x - 0.8, y)} L${P(x, y + 0.8)} L${P(x + 0.8, y)} L${P(x, y - 0.8)} Z" fill="${v.furD}"/>`;
+  for (const [x, y] of [[-18, 26], [0, 24], [20, 26], [-16, 12], [34, 12]]) r += `<path d="M${P(x, y)} l-1.5 5" stroke="${v.furD}" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>`;
+  return r;
+}
+
 function body(v, P, B) {
+  if (v.lean) return bodyLean(v, P, B);
   const hp = v.hump || 0;
   let r = v.angular
     ? `<path d="M${P(-34, 2)} L${P(-40, 18)} L${P(-32, 31 + hp * 0.3)} L${P(-18, 35 + hp)} L${P(-4, 34 + hp * 0.6)} L${P(20, 28)} L${P(38, 25 - hp * 0.2)} L${P(45, 14)} L${P(40, 0)} L${P(-16, -3)} Z" fill="${v.fur}"/>`
@@ -172,24 +239,30 @@ function neck(v, o) {
   return n;
 }
 
+// Schwanz: Stummel, oder (longTail) hängt herab und biegt sich am Ende hoch; ta Grad, + = hoch
+function tail(v, ta, x, y) {
+  if (v.longTail) return `<g transform="translate(${f(x + 3)} ${f(y - 4)}) rotate(${f(-ta)})"><path d="M-2 0 C7 1 11 9 11 18 C11 24 14 27 19 26" fill="none" stroke="${v.fur}" stroke-width="5" stroke-linecap="round"/><path d="M15.5 26.6 C17 27 18 26.8 19 26" fill="none" stroke="${v.mark}" stroke-width="5" stroke-linecap="round"/></g>`;
+  return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(-ta)})"><path d="M-2 0 Q5 1 8 7" fill="none" stroke="${v.fur}" stroke-width="6" stroke-linecap="round"/><path d="M7 5 L8 7" stroke="${v.mark}" stroke-width="6" stroke-linecap="round"/></g>`;
+}
+
 // o: legs {nf, nb, ff, fb: [dx, lift]} oder step, bob, crouch (0..1), neck, lean, tail (Grad, + = hoch), head {…}, shadow, lie
 function pose(o = {}) {
   const v = V();
   if (o.lie) return lie(o);
-  const B = v.body, cr = o.crouch || 0, L = 26 * v.leg, b = (o.bob || 0) + 9 * cr;
+  const B = v.body, cr = o.crouch || 0, L = 26 * v.leg, b = (o.bob || 0) + 9 * cr * (v.lean ? 1.6 : 1);   // lange Beine ducken sich tiefer
   const st = o.step || 0, lift = (k) => Math.max(0, k) * 4;
   const lgs = o.legs || { nf: [5 * st, lift(-st)], fb: [5 * st, lift(-st)], ff: [-5 * st, lift(st)], nb: [-5 * st, lift(st)] };
   let s = o.shadow === false ? '' : `<ellipse cx="2" cy="0" rx="${f(46 * B)}" ry="8" fill="${C.ink}" opacity="0.16"/>`;
   const legAt = (k, x, w, col, back) => leg(v, x * B, L + 6 - b, L - b, w, col, back, lgs[k][0], lgs[k][1], cr);
   // alle Beine hinter dem Rumpf (oben verdeckt, keine Kante am Bauch)
-  s += legAt('ff', -20, 13, v.furD, false) + legAt('fb', 30, 10, v.furD, true) + legAt('nf', -28, 15, v.fur, false) + legAt('nb', 24, 12, v.fur, true);
+  s += v.lean
+    ? legAt('ff', -20, 12, v.furD, false) + legAt('fb', 38, 9, v.furD, true) + legAt('nf', -28, 14, v.fur, false) + legAt('nb', 32, 11, v.fur, true)
+    : legAt('ff', -20, 13, v.furD, false) + legAt('fb', 30, 10, v.furD, true) + legAt('nf', -28, 15, v.fur, false) + legAt('nb', 24, 12, v.fur, true);
   const y0 = -L + b;
   const P = (x, y) => `${f(x * B)} ${f(y0 - y)}`;
   let r = body(v, P, B);
-  // Stummelschwanz
-  const ta = o.tail || 0;
-  r += `<g transform="translate(${f(42 * B)} ${f(y0 - 20)}) rotate(${f(-ta)})"><path d="M-2 0 Q5 1 8 7" fill="none" stroke="${v.fur}" stroke-width="6" stroke-linecap="round"/><path d="M7 5 L8 7" stroke="${v.mark}" stroke-width="6" stroke-linecap="round"/></g>`;
-  const ng = `<g transform="translate(${f(-30 * B)} ${f(y0 - 24 - (v.hump || 0) * 0.3)}) rotate(${f((o.neck || 0) + (v.neck0 || 0))})">${neck(v, { ...o, head: { ...(o.head || {}), back: o.back, rot: ((o.head || {}).rot || 0) - (v.neck0 || 0) * 0.4 } })}</g>`;
+  r += tail(v, o.tail || 0, 42 * B, y0 - 20);
+  const ng = `<g transform="translate(${f(-30 * B)} ${f(y0 - (v.lean ? 27 : 24) - (v.hump || 0) * 0.3)}) rotate(${f((o.neck || 0) + (v.neck0 || 0))})">${neck(v, { ...o, head: { ...(o.head || {}), back: o.back, rot: ((o.head || {}).rot || 0) - (v.neck0 || 0) * 0.4 } })}</g>`;
   r = o.back ? ng + r : r + ng;
   s += `<g transform="rotate(${f(o.lean || 0)} 0 ${f(y0 - 20)})">${r}</g>`;
   return `<g transform="scale(${f(o.back ? -SIZE.v : SIZE.v)} ${f(SIZE.v)})">${s}</g>`;
@@ -203,12 +276,12 @@ function lie(o = {}) {
   const paw = (x0, x1, y, col) => `<path d="M${f(x0)} ${f(y - 7)} L${f(x1 + 3)} ${f(y - 7)} Q${f(x1 - 2)} ${f(y - 7)} ${f(x1 - 2)} ${f(y)} L${f(x0)} ${f(y)} Z" fill="${col}"/>`;
   s += paw(-26 * B, -52 * B, -2, v.furD);                       // ferne Vorderpfote
   let r = body(v, P, B);
-  r += `<g transform="translate(${f(42 * B)} ${f(y0 - 12)}) rotate(${f(-60 + (o.tail || 0))})"><path d="M-2 0 Q5 1 8 7" fill="none" stroke="${v.fur}" stroke-width="6" stroke-linecap="round"/><path d="M7 5 L8 7" stroke="${v.mark}" stroke-width="6" stroke-linecap="round"/></g>`;
+  r += v.longTail ? tail(v, 40 + (o.tail || 0), 40 * B, y0 - 6) : tail(v, 60 - (o.tail || 0), 42 * B, y0 - 12);
   // eingezogenes Hinterbein: dicke Keule, Pfote vorn unter dem Bauch
   r += `<ellipse cx="${f(26 * B)}" cy="${f(y0 - 10)}" rx="15" ry="11" fill="${v.fur}"/><path d="M${f(14 * B)} ${f(y0 - 2)} C${f(22 * B)} ${f(y0 - 18)} ${f(38 * B)} ${f(y0 - 16)} ${f(40 * B)} ${f(y0 - 6)}" fill="none" stroke="${v.furD}" stroke-width="1.4" opacity="0.6"/>`;
   r += paw(16 * B, 2 * B, 0, v.fur);
   s += r;
-  s += `<g transform="translate(${f(-28 * B)} ${f(y0 - 16 - br * 0.6)}) rotate(${f(-22 + (o.lift || 0))})">${neck(v, { head: { eye: 'closed', rot: 8, ear: 10, ...(o.head || {}) } })}</g>`;
+  s += `<g transform="translate(${f(-28 * B)} ${f(y0 - 16 - (v.tallHead || 0) * 1.2 - br * 0.6)}) rotate(${f(-22 + (v.tallHead ? 8 : 0) + (o.lift || 0))})">${neck(v, { head: { eye: 'closed', rot: 8, ear: 10, ...(o.head || {}) } })}</g>`;
   s += paw(-22 * B, -48 * B, 0, v.fur);                          // nahe Vorderpfote vor dem Kinn
   return `<g transform="scale(${f(SIZE.v)})">${s}</g>`;
 }
@@ -283,10 +356,10 @@ const still = { stalk: () => ANIM.stalk(0.3), hiss: () => ANIM.hiss(1), doze: ()
 module.exports = { VARIANTS, VARIANT, LOOK, SIZE, RARE, TRAVEL, TRAVEL_STALK, TRAVEL_SULK, TRAVEL_RUN, RUN_TRAVEL: TRAVEL_RUN, setLook, pose, head, lie, ...ANIM,
   stalk0: still.stalk, hiss0: still.hiss, doze0: still.doze, icon: () => pose({ shadow: false }), CELL: { CW: 200, CH: 150, FX: 110, FY: 125 },
   // gemessen über alle Bilder und Varianten (tools/measure-svg.cjs), ~3 Rand
-  CELLS: {
-    idle: { CW: 152, CH: 108, FX: 97, FY: 97 }, idleBack: { CW: 144, CH: 108, FX: 56, FY: 97 },
-    walk: { CW: 151, CH: 108, FX: 97, FY: 97 }, walkBack: { CW: 144, CH: 108, FX: 55, FY: 97 },
-    stalk: { CW: 157, CH: 101, FX: 104, FY: 90 }, lurk: { CW: 160, CH: 105, FX: 107, FY: 88 }, lurkEar: { CW: 159, CH: 103, FX: 106, FY: 88 },
-    doze: { CW: 150, CH: 88, FX: 93, FY: 64 }, hiss: { CW: 151, CH: 109, FX: 96, FY: 98 }, pounce: { CW: 162, CH: 133, FX: 104, FY: 120 },
-    sulk: { CW: 153, CH: 109, FX: 102, FY: 98 }, sulkBack: { CW: 145, CH: 108, FX: 52, FY: 97 },
-    run: { CW: 156, CH: 111, FX: 100, FY: 100 }, runBack: { CW: 149, CH: 110, FX: 57, FY: 99 }, joy: { CW: 155, CH: 118, FX: 98, FY: 107 } } };
+  CELLS: {   // neu gemessen 17. Dezember 2026 (Aussehen T1, mit seltenen Varianten)
+    idle: { CW: 156, CH: 112, FX: 82, FY: 101 }, idleBack: { CW: 150, CH: 111, FX: 74, FY: 100 },
+    walk: { CW: 150, CH: 111, FX: 82, FY: 100 }, walkBack: { CW: 145, CH: 110, FX: 69, FY: 99 },
+    stalk: { CW: 160, CH: 104, FX: 95, FY: 93 }, lurk: { CW: 163, CH: 102, FX: 98, FY: 91 }, lurkEar: { CW: 162, CH: 101, FX: 98, FY: 90 },
+    doze: { CW: 167, CH: 90, FX: 91, FY: 71 }, hiss: { CW: 152, CH: 114, FX: 86, FY: 103 }, pounce: { CW: 172, CH: 138, FX: 95, FY: 127 },
+    sulk: { CW: 152, CH: 116, FX: 90, FY: 105 }, sulkBack: { CW: 144, CH: 115, FX: 62, FY: 104 },
+    run: { CW: 158, CH: 115, FX: 85, FY: 104 }, runBack: { CW: 152, CH: 115, FX: 73, FY: 104 }, joy: { CW: 165, CH: 123, FX: 85, FY: 112 } } };

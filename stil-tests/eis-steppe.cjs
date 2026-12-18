@@ -88,7 +88,7 @@ function bigDrift(v, w, h, r) {
 }
 function conifer(v, s, larch) {
   const trunk = larch ? '#7A5340' : '#5B4334', dark = larch ? '#B08A4A' : '#3F5C52', mid = larch ? '#C9A55A' : '#4E6E61';
-  let o = shadowE(20 * s, v.shade, 0.16) + poly([[-2.5 * s, 0], [-1.6 * s, -70 * s], [1.6 * s, -70 * s], [2.5 * s, 0]], trunk);
+  let o = shadowE(20 * s, v.shade, 0.16) + poly([[-2.5 * s, 0], [-1.6 * s, -70 * s], [1.6 * s, -70 * s], [2.5 * s, 0]], trunk) + '<!--crown-->';   // danach: Krone (wiegt sich)
   for (let i = 0; i < 4; i++) {
     const y = -14 * s - i * 15 * s, w = (22 - i * 4.5) * s, h = 26 * s;
     o += poly([[-w, y], [0, y - h], [w, y]], dark) + poly([[-w, y], [0, y - h], [0, y - 4 * s]], mid);

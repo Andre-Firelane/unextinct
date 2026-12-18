@@ -4,7 +4,7 @@
 // Neuer Schalter im Code? Hier in PARAMS eintragen.
 import { BONI } from '../supply.js';
 
-const MAPS = ['tutorial', 'mauritius', 'volcano', 'grassland', 'forest', 'river', 'madagascar', 'steppe', 'coast', 'valley', 'glacier', 'taiga', 'cave'];
+const MAPS = ['tutorial', 'mauritius', 'volcano', 'grassland', 'forest', 'river', 'madagascar', 'steppe', 'coast', 'valley', 'glacier', 'taiga', 'cave', 'outback'];
 // [Name, Beschreibung, Werte] – ohne Werte ist es ein reiner Schalter; Werte: Liste (Vorschläge) oder 'n' (Zahl) oder 'text'
 const PARAMS = [
   ['— Wohin', ''],
@@ -20,6 +20,7 @@ const PARAMS = [
   ['nlv', 'Aufzuchtstation: Ausbaustufe (0: 2 Plätze, 1: 4, 2: 6 und großer Auslauf)', ['0', '1', '2']],
   ['— Lichtung', ''],
   ['only', 'nur diese Arten auf der Karte (mit Komma), z. B. pika', ['pika', 'duck', 'deer', 'smilodon', 'rhino', 'mammoth', 'auk', 'teratorn']],
+  ['roo', 'Riesenkänguru hüpft von Anfang an hinter Ivy her; mit Wert zeigt es im Stehen diese Bewegung', ['', 'drink', 'alarm', 'run', 'browse', 'defend', 'tired', 'call', 'sleep', 'joy']],
   ['weather', 'Wetter (muss es auf der Karte geben)', ['sun', 'changeable', 'rain', 'fog', 'snow', 'night']],
   ['variant', 'jedes Tier bekommt diese Variante (ID aus art.json)', 'text'],
   ['finds', 'so viele Fundstellen', 'n'],

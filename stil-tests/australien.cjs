@@ -50,11 +50,13 @@ const shade = (v, rx, ry) => v.longShadow
   : `<ellipse cx="0" cy="0" rx="${f(rx)}" ry="${f(ry)}" fill="#3A1A10" opacity="0.17"/>`;
 
 // Eukalyptus: heller, glatter Stamm (Geisterbaum), gegabelt, lockere eckige Laubbüschel mit Lücken
-function gum(v, k, r) {
+// part: 'all' (Standard), 'trunk' (Schatten + Stamm) oder 'crown' (Äste + Laub); der Zufall läuft immer gleich durch
+function gum(v, k, r, part = 'all') {
   const T = v.trunk, L = v.leaf, lean = (r() - 0.5) * 10;
   let s = shade(v, 34 * k, 10 * k);
   const tr = [[-4 * k, 0], [-3 * k, -40 * k], [lean * k - 2 * k, -78 * k], [lean * k + 2 * k, -78 * k], [3.5 * k, -40 * k], [4.5 * k, 0]];
   s += poly(tr, T[0]) + poly([tr[3], tr[4], tr[5], [1 * k, 0], [1 * k, -40 * k]], T[1]);
+  const trunk = s; s = '';
   const br = [[-26, -96, -46], [22, -100, -50], [lean - 4, -112, -70]];   // Äste: Spitze x, y, Abzweig y
   for (const [bx, by, sy] of br) s += `<path d="M${f(lean * 0.6 * k)} ${f(sy * k)} L${f(bx * k)} ${f(by * k)}" stroke="${T[1]}" stroke-width="${f(2.6 * k)}" stroke-linecap="round"/>`;
   const blob = (cx, cy, rr, c) => { const P = []; for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + r() * 0.4, q = rr * (0.75 + r() * 0.35);
@@ -64,7 +66,7 @@ function gum(v, k, r) {
   // herabhängende Blättchen
   for (let i = 0; i < 12; i++) { const [cx, cy, rr] = clumps[i % clumps.length], x = (cx + (r() - 0.5) * rr * 1.6) * k, y = (cy + rr * 0.45) * k;
     s += poly([[x - 1.6 * k, y], [x + 1.6 * k, y], [x, y + 7 * k]], L[i % 2 ? 1 : 0]); }
-  return s;
+  return part === 'trunk' ? trunk : part === 'crown' ? s : trunk + s;
 }
 // Grasbaum (Xanthorrhoea): schwarzer, verkohlter Stamm, Schopf aus dünnen Halmen, darunter ein Rock aus trockenen Halmen, langer Blütenspeer
 function grasstree(v, k, r, spear = true) {
@@ -86,7 +88,7 @@ function grasstree(v, k, r, spear = true) {
 }
 // Boab (Flaschenbaum): bauchiger, glatter Stamm, kurze dicke Äste, kleine lockere Krone
 function boab(v, k, r) {
-  const B = ['#A8988C', '#8C7C72', '#BDAEA2'];
+  const B = v.boab || ['#A8988C', '#8C7C72', '#BDAEA2'];
   let s = shade(v, 40 * k, 12 * k);
   const P = [[-24, 0], [-32, -18], [-34, -40], [-28, -60], [-16, -74], [-10, -84], [10, -84], [16, -74], [28, -60], [34, -40], [32, -18], [24, 0]].map(([x, y]) => [x * k, y * k]);
   s += poly(P, B[1]) + poly([P[0], P[1], P[2], P[3], P[4], P[5], [-2 * k, -84 * k], [-6 * k, -40 * k], [-4 * k, 0]], B[0]) + poly([[-26 * k, -46 * k], [-22 * k, -64 * k], [-14 * k, -72 * k], [-18 * k, -52 * k]], B[2]);
@@ -236,4 +238,4 @@ if (require.main === module) {
     console.log(out.replace('.svg', '.png'));
   })();
 }
-module.exports = { scene, V, gum, mound, spinifex, rock };
+module.exports = { scene, V, gum, mound, spinifex, rock, grasstree, boab, deadLog, rubble, reeds, tuft };

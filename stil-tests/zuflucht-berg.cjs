@@ -1621,12 +1621,14 @@ const alkhalle = (draw = true, PIKA = true, BEAR = null) => {   // BEAR: Entwurf
   // gegenüber vom Alk-Sockel (die Halle ist dafür um DY tiefer). Rückwand ist die linke Hallenwand (dort Fels statt Blech).
   // A Felsgrotte mit Überhang, B hohler Baumstamm, C Felshügel mit Bau. Stroh, warmes Licht; Glas zum Gang, Tür rechts vorn.
   const BW = 5.8, BD = [Y - 1.9, Y - 0.5], ZB = 4;
-  const bearPn = [];
+  const bearPn = [], bearRoom = [];   // bearRoom: Felsdach als Bild im Raum (liegt vor der hinteren Scheibe)
   if (BEAR) {
     const WARM = '#FFC46A', STRAW = ['#D9B866', '#C9A24E', '#E8CD84'], EARTH = '#5C4A3C', EARTHL = '#6B5646';
-    const RK = { top: '#6E685E', l: '#57524A', r: '#4A463F', hi: '#8A8275' }, RH = 150;
+    const RK = { top: '#6E685E', l: '#57524A', r: '#4A463F', hi: '#8A8275' }, RH = 70;   // Fels bleibt unter der Oberkante der Scheiben (80), ragt nicht aus dem Gehege
     back += strata(atL, Y0, Y, 0, RH, { ...T, base: '#4F4840', alt: '#584F45' }, { band: 18, cracks: 2 });
-    { const e = [atL(Y0, 0), atL(Y0, RH)]; for (let u = Y0; u <= Y + 0.01; u += 0.5) e.push(atL(u, RH + 6 + rnd() * 16)); e.push(atL(Y, 0)); back += poly(e.slice(1, -1).concat([atL(Y, RH), atL(Y0, RH)]), '#4F4840'); }
+    { const lip = [atL(Y0 + 0.05, 0)], edge = []; for (let z = 0; z <= RH; z += 15) { const p = atL(Y0 - 0.12 - rnd() * 0.3, z); lip.push(p); edge.push(p); }   // zackiger Übergang zum Blech
+      lip.push(atL(Y0 + 0.05, RH)); back += poly(lip, '#4F4840'); for (let i = 1; i < edge.length; i++) back += line(edge[i - 1], edge[i], '#6E685E', 2.5, ' stroke-linecap="round"'); }
+    { const e = [atL(Y0, 0), atL(Y0, RH)]; for (let u = Y0; u <= Y + 0.01; u += 0.5) e.push(atL(u, RH - rnd() * 12)); e.push(atL(Y, 0)); back += poly(e.slice(1, -1).concat([atL(Y, RH), atL(Y0, RH)]), '#4F4840'); }
     const fl = [P(0, Y0, ZB), P(BW, Y0, ZB), P(BW, Y, ZB), P(0, Y, ZB)];
     back += poly(fl, BEAR === 'B' ? '#8A6444' : EARTH);
     if (BEAR === 'B') for (let u = 0.5; u < BW; u += 0.5) back += line(P(u, Y0, ZB), P(u, Y, ZB), '#6E4E34', 1.2);
@@ -1642,15 +1644,15 @@ const alkhalle = (draw = true, PIKA = true, BEAR = null) => {   // BEAR: Entwurf
     const cub = (tx, ty, f = false) => { if (!draw) return '';   // im Spiel liegen dort die echten Jungen
       const [x, y] = P(tx, ty, ZB + 4); return `<g transform="translate(${x} ${y})${f ? ' scale(-1 1)' : ''}">${fig(Bm.cubSleep(0.3), 0.8)}</g>`; };
     const put = (tx, ty, svg) => bearPn.push([P(tx, ty)[1], svg]);
-    const lamp = (tx, ty, z) => { const [x, y] = P(tx, ty, z); return `<circle cx="${x}" cy="${y}" r="30" fill="${WARM}" opacity="0.18"/><circle cx="${x}" cy="${y}" r="14" fill="${WARM}" opacity="0.3"/>`
-      + `<path d="M${x} ${y - 70} L${x} ${y - 8}" stroke="#2A2622" stroke-width="1.6"/><path d="M${x - 8} ${y - 6} L${x - 5} ${y - 12} L${x + 5} ${y - 12} L${x + 8} ${y - 6} Z" fill="#7A4E2E"/><circle cx="${x}" cy="${y - 3}" r="4" fill="#FFE2A0"/>`; };
+    const lamp = (tx, ty, z, len = 70) => { const [x, y] = P(tx, ty, z); return `<circle cx="${x}" cy="${y}" r="30" fill="${WARM}" opacity="0.18"/><circle cx="${x}" cy="${y}" r="14" fill="${WARM}" opacity="0.3"/>`
+      + `<path d="M${x} ${y - len} L${x} ${y - 8}" stroke="#2A2622" stroke-width="1.6"/><path d="M${x - 8} ${y - 6} L${x - 5} ${y - 12} L${x + 5} ${y - 12} L${x + 8} ${y - 6} Z" fill="#7A4E2E"/><circle cx="${x}" cy="${y - 3}" r="4" fill="#FFE2A0"/>`; };
     put(1.8, Y - 1.4, strawBed(1.8, Y - 1.5, 1.0) + cub(1.8, Y - 1.5));   // zweites Nest vorn: Platz für ein weiteres Junges
     if (BEAR === 'A') {   // Felsdach aus der Wand, darunter das Strohnest; Felsbank an der Wand
       back += box(0, Y0, 0.6, DY, ZB, 26, RK.top, RK.l, RK.r);
-      put(1.0, Y0 + 0.3, box(0, Y0 + 0.4, 2.3, 4.0, 92, 24, RK.top, RK.l, RK.r)
-        + poly([P(2.3, Y0 + 0.4, 92), P(2.3, Y0 + 4.4, 92), P(2.3, Y0 + 3.6, 80), P(2.3, Y0 + 2.4, 86), P(2.3, Y0 + 1.2, 78)], RK.r));
+      bearRoom.push([1.9, Y0 + 4.5, box(0, Y0 + 0.9, 1.9, 3.6, 54, 16, RK.top, RK.l, RK.r)
+        + poly([P(1.9, Y0 + 0.9, 54), P(1.9, Y0 + 4.5, 54), P(1.9, Y0 + 3.8, 47), P(1.9, Y0 + 2.7, 51), P(1.9, Y0 + 1.6, 46)], RK.r), [0, Y0 + 0.9, 1.9, Y0 + 4.5]]);   // niedriges Felsdach, weg von der Tür
       put(1.7, Y0 + 2.4, strawBed(1.7, Y0 + 2.3, 1.15) + cub(1.75, Y0 + 2.3, true));
-      put(3.4, Y0 + 1.0, lamp(3.0, Y0 + 1.3, 96));
+      put(2.1, Y0 + 4.4, lamp(1.85, Y0 + 4.2, 34, 18));   // Lampe hängt unter dem Felsdach
     } else if (BEAR === 'B') {   // hohler Stamm an der Wand, Öffnung nach vorn; Stroh daneben; Wärmelampe auf Ständer
       const [x0, y0] = P(1.1, Y0 + 0.5, ZB), [x1, y1] = P(1.1, Y0 + 4.4, ZB), r = 26;
       put(1.1, Y0 + 4.4, `<path d="M${x0} ${y0 - 2 * r} L${x1} ${y1 - 2 * r} L${x1} ${y1} L${x0} ${y0} Z" fill="#7A5638"/>`
@@ -1751,7 +1753,7 @@ const alkhalle = (draw = true, PIKA = true, BEAR = null) => {   // BEAR: Entwurf
   const HX = 2.8, HY = R + 1.1, HX2 = 4.9;   // vor dem Sockel, das Fenster bleibt frei; rechts die Tafel der Labradorenten
   holo(I, HX, HY, 'auk'); holo(I, HX2, HY, 'duck');
   if (PIKA) holo(I, XA + 2.7, HY + 0.2, 'pika');
-  if (BEAR) { holo(I, BW + 1.1, Y0 + 3.4, 'bearcub', 'y'); for (const [tx, ty, g, f] of bearGlass) I.putAbs(tx, ty, g, box2(...f)); }
+  if (BEAR) { holo(I, BW + 1.1, Y0 + 3.4, 'bearcub', 'y'); for (const [tx, ty, g, f] of [...bearGlass, ...bearRoom]) I.putAbs(tx, ty, g, box2(...f)); }
   I.putAbs(11.6, R + 2.6, box(9.4, R + 2.0, 2.2, 0.6, 0, 12, C.steelL, C.steel, C.steelD) + box(9.5, R + 2.1, 2.0, 0.4, 12, 4, '#57B3AE', C.teal, C.tealD), box2(9.4, R + 2.0, 11.6, R + 2.6));
   { const hz = (v) => Z * (1 - (v - R) / SD) + 30; let h = '';
     for (const v of [R + 0.15, R + SD / 2, R + SD]) h += line(P(ST[1] + 0.05, v, Math.max(0, hz(v) - 30)), P(ST[1] + 0.05, v, hz(v)), C.steelL, 2.4);
