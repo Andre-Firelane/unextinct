@@ -28,6 +28,7 @@ import { Aquarium, tankShown } from '../aquarium.js';
 import { openBook } from '../ui/book.js';
 import { AukHall, hallCall } from '../aukHall.js';
 import { NurseryRoom } from '../nurseryRoom.js';
+import { exp } from '../expedition.js';
 import { nurseryOpen, unlockNursery, nurseryReturn, NURSERY_PRICE, isEgg } from '../nursery.js';
 import { confirmBox } from '../ui/confirm.js';
 
@@ -54,10 +55,13 @@ const SPX = {
   auk: { v: 18, extra: 'call' },           // Riesenalk, in der Alk-Halle (src/aukHall.js)
   duck: { v: 16, extra: 'call' },          // Labradorente, auch in der Alk-Halle
   pika: { v: 20, extra: 'eat' },           // Riesenpfeifhase, ebenerdig rechts in der Alk-Halle (Geröll, Baue, Heuhaufen)
+  // Riesenkänguru, Outback: hüpft in Sätzen (hop: Sätze/s, Weite, Luftphase wie stil-tests/kangaroo.cjs AIR), bewegt sich nur in der Luft;
+  // im Gehege trinkt es statt Zweige herunterzuziehen (Andre 18. Dezember 2026)
+  kangaroo: { v: 22, extra: 'drink', hop: { rate: 1.3, len: 44, air: [0.2, 0.9] } },
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
   parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
-  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], bearcub: ['sleep', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], teratorn: ['eat', 'call', 'spreadUp', 'alarm', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'] };   // joy, hide, run …: Freude und Spielen
+  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], bearcub: ['sleep', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], teratorn: ['eat', 'call', 'spreadUp', 'alarm', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'], kangaroo: ['drink', 'sleep', 'joy'] };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
@@ -334,10 +338,13 @@ export class RefugeScene extends Phaser.Scene {
     const reports = this.arrive ? beginStay() : [];
     // Aufzuchtstation (plan.md 7.0c): bei der Rückkehr bekommt ein Tier Nachwuchs, wenn ein Platz frei ist
     if (this.arrive) {
-      const { young, ready, remind } = nurseryReturn();
+      // Junge von den Lichtungen (src/young.js): das aus dem Beutel zuerst, dann das hinter der Mutter
+      const wild = [exp.pouch && { ...exp.pouch, imprint: true }, exp.trail && { ...exp.trail }].filter(Boolean);
+      exp.pouch = null; exp.trail = null;
+      const { young, ready, remind, free } = nurseryReturn(wild);
       const egg = ready.find((y) => y.stage === 0 && isEgg(y)), born = ready.find((y) => y.stage === 0 && !isEgg(y)), grew = ready.find((y) => y.stage > 0);
       const sp = young && t(`name_${young.sp}`);
-      NEWS.text = egg ? t('newsHatch') : born ? t('newsAwake') : grew ? t('newsGrew', grew.name || t(`name_${grew.sp}`))
+      NEWS.text = young && young.wild ? t('newsWild') : free ? t('newsFree') : egg ? t('newsHatch') : born ? t('newsAwake') : grew ? t('newsGrew', grew.name || t(`name_${grew.sp}`))
         : young ? t(isEgg(young) ? 'newsEgg' : 'newsYoung', sp) : remind ? t('newsWaiting') : null;
       NEWS.at = Date.now();
     }
@@ -352,7 +359,7 @@ export class RefugeScene extends Phaser.Scene {
   soundsHere() {
     // Schneegehege: Rauschen der Schneekanonen statt Vögel; Aquarium: leises Riff-Rauschen wie unter Wasser (Töne aus dem Zoo-Spiel)
     const birds = { valley: 0.8, ledge: 0.4 }[this.secId], cannon = this.secId === 'snow' ? 1 : 0, reef = this.sec?.tank ? 0.8 : 0;
-    return { ground: { ledge: 'stone', valley: 'wood', snow: 'wood', predators: 'wood' }[this.secId] || 'hall', amb: birds ? 'amb_birds' : cannon ? 'amb_cannon' : reef ? 'amb_reef' : null, ambVol: birds || cannon || reef,
+    return { ground: { ledge: 'stone', valley: 'wood', snow: 'wood', predators: 'wood', outback: 'stone' }[this.secId] || 'hall', amb: birds ? 'amb_birds' : cannon ? 'amb_cannon' : reef ? 'amb_reef' : null, ambVol: birds || cannon || reef,
       hum: this.secId === 'ledge' ? 0.35 : 0, humFade: false };   // Schiffsbrummen: an Bord (ArkScene) und hier am Arche-Anleger
   }
   // was nach dem Betreten zuerst passiert
@@ -601,6 +608,8 @@ export class RefugeScene extends Phaser.Scene {
   // Futterstelle im Gehege: vom Tor ein paar Schritte hinein, wo Hilde stehen kann (nicht im Wasser)
   feedPoint(penId) {
     const pen = this.sec.pens.find((q) => q.id === penId), G = (this.sec.gates || []).find((q) => q.pen === penId);
+    // Gehege ohne Tor (Outback: der Weg führt mitten hindurch): feste Futterstelle pen.feed [tx, ty, Blickrichtung]
+    if (pen && !G && pen.feed) { const [tx, ty, face] = pen.feed, w = toW(tx, ty); return { tx, ty, x: w.x, y: w.y, pen, face }; }
     if (!pen || !G) return null;
     const u = (G.u0 + G.u1) / 2, at = (d) => (G.plane === 'y' ? [u, G.at - d] : [G.at - d, u]);
     // etwas weiter hinein (Andre 11.12.2026: am Tor gab es ein Knäuel): gut ein Drittel der Tiefe, höchstens 7 Felder
@@ -1056,6 +1065,15 @@ export class RefugeScene extends Phaser.Scene {
       const [cx, cy, rx, ry] = pen.water.e, r = Math.sqrt(Math.random()) * 0.75, an = Math.random() * 6.283;
       return toW(cx + Math.cos(an) * rx * r, cy + Math.sin(an) * ry * r);
     }
+    // Lieblingsplätze vorne (Outback, Andre: auch mit wenigen Tieren sichtbar): meist dorthin, zuerst die freien
+    if (pen.favs && Math.random() < 0.7) {
+      const free = pen.favs.filter(([x, y]) => !(this.animals || []).some((o) => o !== a && o.goal && Math.hypot(toT(o.goal.x, o.goal.y).tx - x, toT(o.goal.x, o.goal.y).ty - y) < 1.2));
+      const L = free.length ? free : pen.favs;
+      for (let k = 0; k < 8; k++) {
+        const [x, y] = L[Math.floor(Math.random() * L.length)], p = toW(x + rand(-0.6, 0.6), y + rand(-0.6, 0.6));
+        if (inPoly(pen.poly, toT(p.x, p.y).tx, toT(p.x, p.y).ty) && this.okFor(a, p.x, p.y)) return p;
+      }
+    }
     for (let k = 0; k < 40; k++) {
       const p = toW(rand(x0, x1), rand(y0, y1));
       if (this.okFor(a, p.x, p.y)) return p;
@@ -1120,7 +1138,7 @@ export class RefugeScene extends Phaser.Scene {
     if (a.mode === 'idle') {
       a.t -= dt; a.frame += dt * FPS;
       // wartet aufgeregt am Glas auf das Futter: hüpft auf der Stelle
-      if (a.excited && !this.inWater(a)) { a.hopT = (a.hopT || Math.random() * 3) + dt; a.hop = -Math.abs(Math.sin(a.hopT * 7)) * (a.S.fly ? 2 : 3); }
+      if (a.excited && !this.inWater(a) && !a.S.hop) { a.hopT = (a.hopT || Math.random() * 3) + dt; a.hop = -Math.abs(Math.sin(a.hopT * 7)) * (a.S.fly ? 2 : 3); }
       if (a.t > 0) return;
       if (a.need && !a.excited) { a.t = 1.5; return; }   // wartet mit seinem Wunsch auf Ivy
       if (S.perch && !a.excited && !a.spread && Math.random() < 0.35) { const q = this.freePerch(a); if (q) { this.goPerch(a, q); return; } }
@@ -1136,8 +1154,13 @@ export class RefugeScene extends Phaser.Scene {
       return;
     }
     // laufen (Flusspferd im Wasser: schwimmen)
-    const dx = a.goal.x - a.x, dy = a.goal.y - a.y, l = Math.hypot(dx, dy), v = Math.min(l, S.v * (a.hurry || 1) * dt);
-    const nx = a.x + dx / l * v, ny = a.y + dy / l * v;
+    const dx = a.goal.x - a.x, dy = a.goal.y - a.y, l = Math.hypot(dx, dy);
+    let v = Math.min(l, S.v * (a.hurry || 1) * dt);
+    if (S.hop) {   // Känguru: Bild nach der Zeit, vorwärts nur in der Luft (sonst Zeitlupe)
+      const H = S.hop, k = a.hurry || 1; a.walkAcc += 12 * H.rate * k * dt;
+      const ph = (a.walkAcc / 12) % 1; v = ph > H.air[0] && ph < H.air[1] ? Math.min(l, H.len * H.rate * k / (H.air[1] - H.air[0]) * dt) : 0;
+    }
+    const nx = l ? a.x + dx / l * v : a.x, ny = l ? a.y + dy / l * v : a.y;
     if (l < 1 && a.route && a.route.length) { a.goal = a.route.shift(); return; }   // nächster Wegpunkt
     if (!this.okFor(a, nx, ny) && a.route && a.route.length && (a.skip = (a.skip || 0) + 1) < 40) {
       // Wegpunkt knapp an einer Pflanze: am Rand entlang zum nächsten
@@ -1164,7 +1187,7 @@ export class RefugeScene extends Phaser.Scene {
     const water = a.sp === 'hippo' && this.inWater(a);
     a.anim = water ? 'swim' : a.back ? 'walkBack' : 'walk';
     const tr = (this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40;
-    a.walkAcc += v / (tr * CS / 12);
+    if (!S.hop) a.walkAcc += v / (tr * CS / 12);
     a.frame = water ? a.frame + dt * FPS : a.walkAcc;
   }
 
@@ -1486,9 +1509,15 @@ export class RefugeScene extends Phaser.Scene {
       a.back = dy < -0.01 * d; a.mirror = a.back ? dx < 0 : dx > 0;
       const water = a.sp === 'hippo' && this.inWater(a);
       a.anim = water ? 'swim' : a.carry ? 'carry' : `${run ? 'run' : 'walk'}${a.back ? 'Back' : ''}`;
-      if (water) a.frame += 0.5; else { a.walkAcc += dist(last, a) / (tr * CS / 12); a.frame = a.walkAcc; }
+      if (water) a.frame += 0.5; else { a.walkAcc += this.gait(a, dist(last, a), tr); a.frame = a.walkAcc; }
       last = { x: a.x, y: a.y };
     }, onComplete: r }));
+  }
+  // Bilder für ein Wegstück der Länge moved: nach der Strecke (TRAVEL); Tiere, die in Sätzen hüpfen (SPX.hop, Känguru), nach der
+  // Zeit, mindestens im Satz-Takt (sonst Zeitlupe, Andre 18. Dezember 2026)
+  gait(a, moved, tr = (this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40) {
+    const byWay = moved / (tr * CS / 12), H = SPX[a.sp] && SPX[a.sp].hop;
+    return H ? Math.max(byWay, 12 * H.rate * this.game.loop.delta / 1000) : byWay;
   }
   // ein freier Punkt im Gehege des Tiers, etwa r vom Mittelpunkt c entfernt
   spotNear(a, c, r0, r1, pref = null) {
@@ -1705,6 +1734,14 @@ export class RefugeScene extends Phaser.Scene {
       voiceFx(echo, 'parrot', { at: { scene: this, p: a } });
       await this.loopAnim(a, 'chatter', 1300);
       await this.loopAnim(a, 'call', 700);
+    } else if (sp === 'kangaroo') {
+      // Ivy winkt, das Känguru hüpft heran und freut sich (Vorschlag; Andre: im Gehege kein Zweig-Herunterziehen)
+      g.anim = 'reach'; g.frame = 0;
+      const p = { x: g.x + (a.x > g.x ? 30 : -30), y: g.y + 2 };
+      if (this.okFor(a, p.x, p.y)) await this.walkTo(a, p, 40);
+      a.mirror = g.x > a.x;
+      g.anim = 'idle'; g.frame = 0;
+      await this.loopAnim(a, 'joy', 1800);
     }
   }
   // Klopfen am Panzer: zwei kleine Striche
@@ -1791,7 +1828,7 @@ export class RefugeScene extends Phaser.Scene {
     a.back = dy < -0.01 * l ? true : dy > 0.01 * l ? false : a.back;
     a.mirror = a.back ? dx < 0 : dx > 0;
     a.anim = a.carry ? 'carry' : a.back ? 'walkBack' : 'walk';
-    a.walkAcc += v / (((this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40) * CS / 12); a.frame = a.walkAcc;
+    a.walkAcc += this.gait(a, v); a.frame = a.walkAcc;
     return true;
   }
   // Alk-Halle: die Kältemaschine an der Rückwand pustet in Schüben kalten Nebel nach vorn unten (Schwaden werden größer
@@ -2165,7 +2202,7 @@ export class RefugeScene extends Phaser.Scene {
         a.back = dy < -0.01 * l ? true : dy > 0.01 * l ? false : a.back;
         a.mirror = a.back ? dx < 0 : dx > 0;
         a.anim = a.back ? 'walkBack' : 'walk';
-        a.walkAcc += v / (((this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40) * CS / 12); a.frame = a.walkAcc;
+        a.walkAcc += this.gait(a, v); a.frame = a.walkAcc;
         return;
       }
     }
@@ -2261,9 +2298,8 @@ export class RefugeScene extends Phaser.Scene {
         if (f.S.fly || f.S.roost) { f.anim = f.back ? 'flyBack' : 'fly'; f.frame += dt * FPS * 1.4; f.hover = f.S.roost ? -30 : -22; }
         else {
           f.anim = f.back ? 'walkBack' : 'walk';
-          const tr = (this.art.figs[f.sp] && this.art.figs[f.sp].TRAVEL) || 40;
-          f.walkAcc += v / (tr * CS / 12); f.frame = f.walkAcc;
-          f.hop = -Math.abs(Math.sin(this.time.now / 70 + f.id)) * 4;   // hüpfend
+          f.walkAcc += this.gait(f, v); f.frame = f.walkAcc;
+          f.hop = SPX[f.sp] && SPX[f.sp].hop ? 0 : -Math.abs(Math.sin(this.time.now / 70 + f.id)) * 4;   // hüpfend (das Känguru springt selbst)
         }
       } else {
         f.frame += dt * FPS;

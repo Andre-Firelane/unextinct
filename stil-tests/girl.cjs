@@ -112,6 +112,33 @@ function shoeLayer(draw, id) {
   return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-200" y="-200" width="400" height="400">${mask}</mask><g mask="url(#${id})">${fig}</g>`;
 }
 
+// Beutel (Arten-Bonus des Kängurus, plan.md „Arten-Bonus Beutel“, Aussehen D aus beutel-entwuerfe.cjs): Plüschbeutel vorn am Bauch.
+// Er liegt als zwei eigene Ebenen über der Figur (Bögen girlp-back-* und girlp-front-*, tools/build-art.cjs), dazwischen zeichnet
+// das Spiel das Junge. POUCH.part: null (kein Beutel), 'back' (Öffnung innen und Riemen) oder 'front' (der Beutel selbst);
+// POUCH.mask: Beutel weiß für die Maske. POUCH.at: Fußpunkt des Jungen im zuletzt gezeichneten Bild, POUCH.roll: Neigung des Körpers.
+const POUCH = { part: null, mask: false, at: null, roll: 0 };
+const POUCH_C = { rim: '#8A5A36', strap: '#8A5A36', fur: '#D9A46A', edge: '#F1D9B0', shade: '#C08A52' };
+function pouchSvg(o) {
+  POUCH.at = bodyPt([1.2, -41.5], o); POUCH.roll = o.roll || 0;
+  if (!POUCH.part) return '';
+  const c = (k) => (POUCH.mask ? 'white' : POUCH_C[k]);
+  if (POUCH.part === 'back') return `<path d="M-8.5 -63.5 L-6.5 -64 L-8.6 -46.6 L-10.2 -47 Z M5.5 -64.5 L7.5 -64.3 L11.4 -46.6 L9.8 -46.2 Z" fill="${c('strap')}"/>` +
+    `<ellipse cx="1" cy="-48" rx="9.6" ry="3" fill="${c('rim')}"/>`;
+  return `<path d="M-10 -48 Q1 -43.5 12 -48 Q13 -39 9 -34.5 Q2 -30.5 -5 -33.5 Q-11 -37 -10 -48 Z" fill="${c('fur')}"/>` +
+    `<path d="M-10 -48 Q1 -43.5 12 -48 Q11.8 -46 11.2 -45 Q1 -41 -9.6 -45.2 Z" fill="${c('edge')}"/>` +
+    `<path d="M6 -42 Q12 -42 11.5 -38 Q10 -33.5 5 -32.6 Q8 -37 6 -42 Z" fill="${c('shade')}"/>` +
+    `<path d="M-6 -41 l1 1.4 M-2 -38 l1 1.4 M3 -40 l1 1.4 M-4 -35.5 l1 1.2" stroke="${c('shade')}" stroke-width="0.7" stroke-linecap="round"/>`;
+}
+// Ebene eines Bildes: die Figur mit diesem Teil des Beutels, maskiert auf die sichtbaren Beutelteile (wie shoeLayer)
+function pouchLayer(draw, part, id) {
+  POUCH.part = part; POUCH.mask = true;
+  const mask = draw().replace(/#[0-9A-Fa-f]{3,8}(?=")/g, '#000');
+  POUCH.mask = false;
+  const fig = draw();
+  POUCH.part = null;
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-200" y="-200" width="400" height="400">${mask}</mask><g mask="url(#${id})">${fig}</g>`;
+}
+
 // Position der vorderen Hand im zuletzt gezeichneten Bild (für Werkzeuge in der Hand, siehe tools/build-art.cjs).
 // null = die Hand ist nicht frei (beim Aufnehmen am Ohr).
 const HAND = { near: null, shoulder: null };
@@ -270,7 +297,7 @@ function pose(o) {
     <path d="M-9.5 -49 L-3 -49 L-3 -43 L-9.5 -43 Z" fill="${C.ochreD}"/>
     <path d="M4.5 -49 L10 -49 L10 -43 L4.5 -43 Z" fill="#B07F2A"/>
     <path d="M-9 -63.5 L-6 -63.8 L-5 -46 L-8 -46 Z" fill="${C.coralD}"/>`}
-    ${o.rod && !o.rodFront ? rod(o.rod) : ''}${o.ear ? '' : o.grip && o.grip.near ? armTo([-12.8, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? 1) : arm(o.armNear, [-12.8, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin)}${(HAND.near = o.ear || o.grip ? null : bodyPt(arm.last, o)) ? '' : ''}${o.rod && o.rodFront ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
+    ${pouchSvg(o)}${o.rod && !o.rodFront ? rod(o.rod) : ''}${o.ear ? '' : o.grip && o.grip.near ? armTo([-12.8, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? 1) : arm(o.armNear, [-12.8, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin)}${(HAND.near = o.ear || o.grip ? null : bodyPt(arm.last, o)) ? '' : ''}${o.rod && o.rodFront ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
     <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>${W ? winterScarf(W) : SUMMER.look ? summerNeck(SUMMER.look) : ''}
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <g transform="rotate(${f(o.tail)} -11 -90)"${W && W.hat === 'hood' ? ' display="none"' : ''}>
@@ -572,7 +599,7 @@ const fishReel = (p) => fishReelAt(false, p), fishReelBack = (p) => fishReelAt(t
 const FISH_CELL = { CW: 150, CH: 150, FX: 75, FY: 135 };
 
 const WINTER_PICK = 'B2';          // gewählt (Andre, 9. Dezember 2026): Polar-Orange mit Kapuze, ohne Brille und Schal
-module.exports = { trowel, SUMMER, SUMMER_LOOKS, SUMMER_PICK, WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
+module.exports = { POUCH, pouchLayer, trowel, SUMMER, SUMMER_LOOKS, SUMMER_PICK, WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
   fishWait, fishWaitBack, fishCast, fishCastBack, fishBite, fishBiteBack, fishReel, fishReelBack,
   CELL: { CW: 90, CH: 120, FX: 50, FY: 110 }, CELLS: { dig: { CW: 110, CH: 120, FX: 50, FY: 110 },
     fishWait: FISH_CELL, fishWaitBack: FISH_CELL, fishCast: FISH_CELL, fishCastBack: FISH_CELL, fishBite: FISH_CELL, fishBiteBack: FISH_CELL, fishReel: FISH_CELL, fishReelBack: FISH_CELL } };

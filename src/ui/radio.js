@@ -110,8 +110,12 @@ function pump() {
   show(m.lines, () => { cur = null; m.done?.(); pump(); });
 }
 
+// ?noradio: Funksprüche gar nicht zeigen (Test-Bilder, tools/screenshot.cjs setzt es von selbst); done() läuft trotzdem, Abläufe gehen weiter
+const MUTE = new URLSearchParams(location.search).has('noradio');
+
 // Meldung anhängen; done() läuft, wenn das Fenster wieder weg ist. valid() wird geprüft, wenn sie an der Reihe ist.
 export function radio(lines, done, valid) {
+  if (MUTE) { if (done) setTimeout(done, 0); return; }
   // dieselbe Meldung nicht doppelt (läuft gerade oder wartet schon)
   const same = (m) => m && m.lines.join('|') === lines.join('|');
   if (same(cur) || queue.some(same)) return;

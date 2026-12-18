@@ -12,7 +12,9 @@ import { trackTextures, sheetRes, sliceSheet, fitRes } from '../texMem.js';
 const CS = 0.8, FPS = 25;
 const TROPIC = new Set(['lemur', 'parrot', 'flyingfox', 'skink']), WATER = new Set(['hippo']);
 const FLY = new Set(['parrot', 'flyingfox']);
-const SPEED = { dodo: 22, tortoise: 9, skink: 12, rail: 26, lemur: 22, hippo: 15, elephantbird: 20, ebchick: 24, mammoth: 14, rhino: 16, auk: 18, duck: 16, deer: 18, smilodon: 22, teratorn: 16 };
+const SPEED = { dodo: 22, tortoise: 9, skink: 12, rail: 26, lemur: 22, hippo: 15, elephantbird: 20, ebchick: 24, mammoth: 14, rhino: 16, auk: 18, duck: 16, deer: 18, smilodon: 22, teratorn: 16, kangaroo: 30 };
+// Känguru: hüpft in Sätzen (Sätze/s, Weite, Luftphase wie RefugeScene SPX.kangaroo.hop), bewegt sich nur in der Luft
+const HOP = { kangaroo: { rate: 1.3, len: 44, air: [0.2, 0.9] } };
 const PER_SPECIES = 3, MAX_RESIDENTS = 20;
 const T_IN = 0.35, T_SHOW = 4.4, T_OUT = 0.4;   // Andre: 2 s länger stehen lassen (11. Dezember 2026)
 const P = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
@@ -113,11 +115,14 @@ export class ValleyScene extends Phaser.Scene {
   step(f, gx, gy, v, dt) {
     const dx = gx - f.x, dy = gy - f.y, l = Math.hypot(dx, dy);
     if (l < 1) return true;
-    const s = Math.min(l, v * dt);
+    const H = HOP[f.sp];
+    let s = Math.min(l, v * dt);
+    if (H) { f.walkAcc += 12 * H.rate * dt; const ph = (f.walkAcc / 12) % 1; s = ph > H.air[0] && ph < H.air[1] ? Math.min(l, H.len * H.rate / (H.air[1] - H.air[0]) * dt) : 0; }
     f.x += dx / l * s; f.y += dy / l * s;
     if (Math.abs(dx) > 0.5) f.mirror = dx > 0;
     const tr = (this.art.figs[f.sp] && this.art.figs[f.sp].TRAVEL) || 40;
-    f.walkAcc += s / (tr * CS / 12); f.frame = f.walkAcc;
+    if (!H) f.walkAcc += s / (tr * CS / 12);
+    f.frame = f.walkAcc;
     return false;
   }
   leave() {

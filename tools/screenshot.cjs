@@ -31,7 +31,7 @@ function loadPlaywright() {
 }
 
 const args = process.argv.slice(2);
-const opt = { map: null, size: 'pc', wait: 800, out: null, port: 5186, steps: [], shots: 1, every: 1000, until: null, lang: 'en' };
+const opt = { radio: false, map: null, size: 'pc', wait: 800, out: null, port: 5186, steps: [], shots: 1, every: 1000, until: null, lang: 'en' };
 for (let i = 0; i < args.length; i++) {
   const a = args[i], v = args[i + 1];
   if (a === '--size') { opt.size = v; i++; }
@@ -46,6 +46,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--map') { opt.map = v; i++; }
   else if (a === '--weather') { opt.weather = v; i++; }
   else if (a === '--params') { opt.params = v; i++; }   // weitere URL-Parameter, z. B. variant=E1
+  else if (a === '--radio') opt.radio = true;            // Funksprüche zeigen (sonst ?noradio: sie verdecken das Bild)
 }
 const SIZES = { pc: [1280, 720, false], phone: [844, 390, true], tablet: [1280, 800, true] };
 const [W, H, touch] = SIZES[opt.size] || [...opt.size.split('x').map(Number), false];
@@ -68,7 +69,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   page.on('console', (m) => { if (m.type() === 'error' || m.text().startsWith('[shot]')) console.log('[console]', m.text()); });
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
   try {
-    await page.goto(`http://localhost:${opt.port}/?lang=${opt.lang}&direct${opt.map ? `&map=${opt.map}` : ''}${opt.weather ? `&weather=${opt.weather}` : ''}${opt.params ? `&${opt.params}` : ''}`);
+    await page.goto(`http://localhost:${opt.port}/?lang=${opt.lang}&direct${opt.map ? `&map=${opt.map}` : ''}${opt.weather ? `&weather=${opt.weather}` : ''}${opt.params ? `&${opt.params}` : ''}${opt.radio ? '' : '&noradio'}`);
     // auch Zeitsprung und Übergänge (?jump, ?transit) zählen als bereit
     await page.waitForFunction(() => (window.__state && window.__state.phase === 'play') || document.querySelector('.route') || document.querySelector('.biomes') ||
       (window.__game && (window.__game.scene.isActive('transit') || window.__game.scene.isActive('jump'))), null, { timeout: 30000 });

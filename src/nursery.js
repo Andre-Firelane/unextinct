@@ -101,15 +101,27 @@ export function fixSlots() {
 // bekommt ein behaltenes Tier ein Junges (höchstens eins). Gibt { young, ready } zurück: das neue Junge (oder null) und die,
 // die gerade so weit geworden sind (für Hildes Satz). remind: sonst ist nichts passiert, aber Junge warten auf Ivy (Pflege
 // oder ins Gehege); Hilde erinnert daran nur jede zweite solche Rückkehr (Andre, 13. Dezember 2026, statt Fläschchen-Blase).
-export function nurseryReturn() {
+// wild: Junge von den Lichtungen [{ sp, variant, imprint }] (src/young.js; das aus dem Beutel zuerst). Höchstens ein Junges je
+// Rückkehr zieht ein, egal woher; bringt Ivy eins mit, gibt es dafür keinen Nachwuchs aus den Gehegen. Ist kein Platz frei (oder die
+// Station zu), zieht es ins Tal (free: so viele) und zählt dort als „im Tal geboren“.
+export function nurseryReturn(wild = []) {
   const n = N(), ready = [];
   for (const y of n.young) if (careFull(y) && !y.ready && y.stage < STAGE_BIG) { y.ready = true; ready.push(y); }
-  const y = addYoung();
+  let y = null, free = 0;
+  for (const w of wild) {
+    if (!y && n.open && n.young.length < nurseryPlaces()) {
+      // gleich als Baby (Ei bzw. Neugeboren übersprungen); Seltenheit nach der Variante der Mutter (S… selten, E… episch)
+      y = { id: coll.next++, sp: w.sp, variant: w.variant || null, tier: !w.variant ? 'normal' : w.variant[0] === 'E' ? 'epic' : 'rare', stage: 1, done: [], wild: true, ...(w.imprint ? { imprint: true } : {}) };
+      placeYoung(y);
+      n.young.push(y);
+    } else { coll.bornFree = coll.bornFree || {}; coll.bornFree[w.sp] = (coll.bornFree[w.sp] || 0) + 1; free++; }
+  }
+  if (!wild.length) y = addYoung();
   let remind = false;
   if (y || ready.length) n.quiet = 0;
   else if (n.young.some((q) => q.stage >= STAGE_BIG || !careFull(q))) { n.quiet = (n.quiet || 0) + 1; if (n.quiet >= 2) { remind = true; n.quiet = 0; } }
   saveNow();
-  return { young: y, ready, remind };
+  return { young: y, ready, remind, free };
 }
 // eine Pflege bezahlen; true: alle 3 dieser Stufe gemacht (das Junge wächst, grow aufrufen)
 export function payCare(y, i) {
@@ -132,7 +144,8 @@ export function nameYoung(y, name) { y.name = String(name || '').replace(/\s+/g,
 export function moveToPen(y) {
   const n = N();
   n.young = n.young.filter((q) => q !== y);
-  const a = { id: y.id, sp: y.sp, variant: y.variant, tier: y.tier, traits: rollTraits(y.tier), at: Date.now(), raised: true, bond: FRIEND_STEPS[0] };
+  // Freundschaft startet bei Stufe 2 (auf Ivy geprägt); ein Junges, das hinter der Mutter von der Lichtung kam, bei 0
+  const a = { id: y.id, sp: y.sp, variant: y.variant, tier: y.tier, traits: rollTraits(y.tier), at: Date.now(), raised: true, bond: y.wild && !y.imprint ? 0 : FRIEND_STEPS[0] };
   if (y.name) a.name = y.name;
   coll.animals.push(a);
   coll.needLeft.push(a.id);

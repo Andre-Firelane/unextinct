@@ -65,13 +65,15 @@ export const exp = {
   clues: CLUES_START,                    // gefundene Hinweise auf den Endling (plan.md 4.8, src/clue.js), 0–3
   toldEndCard: false,                    // Prof. Noah hat die Endling-Karte an der Reling angesagt
   fish: [],                              // Fänge dieses Durchlaufs { id, cm, kept } (src/fishing.js)
+  pouch: null,                           // Junges in Ivys Beutel { sp, variant, base } (Arten-Bonus Beutel, src/young.js)
+  trail: null,                           // Junges, das hinter seiner Mutter mitkommt (ab der Aufzuchtstation, src/young.js)
 };
 // Bernstein im Rucksack (plan.md 3b.1b) ist der Vorrat der Zuflucht: der ganze Vorrat reist immer mit (Andre, 7. Dezember 2026),
 // am Zeitkern der Arche wirft man ein, was man braucht. Gespeichert wird sofort (nichts geht verloren, wenn die Seite zugeht).
 Object.defineProperty(exp, 'amber', { get: () => coll.amber, set: (v) => setAmber(v), enumerable: true });
 
 export function resetRun() {
-  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, swapStep: -1, clues: CLUES_START, toldEndCard: false, fish: [], ended: false });
+  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, swapStep: -1, clues: CLUES_START, toldEndCard: false, fish: [], ended: false, pouch: null, trail: null });
   Object.assign(run, { boni: { ...TEST_BONI }, rerolls: REROLLS, drops: 0, sparkN: 0 });
 }
 

@@ -20,9 +20,13 @@ Eigenes Projekt, nie mit My Little Zoo oder My Little Fairy House mischen. Plan 
 
 ## Testen: Bilder direkt aus dem Spiel
 ```
-node tools/screenshot.cjs [--map tutorial] [--size pc|phone|tablet|1024x768] [--key d:800] [--key click@190,150] [--eval "js"] [--key shot:name.png] [--wait 1500] [--params variant=E1] [--out datei.png]
+node tools/screenshot.cjs [--map tutorial] [--size pc|phone|tablet|1024x768] [--key d:800] [--key click@190,150] [--eval "js"] [--key shot:name.png] [--wait 1500] [--params variant=E1] [--radio] [--out datei.png]
 ```
 - Wartet, bis der Aufzug unten ist oder die Kartenwahl da ist (ohne `--map`: Durchlauf, mit `--key 1` die erste Karte wählen). Test-Port 5186; startet selbst einen Server, wenn keiner läuft. Bilder in `tools/shots/` (nicht im Git).
 - Im Bash-Tool mit `dangerouslyDisableSandbox: true` aufrufen. Immer nur ein Lauf gleichzeitig.
+- Funksprüche sind dabei ausgeblendet (`?noradio`, sie verdeckten die Bilder); `--radio` zeigt sie wieder.
 - `--eval` läuft im Spiel (`__state` = Lichtungs-Szene, in der Zuflucht die Zuflucht-Szene: `__state.setTarget({x,y})` läuft hin, `__state.secId`, `phase` ist während des Ladens `load`); gibt es ein Promise zurück, wird gewartet. Ganzer Durchlauf zum Beispiel:
   `--eval "window.W=(c)=>new Promise(r=>{const i=setInterval(()=>{if(c()){clearInterval(i);r()}},50)})" --eval "__state.target={x:-100,y:318}" --eval "W(()=>__state.followers.length===1)" --key shot:eins.png`
+
+## Neues Tier
+Jede neue Art nach `checkliste-neues-tier.md` abarbeiten.

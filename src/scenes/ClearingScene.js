@@ -40,6 +40,7 @@ import { Pikas } from '../pika.js';
 import { Roos } from '../kangaroo.js';
 import { Dingos } from '../dingo.js';
 import { Teratorns } from '../teratorn.js';
+import { Young, rollYoung, youngSheets } from '../young.js';
 import { Smilodons } from '../smilodon.js';
 import { Cargo, BIG } from '../cargo.js';
 import { openSupply, BoniBar } from '../ui/supplyPanel.js';
@@ -195,6 +196,7 @@ SPECIES.kangaroo = { near: 90, touch: 40, tapR: 36, tapH: 60, size: 92, follow: 
   head: { front: [-26, -104], back: [26, -104] }, arcs: [40, -100], note: [-10, -130], ring: [-10, -130],
   arcsKey: 'fx-arcsDuck', noteKey: 'fx-noteDuck', ringKey: 'fx-progressDuck', stream: 0xB8643E };
 const ROO_TEST = new URLSearchParams(location.search).has('roo');
+const POUCH_KID = 0.5;   // das Junge im Beutel: halb so groß wie seine Figur (wie in stil-tests/beutel-entwuerfe.cjs)
 const ROO_ANIM = new URLSearchParams(location.search).get('roo');   // ?roo=alarm: das Test-Känguru zeigt im Stehen diese Bewegung
 // Hüpfen in der Schlange: ROO_JUMP Weltpixel je Satz, ROO_RATE Sätze pro Sekunde (93 px/s, etwas schneller als Ivy, also mit
 // Pausen dazwischen), in der Luft nur zwischen ROO_AIR (wie stil-tests/kangaroo.cjs AIR); ab ROO_START Abstand springt es los
@@ -394,6 +396,12 @@ export class ClearingScene extends Phaser.Scene {
       }
     }
     this.variantQueue = queue;
+    // Arten-Bonus Beutel (Känguru, src/young.js): höchstens ein kleines Tier hat ein Junges dabei; nicht auf der Übungsinsel und der
+    // Endling-Lichtung, und nicht mehr, wenn schon ein Junges im Beutel ist
+    this.youngRoll = this.mapId !== 'tutorial' && !cfg.endling ? rollYoung(rolls, (exp.boni && exp.boni.young) || 0) : null;
+    if (this.youngRoll) for (const k of youngSheets(this.youngRoll.sp, queue[this.youngRoll.sp], art.sheets)) kinds.add(k);
+    if (exp.pouch) for (const k of youngSheets(exp.pouch.sp, [exp.pouch.variant], art.sheets)) kinds.add(k);   // das Junge im Beutel
+    if ((this.youngRoll && this.youngRoll.mode === 'pouch') || exp.pouch) kinds.add('girlp');   // Beutel-Ebenen über Ivy
     for (const name of Object.keys(art.sheets)) {
       if (!kinds.has(name.split('-')[0]) || this.textures.exists(name)) continue;
       this.load.svg(name, `art/${name}.svg`, { scale: sheetRes(name, RES) });
@@ -577,6 +585,7 @@ export class ClearingScene extends Phaser.Scene {
     this.dingos = new Dingos(this, this.cfg.dingos || 0, { CS, FPS, speed: SPEED, travel: df.TRAVEL || 24, runTravel: df.RUN_TRAVEL || 41 });
     // Teratorns (src/teratorn.js): kreisen, landen am Futter; kleine Tiere fürchten sie, Nashörner jagen sie fort
     this.teratorns = new Teratorns(this, { CS, FPS, calmK });
+    this.young = this.youngRoll ? new Young(this, this.youngRoll, { CS, FPS }) : null;
     // Flecken hohen Grases: Kachelmitten je Fleck (für die Fluchtziele der Rotralle)
     this.patchTiles = new Map();
     if (isl.tall) for (let tx = 0; tx < this.N; tx++) for (let ty = 0; ty < this.N; ty++) {
@@ -756,6 +765,8 @@ export class ClearingScene extends Phaser.Scene {
       if (this.ducks) this.ducks.destroy();
       if (this.pikas) this.pikas.destroy();
       if (this.teratorns) this.teratorns.destroy();
+      if (this.young) { this.young.destroy(); this.young = null; }
+      if (this.pouchImgs) { for (const im of this.pouchImgs) im.destroy(); this.pouchImgs = null; }
       removeFishToast();
       this.edgeMarkers.destroy();
       for (const c of [...this.isl.chunks, ...(this.isl.fogChunks || [])]) this.textures.remove(c.key);
@@ -812,6 +823,40 @@ export class ClearingScene extends Phaser.Scene {
     img.setFlipX(!!mirror);
     const k = fitRes(img);                                  // große Tiere am Tablet kleiner geladen (texMem.js)
     img.flipOff = mirror ? (2 * m.FX - m.CW) * img.scaleX * this.RES * k : 0;
+  }
+  // Beutel (Arten-Bonus des Kängurus, src/young.js): zwei Ebenen über Ivy (Öffnung und Riemen, Beutel), dazwischen das Junge,
+  // das oben herausschaut. Nur von vorn; von hinten sieht man ihn nicht.
+  pouchAt(g, off) {
+    const m = this.S[`girlp-back-${g.anim}`];
+    if (!m || !m.belly) return null;
+    const i = ((Math.floor(g.frame) % m.N) + m.N) % m.N, b = m.belly[i];
+    return { x: g.x + (g.mirror ? -b[0] : b[0]) * CS, y: g.y + off(g) + b[1] * CS, roll: (g.mirror ? -1 : 1) * m.roll[i] };
+  }
+  // Ziel des Sprungs in den Beutel (Welt-Koordinaten, ohne Höhe des Aufzugs); von hinten: Ivys Mitte
+  pouchTarget() {
+    const g = this.girl, at = this.pouchAt(g, () => 0);
+    return at || { x: g.x, y: g.y - 40 * CS };
+  }
+  drawPouch(g, off) {
+    const P = exp.pouch, at = P && this.phase !== 'done' ? this.pouchAt(g, off) : null;
+    if (!this.pouchImgs) {
+      if (!at) return;
+      this.pouchImgs = [0, 1, 2].map(() => this.add.image(0, 0, `girlp-back-idle`, 0).setScale(CS / this.RES));
+    }
+    const [back, kid, front] = this.pouchImgs;
+    for (const im of this.pouchImgs) im.setVisible(!!at);
+    if (!at) return;
+    const d = this.depthOf(g);
+    this.show(back, `girlp-back-${g.anim}`, g.frame, g.mirror);
+    this.at(back, g.x, g.y + off(g)).setDepth(d + 0.002);
+    const kk = `${P.base}-babyIdle`;
+    if (this.S[kk]) {
+      this.show(kid, kk, this.time_ * FPS, g.mirror);
+      kid.setScale(CS / this.RES * POUCH_KID);
+      this.at(kid, at.x, at.y).setAngle(at.roll).setDepth(d + 0.003);
+    } else kid.setVisible(false);
+    this.show(front, `girlp-front-${g.anim}`, g.frame, g.mirror);
+    this.at(front, g.x, g.y + off(g)).setDepth(d + 0.004);
   }
   // Bild so setzen, dass sein Fußpunkt (auch gespiegelt) genau auf x/y liegt
   at(img, x, y) { return img.setPosition(x + (img.flipOff || 0), y); }
@@ -1790,6 +1835,7 @@ export class ClearingScene extends Phaser.Scene {
     }
     a.hideT = 0; a.seen = 1; a.lift = 0;
     const calf = a.calfOf && a.calfOf.state === 'wild' ? a.calfOf : null;
+    if (a.young && this.young) this.young.caught();   // Junges: hüpft in den Beutel (Känguru) oder läuft hinter der Mutter mit
     if (calf) { calf.joyT = 0; if (tellOnce('mammothCalf')) this.time.delayedCall(2600, () => radio(t('mammothCalf'))); }
     if (BIG.has(a.sp)) {
       // große Tiere: eigene Lastenplattform statt Schlange (plan.md 2), das Kalb fährt mit der Mutter
@@ -2118,6 +2164,7 @@ export class ClearingScene extends Phaser.Scene {
     this.pikas.update(dt);
     this.roos.update(dt);
     this.dingos.update(dt);
+    if (this.young) this.young.update(dt);
     this.teratorns.update(dt);
     this.cargo.update(dt);
     this.updateMonkeys(dt);
@@ -3925,6 +3972,8 @@ export class ClearingScene extends Phaser.Scene {
       this.at(this.shoes, g.x, g.y + off(g)).setDepth(this.depthOf(g) + 0.005).setTint(SOLE_TINT[this.solesState()]);
     }
 
+    this.drawPouch(g, off);
+
     // Robo-Papagei auf der Schulter oder in der Luft
     this.robo.draw(off(g), off);
 
@@ -3951,6 +4000,7 @@ export class ClearingScene extends Phaser.Scene {
       // beim Rausschauen steckt der Körper im Loch: Bild nach hinten schieben, damit der Kopf genau im Loch sitzt
       if (a.img.isCropped && a.sp === 'skink') a.img.x += (a.mirror ? -1 : 1) * 22 * a.img.scaleX * this.RES;
     }
+    if (this.young) this.young.draw(off);
     this.drawMonkeys();
     this.dingos.draw();
     this.drawBatShade();

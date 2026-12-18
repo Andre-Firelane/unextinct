@@ -146,7 +146,7 @@ async function start() {
             addAnimals(['dodo', 'dodo', 'tortoise', 'hippo', 'lemur', 'parrot', 'rail', 'mammoth', 'mammoth', 'rhino'].map((sp) => ({ sp })));
             coll.arrivals.length = 0;
           }
-          addAnimals([{ sp: 'dodo' }, { sp: 'lemur' }, { sp: valley === 'ice' ? 'mammoth' : 'tortoise' }]);
+          addAnimals([{ sp: 'dodo' }, { sp: 'lemur' }, { sp: valley === 'ice' ? 'mammoth' : valley === 'roo' ? 'kangaroo' : 'tortoise' }]);   // ?valley=roo: mit Känguru
           game.scene.start('refuge', { section: 'ledge', arrive: true });
         } else
         if (new URLSearchParams(location.search).has('hatch') && !room) game.scene.start('refuge', { section: 'ledge', arrive: true });

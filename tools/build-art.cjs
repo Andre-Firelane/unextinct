@@ -191,6 +191,15 @@ for (const [kind, N] of Object.entries(ANIMS.girl)) {
   const M = figs.girl, cell = (M.CELLS && M.CELLS[kind]) || M.CELL;
   sheet(`girl-shoes-${kind}`, N, cell, (p, i) => M.shoeLayer(() => M[kind](p), `sm-${kind}-${i}`));
 }
+// Beutel (Arten-Bonus des Kängurus, src/young.js): zwei Ebenen über der Forscherin, nur die Bilder von vorn (von hinten sieht man
+// ihn nicht); belly = Fußpunkt des Jungen je Bild, roll = Neigung. Gelten für alle Kleidungen (gleiche Form).
+for (const [kind, N] of Object.entries(ANIMS.girl)) {
+  if (kind.endsWith('Back')) continue;
+  const M = figs.girl, cell = (M.CELLS && M.CELLS[kind]) || M.CELL, belly = [], roll = [];
+  sheet(`girlp-back-${kind}`, N, cell, (p, i) => { const s = M.pouchLayer(() => M[kind](p), 'back', `pb-${kind}-${i}`); belly.push(M.POUCH.at.map((x) => +x.toFixed(1))); roll.push(+M.POUCH.roll.toFixed(1)); return s; });
+  sheet(`girlp-front-${kind}`, N, cell, (p, i) => M.pouchLayer(() => M[kind](p), 'front', `pf-${kind}-${i}`));
+  Object.assign(meta.sheets[`girlp-back-${kind}`], { belly, roll });
+}
 // Ivy in Winterkleidung (Eiszeit, plan.md 6d.6, Entwurf B2): eigene Bögen girlw-* (gleiche Hände, Schultern, Angelspitzen
 // wie girl-*, die Figur hat dieselbe Form), auf Eiszeit-Karten statt girl-* geladen
 {

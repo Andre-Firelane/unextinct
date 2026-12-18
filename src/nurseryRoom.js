@@ -215,7 +215,8 @@ export class NurseryRoom {
   open(o) {
     const s = this.s, y = o.y;
     s.panelOpen = true; s.target = null; setAction(null);
-    if (y.ready && y.stage < STAGE_BIG) { this.face(o); this.growUp(o); return; }   // so weit: Ivy sieht das Schlüpfen/Wachsen
+    if (y.ready && y.stage < STAGE_BIG) { this.face(o); this.growUp(o); return; }
+    if (y.wild && !y.name) { this.face(o); this.askName(o); return; }   // Junges von der Lichtung: zuerst einen Namen   // so weit: Ivy sieht das Schlüpfen/Wachsen
     const el = document.createElement('div');
     el.className = 'askname care';
     const title = `${y.name ? `<b>${y.name}</b> · ` : ''}${t(y.stage === 0 && !isEgg(y) ? 'stage_0m' : `stage_${Math.min(y.stage, 4)}`)}`;
