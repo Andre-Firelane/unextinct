@@ -14,7 +14,7 @@ Was für eine Art nicht passt (z. B. keine Jungen-Figur bei großen Tieren), kur
 - [ ] Figur und Bewegungen: `stil-tests/<art>.cjs` (idle, walk, joy, call, eat, sleep, eigene), Vorschau `<art>-animation.cjs`
 - [ ] Seltene (blau) und epische (lila) Varianten: `<art>-varianten-selten.cjs`, dann `RARE` in der Figur
 - [ ] In `tools/build-art.cjs`: `figs`, `ANIMS` (Bildzahlen); `TRAVEL` passt zur Schrittweite (Füße rutschen nicht)
-- [ ] Symbol `art/icon-<art>.svg` und `ICON_BOX` in `stil-tests/zuflucht-berg.cjs`
+- [ ] Symbol `art/icon-<art>.svg` und `ICON_BOX` in `tools/build-art.cjs` und in `stil-tests/zuflucht-berg.cjs` (Holo-Tafel, dort auch `FIGS`); Umriss von `idle(0)` mit `tools/measure-svg.cjs` messen
 - [ ] `npm run art`
 
 ## 3. Lichtung

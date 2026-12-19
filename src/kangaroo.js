@@ -9,7 +9,7 @@
 // - Am Loch trinkt es lange (DRINK): solange es trinkt, ist es bereit (aufnehmen, dann holen). Danach ist es satt und
 //   hüpft zurück.
 // - Kommt Ivy laut (ohne Leise-Sohlen) in Bewegung nah heran, im Schatten oder unterwegs, oder Krach beim Trinken: es
-//   trommelt mit dem Fuß (Alarm), flieht in den Schatten (steht Ivy dort, ein Stück von ihr weg, und kommt zurück, wenn
+//   warnt erst (Drohgebärde), noch ein Krach oder weiter heran: es trommelt mit dem Fuß (Alarm), flieht in den Schatten (steht Ivy dort, ein Stück von ihr weg, und kommt zurück, wenn
 //   sie geht) und ist erschreckt (sanfter Fang weg, rotes „!“ wie bei allen Tieren). Leise-Sohlen: erst ganz dicht.
 //   Beim Trinken stört Nähe nicht, aber die Grabzone ist Trockenkruste (maps/outback.cjs) und knackt: ohne Leise-Sohlen
 //   hört es Ivy kommen (Krach, scare).
@@ -19,6 +19,7 @@ import { t } from './text.js';
 const SMELL = 750;             // so weit riecht es ein volles Loch
 const IVY_R = 150;             // so nah darf Ivy dem Loch nicht sein, sonst traut es sich nicht hin
 const CROWD_R = 170;           // so nah darf kein anderes wildes Tier am Loch sein
+const CROC_R = 110;            // ein Landkrokodil an Land: so nah am Loch traut sich kein Känguru hin
 const SPOOK_R = 120;           // kommt Ivy (ohne Leise-Sohlen, in Bewegung) so nah, erschrickt es (im Schatten und unterwegs)
 const WARN_GRACE = 0.7;        // Drohgebärde: so lange darf sich Ivy noch bewegen, ohne dass es flieht
 const WARN_T = 3;              // so lange muss Ivy stillstehen (oder weg sein), dann beruhigt es sich
@@ -55,7 +56,9 @@ export class Roos {
     if (h.user && h.user !== a) return false;
     if (iso(s.girl, h) < IVY_R) return false;
     if (s.dingos && s.dingos.near(h, CROWD_R)) return false;   // Dingos am Loch (src/dingo.js)
-    return !s.animals.some((o) => o !== a && o.state === 'wild' && !o.rooTest && o.seen !== 0 && iso(o, h) < CROWD_R);
+    // Landkrokodil (src/quinkana.js): im Wasser stört es nicht, an Land nur in CROC_R (Andre, 19. Dezember 2026: mit 170 blieben zu viele Löcher leer)
+    const R = (o) => (o.sp !== 'quinkana' ? CROWD_R : ['lurk', 'swimOut', 'swimIn'].includes(o.mode) ? 0 : CROC_R);
+    return !s.animals.some((o) => o !== a && o.state === 'wild' && !o.rooTest && o.seen !== 0 && iso(o, h) < R(o));
   }
   // Ein freies, ruhiges, volles Loch in Riechweite (das nächste)
   pick(a) {
@@ -75,9 +78,13 @@ export class Roos {
   scare(a, x, y, why) {
     if (a.state !== 'wild' || why === 'kangaroo') return false;
     if (this.s.seq && this.s.seq.a === a) return false;
-    if (!['go', 'wait', 'drink'].includes(a.mode)) return false;   // in der Drohgebärde zählt nur, ob Ivy näher kommt
-    this.alarm(a);
-    return true;
+    // erst warnen (Andre, 19. Dezember 2026: der Krach auf der Kruste erschreckte sofort): Drohgebärde; Krach nach der
+    // Gnadenfrist in der Drohgebärde: es flieht (dann erschreckt). Steht Ivy still, beruhigt es sich und macht weiter
+    if (a.mode === 'warn') { if (a.modeT <= WARN_GRACE) return false; this.alarm(a); return true; }
+    if (!['go', 'wait', 'drink'].includes(a.mode)) return false;
+    if (a.mode === 'drink') a.drinkT = a.modeT;   // nach dem Beruhigen trinkt es weiter, wo es war
+    this.warn(a);
+    return false;
   }
   // Drohgebärde (Andre: erst warnen, nicht gleich erschrecken): richtet sich auf, trommelt, schaut Ivy an. Bleibt Ivy
   // stehen, beruhigt es sich und macht weiter; geht sie weiter auf es zu, flieht es (dann erschreckt).
@@ -169,8 +176,8 @@ export class Roos {
         if (playing && !busy && a.modeT > WARN_GRACE && moving && d < a.warnD - 6) { this.alarm(a); continue; }
         if (!moving || d > a.warnD) a.alarmLeft -= dt / WARN_T * (d > SPOOK_R * 1.3 ? 2 : 1);   // weg genug: schneller ruhig
         if (a.alarmLeft <= 0) {
-          a.mode = a.warnFrom === 'go' || a.warnFrom === 'wait' ? (a.hole ? 'wait' : 'home') : a.warnFrom === 'away' ? 'away' : 'shade';
-          a.modeT = 0; a.waitT = 0;
+          a.mode = a.warnFrom === 'drink' && a.hole ? 'drink' : a.warnFrom === 'go' || a.warnFrom === 'wait' || a.warnFrom === 'drink' ? (a.hole ? 'wait' : 'home') : a.warnFrom === 'away' ? 'away' : 'shade';
+          a.modeT = a.mode === 'drink' ? a.drinkT || 0 : 0; a.waitT = 0;
         }
       } else if (a.mode === 'away') {
         a.moving = false;

@@ -143,10 +143,10 @@ async function start() {
         if (valley !== null && !room) {
           if (valley === 'ice') coll.wissenTotal = Math.max(coll.wissenTotal, 40);
           if (!coll.animals.length) {
-            addAnimals(['dodo', 'dodo', 'tortoise', 'hippo', 'lemur', 'parrot', 'rail', 'mammoth', 'mammoth', 'rhino'].map((sp) => ({ sp })));
+            addAnimals(['dodo', 'dodo', 'tortoise', 'hippo', 'lemur', 'parrot', 'rail', 'mammoth', 'mammoth', 'rhino', ...(valley === 'croc' ? ['quinkana'] : [])].map((sp) => ({ sp })));   // croc: auch eins als Bewohner im Bach
             coll.arrivals.length = 0;
           }
-          addAnimals([{ sp: 'dodo' }, { sp: 'lemur' }, { sp: valley === 'ice' ? 'mammoth' : valley === 'roo' ? 'kangaroo' : 'tortoise' }]);   // ?valley=roo: mit Känguru
+          addAnimals([{ sp: 'dodo' }, { sp: 'lemur' }, { sp: valley === 'ice' ? 'mammoth' : valley === 'roo' ? 'kangaroo' : valley === 'croc' ? 'quinkana' : 'tortoise' }]);   // ?valley=roo: mit Känguru, croc: mit Landkrokodil
           game.scene.start('refuge', { section: 'ledge', arrive: true });
         } else
         if (new URLSearchParams(location.search).has('hatch') && !room) game.scene.start('refuge', { section: 'ledge', arrive: true });

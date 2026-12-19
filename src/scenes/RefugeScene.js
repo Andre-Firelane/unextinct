@@ -43,7 +43,7 @@ const PAD = 0.14;                       // Abstand zu Möbeln (Kacheln)
 const FRIEND_BAR_R = 180;   // so nah muss Ivy sein, damit der Freundschafts-Balken erscheint (Abstand mit doppeltem y)
 const SPX = {
   dodo: { v: 22, extra: 'eat' }, tortoise: { v: 9, extra: 'eat' }, skink: { v: 12, extra: 'doze' }, rail: { v: 26 },
-  lemur: { v: 22, extra: 'sun' }, hippo: { v: 15, extra: 'graze' }, parrot: { fly: true }, flyingfox: { roost: true },
+  lemur: { v: 22, extra: 'sun' }, hippo: { v: 15, extra: 'graze', swim: true }, parrot: { fly: true }, flyingfox: { roost: true },
   elephantbird: { v: 20, extra: 'eat' },   // Endling (plan.md 4.8), eigene Wiese im Tal
   ebchick: { v: 24, extra: 'eat' },        // seine Küken (ab dem 2. Fang)
   bearcub: { v: 20, extra: 'sleep' },      // Junges der Höhlenbärin, Bärenhöhle vorn links in der Alk-Halle (plan.md 6d.7)
@@ -58,10 +58,11 @@ const SPX = {
   // Riesenkänguru, Outback: hüpft in Sätzen (hop: Sätze/s, Weite, Luftphase wie stil-tests/kangaroo.cjs AIR), bewegt sich nur in der Luft;
   // im Gehege trinkt es statt Zweige herunterzuziehen (Andre 18. Dezember 2026)
   kangaroo: { v: 22, extra: 'drink', hop: { rate: 1.3, len: 44, air: [0.2, 0.9] } },
+  quinkana: { v: 16, extra: 'bask', swim: true },   // Landkrokodil, Billabong im Outback: treibt im Becken, sonnt sich an Land
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
   parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
-  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], bearcub: ['sleep', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], teratorn: ['eat', 'call', 'spreadUp', 'alarm', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'], kangaroo: ['drink', 'sleep', 'joy'] };   // joy, hide, run …: Freude und Spielen
+  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], bearcub: ['sleep', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], teratorn: ['eat', 'call', 'spreadUp', 'alarm', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'], kangaroo: ['drink', 'sleep', 'joy'], quinkana: ['bask', 'float', 'swim', 'eat', 'sleep', 'joy'] };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
@@ -75,6 +76,12 @@ const inPoly = (pl, x, y) => {
   return c;
 };
 const inEll = (h, x, y) => !!h && Math.hypot((x - h.e[0]) / h.e[2], (y - h.e[1]) / h.e[3]) < 1;
+// flacher Bach (Billabong): Mittellinie [[x, y, halbe Breite], …], drin ist, wer näher als die (eingeblendete) Breite an ihr ist
+const inWade = (W, x, y) => { const L = W && W.wade; if (!L) return false;
+  for (let i = 0; i + 1 < L.length; i++) { const [ax, ay, aw] = L[i], [bx, by, bw] = L[i + 1], dx = bx - ax, dy = by - ay;
+    const k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(x - ax - dx * k, y - ay - dy * k) < aw + (bw - aw) * k) return true; }
+  return false; };
 const inRect = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
 const rand = (a, b) => a + Math.random() * (b - a);
 const owned = (sp) => coll.animals.some((a) => a.sp === sp);
@@ -385,7 +392,7 @@ export class RefugeScene extends Phaser.Scene {
       // Durchgang an einem Tor oder im Gehege (nicht ins Wasser, nicht in Felsen und Bäume)
       const link = this.linkAt(tx, ty), pen = this.penAt(tx, ty);
       if (!link && !pen) return false;
-      if (pen && (inEll(pen.hole, tx, ty) || inEll(pen.water, tx, ty))) return false;
+      if (pen && (inEll(pen.hole, tx, ty) || inEll(pen.water, tx, ty) || inWade(pen.water, tx, ty))) return false;
       if (pen && pen.hall && !link && !inRect(pen.hall.land, tx, ty)) return false;   // Alk-Halle: nur auf dem Sockel, nicht ins Becken (am Tor kein Spalt)
       for (const f of this.penFoot) if (this.inFoot(f, tx, ty, PAD)) return false;
       return true;
@@ -1052,7 +1059,7 @@ export class RefugeScene extends Phaser.Scene {
   okFor(a, x, y) {
     const { tx, ty } = toT(x, y), pen = a.pen;
     if (!inPoly(pen.poly, tx, ty) || inEll(pen.hole, tx, ty)) return false;
-    if (a.sp !== 'hippo' && inEll(pen.water, tx, ty)) return false;
+    if (!SPX[a.sp].swim && inEll(pen.water, tx, ty)) return false;
     if (pen.hall && !inRect(pen.hall.land, tx, ty)) return false;   // Alk-Halle: zu Fuß nur auf dem Sockel (Wasser und Schollen: src/aukHall.js)
     for (const f of this.penFoot) if (this.inFoot(f, tx, ty)) return false;
     return true;
@@ -1060,8 +1067,13 @@ export class RefugeScene extends Phaser.Scene {
   randomIn(a, pen) {
     const xs = pen.poly.map((q) => q[0]), ys = pen.poly.map((q) => q[1]);
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    // Flusspferd: halb so oft ins Wasser
-    if (a.sp === 'hippo' && pen.water && Math.random() < 0.5) {
+    // Flusspferd und Landkrokodil: halb so oft ins Wasser
+    if (SPX[a.sp].swim && pen.water && Math.random() < 0.5) {
+      const L = pen.water.wade;
+      if (L && Math.random() < 0.6) {   // Billabong: irgendwo in den Bach (nur auf der Mittellinie, im Gehege)
+        for (let n = 0; n < 8; n++) { const i = Math.floor(Math.random() * (L.length - 1)), k = Math.random(), x = L[i][0] + (L[i + 1][0] - L[i][0]) * k, y = L[i][1] + (L[i + 1][1] - L[i][1]) * k;
+          if (inPoly(pen.poly, x, y)) return toW(x, y); }
+      }
       const [cx, cy, rx, ry] = pen.water.e, r = Math.sqrt(Math.random()) * 0.75, an = Math.random() * 6.283;
       return toW(cx + Math.cos(an) * rx * r, cy + Math.sin(an) * ry * r);
     }
@@ -1080,7 +1092,7 @@ export class RefugeScene extends Phaser.Scene {
     }
     return null;
   }
-  inWater(a) { if (a.pen.hall) return a.hz !== 'land'; const { tx, ty } = toT(a.x, a.y); return inEll(a.pen.water, tx, ty); }   // Alk-Halle: auch auf der Scholle (dort keine Wünsche)
+  inWater(a) { if (a.pen.hall) return a.hz !== 'land'; const { tx, ty } = toT(a.x, a.y); return inEll(a.pen.water, tx, ty) || inWade(a.pen.water, tx, ty); }   // wade: flacher Bach (Billabong), dort schwimmt es auch   // Alk-Halle: auch auf der Scholle (dort keine Wünsche)
   // Bogen nachladen, sobald ein Tier ihn braucht; bis dahin zeigt sheet() Stehen
   wantSheet(key) {
     if (!this.S[key] || this.textures.exists(key) || this.wanted.has(key)) return;
@@ -1175,7 +1187,7 @@ export class RefugeScene extends Phaser.Scene {
       }
       a.mode = 'idle'; a.t = a.excited ? 999 : rand(3, 9); a.frame = 0; a.hurry = 1;
       if (a.excited) { const kp = this.workers.find((o) => o.keeper); a.back = false; a.anim = 'idle'; if (kp) a.mirror = kp.x > a.x; return; }
-      const water = a.sp === 'hippo' && this.inWater(a);
+      const water = SPX[a.sp].swim && this.inWater(a);
       a.anim = water ? 'float' : S.extra && Math.random() < 0.4 ? S.extra : a.back ? 'idleBack' : 'idle';
       if (a.anim === 'sleep') a.t = rand(12, 25);   // Bärenjunges: rollt sich regelmäßig zu einem richtigen Nickerchen ein
       if (S.fly) a.anim = Math.random() < 0.3 ? 'chatter' : 'idleGround';
@@ -1184,7 +1196,7 @@ export class RefugeScene extends Phaser.Scene {
     a.x = nx; a.y = ny;
     a.back = dy < -0.01 * l ? true : dy > 0.01 * l ? false : a.back;
     a.mirror = a.back ? dx < 0 : dx > 0;
-    const water = a.sp === 'hippo' && this.inWater(a);
+    const water = SPX[a.sp].swim && this.inWater(a);
     a.anim = water ? 'swim' : a.back ? 'walkBack' : 'walk';
     const tr = (this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40;
     if (!S.hop) a.walkAcc += v / (tr * CS / 12);
@@ -1507,7 +1519,7 @@ export class RefugeScene extends Phaser.Scene {
       a.x = from.x + (p.x - from.x) * o.k; a.y = from.y + (p.y - from.y) * o.k;
       const dx = p.x - from.x, dy = p.y - from.y;
       a.back = dy < -0.01 * d; a.mirror = a.back ? dx < 0 : dx > 0;
-      const water = a.sp === 'hippo' && this.inWater(a);
+      const water = SPX[a.sp].swim && this.inWater(a);
       a.anim = water ? 'swim' : a.carry ? 'carry' : `${run ? 'run' : 'walk'}${a.back ? 'Back' : ''}`;
       if (water) a.frame += 0.5; else { a.walkAcc += this.gait(a, dist(last, a), tr); a.frame = a.walkAcc; }
       last = { x: a.x, y: a.y };
@@ -1535,6 +1547,7 @@ export class RefugeScene extends Phaser.Scene {
     else if (kind === 'snowball') g.fillStyle(0xC9D6DC, 1).fillCircle(0.8, -4.2, 5.2).fillStyle(0xFFFFFF, 1).fillCircle(0, -5, 5).fillStyle(0xE4EBEE, 1).fillCircle(1.6, -3.6, 2.4);
     else if (kind === 'fruit') g.fillStyle(0xE8B84E, 1).fillCircle(0, -3.5, 3.6).fillStyle(0x5E9B5A, 1).fillTriangle(0, -7, 3, -9, 1, -6);
     else if (kind === 'hay') g.fillStyle(0xC9A85A, 1).fillEllipse(0, -3, 13, 6).fillStyle(0xE2C57A, 1).fillEllipse(-1, -4.5, 8, 3.5).lineStyle(1.2, 0xB8954A, 1).lineBetween(-6, -4, -9, -7).lineBetween(5, -4, 8, -7);
+    else if (kind === 'fish') g.fillStyle(0xB4BEBA, 1).fillEllipse(0, -4, 12, 5).fillTriangle(5, -4, 9, -7, 9, -1).fillStyle(0x6E7E78, 1).fillEllipse(0, -5.2, 10, 1.6).fillStyle(0x2A2E22, 1).fillCircle(-4, -4.4, 0.8);
     else if (kind === 'light') g.fillStyle(0xFFF2B8, 0.55).fillEllipse(0, 0, 18, 8).fillStyle(0xFFFFFF, 0.6).fillEllipse(0, 0, 8, 3.5);
     g.setPosition(x, y);
     return g;
@@ -1618,6 +1631,16 @@ export class RefugeScene extends Phaser.Scene {
       const t0 = this.time.now;
       while (this.time.now - t0 < 1400) { const q = top(); b.setPosition(q.x, q.y).setDepth(a.img.depth + 1); await this.wait(30); }
       this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
+    } else if (sp === 'quinkana') {
+      // Fisch zuwerfen: es dreht sich zu Ivy, schnappt ihn aus der Luft und freut sich
+      a.back = false; a.mirror = g.x > a.x;
+      const head = () => ({ x: a.x + (a.mirror ? 70 : -70) * CS, y: a.y - 20 * CS });
+      const f = this.toy('fish', hand().x, hand().y); this.toyDepth(f, a);
+      const from = hand(), o = { k: 0 };
+      await new Promise((r) => this.tweens.add({ targets: o, k: 1, duration: 700, onUpdate: () => { const to = head(); f.setPosition(from.x + (to.x - from.x) * o.k, from.y + (to.y - from.y) * o.k - Math.sin(Math.PI * o.k) * 46); f.setDepth(a.img.depth + 1); }, onComplete: r }));
+      f.destroy();
+      await this.loopAnim(a, 'eat', 900);
+      await this.loopAnim(a, 'joy', 1000);
     } else if (sp === 'ebchick' || sp === 'bearcub') {
       // Ball rollen: das Küken rennt hinterher, schubst ihn und freut sich
       const p = this.spotNear(a, a, 60, 90, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 40, y: a.y };

@@ -541,6 +541,42 @@ const T = {
     en: ['@Got it! A Labrador duck!', 'It sieved snails and mussels with its soft, wide bill.'],
     de: ['@Geschafft! Eine Labradorente!', 'Mit ihrem weichen, breiten Schnabel siebte sie Schnecken und Muscheln.'],
   },
+  crocIntro: {
+    en: ['A land crocodile! It lurks in the waterhole.', 'Put a fish on the shore, then it comes out. Catch fish with your rod.'],
+    de: ['Ein Landkrokodil! Es lauert im Wasserloch.', 'Leg einen Fisch ans Ufer, dann kommt es heraus. Fische fängst du mit der Angel.'],
+  },
+  baitFirst: {
+    en: ['@I keep a fish as bait.', 'Pick it from the belt and put it down on the shore.'],
+    de: ['@Einen Fisch behalte ich als Köder.', 'Im Gürtel auswählen und am Ufer hinlegen.'],
+  },
+  crocWait: {
+    en: ['@It smells the fish, but I am standing too close.', 'Step away from it.'],
+    de: ['@Es riecht den Fisch, aber ich stehe zu nah dran.', 'Geh ein Stück weg.'],
+  },
+  crocDoze: {
+    en: ['@It is dozing after its meal.', 'Soon it crawls back. One more fish and it is full.'],
+    de: ['@Es döst nach dem Fressen.', 'Bald kriecht es zurück. Noch ein Fisch, dann ist es satt.'],
+  },
+  crocBask: {
+    en: ['@Full! It is sunbathing with its mouth open.', 'Now I can bring it along.'],
+    de: ['@Satt! Es sonnt sich mit offenem Maul.', 'Jetzt kann ich es mitnehmen.'],
+  },
+  crocHiss: {
+    en: ['@It hisses at me! A warning.', 'Stand still until it calms down. If I keep going, it flees into the water.'],
+    de: ['@Es faucht mich an! Eine Warnung.', 'Ich bleibe stehen, bis es sich beruhigt. Gehe ich weiter, flieht es ins Wasser.'],
+  },
+  crocLine: {
+    en: ['@The kangaroo is scared of the crocodile!', 'Better bring the kangaroos first.'],
+    de: ['@Das Känguru hat Angst vor dem Krokodil!', 'Hol die Kängurus besser zuerst.'],
+  },
+  firstQuinkana: {
+    en: ['@A land crocodile! It follows me!', 'It hunted on land with long legs, not in the water.'],
+    de: ['@Ein Landkrokodil! Es kommt mit!', 'Es jagte mit langen Beinen an Land, nicht im Wasser.'],
+  },
+  firstQuinkanaMore: {
+    en: ['@A land crocodile! It follows me!', 'Its call is recorded. The next one wants fish too.'],
+    de: ['@Ein Landkrokodil! Es kommt mit!', 'Sein Ruf ist gespeichert. Das nächste will auch Fisch.'],
+  },
   rooIntro: {
     en: ['A giant kangaroo! It is thirsty.', 'But it never goes to the waterhole, too many animals there.'],
     de: ['Ein Riesenkänguru! Es hat Durst.', 'Aber ans Wasserloch geht es nie, dort ist zu viel los.'],
@@ -686,6 +722,7 @@ const T = {
   name_pika: { en: 'Giant pika', de: 'Riesenpfeifhase' },
   name_teratorn: { en: 'Teratorn', de: 'Teratorn' },
   name_kangaroo: { en: 'Giant kangaroo', de: 'Riesenkänguru' },
+  name_quinkana: { en: 'Land crocodile', de: 'Landkrokodil' },
   name_smilodon: { en: 'Sabre-toothed cat', de: 'Säbelzahnkatze' },
   name_parrot: { en: 'Broad-billed parrot', de: 'Breitschnabelpapagei' },
   name_elephantbird: { en: 'Elephant bird', de: 'Elefantenvogel' },
@@ -729,6 +766,7 @@ const T = {
   fact_smilodon: { en: 'Smilodon was as heavy as a lion, with fangs up to 28 centimetres long. It could open its mouth extremely wide.', de: 'Smilodon war so schwer wie ein Löwe, mit Säbelzähnen bis 28 Zentimeter lang. Es konnte sein Maul extrem weit öffnen.' },
   fact_pika: { en: 'A pika as big as a rabbit from the Ice Age steppe. Pikas have no tail and whistle to warn each other.', de: 'Ein Pfeifhase so groß wie ein Kaninchen aus der Eiszeit-Steppe. Pfeifhasen haben keinen Schwanz und warnen sich mit Pfiffen.' },
   fact_kangaroo: { en: 'Procoptodon, the giant short-faced kangaroo, stood over two metres tall. It did not hop on grass like kangaroos today but pulled down branches and ate leaves.', de: 'Procoptodon, das Riesen-Kurzgesichtskänguru, war über zwei Meter groß. Es fraß kein Gras wie heutige Kängurus, sondern zog Äste herunter und fraß Laub.' },
+  fact_quinkana: { en: 'Quinkana was a crocodile that hunted on land. It had long, upright legs and teeth like knife blades, and ran down its prey instead of waiting in the water.', de: 'Quinkana war ein Krokodil, das an Land jagte. Es hatte lange, aufrechte Beine und Zähne wie Messerklingen und lief seiner Beute hinterher, statt im Wasser zu lauern.' },
   fact_teratorn: { en: 'Teratornis was a giant vulture of the Ice Age in America, with over three metres of wingspan. It soared for hours without flapping.', de: 'Teratornis war ein Riesengeier der Eiszeit in Amerika, mit über drei Metern Spannweite. Er segelte stundenlang, ohne mit den Flügeln zu schlagen.' },
   fact_duck: { en: 'A sea duck of the North American coast with a strange soft bill. The last one was shot in 1878.', de: 'Eine Meerente der Küste Nordamerikas mit seltsam weichem Schnabel. Die letzte wurde 1878 geschossen.' },
   fact_deer: { en: 'The largest deer that ever lived, also called the Irish elk. Its antlers spanned up to 3.6 metres.', de: 'Der größte Hirsch, der je lebte, auch Irischer Elch genannt. Sein Geweih maß bis zu 3,6 Meter.' },
@@ -784,6 +822,7 @@ const T = {
   actPlayFor: { en: 'Play a call', de: 'Ruf vorspielen' },
   actNeedCall: { en: 'First record another animal', de: 'Erst anderes Tier aufnehmen' },
   actFood: { en: 'Put down fruit', de: 'Futter hinlegen' },
+  actBait: { en: 'Put down fish', de: 'Fisch hinlegen' },
   actQuiet: { en: 'Step softly', de: 'Leise auftreten' },
   actQuietOn: { en: 'Sneaking…', de: 'Schleichen…' },
   actQuietWait: { en: 'Soles recharging', de: 'Sohlen laden' },
@@ -792,6 +831,7 @@ const T = {
   tool_lantern: { en: 'Dream lantern', de: 'Traumlicht' },
   tool_soles: { en: 'Quiet soles', de: 'Leise-Sohlen' },
   tool_shovel: { en: 'Trowel', de: 'Handschaufel' },
+  tool_bait: { en: 'Bait fish', de: 'Köderfisch' },
   tool_scanner: { en: 'Track scanner', de: 'Spurenscanner' },
   tool_rod: { en: 'Bubble rod', de: 'Blasenangel' },
   // Angeln (src/fishing.js): kurze Texte (Handy)
@@ -812,6 +852,7 @@ const T = {
   water_river: { en: 'River', de: 'Fluss' },
   water_iceRiver: { en: 'Ice Age · fresh water', de: 'Eiszeit · Süßwasser' },
   water_iceSea: { en: 'Ice Age · sea', de: 'Eiszeit · Meer' },
+  water_outback: { en: 'Australia · water hole', de: 'Australien · Wasserloch' },
   fishRecord: { en: 'New record!', de: 'Neuer Rekord!' },
   fishKeep: { en: 'Extinct! Comes along', de: 'Ausgestorben! Kommt mit' },
   fish_parrotfish: { en: 'Parrotfish', de: 'Papageifisch' },
@@ -835,6 +876,16 @@ const T = {
   fish_chimaera: { en: 'Ratfish', de: 'Seekatze' },
   fish_icefish: { en: 'Icefish', de: 'Eisfisch' },
   fish_megalodon: { en: 'Baby megalodon', de: 'Megalodon-Jungtier' },
+  fish_barramundi: { en: 'Barramundi', de: 'Barramundi' },
+  fish_rainbowfish: { en: 'Rainbowfish', de: 'Regenbogenfisch' },
+  fish_saratoga: { en: 'Saratoga', de: 'Saratoga' },
+  fish_gogonasus: { en: 'Gogonasus', de: 'Gogonasus' },
+  fish_dunkleosteus: { en: 'Baby Dunkleosteus', de: 'Dunkleosteus-Jungtier' },
+  fish_oarfish: { en: 'Oarfish', de: 'Riemenfisch' },
+  fish_arapaima: { en: 'Arapaima', de: 'Arapaima' },
+  fish_taimen: { en: 'Taimen', de: 'Riesenhuchen' },
+  fish_greenlandShark: { en: 'Greenland shark', de: 'Grönlandhai' },
+  fish_groper: { en: 'Giant grouper', de: 'Riesenzackenbarsch' },
   doneTitle: { en: 'Clearing complete', de: 'Lichtung geschafft' },
   // „3 dodos and 2 giant tortoises rescued“ aus den Anzahlen je Art
   doneLine: {
@@ -1200,6 +1251,7 @@ const T = {
   pen_snow: { en: 'Snow pen', de: 'Schneegehege' },
   pen_predators: { en: 'Predator pen', de: 'Raubtiergehege' },
   pen_outback: { en: 'Outback', de: 'Outback' },
+  pen_billabong: { en: 'Billabong', de: 'Billabong' },
   pen_auks: { en: 'Ice pen', de: 'Eisgehege' },
   pen_giants: { en: 'Elephant bird meadow', de: 'Elefantenvogel-Wiese' },
   pen_forest: { en: 'Forest', de: 'Wald' },
@@ -1257,6 +1309,9 @@ const T = {
   ins_pika_play: { en: 'Giant pikas whistle back when you call.', de: 'Riesenpfeifhasen pfeifen zurück, wenn du rufst.' },
   ins_kangaroo_pet: { en: 'Kangaroos like being scratched behind their big ears.', de: 'Kängurus mögen es, hinter ihren großen Ohren gekrault zu werden.' },
   ins_kangaroo_feed: { en: 'Giant kangaroos ate leaves and need fresh water every day.', de: 'Riesenkängurus fraßen Laub und brauchen jeden Tag frisches Wasser.' },
+  ins_quinkana_pet: { en: 'Land crocodiles like a warm hand on their back plates in the sun.', de: 'Landkrokodile mögen eine warme Hand auf ihren Rückenplatten in der Sonne.' },
+  ins_quinkana_feed: { en: 'Land crocodiles love fish and need a sunny spot after eating.', de: 'Landkrokodile lieben Fisch und brauchen nach dem Fressen einen Sonnenplatz.' },
+  ins_quinkana_play: { en: 'Land crocodiles like to chase a rolling fish toy.', de: 'Landkrokodile jagen gern einem rollenden Fisch-Spielzeug hinterher.' },
   ins_kangaroo_play: { en: 'Kangaroos love to hop towards you when you wave.', de: 'Kängurus hüpfen gern auf dich zu, wenn du ihnen winkst.' },
   ins_teratorn_pet: { en: 'Teratorns like a gentle scratch on their soft neck ruff.', de: 'Teratorns mögen es, sanft an ihrer weichen Halskrause gekrault zu werden.' },
   ins_teratorn_feed: { en: 'Teratorns eat whatever they find and fly far for it.', de: 'Teratorns fressen, was sie finden, und fliegen dafür weit.' },
@@ -1391,6 +1446,8 @@ const T = {
   sbText_pika: { en: (v) => `+${v.n} energy on arrival at ${v.every > 1 ? 'every 2nd' : 'every'} clearing`, de: (v) => `beim Ankommen auf ${v.every > 1 ? 'jeder zweiten' : 'jeder'} Lichtung +${v.n}` },
   sb_teratorn: { en: 'Tailwind:', de: 'Rückenwind:' },
   sb_kangaroo: { en: 'Pouch:', de: 'Beutel:' },
+  sb_quinkana: { en: 'Wading:', de: 'Watfährte:' },
+  sbText_quinkana: { en: (v) => `${v.n} deep-water shadow${v.n > 1 ? 's' : ''} per clearing${v.fish ? ', deep-water fish bite there' : ''}`, de: (v) => `${v.n} Tiefwasser-Schatten je Lichtung${v.fish ? ', dort beißen Tiefenfische' : ''}` },
   sbText_kangaroo: { en: (v) => `${Math.round(v * 100)} % chance per clearing that a small animal has its baby with it`, de: (v) => `${Math.round(v * 100)} % Chance je Lichtung, dass ein kleines Tier sein Junges dabeihat` },
   sbText_teratorn: { en: (v) => `you walk ${Math.round(v * 100)} % faster on clearings`, de: (v) => `auf den Lichtungen ${Math.round(v * 100)} % schneller laufen` },
   sbText_smilodon: { en: (v) => `swap 1 card at ${v.every > 1 ? 'every 2nd' : 'every'} railing${v.keep ? ', new one at least as rare' : ''}`, de: (v) => `an ${v.every > 1 ? 'jeder zweiten' : 'jeder'} Reling 1 Karte tauschen${v.keep ? ', neue mindestens so selten' : ''}` },
@@ -1492,10 +1549,10 @@ const T = {
 const PLURAL = {
   en: { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
     flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'], mammoth: ['woolly mammoth', 'woolly mammoths'], rhino: ['woolly rhino', 'woolly rhinos'],
-    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], bear: ['cave bear', 'cave bears'], bearcub: ['cave bear cub', 'cave bear cubs'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], teratorn: ['teratorn', 'teratorns'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'], kangaroo: ['giant kangaroo', 'giant kangaroos'] },
+    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], bear: ['cave bear', 'cave bears'], bearcub: ['cave bear cub', 'cave bear cubs'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], teratorn: ['teratorn', 'teratorns'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'], kangaroo: ['giant kangaroo', 'giant kangaroos'], quinkana: ['land crocodile', 'land crocodiles'] },
   de: { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
     flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'], mammoth: ['Wollhaarmammut', 'Wollhaarmammuts'], rhino: ['Wollnashorn', 'Wollnashörner'],
-    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], bear: ['Höhlenbär', 'Höhlenbären'], bearcub: ['Höhlenbärenjunges', 'Höhlenbärenjunge'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], teratorn: ['Teratorn', 'Teratorns'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'], kangaroo: ['Riesenkänguru', 'Riesenkängurus'] },
+    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], bear: ['Höhlenbär', 'Höhlenbären'], bearcub: ['Höhlenbärenjunges', 'Höhlenbärenjunge'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], teratorn: ['Teratorn', 'Teratorns'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'], kangaroo: ['Riesenkänguru', 'Riesenkängurus'], quinkana: ['Landkrokodil', 'Landkrokodile'] },
 };
 function list(counts, names, and) {
   const parts = Object.entries(counts).map(([sp, n]) => `${n} ${names[sp][n === 1 ? 0 : 1]}`);

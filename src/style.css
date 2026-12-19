@@ -99,6 +99,8 @@ body.touch .action { height: 66px; }
 .belt kbd { position: absolute; left: -8px; top: -8px; font: inherit; font-weight: 700; font-size: 15px; padding: 0 6px 1px; color: #FFF7EA;
   background: #2C3A44; transform: rotate(-4deg); }
 body.touch .belt kbd { display: none; }
+.belt .cnt { position: absolute; right: -7px; bottom: -7px; min-width: 20px; padding: 1px 5px; border-radius: 10px; font-weight: 700; font-size: 14px;
+  text-align: center; color: #FFF7EA; background: #4FAE5E; box-shadow: 0 1px 3px #0004; }
 .belt.hint .btn { animation: action-pulse 0.9s ease-in-out infinite; }
 .belt.hint .btn .shadow { background: #4FAE5E; }
 .belt .slots { position: absolute; right: 0; bottom: 78px; display: flex; flex-direction: column; gap: 12px; align-items: flex-end;

@@ -228,10 +228,10 @@ const fig = (svg, s = 0.8) => `<g transform="scale(${s})">${svg}</g>`;
 const warmRock = (s2 = 1) => `<g transform="scale(${s2})">${shadow(20)}<path d="M-26 0 L-22 -10 L-6 -16 L14 -15 L26 -6 L24 0 Z" fill="#D8C9A6"/><path d="M-22 -10 L-6 -16 L14 -15 L4 -10 L-12 -7 Z" fill="#EADFC4"/><path d="M26 -6 L24 0 L8 0 L4 -10 L14 -15 Z" fill="#BFAE88"/></g>`;
 // Holo-Tafel je Tierart (Andre): durchsichtiger Bildschirm mit dem Tier auf einer Säule. Noch nicht gerettet: gestrichelter
 // Umriss mit „?“. Im Spiel steht je nach Sammlung die eine oder die andere (cond).
-const FIGS = { kangaroo: require('./kangaroo.cjs'), bearcub: { icon: () => require('./bear.cjs').cubIdle(0) }, dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
+const FIGS = { kangaroo: require('./kangaroo.cjs'), quinkana: require('./quinkana.cjs'), bearcub: { icon: () => require('./bear.cjs').cubIdle(0) }, dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
   parrot: require('./parrot.cjs'), lemur: require('./lemur.cjs'), hippo: require('./hippo.cjs'), flyingfox: require('./flyingfox.cjs'),
   elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs'), mammoth: require('./mammoth.cjs'), rhino: require('./rhino.cjs'), auk: require('./auk.cjs'), duck: require('./duck.cjs'), deer: require('./deer.cjs'), smilodon: require('./smilodon.cjs'), pika: require('./pika.cjs'), teratorn: require('./teratorn.cjs') };
-const ICON_BOX = { bearcub: [-47.8, -43.3, 69.5, 48.1], dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
+const ICON_BOX = { quinkana: [-99.1, -48.6, 195.1, 56.9], bearcub: [-47.8, -43.3, 69.5, 48.1], dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
   mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68], duck: [-37, -47, 62, 50], deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6], pika: [-38.3, -48.7, 61.7, 52.3], teratorn: [-46.4, -57.2, 89.2, 58], kangaroo: [-47.3, -130.4, 123.3, 137.4] };
@@ -2341,6 +2341,12 @@ const kaenguru = (draw = true) => {
   const PX = 14, PB = -5, WB = -8, RY = -2.6, RE = 16.2, RT = 180, XE = 34;   // Hochebene x 0..PX, y PB..0; Rampe bis RE; begehbarer Teil bis WB; Felsrücken RT hoch
   const UP = [16.9, 18.3], TY = [-5.6, -4.2], HUB = [17.6, 2.1, 2.3], QE = 28.6, DV = [1.2, 3.0];   // Weg hinauf, Querweg (endet bei QE), Platz, Tür
   const WT = [25.4, -2.4, 1.4, 0.9];   // Tränke am Weg
+  // ③ Billabong (Landkrokodil, 19. Dezember 2026): abgesenkte Grube vorn rechts vom Platz, man schaut über ein Seil hinab.
+  // BB = Grube x0, y0, x1, y1 (oben am Rand), BD = Tiefe; im Spiel ist ihr Boden um BD/32 Kacheln nach vorn verschoben
+  // (wie die Hochebene nach hinten). Nach vorn offen wie ein Flussbett (vorn keine hohe Kante, Regel des Outback-Bereichs);
+  // rechts deckt der Boden (Ebene front) den Rand ab.
+  const QH = [24.2, 2.55];   // Holo-Tafel des Landkrokodils
+  const BB = [19.8, 4.9, 31.0, 17.0], BD = 56, bd = BD / 32, BV = [BB[1] - 0.05, 4.75];   // BV: Weg am Rand (Seil)
   const up = (z, svg) => `<g transform="translate(0 ${-z})">${svg}</g>`;
   const patches = (x0, x1, y0, y1, z, n, cols, op = 0.85) => { let o = ''; for (let i = 0; i < n; i++) { const tx = x0 + rnd() * (x1 - x0), ty = y0 + rnd() * (y1 - y0), r = 0.5 + rnd() * 1.4; o += poly(isoCircle(tx, ty, r, z, 9, r * 0.8), cols[i % cols.length], ` opacity="${op}"`); } return o; };
   const slab = (a, b, c, d) => poly([P(a, b), P(c, b), P(c, d), P(a, d)], PAVE[0]) + poly([P(a + 0.05, b + 0.05), P(c - 0.05, b + 0.05), P(c - 0.05, d - 0.05), P(a + 0.05, d - 0.05)], PAVE[1]);
@@ -2365,6 +2371,28 @@ const kaenguru = (draw = true) => {
   g += slabsX(0.3, HUB[0] - 1.6, 1.4, 2.8) + slabsY(UP[0], UP[1], TY[1], HUB[1] - 1.6) + slabsX(UP[0], QE, TY[0], TY[1]);
   g += poly(isoCircle(HUB[0], HUB[1], HUB[2] + 0.15, 0, 32), '#BFAE88') + poly(isoCircle(HUB[0], HUB[1], HUB[2], 0, 32), PAVE[1]);
   for (let k = 0; k < 3; k++) g += `<path d="M${pts(isoCircle(HUB[0], HUB[1], 0.8 + k * 0.5, 0, 32))}Z" fill="none" stroke="${PAVE[0]}" stroke-width="1.5"/>`;
+  // ③ Billabong: Boden, hintere und linke Wand (die anderen sieht man nicht), Altarm als Bogen, Schlammrand, Sandbank
+  const [B0, B1, B2, B3] = BB, BZ = -BD;
+  g += poly([P(B0, B1, BZ), P(B2, B1, BZ), P(B2, B3, BZ), P(B0, B3, BZ)], '#D9B886') + patches(B0 + 0.3, B2 - 0.3, B1 + 0.3, B3 - 0.3, BZ, 30, ['#E2C496', '#CDAA78', '#D6B482']);
+  // Bach: kommt vorn aus dem flachen Bett, wird in der Mitte ein Becken (dort treiben die Krokodile) und verschwindet hinten
+  // in einer Höhle in der Felswand (Andre, 19. Dezember 2026)
+  const CL = [[22.4, 16.4], [22.5, 15.4], [22.8, 14.0], [23.4, 12.2], [24.8, 10.2], [25.8, 8.2], [26.3, 6.3], [26.4, 4.4]], CWD = [0.05, 0.35, 0.8, 1.25, 1.7, 1.5, 1.0, 0.95];
+  const arm = (k, z, dy = 0) => { const L = [], R = [];
+    CL.forEach(([x, y], i) => { const a = CL[Math.max(0, i - 1)], b = CL[Math.min(CL.length - 1, i + 1)], dx = b[0] - a[0], dyy = b[1] - a[1], l = Math.hypot(dx, dyy) || 1, w = CWD[i] * k;
+      L.push(P(x - dyy / l * w, y + dx / l * w + dy, z)); R.unshift(P(x + dyy / l * w, y - dx / l * w + dy, z)); });
+    return [...L, ...R]; };
+  g += poly(arm(1.35, BZ), '#8E6E48') + poly(arm(1.1, BZ - 1), '#5E9AA0') + poly(arm(0.62, BZ - 2), '#4E8A92');
+  for (const [x0, y0] of [[22.9, 13.8], [23.8, 11.6], [25.0, 9.6], [25.9, 7.6]]) { const [x, y] = P(x0, y0, BZ - 2); g += `<path d="M${x - 8} ${y} L${x + 8} ${y}" stroke="#E4EEDC" stroke-width="1.3" opacity="0.6"/>`; }
+  g += poly(isoCircle(28.6, 11.0, 1.9, BZ, 24, 1.1), '#E8D2A2') + poly(isoCircle(28.6, 11.0, 1.4, BZ, 24, 0.75), '#F0DDB0');   // Sandbank (Sonnenplatz)
+  g += strata((u, z) => P(u, B1, z), B0, B2, BZ, 0, RED, { band: 22, cracks: 5 }) + strata((u, z) => P(B0, u, z), B1, B1 + 4.5, BZ, 0, { ...RED, base: RED.alt, alt: RED.base }, { band: 22, cracks: 3 });
+  // linke Wand läuft vorn als Uferböschung flach ins Bett aus (vorn keine hohe Kante)
+  g += poly([P(B0, B1 + 4.5, 0), P(B0, B1 + 4.5, BZ), P(B0, B1 + 9, BZ)], RED.alt) + poly([P(B0, B1 + 4.5, 0), P(B0 - 1.2, B1 + 4.5, 0), P(B0 - 1.2, B1 + 9, BZ), P(B0, B1 + 9, BZ)], '#E2C496');
+  { const cave = (u0, u1, z1) => { const o = []; for (let i = 0; i <= 12; i++) { const t = i / 12; o.push(P(u0 + (u1 - u0) * t, B1, BZ + Math.sin(t * Math.PI) * (z1 - BZ) * (0.75 + 0.25 * Math.sin(t * Math.PI)))); } return o; };
+    g += poly(cave(25.1, 27.8, BZ + 44), RED.cut) + poly(cave(25.35, 27.55, BZ + 38), '#2A1C16');
+    g += poly([P(25.45, B1, BZ - 1), P(27.45, B1, BZ - 1), P(27.3, B1 + 0.5, BZ - 1), P(25.55, B1 + 0.5, BZ - 1)], '#2E5A60');   // Wasser läuft in die Höhle
+    for (const [u, z] of [[25.2, BZ + 30], [27.7, BZ + 26], [26.4, BZ + 46]]) { const [x, y] = P(u, B1, z); g += `<ellipse cx="${x}" cy="${y}" rx="6" ry="3" fill="${RED.ledge}" opacity="0.8"/>`; } }
+  g += line(P(B0, B1, 0), P(B2, B1, 0), RED.ledge, 3) + line(P(B0, B1, 0), P(B0, B1 + 4.5, 0), RED.ledge, 3) + line(P(B0, B1 + 4.5, 0), P(B0, B1 + 9, BZ), RED.ledge, 3);
+  g += slabsX(B0 + 0.2, B2 - 0.4, 3.35, BV[1] - 0.1);   // Weg am Rand
   // Hochebene (Gehege ① oben) und Rampe hinab in den begehbaren Teil
   g += poly([P(0, PB, H), P(PX, PB, H), P(PX, 0, H), P(0, 0, H)], SAND[1]) + patches(0, PX, PB, 0, H, 20, SAND) + patches(0, PX, PB, -0.6, H, 10, GRASS);
   g += poly([P(PX, PB, H), P(RE, PB, 0), P(RE, RY, 0), P(PX, RY, H)], SAND[0]);
@@ -2387,8 +2415,16 @@ const kaenguru = (draw = true) => {
   let later = poly([P(UP[0] - 0.1, R0, 0), P(UP[1] + 0.1, R0, 0), P(UP[1] + 0.1, 12, 50), P(UP[0] - 0.1, 12, 50)], '#9A6E3E') + poly([P(UP[0], R0, 2), P(UP[1], R0, 2), P(UP[1], 12, 52), P(UP[0], 12, 52)], '#B9874F');
   for (let v = R0 + 0.4; v < 12; v += 0.5) later += line(P(UP[0], v, 2 + (v - R0) * 6.5), P(UP[1], v, 2 + (v - R0) * 6.5), '#9A6E3E', 1.2);
   const rope = (a, b, z) => line(P(...a, 0), P(...a, z + 6), C.steelD, 3) + line(P(...b, 0), P(...b, z + 6), C.steelD, 3) + `<path d="M${P(...a, z)[0]} ${P(...a, z)[1]} Q${(P(...a, z)[0] + P(...b, z)[0]) / 2} ${(P(...a, z)[1] + P(...b, z)[1]) / 2 + 8} ${P(...b, z)[0]} ${P(...b, z)[1]}" stroke="${C.coral}" stroke-width="3" fill="none"/>`;
-  front += rbridge + later + rope([UP[0] - 0.1, R0 + 0.3], [UP[1] + 0.1, R0 + 0.3], 30);
+  void later;   // Holzrampe zur Brücke über ③ entfällt: ③ ist jetzt die Grube vorn rechts (Andre, 19. Dezember 2026)
+  front += rbridge;
+  // vorn und rechts: Boden über dem Rand der Grube (der Boden der Grube liegt BD tiefer und rutscht im Bild nach unten)
+  front += poly([P(B2, B1, 0), P(XE + 4, B1, 0), P(XE + 4, B3, 0), P(B2, B3, 0)], SAND[1]) + patches(B2 + 0.2, XE + 4, B1, B3, 0, 16, SAND) + patches(B2 + 0.2, XE + 4, B1, B3, 0, 10, GRASS);
+  for (let v = B1 + 0.4; v < B3; v += 0.8 + rnd() * 0.5) { const [x, y] = P(B2 + 0.12, v, 0); front += `<ellipse cx="${x}" cy="${y}" rx="${7 + rnd() * 4}" ry="4" fill="${RED.base}"/><ellipse cx="${x - 2}" cy="${y - 1.5}" rx="${5 + rnd() * 3}" ry="2.4" fill="${RED.ledge}"/>`; }
   B.putAbs(QE + 0.3, TY[1] + 0.2, rope([QE, TY[0] - 0.1], [QE, TY[1] + 0.1], 30), { foot: [QE - 0.15, TY[0] - 0.2, QE + 0.15, TY[1] + 0.2] });
+  { const posts = []; for (let u = B0 + 0.1; u <= B2 - 0.3; u += 2.2) posts.push([u, B1 - 0.12]);
+    for (let i = 0; i + 1 < posts.length; i++) { const a = posts[i], b = posts[i + 1]; F.putAbs(b[0] + 0.1, b[1] + 0.1, rope(a, b, 26), { foot: [a[0], a[1] - 0.1, b[0], b[1] + 0.1] }); }
+    const side = [[B0 - 0.12, B1 - 0.12], [B0 - 0.12, B1 + 2.3], [B0 - 0.12, B1 + 4.5]];
+    for (let i = 0; i + 1 < side.length; i++) { const a = side[i], b = side[i + 1]; F.putAbs(b[0] + 0.1, b[1] + 0.1, rope(a, b, 26), { foot: [a[0] - 0.1, a[1], a[0] + 0.1, b[1]] }); } }
 
   // Gehege ①: Hochebene (verschoben) + Rampe + begehbarer Teil; drei Ausbaustufen zur Seite (nicht nach hinten)
   const penPoly = (XR) => [[-h, PB - h], [PX - h, PB - h], [RE, PB], [RE, WB + 0.4], [XR, WB + 0.4], [XR, -1.2], [16.4, -1.2], [RE, RY], [PX - h, RY - h], [PX - h, -h], [-h, -h]];
@@ -2396,6 +2432,13 @@ const kaenguru = (draw = true) => {
   // Lieblingsplätze vorne: Kante der Hochebene, am Weg, an der Tränke (Andre: auch mit wenigen Tieren sichtbar)
   const favs = [[2.6, -0.9], [5.4, -0.8], [8.2, -1.0], [12.2, -0.9]].map(([x, y]) => [x - h, y - h]).concat([[19.8, -2.8], [22.4, -3.2], [24.0, -1.7], [26.8, -3.3], [21.2, -6.4]]).map((q) => q.map((v) => +v.toFixed(2)));
   const pens = [{ id: 'outback', sp: ['kangaroo'], polys: SP, poly: SP[0], layer: 0, water: { e: [WT[0], WT[1], WT[2] * 0.85, WT[3] * 0.85] }, favs, feed: [21.0, -3.0, '-y'] }];   // feed: Hilde füttert am Weg (kein Tor)
+  // ③ Billabong: Boden der Grube (um bd verschoben) und die Uferböschung links als Rampe hinunter (Ivy und Hilde dürfen hinein,
+  // wie in den begehbaren Teil); Wasser = das Becken in der Mitte des Bachs (dort treiben sie), Lieblingsplätze: Sandbank,
+  // Schatten am Eukalyptus, am Stamm, vorn im Bett; Hilde füttert vorn im Bett mit Blick zur Felswand (die Krokodile kommen her)
+  { const X0 = +(BB[0] + bd).toFixed(2), Y0 = +(BB[1] + bd).toFixed(2), X1 = BB[2] - 0.4, Y1 = 16.4, T = BB[1] + 4.5, Bt = +(BB[1] + 9 + bd).toFixed(2);
+    const bp = [[X0, Y0], [X1, Y0], [X1, Y1], [+(BB[0] - 1.2 + bd + 0.2).toFixed(2), Y1], [BB[0] - 1.2, T], [BB[0], T], [X0, Bt]];
+    pens.push({ id: 'billabong', sp: ['quinkana'], polys: [bp, bp, bp], poly: bp, layer: 0, water: { e: [+(25.3 + bd).toFixed(2), +(9.2 + bd).toFixed(2), 0.9, 1.4], wade: CL.map(([x, y], k) => [+(x + bd).toFixed(2), +(y + bd).toFixed(2), +(Math.max(0.3, CWD[k]) * 1.05).toFixed(2)]) },   // Bach: Mittellinie mit halber Breite (wie gezeichnet, arm 1.1)
+      favs: [[30.1, 12.6], [23.8, 8.4], [28.6, 8.0], [24.4, 13.6]], feed: [22.2, 15.4, '+x'] }); }   // links vom Bach (der Bach teilt die Grube, die Böschung kommt links herunter)
 
   // Pflanzen auf der Hochebene
   for (let i = 0; i < 26; i++) { const tx = 0.6 + rnd() * (PX - 1), ty = PB + 0.4 + rnd() * (-PB - 1.0), r = rnd(), fl = rnd() < 0.5; if (tx > BX[0] - 0.6 && tx < BX[1] + 0.6 && ty > -1.5) continue;
@@ -2407,7 +2450,7 @@ const kaenguru = (draw = true) => {
   // begehbarer Teil und Land rechts und vorn: Eukalyptus, Gras; Wege, Platz und Tränke bleiben frei
   for (let i = 0; i < 80; i++) { const tx = RE + 0.3 + rnd() * (XE - RE - 0.3), ty = WB + 0.4 + rnd() * (14 - WB - 0.4), r = rnd(), fl = rnd() < 0.5, k = 0.9 + rnd() * 0.3;
     if ((tx > UP[0] - 0.7 && tx < UP[1] + 0.7) || (ty > TY[0] - 0.7 && ty < TY[1] + 0.7 && tx < QE + 0.5) || Math.hypot(tx - HUB[0], ty - HUB[1]) < HUB[2] + 1 || (tx < RE + 2 && ty > RY && ty < CW + 0.5)
-      || Math.hypot((tx - WT[0]) / 2.4, (ty - WT[1]) / 1.8) < 1) continue;
+      || Math.hypot((tx - WT[0]) / 2.4, (ty - WT[1]) / 1.8) < 1 || (tx > 18.0 && ty > 2.6) || Math.hypot(tx - QH[0], ty - QH[1]) < 1.3) continue;
     const inPen = ty < -1, S = inPen ? B : F, tall = r < 0.24;
     const svg = r < 0.17 ? AU.gum(OV, k, rnd) : r < 0.24 ? AU.grasstree(OV, 1, rnd, true) : r < 0.55 ? AU.spinifex(OV, 0.9, rnd) : AU.tuft(OV, 1.1);
     S.putT(tx, ty, svg, fl, tall ? { foot: { c: [tx, ty], r: 0.35 } } : { foot: null }); }
@@ -2416,10 +2459,22 @@ const kaenguru = (draw = true) => {
   for (let i = 0; i < 14; i++) { const tx = 0.4 + rnd() * (PX - 0.8), ty = rnd() < 0.5 ? 0.3 : CW - 0.4, a = rnd(), fl = rnd() < 0.5; F.putT(tx, ty, a < 0.6 ? AU.tuft(OV, 0.9) : AU.rock(OV, 10 + rnd() * 6, 8, rnd), fl, { foot: null }); }
   for (let i = 0; i < 36; i++) { const tx = 0.6 + rnd() * (PX - 1), ty = CW + 1.6 + rnd() * 9, r = rnd(), fl = rnd() < 0.5; FT.putT(tx, ty, up(LO, ty > CW + 4 && r < 0.3 ? AU.gum(OV, 1, rnd) : r < 0.6 ? AU.spinifex(OV, 0.9, rnd) : AU.tuft(OV, 1.1)), fl); }
   front += FT.svg();
+  // ③ in der Grube (an der um bd verschobenen Stelle, sortiert mit den Krokodilen): Eukalyptus aus der Tiefe, Stamm, Binsen am Altarm
+  const inPit = (tx, ty, svg, fl, r) => B.putT(tx + bd, ty + bd, svg, fl, r ? { foot: { c: [tx + bd, ty + bd], r } } : { foot: null });
+  inPit(20.9, 5.6, AU.gum(OV, 1.35, rnd), false, 0.4);
+  inPit(29.6, 5.7, AU.gum(OV, 1.1, rnd), true, 0.35);
+  inPit(21.4, 9.6, AU.deadLog(OV, 1.3), false, 0.5);
+  inPit(29.4, 9.0, AU.rock(OV, 22, 14, rnd), false, 0.5);
+  for (let k = 1; k < CL.length - 1; k++) for (const sd of [-1, 1]) { const [x, y] = CL[k], w = CWD[k] * 1.45 + 0.3; if (k === 4 && sd > 0) continue; inPit(x + sd * w * 0.7, y - sd * w * 0.5, AU.reeds(0.9 + (k % 3) * 0.2), k % 2 === 0); }
+  for (let i = 0; i < 10; i++) inPit(B0 + 0.5 + rnd() * (B2 - B0 - 1), B1 + 0.4 + rnd() * 1.0, AU.tuft(OV, 1), rnd() < 0.5);
+  inPit(21.4, 12.6, AU.rock(OV, 20, 12, rnd), true, 0.45); inPit(28.0, 14.2, AU.gum(OV, 1.0, rnd), false, 0.35);
+  // Boden vorn über der Grube: ein paar Büschel und ein Eukalyptus rechts
+  for (let i = 0; i < 16; i++) inPit(B0 + 0.5 + rnd() * (B2 - B0 - 3), 11.5 + rnd() * 4, rnd() < 0.7 ? AU.tuft(OV, 1.1) : AU.spinifex(OV, 0.8, rnd), rnd() < 0.5);
   // Platz: Schattenbaum, Bank, Holo-Tafel
   F.putT(15.2, 0.9, AU.gum(OV, 1.25, rnd), false, { foot: { c: [15.2, 0.9], r: 0.4 } });
   F.putAbs(20.6, 3.0, box(19.9, 1.4, 0.5, 1.6, 0, 14, '#B9874F', '#9A6E3E', '#7F5A32') + box(20.0, 1.5, 0.3, 1.4, 14, 6, '#57B3AE', C.teal, C.tealD), box2(19.9, 1.4, 20.4, 3.0));
   holo(F, 19.5, 0.6, 'kangaroo');
+  holo(F, QH[0], QH[1], 'quinkana', 'y');   // Landkrokodil: neben dem Weg am Rand der Grube (nicht darauf)
   if (draw) {
     F.putAbs(19.0 + 0.42, 3.4 + 0.42, holoSvg(19.0, 3.4, 'genyornis', false, 'y'), SKIP);   // Genyornis kommt später
     B.putT(7.0 - h, -0.7 - h, fig(KG.idle(0.2)), true, SKIP);
@@ -2428,18 +2483,22 @@ const kaenguru = (draw = true) => {
     B.putT(17.6, -2.4, fig(KG.run(0.35)), true, SKIP);
     B.putT(22.4, -6.6, fig(KG.browse(0.2)), true, SKIP);
     B.putT(24.6, -2.6, fig(KG.drink(0.4)), true, SKIP);
+    const QK = require('./quinkana.cjs');
+    B.putT(28.6 + bd, 10.9 + bd, fig(QK.bask(0.3)), false, SKIP);
+    B.putT(25.0 + bd, 9.4 + bd, fig(QK.float(0.5)), true, SKIP);
+    F.putT(23.0, 4.0, fig(girl()), false, SKIP);
     F.putT(16.8, 2.4, fig(girl()), false, SKIP);
   }
   const hop = draw ? (() => { const [x, y] = P((BX[0] + BX[1]) / 2, 1.8, (H + LO) / 2 + 6); return `<g transform="translate(${x} ${y}) scale(-1 1)">${fig(KG.run(0.3))}</g>`; })() : '';
-  const c = P(15, 0);
+  const c = process.env.VIEW === 'billabong' ? P(24, 8) : P(15, 0);
   if (draw) finish('kaenguru-stueck', [c[0], c[1] - 40, 1760, 990], SAND[1], g + B.svg() + F.svg() + hop + front, 'Outback: Kängurustück (Schlucht A, Gehege oben, Platz, begehbarer Teil)');
   const hubPoly = Array.from({ length: 16 }, (_, i) => [HUB[0] + Math.cos(i / 16 * 6.283) * (HUB[2] - 0.2), HUB[1] + Math.sin(i / 16 * 6.283) * (HUB[2] - 0.2)].map((v) => +v.toFixed(2)));
   return { id: 'outback', sky: SAND[1], bg: g, jungle: B.items(), room: F.items(), front, pens,
-    study: studyAt(19.5, 0.6, 'kangaroo', '-y', 0.85),
+    study: [...studyAt(19.5, 0.6, 'kangaroo', '-y', 0.85), ...studyAt(QH[0], QH[1], 'quinkana', '-y', 0.85)],
     // Laufen: Schlucht (vorn nur bis 3, sonst verdeckt die Stufe die Füße), Platz, Weg hinauf; im Gehege überall (pens)
-    walk: { rects: [[0.3, 0.4, 15.8, 3.0], [15.6, 0.3, UP[0] + 0.3, 1.8], [UP[0] + 0.1, -1.5, UP[1] - 0.1, 0.6]], polys: [hubPoly], holes: [] },
+    walk: { rects: [[0.3, 0.4, 15.8, 3.0], [15.6, 0.3, UP[0] + 0.3, 1.8], [UP[0] + 0.1, -1.5, UP[1] - 0.1, 0.6], [18.5, 2.8, BB[2] - 0.4, 4.7], [18.5, 2.8, BB[0] - 0.15, BB[1] + 4.6]], polys: [hubPoly], holes: [] },   // dazu: Weg am Rand von ③ und links hinunter zur Böschung
     doors: [{ id: 'valley', to: 'valley', zone: [0, DV[0], 0.6, DV[1]], spawn: [1.3, (DV[0] + DV[1]) / 2], gate: { plane: 'x', at: 0, u0: DV[0], u1: DV[1], h: 92, kind: 'glass' } }],
-    start: [2.4, 2.1], bounds: { x: P(-1, 9)[0] - 60, y: P(0, -18)[1] - RT - 60, w: P(XE, -9)[0] - P(-1, 9)[0] + 120, h: P(30, 6)[1] - (P(0, -18)[1] - RT - 60) } };
+    start: [2.4, 2.1], bounds: { x: P(-1, 9)[0] - 60, y: P(0, -18)[1] - RT - 60, w: P(XE, -9)[0] - P(-1, 9)[0] + 120, h: P(31, 17)[1] + 20 - (P(0, -18)[1] - RT - 60) } };
 };
 
 // sections: zuletzt die Aufzuchtstation (plan.md 7.0c) aus stil-tests/aufzucht.cjs

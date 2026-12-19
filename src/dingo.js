@@ -10,8 +10,8 @@
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
 
-const FOOD_R = 420;            // so weit riechen sie Futter
-const WATER_R = 560;           // so weit riechen sie ein volles Loch
+const FOOD_R = 240;            // so weit riechen sie Futter (Andre, 19. Dezember 2026: 420 war zu weit, sie kamen von überall angerannt)
+const WATER_R = 320;           // so weit riechen sie ein volles Loch (war 560)
 const IVY_R = 85;              // so nah lassen sie Ivy heran, dann ziehen sie weiter
 const ROAM = [260, 520];       // so weit liegt das nächste Streifziel
 const PAUSE = [3, 7];          // so lange bleiben sie an einem Ziel
@@ -26,6 +26,7 @@ const SPEED_K = { roam: 0.5, food: 1.5, carry: 0.9, water: 0.55, chase: 1.9 };  
 const OFFS = [[0, 0], [-34, 16], [30, 20], [-10, 34]];   // Platz im Rudel relativ zum Ziel
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+const nose = (a, b) => Math.hypot(b.x - a.x, (b.y - a.y) * 2);   // Riechweite auf dem Boden (y doppelt: iso)
 
 export class Dingos {
   // k: { CS, FPS, speed, travel, runTravel }
@@ -74,12 +75,12 @@ export class Dingos {
     if (s.seeps) for (const h of s.seeps.holes || []) if (h.dingoCd > 0) h.dingoCd -= dt;
     // Futter schlägt alles (außer Fressen und Jagen)
     if (!['eat', 'carry', 'chase'].includes(this.mode)) {
-      const f = (s.fruits || []).filter((q) => !q.monkey && !q.dingo && !(q.dingoCd > s.time_) && dist(q, L) < FOOD_R).sort((a, b) => dist(a, L) - dist(b, L))[0];
+      const f = (s.fruits || []).filter((q) => !q.monkey && !q.dingo && !(q.eater && q.eater.mode === 'eat') && !(q.dingoCd > s.time_) && nose(q, L) < FOOD_R).sort((a, b) => dist(a, L) - dist(b, L))[0];
       if (f) { this.food = f; f.dingo = true; this.setMode('food', { x: f.x, y: f.y }); }
     }
     // Wasser: ein volles Loch in Riechweite (nicht gerade erst besucht)
     if (['roam', 'pause'].includes(this.mode) && s.seeps) {
-      const h = s.seeps.full().filter((q) => !(q.dingoCd > 0) && dist(q, L) < WATER_R).sort((a, b) => dist(a, L) - dist(b, L))[0];
+      const h = s.seeps.full().filter((q) => !(q.dingoCd > 0) && nose(q, L) < WATER_R).sort((a, b) => dist(a, L) - dist(b, L))[0];
       if (h) { this.hole = h; this.setMode('water', { x: h.x + (L.x < h.x ? -26 : 26), y: h.y + 4 }); }
     }
     // Ivy zu nah: weiterziehen

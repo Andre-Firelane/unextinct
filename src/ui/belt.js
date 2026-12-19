@@ -5,7 +5,7 @@ import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { ui } from '../sound.js';
 
-export const TOOLS = ['food', 'cloth', 'lantern', 'soles', 'scanner', 'rod', 'shovel'];   // rod: Blasenangel (src/fishing.js), shovel: Handschaufel (Australien, src/seeps.js)
+export const TOOLS = ['food', 'cloth', 'lantern', 'soles', 'scanner', 'rod', 'shovel', 'bait'];   // bait: Köderfisch (Outback, Landkrokodil), mit Anzahl   // rod: Blasenangel (src/fishing.js), shovel: Handschaufel (Australien, src/seeps.js)
 
 export class Belt {
   constructor(onChange, unlocked = ['food']) {
@@ -13,11 +13,12 @@ export class Belt {
     this.held = null;
     this.unlocked = new Set(unlocked);
     this.isOpen = false;
-    this.variant = {};                  // Symbol je Werkzeug nach Zustand (z. B. Leise-Sohlen: soles / solesOn / solesWait)
+    this.variant = {};
+    this.count = {};                    // Anzahl je Werkzeug (Köderfische), als Zahl am Symbol                  // Symbol je Werkzeug nach Zustand (z. B. Leise-Sohlen: soles / solesOn / solesWait)
     const el = document.createElement('div');
     el.className = 'belt';
     el.innerHTML = `<div class="slots"></div>
-      <div class="btn"><div class="shadow"></div><div class="box"></div><div class="ico"></div><kbd>Q</kbd></div>`;
+      <div class="btn"><div class="shadow"></div><div class="box"></div><div class="ico"></div><kbd>Q</kbd><b class="cnt"></b></div>`;
     document.getElementById('ui').append(el);
     this.el = el;
     this.btn = el.querySelector('.btn');
@@ -28,7 +29,7 @@ export class Belt {
       s.className = 'slot';
       s.dataset.id = id;
       s.innerHTML = `<span class="name"></span><div class="sq"><div class="shadow"></div><div class="box"></div>
-        <div class="ico"></div><div class="lock">${ICONS.lock}</div><kbd>${i + 1}</kbd></div>`;
+        <div class="ico"></div><div class="lock">${ICONS.lock}</div><kbd>${i + 1}</kbd><b class="cnt"></b></div>`;
       s.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); this.pick(id); });
       this.slots.append(s);
     });
@@ -38,6 +39,8 @@ export class Belt {
   render() {
     const ico = (id) => ICONS[this.variant[id] || id];
     this.btn.querySelector('.ico').innerHTML = ico(this.held || 'belt');
+    const cnt = (el, id) => { const n = id && this.count[id]; el.textContent = n != null ? n : ''; el.style.display = n != null ? '' : 'none'; };
+    cnt(this.btn.querySelector('.cnt'), this.held);
     this.el.classList.toggle('open', this.isOpen);
     const shown = this.shown();
     for (const s of this.slots.children) {
@@ -47,6 +50,7 @@ export class Belt {
       s.classList.toggle('locked', !this.unlocked.has(id));
       s.classList.toggle('held', this.held === id);
       s.querySelector('.ico').innerHTML = ico(id);
+      cnt(s.querySelector('.cnt'), id);
       s.querySelector('.name').textContent = this.unlocked.has(id) ? t(`tool_${id}`) : '?';
     }
   }

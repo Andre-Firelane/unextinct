@@ -115,7 +115,9 @@ MAPS.outback = {
   tools: ['food', 'soles', 'shovel'],      // Handschaufel: Sickerloch nahe am Wasser graben (src/seeps.js)
   dingos: 2,                               // Störenfriede: ein kleines Rudel (src/dingo.js)
   // Riesenkängurus warten im Schatten großer Eukalypten (spots.shade, src/kangaroo.js)
-  animals: (spots) => (spots.shade || []).slice(0, 2).map((p, i) => ({ sp: 'kangaroo', x: p.x, y: p.y, mirror: i % 2 === 1 })),
+  // Landkrokodil lauert im Wasserloch (spots.water, src/quinkana.js); Fische aus dem Wasserloch sind sein Köder
+  animals: (spots) => [...(spots.shade || []).slice(0, 2).map((p, i) => ({ sp: 'kangaroo', x: p.x, y: p.y, mirror: i % 2 === 1 })),
+    ...(spots.water ? [{ sp: 'quinkana', x: spots.water.x, y: spots.water.y }] : [])],
 };
 
 MAPS.steppe = {

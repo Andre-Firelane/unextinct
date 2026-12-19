@@ -78,7 +78,7 @@ function make(seed) {
         if (cd(tx, ty) < 7) continue;
         if (Math.hypot(tx - c0, ty - c0) < 3 && rnd() < 0.7) continue;   // meist nicht genau in der Mitte
         // eckig, aus Kacheln (Treppenkante): Rechteck mit abgeschnittenen Ecken, quer oder längs
-        const [a, b] = rnd() < 0.5 ? [3, 2] : [2, 3];
+        const [a, b] = rnd() < 0.5 ? [4, 3] : [3, 4];   // 9 × 7 Kacheln (Andre, 19. Dezember 2026: 7 × 5 war zu klein; Platz fürs Landkrokodil und die Tiefwasser-Schatten)
         return [tx, ty, 3.6, (x, y) => { const u = Math.abs(x - tx), v = Math.abs(y - ty); return u <= a && v <= b && !(u === a && v === b) && !(u + v === a + b - 1 && rnd() < 0.35); }];
       }
       return null;

@@ -42,7 +42,8 @@ const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join
   mammoth: require(path.join(ST, 'mammoth.cjs')), rhino: require(path.join(ST, 'rhino.cjs')), auk: require(path.join(ST, 'auk.cjs')),
   deer: require(path.join(ST, 'deer.cjs')), smilodon: require(path.join(ST, 'smilodon.cjs')), ptarmigan: require(path.join(ST, 'ptarmigan.cjs')),
   bear: require(path.join(ST, 'bear.cjs')), duck: require(path.join(ST, 'duck.cjs')), pika: require(path.join(ST, 'pika.cjs')), teratorn: require(path.join(ST, 'teratorn.cjs')),
-  cavebat: require(path.join(ST, 'cavebat.cjs')), kangaroo: require(path.join(ST, 'kangaroo.cjs')), dingo: require(path.join(ST, 'dingo.cjs')) };
+  cavebat: require(path.join(ST, 'cavebat.cjs')), kangaroo: require(path.join(ST, 'kangaroo.cjs')), dingo: require(path.join(ST, 'dingo.cjs')),
+  quinkana: require(path.join(ST, 'quinkana.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
@@ -146,6 +147,10 @@ const ANIMS = {
   kangaroo: { idle: 48, walk: 12, joy: 24, drink: 48, alarm: 24, run: 12, browse: 48, defend: 24, tired: 48, call: 24, sleep: 48 },
   // Dingo (Australien, Störenfried, Aussehen F): streunt, schnüffelt, frisst Futter, trinkt, jagt das Känguru
   dingo: figs.dingo.N,
+  // Landkrokodil Quinkana (Australien, plan.md 6f „Der Wächter am Wasser“, Aussehen D, Größe 1,5): liegt im Wasser (float, nur
+  // Rücken und Augen), schwimmt, steigt aus und läuft zum Fisch (walk), frisst, sonnt sich mit offenem Maul (bask = satt, bereit),
+  // faucht (hiss), schläft
+  quinkana: figs.quinkana.N,
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
@@ -466,7 +471,8 @@ const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58
   deer: [-105, -185, 161, 186], smilodon: [-77.6, -95.9, 139.5, 95.9], duck: [-37, -47, 62, 50], pika: [-36, -50, 66, 53], teratorn: [-46.4, -57.2, 89.2, 58],
   bear: [-99.7, -97.3, 156.7, 97.3],   // Höhlenbärin: Endling-Karte der Eiszeit
   bearcub: [-47.8, -43.3, 69.5, 48.1],   // ihr Junges (Zuflucht, Tierbuch)
-  kangaroo: [-47.3, -130.4, 123.3, 137.4] };   // Riesenkänguru (Australien)
+  kangaroo: [-47.3, -130.4, 123.3, 137.4],   // Riesenkänguru (Australien)
+  quinkana: [-99.1, -48.6, 195.1, 56.9] };   // Landkrokodil (Australien)
 // Bild der Aufzuchtstation für die Tafel vor dem Freischalten (src/scenes/RefugeScene.js unlockDoor): warmes Licht, Stroh,
 // Dodo-Ei, Baby und halbwüchsiges Junges nebeneinander
 { const DB = figs.dodobaby, g = (x, y, k, svg) => `<g transform="translate(${x} ${y}) scale(${k})">${svg}</g>`;

@@ -22,7 +22,9 @@ const REEL_T = 1.0;                      // Blase kommt zu Ivy
 const SHOW_T = 1.5;                      // Ivy hält die Blase hoch (vermessen)
 const SHADOWS = [3, 5];                  // Schatten je Lichtung
 const BIG_SHARE = 0.45;                  // so viele Schatten sind groß (ein Fisch), die anderen Schwärme
-const RARITY = { common: 82, rare: 15, veryRare: 3 };   // Gewichte; fehlt eine Stufe im Pool (Schwärme haben kein „sehr selten“), eine Stufe tiefer
+const RARITY = { common: 82, rare: 15, veryRare: 3 };
+// Watfährte (Landkrokodil): Tiefwasser-Schatten weit draußen, Ivy watet hinein; dort öfter seltene, ab Stufe III auch der Tiefenfisch
+const DEEP_RARITY = { common: 50, rare: 38, veryRare: 12 }, DEEP_FISH = 0.3, DEEP_D = [3, 7], WADE_V = 55;   // Gewichte; fehlt eine Stufe im Pool (Schwärme haben kein „sehr selten“), eine Stufe tiefer
 
 // Arten: pool (reef = Meer und Lagune, river = Fluss; Eiszeit: iceRiver = Süßwasser, iceSea = Meer der Felsküste), tier, big (großer Schatten, allein) oder Schwarm, cm (Größe),
 // col/colD: Farbe des Umrisses in der Blase. Fische aus plan.md 5.7 (Spielspaß vor Genauigkeit).
@@ -50,7 +52,19 @@ export const FISH = {
   herring: { pool: 'iceSea', tier: 'common', big: false, cm: [20, 35], col: 0xC9D6DC, colD: 0x3E7A86 },              // Hering
   chimaera: { pool: 'iceSea', tier: 'rare', big: true, cm: [80, 120], col: 0xA8A08E, colD: 0x7A6E5A, extinct: true },   // Seekatze (uralte Familie)
   icefish: { pool: 'iceSea', tier: 'rare', big: false, cm: [25, 45], col: 0xDCE6EA, colD: 0xB4C4CC, extinct: true },    // Eisfisch (Spielspaß vor Genauigkeit)
+  // Australien, Wasserloch im Outback (Andre, 19. Dezember 2026): häufige Fische werden Köderfische fürs Landkrokodil
+  barramundi: { pool: 'outback', tier: 'common', big: true, cm: [50, 110], col: 0xB4BEBA, colD: 0x6E7E78 },
+  rainbowfish: { pool: 'outback', tier: 'common', big: false, cm: [6, 12], col: 0xE8884A, colD: 0x4F7FC6 },              // Regenbogenfisch
+  saratoga: { pool: 'outback', tier: 'rare', big: true, cm: [60, 100], col: 0xB89A62, colD: 0x5E5236 },                  // Knochenzüngler
+  gogonasus: { pool: 'outback', tier: 'rare', big: false, cm: [30, 45], col: 0xC9A04E, colD: 0x3A6E8E, extinct: true },  // kleiner Quastenflosser
+  dunkleosteus: { pool: 'outback', tier: 'veryRare', big: true, cm: [250, 350], col: 0x5E6E7A, colD: 0x3F4E5A, extinct: true },   // Panzerfisch-Jungtier (Spielspaß vor Genauigkeit)
   megalodon: { pool: 'iceSea', tier: 'veryRare', big: true, cm: [250, 350], col: 0x7A8A8E, colD: 0x56656A, extinct: true },   // Megalodon-Jungtier
+  // Tiefenfische (Arten-Bonus Watfährte des Landkrokodils, Stufe III; Andre, 19. Dezember 2026): je Gewässer einer, beißen nur in Tiefwasser-Schatten
+  oarfish: { pool: 'reef', tier: 'veryRare', big: true, deep: true, cm: [300, 500], col: 0xD6DEE4, colD: 0xD84A4A },          // Riemenfisch
+  arapaima: { pool: 'river', tier: 'veryRare', big: true, deep: true, cm: [200, 300], col: 0x7E8466, colD: 0xC24A3A },
+  taimen: { pool: 'iceRiver', tier: 'veryRare', big: true, deep: true, cm: [130, 200], col: 0x9A8E72, colD: 0xC2603E },        // Riesenhuchen
+  greenlandShark: { pool: 'iceSea', tier: 'veryRare', big: true, deep: true, cm: [300, 500], col: 0x6E6860, colD: 0x4E4A44 },  // Grönlandhai
+  groper: { pool: 'outback', tier: 'veryRare', big: true, deep: true, cm: [180, 270], col: 0xC9A85A, colD: 0x3E3A30 },        // Riesenzackenbarsch
 };
 // Seltenheitsfarben wie überall: normal grün, selten blau, episch (sehr selten) lila
 const TIER_COL = { common: 0x4FAE5E, rare: 0x4F8FD6, veryRare: 0x9A6FD0 };
@@ -59,18 +73,21 @@ export const keeps = (id) => FISH[id].tier !== 'common';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
-function rollTier() {
-  let r = Math.random() * (RARITY.common + RARITY.rare + RARITY.veryRare);
-  for (const k of ['common', 'rare', 'veryRare']) if ((r -= RARITY[k]) < 0) return k;
+function rollTier(T = RARITY) {
+  let r = Math.random() * (T.common + T.rare + T.veryRare);
+  for (const k of ['common', 'rare', 'veryRare']) if ((r -= T[k]) < 0) return k;
   return 'common';
 }
 // Beim Fang: erst die Seltenheit, dann eine Art des Pools in der Größe des Schattens; gibt es keine, eine Stufe tiefer
-export function rollCatch(pool, big) {
-  const of = (tr) => Object.keys(FISH).filter((id) => FISH[id].pool === pool && FISH[id].tier === tr && FISH[id].big === big);
-  let k = TIERS.indexOf(rollTier());
+// deep: Tiefwasser-Schatten (bessere Seltenheit), deepFish: Watfährte III, dann beißt manchmal der Tiefenfisch des Gewässers
+export function rollCatch(pool, big, deep = false, deepFish = false) {
+  const df = deepFish && Object.keys(FISH).find((id) => FISH[id].deep && FISH[id].pool === pool);
+  if (deep && df && Math.random() < DEEP_FISH) return df;
+  const of = (tr) => Object.keys(FISH).filter((id) => FISH[id].pool === pool && FISH[id].tier === tr && FISH[id].big === big && !FISH[id].deep);
+  let k = TIERS.indexOf(rollTier(deep ? DEEP_RARITY : RARITY));
   while (k > 0 && !of(TIERS[k]).length) k--;
   const list = of(TIERS[k]);
-  return list.length ? pick(list) : pick(Object.keys(FISH).filter((id) => FISH[id].pool === pool && FISH[id].tier === 'common'));
+  return list.length ? pick(list) : pick(Object.keys(FISH).filter((id) => FISH[id].pool === pool && FISH[id].tier === 'common' && !FISH[id].deep));
 }
 const sizeOf = (id) => Math.round(rnd(...FISH[id].cm));
 
@@ -98,14 +115,17 @@ export class Fishing {
     const s = this.s, N = s.N, land = s.land;
     const isl = s.isl, river = new Set((isl.flow || []).map((f) => `${f.x},${f.y}`));
     // Eiszeit-Karten: nur der Teich (Süßwasser wie der Fluss) bzw. das Meer der Felsküste (isl.sea)
-    const pond = isl.edge ? new Set((isl.pond || []).map(([a, b]) => a * 1000 + b)) : null;
+    const pond = isl.edge && isl.biome !== 'australia' ? new Set((isl.pond || []).map(([a, b]) => a * 1000 + b)) : null;   // Outback: das Wasserloch
     const at = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 + 16 });
-    const cands = [];
+    const hole = isl.biome === 'australia' && isl.spots ? isl.spots.water : null;
+    const cands = [], okW = new Set();   // okW: Wasserkacheln, auf denen Schatten liegen dürfen (für die Tiefwasser-Schatten)
     for (let tx = 1; tx < N - 1; tx++) for (let ty = 1; ty < N - 1; ty++) {   // Rand ausgelassen (Nachbarn immer gültig)
       if (land[tx * N + ty] === 1 || (pond && !pond.has(tx * 1000 + ty))) continue;
-      if (s.ducks && s.ducks.isLake(tx, ty)) continue;   // zugefrorener See (src/duck.js): dort kein Fisch zu sehen
+      if (s.ducks && s.ducks.isLake(tx, ty)) continue;
+      if (hole && Math.hypot(at(tx, ty).x - hole.x, (at(tx, ty).y - hole.y) * 2) > 300) continue;   // Outback: nur im Wasserloch (nicht im Dunst am Rand)   // zugefrorener See (src/duck.js): dort kein Fisch zu sehen
       const p = at(tx, ty);
       if (s.inLift(p, 2.2)) continue;
+      okW.add(tx * N + ty);
       const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
       const inRiver = river.has(`${p.x},${p.y}`);   // der Fluss ist schmal: dort auch direkt am Ufer
       if (!inRiver && dirs.some(([dx, dy]) => land[(tx + dx) * N + ty + dy] === 1)) continue;
@@ -116,13 +136,15 @@ export class Fishing {
         const q = at(i, j);
         if (s.walkable(q.x, q.y)) { shore = q; break; }
       }
-      if (shore) cands.push({ ...p, shore, pool: isl.edge ? (inRiver || !isl.sea ? 'iceRiver' : 'iceSea') : inRiver ? 'river' : 'reef' });
+      if (shore) cands.push({ ...p, shore, pool: isl.biome === 'australia' ? 'outback' : isl.edge ? (inRiver || !isl.sea ? 'iceRiver' : 'iceSea') : inRiver ? 'river' : 'reef' });
     }
     const n = SHADOWS[0] + Math.floor(Math.random() * (SHADOWS[1] - SHADOWS[0] + 1));
+    // Tiefwasser-Schatten zuerst (im kleinen Wasserloch des Outbacks nahm sonst der normale Schatten die Mitte), die anderen mit Abstand dazu
+    const deep = this.deepPlaces(okW, [], river);
     const chosen = [];
     for (let k = 0; k < 60 && chosen.length < n && cands.length; k++) {
       const c = cands.splice(Math.floor(Math.random() * cands.length), 1)[0];
-      if (chosen.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 220)) continue;
+      if (chosen.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 220) || deep.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < 120)) continue;
       chosen.push(c);
     }
     // Riesenalke (src/auk.js): je Alk ein Schatten mehr in seiner Nähe (nicht direkt vor ihm, sonst verscheucht Ivy ihn beim Angeln), damit es für alle reicht (Fische sind endlich)
@@ -136,6 +158,44 @@ export class Fishing {
         dir: Math.random() * Math.PI * 2, goal: null, t: 0, alpha: 0, gone: false,
         mates: big ? [] : Array.from({ length: m }, (_, i) => ({ a: (i / m) * Math.PI * 2, r: 9 + i * 3 })) });
     }
+    for (const c of deep) this.shadows.push({ home: { x: c.x, y: c.y }, x: c.x, y: c.y, pool: c.pool, big: true, n: 1, deep: true, shore: c.shore, wadeTo: c.wade,
+      dir: Math.random() * Math.PI * 2, goal: null, t: 0, alpha: 0, gone: false, mates: [] });
+  }
+  // Watfährte (Landkrokodil): Tiefwasser-Schatten möglichst weit draußen (DEEP_D Kacheln vom begehbaren Ufer). Kürzester Weg übers
+  // Wasser vom Ufer (Suche in Kacheln): Ivy steht am Ufer, watet auf ihm hinein, bis noch gut 3 Kacheln zum Schatten fehlen
+  deepPlaces(okW, chosen, river) {
+    const s = this.s, n = (s.deep && s.deep.n) || 0;
+    if (!n) return [];
+    const N = s.N, land = s.land, isl = s.isl, at = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 + 16 });
+    const D = new Map(), from = new Map(), q = [];
+    for (let tx = 1; tx < N - 1; tx++) for (let ty = 1; ty < N - 1; ty++) {
+      if (land[tx * N + ty] !== 1) continue;
+      const p = at(tx, ty);
+      if (!s.walkable(p.x, p.y) || s.inLift(p, 2.2)) continue;
+      D.set(tx * N + ty, 0); from.set(tx * N + ty, -1); q.push(tx * N + ty);
+    }
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h], tx = Math.floor(c / N), ty = c % N;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const i = tx + dx, j = ty + dy, k = i * N + j;
+        if (i < 1 || j < 1 || i >= N - 1 || j >= N - 1 || D.has(k) || land[k] === 1) continue;
+        D.set(k, D.get(c) + 1); from.set(k, c); q.push(k);
+      }
+    }
+    const far = [...okW].filter((k) => D.get(k) >= DEEP_D[0]);
+    if (!far.length) return [];
+    const top = Math.min(DEEP_D[1], Math.max(...far.map((k) => D.get(k))));
+    const pool = far.filter((k) => D.get(k) >= Math.min(top, 5) && D.get(k) <= DEEP_D[1]), out = [];
+    for (let tries = 0; tries < 40 && out.length < n && pool.length; tries++) {
+      const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], p = at(Math.floor(k / N), k % N);
+      if ([...chosen, ...out].some((o) => Math.hypot(o.x - p.x, o.y - p.y) < 160)) continue;
+      const chain = [k];
+      while (from.get(chain[chain.length - 1]) >= 0) chain.push(from.get(chain[chain.length - 1]));
+      const L = chain.length - 1, sk = chain[L], wk = chain[Math.max(1, L - Math.max(1, D.get(k) - 3))];   // Ufer (Land) und Watpunkt
+      const sp = at(Math.floor(sk / N), sk % N), wp = at(Math.floor(wk / N), wk % N), inRiver = river.has(`${p.x},${p.y}`);
+      out.push({ ...p, shore: sp, wade: wp, pool: isl.biome === 'australia' ? 'outback' : isl.edge ? (inRiver || !isl.sea ? 'iceRiver' : 'iceSea') : inRiver ? 'river' : 'reef' });
+    }
+    return out;
   }
 
   // nächster Schatten in Wurfweite (Ivy muss an Land stehen)
@@ -144,12 +204,14 @@ export class Fishing {
     let best = null, bd = REACH;
     for (const sh of this.shadows) {
       if (sh.gone || !sh.n) continue;
+      if (sh.deep) { if (Math.hypot(sh.shore.x - g.x, (sh.shore.y - g.y) * 1.4) < 80) return sh; continue; }   // Tiefwasser: am Ufer davor, dann watet Ivy hinein
       const d = Math.hypot(sh.x - g.x, (sh.y - g.y) * 1.4);
       if (d < bd) { bd = d; best = sh; }
     }
     return best;
   }
   busy() { return !!this.state; }
+  wading() { return !!this.wade; }
   // Aktionskarte: was E gerade tut
   action() {
     if (this.state === 'bite') return { label: 'actReel', active: true, icon: 'rod' };
@@ -166,6 +228,11 @@ export class Fishing {
     if (this.state) return false;
     const sh = this.near(g);
     if (!sh) return false;
+    if (sh.deep) { this.wade = { from: { x: g.x, y: g.y }, to: sh.wadeTo, k: 0 }; this.sh = sh; this.state = 'wadeIn'; this.t = 0; sfx('splash', { vol: 0.35, detune: -300 }); return true; }
+    return this.castAt(sh);
+  }
+  castAt(sh) {
+    const g = this.s.girl;
     // Pose landet ein Stück vor dem Schatten (auf Ivys Seite), im Wasser
     const d = Math.hypot(sh.x - g.x, sh.y - g.y) || 1;
     let bx = sh.x - (sh.x - g.x) / d * 16, by = sh.y - (sh.y - g.y) / d * 8;
@@ -179,9 +246,13 @@ export class Fishing {
   }
   // Ivy bewegt sich: Schnur einholen (vor dem Biss verliert man nichts; beim Zucken ist der Fisch dann weg)
   cancel() {
-    if (!this.state || this.state === 'reel' || this.state === 'show') return;
+    if (!this.state || this.state === 'reel' || this.state === 'show' || this.state === 'wadeOut') return;
     if (this.state === 'bite') this.lose();
-    this.state = null; this.sh = null; this.bob = null;
+    this.rest();
+  }
+  // Angeln vorbei: im Wasser watet Ivy erst zurück ans Ufer
+  rest() {
+    this.state = this.wade ? 'wadeOut' : null; this.t = 0; this.sh = null; this.bob = null; this.cur = null;
   }
   lose() {
     const sh = this.sh;
@@ -205,6 +276,7 @@ export class Fishing {
     const st = this.state;
     if (!st) return false;
     const B = g.back ? 'Back' : '', set = (a) => { if (g.anim !== a) { g.anim = a; g.frame = 0; } };
+    if (st === 'wadeIn' || st === 'wadeOut') { set('walk' + B); g.frame = (this.wade.walk || 0) / 3.2; return true; }
     if (st === 'cast') { set('fishCast' + B); g.frame = Math.min(13, this.t * 25); }
     else if (st === 'reel') { set('fishReel' + B); g.frame = Math.min(23, this.t / REEL_T * 24); }
     else if (st === 'show') { set('fishReel' + B); g.frame = 23; }
@@ -254,7 +326,8 @@ export class Fishing {
     else if (this.state === 'wait' && this.t >= this.waitFor && Math.hypot(this.sh.x - this.bob.x, this.sh.y - this.bob.y) < 6) {
       this.state = 'bite'; this.t = 0; sfx('splash', { vol: 0.8 });
     } else if (this.state === 'bite' && this.t >= BITE_T) { this.lose(); this.state = 'miss'; this.t = 0; sfx('splash', { vol: 0.5, detune: 300 }); }
-    else if (this.state === 'miss' && this.t >= 0.4) { this.state = null; this.sh = null; this.bob = null; }
+    else if (this.state === 'miss' && this.t >= 0.4) this.rest();
+    else if (this.state === 'wadeIn' || this.state === 'wadeOut') this.wadeStep(dt);
     else if (this.state === 'reel' && this.t >= REEL_T) this.land();
     else if (this.state === 'show' && this.t >= SHOW_T) this.finish();
     // Nicht mehr in der Hand: Schnur ist weg
@@ -278,7 +351,7 @@ export class Fishing {
 
   // Blase ist bei Ivy: jetzt erst zeigt sich, welcher Fisch es ist (Art und Seltenheit), vermessen, Meldung
   land() {
-    const sh = this.sh, id = rollCatch(sh.pool, sh.big);
+    const sh = this.sh, id = rollCatch(sh.pool, sh.big, !!sh.deep, !!(this.s.deep && this.s.deep.fish));
     sh.n--;
     if (sh.mates.length) sh.mates.pop();
     if (!sh.n) sh.gone = true;
@@ -288,7 +361,7 @@ export class Fishing {
     if (auk && this.s.auks.throwFish(this.cur, { x: g.x, y: g.y - 104 * this.CS })) {
       this.caught.push({ ...this.cur });
       if (this.s.onFish) this.s.onFish(this.cur, true);
-      this.state = null; this.sh = null; this.bob = null; this.cur = null;
+      this.rest();
       return;
     }
     this.state = 'show'; this.t = 0;
@@ -300,8 +373,23 @@ export class Fishing {
     const c = this.cur, k = keeps(c.id), g = this.s.girl;
     this.caught.push({ ...c });
     if (k) this.kept.push({ ...c, x: g.x, y: g.y - 104 * this.CS, gx: g.x, gy: g.y, t: 0, ph: 0, v: 0, r: 11 });   // von dort, wo Ivy sie hochhielt
+    else if (this.s.isl.biome === 'australia') sfx('pop_2');   // Outback: häufige Fische steckt Ivy als Köder ein (Gürtel, Landkrokodil)
     else { this.pops = { x: this.bob.x, y: this.bob.y, t: 0, id: c.id }; sfx('splash', { vol: 0.6, detune: 200 }); }   // springt zurück ins Wasser
-    this.state = null; this.sh = null; this.bob = null; this.cur = null;
+    this.rest();
+  }
+  // Waten (Watfährte): Ivy geht vom Ufer ins Wasser (Ring an den Beinen wird tiefer) und wieder hinaus
+  wadeStep(dt) {
+    const g = this.s.girl, W = this.wade, out = this.state === 'wadeOut', to = out ? W.from : W.to;
+    const vx = to.x - g.x, vy = to.y - g.y, d = Math.hypot(vx, vy), step = WADE_V * dt;
+    if (d > 0.5) { g.back = vy < -0.5 ? true : vy > 0.5 ? false : g.back; g.mirror = g.back ? vx > 0 : vx < 0; }
+    if (d <= step) { g.x = to.x; g.y = to.y; } else { g.x += vx / d * step; g.y += vy / d * step; }
+    const all = Math.hypot(W.to.x - W.from.x, W.to.y - W.from.y) || 1;
+    W.k = Math.max(0, Math.min(1, 1 - Math.hypot(W.to.x - g.x, W.to.y - g.y) / all));
+    W.walk = (W.walk || 0) + step;
+    if (d > step) return;
+    if (out) { this.wade = null; this.state = null; return; }
+    const sh = this.sh; this.state = null;
+    if (!sh || sh.gone || !sh.n || !this.castAt(sh)) this.rest();
   }
 
   tag(text, x, y, color) {
@@ -318,11 +406,27 @@ export class Fishing {
     for (const sh of this.shadows) {
       if (sh.alpha <= 0.01) continue;
       const k = sh.alpha * 0.32;
-      if (sh.big) fishShape(g, sh.x, sh.y, sh.dir, 15, 0x123040, k);
+      if (sh.deep) fishShape(g, sh.x, sh.y, sh.dir, 20, 0x081A26, sh.alpha * 0.5);   // Tiefwasser: größer und dunkler
+      else if (sh.big) fishShape(g, sh.x, sh.y, sh.dir, 15, 0x123040, k);
       else for (const m of sh.mates) fishShape(g, sh.x + Math.cos(m.a) * m.r, sh.y + Math.sin(m.a) * m.r * 0.5, m.a + Math.PI / 2, 6, 0x123040, k);
     }
     if (hidden) { this.hideImgs(); return; }
     const girl = s.girl;
+    // Waten: Wasser um Ivys Beine, hinten halb hinter ihr (Ring), vorn halb davor (Fläche deckt die Füße, Ring darüber)
+    if (this.wade && this.wade.k > 0.02) {
+      const k = this.wade.k, rx = (12 + 6 * k) * CS / 0.8, ry = rx * 0.38, y0 = girl.y - 9 * k * CS / 0.8, wob = Math.sin(this.s.time.now / 300) * 1.2;
+      g.lineStyle(1.2, 0xFFFFFF, 0.55 * k).beginPath();
+      for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12, x = girl.x - Math.cos(a) * (rx + wob), y = y0 - Math.sin(a) * (ry + wob * 0.4); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+      g.strokePath();
+      // Wasser vor den Beinen: zwischen vorderem Ring und dem Boden darunter (die Füße sind unter Wasser)
+      f.fillStyle(0x3E9AA0, 0.85 * Math.min(1, k * 1.5)).beginPath();
+      for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; f.lineTo(girl.x - Math.cos(a) * rx * 0.62, y0 + Math.sin(a) * ry * 0.7); }
+      for (let i = 12; i >= 0; i--) { const a = Math.PI * i / 12; f.lineTo(girl.x - Math.cos(a) * rx * 0.62, girl.y + 3 + Math.sin(a) * ry * 0.5); }
+      f.closePath().fillPath();
+      f.lineStyle(1.2, 0xFFFFFF, 0.6 * k).beginPath();
+      for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12, x = girl.x - Math.cos(a) * (rx + wob), y = y0 + Math.sin(a) * (ry + wob * 0.4); if (i) f.lineTo(x, y); else f.moveTo(x, y); }
+      f.strokePath();
+    }
     // Angel in der Hand (Werkzeuge sieht man immer an Ivy)
     if (held === 'rod') {
       const tp = this.tip();

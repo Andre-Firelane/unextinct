@@ -16,9 +16,9 @@ export const VOL = {
 // Grundverstimmung je Ton in Cent (Lemur: tiefer, Andre: zu hoch)
 export const PITCH = { lemur: -400 };
 // Ruf je Tierart (der Skink zischt wie die Schildkröte, nur höher: CALL_DETUNE)
-export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', skink: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird', mammoth: 'mammoth', rhino: 'rhino', auk: 'auk', duck: 'duck', pika: 'pika', deer: 'deer', smilodon: 'rhino', teratorn: 'teratorn', kangaroo: 'deer', bear: 'hippo_2', bearcub: 'pika' };   // Katze: vorerst das Schnauben des Nashorns, höher
+export const ANIMAL_SOUND = { dodo: 'dodo', tortoise: 'tortoise', skink: 'tortoise', rail: 'rail', flyingfox: 'bat', lemur: 'lemur', hippo: 'hippo', parrot: 'parrot', elephantbird: 'ebird', mammoth: 'mammoth', rhino: 'rhino', auk: 'auk', duck: 'duck', pika: 'pika', deer: 'deer', smilodon: 'rhino', teratorn: 'teratorn', kangaroo: 'deer', quinkana: 'hippo_2', bear: 'hippo_2', bearcub: 'pika' };   // Katze: vorerst das Schnauben des Nashorns, höher
 // Ruf höher oder tiefer (Cent) je Art, wenn sie den Ton einer anderen Art leiht
-export const CALL_DETUNE = { skink: 400, smilodon: 700, bear: -500, bearcub: -150, kangaroo: -600 };   // Känguru: tiefes Grunzen (Ruf des Hirschs, tiefer)   // Höhlenbärin: Brummen des Flusspferds, tiefer; ihr Junges: hohes Fiepen
+export const CALL_DETUNE = { skink: 400, smilodon: 700, bear: -500, bearcub: -150, kangaroo: -600, quinkana: 200 };   // Landkrokodil: Brummen des Flusspferds, etwas höher   // Känguru: tiefes Grunzen (Ruf des Hirschs, tiefer)   // Höhlenbärin: Brummen des Flusspferds, tiefer; ihr Junges: hohes Fiepen
 const BIG = /^(amb_|ark|lift|music_)/;     // erst nach dem Start nachladen
 
 let names = [];
