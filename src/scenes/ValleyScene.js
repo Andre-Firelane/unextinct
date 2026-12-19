@@ -14,7 +14,7 @@ const TROPIC = new Set(['lemur', 'parrot', 'flyingfox', 'skink']), WATER = new S
 // im Bach: Landkrokodil treibt (float) und schwimmt (swim) statt zu stehen und zu laufen (nur die Bewohner; Neuankömmlinge laufen an Land)
 const IN_WATER = { quinkana: { idle: 'float', walk: 'swim' } };
 const FLY = new Set(['parrot', 'flyingfox']);
-const SPEED = { dodo: 22, tortoise: 9, skink: 12, rail: 26, lemur: 22, hippo: 15, elephantbird: 20, ebchick: 24, mammoth: 14, rhino: 16, auk: 18, duck: 16, deer: 18, smilodon: 22, teratorn: 16, kangaroo: 30, quinkana: 16, megalania: 18 };
+const SPEED = { dodo: 22, tortoise: 9, skink: 12, rail: 26, lemur: 22, hippo: 15, elephantbird: 20, ebchick: 24, mammoth: 14, rhino: 16, auk: 18, duck: 16, deer: 18, smilodon: 22, teratorn: 16, kangaroo: 30, quinkana: 16, megalania: 18, meiolania: 10 };
 // Känguru: hüpft in Sätzen (Sätze/s, Weite, Luftphase wie RefugeScene SPX.kangaroo.hop), bewegt sich nur in der Luft
 const HOP = { kangaroo: { rate: 1.3, len: 44, air: [0.2, 0.9] } };
 const PER_SPECIES = 3, MAX_RESIDENTS = 20;

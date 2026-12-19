@@ -30,7 +30,7 @@ import { Rain, Snow, Fog, Night, pickWeather, RAIN_NOISE, FOG_SEE, NIGHT_SEE, SN
 import { bonus, run } from '../supply.js';
 import { toldMap, tellOnce } from '../told.js';
 import { SupplyDrop } from '../supplyDrop.js';
-import { LineNoise } from '../lineNoise.js';
+import { LineNoise, LOUD } from '../lineNoise.js';
 import { Herds } from '../herd.js';
 import { Rhinos } from '../rhino.js';
 import { Auks } from '../auk.js';
@@ -40,6 +40,7 @@ import { Pikas } from '../pika.js';
 import { Roos } from '../kangaroo.js';
 import { Crocs } from '../quinkana.js';
 import { Monitors } from '../megalania.js';
+import { Hornturtles } from '../meiolania.js';
 import { Dingos } from '../dingo.js';
 import { Teratorns } from '../teratorn.js';
 import { Young, rollYoung, youngSheets } from '../young.js';
@@ -76,7 +77,7 @@ function setMap(cfg, md) {
   LIFT_SPOTS = { tortoise: [at(-20, -11), at(12, -19), at(-44, 1)], dodo: [at(34, 13), at(28, -9), at(4, 14)], skink: [at(30, 10), at(36, -8), at(2, 16)],
     flyingfox: [at(-36, 6), at(-4, -21)], rail: [at(8, 2), at(-14, 12), at(-30, 2)], lemur: [at(-32, 0), at(-6, 4)], hippo: [at(-8, -4)],
     parrot: [at(20, -14), at(-22, -12), at(44, 2)], mammoth: [at(-6, -8), at(30, 8), at(-40, 8)], mammothCalf: [at(12, 16)],
-    rhino: [at(22, -14), at(-30, 14)], deer: [at(20, -12), at(-28, 12)], smilodon: [at(18, -10), at(-26, 12)], duck: [at(14, -4), at(-20, 10)], pika: [at(-14, -6), at(24, 6)], teratorn: [at(-24, 8), at(30, -4)], kangaroo: [at(-10, 4), at(26, -6)], quinkana: [at(-6, 10)], megalania: [at(-10, 14)],
+    rhino: [at(22, -14), at(-30, 14)], deer: [at(20, -12), at(-28, 12)], smilodon: [at(18, -10), at(-26, 12)], duck: [at(14, -4), at(-20, 10)], pika: [at(-14, -6), at(24, 6)], teratorn: [at(-24, 8), at(30, -4)], kangaroo: [at(-10, 4), at(26, -6)], quinkana: [at(-6, 10)], megalania: [at(-10, 14)], meiolania: [at(-8, 10), at(22, -8)],
     auk: [at(26, 8), at(2, 14), at(36, -6)] };   // Riesenalk fehlte: das Spiel blieb auf der Plattform hängen (11.12.2026)
   ANIMALS = typeof cfg.animals === 'function' ? cfg.animals(md.spots, md) : cfg.animals;
   const only = new URLSearchParams(location.search).get('only');   // ?only=pika,duck: zum Testen nur diese Arten auf der Karte
@@ -205,9 +206,19 @@ SPECIES.quinkana = { near: 110, touch: 60, tapR: 60, tapH: 34, size: 130, follow
 SPECIES.megalania = { near: 120, touch: 64, tapR: 70, tapH: 38, size: 150, follow: SPEED * 1.1, maxCadence: 1.8,
   head: { front: [-90, -34], back: [90, -34] }, arcs: [-30, -50], note: [-64, -84], ring: [-64, -84],
   arcsKey: 'fx-arcsCat', noteKey: 'fx-noteCat', ringKey: 'fx-progressCat', stream: 0x4A4E4C };
+// Hornschildkröte (Australien, src/meiolania.js): flach und breit, pendelt; Aufnehmen und Fangen dauern doppelt so lang
+SPECIES.meiolania = { near: 100, touch: 54, tapR: 56, tapH: 40, size: 110, follow: SPEED * 0.95, maxCadence: 2,
+  head: { front: [-52, -24], back: [52, -24] }, arcs: [-20, -40], note: [-40, -62], ring: [-40, -62],
+  arcsKey: 'fx-arcsCat', noteKey: 'fx-noteCat', ringKey: 'fx-progressCat', stream: 0xB89A5C, slow: 0.5 };
 const BAIT_TEST = +new URLSearchParams(location.search).get('bait') || 0;   // ?bait=3: so viele Köderfische von Anfang an
 const MAX_BAIT = 2;                     // so viele Köderfische liegen höchstens gleichzeitig
 const ROO_TEST = new URLSearchParams(location.search).has('roo');
+// Arten-Bonus Huckepack (Hornschildkröte in der Crew, Andre 19. Dezember 2026): sie läuft am Ende der Schlange mit, laute Tiere
+// (nicht der Papagei, der ist in der Schlange nützlich) laufen nach dem Fang zu ihr nach hinten und hüpfen auf ihren Panzer;
+// oben sind sie leiser (src/lineNoise.js). Die großen Tiere fahren ohnehin auf der Lastenplattform.
+const RIDE_SHELL = 34;                                          // Panzer oben (Bildpunkte der Figur, Größe 1)
+const RIDE_H = { dodo: 30, tortoise: 24, duck: 20, hippo: 30 };  // so hoch sitzt der nächste auf diesem
+const RIDE_HOP = 0.45;                                          // Sprung auf den Panzer (s)
 const POUCH_KID = 0.5;   // das Junge im Beutel: halb so groß wie seine Figur (wie in stil-tests/beutel-entwuerfe.cjs)
 const ROO_ANIM = new URLSearchParams(location.search).get('roo');   // ?roo=alarm: das Test-Känguru zeigt im Stehen diese Bewegung
 // Hüpfen in der Schlange: ROO_JUMP Weltpixel je Satz, ROO_RATE Sätze pro Sekunde (93 px/s, etwas schneller als Ivy, also mit
@@ -408,6 +419,9 @@ export class ClearingScene extends Phaser.Scene {
       }
     }
     this.variantQueue = queue;
+    // Huckepack: die Crew-Schildkröte (nicht auf der Übungsinsel und der Endling-Lichtung)
+    this.hornRide = this.mapId !== 'tutorial' && !cfg.endling && exp.boni && exp.boni.horn != null ? exp.boni.horn : null;
+    if (this.hornRide != null) { kinds.add('meiolania'); if (exp.boni.hornVariant) kinds.add('meiolania' + exp.boni.hornVariant); }
     // Arten-Bonus Beutel (Känguru, src/young.js): höchstens ein kleines Tier hat ein Junges dabei; nicht auf der Übungsinsel und der
     // Endling-Lichtung, und nicht mehr, wenn schon ein Junges im Beutel ist
     this.youngRoll = this.mapId !== 'tutorial' && !cfg.endling ? rollYoung(rolls, (exp.boni && exp.boni.young) || 0) : null;
@@ -598,6 +612,8 @@ export class ClearingScene extends Phaser.Scene {
     this.crocs = new Crocs(this, { CS, FPS });
     // Riesenwarane (src/megalania.js): lauern an Land, jagen die Dingos, wenn Ivy sie mit Futter heranlockt
     this.monitors = new Monitors(this, { CS, FPS });
+    // Hornschildkröten (src/meiolania.js): pendeln zwischen Wasser und Busch, Blick in Laufrichtung
+    this.horns = new Hornturtles(this, { CS, FPS });
     // Dingos (src/dingo.js): streunendes Rudel, frisst Futter, trinkt an Löchern, jagt das Känguru weg
     const df = this.art.figs.dingo || {};
     this.dingos = new Dingos(this, this.cfg.dingos || 0, { CS, FPS, speed: SPEED, travel: df.TRAVEL || 24, runTravel: df.RUN_TRAVEL || 41 });
@@ -631,6 +647,16 @@ export class ClearingScene extends Phaser.Scene {
         img: this.sprite('kangaroo-idle', 0, x, y).setScale(CS / this.RES) };
       this.withVariant(roo);
       this.animals.push(roo); this.followers.push(roo);
+    }
+    this.hornT = null;
+    if (this.hornRide != null) {
+      const g0 = this.girl, x = g0.x + 70, y = g0.y + 14;
+      const h = { i: this.animals.length, sp: 'meiolania', vk: 'meiolania', S: SPECIES.meiolania, x, y, home: { x, y }, state: 'follow', bonus: true, crew: true,
+        back: false, mirror: false, walkAcc: 0, trail: [{ x, y }], mode: 'rest', hideT: 0, calmT: 0, seen: 1, lift: 0,
+        img: this.sprite('meiolania-idle', 0, x, y).setScale(CS / this.RES) };
+      this.withVariant(h, exp.boni.hornVariant && this.art.variants.meiolania[exp.boni.hornVariant] ? exp.boni.hornVariant : null);
+      this.animals.push(h); this.followers.push(h);
+      this.hornT = h;
     }
     // Ruf der Art schon aufgenommen? Gilt für den ganzen Durchlauf (nur die Übungsinsel für sich); was der Papagei
     // zuletzt gehört hat (lastCall), bleibt dagegen auf jeder Lichtung neu
@@ -714,7 +740,7 @@ export class ClearingScene extends Phaser.Scene {
     this.heat = this.add.graphics();                                                             // Flimmern über Sonnenfelsen
     // HUD oben links: Tierarten dieser Karte mit „gerettet / vorhanden“
     this.totals = {};
-    for (const a of this.animals) if (!a.extra && !a.rooTest) this.totals[a.sp] = (this.totals[a.sp] || 0) + 1;   // je Flughund-Paar einer
+    for (const a of this.animals) if (!a.extra && !a.rooTest && !a.crew) this.totals[a.sp] = (this.totals[a.sp] || 0) + 1;   // je Flughund-Paar einer
     this.roster = new Roster(this.totals);
     // Versorgungskapsel (testweise auf jeder Karte eine, gleich nach dem Ankommen) und die Boni darunter
     this.drop = new SupplyDrop(this);
@@ -787,6 +813,7 @@ export class ClearingScene extends Phaser.Scene {
       if (this.fishing) this.fishing.destroy();
       if (this.crocs) this.crocs.destroy();
       if (this.monitors) this.monitors.destroy();
+      if (this.horns) this.horns.destroy();
       if (this.auks) this.auks.destroy();
       if (this.cargo) this.cargo.destroy();
       if (this.ducks) this.ducks.destroy();
@@ -1666,6 +1693,7 @@ export class ClearingScene extends Phaser.Scene {
     if (a.sp === 'kangaroo') return this.roos.ready(a);
     if (a.sp === 'quinkana') return this.crocs.ready(a);
     if (a.sp === 'megalania') return this.monitors.ready(a);
+    if (a.sp === 'meiolania') return this.horns.ready(a);
     if (a.sp === 'teratorn') return this.teratorns.ready(a);
     if (a.sp === 'smilodon') return this.cats.ready(a);
     if (a.sp === 'lemur') return a.mode === 'seat' && a.modeT > 0.3;
@@ -1775,7 +1803,7 @@ export class ClearingScene extends Phaser.Scene {
     this.clueNear = false;
     this.dogNear = false;
     const s = this.seq, a = s.a;
-    s.t += dt;
+    s.t += dt * ((s.type === 'record' || s.type === 'catch') && a && a.S.slow ? a.S.slow : 1);   // Hornschildkröte: doppelt so lang
     const k = s.t * FPS;                // in Bildern, wie in catch.py
     if (s.type === 'clue') {
       // untersuchen: Ivy streckt die Hand mit der Lupe hin, ein türkiser Kreis wandert über den Fund; dann fliegt er in die Spur
@@ -1921,7 +1949,7 @@ export class ClearingScene extends Phaser.Scene {
     // Lob beim ersten Tier einer Art; gibt es noch weitere, sagt Prof. Noah gleich dazu, dass jetzt Dagegenlaufen genügt
     const more = this.animals.some((x) => x.sp === a.sp && x.state === 'wild');
     const nSame = this.rescued().filter((x) => x.sp === a.sp).length;
-    const first = { dodo: 'firstDodo', tortoise: 'firstTortoise', skink: 'firstSkink', flyingfox: 'firstFlyingfox', rail: 'firstRail', lemur: 'firstLemur', hippo: 'firstHippo', parrot: 'firstParrot', mammoth: 'firstMammoth', rhino: 'firstRhino', auk: 'firstAuk', deer: 'firstDeer', smilodon: 'firstSmilodon', duck: 'firstDuck', pika: 'firstPika', teratorn: 'firstTeratorn', kangaroo: 'firstKangaroo', quinkana: 'firstQuinkana', megalania: 'firstMegalania' }[a.sp];
+    const first = { dodo: 'firstDodo', tortoise: 'firstTortoise', skink: 'firstSkink', flyingfox: 'firstFlyingfox', rail: 'firstRail', lemur: 'firstLemur', hippo: 'firstHippo', parrot: 'firstParrot', mammoth: 'firstMammoth', rhino: 'firstRhino', auk: 'firstAuk', deer: 'firstDeer', smilodon: 'firstSmilodon', duck: 'firstDuck', pika: 'firstPika', teratorn: 'firstTeratorn', kangaroo: 'firstKangaroo', quinkana: 'firstQuinkana', megalania: 'firstMegalania', meiolania: 'firstMeiolania' }[a.sp];
     if (nSame === 1 && tellOnce(first + (more ? 'More' : ''))) radio(t(first + (more ? 'More' : '')));
     if (a.variant) {
       const v = this.art.variants[a.sp][a.variant];
@@ -2050,7 +2078,7 @@ export class ClearingScene extends Phaser.Scene {
   caughtN() { return this.rescued().filter((a) => !a.bonus).length; }   // ohne Bonus-Tiere (Mammut-Kalb)
   // alle geretteten Tiere: Schlange und Lastenplattformen (unterwegs oder schon oben)
   // Plattform-Tiere zuerst: sie sind schon oben, die Arche zeigt nur die letzten (fresh) als gerade angekommen
-  rescued() { const f = this.followers.filter((a) => !a.rooTest); return this.cargo ? [...this.cargo.all(), ...f] : f; }   // Test-Känguru (?roo) zählt nie
+  rescued() { const f = this.followers.filter((a) => !a.rooTest && !a.crew); return this.cargo ? [...this.cargo.all(), ...f] : f; }   // Test-Känguru (?roo) zählt nie
 
   liftSpot(a) {
     const k = a.calf ? 'mammothCalf' : a.sp;
@@ -2168,6 +2196,47 @@ export class ClearingScene extends Phaser.Scene {
     a.moving = true;
     if (Math.floor(p1) > Math.floor(p0) && dist(a, tgt) < ROO_START) { a.hopping = false; a.moving = false; a.walkAcc = 0; }
   }
+  // ---------- Huckepack (Arten-Bonus der Hornschildkröte) ----------
+  canRide(a) { return !!this.hornT && a !== this.hornT && a.state === 'follow' && LOUD.has(a.sp) && a.sp !== 'parrot'; }
+  riders() { return this.followers.filter((a) => a.riding); }
+  // Sitzplatz Nummer k auf dem Panzer: ein Turm, jeder etwas versetzt; lift = Höhe über dem Boden
+  seat(k) {
+    const t = this.hornT, R = this.riders(), sz = t.size || 1;
+    let h = RIDE_SHELL * sz;
+    for (let i = 0; i < k && i < R.length; i++) h += (RIDE_H[R[i].sp] || 24) * (R[i].size || 1);
+    const face = t.mirror !== !!t.back ? 1 : -1;   // so schaut sie (rechts +1), wie es nach dem Zeichnen aussieht
+    return { x: t.x - face * 4 * CS + (k ? (k % 2 ? 5 : -5) : 0) * CS, y: t.y + 0.01 * (k + 1), lift: (t.lift || 0) + h * CS };
+  }
+  rideStep(a, dt) {
+    const t = this.hornT;
+    if (a.riding) return;   // sitzt: seatRiders
+    if (!a.rideHop) {
+      const v = this.step(a, t, a.S.follow * speedK() * 1.3 * dt);
+      a.moving = v > 7.5 * dt;
+      if (v > 0) this.walkFrames(a, v, dt);
+      if (dist(a, t) < 36 * CS) a.rideHop = { t: 0, x0: a.x, y0: a.y, l0: a.lift || 0 };
+      return;
+    }
+    const h = a.rideHop, s = this.seat(this.riders().length);
+    h.t += dt;
+    const p = Math.min(1, h.t / RIDE_HOP), e = p * p * (3 - 2 * p);
+    a.x = h.x0 + (s.x - h.x0) * e; a.y = h.y0 + (s.y - h.y0) * e;
+    a.lift = h.l0 + (s.lift - h.l0) * e + Math.sin(Math.PI * p) * 24 * CS;
+    a.moving = false;
+    if (p >= 1) { a.riding = true; a.rideHop = null; sfx('pop_2', { group: 'pop', detune: -300 }); }
+  }
+  // die Reiter sitzen auf dem Panzer, schauen wie sie und wippen beim Laufen mit
+  seatRiders() {
+    const t = this.hornT;
+    if (!t) return;
+    this.riders().forEach((a, k) => {
+      const s = this.seat(k);
+      a.x = s.x; a.y = s.y; a.lift = s.lift + (t.moving ? Math.abs(Math.sin(t.walkAcc / 12 * Math.PI * 2)) * 1.2 * CS : 0);
+      a.mirror = t.mirror; a.back = t.back; a.moving = false;
+      const last = a.trail[a.trail.length - 1];
+      if (!last || dist(a, last) > 0.5) { a.trail.push({ x: a.x, y: a.y }); if (a.trail.length > 600) a.trail.shift(); }
+    });
+  }
   faceTo(a, p, front = false) {
     const dx = p.x - a.x, dy = p.y - a.y;
     if (front) { a.back = false; a.mirror = dx > 0; } else { a.back = dy < -10; a.mirror = a.back ? dx < 0 : dx > 0; }
@@ -2179,6 +2248,7 @@ export class ClearingScene extends Phaser.Scene {
     let lead = g.trail, leadSize = 54;
     this.followers.forEach((a) => {
       if (this.phase !== 'play' && this.phase !== 'descend') { a.moving = false; return; }
+      if (this.canRide(a)) { this.rideStep(a, dt); return; }   // Huckepack: läuft zur Schildkröte, hüpft auf (ist kein Glied der Schlange)
       const gap = (leadSize + a.S.size) / 2 * CS;
       const tgt = onLift ? this.liftSpot(a) : this.trailPoint(lead, gap);
       if (a.sp === 'kangaroo') this.rooHop(a, tgt, dt);
@@ -2193,6 +2263,7 @@ export class ClearingScene extends Phaser.Scene {
       if (a.sp === 'parrot') a.lift += (PAR_FOLLOW_H + 3 * Math.sin(this.time_ * 2.6 + a.i) - a.lift) * Math.min(1, dt * 3);
       if (a.sp === 'flyingfox') a.lift += (BAT_FOLLOW_H + 3 * Math.sin(this.time_ * 3 + a.i) - a.lift) * Math.min(1, dt * 3);   // fliegt über der Schlange
     });
+    this.seatRiders();
     for (const a of this.animals) {
       if (a.bubbleT > 0) a.bubbleT -= dt;
       if (a.alertT > 0) a.alertT -= dt;
@@ -2207,7 +2278,7 @@ export class ClearingScene extends Phaser.Scene {
       if (a.joyT !== undefined && a.joyT < 2) a.joyT += dt;    // Freude, Noten und Klangband laufen nach dem Fang weiter
       if (a.callT !== undefined) { a.callT += dt; if (a.callT * FPS >= 24) { a.callT = undefined; a.fogNote = false; a.yawn = false; } }
       if (a.state !== 'wild') continue;
-      if (a.sp !== 'lemur' && a.sp !== 'flyingfox' && a.sp !== 'parrot' && a.sp !== 'skink' && a.sp !== 'auk' && a.sp !== 'duck' && a.sp !== 'pika' && a.sp !== 'teratorn' && a.sp !== 'kangaroo' && a.sp !== 'quinkana' && a.sp !== 'megalania') this.unstick(a, dt);
+      if (a.sp !== 'lemur' && a.sp !== 'flyingfox' && a.sp !== 'parrot' && a.sp !== 'skink' && a.sp !== 'auk' && a.sp !== 'duck' && a.sp !== 'pika' && a.sp !== 'teratorn' && a.sp !== 'kangaroo' && a.sp !== 'quinkana' && a.sp !== 'megalania' && a.sp !== 'meiolania') this.unstick(a, dt);
       if (a.sp === 'tortoise') this.updateTortoise(a, dt);
       else if (a.sp === 'skink') this.updateSkink(a, dt);
       else if (a.sp === 'flyingfox') this.updateBat(a, dt);
@@ -2215,7 +2286,7 @@ export class ClearingScene extends Phaser.Scene {
       else if (a.sp === 'lemur') this.updateLemur(a, dt);
       else if (a.sp === 'hippo') this.updateHippo(a, dt);
       else if (a.sp === 'parrot') this.updateParrot(a, dt);
-      else if (a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' || a.sp === 'kangaroo' || a.sp === 'quinkana' || a.sp === 'megalania') continue;   // Herde, Nashörner, Alke, Hirsche, Katzen eigens (unten)
+      else if (a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' || a.sp === 'kangaroo' || a.sp === 'quinkana' || a.sp === 'megalania' || a.sp === 'meiolania') continue;   // Herde, Nashörner, Alke, Hirsche, Katzen eigens (unten)
       else this.updateDodo(a, dt);
     }
     this.herds.update(dt);
@@ -2228,6 +2299,7 @@ export class ClearingScene extends Phaser.Scene {
     this.roos.update(dt);
     this.crocs.update(dt);
     this.monitors.update(dt);
+    this.horns.update(dt);
     this.dingos.update(dt);
     if (this.young) this.young.update(dt);
     this.teratorns.update(dt);
@@ -2272,6 +2344,7 @@ export class ClearingScene extends Phaser.Scene {
     if (a.sp === 'kangaroo') return this.roos.scare(a, x, y, why);
     if (a.sp === 'quinkana') return this.crocs.scare(a, x, y, why);
     if (a.sp === 'megalania') return this.monitors.scare(a, x, y, why);
+    if (a.sp === 'meiolania') return this.horns.scare(a, x, y, why);
     if (a.sp === 'teratorn') return this.teratorns.scare(a, x, y, why);
     if (a.sp === 'smilodon') return this.cats.scare(a, x, y, why);
     if (a.sp === 'parrot') return why !== 'parrot' && this.parrotScare(a);
@@ -2754,16 +2827,16 @@ export class ClearingScene extends Phaser.Scene {
     for (const a of this.animals) {
       if (a.state !== 'wild') continue;
       const shell = a.sp === 'tortoise' && a.mode === 'hidden';
-      const ring = (a.sp === 'mammoth' && a.mode === 'circle') || (a.sp === 'deer' && a.mode === 'alarm') || (a.sp === 'kangaroo' && a.mode === 'warn') || (a.sp === 'quinkana' && a.mode === 'hiss') || (a.sp === 'megalania' && a.mode === 'hiss') || (a.sp === 'smilodon' && a.mode === 'hiss') || (a.sp === 'duck' && a.mode === 'alarm') || (a.sp === 'teratorn' && (a.mode === 'alarm' || a.mode === 'spread')) || (a.sp === 'pika' && a.alarmLeft > 0 && (a.mode === 'in' || a.mode === 'whistle' || a.mode === 'flee' || a.mode === 'enter'));   // Mammuts im Kreis, Hirsch im Alarm: Ring zeigt, wie lange noch
+      const ring = (a.sp === 'mammoth' && a.mode === 'circle') || (a.sp === 'deer' && a.mode === 'alarm') || (a.sp === 'kangaroo' && a.mode === 'warn') || (a.sp === 'quinkana' && a.mode === 'hiss') || (a.sp === 'megalania' && a.mode === 'hiss') || (a.sp === 'meiolania' && a.mode === 'alarm') || (a.sp === 'smilodon' && a.mode === 'hiss') || (a.sp === 'duck' && a.mode === 'alarm') || (a.sp === 'teratorn' && (a.mode === 'alarm' || a.mode === 'spread')) || (a.sp === 'pika' && a.alarmLeft > 0 && (a.mode === 'in' || a.mode === 'whistle' || a.mode === 'flee' || a.mode === 'enter'));   // Mammuts im Kreis, Hirsch im Alarm: Ring zeigt, wie lange noch
       if (!(a.markT > 0) && !shell && !ring) continue;
       const hanging = a.sp === 'flyingfox' && (a.mode === 'sleep' || a.mode === 'wake');
-      const [nx, ny] = a.sp === 'mammoth' ? [-60, -192] : a.sp === 'deer' ? [-36, -214] : a.sp === 'kangaroo' ? [-14, -168] : a.sp === 'quinkana' ? [-50, -70] : a.sp === 'megalania' ? [-64, -84] : a.sp === 'duck' ? [-10, -46] : a.sp === 'pika' ? [-8, -52] : a.sp === 'teratorn' ? [-20, -78] : a.sp === 'smilodon' ? [-40, -122] : a.sp === 'rhino' ? [-40, -150] : a.sp === 'hippo' ? [-12, -82] : a.sp === 'lemur' ? [-5, -88] : a.sp === 'tortoise' ? [-4, -58] : a.sp === 'flyingfox' ? (hanging ? [0, -12] : a.mode === 'fly' ? [-4, -34] : [-6, -44]) : [-8, -34];
+      const [nx, ny] = a.sp === 'mammoth' ? [-60, -192] : a.sp === 'deer' ? [-36, -214] : a.sp === 'kangaroo' ? [-14, -168] : a.sp === 'quinkana' ? [-50, -70] : a.sp === 'megalania' ? [-64, -84] : a.sp === 'meiolania' ? [-40, -62] : a.sp === 'duck' ? [-10, -46] : a.sp === 'pika' ? [-8, -52] : a.sp === 'teratorn' ? [-20, -78] : a.sp === 'smilodon' ? [-40, -122] : a.sp === 'rhino' ? [-40, -150] : a.sp === 'hippo' ? [-12, -82] : a.sp === 'lemur' ? [-5, -88] : a.sp === 'tortoise' ? [-4, -58] : a.sp === 'flyingfox' ? (hanging ? [0, -12] : a.mode === 'fly' ? [-4, -34] : [-6, -44]) : [-8, -34];
       const x = a.x + (a.mirror ? -nx : nx) * CS, y = a.y + ny * CS - this.elev(a.x, a.y) - (a.lift || 0);
       const pop = a.markT > 0 ? Math.min(1, (ALERT_T - a.markT) / 0.12) : 1;
       if (a.markT > 0) this.fx('fx-alert', 0, x, y - 3 * (1 - pop), false, pop, 9.1e4);
       if (shell || ring) {
         // wie lange noch? Schreckzeit nach Krach, sonst die Ruhe, die sie mit Abstand zu dir braucht
-        const left = ring ? (a.sp === 'deer' || a.sp === 'kangaroo' || a.sp === 'quinkana' || a.sp === 'megalania' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' ? Math.max(0, a.alarmLeft) : a.alertLeft || 0) : a.scaredT > 0 ? a.scaredT / T_SCARED : 1 - Math.min(1, (a.calmT || 0) / (a.calmNeed || CALM));
+        const left = ring ? (a.sp === 'deer' || a.sp === 'kangaroo' || a.sp === 'quinkana' || a.sp === 'megalania' || a.sp === 'meiolania' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' ? Math.max(0, a.alarmLeft) : a.alertLeft || 0) : a.scaredT > 0 ? a.scaredT / T_SCARED : 1 - Math.min(1, (a.calmT || 0) / (a.calmNeed || CALM));
         // Aufmerksamkeits-Ring für alle Tiere gleich (Andre, 11. Dezember 2026): zwei Augen im Ring, die zu Ivy schauen,
         // der helle Bogen läuft ab
         this.drawAlertRing(x, y, left, a.x);
@@ -3936,6 +4009,8 @@ export class ClearingScene extends Phaser.Scene {
     if (sp === 'kangaroo' && !a.rooTest && a.state === 'wild') return this.roos.frame(a);
     if (sp === 'quinkana' && a.state === 'wild') return this.crocs.frame(a);
     if (sp === 'megalania' && a.state === 'wild') return this.monitors.frame(a);
+    if (sp === 'meiolania' && a.state === 'wild') return this.horns.frame(a);
+    if (a.riding || a.rideHop) return [`${sp}-idle`, this.time_ * FPS + 9 * a.i];   // reitet auf der Hornschildkröte
     if (a.state === 'joy') return [`${sp}-joy`, Math.min(23, a.joyT * FPS)];
     if (a.callT !== undefined) return [`${sp}-call`, a.callT * FPS];
     // nachts Schlafende: stillstehendes Bild (noch keine eigenen Schlafbilder), dazu „z“ über dem Kopf (drawSleep)
@@ -4493,7 +4568,7 @@ export class ClearingScene extends Phaser.Scene {
     // weiter geht es auf der Arche (src/scenes/ArkScene.js): der Aufzug kommt im Unterdeck an, die nächste Lichtung wählt
     // man an der Reling
     if (runOver()) showRunDone(() => this.scene.start('jump', { dir: 'home' }));   // Tank leer: zurück in die Zuflucht
-    else this.scene.start('ark', { section: 'hold', arrive: true, fresh: this.followers.length });   // nur die Schlange kommt mit dem Aufzug, große Tiere sind schon an Bord (src/cargo.js)
+    else this.scene.start('ark', { section: 'hold', arrive: true, fresh: this.followers.filter((a) => !a.crew).length });   // nur die Schlange kommt mit dem Aufzug, große Tiere sind schon an Bord (src/cargo.js)
   }
 
   showDone() {

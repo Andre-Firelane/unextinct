@@ -60,12 +60,14 @@ const SPX = {
   kangaroo: { v: 22, extra: 'drink', hop: { rate: 1.3, len: 44, air: [0.2, 0.9] } },
   quinkana: { v: 16, extra: 'bask', swim: true, calm: true },   // Landkrokodil, Billabong im Outback: treibt im Becken, sonnt sich an Land
   megalania: { v: 16, extra: 'pant', calm: true },   // Riesenwaran, Felsplateau ④ im Outback: sonnt sich hechelnd, lauert an der Kante
+  meiolania: { v: 10, extra: 'eat', calm: true },    // Hornschildkröte, Termitenwiese ② im Outback: frisst, trinkt an der Tränke
   // calm: große Echsen hüpfen nicht vor Freude, wenn Hilde kommt (Andre, 19. Dezember 2026: der Waran wippte nur auf und ab)
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
   parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
   elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], bearcub: ['sleep', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], teratorn: ['eat', 'call', 'spreadUp', 'alarm', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'], kangaroo: ['drink', 'sleep', 'joy'], quinkana: ['bask', 'float', 'swim', 'eat', 'sleep', 'joy'],
   megalania: ['pant', 'lurk', 'eat', 'sleep', 'joy'],
+  meiolania: ['eat', 'drink', 'stare', 'sleep', 'joy'],
 };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
@@ -1552,6 +1554,7 @@ export class RefugeScene extends Phaser.Scene {
     else if (kind === 'fruit') g.fillStyle(0xE8B84E, 1).fillCircle(0, -3.5, 3.6).fillStyle(0x5E9B5A, 1).fillTriangle(0, -7, 3, -9, 1, -6);
     else if (kind === 'hay') g.fillStyle(0xC9A85A, 1).fillEllipse(0, -3, 13, 6).fillStyle(0xE2C57A, 1).fillEllipse(-1, -4.5, 8, 3.5).lineStyle(1.2, 0xB8954A, 1).lineBetween(-6, -4, -9, -7).lineBetween(5, -4, 8, -7);
     else if (kind === 'fish') g.fillStyle(0xB4BEBA, 1).fillEllipse(0, -4, 12, 5).fillTriangle(5, -4, 9, -7, 9, -1).fillStyle(0x6E7E78, 1).fillEllipse(0, -5.2, 10, 1.6).fillStyle(0x2A2E22, 1).fillCircle(-4, -4.4, 0.8);
+    else if (kind === 'melon') g.fillStyle(0x4E8A3E, 1).fillCircle(0, -5, 5.6).fillStyle(0x8CC06A, 1).fillRect(-4.6, -6.4, 9.2, 1.4).fillRect(-3.6, -9.2, 7.2, 1.2).fillRect(-3.6, -3.4, 7.2, 1.2).fillStyle(0xFFFFFF, 0.35).fillCircle(-2, -7.4, 1.4);
     else if (kind === 'light') g.fillStyle(0xFFF2B8, 0.55).fillEllipse(0, 0, 18, 8).fillStyle(0xFFFFFF, 0.6).fillEllipse(0, 0, 8, 3.5);
     g.setPosition(x, y);
     return g;
@@ -1645,6 +1648,19 @@ export class RefugeScene extends Phaser.Scene {
       f.destroy();
       await this.loopAnim(a, 'eat', 900);
       await this.loopAnim(a, 'joy', 1000);
+    } else if (sp === 'meiolania') {
+      // Melone: Ivy rollt sie hin, die Hornschildkröte senkt den Kopf und stupst sie mit den Hörnchen zurück, dann Freude
+      a.back = false; a.mirror = g.x > a.x;
+      const nose = () => ({ x: a.x + (a.mirror ? 46 : -46) * CS, y: a.y + 2 });
+      const m = this.toy('melon', hand().x, hand().y); this.toyDepth(m, a);
+      const roll = (to, ms) => new Promise((r) => this.tweens.add({ targets: m, x: to.x, y: to.y, angle: m.angle + (to.x > m.x ? 360 : -360), duration: ms, ease: 'Quad.out', onUpdate: () => this.toyDepth(m, a), onComplete: r }));
+      await roll(nose(), 1100);
+      await this.loopAnim(a, 'stare', 500);
+      const back = { x: g.x + (g.x > a.x ? -14 : 14), y: g.y + 3 };
+      roll(back, 1000);
+      await this.loopAnim(a, 'stare', 700);
+      await this.loopAnim(a, 'joy', 1000);
+      this.tweens.add({ targets: m, alpha: 0, duration: 300, onComplete: () => m.destroy() });
     } else if (sp === 'ebchick' || sp === 'bearcub' || sp === 'megalania') {
       // Ball rollen: das Küken rennt hinterher, schubst ihn und freut sich
       const p = this.spotNear(a, a, 60, 90, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 40, y: a.y };

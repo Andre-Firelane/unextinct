@@ -104,7 +104,8 @@ export class Young {
     this.ride = this.riding(m);
     if (this.ride) { this.x = m.x + (m.mirror ? 1 : -1) * 7 * this.CS; this.y = m.y + 1; this.moving = false; this.frame += dt * this.FPS; return; }
     // Platz schräg hinter der Mutter und etwas davor (gegen ihre Blickrichtung; gespiegelt schaut sie nach links), damit sie es nicht verdeckt
-    const tx = m.x + (m.mirror ? 1 : -1) * 24 * this.CS, ty = m.y + 9 * this.CS;
+    const T = YOUNG_SP[this.sp].trail || {};
+    const tx = m.x + (m.mirror ? 1 : -1) * (T.side ? -1 : 1) * (T.d || 24) * this.CS, ty = m.y + 9 * this.CS;
     const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy);
     if (d > 260) { this.x = tx; this.y = ty; }                       // weit weg (Mutter gesprungen, getragen): gleich da
     else if (d > (this.moving ? NEAR : NEAR * 2.5)) {   // erst ab einem kleinen Abstand loslaufen (kein Zappeln)

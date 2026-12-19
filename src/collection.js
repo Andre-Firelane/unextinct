@@ -33,6 +33,7 @@ export const SPECIES_BONUS = {
   smilodon: [{ every: 2 }, { every: 1 }, { every: 1, keep: 1 }],  // Beuteblick: an jeder (zweiten) Reling eine Karte tauschen; III: neue Karte mindestens so selten (Andre, 11. Dezember 2026)
   quinkana: [{ n: 1 }, { n: 2 }, { n: 2, fish: 1 }],             // Watfährte: Tiefwasser-Schatten je Lichtung, III dazu Tiefenfische (src/fishing.js; Andre, 19. Dezember 2026)
   megalania: [1, 2, 3],                                          // Witterung: I seltene Tiere markiert, II auch epische, III dazu ein Pfeil am Bildrand (Andre, 19. Dezember 2026)
+  meiolania: [0.5, 0.25, 0],                                     // Huckepack: läuft am Ende der Schlange mit, laute Tiere reiten auf ihr und sind so viel mal so weit zu hören (src/lineNoise.js; Andre, 19. Dezember 2026)
   kangaroo: [0.25, 0.4, 0.6],                                     // Beutel: so oft hat auf einer Lichtung ein kleines Tier ein Junges dabei (src/young.js; Andre, 18. Dezember 2026)
   teratorn: [0.06, 0.1, 0.15],                                   // Rückenwind: Ivy läuft auf den Lichtungen so viel schneller, zählt zu Flinke Schuhe aus der Kapsel dazu (Andre, 11. Dezember 2026)
 };
@@ -51,7 +52,7 @@ const TRAIT_LV = { normal: [0.85, 0.15, 0], rare: [0.65, 0.30, 0.05], epic: [0.4
 
 // Fachgebiete (plan.md 3b.4)
 export const FIELD = { tortoise: 'reptiles', skink: 'reptiles', dodo: 'birds', rail: 'birds', parrot: 'birds',
-  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals', mammoth: 'mammals', rhino: 'mammals', deer: 'mammals', smilodon: 'mammals', pika: 'mammals', auk: 'birds', duck: 'birds', teratorn: 'birds', kangaroo: 'mammals', quinkana: 'reptiles', megalania: 'reptiles', elephantbird: 'birds', ebchick: 'birds', bear: 'mammals', bearcub: 'mammals' };
+  lemur: 'mammals', hippo: 'mammals', flyingfox: 'mammals', mammoth: 'mammals', rhino: 'mammals', deer: 'mammals', smilodon: 'mammals', pika: 'mammals', auk: 'birds', duck: 'birds', teratorn: 'birds', kangaroo: 'mammals', quinkana: 'reptiles', megalania: 'reptiles', meiolania: 'reptiles', elephantbird: 'birds', ebchick: 'birds', bear: 'mammals', bearcub: 'mammals' };
 export const FIELDS = ['reptiles', 'birds', 'mammals'];
 // Forscher (plan.md 3b.10, 3b.12, Schätzwerte): Punkte am Anfang und höchstens, je Seltenheit; Prof. Noah ist Generalist
 // (field null) mit 2, höchstens 5. Erfahrung = Lichtungen, auf denen er mitfuhr; an den Schwellen XP_STEPS +1 Punkt.
@@ -110,7 +111,7 @@ export const BUDDY = { charge: 22, round: 8 };
 // Gehege der Zuflucht (Abschnittsdaten in stil-tests/zuflucht-berg.cjs): je Art zeigt ein Gehege nur die besten Tiere,
 // erst 4, Q baut es zweimal aus (6, 8). Alle Tiere bleiben in der Sammlung. Im Tal wird das Gehege sichtbar größer
 // (Dschungel weicht), in der Höhle kommt Einrichtung dazu.
-export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], snow: ['mammoth', 'rhino', 'deer'], predators: ['smilodon', 'teratorn'], auks: ['auk', 'duck'], pikas: ['pika'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'], giants: ['elephantbird', 'ebchick'], bearcave: ['bear', 'bearcub'], outback: ['kangaroo'], billabong: ['quinkana'], monitors: ['megalania'] };
+export const PENS = { clearing: ['dodo', 'rail'], hippos: ['hippo'], snow: ['mammoth', 'rhino', 'deer'], predators: ['smilodon', 'teratorn'], auks: ['auk', 'duck'], pikas: ['pika'], forest: ['lemur', 'parrot'], bats: ['flyingfox'], skinks: ['skink'], tortoises: ['tortoise'], giants: ['elephantbird', 'ebchick'], bearcave: ['bear', 'bearcub'], outback: ['kangaroo'], billabong: ['quinkana'], monitors: ['megalania'], termites: ['meiolania'] };
 export const PEN_SHOW = [4, 6, 8];
 // Gehege der großen Eiszeit-Tiere zeigen nur halb so viele (Andre 11.12.2026: das Schneegehege war zu voll), der Rest lebt im Tal
 const BIG_SHOW = [2, 3, 4], BIG_PENS = new Set(['snow', 'predators', 'outback', 'billabong', 'monitors']);
@@ -214,12 +215,12 @@ export const coll = load();
 // aufgenommene Rufe (bleiben, auch wenn der Durchlauf sie vergisst); caught: gerettet je Art und Variante (N = normal,
 // zählt weiter, auch wenn Tiere abgegeben werden); tools: an der Art ausprobierte Werkzeuge (auch die, die nicht wirken);
 // clues: je gefundene Art von Hinweis; fresh: was seit dem letzten Aufschlagen neu ist (Punkt am Knopf, „Neu“ an der Karte)
-export const BOOK_SPECIES = ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'flyingfox', 'lemur', 'hippo', 'mammoth', 'rhino', 'auk', 'deer', 'smilodon', 'duck', 'pika', 'teratorn', 'kangaroo', 'quinkana', 'megalania'];
+export const BOOK_SPECIES = ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'flyingfox', 'lemur', 'hippo', 'mammoth', 'rhino', 'auk', 'deer', 'smilodon', 'duck', 'pika', 'teratorn', 'kangaroo', 'quinkana', 'megalania', 'meiolania'];
 export const BOOK_TOOLS = ['food', 'soles'];
 // Biom jeder Art (fürs Tierbuch; ohne Eintrag: Inseln)
-export const SPECIES_BIOME = { mammoth: 'iceage', rhino: 'iceage', auk: 'iceage', deer: 'iceage', smilodon: 'iceage', duck: 'iceage', pika: 'iceage', teratorn: 'iceage', bear: 'iceage', bearcub: 'iceage', kangaroo: 'australia', quinkana: 'australia', megalania: 'australia' };
+export const SPECIES_BIOME = { mammoth: 'iceage', rhino: 'iceage', auk: 'iceage', deer: 'iceage', smilodon: 'iceage', duck: 'iceage', pika: 'iceage', teratorn: 'iceage', bear: 'iceage', bearcub: 'iceage', kangaroo: 'australia', quinkana: 'australia', megalania: 'australia', meiolania: 'australia' };
 // welches Werkzeug bei welcher Art wirkt (so, wie es in ClearingScene programmiert ist)
-export const TOOL_WORKS = { dodo: ['food'], tortoise: ['food', 'soles'], skink: ['soles'], rail: ['soles'], parrot: [], flyingfox: ['food'], lemur: ['soles'], hippo: [], mammoth: ['food'], rhino: [], auk: [], deer: ['soles'], smilodon: ['soles'], duck: ['soles'], pika: ['food'], teratorn: ['food'], kangaroo: [], quinkana: ['soles'], megalania: ['food', 'soles'] };   // Känguru: Sickerloch graben (Schaufel, kein Tierbuch-Werkzeug)
+export const TOOL_WORKS = { dodo: ['food'], tortoise: ['food', 'soles'], skink: ['soles'], rail: ['soles'], parrot: [], flyingfox: ['food'], lemur: ['soles'], hippo: [], mammoth: ['food'], rhino: [], auk: [], deer: ['soles'], smilodon: ['soles'], duck: ['soles'], pika: ['food'], teratorn: ['food'], kangaroo: [], quinkana: ['soles'], megalania: ['food', 'soles'], meiolania: ['food', 'soles'] };   // Känguru: Sickerloch graben (Schaufel, kein Tierbuch-Werkzeug)
 function freshBook() { return { found: [], calls: [], caught: {}, tools: {}, clues: [], fresh: [] }; }
 // Das Buch zählt mindestens die Tiere, die gerade da sind (alte Stände, Geschenke der Test-Schalter, Varianten, die
 // ensureVariants nachträgt). Abgegebene fehlen bei alten Ständen. Wer eine Art hat, hat ihr begegnet und ihren Ruf aufgenommen.
@@ -370,7 +371,7 @@ if (params.has('arrivals') && !coll.arrivals.length) { coll.arrivals = coll.anim
 // ?fill: jedes Gehege mit Tieren füllen (je Art mindestens 3, eins davon selten) und mindestens 4 Forscher außer Prof. Noah
 // (je Fachgebiet einer, dazu einer); bleibt im Spielstand, wie ein Geschenk
 if (params.has('fill')) {
-  for (const sp of ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'lemur', 'hippo', 'flyingfox', 'mammoth', 'rhino', 'auk', 'deer', 'smilodon', 'duck', 'pika', 'teratorn', 'kangaroo', 'quinkana', 'megalania']) {
+  for (const sp of ['dodo', 'tortoise', 'skink', 'rail', 'parrot', 'lemur', 'hippo', 'flyingfox', 'mammoth', 'rhino', 'auk', 'deer', 'smilodon', 'duck', 'pika', 'teratorn', 'kangaroo', 'quinkana', 'megalania', 'meiolania']) {
     for (let k = coll.animals.filter((a) => a.sp === sp).length; k < (+params.get('fill') || 3); k++) {
       const tier = k === 1 ? 'rare' : 'normal', id = coll.next++;
       coll.animals.push({ id, sp, variant: null, tier, traits: rollTraits(tier), at: Date.now(), gift: true });
@@ -688,6 +689,7 @@ const SPECIES_NAMES = {
   pika: { de: ['Pfiffi', 'Heu', 'Knöpfchen'], en: ['Whistle', 'Hay', 'Button'] },
   teratorn: { de: ['Kondor', 'Segler', 'Glatze'], en: ['Condor', 'Glider', 'Baldy'] },
   kangaroo: { de: ['Hopser', 'Sprungfeder', 'Skippy'], en: ['Hopper', 'Springy', 'Boomer'] },
+  meiolania: { de: ['Hörnchen', 'Panzerle', 'Keule'], en: ['Horny', 'Shelly', 'Clubby'] },
   quinkana: { de: ['Schnappi', 'Zahnlücke', 'Brummbart'], en: ['Snappy', 'Grinner', 'Chomper'] },
   megalania: { de: ['Zisch', 'Schleicher', 'Großmaul'], en: ['Hissy', 'Sneaky', 'Bigmouth'] },
 };
@@ -849,7 +851,7 @@ export const traitValue = (tr) => TRAITS[tr.id][(tr.lv || 1) - 1];
 export function crewBoni() {
   const b = { tank: 0, sun: 0, mounds: 0, bigAmber: 0, dice: 0, cards: 2, luck: 0,
     amberPlus: 0, amberBigPlus: 0, insectMul: 1, gentleK: 0, completePlus: 0, rarePlus: 0, epicPlus: 0, weatherPlus: 0,
-    clueBoth: 0, clueStart: 0, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0, wind: 0, young: 0, deep: 0, deepFish: 0 };
+    clueBoth: 0, clueStart: 0, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0, wind: 0, young: 0, deep: 0, deepFish: 0, horn: null, hornVariant: null };
   const best = {};
   // Passagier auf Stufe 5: seine stärkste Nebeneigenschaft zählt eine Stufe stärker. Trägt ihn ein Forscher, wird sie dort
   // stärker; sonst bringt er nur diese eine mit (keinen Arten-Bonus)
@@ -893,6 +895,11 @@ export function crewBoni() {
     else if (sp === 'kangaroo') b.young = v;
     else if (sp === 'quinkana') { b.deep = v.n; b.deepFish = v.fish || 0; }
     else if (sp === 'megalania') b.scent = v;
+    else if (sp === 'meiolania') {
+      b.horn = v;   // die beste Hornschildkröte der Crew läuft mit (ihr Aussehen)
+      const h = crew.map((x) => x.a).filter((a) => a && a.sp === 'meiolania').sort((p, q) => STAGE[q.tier] - STAGE[p.tier])[0];
+      b.hornVariant = (h && h.variant) || null;
+    }
   }
   // Sanftmut: Stufen zählen zusammen (zwei auf Stufe 1 = Stufe 2), höchstens 3 = jeder sanfte Fang
   b.gentleEvery = b.gentleK ? TRAITS.gentle[Math.min(3, b.gentleK) - 1] : 0;
@@ -908,6 +915,8 @@ export function crewBoni() {
   if (params.get('deep')) { const v = SPECIES_BONUS.quinkana[Math.min(3, +params.get('deep') || 1) - 1]; b.deep = v.n; b.deepFish = v.fish || 0; }
   // ?scent=1/2/3: Witterung auf dieser Stufe, ohne Riesenwaran in der Crew (zum Testen)
   if (params.get('scent')) b.scent = SPECIES_BONUS.megalania[Math.min(3, +params.get('scent') || 1) - 1];
+  // ?ride=1/2/3: Huckepack auf dieser Stufe, ohne Hornschildkröte in der Crew (zum Testen)
+  if (params.get('ride')) b.horn = SPECIES_BONUS.meiolania[Math.min(3, +params.get('ride') || 1) - 1];
   if (params.get('wind')) b.wind = SPECIES_BONUS.teratorn[Math.min(3, +params.get('wind') || 1) - 1];
   if (params.get('hay')) { const v = SPECIES_BONUS.pika[Math.min(3, +params.get('hay') || 1) - 1]; b.hayEvery = v.every; b.hayN = v.n; }
   return b;

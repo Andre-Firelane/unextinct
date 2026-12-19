@@ -43,7 +43,8 @@ const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join
   deer: require(path.join(ST, 'deer.cjs')), smilodon: require(path.join(ST, 'smilodon.cjs')), ptarmigan: require(path.join(ST, 'ptarmigan.cjs')),
   bear: require(path.join(ST, 'bear.cjs')), duck: require(path.join(ST, 'duck.cjs')), pika: require(path.join(ST, 'pika.cjs')), teratorn: require(path.join(ST, 'teratorn.cjs')),
   cavebat: require(path.join(ST, 'cavebat.cjs')), kangaroo: require(path.join(ST, 'kangaroo.cjs')), dingo: require(path.join(ST, 'dingo.cjs')),
-  quinkana: require(path.join(ST, 'quinkana.cjs')), megalania: require(path.join(ST, 'megalania.cjs')) };
+  quinkana: require(path.join(ST, 'quinkana.cjs')), megalania: require(path.join(ST, 'megalania.cjs')),
+  meiolania: require(path.join(ST, 'meiolania.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
@@ -84,7 +85,7 @@ function sheetRaw(name, N, cell, draw, defs = DEFS) {
 }
 
 { const VJ = require(path.join(ST, 'vogeljunge.cjs')); for (const k of ['aukbaby', 'duckbaby', 'railbaby', 'parrotbaby']) figs[k] = VJ[k];
-  const RJ = require(path.join(ST, 'reptiljunge.cjs')); for (const k of ['tortoisebaby', 'skinkbaby']) figs[k] = RJ[k];
+  const RJ = require(path.join(ST, 'reptiljunge.cjs')); for (const k of ['tortoisebaby', 'skinkbaby', 'meiolaniababy']) figs[k] = RJ[k];
   const SJ = require(path.join(ST, 'saeugerjunge.cjs')); for (const k of ['lemurbaby', 'flyingfoxbaby', 'pikababy']) figs[k] = SJ[k]; }
 // Junges der Höhlenbärin in der Zuflucht (Bärenhöhle in der Alk-Halle): dieselben Bilder wie in der Höhle (bear-cub*), als eigene Art
 { const Bm = figs.bear, K = { idle: 'cubIdle', idleBack: 'cubIdleBack', walk: 'cubWalk', walkBack: 'cubWalkBack', joy: 'cubJoy', sleep: 'cubSleep' };
@@ -100,7 +101,7 @@ const ANIMS = {
   // Vogeljunge (stil-tests/vogeljunge.cjs): Riesenalk, Labradorente, Ralle, Papagei; Ei, Küken, halbwüchsig im Jugendkleid
   aukbaby: figs.aukbaby.ANIMS, duckbaby: figs.duckbaby.ANIMS, railbaby: figs.railbaby.ANIMS, parrotbaby: figs.parrotbaby.ANIMS,
   // Reptilienjunge (stil-tests/reptiljunge.cjs): Schildkröte, Skink; Bewegungen der Eltern, kleiner
-  tortoisebaby: figs.tortoisebaby.ANIMS, skinkbaby: figs.skinkbaby.ANIMS,
+  tortoisebaby: figs.tortoisebaby.ANIMS, skinkbaby: figs.skinkbaby.ANIMS, meiolaniababy: figs.meiolaniababy.ANIMS,
   // Säugerjunge (stil-tests/saeugerjunge.cjs): Katta, Flughund, Pfeifhase; kein Ei
   lemurbaby: figs.lemurbaby.ANIMS, flyingfoxbaby: figs.flyingfoxbaby.ANIMS, pikababy: figs.pikababy.ANIMS,
   tortoise: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, hide: 12, eat: 24, call: 24, joy: 24 },
@@ -152,6 +153,9 @@ const ANIMS = {
   // faucht (hiss), schläft
   quinkana: figs.quinkana.N,
   megalania: figs.megalania.N,
+  // Hornschildkröte Meiolania (Australien, plan.md 6f „Die Pendlerin“, Aussehen C, Größe 1,45): pendelt, frisst am Busch,
+  // trinkt, Alarm (scharrt), Keulenschlag (Krach), starrt ein Raubtier an
+  meiolania: figs.meiolania.N,
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
@@ -474,7 +478,8 @@ const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58
   bearcub: [-47.8, -43.3, 69.5, 48.1],   // ihr Junges (Zuflucht, Tierbuch)
   kangaroo: [-47.3, -130.4, 123.3, 137.4],   // Riesenkänguru (Australien)
   quinkana: [-99.1, -48.6, 195.1, 56.9],   // Landkrokodil (Australien)
-  megalania: [-115, -70.2, 282.2, 79.7] };   // Riesenwaran (Australien)   // Landkrokodil (Australien)
+  megalania: [-115, -70.2, 282.2, 79.7],   // Riesenwaran (Australien)
+  meiolania: [-72, -48, 142, 56] };   // Hornschildkröte (Australien)   // Riesenwaran (Australien)   // Landkrokodil (Australien)
 // Bild der Aufzuchtstation für die Tafel vor dem Freischalten (src/scenes/RefugeScene.js unlockDoor): warmes Licht, Stroh,
 // Dodo-Ei, Baby und halbwüchsiges Junges nebeneinander
 { const DB = figs.dodobaby, g = (x, y, k, svg) => `<g transform="translate(${x} ${y}) scale(${k})">${svg}</g>`;

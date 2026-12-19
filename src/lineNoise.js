@@ -5,6 +5,8 @@
 // Die Leise-Sohlen dämpfen nur Ivys Schritte, nicht die Schlange (sonst wartete man nur, bis die Sohlen wieder bereit sind).
 // Sichtbar: kleine Kritzel an den lauten Tieren in der Schlange (mehr Striche = weiter zu hören); kommt ein scheues Tier
 // in die Nähe, werden sie warm und deutlicher, beim Erschrecken blitzen sie am Verursacher auf.
+// Huckepack (Arten-Bonus der Hornschildkröte): wer auf ihr reitet (a.riding), ist nur scene.hornRide mal so weit zu hören
+// (0 = still, zählt dann auch nicht mehr als lautes Tier).
 import { exp } from './expedition.js';
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
@@ -38,7 +40,8 @@ export class LineNoise {
   update(dt) {
     const s = this.s;
     this.t += dt;
-    this.loud = s.followers.filter((a) => LOUD.has(a.sp));
+    const ride = s.hornRide ?? 1;
+    this.loud = s.followers.filter((a) => LOUD.has(a.sp) && !(a.riding && ride === 0));
     let r = lineRange(this.depth(), this.loud.length);
     if (s.weather && s.weather.rain) r *= this.k.RAIN_NOISE;   // Regen übertönt auch die Schlange
     this.r = r; this.warn = false;
@@ -47,7 +50,7 @@ export class LineNoise {
       if (a.state !== 'wild' || !SHY.has(a.sp) || a.lineHeard) continue;
       let d = Infinity, who = null;
       for (const f of this.loud) {
-        const k = Math.hypot(f.x - a.x, f.y - a.y);
+        const k = Math.hypot(f.x - a.x, f.y - a.y) / (f.riding ? ride : 1);   // Reiter: nur ride mal so weit zu hören
         if (k < d) { d = k; who = f; }
       }
       if (d < r * WARN) this.warn = true;
@@ -62,8 +65,9 @@ export class LineNoise {
   }
 
   draw(dt) {
-    const s = this.s, n = strokes(this.r), CS = this.k.CS;
+    const s = this.s, CS = this.k.CS, ride = s.hornRide ?? 1;
     for (const f of s.followers) {
+      const n = strokes(this.r * (f.riding ? ride : 1));
       if (f.lineFlash > 0) f.lineFlash -= dt;
       const g = f.lineG;
       if (g) g.clear();

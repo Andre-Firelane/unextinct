@@ -2,7 +2,7 @@
 // „passen alle“): Riesenschildkröte (Schlüpfling wie die Eltern in klein, Ei kugelrund) und Riesenskink (Schlüpfling mit
 // hellen Jugendstreifen, die beim Halbwüchsigen verblassen). Bewegungen der Eltern-Figur, kleiner gezeichnet; Namen wie in
 // dodobaby.cjs (egg, baby*, teen*). Seltene Eltern geben ihr Aussehen ganz weiter (Reptilien haben kein Kükenkleid).
-// module.exports = { tortoisebaby, skinkbaby } (für build-art).
+// module.exports = { tortoisebaby, skinkbaby, meiolaniababy } (für build-art).
 const { TAU, bump } = require('./rig.cjs');
 const { eggSvg } = require('./vogeljunge.cjs');
 
@@ -15,6 +15,14 @@ const SPECIES = {
     babySet: { stripes: '#F2DDB0' }, teenSet: { stripes: '#D9B988' },
     anim: { idle: 'idle', walk: 'walk', joy: 'joy', sleep: 'doze', eat: 'call', idleBack: 'idleBack', walkBack: 'walkBack' },
     CELL: { CW: 84, CH: 56, FX: 44, FY: 44 } },
+  // Hornschildkröte (Andre, 19. Dezember 2026: Junge ja): Ei kugelrund (wie bei der Riesenschildkröte); Schlüpfling mit großem
+  // Kopf, kurzem Panzer, nur Hornknubbeln und Mini-Keule, beim Halbwüchsigen wachsen Hörner und Keule. Nur Seitenansicht wie die
+  // Eltern: von hinten dasselbe Bild (die Richtung macht das Spiegeln)
+  meiolania: { mod: './meiolania.cjs', baby: 0.34, teen: 0.62, egg: { w: 8.5, h: 8.5, base: '#F2EBDA', dark: '#CDBF9F', round: true },
+    babySet: { v: { hs: 2.05, hornK: 0.34, spikeK: 0.5, club: 0.5, TL: 9, SW: 19, SH: 19, L: 7 } },
+    teenSet: { v: { hs: 1.6, hornK: 0.7, spikeK: 0.8, club: 0.72, TL: 12, SW: 24, SH: 18.5 } },
+    anim: { idle: 'idle', walk: 'walk', joy: 'joy', sleep: 'sleep', eat: 'eat', idleBack: 'idle', walkBack: 'walk' },
+    CELL: { CW: 104, CH: 50, FX: 54, FY: 42 } },
 };
 
 function make(sp) {
@@ -22,7 +30,10 @@ function make(sp) {
   let RID = null;
   const rareLook = () => (RID ? M.RARE[RID].look : {});
   // Streifen der Jungen nur, wenn die seltenen Eltern keine eigenen Streifen haben
-  const lookFor = (set) => ({ ...set, ...rareLook() });
+  // v und c (Hornschildkröte: Form und Farben) zusammenführen, damit die Jungen-Form auch bei seltenen Eltern bleibt
+  const lookFor = (set) => { const r = rareLook(), o = { ...set, ...r };
+    for (const k of ['v', 'c']) if (set[k] || r[k]) o[k] = { ...(set[k] || {}), ...(r[k] || {}) };
+    return o; };
   const draw = (k, set, name, hold = false) => (p) => {
     M.setLook(lookFor(set));
     const svg = `<g transform="scale(${k})">${M[name](hold ? 1 : p)}</g>`;
@@ -43,4 +54,4 @@ function make(sp) {
   };
 }
 
-module.exports = { tortoisebaby: make('tortoise'), skinkbaby: make('skink'), SPECIES };
+module.exports = { tortoisebaby: make('tortoise'), skinkbaby: make('skink'), meiolaniababy: make('meiolania'), SPECIES };

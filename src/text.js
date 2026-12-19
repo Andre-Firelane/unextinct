@@ -609,6 +609,42 @@ const T = {
     en: ['@A giant monitor! It follows me!', 'Its call is recorded. The next one hunts dingos too.'],
     de: ['@Ein Riesenwaran! Er kommt mit!', 'Sein Ruf ist gespeichert. Der nächste jagt auch Dingos.'],
   },
+  hornIntro: {
+    en: ['A horned turtle! It walks back and forth between water and bush.', 'It looks where it walks. Wait until it turns its back to me.'],
+    de: ['Eine Hornschildkröte! Sie pendelt zwischen Wasser und Busch.', 'Sie schaut, wohin sie läuft. Warte, bis sie dir den Rücken zudreht.'],
+  },
+  hornWarn: {
+    en: ['@It saw me! Horns forward, it scrapes.', 'I stand still until it calms down.'],
+    de: ['@Sie hat mich gesehen! Hörner nach vorn, sie scharrt.', 'Ich bleibe stehen, bis sie sich beruhigt.'],
+  },
+  hornBreak: {
+    en: ['@It turned around and saw me!', 'The recording slowly fades. Try again soon.'],
+    de: ['@Sie hat sich umgedreht und mich gesehen!', 'Die Aufnahme verblasst langsam. Gleich nochmal.'],
+  },
+  hornHear: {
+    en: ['@Crunch! It heard me on the crust and turned around.'],
+    de: ['@Krrk! Sie hat mich auf der Kruste gehört und sich umgedreht.'],
+  },
+  hornStare: {
+    en: ['@It stares at the predator and does not move.', 'Now it will not turn around. My chance!'],
+    de: ['@Sie starrt das Raubtier an und rührt sich nicht.', 'Jetzt dreht sie sich nicht um. Meine Chance!'],
+  },
+  hornFood: {
+    en: ['@It eats the food, its back to me.', 'That takes a while.'],
+    de: ['@Sie frisst das Futter, mit dem Rücken zu mir.', 'Das dauert eine Weile.'],
+  },
+  hornSlam: {
+    en: ['@Bang! It hit the ground with its club tail.', 'That scared everything around.'],
+    de: ['@Rumms! Sie hat mit dem Keulenschwanz auf den Boden geschlagen.', 'Das hat alles hier erschreckt.'],
+  },
+  firstMeiolania: {
+    en: ['@A horned turtle! It follows me!', 'It could not pull its head into its shell. The horns did not fit.'],
+    de: ['@Eine Hornschildkröte! Sie kommt mit!', 'Sie konnte den Kopf nicht einziehen. Die Hörner passten nicht in den Panzer.'],
+  },
+  firstMeiolaniaMore: {
+    en: ['@A horned turtle! It follows me!', 'Its call is recorded. The next one only needs to stay calm.'],
+    de: ['@Eine Hornschildkröte! Sie kommt mit!', 'Ihr Ruf ist gespeichert. Die nächste muss nur ruhig bleiben.'],
+  },
   rooIntro: {
     en: ['A giant kangaroo! It is thirsty.', 'But it never goes to the waterhole, too many animals there.'],
     de: ['Ein Riesenkänguru! Es hat Durst.', 'Aber ans Wasserloch geht es nie, dort ist zu viel los.'],
@@ -756,6 +792,7 @@ const T = {
   name_kangaroo: { en: 'Giant kangaroo', de: 'Riesenkänguru' },
   name_quinkana: { en: 'Land crocodile', de: 'Landkrokodil' },
   name_megalania: { en: 'Giant monitor', de: 'Riesenwaran' },
+  name_meiolania: { en: 'Horned turtle', de: 'Hornschildkröte' },
   name_smilodon: { en: 'Sabre-toothed cat', de: 'Säbelzahnkatze' },
   name_parrot: { en: 'Broad-billed parrot', de: 'Breitschnabelpapagei' },
   name_elephantbird: { en: 'Elephant bird', de: 'Elefantenvogel' },
@@ -801,6 +838,7 @@ const T = {
   fact_kangaroo: { en: 'Procoptodon, the giant short-faced kangaroo, stood over two metres tall. It did not hop on grass like kangaroos today but pulled down branches and ate leaves.', de: 'Procoptodon, das Riesen-Kurzgesichtskänguru, war über zwei Meter groß. Es fraß kein Gras wie heutige Kängurus, sondern zog Äste herunter und fraß Laub.' },
   fact_quinkana: { en: 'Quinkana was a crocodile that hunted on land. It had long, upright legs and teeth like knife blades, and ran down its prey instead of waiting in the water.', de: 'Quinkana war ein Krokodil, das an Land jagte. Es hatte lange, aufrechte Beine und Zähne wie Messerklingen und lief seiner Beute hinterher, statt im Wasser zu lauern.' },
   fact_megalania: { en: 'Megalania was a giant monitor lizard, the biggest lizard that ever lived. It was longer than a car and hunted big animals in the bush of Australia.', de: 'Megalania war ein Riesenwaran, die größte Echse, die je gelebt hat. Er war länger als ein Auto und jagte große Tiere im Busch Australiens.' },
+  fact_meiolania: { en: 'Meiolania was a turtle with horns like a cow and a club tail with spikes. It could not pull its head into its shell, so it stood its ground instead.', de: 'Meiolania war eine Schildkröte mit Hörnern wie ein Rind und einem Keulenschwanz mit Stacheln. Den Kopf konnte sie nicht einziehen, darum stellte sie sich lieber.' },
   fact_teratorn: { en: 'Teratornis was a giant vulture of the Ice Age in America, with over three metres of wingspan. It soared for hours without flapping.', de: 'Teratornis war ein Riesengeier der Eiszeit in Amerika, mit über drei Metern Spannweite. Er segelte stundenlang, ohne mit den Flügeln zu schlagen.' },
   fact_duck: { en: 'A sea duck of the North American coast with a strange soft bill. The last one was shot in 1878.', de: 'Eine Meerente der Küste Nordamerikas mit seltsam weichem Schnabel. Die letzte wurde 1878 geschossen.' },
   fact_deer: { en: 'The largest deer that ever lived, also called the Irish elk. Its antlers spanned up to 3.6 metres.', de: 'Der größte Hirsch, der je lebte, auch Irischer Elch genannt. Sein Geweih maß bis zu 3,6 Meter.' },
@@ -1287,6 +1325,7 @@ const T = {
   pen_outback: { en: 'Outback', de: 'Outback' },
   pen_billabong: { en: 'Billabong', de: 'Billabong' },
   pen_monitors: { en: 'Monitor rocks', de: 'Waranfelsen' },
+  pen_termites: { en: 'Termite meadow', de: 'Termitenwiese' },
   pen_auks: { en: 'Ice pen', de: 'Eisgehege' },
   pen_giants: { en: 'Elephant bird meadow', de: 'Elefantenvogel-Wiese' },
   pen_forest: { en: 'Forest', de: 'Wald' },
@@ -1350,6 +1389,9 @@ const T = {
   ins_megalania_pet: { en: 'Giant monitors like a slow hand along their scaly neck.', de: 'Riesenwarane mögen eine langsame Hand an ihrem schuppigen Hals.' },
   ins_megalania_feed: { en: 'Giant monitors love meat and lie still for a long time after eating.', de: 'Riesenwarane lieben Fleisch und liegen nach dem Fressen lange still.' },
   ins_megalania_play: { en: 'Giant monitors like to chase a dragged toy, like a hunt.', de: 'Riesenwarane jagen gern einem gezogenen Spielzeug hinterher, wie bei einer Jagd.' },
+  ins_meiolania_pet: { en: 'Horned turtles like a scratch between their little horns.', de: 'Hornschildkröten mögen ein Kraulen zwischen den Hörnchen.' },
+  ins_meiolania_feed: { en: 'Horned turtles love seeds and leaves and eat slowly.', de: 'Hornschildkröten lieben Körner und Blätter und fressen gemütlich.' },
+  ins_meiolania_play: { en: 'Horned turtles like to nudge a rolling melon back with their horns.', de: 'Hornschildkröten stupsen gern eine rollende Melone mit den Hörnchen zurück.' },
   ins_kangaroo_play: { en: 'Kangaroos love to hop towards you when you wave.', de: 'Kängurus hüpfen gern auf dich zu, wenn du ihnen winkst.' },
   ins_teratorn_pet: { en: 'Teratorns like a gentle scratch on their soft neck ruff.', de: 'Teratorns mögen es, sanft an ihrer weichen Halskrause gekrault zu werden.' },
   ins_teratorn_feed: { en: 'Teratorns eat whatever they find and fly far for it.', de: 'Teratorns fressen, was sie finden, und fliegen dafür weit.' },
@@ -1486,6 +1528,8 @@ const T = {
   sb_kangaroo: { en: 'Pouch:', de: 'Beutel:' },
   sb_quinkana: { en: 'Wading:', de: 'Watfährte:' },
   sb_megalania: { en: 'Scent:', de: 'Witterung:' },
+  sb_meiolania: { en: 'Piggyback:', de: 'Huckepack:' },
+  sbText_meiolania: { en: (v) => `walks along at the end of your line; loud animals ride on her back${v === 0 ? ' and are silent' : v >= 0.5 ? ' and are half as loud' : ' and are much quieter'}`, de: (v) => `läuft hinten in der Schlange mit, laute Tiere reiten auf ihr${v === 0 ? ' und sind still' : v >= 0.5 ? ' und sind nur halb so laut' : ' und sind viel leiser'}` },
   sbText_megalania: { en: (v) => `rare animals${v > 1 ? ' and epic ones' : ''} are marked on every clearing${v > 2 ? ', with an arrow at the screen edge' : ''}`, de: (v) => `seltene${v > 1 ? ' und epische' : ''} Tiere sind auf jeder Lichtung markiert${v > 2 ? ', dazu ein Pfeil am Bildrand' : ''}` },
   sbText_quinkana: { en: (v) => `${v.n} deep-water shadow${v.n > 1 ? 's' : ''} per clearing${v.fish ? ', deep-water fish bite there' : ''}`, de: (v) => `${v.n} Tiefwasser-Schatten je Lichtung${v.fish ? ', dort beißen Tiefenfische' : ''}` },
   sbText_kangaroo: { en: (v) => `${Math.round(v * 100)} % chance per clearing that a small animal has its baby with it`, de: (v) => `${Math.round(v * 100)} % Chance je Lichtung, dass ein kleines Tier sein Junges dabeihat` },
@@ -1587,10 +1631,10 @@ const T = {
   },
 };
 const PLURAL = {
-  en: { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
+  en: { meiolania: ['horned turtle', 'horned turtles'], dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
     flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'], mammoth: ['woolly mammoth', 'woolly mammoths'], rhino: ['woolly rhino', 'woolly rhinos'],
     parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], bear: ['cave bear', 'cave bears'], bearcub: ['cave bear cub', 'cave bear cubs'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], teratorn: ['teratorn', 'teratorns'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'], kangaroo: ['giant kangaroo', 'giant kangaroos'], quinkana: ['land crocodile', 'land crocodiles'], megalania: ['giant monitor', 'giant monitors'] },
-  de: { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
+  de: { meiolania: ['Hornschildkröte', 'Hornschildkröten'], dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
     flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'], mammoth: ['Wollhaarmammut', 'Wollhaarmammuts'], rhino: ['Wollnashorn', 'Wollnashörner'],
     parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], bear: ['Höhlenbär', 'Höhlenbären'], bearcub: ['Höhlenbärenjunges', 'Höhlenbärenjunge'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], teratorn: ['Teratorn', 'Teratorns'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'], kangaroo: ['Riesenkänguru', 'Riesenkängurus'], quinkana: ['Landkrokodil', 'Landkrokodile'], megalania: ['Riesenwaran', 'Riesenwarane'] },
 };

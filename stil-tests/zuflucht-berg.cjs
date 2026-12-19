@@ -228,10 +228,10 @@ const fig = (svg, s = 0.8) => `<g transform="scale(${s})">${svg}</g>`;
 const warmRock = (s2 = 1) => `<g transform="scale(${s2})">${shadow(20)}<path d="M-26 0 L-22 -10 L-6 -16 L14 -15 L26 -6 L24 0 Z" fill="#D8C9A6"/><path d="M-22 -10 L-6 -16 L14 -15 L4 -10 L-12 -7 Z" fill="#EADFC4"/><path d="M26 -6 L24 0 L8 0 L4 -10 L14 -15 Z" fill="#BFAE88"/></g>`;
 // Holo-Tafel je Tierart (Andre): durchsichtiger Bildschirm mit dem Tier auf einer Säule. Noch nicht gerettet: gestrichelter
 // Umriss mit „?“. Im Spiel steht je nach Sammlung die eine oder die andere (cond).
-const FIGS = { kangaroo: require('./kangaroo.cjs'), quinkana: require('./quinkana.cjs'), megalania: require('./megalania.cjs'), bearcub: { icon: () => require('./bear.cjs').cubIdle(0) }, dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
+const FIGS = { kangaroo: require('./kangaroo.cjs'), quinkana: require('./quinkana.cjs'), megalania: require('./megalania.cjs'), meiolania: require('./meiolania.cjs'), bearcub: { icon: () => require('./bear.cjs').cubIdle(0) }, dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
   parrot: require('./parrot.cjs'), lemur: require('./lemur.cjs'), hippo: require('./hippo.cjs'), flyingfox: require('./flyingfox.cjs'),
   elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs'), mammoth: require('./mammoth.cjs'), rhino: require('./rhino.cjs'), auk: require('./auk.cjs'), duck: require('./duck.cjs'), deer: require('./deer.cjs'), smilodon: require('./smilodon.cjs'), pika: require('./pika.cjs'), teratorn: require('./teratorn.cjs') };
-const ICON_BOX = { quinkana: [-99.1, -48.6, 195.1, 56.9], megalania: [-115, -70.2, 282.2, 79.7], bearcub: [-47.8, -43.3, 69.5, 48.1], dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
+const ICON_BOX = { meiolania: [-72, -48, 142, 56], quinkana: [-99.1, -48.6, 195.1, 56.9], megalania: [-115, -70.2, 282.2, 79.7], bearcub: [-47.8, -43.3, 69.5, 48.1], dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
   mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68], duck: [-37, -47, 62, 50], deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6], pika: [-38.3, -48.7, 61.7, 52.3], teratorn: [-46.4, -57.2, 89.2, 58], kangaroo: [-47.3, -130.4, 123.3, 137.4] };
@@ -2428,11 +2428,20 @@ const kaenguru = (draw = true) => {
   g += strata((u, z) => P(u, 0, z), 0, PX, 0, H, RED, { band: 26, cracks: 5 }) + line(P(0, 0, H), P(PX, 0, H), RED.ledge, 3)
     + strata((u, z) => P(PX, u, z), RY, 0, 0, H, { ...RED, base: RED.alt, alt: RED.base }, { band: 26, cracks: 2 }) + line(P(PX, RY, H), P(PX, 0, H), RED.ledge, 3)
     + poly([P(PX, RY, 0), P(RE, RY, 0), P(PX, RY, H)], RED.alt) + line(P(PX, RY, H), P(RE, RY, 0), RED.ledge, 3);
-  // vorne über allem: Stufe ② (noch leer, Tor schon da), Felsbrücke, Holzrampe zur Brücke über ③ (Seil)
-  let front = poly([P(0, CW, LO), P(PX, CW, LO), P(PX, 14, LO), P(0, 14, LO)], SAND[2]) + patches(0, PX, CW, 14, LO, 30, SAND) + patches(0, PX, CW + 0.4, 14, LO, 14, GRASS);
-  front += poly([P(PX, CW, 0), P(PX, 14, 0), P(PX, 14, LO), P(PX, CW, LO)], RED.alt) + line(P(0, CW, LO), P(PX, CW, LO), RED.ledge, 4);
-  for (let u = 0.4; u < PX; u += 0.9 + rnd() * 0.6) { if ((u > 7.6 && u < 9.2) || (u > 9.3 && u < 11.1)) continue; const [x, y] = P(u, CW + 0.15, LO); front += `<ellipse cx="${x}" cy="${y}" rx="${9 + rnd() * 6}" ry="5" fill="${RED.base}"/><ellipse cx="${x - 2}" cy="${y - 2}" rx="${6 + rnd() * 4}" ry="3" fill="${RED.ledge}"/>`; }
-  front += line(P(7.8, CW, 0), P(7.8, CW, LO + 40), C.ochre, 4) + line(P(9.0, CW, 0), P(9.0, CW, LO + 40), C.ochre, 4) + line(P(7.8, CW, LO + 20), P(9.0, CW, LO + 20), C.ochre, 3) + line(P(7.8, CW, LO + 6), P(9.0, CW, LO + 34), C.ochre, 2);
+  // ② Termitenwiese (Hornschildkröte, später Riesenschnabeligel und Paradiessittich; 19. Dezember 2026): die niedrige Stufe vorn.
+  // Ihre Oberseite liegt im Hintergrund (Tiere und Pflanzen darauf werden mit Ivy sortiert, Gehege room: true); von hier aus
+  // sieht man ihre hintere Kante nicht, sie liegt im Bild bei y = CW - lo. Darum läuft Ivy im Schluchtweg nur bis TWY (sonst
+  // stünde sie scheinbar schon auf der Stufe). Tor bei x 7.8–9.0 (die Pfosten bleiben vorn über allem).
+  const lo = LO / 32, TWY = 2.15, TWP = [3.4, 11.6, 1.1, 0.6];   // Tränke auf der Stufe: Mitte, Halbachsen
+  const MOUNDS = [[2.6, 7.6, 1.15], [6.4, 10.4, 0.95], [11.6, 8.6, 1.25], [12.4, 12.6, 0.9]];   // Termitenhügel (x, y, Größe)
+  g += poly([P(0, CW, LO), P(PX, CW, LO), P(PX, 14, LO), P(0, 14, LO)], SAND[2]) + patches(0, PX, CW, 14, LO, 30, SAND) + patches(0, PX, CW + 0.4, 14, LO, 22, GRASS);
+  g += poly([P(PX, CW, 0), P(PX, 14, 0), P(PX, 14, LO), P(PX, CW, LO)], RED.alt) + line(P(PX, CW, LO), P(PX, 14, LO), RED.ledge, 3)
+    + poly([P(0, 14, 0), P(PX, 14, 0), P(PX, 14, LO), P(0, 14, LO)], RED.base) + line(P(0, 14, LO), P(PX, 14, LO), RED.ledge, 3);
+  g += poly(isoCircle(TWP[0], TWP[1], TWP[2] + 0.5, LO, 26, TWP[3] + 0.4), GRASS[1]) + poly(isoCircle(TWP[0], TWP[1], TWP[2] + 0.15, LO, 26, TWP[3] + 0.12), '#A88E62') + poly(isoCircle(TWP[0], TWP[1], TWP[2], LO - 2, 26, TWP[3]), '#6FB2A4');
+  for (let k = 0; k < 2; k++) { const [x, y] = P(TWP[0] - 0.4 + k * 0.6, TWP[1] - 0.1 + k * 0.25, LO - 2); g += `<path d="M${x - 6} ${y} L${x + 6} ${y}" stroke="#E4EEDC" stroke-width="1.3" opacity="0.7"/>`; }
+  for (let u = 0.4; u < PX; u += 0.9 + rnd() * 0.6) { if ((u > 7.6 && u < 9.2) || (u > 9.3 && u < 11.1)) continue; const [x, y] = P(u, CW + 0.15, LO); g += `<ellipse cx="${x}" cy="${y}" rx="${9 + rnd() * 6}" ry="5" fill="${RED.base}"/><ellipse cx="${x - 2}" cy="${y - 2}" rx="${6 + rnd() * 4}" ry="3" fill="${RED.ledge}"/>`; }
+  // vorne über allem: Torpfosten der Stufe, Felsbrücke
+  let front = line(P(7.8, CW, 0), P(7.8, CW, LO + 40), C.ochre, 4) + line(P(9.0, CW, 0), P(9.0, CW, LO + 40), C.ochre, 4) + line(P(7.8, CW, LO + 20), P(9.0, CW, LO + 20), C.ochre, 3) + line(P(7.8, CW, LO + 6), P(9.0, CW, LO + 34), C.ochre, 2);
   const BX = [9.6, 10.8];
   // Felsbrücke: läuft auf der Stufe flach aus (Andre: das untere Ende stand vorher über dem Boden), Fuß mit ein paar Steinen
   const BE = CW + 1.0;
@@ -2478,6 +2487,13 @@ const kaenguru = (draw = true) => {
     pens.push({ id: 'monitors', sp: ['megalania'], polys: [mp, mp, mp], poly: mp, layer: 0,
       favs: [sh(38.8, -11.4), sh(41.6, -8.4), sh(39.0, -8.0), sh(36.2, -12.6)], feed: [...sh(39.4, -9.6), '-y'] }); }
 
+  // ② Termitenwiese: Fläche der Stufe (um lo verschoben), dazu die Kerbe am Tor (vom Weg hinauf, unverschoben bis verschoben);
+  // nicht unter den Brückenfuß. Gehege im Raum sortiert (room: true), weil die Stufe vor dem Weg liegt
+  { const sh = (x, y) => [+(x - lo).toFixed(2), +(y - lo).toFixed(2)], Y0 = CW + 0.35;
+    const tp = [sh(0.5, Y0), sh(7.9, Y0), [7.95, TWY - 0.1], [8.85, TWY - 0.1], sh(8.9, Y0), sh(9.3, Y0), sh(9.3, CW + 1.7), sh(11.2, CW + 1.7), sh(11.2, Y0), sh(13.5, Y0), sh(13.5, 13.6), sh(0.5, 13.6)];
+    pens.push({ id: 'termites', sp: ['meiolania'], polys: [tp, tp, tp], poly: tp, layer: 0, room: true, water: { e: [...sh(TWP[0], TWP[1]), TWP[2] * 0.85, TWP[3] * 0.85] },
+      favs: [sh(2.6, 8.9), sh(11.4, 10.0), sh(4.6, 11.0), sh(9.0, 7.2), sh(12.6, 6.4)], feed: [...sh(8.4, CW + 1.6), '+y'] }); }
+
   // Pflanzen auf der Hochebene
   for (let i = 0; i < 26; i++) { const tx = 0.6 + rnd() * (PX - 1), ty = PB + 0.4 + rnd() * (-PB - 1.0), r = rnd(), fl = rnd() < 0.5; if (tx > BX[0] - 0.6 && tx < BX[1] + 0.6 && ty > -1.5) continue;
     if (r < 0.18) onTop(tx, ty, AU.gum(OV, 0.9 + rnd() * 0.3, rnd), fl, 0.35); else if (r < 0.26) onTop(tx, ty, AU.grasstree(OV, 1, rnd, rnd() < 0.5), fl, 0.3); else onTop(tx, ty, r < 0.55 ? AU.spinifex(OV, 0.9, rnd) : AU.tuft(OV, 1.1), fl); }
@@ -2495,8 +2511,16 @@ const kaenguru = (draw = true) => {
   for (let v = TY[1] + 0.5; v < RY + 1; v += 1.1) for (const tx of [UP[0] - 0.2, UP[1] + 0.2]) B.putT(tx, v, `<g transform="scale(0.3)">${warmRock(1)}</g>`, rnd() < 0.5, { foot: null });
   for (let u = UP[1] + 0.6; u < RA[0] - 0.4; u += 1.1) for (const ty of [TY[0] - 0.2, TY[1] + 0.2]) B.putT(u, ty, `<g transform="scale(0.3)">${warmRock(1)}</g>`, rnd() < 0.5, { foot: null });
   for (let i = 0; i < 14; i++) { const tx = 0.4 + rnd() * (PX - 0.8), ty = rnd() < 0.5 ? 0.3 : CW - 0.4, a = rnd(), fl = rnd() < 0.5; F.putT(tx, ty, a < 0.6 ? AU.tuft(OV, 0.9) : AU.rock(OV, 10 + rnd() * 6, 8, rnd), fl, { foot: null }); }
-  for (let i = 0; i < 36; i++) { const tx = 0.6 + rnd() * (PX - 1), ty = CW + 1.6 + rnd() * 9, r = rnd(), fl = rnd() < 0.5; FT.putT(tx, ty, up(LO, ty > CW + 4 && r < 0.3 ? AU.gum(OV, 1, rnd) : r < 0.6 ? AU.spinifex(OV, 0.9, rnd) : AU.tuft(OV, 1.1)), fl); }
-  front += FT.svg();
+  // ② auf der Stufe (verschoben um lo, mit den Tieren und Ivy sortiert): Termitenhügel, Schattenbäume hinten an den Seiten,
+  // Spinifex und Büschel; Tor, Brückenfuß, Tränke und die Mitte (Laufwege) bleiben frei
+  const onStep = (tx, ty, svg, fl, r) => F.putT(tx - lo, ty - lo, svg, fl, r ? { foot: { c: [+(tx - lo).toFixed(2), +(ty - lo).toFixed(2)], r } } : { foot: null });
+  for (const [x, y, k] of MOUNDS) onStep(x, y, AU.mound(OV, k), x > 7, 0.45 * k);
+  onStep(0.9, 12.9, AU.gum(OV, 1.15, rnd), false, 0.35); onStep(13.2, 6.0, AU.gum(OV, 1.05, rnd), true, 0.35); onStep(9.4, 13.2, AU.grasstree(OV, 1, rnd, true), false, 0.3);
+  onStep(5.2, 6.2, AU.rock(OV, 22, 14, rnd), false, 0.45); onStep(TWP[0] + 1.6, TWP[1] + 0.9, AU.reeds(0.9), false); onStep(TWP[0] - 1.4, TWP[1] - 0.4, AU.reeds(1), true);
+  for (let i = 0; i < 40; i++) { const tx = 0.5 + rnd() * (PX - 1), ty = CW + 0.6 + rnd() * (13.5 - CW), r = rnd(), fl = rnd() < 0.5;
+    if ((tx > 7.2 && tx < 11.4 && ty < CW + 1.8) || Math.hypot((tx - TWP[0]) / (TWP[2] + 0.7), (ty - TWP[1]) / (TWP[3] + 0.7)) < 1 || MOUNDS.some(([x, y, k]) => Math.hypot(tx - x, ty - y) < 0.9 * k + 0.3)) continue;
+    onStep(tx, ty, r < 0.4 ? AU.spinifex(OV, 0.85, rnd) : AU.tuft(OV, 1.05), fl); }
+  void FT; void up;
   // ③ in der Grube (an der um bd verschobenen Stelle, sortiert mit den Krokodilen): Eukalyptus aus der Tiefe, Stamm, Binsen am Altarm
   const inPit = (tx, ty, svg, fl, r) => B.putT(tx + bd, ty + bd, svg, fl, r ? { foot: { c: [tx + bd, ty + bd], r } } : { foot: null });
   inPit(20.9, 5.6, AU.gum(OV, 1.35, rnd), false, 0.4);
@@ -2514,7 +2538,8 @@ const kaenguru = (draw = true) => {
   for (let i = 0; i < 14; i++) { const tx = MP[0] + 0.5 + rnd() * (MP[2] - MP[0] - 1), ty = MP[1] + 0.4 + rnd() * 5.5; if (Math.hypot(tx - 38.8, ty + 11.4) < 2) continue; onPlat(tx, ty, rnd() < 0.5 ? AU.spinifex(OV, 0.9, rnd) : AU.tuft(OV, 1.1), rnd() < 0.5); }
   for (let i = 0; i < 12; i++) { const tx = RA[0] + 0.6 + rnd() * (XE2 - RA[0]), ty = TY[1] + 0.8 + rnd() * 6, r = rnd(); if (tx < 36 && ty < -2) continue;
     F.putT(tx, ty, r < 0.3 ? AU.gum(OV, 1, rnd) : r < 0.65 ? AU.spinifex(OV, 0.9, rnd) : AU.tuft(OV, 1.1), rnd() < 0.5, r < 0.3 ? { foot: { c: [tx, ty], r: 0.35 } } : { foot: null }); }
-  holo(F, MH[0], MH[1], 'megalania', 'x');   // Riesenwaran: am Ende des Querwegs vor der Rampe
+  holo(F, MH[0], MH[1], 'megalania', 'x');
+  holo(F, 5.6, 0.6, 'meiolania');   // Hornschildkröte: an der Schluchtwand gegenüber der Stufe   // Riesenwaran: am Ende des Querwegs vor der Rampe
   // Platz: Schattenbaum, Bank, Holo-Tafel
   F.putT(15.2, 0.9, AU.gum(OV, 1.25, rnd), false, { foot: { c: [15.2, 0.9], r: 0.4 } });
   F.putAbs(20.6, 3.0, box(19.9, 1.4, 0.5, 1.6, 0, 14, '#B9874F', '#9A6E3E', '#7F5A32') + box(20.0, 1.5, 0.3, 1.4, 14, 6, '#57B3AE', C.teal, C.tealD), box2(19.9, 1.4, 20.4, 3.0));
@@ -2534,18 +2559,22 @@ const kaenguru = (draw = true) => {
     const MG = require('./megalania.cjs');
     B.putT(38.8 - ph, -11.4 - ph, fig(MG.pant(0.3)), false, SKIP);
     B.putT(40.0 - ph, -8.1 - ph, fig(MG.lurk(0.5)), true, SKIP);
+    const HT = require('./meiolania.cjs');
+    F.putT(2.6 - lo + 1.4, 8.9 - lo + 0.3, fig(HT.idle(0.2)), false, SKIP);
+    F.putT(TWP[0] + 1.3 - lo, TWP[1] - 0.6 - lo, fig(HT.drink(0.3)), false, SKIP);
+    F.putT(10.6 - lo, 9.4 - lo, fig(HT.eat(0.5)), true, SKIP);
     F.putT(39.6, -5.2, fig(girl()), false, SKIP);
     F.putT(23.0, 4.0, fig(girl()), false, SKIP);
     F.putT(16.8, 2.4, fig(girl()), false, SKIP);
   }
   const hop = draw ? (() => { const [x, y] = P((BX[0] + BX[1]) / 2, 1.8, (H + LO) / 2 + 6); return `<g transform="translate(${x} ${y}) scale(-1 1)">${fig(KG.run(0.3))}</g>`; })() : '';
-  const c = process.env.VIEW === 'billabong' ? P(24, 8) : process.env.VIEW === 'waran' ? P(36, -6) : process.env.VIEW === 'rampe' ? P(35.5, -9) : P(15, 0);
+  const c = process.env.VIEW === 'termiten' ? P(7, 7) : process.env.VIEW === 'billabong' ? P(24, 8) : process.env.VIEW === 'waran' ? P(36, -6) : process.env.VIEW === 'rampe' ? P(35.5, -9) : P(15, 0);
   if (draw) finish('kaenguru-stueck', (process.env.VIEW === 'rampe' ? [c[0], c[1] - 40, 700, 394] : [c[0], c[1] - 40, 1760, 990]), SAND[1], g + B.svg() + F.svg() + hop + front, 'Outback: Kängurustück (Schlucht A, Gehege oben, Platz, begehbarer Teil)');
   const hubPoly = Array.from({ length: 16 }, (_, i) => [HUB[0] + Math.cos(i / 16 * 6.283) * (HUB[2] - 0.2), HUB[1] + Math.sin(i / 16 * 6.283) * (HUB[2] - 0.2)].map((v) => +v.toFixed(2)));
   return { id: 'outback', sky: SAND[1], bg: g, jungle: B.items(), room: F.items(), front, pens,
-    study: [...studyAt(19.5, 0.6, 'kangaroo', '-y', 0.85), ...studyAt(QH[0], QH[1], 'quinkana', '-y', 0.85), ...studyAt(MH[0], MH[1], 'megalania', '-y', 0.85)],
+    study: [...studyAt(19.5, 0.6, 'kangaroo', '-y', 0.85), ...studyAt(QH[0], QH[1], 'quinkana', '-y', 0.85), ...studyAt(MH[0], MH[1], 'megalania', '-y', 0.85), ...studyAt(5.6, 0.6, 'meiolania', '-y', 0.85)],
     // Laufen: Schlucht (vorn nur bis 3, sonst verdeckt die Stufe die Füße), Platz, Weg hinauf; im Gehege überall (pens)
-    walk: { rects: [[0.3, 0.4, 15.8, 3.0], [15.6, 0.3, UP[0] + 0.3, 1.8], [UP[0] + 0.1, -1.5, UP[1] - 0.1, 0.6], [18.5, 2.8, BB[2] - 0.4, 4.7], [18.5, 2.8, BB[0] - 0.15, BB[1] + 4.6], [QE - 0.3, TY[0], PE - 0.2, TY[1]], [MH[0] - 1.3, MH[1] + 0.3, MH[0] + 1.3, TY[1]], [RA[0] - 0.7, RA[2], RA[0] + 0.3, TY[1]]], polys: [hubPoly], holes: [] },   // dazu: Weg am Rand von ③ und links hinunter zur Böschung
+    walk: { rects: [[0.3, 0.4, 15.8, TWY], [13.8, 0.4, 15.8, 3.0], [15.6, 0.3, UP[0] + 0.3, 1.8], [UP[0] + 0.1, -1.5, UP[1] - 0.1, 0.6], [18.5, 2.8, BB[2] - 0.4, 4.7], [18.5, 2.8, BB[0] - 0.15, BB[1] + 4.6], [QE - 0.3, TY[0], PE - 0.2, TY[1]], [MH[0] - 1.3, MH[1] + 0.3, MH[0] + 1.3, TY[1]], [RA[0] - 0.7, RA[2], RA[0] + 0.3, TY[1]]], polys: [hubPoly], holes: [] },   // dazu: Weg am Rand von ③ und links hinunter zur Böschung
     doors: [{ id: 'valley', to: 'valley', zone: [0, DV[0], 0.6, DV[1]], spawn: [1.3, (DV[0] + DV[1]) / 2], gate: { plane: 'x', at: 0, u0: DV[0], u1: DV[1], h: 92, kind: 'glass' } }],
     start: [2.4, 2.1], bounds: { x: P(-1, 9)[0] - 60, y: P(0, -18)[1] - RT - 60, w: P(XE2, -9)[0] - P(-1, 9)[0] + 120, h: P(31, 17)[1] + 20 - (P(0, -18)[1] - RT - 60) } };
 };
