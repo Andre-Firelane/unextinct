@@ -577,6 +577,38 @@ const T = {
     en: ['@A land crocodile! It follows me!', 'Its call is recorded. The next one wants fish too.'],
     de: ['@Ein Landkrokodil! Es kommt mit!', 'Sein Ruf ist gespeichert. Das nächste will auch Fisch.'],
   },
+  monIntro: {
+    en: ['A giant monitor lizard! It lurks flat on the ground.', 'It hunts dingos. Lure them to it with food.'],
+    de: ['Ein Riesenwaran! Er lauert flach am Boden.', 'Er jagt Dingos. Lock sie mit Futter zu ihm.'],
+  },
+  monHunt: {
+    en: ['@It is chasing the dingos!', 'They run away. Now it gets tired.'],
+    de: ['@Er jagt die Dingos!', 'Die rennen davon. Jetzt wird er müde.'],
+  },
+  monTired: {
+    en: ['@Out of breath! It is panting.', 'Now I can bring it along. Quietly!'],
+    de: ['@Außer Atem! Er hechelt.', 'Jetzt kann ich ihn mitnehmen. Leise!'],
+  },
+  monWake: {
+    en: ['@Too loud! It crawls back to its spot.'],
+    de: ['@Zu laut! Er kriecht zurück auf seinen Platz.'],
+  },
+  monHiss: {
+    en: ['@It hisses at me! A warning.', 'Stand still until it calms down. If I keep going, it moves away.'],
+    de: ['@Er zischt mich an! Eine Warnung.', 'Ich bleibe stehen, bis er sich beruhigt. Gehe ich weiter, zieht er weg.'],
+  },
+  monLine: {
+    en: ['@The kangaroo is scared of the monitor!', 'Better bring the kangaroos first.'],
+    de: ['@Das Känguru hat Angst vor dem Waran!', 'Hol die Kängurus besser zuerst.'],
+  },
+  firstMegalania: {
+    en: ['@A giant monitor! It follows me!', 'It was the biggest lizard ever, longer than a car.'],
+    de: ['@Ein Riesenwaran! Er kommt mit!', 'Er war die größte Echse aller Zeiten, länger als ein Auto.'],
+  },
+  firstMegalaniaMore: {
+    en: ['@A giant monitor! It follows me!', 'Its call is recorded. The next one hunts dingos too.'],
+    de: ['@Ein Riesenwaran! Er kommt mit!', 'Sein Ruf ist gespeichert. Der nächste jagt auch Dingos.'],
+  },
   rooIntro: {
     en: ['A giant kangaroo! It is thirsty.', 'But it never goes to the waterhole, too many animals there.'],
     de: ['Ein Riesenkänguru! Es hat Durst.', 'Aber ans Wasserloch geht es nie, dort ist zu viel los.'],
@@ -723,6 +755,7 @@ const T = {
   name_teratorn: { en: 'Teratorn', de: 'Teratorn' },
   name_kangaroo: { en: 'Giant kangaroo', de: 'Riesenkänguru' },
   name_quinkana: { en: 'Land crocodile', de: 'Landkrokodil' },
+  name_megalania: { en: 'Giant monitor', de: 'Riesenwaran' },
   name_smilodon: { en: 'Sabre-toothed cat', de: 'Säbelzahnkatze' },
   name_parrot: { en: 'Broad-billed parrot', de: 'Breitschnabelpapagei' },
   name_elephantbird: { en: 'Elephant bird', de: 'Elefantenvogel' },
@@ -767,6 +800,7 @@ const T = {
   fact_pika: { en: 'A pika as big as a rabbit from the Ice Age steppe. Pikas have no tail and whistle to warn each other.', de: 'Ein Pfeifhase so groß wie ein Kaninchen aus der Eiszeit-Steppe. Pfeifhasen haben keinen Schwanz und warnen sich mit Pfiffen.' },
   fact_kangaroo: { en: 'Procoptodon, the giant short-faced kangaroo, stood over two metres tall. It did not hop on grass like kangaroos today but pulled down branches and ate leaves.', de: 'Procoptodon, das Riesen-Kurzgesichtskänguru, war über zwei Meter groß. Es fraß kein Gras wie heutige Kängurus, sondern zog Äste herunter und fraß Laub.' },
   fact_quinkana: { en: 'Quinkana was a crocodile that hunted on land. It had long, upright legs and teeth like knife blades, and ran down its prey instead of waiting in the water.', de: 'Quinkana war ein Krokodil, das an Land jagte. Es hatte lange, aufrechte Beine und Zähne wie Messerklingen und lief seiner Beute hinterher, statt im Wasser zu lauern.' },
+  fact_megalania: { en: 'Megalania was a giant monitor lizard, the biggest lizard that ever lived. It was longer than a car and hunted big animals in the bush of Australia.', de: 'Megalania war ein Riesenwaran, die größte Echse, die je gelebt hat. Er war länger als ein Auto und jagte große Tiere im Busch Australiens.' },
   fact_teratorn: { en: 'Teratornis was a giant vulture of the Ice Age in America, with over three metres of wingspan. It soared for hours without flapping.', de: 'Teratornis war ein Riesengeier der Eiszeit in Amerika, mit über drei Metern Spannweite. Er segelte stundenlang, ohne mit den Flügeln zu schlagen.' },
   fact_duck: { en: 'A sea duck of the North American coast with a strange soft bill. The last one was shot in 1878.', de: 'Eine Meerente der Küste Nordamerikas mit seltsam weichem Schnabel. Die letzte wurde 1878 geschossen.' },
   fact_deer: { en: 'The largest deer that ever lived, also called the Irish elk. Its antlers spanned up to 3.6 metres.', de: 'Der größte Hirsch, der je lebte, auch Irischer Elch genannt. Sein Geweih maß bis zu 3,6 Meter.' },
@@ -1252,6 +1286,7 @@ const T = {
   pen_predators: { en: 'Predator pen', de: 'Raubtiergehege' },
   pen_outback: { en: 'Outback', de: 'Outback' },
   pen_billabong: { en: 'Billabong', de: 'Billabong' },
+  pen_monitors: { en: 'Monitor rocks', de: 'Waranfelsen' },
   pen_auks: { en: 'Ice pen', de: 'Eisgehege' },
   pen_giants: { en: 'Elephant bird meadow', de: 'Elefantenvogel-Wiese' },
   pen_forest: { en: 'Forest', de: 'Wald' },
@@ -1312,6 +1347,9 @@ const T = {
   ins_quinkana_pet: { en: 'Land crocodiles like a warm hand on their back plates in the sun.', de: 'Landkrokodile mögen eine warme Hand auf ihren Rückenplatten in der Sonne.' },
   ins_quinkana_feed: { en: 'Land crocodiles love fish and need a sunny spot after eating.', de: 'Landkrokodile lieben Fisch und brauchen nach dem Fressen einen Sonnenplatz.' },
   ins_quinkana_play: { en: 'Land crocodiles like to chase a rolling fish toy.', de: 'Landkrokodile jagen gern einem rollenden Fisch-Spielzeug hinterher.' },
+  ins_megalania_pet: { en: 'Giant monitors like a slow hand along their scaly neck.', de: 'Riesenwarane mögen eine langsame Hand an ihrem schuppigen Hals.' },
+  ins_megalania_feed: { en: 'Giant monitors love meat and lie still for a long time after eating.', de: 'Riesenwarane lieben Fleisch und liegen nach dem Fressen lange still.' },
+  ins_megalania_play: { en: 'Giant monitors like to chase a dragged toy, like a hunt.', de: 'Riesenwarane jagen gern einem gezogenen Spielzeug hinterher, wie bei einer Jagd.' },
   ins_kangaroo_play: { en: 'Kangaroos love to hop towards you when you wave.', de: 'Kängurus hüpfen gern auf dich zu, wenn du ihnen winkst.' },
   ins_teratorn_pet: { en: 'Teratorns like a gentle scratch on their soft neck ruff.', de: 'Teratorns mögen es, sanft an ihrer weichen Halskrause gekrault zu werden.' },
   ins_teratorn_feed: { en: 'Teratorns eat whatever they find and fly far for it.', de: 'Teratorns fressen, was sie finden, und fliegen dafür weit.' },
@@ -1447,6 +1485,8 @@ const T = {
   sb_teratorn: { en: 'Tailwind:', de: 'Rückenwind:' },
   sb_kangaroo: { en: 'Pouch:', de: 'Beutel:' },
   sb_quinkana: { en: 'Wading:', de: 'Watfährte:' },
+  sb_megalania: { en: 'Scent:', de: 'Witterung:' },
+  sbText_megalania: { en: (v) => `rare animals${v > 1 ? ' and epic ones' : ''} are marked on every clearing${v > 2 ? ', with an arrow at the screen edge' : ''}`, de: (v) => `seltene${v > 1 ? ' und epische' : ''} Tiere sind auf jeder Lichtung markiert${v > 2 ? ', dazu ein Pfeil am Bildrand' : ''}` },
   sbText_quinkana: { en: (v) => `${v.n} deep-water shadow${v.n > 1 ? 's' : ''} per clearing${v.fish ? ', deep-water fish bite there' : ''}`, de: (v) => `${v.n} Tiefwasser-Schatten je Lichtung${v.fish ? ', dort beißen Tiefenfische' : ''}` },
   sbText_kangaroo: { en: (v) => `${Math.round(v * 100)} % chance per clearing that a small animal has its baby with it`, de: (v) => `${Math.round(v * 100)} % Chance je Lichtung, dass ein kleines Tier sein Junges dabeihat` },
   sbText_teratorn: { en: (v) => `you walk ${Math.round(v * 100)} % faster on clearings`, de: (v) => `auf den Lichtungen ${Math.round(v * 100)} % schneller laufen` },
@@ -1549,10 +1589,10 @@ const T = {
 const PLURAL = {
   en: { dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
     flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'], mammoth: ['woolly mammoth', 'woolly mammoths'], rhino: ['woolly rhino', 'woolly rhinos'],
-    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], bear: ['cave bear', 'cave bears'], bearcub: ['cave bear cub', 'cave bear cubs'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], teratorn: ['teratorn', 'teratorns'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'], kangaroo: ['giant kangaroo', 'giant kangaroos'], quinkana: ['land crocodile', 'land crocodiles'] },
+    parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], bear: ['cave bear', 'cave bears'], bearcub: ['cave bear cub', 'cave bear cubs'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], teratorn: ['teratorn', 'teratorns'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'], kangaroo: ['giant kangaroo', 'giant kangaroos'], quinkana: ['land crocodile', 'land crocodiles'], megalania: ['giant monitor', 'giant monitors'] },
   de: { dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
     flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'], mammoth: ['Wollhaarmammut', 'Wollhaarmammuts'], rhino: ['Wollnashorn', 'Wollnashörner'],
-    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], bear: ['Höhlenbär', 'Höhlenbären'], bearcub: ['Höhlenbärenjunges', 'Höhlenbärenjunge'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], teratorn: ['Teratorn', 'Teratorns'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'], kangaroo: ['Riesenkänguru', 'Riesenkängurus'], quinkana: ['Landkrokodil', 'Landkrokodile'] },
+    parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], bear: ['Höhlenbär', 'Höhlenbären'], bearcub: ['Höhlenbärenjunges', 'Höhlenbärenjunge'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], teratorn: ['Teratorn', 'Teratorns'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'], kangaroo: ['Riesenkänguru', 'Riesenkängurus'], quinkana: ['Landkrokodil', 'Landkrokodile'], megalania: ['Riesenwaran', 'Riesenwarane'] },
 };
 function list(counts, names, and) {
   const parts = Object.entries(counts).map(([sp, n]) => `${n} ${names[sp][n === 1 ? 0 : 1]}`);

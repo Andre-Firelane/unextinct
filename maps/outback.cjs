@@ -12,7 +12,7 @@ const V = OUTBACK.palette;
 // 0–2 rote Erde, 3/4 Schlamm, 5/6 Trockenrisse, 7/8 Bachbett, 9/10 Randgürtel
 const TOPS = [V.land[0], V.land[1], V.land[2], V.mud[0], V.mud[1], V.dry[0], V.dry[1], V.bed[0], V.bed[1], '#B05436', '#B85C3C'];
 const FOG = V.haze;
-const DIG_MAX = 4;                                   // Grabzone und Trockenkruste: bis so viele Kacheln vom Wasser (Andre: nicht die ganze Karte)
+const DIG_MAX = 3;                                   // Grabzone und Trockenkruste: bis so viele Kacheln vom Wasser (Andre: nicht die ganze Karte; 19. Dezember 2026: 4 war zu viel)
 const SEEDS = [4411, 6827, 8053, 9461];
 
 function make(seed) {

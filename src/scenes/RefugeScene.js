@@ -58,11 +58,15 @@ const SPX = {
   // Riesenkänguru, Outback: hüpft in Sätzen (hop: Sätze/s, Weite, Luftphase wie stil-tests/kangaroo.cjs AIR), bewegt sich nur in der Luft;
   // im Gehege trinkt es statt Zweige herunterzuziehen (Andre 18. Dezember 2026)
   kangaroo: { v: 22, extra: 'drink', hop: { rate: 1.3, len: 44, air: [0.2, 0.9] } },
-  quinkana: { v: 16, extra: 'bask', swim: true },   // Landkrokodil, Billabong im Outback: treibt im Becken, sonnt sich an Land
+  quinkana: { v: 16, extra: 'bask', swim: true, calm: true },   // Landkrokodil, Billabong im Outback: treibt im Becken, sonnt sich an Land
+  megalania: { v: 16, extra: 'pant', calm: true },   // Riesenwaran, Felsplateau ④ im Outback: sonnt sich hechelnd, lauert an der Kante
+  // calm: große Echsen hüpfen nicht vor Freude, wenn Hilde kommt (Andre, 19. Dezember 2026: der Waran wippte nur auf und ab)
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
   parrot: ['idleGround', 'chatter', 'call', 'fly', 'flyBack', 'joy'], flyingfox: ['sleep'], rail: ['run', 'runBack', 'pant', 'joy'],
-  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], bearcub: ['sleep', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], teratorn: ['eat', 'call', 'spreadUp', 'alarm', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'], kangaroo: ['drink', 'sleep', 'joy'], quinkana: ['bask', 'float', 'swim', 'eat', 'sleep', 'joy'] };   // joy, hide, run …: Freude und Spielen
+  elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], bearcub: ['sleep', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], teratorn: ['eat', 'call', 'spreadUp', 'alarm', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'], kangaroo: ['drink', 'sleep', 'joy'], quinkana: ['bask', 'float', 'swim', 'eat', 'sleep', 'joy'],
+  megalania: ['pant', 'lurk', 'eat', 'sleep', 'joy'],
+};   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
 const toT = (x, y) => ({ tx: (x / 32 + y / 16) / 2, ty: (y / 16 - x / 32) / 2 });
@@ -1150,7 +1154,7 @@ export class RefugeScene extends Phaser.Scene {
     if (a.mode === 'idle') {
       a.t -= dt; a.frame += dt * FPS;
       // wartet aufgeregt am Glas auf das Futter: hüpft auf der Stelle
-      if (a.excited && !this.inWater(a) && !a.S.hop) { a.hopT = (a.hopT || Math.random() * 3) + dt; a.hop = -Math.abs(Math.sin(a.hopT * 7)) * (a.S.fly ? 2 : 3); }
+      if (a.excited && !this.inWater(a) && !a.S.hop && !a.S.calm) { a.hopT = (a.hopT || Math.random() * 3) + dt; a.hop = -Math.abs(Math.sin(a.hopT * 7)) * (a.S.fly ? 2 : 3); }
       if (a.t > 0) return;
       if (a.need && !a.excited) { a.t = 1.5; return; }   // wartet mit seinem Wunsch auf Ivy
       if (S.perch && !a.excited && !a.spread && Math.random() < 0.35) { const q = this.freePerch(a); if (q) { this.goPerch(a, q); return; } }
@@ -1641,7 +1645,7 @@ export class RefugeScene extends Phaser.Scene {
       f.destroy();
       await this.loopAnim(a, 'eat', 900);
       await this.loopAnim(a, 'joy', 1000);
-    } else if (sp === 'ebchick' || sp === 'bearcub') {
+    } else if (sp === 'ebchick' || sp === 'bearcub' || sp === 'megalania') {
       // Ball rollen: das Küken rennt hinterher, schubst ihn und freut sich
       const p = this.spotNear(a, a, 60, 90, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 40, y: a.y };
       const b = this.toy('ball', hand().x, hand().y); this.toyDepth(b, a);

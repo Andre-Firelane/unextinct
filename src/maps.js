@@ -117,7 +117,10 @@ MAPS.outback = {
   // Riesenkängurus warten im Schatten großer Eukalypten (spots.shade, src/kangaroo.js)
   // Landkrokodil lauert im Wasserloch (spots.water, src/quinkana.js); Fische aus dem Wasserloch sind sein Köder
   animals: (spots) => [...(spots.shade || []).slice(0, 2).map((p, i) => ({ sp: 'kangaroo', x: p.x, y: p.y, mirror: i % 2 === 1 })),
-    ...(spots.water ? [{ sp: 'quinkana', x: spots.water.x, y: spots.water.y }] : [])],
+    // vorerst ohne Krokodil im Outback (Andre, 19. Dezember 2026: die Karte wird mit dem Waran sonst zu voll)
+    // ...(spots.water ? [{ sp: 'quinkana', x: spots.water.x, y: spots.water.y }] : []),
+    // Riesenwaran lauert an Land (Lauerplatz sucht src/megalania.js); jagt die Dingos, wenn Ivy sie mit Futter heranlockt
+    ...(spots.water ? [{ sp: 'megalania', x: spots.water.x, y: spots.water.y }] : [])],
 };
 
 MAPS.steppe = {

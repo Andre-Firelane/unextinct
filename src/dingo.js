@@ -7,6 +7,8 @@
 //   (src/kangaroo.js calm). Trinkt dort gerade ein Känguru, jagen sie es weg (es flieht in den Schatten, zählt nicht als
 //   erschreckt: Grundregel Fairness).
 // - Ivy zu nah (IVY_R): das Rudel zieht ein Stück weiter. Ivy erschreckt sie nicht und kann sie nicht fangen.
+// - Jagt sie der Riesenwaran (src/megalania.js scatter), fliehen sie weit weg und bleiben eine Weile (AWAY_T) fern:
+//   kein Futter, kein Wasser, Streifziele weit weg von ihm.
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
 
@@ -19,10 +21,12 @@ const DRINK = 5;               // so lange trinken sie
 const EAT = 3;                 // so lange frisst einer am Futter
 const CARRY = [90, 150];       // so weit trägt er es weg (weg von Ivy), dann frisst er dort
 const HOLE_CD = 45;            // danach lassen sie dieses Loch so lange in Ruhe
-const CHASE_T = 2.6;           // so lange jagen sie das Känguru hinterher
+const CHASE_T = 2.6;
+const AWAY_T = 75;             // vom Riesenwaran verjagt: so lange bleiben sie weg (kein Futter, kein Wasser)
+const AWAY_R = 520;            // so weit weg vom Waran streifen sie dann           // so lange jagen sie das Känguru hinterher
 const SNIFF_EVERY = [3, 7];    // unterwegs: so lange trabt ein Dingo, dann bleibt er kurz stehen und schnüffelt
 const SNIFF_STOP = [1.4, 2.8]; // so lange schnüffelt er dann
-const SPEED_K = { roam: 0.5, food: 1.5, carry: 0.9, water: 0.55, chase: 1.9 };   // zum Futter flitzen sie (stehlen, Andre)   // Tempo je Absicht (mal Ivys Tempo); langsam, man soll reagieren können
+const SPEED_K = { roam: 0.5, food: 1.5, carry: 0.9, water: 0.55, chase: 1.9, flee: 2.2 };   // zum Futter flitzen sie (stehlen, Andre)   // Tempo je Absicht (mal Ivys Tempo); langsam, man soll reagieren können
 const OFFS = [[0, 0], [-34, 16], [30, 20], [-10, 34]];   // Platz im Rudel relativ zum Ziel
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
@@ -33,6 +37,7 @@ export class Dingos {
   constructor(scene, n, k) {
     this.s = scene; this.k = k;
     this.list = [];
+    this.scaredT = 0; this.avoid = null;
     this.mode = 'pause'; this.t = 0; this.for = rnd(PAUSE); this.goal = null; this.hole = null; this.food = null; this.prey = null;
     if (!n) return;
     const start = this.spot(null, 500) || { x: scene.girl.x + 400, y: scene.girl.y };
@@ -64,6 +69,30 @@ export class Dingos {
   near(p, r) { return this.list.some((d) => Math.hypot(d.x - p.x, (d.y - p.y) * 2) < r); }
   leader() { return this.list[0]; }
 
+  // vom Riesenwaran gejagt: alles fallen lassen und weit weg rennen
+  scatter(from) {
+    if (this.food) { this.food.dingo = false; this.food = null; }
+    if (this.meal) { this.meal.destroy(); this.meal = null; }
+    this.prey = null;
+    if (this.hole) { this.hole.dingoCd = HOLE_CD; this.hole = null; }
+    this.scaredT = AWAY_T; this.avoid = { x: from.x, y: from.y };
+    const p = this.awaySpot();
+    this.setMode('flee', p || { x: this.leader().x + (this.leader().x > from.x ? 400 : -400), y: this.leader().y });
+  }
+  // streifend dem lauernden Waran zu nah: wittern ihn und ziehen in eine andere Richtung (keine Jagd, nicht verjagt)
+  detour(from) {
+    if (!['roam', 'pause'].includes(this.mode) || this.detourAt > this.s.time_ - 3) return;
+    this.detourAt = this.s.time_;
+    let best = null;
+    for (let k = 0; k < 8; k++) { const p = this.spot(null, 150); if (p && (!best || dist(p, from) > dist(best, from))) best = p; }
+    if (best) this.setMode('roam', best);
+  }
+  // ein Platz weit weg vom Waran (der weiteste von ein paar zufälligen)
+  awaySpot() {
+    let best = null;
+    for (let k = 0; k < 12; k++) { const p = this.spot(null, 150); if (p && (!best || dist(p, this.avoid) > dist(best, this.avoid))) best = p; }
+    return best;
+  }
   setMode(m, goal = null) { this.mode = m; this.t = 0; if (goal) this.goal = goal; }
 
   update(dt) {
@@ -73,13 +102,15 @@ export class Dingos {
     const playing = s.phase === 'play';
     if (playing && !s.told.dingo && this.list.some((d) => dist(g, d) < 380)) { s.told.dingo = true; radio(t('dingoIntro')); }
     if (s.seeps) for (const h of s.seeps.holes || []) if (h.dingoCd > 0) h.dingoCd -= dt;
-    // Futter schlägt alles (außer Fressen und Jagen)
-    if (!['eat', 'carry', 'chase'].includes(this.mode)) {
+    if (this.scaredT > 0) { this.scaredT = Math.max(0, this.scaredT - dt); if (!this.scaredT) this.avoid = null; }
+    const away = this.scaredT > 0;
+    // Futter schlägt alles (außer Fressen und Jagen; nicht, solange sie der Waran verjagt hat)
+    if (!away && !['eat', 'carry', 'chase', 'flee'].includes(this.mode)) {
       const f = (s.fruits || []).filter((q) => !q.monkey && !q.dingo && !(q.eater && q.eater.mode === 'eat') && !(q.dingoCd > s.time_) && nose(q, L) < FOOD_R).sort((a, b) => dist(a, L) - dist(b, L))[0];
       if (f) { this.food = f; f.dingo = true; this.setMode('food', { x: f.x, y: f.y }); }
     }
     // Wasser: ein volles Loch in Riechweite (nicht gerade erst besucht)
-    if (['roam', 'pause'].includes(this.mode) && s.seeps) {
+    if (!away && ['roam', 'pause'].includes(this.mode) && s.seeps) {
       const h = s.seeps.full().filter((q) => !(q.dingoCd > 0) && nose(q, L) < WATER_R).sort((a, b) => dist(a, L) - dist(b, L))[0];
       if (h) { this.hole = h; this.setMode('water', { x: h.x + (L.x < h.x ? -26 : 26), y: h.y + 4 }); }
     }
@@ -89,8 +120,14 @@ export class Dingos {
       const p = this.spot(L, 260);
       if (p) this.setMode('roam', p);
     }
-    if (this.mode === 'pause') {
-      if (this.t > this.for) { const p = this.spot(L); if (p) this.setMode('roam', p); else this.t = 0; }
+    if (this.mode === 'flee') {
+      if (this.arrived() || this.t > 9) { this.setMode('pause'); this.for = rnd(PAUSE); }
+    } else if (this.mode === 'pause') {
+      if (this.t > this.for) {
+        let p = this.spot(L);
+        if (p && away && dist(p, this.avoid) < AWAY_R) p = this.awaySpot();   // verjagt: nur weit weg vom Waran streifen
+        if (p) this.setMode('roam', p); else this.t = 0;
+      }
     } else if (this.mode === 'roam') {
       if (this.arrived()) { this.setMode('pause'); this.for = rnd(PAUSE); }
     } else if (this.mode === 'food') {
@@ -134,7 +171,7 @@ export class Dingos {
       if (this.t > CHASE_T) { this.prey = null; this.setMode(this.hole ? 'water' : 'pause', this.hole ? { x: this.hole.x + 26, y: this.hole.y + 4 } : null); this.for = rnd(PAUSE); }
     }
     // jeder Dingo zu seinem Platz im Rudel
-    const run = this.mode === 'chase' || this.mode === 'food';   // Galopp: jagen und zum Futter flitzen
+    const run = this.mode === 'chase' || this.mode === 'food' || this.mode === 'flee';   // Galopp: jagen und zum Futter flitzen
     const speed = (SPEED_K[this.mode] || SPEED_K.roam) * this.k.speed;
     this.list.forEach((d, i) => {
       d.actT += dt;

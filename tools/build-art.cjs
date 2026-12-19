@@ -43,7 +43,7 @@ const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join
   deer: require(path.join(ST, 'deer.cjs')), smilodon: require(path.join(ST, 'smilodon.cjs')), ptarmigan: require(path.join(ST, 'ptarmigan.cjs')),
   bear: require(path.join(ST, 'bear.cjs')), duck: require(path.join(ST, 'duck.cjs')), pika: require(path.join(ST, 'pika.cjs')), teratorn: require(path.join(ST, 'teratorn.cjs')),
   cavebat: require(path.join(ST, 'cavebat.cjs')), kangaroo: require(path.join(ST, 'kangaroo.cjs')), dingo: require(path.join(ST, 'dingo.cjs')),
-  quinkana: require(path.join(ST, 'quinkana.cjs')) };
+  quinkana: require(path.join(ST, 'quinkana.cjs')), megalania: require(path.join(ST, 'megalania.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
@@ -151,6 +151,7 @@ const ANIMS = {
   // Rücken und Augen), schwimmt, steigt aus und läuft zum Fisch (walk), frisst, sonnt sich mit offenem Maul (bask = satt, bereit),
   // faucht (hiss), schläft
   quinkana: figs.quinkana.N,
+  megalania: figs.megalania.N,
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
@@ -472,7 +473,8 @@ const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58
   bear: [-99.7, -97.3, 156.7, 97.3],   // Höhlenbärin: Endling-Karte der Eiszeit
   bearcub: [-47.8, -43.3, 69.5, 48.1],   // ihr Junges (Zuflucht, Tierbuch)
   kangaroo: [-47.3, -130.4, 123.3, 137.4],   // Riesenkänguru (Australien)
-  quinkana: [-99.1, -48.6, 195.1, 56.9] };   // Landkrokodil (Australien)
+  quinkana: [-99.1, -48.6, 195.1, 56.9],   // Landkrokodil (Australien)
+  megalania: [-115, -70.2, 282.2, 79.7] };   // Riesenwaran (Australien)   // Landkrokodil (Australien)
 // Bild der Aufzuchtstation für die Tafel vor dem Freischalten (src/scenes/RefugeScene.js unlockDoor): warmes Licht, Stroh,
 // Dodo-Ei, Baby und halbwüchsiges Junges nebeneinander
 { const DB = figs.dodobaby, g = (x, y, k, svg) => `<g transform="translate(${x} ${y}) scale(${k})">${svg}</g>`;

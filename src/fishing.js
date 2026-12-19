@@ -212,6 +212,8 @@ export class Fishing {
   }
   busy() { return !!this.state; }
   wading() { return !!this.wade; }
+  // so tief steht Ivy beim Waten im Wasser (Weltpixel, bis zu den Knien)
+  sink() { return this.wade ? this.wade.k * 20 * this.CS / 0.8 : 0; }
   // Aktionskarte: was E gerade tut
   action() {
     if (this.state === 'bite') return { label: 'actReel', active: true, icon: 'rod' };
@@ -266,8 +268,9 @@ export class Fishing {
   tip() {
     const g = this.s.girl, CS = this.CS, side = g.back ? (g.mirror ? 1 : -1) : (g.mirror ? -1 : 1);
     const sh = this.s.S[`girl-${g.anim}`], tp = sh && sh.tips && sh.tips[((Math.floor(g.frame) % sh.N) + sh.N) % sh.N];
-    if (tp) return { x: g.x + (g.mirror ? -tp[0] : tp[0]) * CS, y: g.y + tp[1] * CS, sprite: true, side };
-    return { x: g.x + side * 30 * CS, y: g.y - (g.back ? 70 : 66) * CS, hand: { x: g.x + side * 9 * CS, y: g.y - 38 * CS }, side };
+    const y = g.y + this.sink();   // beim Waten steht sie tiefer
+    if (tp) return { x: g.x + (g.mirror ? -tp[0] : tp[0]) * CS, y: y + tp[1] * CS, sprite: true, side };
+    return { x: g.x + side * 30 * CS, y: y - (g.back ? 70 : 66) * CS, hand: { x: g.x + side * 9 * CS, y: y - 38 * CS }, side };
   }
 
   // Ivys Bild beim Angeln (aus idleGirl, nur wenn sie steht): Auswerfen und Einholen einmal, Warten und Biss als Schleife,
@@ -412,17 +415,12 @@ export class Fishing {
     }
     if (hidden) { this.hideImgs(); return; }
     const girl = s.girl;
-    // Waten: Wasser um Ivys Beine, hinten halb hinter ihr (Ring), vorn halb davor (Fläche deckt die Füße, Ring darüber)
+    // Waten: Ring auf der Wasserlinie um Ivy, hintere Hälfte hinter ihr, vordere davor (ihr Bild ist unter der Linie abgeschnitten)
     if (this.wade && this.wade.k > 0.02) {
-      const k = this.wade.k, rx = (12 + 6 * k) * CS / 0.8, ry = rx * 0.38, y0 = girl.y - 9 * k * CS / 0.8, wob = Math.sin(this.s.time.now / 300) * 1.2;
+      const k = this.wade.k, rx = (10 + 5 * k) * CS / 0.8, ry = rx * 0.38, y0 = girl.y, wob = Math.sin(this.s.time.now / 300) * 1.2;   // Ring auf der Wasserlinie (Ivy ist darunter abgeschnitten)
       g.lineStyle(1.2, 0xFFFFFF, 0.55 * k).beginPath();
       for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12, x = girl.x - Math.cos(a) * (rx + wob), y = y0 - Math.sin(a) * (ry + wob * 0.4); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
       g.strokePath();
-      // Wasser vor den Beinen: zwischen vorderem Ring und dem Boden darunter (die Füße sind unter Wasser)
-      f.fillStyle(0x3E9AA0, 0.85 * Math.min(1, k * 1.5)).beginPath();
-      for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; f.lineTo(girl.x - Math.cos(a) * rx * 0.62, y0 + Math.sin(a) * ry * 0.7); }
-      for (let i = 12; i >= 0; i--) { const a = Math.PI * i / 12; f.lineTo(girl.x - Math.cos(a) * rx * 0.62, girl.y + 3 + Math.sin(a) * ry * 0.5); }
-      f.closePath().fillPath();
       f.lineStyle(1.2, 0xFFFFFF, 0.6 * k).beginPath();
       for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12, x = girl.x - Math.cos(a) * (rx + wob), y = y0 + Math.sin(a) * (ry + wob * 0.4); if (i) f.lineTo(x, y); else f.moveTo(x, y); }
       f.strokePath();

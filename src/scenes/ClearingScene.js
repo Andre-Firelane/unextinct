@@ -39,6 +39,7 @@ import { Ducks } from '../duck.js';
 import { Pikas } from '../pika.js';
 import { Roos } from '../kangaroo.js';
 import { Crocs } from '../quinkana.js';
+import { Monitors } from '../megalania.js';
 import { Dingos } from '../dingo.js';
 import { Teratorns } from '../teratorn.js';
 import { Young, rollYoung, youngSheets } from '../young.js';
@@ -75,7 +76,7 @@ function setMap(cfg, md) {
   LIFT_SPOTS = { tortoise: [at(-20, -11), at(12, -19), at(-44, 1)], dodo: [at(34, 13), at(28, -9), at(4, 14)], skink: [at(30, 10), at(36, -8), at(2, 16)],
     flyingfox: [at(-36, 6), at(-4, -21)], rail: [at(8, 2), at(-14, 12), at(-30, 2)], lemur: [at(-32, 0), at(-6, 4)], hippo: [at(-8, -4)],
     parrot: [at(20, -14), at(-22, -12), at(44, 2)], mammoth: [at(-6, -8), at(30, 8), at(-40, 8)], mammothCalf: [at(12, 16)],
-    rhino: [at(22, -14), at(-30, 14)], deer: [at(20, -12), at(-28, 12)], smilodon: [at(18, -10), at(-26, 12)], duck: [at(14, -4), at(-20, 10)], pika: [at(-14, -6), at(24, 6)], teratorn: [at(-24, 8), at(30, -4)], kangaroo: [at(-10, 4), at(26, -6)], quinkana: [at(-6, 10)],
+    rhino: [at(22, -14), at(-30, 14)], deer: [at(20, -12), at(-28, 12)], smilodon: [at(18, -10), at(-26, 12)], duck: [at(14, -4), at(-20, 10)], pika: [at(-14, -6), at(24, 6)], teratorn: [at(-24, 8), at(30, -4)], kangaroo: [at(-10, 4), at(26, -6)], quinkana: [at(-6, 10)], megalania: [at(-10, 14)],
     auk: [at(26, 8), at(2, 14), at(36, -6)] };   // Riesenalk fehlte: das Spiel blieb auf der Plattform hängen (11.12.2026)
   ANIMALS = typeof cfg.animals === 'function' ? cfg.animals(md.spots, md) : cfg.animals;
   const only = new URLSearchParams(location.search).get('only');   // ?only=pika,duck: zum Testen nur diese Arten auf der Karte
@@ -200,6 +201,10 @@ SPECIES.kangaroo = { near: 90, touch: 40, tapR: 36, tapH: 60, size: 92, follow: 
 SPECIES.quinkana = { near: 110, touch: 60, tapR: 60, tapH: 34, size: 130, follow: SPEED * 1.15, maxCadence: 1.8,
   head: { front: [-70, -28], back: [70, -28] }, arcs: [-20, -40], note: [-50, -70], ring: [-50, -70],
   arcsKey: 'fx-arcsCat', noteKey: 'fx-noteCat', ringKey: 'fx-progressCat', stream: 0x56604A };
+// Riesenwaran (Australien, src/megalania.js): noch länger als das Krokodil; in der Schlange ein Raubtier
+SPECIES.megalania = { near: 120, touch: 64, tapR: 70, tapH: 38, size: 150, follow: SPEED * 1.1, maxCadence: 1.8,
+  head: { front: [-90, -34], back: [90, -34] }, arcs: [-30, -50], note: [-64, -84], ring: [-64, -84],
+  arcsKey: 'fx-arcsCat', noteKey: 'fx-noteCat', ringKey: 'fx-progressCat', stream: 0x4A4E4C };
 const BAIT_TEST = +new URLSearchParams(location.search).get('bait') || 0;   // ?bait=3: so viele Köderfische von Anfang an
 const MAX_BAIT = 2;                     // so viele Köderfische liegen höchstens gleichzeitig
 const ROO_TEST = new URLSearchParams(location.search).has('roo');
@@ -415,6 +420,8 @@ export class ClearingScene extends Phaser.Scene {
     }
     const plugWalls = Object.values(md.plugs || {}).flatMap((p) => p.walls);
     for (const c of [...md.chunks, ...(md.fogChunks || []), ...(md.walls || []), ...plugWalls]) if (!this.textures.exists(c.key)) this.load.svg(c.key, `art/${c.key}.svg`, { scale: Math.min(RES, 2) });
+    // Blase über verjagten Dingos zeigt den Riesenwaran (src/megalania.js draw)
+    if (cfg.dingos && !this.textures.exists('icon-megalania')) this.load.svg('icon-megalania', 'art/icon-megalania.svg', { scale: 2 });
     // Fische für die Blasen beim Angeln (nicht auf der Übungsinsel, der Endling-Lichtung und Karten ohne Wasser, wie src/fishing.js)
     if (this.mapId !== 'tutorial' && !cfg.endling && (!md.edge || md.pond || md.biome === 'australia')) for (const id of FISH_IDS) if (!this.textures.exists(`fish-${id}`)) this.load.svg(`fish-${id}`, `art/fish-${id}.svg`, { scale: RES });
     const ck = this.clueKind && `clue-${this.clueKind}`;
@@ -589,6 +596,8 @@ export class ClearingScene extends Phaser.Scene {
     this.roos = new Roos(this, { FPS });
     // Landkrokodile (src/quinkana.js): lauern im Wasserloch, kommen für einen Fisch heraus
     this.crocs = new Crocs(this, { CS, FPS });
+    // Riesenwarane (src/megalania.js): lauern an Land, jagen die Dingos, wenn Ivy sie mit Futter heranlockt
+    this.monitors = new Monitors(this, { CS, FPS });
     // Dingos (src/dingo.js): streunendes Rudel, frisst Futter, trinkt an Löchern, jagt das Känguru weg
     const df = this.art.figs.dingo || {};
     this.dingos = new Dingos(this, this.cfg.dingos || 0, { CS, FPS, speed: SPEED, travel: df.TRAVEL || 24, runTravel: df.RUN_TRAVEL || 41 });
@@ -653,7 +662,7 @@ export class ClearingScene extends Phaser.Scene {
     // Effekte: jedes Bild neu aus einem Vorrat von Bildern
     this.fxPool = [];
     // erst beim Zeichnen angelegt: beim Neustart der Szene (nächste Lichtung) sind die alten schon zerstört
-    this.shoes = this.carry = this.noiseG = this.batShade = this.alertRing = null;
+    this.shoes = this.carry = this.noiseG = this.batShade = this.alertRing = this.scentG = null;
     this.fxUsed = 0;
     this.links = this.add.graphics().setDepth(1e5);
 
@@ -670,6 +679,8 @@ export class ClearingScene extends Phaser.Scene {
     // Angeln (src/fishing.js): Fischschatten am Ufer, Blasenangel im Gürtel (nicht auf der Übungsinsel und der Endling-Lichtung)
     // Watfährte (Landkrokodil-Bonus): Tiefwasser-Schatten, Ivy watet hinein (src/fishing.js deepPlaces)
     this.deep = exp.boni && exp.boni.deep ? { n: exp.boni.deep, fish: exp.boni.deepFish } : null;
+    // Witterung (Arten-Bonus des Riesenwarans): seltene (II: auch epische) Tiere markiert, III mit Pfeil am Bildrand
+    this.scent = (exp.boni && exp.boni.scent) || 0;
     this.fishing = this.mapId !== 'tutorial' && !this.cfg.endling && (!isl.edge || isl.pond || isl.biome === 'australia') ? new Fishing(this, CS) : null;   // ohne Wasser kein Angeln (Outback: Wasserloch, Fische sind dort auch Köder)
     // Fang (src/fishing.js): im Durchlauf gleich gespeichert (Fischbuch, Aquarium, Wissen), auf Testkarten nur die Meldung
     this.onFish = (f, quiet = false) => { const tier = FISH[f.id].tier, res = this.card ? addFish(f, tier) : fishResult(f, tier); if (!quiet) fishToast(f, res); this.auks.onFish(f);   // quiet: dem Riesenalk zugeworfen, keine Meldung
@@ -775,6 +786,7 @@ export class ClearingScene extends Phaser.Scene {
       if (this.clue) this.clue.destroy();
       if (this.fishing) this.fishing.destroy();
       if (this.crocs) this.crocs.destroy();
+      if (this.monitors) this.monitors.destroy();
       if (this.auks) this.auks.destroy();
       if (this.cargo) this.cargo.destroy();
       if (this.ducks) this.ducks.destroy();
@@ -1653,6 +1665,7 @@ export class ClearingScene extends Phaser.Scene {
     if (a.sp === 'pika') return this.pikas.ready(a);
     if (a.sp === 'kangaroo') return this.roos.ready(a);
     if (a.sp === 'quinkana') return this.crocs.ready(a);
+    if (a.sp === 'megalania') return this.monitors.ready(a);
     if (a.sp === 'teratorn') return this.teratorns.ready(a);
     if (a.sp === 'smilodon') return this.cats.ready(a);
     if (a.sp === 'lemur') return a.mode === 'seat' && a.modeT > 0.3;
@@ -1908,7 +1921,7 @@ export class ClearingScene extends Phaser.Scene {
     // Lob beim ersten Tier einer Art; gibt es noch weitere, sagt Prof. Noah gleich dazu, dass jetzt Dagegenlaufen genügt
     const more = this.animals.some((x) => x.sp === a.sp && x.state === 'wild');
     const nSame = this.rescued().filter((x) => x.sp === a.sp).length;
-    const first = { dodo: 'firstDodo', tortoise: 'firstTortoise', skink: 'firstSkink', flyingfox: 'firstFlyingfox', rail: 'firstRail', lemur: 'firstLemur', hippo: 'firstHippo', parrot: 'firstParrot', mammoth: 'firstMammoth', rhino: 'firstRhino', auk: 'firstAuk', deer: 'firstDeer', smilodon: 'firstSmilodon', duck: 'firstDuck', pika: 'firstPika', teratorn: 'firstTeratorn', kangaroo: 'firstKangaroo', quinkana: 'firstQuinkana' }[a.sp];
+    const first = { dodo: 'firstDodo', tortoise: 'firstTortoise', skink: 'firstSkink', flyingfox: 'firstFlyingfox', rail: 'firstRail', lemur: 'firstLemur', hippo: 'firstHippo', parrot: 'firstParrot', mammoth: 'firstMammoth', rhino: 'firstRhino', auk: 'firstAuk', deer: 'firstDeer', smilodon: 'firstSmilodon', duck: 'firstDuck', pika: 'firstPika', teratorn: 'firstTeratorn', kangaroo: 'firstKangaroo', quinkana: 'firstQuinkana', megalania: 'firstMegalania' }[a.sp];
     if (nSame === 1 && tellOnce(first + (more ? 'More' : ''))) radio(t(first + (more ? 'More' : '')));
     if (a.variant) {
       const v = this.art.variants[a.sp][a.variant];
@@ -2194,7 +2207,7 @@ export class ClearingScene extends Phaser.Scene {
       if (a.joyT !== undefined && a.joyT < 2) a.joyT += dt;    // Freude, Noten und Klangband laufen nach dem Fang weiter
       if (a.callT !== undefined) { a.callT += dt; if (a.callT * FPS >= 24) { a.callT = undefined; a.fogNote = false; a.yawn = false; } }
       if (a.state !== 'wild') continue;
-      if (a.sp !== 'lemur' && a.sp !== 'flyingfox' && a.sp !== 'parrot' && a.sp !== 'skink' && a.sp !== 'auk' && a.sp !== 'duck' && a.sp !== 'pika' && a.sp !== 'teratorn' && a.sp !== 'kangaroo' && a.sp !== 'quinkana') this.unstick(a, dt);
+      if (a.sp !== 'lemur' && a.sp !== 'flyingfox' && a.sp !== 'parrot' && a.sp !== 'skink' && a.sp !== 'auk' && a.sp !== 'duck' && a.sp !== 'pika' && a.sp !== 'teratorn' && a.sp !== 'kangaroo' && a.sp !== 'quinkana' && a.sp !== 'megalania') this.unstick(a, dt);
       if (a.sp === 'tortoise') this.updateTortoise(a, dt);
       else if (a.sp === 'skink') this.updateSkink(a, dt);
       else if (a.sp === 'flyingfox') this.updateBat(a, dt);
@@ -2202,7 +2215,7 @@ export class ClearingScene extends Phaser.Scene {
       else if (a.sp === 'lemur') this.updateLemur(a, dt);
       else if (a.sp === 'hippo') this.updateHippo(a, dt);
       else if (a.sp === 'parrot') this.updateParrot(a, dt);
-      else if (a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' || a.sp === 'kangaroo' || a.sp === 'quinkana') continue;   // Herde, Nashörner, Alke, Hirsche, Katzen eigens (unten)
+      else if (a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' || a.sp === 'kangaroo' || a.sp === 'quinkana' || a.sp === 'megalania') continue;   // Herde, Nashörner, Alke, Hirsche, Katzen eigens (unten)
       else this.updateDodo(a, dt);
     }
     this.herds.update(dt);
@@ -2214,6 +2227,7 @@ export class ClearingScene extends Phaser.Scene {
     this.pikas.update(dt);
     this.roos.update(dt);
     this.crocs.update(dt);
+    this.monitors.update(dt);
     this.dingos.update(dt);
     if (this.young) this.young.update(dt);
     this.teratorns.update(dt);
@@ -2257,6 +2271,7 @@ export class ClearingScene extends Phaser.Scene {
     if (a.sp === 'pika') return this.pikas.scare(a, x, y, why);
     if (a.sp === 'kangaroo') return this.roos.scare(a, x, y, why);
     if (a.sp === 'quinkana') return this.crocs.scare(a, x, y, why);
+    if (a.sp === 'megalania') return this.monitors.scare(a, x, y, why);
     if (a.sp === 'teratorn') return this.teratorns.scare(a, x, y, why);
     if (a.sp === 'smilodon') return this.cats.scare(a, x, y, why);
     if (a.sp === 'parrot') return why !== 'parrot' && this.parrotScare(a);
@@ -2705,6 +2720,33 @@ export class ClearingScene extends Phaser.Scene {
       g.fillStyle(0x2C3A44, 1).fillCircle(x + dx * CS + look, y + 1 * CS, 2 * CS);
     }
   }
+  // Witterung: über seltenen (blau) und epischen (lila) wilden Tieren eine pulsierende Raute; Stufe III zeigt mit einem Pfeil
+  // am Bildrand zu denen, die gerade nicht zu sehen sind
+  drawScent() {
+    if (!this.scent) return;
+    if (!this.scentG) this.scentG = this.add.graphics().setDepth(9.15e4);
+    const G = this.scentG, cam = this.cameras.main, v = cam.worldView, COL = { rare: 0x4F8FD6, epic: 0x8E5BB5 };
+    G.clear();
+    const pulse = 0.75 + 0.25 * Math.sin(this.time_ * 4);
+    for (const a of this.animals) {
+      if (a.state !== 'wild' || !a.variant) continue;
+      const tier = this.art.variants[a.sp][a.variant].tier;
+      if (tier === 'epic' && this.scent < 2) continue;
+      const col = COL[tier] || COL.rare, h = -((a.S && (a.S.ring || a.S.note)) || [0, -80])[1] * CS * (a.size || 1);
+      const x = a.x, y = a.y - h - 14 - this.elev(a.x, a.y) - (a.lift || 0) + Math.sin(this.time_ * 3) * 3;
+      const r = 7 * pulse;
+      G.fillStyle(0xFFFFFF, 0.9).fillPoints([{ x, y: y - r - 2 }, { x: x + r + 2, y }, { x, y: y + r + 2 }, { x: x - r - 2, y }], true);
+      G.fillStyle(col, 1).fillPoints([{ x, y: y - r }, { x: x + r, y }, { x, y: y + r }, { x: x - r, y }], true);
+      if (this.scent < 3 || v.contains(x, y)) continue;
+      // Pfeil am Rand, in Richtung des Tiers (vom Bildmittelpunkt aus)
+      const m = 34 / cam.zoom, cx = v.centerX, cy = v.centerY, dx = x - cx, dy = y - cy;
+      const k = Math.min((v.width / 2 - m) / Math.abs(dx || 1e-6), (v.height / 2 - m) / Math.abs(dy || 1e-6));
+      const px = cx + dx * k, py = cy + dy * k, ang = Math.atan2(dy, dx), s = 14 / cam.zoom;
+      const pt = (al, d) => ({ x: px + Math.cos(ang + al) * d, y: py + Math.sin(ang + al) * d });
+      G.fillStyle(0xFFFFFF, 0.95).fillCircle(px, py, s * 1.15);
+      G.fillStyle(col, 1).fillPoints([pt(0, s * 0.95), pt(2.4, s * 0.8), pt(-2.4, s * 0.8)], true);
+    }
+  }
   drawAlerts() {
     if (!this.alertRing) this.alertRing = this.add.graphics().setDepth(9.2e4);
     const g = this.alertRing;
@@ -2712,16 +2754,16 @@ export class ClearingScene extends Phaser.Scene {
     for (const a of this.animals) {
       if (a.state !== 'wild') continue;
       const shell = a.sp === 'tortoise' && a.mode === 'hidden';
-      const ring = (a.sp === 'mammoth' && a.mode === 'circle') || (a.sp === 'deer' && a.mode === 'alarm') || (a.sp === 'kangaroo' && a.mode === 'warn') || (a.sp === 'quinkana' && a.mode === 'hiss') || (a.sp === 'smilodon' && a.mode === 'hiss') || (a.sp === 'duck' && a.mode === 'alarm') || (a.sp === 'teratorn' && (a.mode === 'alarm' || a.mode === 'spread')) || (a.sp === 'pika' && a.alarmLeft > 0 && (a.mode === 'in' || a.mode === 'whistle' || a.mode === 'flee' || a.mode === 'enter'));   // Mammuts im Kreis, Hirsch im Alarm: Ring zeigt, wie lange noch
+      const ring = (a.sp === 'mammoth' && a.mode === 'circle') || (a.sp === 'deer' && a.mode === 'alarm') || (a.sp === 'kangaroo' && a.mode === 'warn') || (a.sp === 'quinkana' && a.mode === 'hiss') || (a.sp === 'megalania' && a.mode === 'hiss') || (a.sp === 'smilodon' && a.mode === 'hiss') || (a.sp === 'duck' && a.mode === 'alarm') || (a.sp === 'teratorn' && (a.mode === 'alarm' || a.mode === 'spread')) || (a.sp === 'pika' && a.alarmLeft > 0 && (a.mode === 'in' || a.mode === 'whistle' || a.mode === 'flee' || a.mode === 'enter'));   // Mammuts im Kreis, Hirsch im Alarm: Ring zeigt, wie lange noch
       if (!(a.markT > 0) && !shell && !ring) continue;
       const hanging = a.sp === 'flyingfox' && (a.mode === 'sleep' || a.mode === 'wake');
-      const [nx, ny] = a.sp === 'mammoth' ? [-60, -192] : a.sp === 'deer' ? [-36, -214] : a.sp === 'kangaroo' ? [-14, -168] : a.sp === 'quinkana' ? [-50, -70] : a.sp === 'duck' ? [-10, -46] : a.sp === 'pika' ? [-8, -52] : a.sp === 'teratorn' ? [-20, -78] : a.sp === 'smilodon' ? [-40, -122] : a.sp === 'rhino' ? [-40, -150] : a.sp === 'hippo' ? [-12, -82] : a.sp === 'lemur' ? [-5, -88] : a.sp === 'tortoise' ? [-4, -58] : a.sp === 'flyingfox' ? (hanging ? [0, -12] : a.mode === 'fly' ? [-4, -34] : [-6, -44]) : [-8, -34];
+      const [nx, ny] = a.sp === 'mammoth' ? [-60, -192] : a.sp === 'deer' ? [-36, -214] : a.sp === 'kangaroo' ? [-14, -168] : a.sp === 'quinkana' ? [-50, -70] : a.sp === 'megalania' ? [-64, -84] : a.sp === 'duck' ? [-10, -46] : a.sp === 'pika' ? [-8, -52] : a.sp === 'teratorn' ? [-20, -78] : a.sp === 'smilodon' ? [-40, -122] : a.sp === 'rhino' ? [-40, -150] : a.sp === 'hippo' ? [-12, -82] : a.sp === 'lemur' ? [-5, -88] : a.sp === 'tortoise' ? [-4, -58] : a.sp === 'flyingfox' ? (hanging ? [0, -12] : a.mode === 'fly' ? [-4, -34] : [-6, -44]) : [-8, -34];
       const x = a.x + (a.mirror ? -nx : nx) * CS, y = a.y + ny * CS - this.elev(a.x, a.y) - (a.lift || 0);
       const pop = a.markT > 0 ? Math.min(1, (ALERT_T - a.markT) / 0.12) : 1;
       if (a.markT > 0) this.fx('fx-alert', 0, x, y - 3 * (1 - pop), false, pop, 9.1e4);
       if (shell || ring) {
         // wie lange noch? Schreckzeit nach Krach, sonst die Ruhe, die sie mit Abstand zu dir braucht
-        const left = ring ? (a.sp === 'deer' || a.sp === 'kangaroo' || a.sp === 'quinkana' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' ? Math.max(0, a.alarmLeft) : a.alertLeft || 0) : a.scaredT > 0 ? a.scaredT / T_SCARED : 1 - Math.min(1, (a.calmT || 0) / (a.calmNeed || CALM));
+        const left = ring ? (a.sp === 'deer' || a.sp === 'kangaroo' || a.sp === 'quinkana' || a.sp === 'megalania' || a.sp === 'smilodon' || a.sp === 'duck' || a.sp === 'pika' || a.sp === 'teratorn' ? Math.max(0, a.alarmLeft) : a.alertLeft || 0) : a.scaredT > 0 ? a.scaredT / T_SCARED : 1 - Math.min(1, (a.calmT || 0) / (a.calmNeed || CALM));
         // Aufmerksamkeits-Ring für alle Tiere gleich (Andre, 11. Dezember 2026): zwei Augen im Ring, die zu Ivy schauen,
         // der helle Bogen läuft ab
         this.drawAlertRing(x, y, left, a.x);
@@ -3893,6 +3935,7 @@ export class ClearingScene extends Phaser.Scene {
     if (sp === 'kangaroo' && a.rooTest && ROO_ANIM && !a.moving) return [`kangaroo-${ROO_ANIM}`, this.time_ * FPS];
     if (sp === 'kangaroo' && !a.rooTest && a.state === 'wild') return this.roos.frame(a);
     if (sp === 'quinkana' && a.state === 'wild') return this.crocs.frame(a);
+    if (sp === 'megalania' && a.state === 'wild') return this.monitors.frame(a);
     if (a.state === 'joy') return [`${sp}-joy`, Math.min(23, a.joyT * FPS)];
     if (a.callT !== undefined) return [`${sp}-call`, a.callT * FPS];
     // nachts Schlafende: stillstehendes Bild (noch keine eigenen Schlafbilder), dazu „z“ über dem Kopf (drawSleep)
@@ -3959,7 +4002,9 @@ export class ClearingScene extends Phaser.Scene {
     const H = this.liftH;
     const g = this.girl;
     const lifted = this.phase === 'descend' || this.phase === 'rise' || this.phase === 'done';
-    const off = (p) => (lifted && this.inLift(p, 1.05) ? H : 0) - this.elev(p.x, p.y);
+    // sink: Watfährte, Ivy steht bis zu den Knien im Wasser (Bild tiefer, unten abgeschnitten; src/fishing.js sink)
+    const sink = this.fishing ? this.fishing.sink() : 0;
+    const off = (p) => (lifted && this.inLift(p, 1.05) ? H : 0) - this.elev(p.x, p.y) + (p === this.girl ? sink : 0);
 
     // Palmen im Wind
     const wf = Math.floor(this.time_ * 8) % 24;
@@ -4005,6 +4050,8 @@ export class ClearingScene extends Phaser.Scene {
     const girlKey = `${this.gk}-${g.anim}`;
     this.show(g.img, girlKey, g.frame, g.mirror);
     this.at(g.img, g.x, g.y + off(g)).setDepth(this.depthOf(g));
+    if (sink > 0.5) { const m = this.S[girlKey], fr = g.img.frame, k = fr.height / m.CH; g.img.setCrop(0, 0, fr.width, Math.max(1, (m.FY - sink / CS) * k)); }
+    else if (g.img.isCropped) g.img.setCrop();
     // Werkzeug in der vorderen Hand (Hand-Position je Bild aus dem Bau; null = Hand nicht frei)
     if (!this.carry) this.carry = this.add.image(0, 0, 'fx-carry-food', 0).setScale(CS / this.RES);
     const carryKey = this.belt.held === 'shovel' ? 'fx-carry-shovel' : 'fx-carry-food';   // Futterbeutel oder Handschaufel
@@ -4057,11 +4104,13 @@ export class ClearingScene extends Phaser.Scene {
     if (this.young) this.young.draw(off);
     this.drawMonkeys();
     this.dingos.draw();
+    this.monitors.draw();
     this.crocs.draw(off);
     this.drawBatShade();
     this.drawNoise(dt);
     this.lineNoise.draw(dt);
     this.drawAlerts();
+    this.drawScent();
     if (this.isNight) this.drawSleep(off);
     // Futterblase über dem Kopf: zeigt, warum ein Tier losläuft (Dodo, Makak)
     for (const a of [...this.animals, ...(this.monkeys || [])]) {

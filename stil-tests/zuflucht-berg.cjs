@@ -228,10 +228,10 @@ const fig = (svg, s = 0.8) => `<g transform="scale(${s})">${svg}</g>`;
 const warmRock = (s2 = 1) => `<g transform="scale(${s2})">${shadow(20)}<path d="M-26 0 L-22 -10 L-6 -16 L14 -15 L26 -6 L24 0 Z" fill="#D8C9A6"/><path d="M-22 -10 L-6 -16 L14 -15 L4 -10 L-12 -7 Z" fill="#EADFC4"/><path d="M26 -6 L24 0 L8 0 L4 -10 L14 -15 Z" fill="#BFAE88"/></g>`;
 // Holo-Tafel je Tierart (Andre): durchsichtiger Bildschirm mit dem Tier auf einer Säule. Noch nicht gerettet: gestrichelter
 // Umriss mit „?“. Im Spiel steht je nach Sammlung die eine oder die andere (cond).
-const FIGS = { kangaroo: require('./kangaroo.cjs'), quinkana: require('./quinkana.cjs'), bearcub: { icon: () => require('./bear.cjs').cubIdle(0) }, dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
+const FIGS = { kangaroo: require('./kangaroo.cjs'), quinkana: require('./quinkana.cjs'), megalania: require('./megalania.cjs'), bearcub: { icon: () => require('./bear.cjs').cubIdle(0) }, dodo: require('./dodo.cjs'), tortoise: require('./tortoise.cjs'), skink: require('./skink.cjs'), rail: require('./rail.cjs'),
   parrot: require('./parrot.cjs'), lemur: require('./lemur.cjs'), hippo: require('./hippo.cjs'), flyingfox: require('./flyingfox.cjs'),
   elephantbird: require('./elephantbird.cjs'), ebchick: require('./ebchick.cjs'), mammoth: require('./mammoth.cjs'), rhino: require('./rhino.cjs'), auk: require('./auk.cjs'), duck: require('./duck.cjs'), deer: require('./deer.cjs'), smilodon: require('./smilodon.cjs'), pika: require('./pika.cjs'), teratorn: require('./teratorn.cjs') };
-const ICON_BOX = { quinkana: [-99.1, -48.6, 195.1, 56.9], bearcub: [-47.8, -43.3, 69.5, 48.1], dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
+const ICON_BOX = { quinkana: [-99.1, -48.6, 195.1, 56.9], megalania: [-115, -70.2, 282.2, 79.7], bearcub: [-47.8, -43.3, 69.5, 48.1], dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
   mammoth: [-170.7, -165.8, 238.1, 165.9], rhino: [-126.8, -126, 190.9, 126], auk: [-30, -64, 54, 68], duck: [-37, -47, 62, 50], deer: [-105, -185, 161, 186], smilodon: [-92.7, -93.6, 142.7, 93.6], pika: [-38.3, -48.7, 61.7, 52.3], teratorn: [-46.4, -57.2, 89.2, 58], kangaroo: [-47.3, -130.4, 123.3, 137.4] };
@@ -2347,6 +2347,12 @@ const kaenguru = (draw = true) => {
   // rechts deckt der Boden (Ebene front) den Rand ab.
   const QH = [24.2, 2.55];   // Holo-Tafel des Landkrokodils
   const BB = [19.8, 4.9, 31.0, 17.0], BD = 56, bd = BD / 32, BV = [BB[1] - 0.05, 4.75];   // BV: Weg am Rand (Seil)
+  // ④ Felsplateau (Riesenwaran, Lageplan stil-tests/outback-plan.png, 19. Dezember 2026): rechts am Ende des Querwegs
+  // (Schlucht B), MP = x0, y0, x1, y1 oben, PH hoch; vorn links eine Rampe (RA: x0, x1, y0, y1) vom Weg hinauf, Tor am Fuß.
+  // Im Spiel liegt die Oberseite um ph Kacheln nach hinten verschoben (wie die Hochebene ①). XE2: Land reicht jetzt bis hier.
+  const MP = [34.0, -15.0, 44.0, -7.4], PH = 64, ph = PH / 32, RA = [34.2, 38.0, -7.4, -6.0], LA = 39.4, XE2 = 47, MH = [40.6, -6.7], PE = 43.4;
+  // RA: Treppe vor der Plateauwand (x0 unten, x1 oben, y hinten an der Wand, y vorn), LA: Ende des Absatzes oben; MH: Holo-Tafel
+  // (hinter dem Weg am Fuß der Wand, rechts neben dem Absatz), PE: Ende des Wegs
   const up = (z, svg) => `<g transform="translate(0 ${-z})">${svg}</g>`;
   const patches = (x0, x1, y0, y1, z, n, cols, op = 0.85) => { let o = ''; for (let i = 0; i < n; i++) { const tx = x0 + rnd() * (x1 - x0), ty = y0 + rnd() * (y1 - y0), r = 0.5 + rnd() * 1.4; o += poly(isoCircle(tx, ty, r, z, 9, r * 0.8), cols[i % cols.length], ` opacity="${op}"`); } return o; };
   const slab = (a, b, c, d) => poly([P(a, b), P(c, b), P(c, d), P(a, d)], PAVE[0]) + poly([P(a + 0.05, b + 0.05), P(c - 0.05, b + 0.05), P(c - 0.05, d - 0.05), P(a + 0.05, d - 0.05)], PAVE[1]);
@@ -2362,15 +2368,37 @@ const kaenguru = (draw = true) => {
     (draw ? poly([P(0, DV[0] + 0.05, 0), P(0, DV[1] - 0.05, 0), P(0, DV[1] - 0.05, 88), P(0, DV[0] + 0.05, 88)], C.glassL, ' fill-opacity="0.45"') : '') + line(P(0, DV[0], 96), P(0, DV[1], 96), C.warm, 3);
   // Felsrücken hinten: schließt Hochebene und begehbaren Teil ab
   g += poly([P(-8, -18, RT), P(XE, -18, RT), P(XE, WB, RT), P(RE, WB, RT), P(RE, PB, RT), P(0, PB, RT)], RED.ledge) + patches(0, XE, -17, WB, RT, 24, ['#D8A070', '#E2AE80'], 0.8);
+  g += poly([P(XE, -18, RT), P(XE2 + 4, -18, RT), P(XE2 + 4, MP[1], RT), P(XE, MP[1], RT)], RED.ledge) + patches(XE, XE2 + 4, -17, MP[1], RT, 8, ['#D8A070', '#E2AE80'], 0.8)
+    + strata((u, z) => P(u, MP[1], z), XE, MP[2], 0, RT, RED, { band: 30, cracks: 4 }) + strata((u, z) => P(XE, u, z), MP[1], WB, 0, RT, { ...RED, base: RED.alt, alt: RED.base }, { band: 30, cracks: 2 });
   g += strata((u, z) => P(u, PB, z), 0, RE, 0, RT, RED, { band: 30, cracks: 4 }) + strata((u, z) => P(RE, u, z), WB, PB, 0, RT, { ...RED, base: RED.alt, alt: RED.base }, { band: 30, cracks: 2 }) + strata((u, z) => P(u, WB, z), RE, XE, 0, RT, RED, { band: 30, cracks: 6 });
   // Boden unten: Schlucht, Platz, begehbarer Teil, Land rechts und vorn
-  g += poly([P(0, 0), P(PX, 0), P(PX, PB), P(RE, PB), P(RE, WB), P(XE, WB), P(XE, 14), P(0, 14)], SAND[1]) + patches(RE, XE, WB, 14, 0, 60, SAND) + patches(RE, XE, WB, -1, 0, 30, GRASS) + patches(20, XE, 0, 14, 0, 16, GRASS);
+  g += poly([P(0, 0), P(PX, 0), P(PX, PB), P(RE, PB), P(RE, WB), P(XE, WB), P(XE, MP[1]), P(MP[2], MP[1]), P(MP[2], MP[3]), P(XE2 + 4, MP[3]), P(XE2 + 4, 14), P(0, 14)], SAND[1]) + patches(XE, XE2 + 4, MP[3], 4, 0, 24, SAND) + patches(XE, XE2 + 4, MP[3], 4, 0, 12, GRASS) + patches(RE, XE, WB, 14, 0, 60, SAND) + patches(RE, XE, WB, -1, 0, 30, GRASS) + patches(20, XE, 0, 14, 0, 16, GRASS);
   g += poly([P(0, 0), P(PX, 0), P(PX, CW), P(0, CW)], '#E2C496') + poly([P(PX, 0), P(UP[0] - 0.4, 0), P(UP[0] - 0.4, RY), P(PX, RY)], '#E2C496');
   g += poly(isoCircle(WT[0], WT[1], WT[2] + 0.6, 0, 26, WT[3] + 0.5), GRASS[1]) + poly(isoCircle(WT[0], WT[1], WT[2] + 0.2, 0, 26, WT[3] + 0.15), '#A88E62') + poly(isoCircle(WT[0], WT[1], WT[2], -2, 26, WT[3]), '#6FB2A4');
   for (let k = 0; k < 3; k++) { const [x, y] = P(WT[0] - 0.6 + k * 0.5, WT[1] - 0.2 + (k % 2) * 0.4, -2); g += `<path d="M${x - 7} ${y} L${x + 7} ${y}" stroke="#E4EEDC" stroke-width="1.3" opacity="0.7"/>`; }
-  g += slabsX(0.3, HUB[0] - 1.6, 1.4, 2.8) + slabsY(UP[0], UP[1], TY[1], HUB[1] - 1.6) + slabsX(UP[0], QE, TY[0], TY[1]);
+  g += slabsX(0.3, HUB[0] - 1.6, 1.4, 2.8) + slabsY(UP[0], UP[1], TY[1], HUB[1] - 1.6) + slabsX(UP[0], RA[0] - 0.1, TY[0], TY[1]);
   g += poly(isoCircle(HUB[0], HUB[1], HUB[2] + 0.15, 0, 32), '#BFAE88') + poly(isoCircle(HUB[0], HUB[1], HUB[2], 0, 32), PAVE[1]);
   for (let k = 0; k < 3; k++) g += `<path d="M${pts(isoCircle(HUB[0], HUB[1], 0.8 + k * 0.5, 0, 32))}Z" fill="none" stroke="${PAVE[0]}" stroke-width="1.5"/>`;
+  // ④ Felsplateau: Oberseite, Wand nach vorn; davor die Treppe an der Wand entlang (steigt nach rechts) mit flachem Absatz oben,
+  // der mit seiner ganzen Breite an die Kante stößt (Andre, 19. Dezember 2026: vorher endete die Rampe an einer Ecke)
+  { const [x0, y0, x1, y1] = MP, [ra0, ra1, rb0, rb1] = RA;
+    g += poly([P(x0, y0, PH), P(x1, y0, PH), P(x1, y1, PH), P(x0, y1, PH)], '#E6B886') + patches(x0 + 0.4, x1 - 0.4, y0 + 0.4, y1 - 0.4, PH, 22, ['#EEC898', '#DCAA78', '#D6B482'], 0.9) + patches(x0 + 0.5, x1 - 0.5, y0 + 0.5, y0 + 4, PH, 8, GRASS, 0.7);
+    g += strata((u, z) => P(u, y1, z), x0, x1, 0, PH, RED, { band: 30, cracks: 5 }) + line(P(x0, y1, PH), P(x1, y1, PH), RED.ledge, 3);
+    // Treppe: Lauffläche mit Stufenkanten, Seitenwand vorn; Absatz oben mit Wand vorn und rechts
+    g += poly([P(ra0, rb0, 0), P(ra1, rb0, PH), P(ra1, rb1, PH), P(ra0, rb1, 0)], '#D8B888') + poly([P(ra0, rb1, 0), P(ra1, rb1, 0), P(ra1, rb1, PH)], RED.alt);
+    const NS = 9;
+    for (let k = 1; k < NS; k++) { const u = ra0 + (ra1 - ra0) * k / NS, z = PH * k / NS; g += line(P(u, rb0 + 0.05, z), P(u, rb1 - 0.05, z), '#B8946A', 1.6) + line(P(u + 0.06, rb0 + 0.05, z - 1), P(u + 0.06, rb1 - 0.05, z - 1), '#EED2A6', 1); }
+    g += poly([P(ra1, rb0, PH), P(LA, rb0, PH), P(LA, rb1, PH), P(ra1, rb1, PH)], '#D8B888') + poly([P(ra1, rb1, 0), P(LA, rb1, 0), P(LA, rb1, PH), P(ra1, rb1, PH)], RED.base)
+      + poly([P(LA, rb0, 0), P(LA, rb1, 0), P(LA, rb1, PH), P(LA, rb0, PH)], RED.alt);
+    g += line(P(ra0, rb1, 0), P(ra1, rb1, PH), RED.ledge, 3) + line(P(ra1, rb1, PH), P(LA, rb1, PH), RED.ledge, 3) + line(P(LA, rb1, PH), P(LA, rb0, PH), RED.ledge, 3);
+    // Sonnenstein: flache Platte hinten (Lieblingsplatz), dazu eine Platte an der Kante (er schaut herab)
+    g += poly(isoCircle(38.8, -11.4, 1.5, PH, 9, 1.0), '#B96E4A') + poly(isoCircle(38.8, -11.4, 1.3, PH + 6, 9, 0.85), '#D88E62') + poly(isoCircle(38.6, -11.5, 0.9, PH + 6.5, 9, 0.55), '#E6A276');
+    g += poly(isoCircle(41.6, -8.4, 1.1, PH, 9, 0.6), '#B96E4A') + poly(isoCircle(41.6, -8.4, 0.95, PH + 4, 9, 0.5), '#DE9A6E');
+    // rechts vom Plateau: die hohe Felswand kommt bis an den Weg vor (das Plateau sitzt als Stufe in der Wand); als Bild in der
+    // sortierten Ebene, damit sie die Warane auf dem Plateau verdeckt (Ivy auf dem Weg steht davor)
+    B.putAbs(MP[2] + 0.05, MP[3] + 0.05, poly([P(MP[2], MP[1], RT), P(XE2 + 4, MP[1], RT), P(XE2 + 4, MP[3], RT), P(MP[2], MP[3], RT)], RED.ledge) + patches(MP[2] + 0.3, XE2 + 4, MP[1] + 0.3, MP[3] - 0.3, RT, 6, ['#D8A070', '#E2AE80'], 0.8)
+    + strata((u, z) => P(u, MP[3], z), MP[2], XE2 + 4, 0, RT, RED, { band: 30, cracks: 3 }) + line(P(MP[2], MP[3], RT), P(XE2 + 4, MP[3], RT), RED.ledge, 3), { foot: null });
+    g += slabsX(RA[0] - 0.1, PE, TY[0], TY[1]) + slabsY(RA[0] - 0.5, RA[0] + 0.2, RA[3] + 0.1, TY[0] + 0.3); }   // Weg bis vor den Felsblock, kurzer Abzweig zur Rampe
   // ③ Billabong: Boden, hintere und linke Wand (die anderen sieht man nicht), Altarm als Bogen, Schlammrand, Sandbank
   const [B0, B1, B2, B3] = BB, BZ = -BD;
   g += poly([P(B0, B1, BZ), P(B2, B1, BZ), P(B2, B3, BZ), P(B0, B3, BZ)], '#D9B886') + patches(B0 + 0.3, B2 - 0.3, B1 + 0.3, B3 - 0.3, BZ, 30, ['#E2C496', '#CDAA78', '#D6B482']);
@@ -2420,7 +2448,10 @@ const kaenguru = (draw = true) => {
   // vorn und rechts: Boden über dem Rand der Grube (der Boden der Grube liegt BD tiefer und rutscht im Bild nach unten)
   front += poly([P(B2, B1, 0), P(XE + 4, B1, 0), P(XE + 4, B3, 0), P(B2, B3, 0)], SAND[1]) + patches(B2 + 0.2, XE + 4, B1, B3, 0, 16, SAND) + patches(B2 + 0.2, XE + 4, B1, B3, 0, 10, GRASS);
   for (let v = B1 + 0.4; v < B3; v += 0.8 + rnd() * 0.5) { const [x, y] = P(B2 + 0.12, v, 0); front += `<ellipse cx="${x}" cy="${y}" rx="${7 + rnd() * 4}" ry="4" fill="${RED.base}"/><ellipse cx="${x - 2}" cy="${y - 1.5}" rx="${5 + rnd() * 3}" ry="2.4" fill="${RED.ledge}"/>`; }
-  B.putAbs(QE + 0.3, TY[1] + 0.2, rope([QE, TY[0] - 0.1], [QE, TY[1] + 0.1], 30), { foot: [QE - 0.15, TY[0] - 0.2, QE + 0.15, TY[1] + 0.2] });
+  // Ende des Querwegs: Seil quer hinter der Holo-Tafel (Schlucht B geht später weiter zum Endling)
+  B.putAbs(PE + 0.2, TY[1] + 0.2, rope([PE, TY[0] - 0.1], [PE, TY[1] + 0.1], 30), { foot: [PE - 0.15, TY[0] - 0.2, PE + 0.15, TY[1] + 0.2] });
+  // Tor am Fuß der Rampe (zwei Pfosten, Querbalken oben; offen, Ivy und Hilde gehen hindurch)
+  B.putAbs(RA[0] + 0.15, RA[3] + 0.1, line(P(RA[0], RA[2], 0), P(RA[0], RA[2], 104), C.ochre, 5) + line(P(RA[0], RA[3], 0), P(RA[0], RA[3], 104), C.ochre, 5) + line(P(RA[0], RA[2], 100), P(RA[0], RA[3], 100), C.ochre, 4) + line(P(RA[0], RA[2], 92), P(RA[0], RA[3], 92), C.ochre, 2), { foot: null });
   { const posts = []; for (let u = B0 + 0.1; u <= B2 - 0.3; u += 2.2) posts.push([u, B1 - 0.12]);
     for (let i = 0; i + 1 < posts.length; i++) { const a = posts[i], b = posts[i + 1]; F.putAbs(b[0] + 0.1, b[1] + 0.1, rope(a, b, 26), { foot: [a[0], a[1] - 0.1, b[0], b[1] + 0.1] }); }
     const side = [[B0 - 0.12, B1 - 0.12], [B0 - 0.12, B1 + 2.3], [B0 - 0.12, B1 + 4.5]];
@@ -2439,6 +2470,13 @@ const kaenguru = (draw = true) => {
     const bp = [[X0, Y0], [X1, Y0], [X1, Y1], [+(BB[0] - 1.2 + bd + 0.2).toFixed(2), Y1], [BB[0] - 1.2, T], [BB[0], T], [X0, Bt]];
     pens.push({ id: 'billabong', sp: ['quinkana'], polys: [bp, bp, bp], poly: bp, layer: 0, water: { e: [+(25.3 + bd).toFixed(2), +(9.2 + bd).toFixed(2), 0.9, 1.4], wade: CL.map(([x, y], k) => [+(x + bd).toFixed(2), +(y + bd).toFixed(2), +(Math.max(0.3, CWD[k]) * 1.05).toFixed(2)]) },   // Bach: Mittellinie mit halber Breite (wie gezeichnet, arm 1.1)
       favs: [[30.1, 12.6], [23.8, 8.4], [28.6, 8.0], [24.4, 13.6]], feed: [22.2, 15.4, '+x'] }); }   // links vom Bach (der Bach teilt die Grube, die Böschung kommt links herunter)
+  // ④ Felsplateau: Oberseite um ph verschoben, Rampe vom Tor (unverschoben am Fuß) bis zur Kante; Lieblingsplätze:
+  // Sonnenstein, Platte an der Kante, hinten im Gras; Hilde füttert oben rechts neben der Rampe
+  { const [x0, y0, x1, y1] = MP, [ra0, ra1, rb0, rb1] = RA, sh = (x, y) => [+(x - ph).toFixed(2), +(y - ph).toFixed(2)];
+    // Plateau (verschoben), Absatz (verschoben, stößt an die Kante), Treppe (vom Fuß unverschoben bis oben verschoben)
+    const mp = [sh(x0 + 0.3, y0 + 0.4), sh(x1 - 1.6, y0 + 0.4), sh(x1 - 1.6, y1 - 0.15), sh(LA - 0.1, y1 - 0.15), sh(LA - 0.1, rb1 - 0.1), sh(ra1, rb1 - 0.1), [ra0, rb1 - 0.1], [ra0, rb0 + 0.1], sh(ra1, rb0 + 0.1), sh(x0 + 0.3, y1 - 0.15)];
+    pens.push({ id: 'monitors', sp: ['megalania'], polys: [mp, mp, mp], poly: mp, layer: 0,
+      favs: [sh(38.8, -11.4), sh(41.6, -8.4), sh(39.0, -8.0), sh(36.2, -12.6)], feed: [...sh(39.4, -9.6), '-y'] }); }
 
   // Pflanzen auf der Hochebene
   for (let i = 0; i < 26; i++) { const tx = 0.6 + rnd() * (PX - 1), ty = PB + 0.4 + rnd() * (-PB - 1.0), r = rnd(), fl = rnd() < 0.5; if (tx > BX[0] - 0.6 && tx < BX[1] + 0.6 && ty > -1.5) continue;
@@ -2455,7 +2493,7 @@ const kaenguru = (draw = true) => {
     const svg = r < 0.17 ? AU.gum(OV, k, rnd) : r < 0.24 ? AU.grasstree(OV, 1, rnd, true) : r < 0.55 ? AU.spinifex(OV, 0.9, rnd) : AU.tuft(OV, 1.1);
     S.putT(tx, ty, svg, fl, tall ? { foot: { c: [tx, ty], r: 0.35 } } : { foot: null }); }
   for (let v = TY[1] + 0.5; v < RY + 1; v += 1.1) for (const tx of [UP[0] - 0.2, UP[1] + 0.2]) B.putT(tx, v, `<g transform="scale(0.3)">${warmRock(1)}</g>`, rnd() < 0.5, { foot: null });
-  for (let u = UP[1] + 0.6; u < QE - 0.3; u += 1.1) for (const ty of [TY[0] - 0.2, TY[1] + 0.2]) B.putT(u, ty, `<g transform="scale(0.3)">${warmRock(1)}</g>`, rnd() < 0.5, { foot: null });
+  for (let u = UP[1] + 0.6; u < RA[0] - 0.4; u += 1.1) for (const ty of [TY[0] - 0.2, TY[1] + 0.2]) B.putT(u, ty, `<g transform="scale(0.3)">${warmRock(1)}</g>`, rnd() < 0.5, { foot: null });
   for (let i = 0; i < 14; i++) { const tx = 0.4 + rnd() * (PX - 0.8), ty = rnd() < 0.5 ? 0.3 : CW - 0.4, a = rnd(), fl = rnd() < 0.5; F.putT(tx, ty, a < 0.6 ? AU.tuft(OV, 0.9) : AU.rock(OV, 10 + rnd() * 6, 8, rnd), fl, { foot: null }); }
   for (let i = 0; i < 36; i++) { const tx = 0.6 + rnd() * (PX - 1), ty = CW + 1.6 + rnd() * 9, r = rnd(), fl = rnd() < 0.5; FT.putT(tx, ty, up(LO, ty > CW + 4 && r < 0.3 ? AU.gum(OV, 1, rnd) : r < 0.6 ? AU.spinifex(OV, 0.9, rnd) : AU.tuft(OV, 1.1)), fl); }
   front += FT.svg();
@@ -2470,6 +2508,13 @@ const kaenguru = (draw = true) => {
   inPit(21.4, 12.6, AU.rock(OV, 20, 12, rnd), true, 0.45); inPit(28.0, 14.2, AU.gum(OV, 1.0, rnd), false, 0.35);
   // Boden vorn über der Grube: ein paar Büschel und ein Eukalyptus rechts
   for (let i = 0; i < 16; i++) inPit(B0 + 0.5 + rnd() * (B2 - B0 - 3), 11.5 + rnd() * 4, rnd() < 0.7 ? AU.tuft(OV, 1.1) : AU.spinifex(OV, 0.8, rnd), rnd() < 0.5);
+  // ④ auf dem Plateau (verschoben, sortiert mit dem Waran): ein Eukalyptus hinten, Spinifex, Büschel; rechts daneben Land
+  const onPlat = (tx, ty, svg, fl, r) => B.putT(tx - ph, ty - ph, svg, fl, r ? { foot: { c: [tx - ph, ty - ph], r } } : { foot: null });
+  onPlat(36.0, -14.0, AU.gum(OV, 1.2, rnd), false, 0.4); onPlat(43.0, -13.6, AU.grasstree(OV, 1, rnd, true), true, 0.3);
+  for (let i = 0; i < 14; i++) { const tx = MP[0] + 0.5 + rnd() * (MP[2] - MP[0] - 1), ty = MP[1] + 0.4 + rnd() * 5.5; if (Math.hypot(tx - 38.8, ty + 11.4) < 2) continue; onPlat(tx, ty, rnd() < 0.5 ? AU.spinifex(OV, 0.9, rnd) : AU.tuft(OV, 1.1), rnd() < 0.5); }
+  for (let i = 0; i < 12; i++) { const tx = RA[0] + 0.6 + rnd() * (XE2 - RA[0]), ty = TY[1] + 0.8 + rnd() * 6, r = rnd(); if (tx < 36 && ty < -2) continue;
+    F.putT(tx, ty, r < 0.3 ? AU.gum(OV, 1, rnd) : r < 0.65 ? AU.spinifex(OV, 0.9, rnd) : AU.tuft(OV, 1.1), rnd() < 0.5, r < 0.3 ? { foot: { c: [tx, ty], r: 0.35 } } : { foot: null }); }
+  holo(F, MH[0], MH[1], 'megalania', 'x');   // Riesenwaran: am Ende des Querwegs vor der Rampe
   // Platz: Schattenbaum, Bank, Holo-Tafel
   F.putT(15.2, 0.9, AU.gum(OV, 1.25, rnd), false, { foot: { c: [15.2, 0.9], r: 0.4 } });
   F.putAbs(20.6, 3.0, box(19.9, 1.4, 0.5, 1.6, 0, 14, '#B9874F', '#9A6E3E', '#7F5A32') + box(20.0, 1.5, 0.3, 1.4, 14, 6, '#57B3AE', C.teal, C.tealD), box2(19.9, 1.4, 20.4, 3.0));
@@ -2486,19 +2531,23 @@ const kaenguru = (draw = true) => {
     const QK = require('./quinkana.cjs');
     B.putT(28.6 + bd, 10.9 + bd, fig(QK.bask(0.3)), false, SKIP);
     B.putT(25.0 + bd, 9.4 + bd, fig(QK.float(0.5)), true, SKIP);
+    const MG = require('./megalania.cjs');
+    B.putT(38.8 - ph, -11.4 - ph, fig(MG.pant(0.3)), false, SKIP);
+    B.putT(40.0 - ph, -8.1 - ph, fig(MG.lurk(0.5)), true, SKIP);
+    F.putT(39.6, -5.2, fig(girl()), false, SKIP);
     F.putT(23.0, 4.0, fig(girl()), false, SKIP);
     F.putT(16.8, 2.4, fig(girl()), false, SKIP);
   }
   const hop = draw ? (() => { const [x, y] = P((BX[0] + BX[1]) / 2, 1.8, (H + LO) / 2 + 6); return `<g transform="translate(${x} ${y}) scale(-1 1)">${fig(KG.run(0.3))}</g>`; })() : '';
-  const c = process.env.VIEW === 'billabong' ? P(24, 8) : P(15, 0);
-  if (draw) finish('kaenguru-stueck', [c[0], c[1] - 40, 1760, 990], SAND[1], g + B.svg() + F.svg() + hop + front, 'Outback: Kängurustück (Schlucht A, Gehege oben, Platz, begehbarer Teil)');
+  const c = process.env.VIEW === 'billabong' ? P(24, 8) : process.env.VIEW === 'waran' ? P(36, -6) : process.env.VIEW === 'rampe' ? P(35.5, -9) : P(15, 0);
+  if (draw) finish('kaenguru-stueck', (process.env.VIEW === 'rampe' ? [c[0], c[1] - 40, 700, 394] : [c[0], c[1] - 40, 1760, 990]), SAND[1], g + B.svg() + F.svg() + hop + front, 'Outback: Kängurustück (Schlucht A, Gehege oben, Platz, begehbarer Teil)');
   const hubPoly = Array.from({ length: 16 }, (_, i) => [HUB[0] + Math.cos(i / 16 * 6.283) * (HUB[2] - 0.2), HUB[1] + Math.sin(i / 16 * 6.283) * (HUB[2] - 0.2)].map((v) => +v.toFixed(2)));
   return { id: 'outback', sky: SAND[1], bg: g, jungle: B.items(), room: F.items(), front, pens,
-    study: [...studyAt(19.5, 0.6, 'kangaroo', '-y', 0.85), ...studyAt(QH[0], QH[1], 'quinkana', '-y', 0.85)],
+    study: [...studyAt(19.5, 0.6, 'kangaroo', '-y', 0.85), ...studyAt(QH[0], QH[1], 'quinkana', '-y', 0.85), ...studyAt(MH[0], MH[1], 'megalania', '-y', 0.85)],
     // Laufen: Schlucht (vorn nur bis 3, sonst verdeckt die Stufe die Füße), Platz, Weg hinauf; im Gehege überall (pens)
-    walk: { rects: [[0.3, 0.4, 15.8, 3.0], [15.6, 0.3, UP[0] + 0.3, 1.8], [UP[0] + 0.1, -1.5, UP[1] - 0.1, 0.6], [18.5, 2.8, BB[2] - 0.4, 4.7], [18.5, 2.8, BB[0] - 0.15, BB[1] + 4.6]], polys: [hubPoly], holes: [] },   // dazu: Weg am Rand von ③ und links hinunter zur Böschung
+    walk: { rects: [[0.3, 0.4, 15.8, 3.0], [15.6, 0.3, UP[0] + 0.3, 1.8], [UP[0] + 0.1, -1.5, UP[1] - 0.1, 0.6], [18.5, 2.8, BB[2] - 0.4, 4.7], [18.5, 2.8, BB[0] - 0.15, BB[1] + 4.6], [QE - 0.3, TY[0], PE - 0.2, TY[1]], [MH[0] - 1.3, MH[1] + 0.3, MH[0] + 1.3, TY[1]], [RA[0] - 0.7, RA[2], RA[0] + 0.3, TY[1]]], polys: [hubPoly], holes: [] },   // dazu: Weg am Rand von ③ und links hinunter zur Böschung
     doors: [{ id: 'valley', to: 'valley', zone: [0, DV[0], 0.6, DV[1]], spawn: [1.3, (DV[0] + DV[1]) / 2], gate: { plane: 'x', at: 0, u0: DV[0], u1: DV[1], h: 92, kind: 'glass' } }],
-    start: [2.4, 2.1], bounds: { x: P(-1, 9)[0] - 60, y: P(0, -18)[1] - RT - 60, w: P(XE, -9)[0] - P(-1, 9)[0] + 120, h: P(31, 17)[1] + 20 - (P(0, -18)[1] - RT - 60) } };
+    start: [2.4, 2.1], bounds: { x: P(-1, 9)[0] - 60, y: P(0, -18)[1] - RT - 60, w: P(XE2, -9)[0] - P(-1, 9)[0] + 120, h: P(31, 17)[1] + 20 - (P(0, -18)[1] - RT - 60) } };
 };
 
 // sections: zuletzt die Aufzuchtstation (plan.md 7.0c) aus stil-tests/aufzucht.cjs
