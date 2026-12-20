@@ -21,6 +21,10 @@ const WAIT = [1.4, 3.6];                 // bis ein Fisch beißt (Sekunden)
 const REEL_T = 1.0;                      // Blase kommt zu Ivy
 const SHOW_T = 1.5;                      // Ivy hält die Blase hoch (vermessen)
 const SHADOWS = [3, 5];                  // Schatten je Lichtung
+// Köderzeit (Andre, 20. Dezember 2026): solange ein Landkrokodil wild auf der Lichtung ist, sind alle Fische häufig (also Köder,
+// ein Fang gibt 3, ClearingScene BAIT_PER_FISH). Nur als Notlösung (Dingos haben alles geklaut): hat Ivy keinen Köder mehr, liegt
+// keiner an Land und ist kein Schatten mehr im Wasser, kommt nach RESPAWN_T einer nach. Tiefwasser-Schatten (Watfährte) bleiben wie sie sind.
+const RESPAWN_T = 20;
 const BIG_SHARE = 0.45;                  // so viele Schatten sind groß (ein Fisch), die anderen Schwärme
 const RARITY = { common: 82, rare: 15, veryRare: 3 };
 // Watfährte (Landkrokodil): Tiefwasser-Schatten weit draußen, Ivy watet hinein; dort öfter seltene, ab Stufe III auch der Tiefenfisch
@@ -80,11 +84,11 @@ function rollTier(T = RARITY) {
 }
 // Beim Fang: erst die Seltenheit, dann eine Art des Pools in der Größe des Schattens; gibt es keine, eine Stufe tiefer
 // deep: Tiefwasser-Schatten (bessere Seltenheit), deepFish: Watfährte III, dann beißt manchmal der Tiefenfisch des Gewässers
-export function rollCatch(pool, big, deep = false, deepFish = false) {
+export function rollCatch(pool, big, deep = false, deepFish = false, common = false) {
   const df = deepFish && Object.keys(FISH).find((id) => FISH[id].deep && FISH[id].pool === pool);
   if (deep && df && Math.random() < DEEP_FISH) return df;
   const of = (tr) => Object.keys(FISH).filter((id) => FISH[id].pool === pool && FISH[id].tier === tr && FISH[id].big === big && !FISH[id].deep);
-  let k = TIERS.indexOf(rollTier(deep ? DEEP_RARITY : RARITY));
+  let k = common ? 0 : TIERS.indexOf(rollTier(deep ? DEEP_RARITY : RARITY));
   while (k > 0 && !of(TIERS[k]).length) k--;
   const list = of(TIERS[k]);
   return list.length ? pick(list) : pick(Object.keys(FISH).filter((id) => FISH[id].pool === pool && FISH[id].tier === 'common' && !FISH[id].deep));
@@ -291,8 +295,18 @@ export class Fishing {
   update(dt, held) {
     const s = this.s;
     // Schatten ziehen langsam um ihren Platz, nur im Wasser; frisch eingeblendet
+    // Notlösung in der Köderzeit: ohne Köder (bei Ivy und an Land) und ohne Schatten im Wasser kommt ein Fisch nach
+    const stuck = this.baitTime() && !s.bait && !(s.fruits || []).some((f) => f.fish) && !this.shadows.some((o) => !o.gone && !o.deep);
+    if (!stuck) this.refillT = RESPAWN_T; else this.refillT = (this.refillT ?? RESPAWN_T) - dt;
+    const refill = stuck && this.refillT <= 0 ? this.shadows.find((o) => o.gone && !o.deep && o.alpha <= 0 && this.sh !== o) : null;
     for (const sh of this.shadows) {
       sh.alpha = Math.min(sh.gone ? 0 : 1, sh.alpha + dt * (sh.gone ? -1 : 0.8));
+      if (sh === refill) {   // neuer Schatten an seinem alten Platz, blendet ein
+        this.refillT = RESPAWN_T;
+        const big = Math.random() < BIG_SHARE, m = big ? 1 : 2 + Math.floor(Math.random() * 2);
+        Object.assign(sh, { x: sh.home.x, y: sh.home.y, big, n: 1, gone: false, flee: 0, goal: null,
+          mates: big ? [] : Array.from({ length: m }, (_, i) => ({ a: (i / m) * Math.PI * 2, r: 9 + i * 3 })) });
+      }
       if (sh.gone) continue;
       if (this.sh === sh && (this.state === 'wait' || this.state === 'bite')) {
         // zur Pose schwimmen und dort bleiben
@@ -352,9 +366,11 @@ export class Fishing {
     this.tags = this.tags.filter((tg) => { if (tg.t < 1.8) return true; tg.obj.destroy(); return false; });
   }
 
+  // Köderzeit: ein Landkrokodil ist noch wild auf der Lichtung
+  baitTime() { const c = this.s.crocs; return !!(c && c.list.some((a) => a.state === 'wild')); }
   // Blase ist bei Ivy: jetzt erst zeigt sich, welcher Fisch es ist (Art und Seltenheit), vermessen, Meldung
   land() {
-    const sh = this.sh, id = rollCatch(sh.pool, sh.big, !!sh.deep, !!(this.s.deep && this.s.deep.fish));
+    const sh = this.sh, id = rollCatch(sh.pool, sh.big, !!sh.deep, !!(this.s.deep && this.s.deep.fish), !sh.deep && this.baitTime());
     sh.n--;
     if (sh.mates.length) sh.mates.pop();
     if (!sh.n) sh.gone = true;

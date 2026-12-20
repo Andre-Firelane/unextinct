@@ -104,7 +104,7 @@ function show(lines, onDone) {
 
 function pump() {
   while (queue.length && queue[0].valid && !queue[0].valid()) queue.shift();   // überholte Meldungen fallen weg
-  if (cur || !queue.length) return;
+  if (cur || held || !queue.length) return;
   const m = queue.shift();
   cur = m;
   show(m.lines, () => { cur = null; m.done?.(); pump(); });
@@ -123,10 +123,22 @@ export function radio(lines, done, valid) {
   pump();
 }
 export const radioBusy = () => !!cur || queue.length > 0;
+// Funk anhalten (Arm-Scan bei neuen Arten, src/armScan.js): Meldungen warten. Beim Freigeben kommt, was first() funkt
+// (die Begrüßung), vor allem, was inzwischen gewartet hat.
+let held = false;
+export function holdRadio(on, first) {
+  held = on;
+  if (on) return;
+  const waiting = queue.splice(0);
+  if (first) first();
+  queue.push(...waiting);
+  pump();
+}
 
 // Lichtung zu Ende: laufende und wartende Meldungen weg (sie gehören zur alten Lichtung)
 export function clearRadio() {
   queue.length = 0;
+  held = false;
   if (curEl) curEl.remove();
   curEl = null; cur = null;
 }

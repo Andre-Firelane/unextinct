@@ -288,7 +288,7 @@ function pose(o) {
   ${leg(o.far, [4.5, -31.5 + o.bob], [4.5, -9], W ? W.pantsD : C.skinD, C.creamD, C.creamD, legLen(-31.5, [4.5, -9]))}
   ${leg(o.near, [-4.5, -29 + o.bob], [-4.5, -7], W ? W.pants : C.skin, C.cream, C.cream, legLen(-29, [-4.5, -7]))}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
-    ${o.grip && o.grip.far ? armTo([12.6, -61.5], o.grip.far, C.tealD, C.skinD, o.grip.bendF ?? 1) : arm(o.armFar, [12.6, -61.5], W ? W.coatD : SUMMER.look && SUMMER.look.shirtD || C.tealD, W ? W.coatD : C.skinD)}${o.tool ? trowel(arm.last, o.tool.a, o.tool.dirt) : ''}
+    ${o.grip && o.grip.far ? armTo([12.6, -61.5], o.grip.far, SUMMER.look && SUMMER.look.shirtD || C.tealD, C.skinD, o.grip.bendF ?? 1) : arm(o.armFar, [12.6, -61.5], W ? W.coatD : SUMMER.look && SUMMER.look.shirtD || C.tealD, W ? W.coatD : C.skinD)}${o.tool ? trowel(arm.last, o.tool.a, o.tool.dirt) : ''}
     ${W ? winterTorso(W) : `<path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -28 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
     <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="${C.shortsL}"/>
     <path d="M-10 -63 L10 -63 L11 -37 L-11 -37 Z" fill="${SUMMER.look && SUMMER.look.shirt || C.teal}"/>
@@ -297,7 +297,7 @@ function pose(o) {
     <path d="M-9.5 -49 L-3 -49 L-3 -43 L-9.5 -43 Z" fill="${C.ochreD}"/>
     <path d="M4.5 -49 L10 -49 L10 -43 L4.5 -43 Z" fill="#B07F2A"/>
     <path d="M-9 -63.5 L-6 -63.8 L-5 -46 L-8 -46 Z" fill="${C.coralD}"/>`}
-    ${pouchSvg(o)}${o.rod && !o.rodFront ? rod(o.rod) : ''}${o.ear ? '' : o.grip && o.grip.near ? armTo([-12.8, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? 1) : arm(o.armNear, [-12.8, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin)}${(HAND.near = o.ear || o.grip ? null : bodyPt(arm.last, o)) ? '' : ''}${o.rod && o.rodFront ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
+    ${pouchSvg(o)}${o.rod && !o.rodFront ? rod(o.rod) : ''}${o.ear ? '' : o.grip && o.grip.near ? armTo([-12.8, -61.5], o.grip.near, SUMMER.look && SUMMER.look.shirt || C.teal, C.skin, o.grip.bendN ?? 1) : arm(o.armNear, [-12.8, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin)}${(HAND.near = o.ear || o.grip ? null : bodyPt(arm.last, o)) ? '' : ''}${o.rod && o.rodFront ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
     <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>${W ? winterScarf(W) : SUMMER.look ? summerNeck(SUMMER.look) : ''}
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <g transform="rotate(${f(o.tail)} -11 -90)"${W && W.hat === 'hood' ? ' display="none"' : ''}>
@@ -366,6 +366,29 @@ function listen(p) {
     glow: 1.1 + 0.5 * Math.sin(2 * TAU * p),
   });
 }
+// Arm-Scan (plan.md 8d.5, Pose C, Andre 20. Dezember 2026): Arm heben wie beim Uhr-Ablesen, Blick zur Hand, Armgerät am
+// Handgelenk. 12 Bilder: p 0 = Arm unten … letztes Bild = oben (im Spiel vorwärts zum Heben, rückwärts zum Senken, das
+// letzte Bild hält). Die kleine Holotafel zeichnet das Spiel (src/armScan.js, gleiche Formel scanHand()).
+const SCAN = { rest: [-12.8, -42], aim: [16, -50], N: 12 };
+const scanK = (p) => { const k = Math.min(1, p * SCAN.N / (SCAN.N - 1)); return k * k * (3 - 2 * k); };
+const scanHand = (e) => [SCAN.rest[0] + (SCAN.aim[0] - SCAN.rest[0]) * e, SCAN.rest[1] + (SCAN.aim[1] - SCAN.rest[1]) * e];
+function scanDevice(hand, elbow) {
+  const dx = elbow[0] - hand[0], dy = elbow[1] - hand[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+  const c = [hand[0] + ux * 4, hand[1] + uy * 4], a = Math.atan2(uy, ux) * 180 / Math.PI;
+  return `<g transform="translate(${f(c[0])} ${f(c[1])}) rotate(${f(a)})"><rect x="-2.4" y="-3" width="4.8" height="6" rx="0.8" fill="${C.ink}"/>` +
+    `<rect x="-1.8" y="-3.4" width="3.6" height="3" rx="0.6" fill="${C.cream}"/><rect x="-1.8" y="-3.4" width="0.9" height="3" fill="${C.coral}"/>` +
+    `<circle cx="0.4" cy="-2" r="0.9" fill="${C.lens}"/></g>`;
+}
+function scan(p) {
+  const e = scanK(p), hand = scanHand(e), roll = -2 * e;
+  const s = pose({
+    bob: 0, roll, near: STILL, far: STILL, armNear: 0, armFar: -0.1, tail: 3, ant: 0,
+    headRot: 10 * e, look: 1.8 * e, blink: false, glow: 0.6, grip: { near: hand, bendN: 1 },
+  });
+  HAND.near = null;                     // keine freie Hand (kein Futterbeutel in der erhobenen Hand)
+  return s + `<g transform="rotate(${f(roll)} 0 -30)">${scanDevice(hand, ik([-12.8, -61.5], hand, 10, 10.5, 1))}</g>`;
+}
+
 // Ruf aufnehmen (Schleife, 48 Bilder): Hand hinters Ohr, zum Tier gebeugt, leicht in den Knien,
 // Antenne zittert und leuchtet kräftig (empfängt), Pferdeschwanz wippt mit
 function record(p) {
@@ -599,7 +622,7 @@ const fishReel = (p) => fishReelAt(false, p), fishReelBack = (p) => fishReelAt(t
 const FISH_CELL = { CW: 150, CH: 150, FX: 75, FY: 135 };
 
 const WINTER_PICK = 'B2';          // gewählt (Andre, 9. Dezember 2026): Polar-Orange mit Kapuze, ohne Brille und Schal
-module.exports = { POUCH, pouchLayer, trowel, SUMMER, SUMMER_LOOKS, SUMMER_PICK, WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
+module.exports = { scan, SCAN, scanK, scanHand, POUCH, pouchLayer, trowel, SUMMER, SUMMER_LOOKS, SUMMER_PICK, WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
   fishWait, fishWaitBack, fishCast, fishCastBack, fishBite, fishBiteBack, fishReel, fishReelBack,
   CELL: { CW: 90, CH: 120, FX: 50, FY: 110 }, CELLS: { dig: { CW: 110, CH: 120, FX: 50, FY: 110 },
     fishWait: FISH_CELL, fishWaitBack: FISH_CELL, fishCast: FISH_CELL, fishCastBack: FISH_CELL, fishBite: FISH_CELL, fishBiteBack: FISH_CELL, fishReel: FISH_CELL, fishReelBack: FISH_CELL } };

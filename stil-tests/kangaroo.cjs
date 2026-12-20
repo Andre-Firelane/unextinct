@@ -1,5 +1,5 @@
 // Riesenkänguru (Procoptodon, Australien, plan.md 6f): gut 2 m groß, kurzes, fast affenartiges Gesicht,
-// lange Arme mit zwei langen Krallenfingern (zieht Äste herunter), ein großer Zeh am Hinterfuß.
+// lange Arme mit zwei langen Krallenfingern, ein großer Zeh am Hinterfuß.
 // Seitlich, Blick nach links, Fußpunkt (0,0). Eine Pose-Funktion für alles; die vier Entwürfe sind nur Einstellungen
 // (VARIANTS), siehe kangaroo-varianten.cjs.
 const { C } = require('./chars.cjs');
@@ -316,13 +316,51 @@ const alarm = (p) => {
 };
 // flüchten: große, flache Sätze (Spielgröße: TRAVEL_RUN je Zyklus), Ohren angelegt
 const run = (p) => hopAt(p, { high: 34, lean: lerp(-70, -86, ramp(p, 0.14, 0.36) * (1 - ramp(p, 0.78, 0.95))), head: { ear: 26, eye: 'wide' } });
-// Laub fressen: greift hoch, zieht den Ast herunter, kaut, lässt ihn wieder los
+// Eukalyptuszweig: Ursprung = Griff (Stielmitte), Spitze mit den Blättern in Richtung ang (Grad); eaten 0..1 frisst die
+// Blätter von der Spitze her, op = Deckkraft
+function twig(at, ang, eaten = 0, op = 1) {
+  const leaves = [[20, -3, -30], [17, 3, 35], [13, -3, -40], [10, 3, 30], [6, -3, -35], [3, 3, 40]];
+  const gone = Math.round(eaten * leaves.length), tip = 22 - (eaten > 0.98 ? 12 : gone * 3);
+  let s = `<path d="M-6 0 Q8 -1.5 ${f(tip)} 0" stroke="#B8A890" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  leaves.forEach(([x, y, r], i) => { if (i < gone) return;
+    s += `<ellipse cx="${x}" cy="${y}" rx="5.5" ry="2.4" transform="rotate(${r} ${x} ${y})" fill="${i % 3 ? '#9DB2A0' : '#88A08E'}"/>`; });
+  return `<g transform="translate(${P(at)}) rotate(${f(ang)})" opacity="${f(op)}">${s}</g>`;
+}
+// Laub fressen (BROWSE_T Sekunden): bückt sich, hebt einen Eukalyptuszweig vom Boden auf, richtet sich auf und knabbert
+// eine Weile daran (kleine Bisse, die Blätter verschwinden von der Spitze her, die Hand schiebt nach), dann sinkt die Hand
+// langsam in die Stehhaltung von idle zurück. Der Zweig erscheint am Anfang leise am Boden, am Ende ist er aufgefressen.
+const BROWSE_T = 5.2;
 const browse = (p) => {
-  const reach = ramp(p, 0, 0.18) * (1 - ramp(p, 0.82, 1)), pull = ramp(p, 0.18, 0.34) * (1 - ramp(p, 0.82, 1));
-  const chew = p > 0.36 && p < 0.8 ? Math.max(0, Math.sin(p * TAU * 7)) : 0;
-  return pose({ lean: lerp(-26, -6, reach), hip: lerp(38, 46, reach), branch: reach > 0.05,
-    hand: { near: lp(lp([-10, 26], [-16, -34], reach), [-14, -18], pull), far: lp(lp([-6, 26], [-10, -30], reach), [-8, -14], pull) },
-    headRot: lerp(20, -10, reach) + 4 * pull, head: { mouth: 0.45 * chew, eye: chew > 0.6 ? 'happy' : 'open' } });
+  const v = V(), b = v.body, t = p * BROWSE_T, rs = (a, c) => ramp(t, a, c);
+  const down = rs(0.15, 1.0) * (1 - rs(1.25, 1.95));               // gebückt
+  const up = rs(1.25, 1.95) * (1 - rs(4.35, 5.2));                 // aufgerichtet, Hand am Maul
+  const lean = lerp(lerp(-26, -96, down), -20, up * (1 - down)), hip = lerp(38, 33, down) + 2 * up;
+  const H = [6, -hip], SH = add(H, rot([-8 * b, -48 * b], lean));
+  // Knabbern: alle 0,55 s ein kleiner Biss (Hand schiebt den Zweig ans Maul), dazwischen kauen
+  const nib = t > 1.95 && t < 4.3 ? (t - 1.95) / 0.55 % 1 : -1;
+  const bite = nib < 0 ? 0 : bump(nib, 0, 0.3), chew = nib < 0 ? 0 : Math.max(0, Math.sin(nib * TAU * 2)) * (nib > 0.3 ? 1 : 0);
+  // nach dem letzten Bissen noch etwas weiterkauen, während die Hand sinkt
+  const after = t >= 4.3 && t < 5.0 ? Math.max(0, Math.sin((t - 4.3) * TAU * 3.5)) * (1 - rs(4.6, 5.0)) : 0;
+  const headRot = lerp(lerp(22, -48, down), 12, up * (1 - down)) + 4 * bite + 2 * (chew + after);
+  // Maul in Weltkoordinaten (wie in pose: Genick + Kopfdrehung)
+  const N = add(add(H, rot([-2 * b, -60 * b], lean)), [-1, -4]), mouth = add(N, rot([-17 * v.head, 6 * v.head], headRot));
+  const G = [-46, -2];                                              // Zweig am Boden (Griff), vor den Zehen
+  const held = t >= 1.15, eaten = rs(2.0, 4.25);
+  // Hand so, dass die vorderste noch übrige Blattreihe am Maul liegt; der Zweig zeigt schräg nach vorn oben
+  const MA = rad(-118), reachL = 20 - 17 * eaten + 3 - 3 * bite;
+  const atMouth = add(mouth, [-Math.cos(MA) * reachL, -Math.sin(MA) * reachL]);
+  const rel = (w) => [w[0] - SH[0], w[1] - SH[1]], IDLE = [-10, 26];
+  let handN;
+  if (t < 1.15) handN = lp(IDLE, rel(G), rs(0.4, 1.05));
+  else if (t < 4.3) handN = rel(lp(G, atMouth, rs(1.25, 1.95)));
+  else handN = lp(rel(atMouth), IDLE, rs(4.3, 5.2));
+  const hw = add(SH, handN);
+  const ang = held ? lerp(180, -118, rs(1.25, 1.95)) : 180;
+  const op = rs(0, 0.35) * (1 - rs(4.2, 4.4));
+  return pose({ lean, hip, headRot, hand: { near: handN, far: lp([-6, 26], [-2, 14], down) },
+    head: { mouth: Math.max(0.5 * bite, 0.35 * chew, 0.3 * after), eye: chew > 0.6 || after > 0.6 ? 'happy' : 'open', ear: 6 * down },
+    tail: down > 0.01 ? { mid: lp([50, -6], [52, -4], down), end: lp([74, -2], [80, -1], down) } : undefined,
+    extra: op > 0.01 ? twig(held ? hw : G, ang, eaten, op) : '' });
 };
 // sich wehren (bis zur Brust im Wasser, die Dingos davor): aufgerichtet, schlägt abwechselnd mit den Armen nach vorn, Maul auf
 const defend = (p) => {
@@ -349,9 +387,9 @@ const sleep = (p) => {
     tail: { mid: [52, -2], end: [82, -1] } });
 };
 const CELL = { CW: 220, CH: 160, FX: 96, FY: 148 };
-const CELLS = { browse: { CW: 220, CH: 200, FX: 96, FY: 188 }, run: { CW: 240, CH: 170, FX: 96, FY: 158 } };
+const CELLS = { run: { CW: 240, CH: 170, FX: 96, FY: 158 } };
 const TRAVEL = 60;            // nur für den Bau; im Spiel bewegt es sich nur in der Luft (ROO_* in ClearingScene.js)
 const RUN_TRAVEL = 84;
 const ANIMS = { idle, walk, joy, drink, alarm, run, browse, defend, tired, call, sleep };
 
-module.exports = { VARIANTS, VARIANT, RARE, SIZE, LOOK, setLook, pose, head, POSES, ...ANIMS, ANIMS, CELL, CELLS, TRAVEL, RUN_TRAVEL, AIR };
+module.exports = { BROWSE_T, VARIANTS, VARIANT, RARE, SIZE, LOOK, setLook, pose, head, POSES, ...ANIMS, ANIMS, CELL, CELLS, TRAVEL, RUN_TRAVEL, AIR };

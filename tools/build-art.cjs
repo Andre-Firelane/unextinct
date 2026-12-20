@@ -93,7 +93,7 @@ function sheetRaw(name, N, cell, draw, defs = DEFS) {
   for (const [k, v] of Object.entries(K)) { figs.bearcub[k] = Bm[v]; figs.bearcub.CELLS[k] = Bm.CELLS[v]; } }
 // ---- Figuren ----
 const ANIMS = {
-  girl: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, offer: 48, dig: 24,
+  girl: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, offer: 48, dig: 24, scan: 12,   // scan: Arm-Scan (plan.md 8d.5)
     fishCast: 14, fishCastBack: 14, fishWait: 48, fishWaitBack: 48, fishBite: 12, fishBiteBack: 12, fishReel: 24, fishReelBack: 24 },   // Angeln (Pose B)
   dodo: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, call: 24, joy: 24, eat: 24 },
   // Dodo-Nachwuchs in der Aufzuchtstation (plan.md 7.0c): baby* Flaumkugel, teen* halbwüchsig; seltene Eltern vererben ihre Farben
@@ -104,13 +104,13 @@ const ANIMS = {
   tortoisebaby: figs.tortoisebaby.ANIMS, skinkbaby: figs.skinkbaby.ANIMS, meiolaniababy: figs.meiolaniababy.ANIMS,
   // Säugerjunge (stil-tests/saeugerjunge.cjs): Katta, Flughund, Pfeifhase; kein Ei
   lemurbaby: figs.lemurbaby.ANIMS, flyingfoxbaby: figs.flyingfoxbaby.ANIMS, pikababy: figs.pikababy.ANIMS,
-  tortoise: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, hide: 12, eat: 24, call: 24, joy: 24 },
+  tortoise: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, hide: 12, eat: 24, call: 24, alarm: 24, joy: 24 },
   skink: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, doze: 48, call: 24, joy: 24 },
   macaque: { sit: 48, restless: 24, run: 12, runFruit: 12, climb: 12, climbFruit: 12, eat: 24 },
   rail: { walk: 12, walkBack: 12, run: 12, runBack: 12, idle: 48, idleBack: 48, hide: 96, pant: 48, call: 24, joy: 24 },
   lemur: { idle: 48, idleBack: 48, wary: 48, cling: 48, climb: 12, walk: 12, walkBack: 12, sun: 48, call: 24, joy: 24 },
-  hippo: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, run: 12, runBack: 12, graze: 48, sniff: 24, startle: 12, call: 24, joy: 24, float: 48, swim: 24, dive: 12 },
-  parrot: { idle: 48, idleBack: 48, idleGround: 48, chatter: 24, call: 24, screech: 24, fly: 12, flyBack: 12, joy: 24 },
+  hippo: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, run: 12, runBack: 12, graze: 48, sniff: 24, startle: 12, alarm: 24, call: 24, joy: 24, float: 48, swim: 24, dive: 12 },
+  parrot: { idle: 48, idleBack: 48, idleGround: 48, chatter: 24, call: 24, screech: 24, guard: 24, fly: 12, flyBack: 12, joy: 24 },
   bearcub: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, joy: 24, sleep: 48 },   // Junges der Höhlenbärin (plan.md 6d.7)
   ebchick: figs.ebchick.ANIMS,             // Küken des Elefantenvogels (ab dem 2. Fang, Variante B Streifenküken)
   elephantbird: figs.elephantbird.ANIMS,   // erster Endling (plan.md 4.8), Variante C Helmvogel
@@ -143,9 +143,9 @@ const ANIMS = {
   // das Spiel hebt ihn mit a.lift), shadow = Schatten am Boden in 16 Flugrichtungen
   teratorn: { idle: 48, walk: 12, eat: 24, spreadUp: 12, alarm: 24, takeoff: 24, fly: 12, glide: 24, land: 24, sleep: 48, call: 24, joy: 24, hop: 24, shadow: 16 },
   // Riesenkänguru (Australien, plan.md 6f, Aussehen A, Größe 1,0): hüpfen (ein Satz je Zyklus, auf den Zehen), flüchten (run),
-  // trinken an der Tränke, Alarm (trommelt), Laub fressen (browse, zieht Ast herunter), sich wehren (im Wasser), nass und
+  // trinken an der Tränke, Alarm (trommelt), Laub fressen (browse, hebt einen Zweig vom Boden auf), sich wehren (im Wasser), nass und
   // erschöpft (tired), Ruf, schlafen; Test ?roo, ?roo=<Bewegung> zeigt sie im Stehen
-  kangaroo: { idle: 48, walk: 12, joy: 24, drink: 48, alarm: 24, run: 12, browse: 48, defend: 24, tired: 48, call: 24, sleep: 48 },
+  kangaroo: { idle: 48, walk: 12, joy: 24, drink: 48, alarm: 24, run: 12, browse: 130, defend: 24, tired: 48, call: 24, sleep: 48 },
   // Dingo (Australien, Störenfried, Aussehen F): streunt, schnüffelt, frisst Futter, trinkt, jagt das Känguru
   dingo: figs.dingo.N,
   // Landkrokodil Quinkana (Australien, plan.md 6f „Der Wächter am Wasser“, Aussehen D, Größe 1,5): liegt im Wasser (float, nur
@@ -607,4 +607,5 @@ fs.writeFileSync(path.join(OUT, 'art.json'), JSON.stringify(meta));
   figs.girl.WINTER.look = null;
 }
 require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'make-views.cjs')], { stdio: 'inherit' });
+require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'build-scan.cjs')], { stdio: 'inherit' });   // Arm-Scan (plan.md 8d.5)
 console.log('Grafiken gebaut:', Object.keys(meta.sheets).length, 'Bögen,', props.length, 'Objekte');

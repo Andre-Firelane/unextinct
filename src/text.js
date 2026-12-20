@@ -253,6 +253,10 @@ const T = {
     en: ['One came down! Hear it copying?', 'Now it will let you record its call.'],
     de: ['Einer kommt herunter! Hörst du, wie er nachplappert?', 'Jetzt kannst du seinen Ruf aufnehmen.'],
   },
+  parrotGuard: {
+    en: ['One parrot is on guard. It heard you!', 'Stay quiet until it calms down. More noise, and they all screech.'],
+    de: ['Ein Papagei hält Wache. Er hat dich gehört!', 'Sei still, bis er sich beruhigt. Noch mehr Krach, und alle kreischen.'],
+  },
   parrotAlarm: {
     en: ['The parrots are raising the alarm!', 'All the shy animals around here are on guard now.'],
     de: ['Die Papageien schlagen Alarm!', 'Alle scheuen Tiere ringsum sind jetzt wachsam.'],
@@ -301,9 +305,13 @@ const T = {
     en: ['It bumped into you and is sniffing!', "Don't move. Now you can record it."],
     de: ['Es ist gegen dich gestoßen und schnuppert!', 'Nicht bewegen. Jetzt kannst du es aufnehmen.'],
   },
+  hippoAlarm: {
+    en: ['Ears up! It saw you move.', 'Stand still until it calms down. If you move closer, it runs off.'],
+    de: ['Ohren hoch! Es hat dich gesehen.', 'Bleib stehen, bis es sich beruhigt. Gehst du näher, rennt es weg.'],
+  },
   hippoFled: {
-    en: ['It saw you move! Splash, back into the water.', 'Stand still before it gets close. It comes out again soon.'],
-    de: ['Es hat dich gesehen! Platsch, zurück ins Wasser.', 'Bleib stehen, bevor es nah ist. Es kommt bald wieder heraus.'],
+    en: ['Splash, back into the water!', 'When its ears go up, stand still. It comes out again soon.'],
+    de: ['Platsch, zurück ins Wasser!', 'Wenn es die Ohren aufstellt, bleib stehen. Es kommt bald wieder heraus.'],
   },
   railConfused: {
     en: ['The rail stopped at the trampled path!', "It doesn't dare to cross. Quick, now!"],
@@ -546,8 +554,8 @@ const T = {
     de: ['Ein Landkrokodil! Es lauert im Wasserloch.', 'Leg einen Fisch ans Ufer, dann kommt es heraus. Fische fängst du mit der Angel.'],
   },
   baitFirst: {
-    en: ['@I keep a fish as bait.', 'Pick it from the belt and put it down on the shore.'],
-    de: ['@Einen Fisch behalte ich als Köder.', 'Im Gürtel auswählen und am Ufer hinlegen.'],
+    en: ['@I cut the fish into 3 baits.', 'Pick one from the belt and put it down on the shore.'],
+    de: ['@Den Fisch teile ich in 3 Köder.', 'Im Gürtel auswählen und am Ufer hinlegen.'],
   },
   crocWait: {
     en: ['@It smells the fish, but I am standing too close.', 'Step away from it.'],
@@ -751,6 +759,10 @@ const T = {
     en: ['A giant tortoise! She is very shy.', 'Tap your tool belt and take the food bag.'],
     de: ['Eine Riesenschildkröte! Sie ist sehr scheu.', 'Tipp auf deinen Werkzeuggürtel und nimm den Futterbeutel.'],
   },
+  tortoiseAlarm: {
+    en: ['She stretched her neck. You are too close!', 'Stand still until she calms down. If you come closer, she hides.'],
+    de: ['Sie reckt den Hals. Du bist ihr zu nah!', 'Bleib stehen, bis sie sich beruhigt. Kommst du näher, versteckt sie sich.'],
+  },
   foodHint: {
     en: ['Lay a fruit near her, then step back.', 'While she eats, she will not hide.'],
     de: ['Leg ihr eine Frucht hin und geh ein Stück zurück.', 'Solange sie frisst, versteckt sie sich nicht.'],
@@ -792,6 +804,24 @@ const T = {
   name_kangaroo: { en: 'Giant kangaroo', de: 'Riesenkänguru' },
   name_quinkana: { en: 'Land crocodile', de: 'Landkrokodil' },
   name_megalania: { en: 'Giant monitor', de: 'Riesenwaran' },
+  // Arm-Scan bei neuen Arten (plan.md 8d.5, src/armScan.js): Fakt, Grund fürs Aussterben (kurz, kindgerecht), je Film ein Satz
+  // (Film 3 in Teilen, die nacheinander erscheinen; Beginn je Teil in tools/build-scan.cjs)
+  scanExtinct: { en: 'Extinct:', de: 'Ausgestorben:' },
+  scanClose: { en: 'Press any key to continue', de: 'Weiter mit beliebiger Taste' },
+  scanCloseTouch: { en: 'Tap to continue', de: 'Tippen zum Weiterspielen' },
+  scanFact_kangaroo: { en: 'Over 2 m tall, it ate leaves right off the trees.', de: 'Über 2 m groß und fraß Laub direkt von den Bäumen.' },
+  scanWhy_kangaroo: { en: 'It got drier, and people hunted it.', de: 'Es wurde trockener, und Menschen jagten es.' },
+  scanSteps_kangaroo: {
+    en: [['It stands in the shade and eats leaves.'], ['It never goes to the waterhole.'], ['Dig a hole and walk away.', ' Then it drinks.', ' Record its call.']],
+    de: [['Steht im Schatten und frisst Laub.'], ['Ans Wasserloch geht es nie.'], ['Grab ein Loch und geh weg.', ' Dann trinkt es.', ' Nimm seinen Ruf auf.']],
+  },
+  // '\n' beginnt die zweite Zeile des Satzes
+  scanFact_quinkana: { en: 'It ran on long legs and hunted on land.', de: 'Lief auf langen Beinen und jagte an Land.' },
+  scanWhy_quinkana: { en: 'Its big prey animals disappeared.', de: 'Seine großen Beutetiere verschwanden.' },
+  scanSteps_quinkana: {
+    en: [['It lurks in the waterhole.'], ['In the water you can\'t reach it.'], ['Put down a fish and step away.', ' It eats it.', '\nAfter 2 fish it sunbathes.', ' Record its call.']],
+    de: [['Es lauert im Wasserloch.'], ['Im Wasser kommst du nicht heran.'], ['Leg einen Fisch hin und geh weg.', ' Es frisst ihn.', '\nNach 2 Fischen sonnt es sich.', ' Nimm seinen Ruf auf.']],
+  },
   name_meiolania: { en: 'Horned turtle', de: 'Hornschildkröte' },
   name_smilodon: { en: 'Sabre-toothed cat', de: 'Säbelzahnkatze' },
   name_parrot: { en: 'Broad-billed parrot', de: 'Breitschnabelpapagei' },

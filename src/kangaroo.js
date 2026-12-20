@@ -133,7 +133,7 @@ export class Roos {
       a.modeT += dt;
       if (a.sated > 0) a.sated -= dt;
       const busy = s.seq && s.seq.a === a;
-      if (playing && !s.told.roo && dist(g, a) < 420) { s.told.roo = true; radio(t('rooIntro'), null, () => a.state === 'wild'); }
+      if (playing && !s.told.roo && !(s.scan && s.scan.holding) && dist(g, a) < 420) { s.told.roo = true; radio(t('rooIntro'), null, () => a.state === 'wild'); }
       // Ivy kommt in Bewegung dicht heran: laut erschrickt es, mit Leise-Sohlen erst ganz dicht
       // (beim Trinken lässt es sie heran: dann ist es bereit, das Loch ist die Hürde)
       if (playing && !busy && g.still < MOVING && ['shade', 'go', 'wait', 'away'].includes(a.mode)) {
@@ -201,8 +201,9 @@ export class Roos {
     if (a.mode === 'warn') return ['kangaroo-alarm', Math.min(23, a.modeT * F)];   // aufgerichtet, trommelt einmal, bleibt so stehen
     if (a.moving) return [a.mode === 'flee' ? 'kangaroo-walk' : 'kangaroo-walk', a.walkAcc];
     if (a.mode === 'wait' || a.mode === 'away') return ['kangaroo-idle', this.s.time_ * F];
-    // im Schatten: steht, ab und zu zieht es einen Eukalyptuszweig herunter und kaut (2 s je 9 s)
-    const ph = (this.s.time_ + Math.abs(a.home.x) % 9) % 9;
-    return ph < 2 ? ['kangaroo-browse', ph * F] : ['kangaroo-idle', this.s.time_ * F];
+    // im Schatten: steht, ab und zu hebt es einen Eukalyptuszweig vom Boden auf und knabbert daran (5,2 s je 12 s,
+    // BROWSE_T in stil-tests/kangaroo.cjs)
+    const ph = (this.s.time_ + Math.abs(a.home.x) % 12) % 12;
+    return ph < 5.2 ? ['kangaroo-browse', Math.min(129, ph * F)] : ['kangaroo-idle', this.s.time_ * F];
   }
 }

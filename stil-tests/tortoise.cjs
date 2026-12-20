@@ -218,6 +218,17 @@ function call(p) {
     head: { x: -4 * e, y: -4 * e, rot: 18 * e }, open: e * (0.75 + 0.25 * Math.sin(TAU * p * 4)),
   });
 }
+// Alarmbereit (einmal, 24 Bilder, das letzte Bild bleibt stehen): hört auf, Hals lang und Kopf hoch, faucht kurz, Panzer
+// ein wenig nach hinten gekippt (bereit, sich zurückzuziehen)
+function alarm(p) {
+  const e = p < 0.25 ? Math.sin(Math.PI / 2 * p / 0.25) : 1;
+  const hiss = bump(p, 0.3, 0.62);
+  return pose({
+    bob: -0.8 * e, roll: 2.5 * e, ...still(),
+    head: { x: -5 * e, y: -6 * e + 0.6 * hiss, rot: 12 * e - 4 * hiss }, open: 0.7 * hiss,
+    eye: 'open',
+  });
+}
 // Freude beim Fang (einmal, 24 Bilder): Kopf wippt zweimal hoch, Füße tippeln, Augen zugekniffen
 function joy(p) {
   const nod = Math.abs(Math.sin(TAU * p * 2));
@@ -257,5 +268,5 @@ function idleBack(p) {
   return poseBack({ bob: -0.3 * (0.5 + 0.5 * br), roll: 0, ...still(), head: { x: 0.8 * br, y: -0.4 * br, rot: 5 * bump(p, 0.4, 0.7) } });
 }
 
-module.exports = { LOOK, RARE, setLook, SIZE, pose, walk, idle, hide, eat, call, joy, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, T,
+module.exports = { LOOK, RARE, setLook, SIZE, pose, walk, idle, hide, eat, call, alarm, joy, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, T,
   CELL: { CW: 130, CH: 72, FX: 70, FY: 62 } };

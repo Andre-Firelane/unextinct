@@ -159,6 +159,13 @@ const screechO = (p) => {
   return { lean: -12 * e, bob: -1 * e, headRot: -14 * e + 3 * e * sh, beakOpen: 34 * e, crest: 1.15 * e,
     wing: -40 * e - 10 * e * Math.abs(sh), fly: e > 0.3, tail: 14 * e };
 };
+// Wächter (24, Schleife, Alarmbereitschaft): Haube halb aufgestellt, Flügel leicht abgespreizt (plustert sich), beugt sich
+// vor und späht, krächzt zweimal leise (Schnabel kurz auf), Schwanz zuckt
+const guardO = (p) => {
+  const k = Math.max(bump(p, 0.1, 0.24), bump(p, 0.55, 0.69));
+  return { lean: -6, bob: -0.6 - 0.5 * k, headRot: -16 + 4 * Math.sin(TAU * p), beakOpen: 16 * k, crest: 0.7 + 0.2 * k,
+    wing: -12 - 4 * k, tail: 6 + 6 * k, blink: blink(p, 0.4) };
+};
 // Fliegen (12): kräftiger Flügelschlag, Körper schräg, Schwanz gespreizt nach hinten
 const flyO = (p) => {
   const w = Math.sin(TAU * p);
@@ -184,7 +191,7 @@ const ground = (fn) => (p) => ({ ...fn(p), perch: false });
 const TRAVEL = 2 * WALK_A * 2;          // Weg pro Schrittzyklus (zwei Schritte)
 
 module.exports = { VARIANTS, VARIANT, LOOK, RARE, setLook, pose, TRAVEL,
-  idle: C_(idleO), idleBack: B_(idleO), idleGround: C_(ground(idleO)), chatter: C_(chatterO), call: C_(chatterO), screech: C_(screechO),
+  idle: C_(idleO), idleBack: B_(idleO), idleGround: C_(ground(idleO)), chatter: C_(chatterO), call: C_(chatterO), screech: C_(screechO), guard: C_(guardO),
   fly: C_(flyO), flyBack: B_(flyO), walk: C_(walkO), walkBack: B_(walkO), joy: C_(joyO),
   stand: { perch, chatter, fly },
   icon: () => { VARIANT.id = 'C'; return pose({ headRot: -6, tail: -4, crest: 0.4 }); },

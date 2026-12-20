@@ -208,6 +208,13 @@ function startleO(p) {
   return { legs: { nf: [3 * h / 6, h], ff: [3 * h / 6, h], nb: [0, 0], fb: [0, 0] }, bob: h * 0.5, lean: 6 * bump(p, 0.05, 0.8), tail: 40,
     head: { rot: 10 * bump(p, 0.05, 0.9), ear: -20, eye: 'wide', mouth: 0.4 * bump(p, 0.1, 0.5) } };
 }
+// Alarmbereit (24, Schleife): bleibt stocksteif stehen, Kopf hoch zu dir, Ohren aufgestellt und zuckend, schnaubt zweimal
+// (Nasenlöcher weit), Augen offen statt schläfrig, Schwänzchen steif
+function alarmO(p) {
+  const snort = Math.max(bump(p, 0.08, 0.22), bump(p, 0.5, 0.64));
+  return { legs: STAND, bob: -0.4 - 0.6 * snort, hx: -1, hy: -1.5, lean: 3 + snort, tail: 18,
+    head: { rot: 7 + 2 * snort, ear: -22 + 10 * bump(p, 0.3, 0.38) + 10 * bump(p, 0.78, 0.86), flare: snort, eye: 'open' } };
+}
 // Rufen (24): Kopf hoch, Maul weit auf (tiefes Grunzen)
 function callO(p) {
   const e = p < 0.2 ? Math.sin(Math.PI / 2 * p / 0.2) : p < 0.7 ? 1 : Math.cos(Math.PI / 2 * (p - 0.7) / 0.3);
@@ -241,7 +248,7 @@ const W = (fn) => (p) => { VARIANT.id = 'C'; return water(fn(p)); };
 const TRAVEL = 4 * WALK_A * SIZE.v;
 const ANIM = {
   idle: F(idleO), idleBack: F(idleO, true), walk: F(walkO), walkBack: F(walkO, true), run: F(runO), runBack: F(runO, true),
-  graze: F(grazeO), sniff: F(sniffO), startle: F(startleO), call: F(callO), joy: F(joyO),
+  graze: F(grazeO), sniff: F(sniffO), startle: F(startleO), alarm: F(alarmO), call: F(callO), joy: F(joyO),
   float: W(floatO), swim: W(swimO), dive: W(diveO),
 };
 

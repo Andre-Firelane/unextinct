@@ -116,14 +116,16 @@ MAPS.outback = {
   dingos: 2,                               // Störenfriede: ein kleines Rudel (src/dingo.js)
   // Riesenkängurus warten im Schatten großer Eukalypten (spots.shade, src/kangaroo.js)
   // Landkrokodil lauert im Wasserloch (spots.water, src/quinkana.js); Fische aus dem Wasserloch sind sein Köder
-  // ZUM TESTEN immer nur 2 Arten gleichzeitig (Andre, 19. Dezember 2026): gerade Hornschildkröte + Krokodil
+  // ZUM TESTEN immer nur 2 Arten gleichzeitig (Andre, 19. Dezember 2026): gerade Känguru + Krokodil (Arm-Scan, plan.md 8d.5;
+  // vorher Hornschildkröte + Krokodil)
   animals: (spots) => [
-    // ...(spots.shade || []).slice(0, 2).map((p, i) => ({ sp: 'kangaroo', x: p.x, y: p.y, mirror: i % 2 === 1 })),
+    ...(spots.shade || []).slice(0, 2).map((p, i) => ({ sp: 'kangaroo', x: p.x, y: p.y, mirror: i % 2 === 1 })),
     ...(spots.water ? [{ sp: 'quinkana', x: spots.water.x, y: spots.water.y }] : []),
     // Riesenwaran lauert an Land (Lauerplatz sucht src/megalania.js); jagt die Dingos, wenn Ivy sie mit Futter heranlockt
     // ...(spots.water ? [{ sp: 'megalania', x: spots.water.x, y: spots.water.y }] : []),
     // Hornschildkröten pendeln zwischen Ufer und Busch (Weg sucht src/meiolania.js)
-    ...(spots.water ? [0, 1].map(() => ({ sp: 'meiolania', x: spots.water.x, y: spots.water.y })) : [])],
+    // ...(spots.water ? [0, 1].map(() => ({ sp: 'meiolania', x: spots.water.x, y: spots.water.y })) : [])
+  ],
 };
 
 MAPS.steppe = {

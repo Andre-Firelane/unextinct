@@ -22,6 +22,8 @@ Was für eine Art nicht passt (z. B. keine Jungen-Figur bei großen Tieren), kur
 - [ ] Karten in `src/maps.js` (Biom-Karten, Anzahl je Karte), Testkarte `?map=`
 - [ ] Ruf: `ANIMAL_SOUND`, `CALL_DETUNE` in `src/sound.js`
 - [ ] Funk in `src/text.js`: Vorstellung, `first<Art>`, `first<Art>More`, Hinweise zur Hürde (kurz, Handy)
+- [ ] Arm-Scan (Holo-Video beim ersten Treffen, plan.md 8d.5): `SPECS.<art>` in `stil-tests/arm-scan-animation.cjs` mit Kopf-Bildchen, Hintergrund (Seitenansicht mit der Art) und drei Filmen: Verhalten, Hürde (nur die dieser Art), Fang (Ivy kommt und nimmt mit Taste E den Ruf auf); Satzteile mit Beginn, `\n` für die zweite Zeile, Text und Figuren dürfen sich nicht überlagern. Vorschau `node arm-scan-animation.cjs <art>`
+- [ ] Arm-Scan im Spiel: Texte `scanFact_<art>`, `scanWhy_<art>` (Grund fürs Aussterben, kindgerecht), `scanSteps_<art>` in `src/text.js`; Art in `SPECIES` in `src/armScan.js` (Arten, von denen andere abhängen, zuerst), `TOLD`, wenn der Scan einen Funkspruch ersetzt; `npm run art` (baut `scan-<art>.json`); Test `?scan`
 - [ ] Bewegungen nicht in Zeitlupe (Tempo und Bildwechsel passen zusammen), Alarm-Ring, falls es warnt
 
 ## 4. Sammlung
