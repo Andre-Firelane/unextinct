@@ -9,7 +9,7 @@ const MAPS = ['tutorial', 'mauritius', 'volcano', 'grassland', 'forest', 'river'
 const PARAMS = [
   ['— Wohin', ''],
   ['map', 'einzelne Testkarte (alle Arten der Karte), z. B. grassland-2', MAPS],
-  ['scan', 'Arm-Scan bei neuen Arten auch zeigen, wenn er schon kam (Känguru und Landkrokodil, z. B. mit map=outback)'],
+  ['scan', 'Arm-Scan bei neuen Arten auch zeigen, wenn er schon kam (Australien, Inseln, Eiszeit; z. B. mit map=outback)'],
   ['room', 'Zuflucht in diesem Abschnitt', ['ledge', 'cave', 'workshop', 'valley', 'observe', 'aquarium', 'snow', 'predators', 'outback', 'aukhall', 'nursery']],
   ['ark', 'gleich auf die Arche (mit geretteten Tieren)', ['deck', 'hold']],
   ['jump', 'nur den Zeitsprung ansehen', ['out', 'home']],

@@ -10,7 +10,7 @@ const { f, ik, bone } = require('./rig.cjs');
 const K = require('./kangaroo.cjs');
 K.VARIANT.id = 'A';
 girl.SUMMER.look = girl.SUMMER_LOOKS[girl.SUMMER_PICK];     // Australien: Strohhut, helles Hemd, Halstuch
-const SHIRT = girl.SUMMER.look.shirt, SHIRT_D = girl.SUMMER.look.shirtD;
+const SHIRT = girl.SUMMER.look.shirt, SHIRT_D = girl.SUMMER.look.shirtD, SHIRT_ = SHIRT, SHIRT_D_ = SHIRT_D;
 
 const FONT = `font-family="'Bahnschrift','Segoe UI',sans-serif"`;
 const HOLO = { line: '#9FF3EE', fill: '#6FE0DA', deep: '#1E6E78', glow: '#C9FFFB' };
@@ -118,7 +118,20 @@ function background(dark = true, roo = true) {
   if (dark) s += `<rect width="${SW}" height="${SH}" fill="${C.ink}" opacity="0.58"/>`;
   return s;
 }
-function arm() {
+// shirt/shirtD: Ärmel (Australien helles Hemd, sonst Ivys türkiser Ärmel, Eiszeit Jacke)
+// W: Winterkleidung (girl.WINTER_LOOKS): langer Mantelärmel bis zum Handgelenk mit Fellsaum, Fäustling statt Hand
+function arm(SHIRT = SHIRT_, SHIRT_D = SHIRT_D_, W = null) {
+  let s = '';
+  if (W) {
+    s += poly([[740, 556], [880, 548], [930, 570], [944, 640], [905, 670], [780, 666]], W.mitt);
+    s += poly([[780, 642], [944, 626], [944, 640], [905, 670], [780, 666]], W.scarfD, 'opacity="0.7"');
+    s += poly([[770, 618], [850, 606], [874, 626], [862, 650], [790, 654]], W.mitt) + poly([[790, 642], [862, 638], [862, 650], [790, 654]], W.scarfD, 'opacity="0.7"');
+    s += poly([[-20, 600], [770, 550], [800, 662], [-20, 760]], W.coat) + poly([[-20, 712], [796, 642], [800, 662], [-20, 760]], W.coatD);
+    s += poly([[742, 550], [784, 546], [814, 664], [772, 668]], W.trim);                                   // Fellsaum
+  } else s += armBare(SHIRT, SHIRT_D);
+  return s + device();
+}
+function armBare(SHIRT, SHIRT_D) {
   let s = '';
   s += poly([[-20, 640], [760, 560], [790, 650], [-20, 760]], C.skin) + poly([[-20, 715], [785, 628], [790, 650], [-20, 760]], C.skinD);
   s += poly([[-20, 600], [160, 586], [180, 735], [-20, 760]], SHIRT) + poly([[-20, 712], [175, 690], [180, 735], [-20, 760]], SHIRT_D);
@@ -127,6 +140,10 @@ function arm() {
   s += poly([[790, 640], [940, 625], [940, 640], [905, 668], [790, 664]], C.skinD);
   s += [0, 1, 2, 3].map((i) => poly([[880 + i * 4, 560 + i * 20], [935, 572 + i * 18], [938, 588 + i * 18], [884, 578 + i * 20]], C.skinD, 'opacity="0.55"')).join('');
   s += poly([[770, 620], [850, 610], [872, 628], [860, 648], [790, 652]], C.skin) + poly([[790, 642], [860, 636], [860, 648], [790, 652]], C.skinD);
+  return s;
+}
+function device() {
+  let s = '';
   s += poly([[520, 584], [700, 566], [714, 664], [532, 690]], C.ink) + poly([[524, 600], [700, 582], [702, 594], [526, 612]], '#3E4E5A');
   s += poly([[548, 560], [684, 546], [696, 612], [558, 628]], C.cream) + poly([[556, 610], [694, 596], [696, 612], [558, 628]], C.creamD);
   s += poly([[548, 560], [568, 558], [576, 624], [558, 628]], C.coral) + poly([[668, 548], [684, 546], [696, 612], [680, 614]], C.coral);

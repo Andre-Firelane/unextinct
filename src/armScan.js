@@ -13,10 +13,13 @@ import { holdRadio } from './ui/radio.js';
 
 // Arten mit fertigem Scan, in dieser Reihenfolge: zuerst die Art, von der eine andere abhängt (Krokodil vor Känguru;
 // Andre: zwei neue Arten auf einer Lichtung kommen nacheinander in derselben Szene, eine beliebige Taste geht zur nächsten)
-const SPECIES = ['quinkana', 'kangaroo'];
-// Funkspruch zur Art, den der Scan ersetzt (erklärt dasselbe). Beim Krokodil bleibt die Vorstellung im Funk: sie sagt
-// zusätzlich, dass Fische von der Angel kommen.
-const TOLD = { kangaroo: 'roo' };
+// Inseln: Dodos fressen jedes Futter (zuerst), das Flusspferd scheucht die Ralle auf, der Papagei plappert fremde Rufe (zuletzt)
+const SPECIES = ['quinkana', 'megalania', 'meiolania', 'kangaroo', 'dodo', 'hippo', 'rail', 'tortoise', 'skink', 'flyingfox', 'lemur', 'parrot',
+  'mammoth', 'rhino', 'deer', 'smilodon', 'auk', 'duck', 'pika', 'teratorn'];
+// Funkspruch zur Art, den der Scan ersetzt (erklärt dasselbe; Andre, 20. Dezember 2026: auch beim Krokodil)
+// Nicht beim Papagei: seine Vorstellung hängt davon ab, ob Ivy schon einen fremden Ruf hat.
+const TOLD = { kangaroo: 'roo', quinkana: 'croc', megalania: 'mon', meiolania: 'horn', hippo: 'hippo', lemur: 'lemur', flyingfox: 'bats', rail: 'railFled',
+  mammoth: 'mammoth', rhino: 'rhino', deer: 'deer', smilodon: 'smilodon', auk: 'auk', duck: 'duck', pika: 'pika', teratorn: 'teratorn' };
 const FORCE = new URLSearchParams(location.search).has('scan');
 const N = 12, REST = [-12.8, -42], AIM = [16, -50];   // wie girl.cjs (SCAN, scanHand)
 const HOLO = { line: 0x9FF3EE, fill: 0x6FE0DA, deep: 0x1E6E78, glow: 0xC9FFFB };
@@ -34,7 +37,8 @@ export class ArmScan {
     this.g = scene.add.graphics().setVisible(false);
     // welche Arten brauchen noch ihren Scan? (alle, die auf der Lichtung leben, nacheinander)
     const here = new Set(scene.animals.map((a) => a.sp));
-    const list = SPECIES.filter((sp) => here.has(sp) && (FORCE || !toldEver(`scan-${sp}`)));
+    // nicht auf der Übungsinsel (Andre, 20. Dezember 2026: die wird später ganz von Hand gemacht)
+    const list = scene.mapId === 'tutorial' ? [] : SPECIES.filter((sp) => here.has(sp) && (FORCE || !toldEver(`scan-${sp}`)));
     this.want = list.length ? list : null;
     this.datas = {};
     if (this.want) holdRadio(true);         // kein Funk vor dem Scan (Andre: der Scan kommt zuerst)
