@@ -4,7 +4,7 @@
 //   halbwüchsig (Mini-Eltern im Jugendkleid, Bewegungen der Eltern-Figur): teenIdle, teenWalk, teenJoy, teenEat, teenIdleBack, teenWalkBack
 // Alk und Ente werden im Spiel nur von vorn gezeichnet: ihre halbwüchsigen „von hinten“ sind die gespiegelten Vorderbilder.
 // Seltene Eltern vererben ihre Farben: dieselben Ids wie bei den Eltern (RARE), Küken um 60 % der Farbänderung verschoben,
-// Jugendkleid aus den Elternfarben gemischt. module.exports = { aukbaby, duckbaby, railbaby, parrotbaby } (für build-art).
+// Jugendkleid aus den Elternfarben gemischt. module.exports = { aukbaby, duckbaby, railbaby, parrotbaby, parakeetbaby } (für build-art).
 const { C } = require('./chars.cjs');
 const { TAU, f, bump, footCycle, STILL } = require('./rig.cjs');
 
@@ -42,6 +42,14 @@ const SPECIES = {
     teen: { s: 0.72, mal: { headR: 1.25, eye: 1.3, tail: 0.55, crest: 0.5 }, set: {}, k: 0.5,
       juv: { body: '#AEB8C1', bodyD: '#8E99A3', bodyL: '#C9D1D8', belly: '#C9D1D8', wing: '#8E99A3', wingD: '#7A858F', head: '#AEB8C1', headL: '#C9D1D8', crestC: '#8E99A3', beak: '#E58A78', beakD: '#C46A5A', face: '#E6EAED' },
       anim: { idle: 'idleGround', walk: 'walk', joy: 'joy', eat: 'chatter', idleBack: 'idleBack', walkBack: 'walkBack' }, back: true } },
+  // Paradiessittich (Andre, 22. Dezember 2026: auch mit Jungen): kleines rundes weißes Ei wie beim Papagei (Höhlenbrüter im
+  // Termitenhügel), Küken mit hellgrauem Flaum und Hakenschnabel, halbwüchsig blasser (Jungvögel sind matter), noch kurzer Schwanz
+  parakeet: { mod: './parakeet.cjs', egg: { w: 5.5, h: 7, base: '#F7F4EC', dark: '#C9C2B2', round: true },
+    chick: { rx: 7.5, ry: 7, hr: 6.2, legLen: 2, down: '#C4C8C2', downD: '#9EA49E', downL: '#DCE0DA', belly: '#DCE0DA', head: '#C4C8C2', bill: 'parrot', beak: '#C8C2B6', beakD: '#9E988C', leg: '#8C8580', legD: '#726C68', eye: 2, tuft: '#DCE0DA' },
+    inherit: { down: 'back', downD: 'wing', downL: 'backL', belly: 'face', head: 'back', tuft: 'faceL', beak: 'beak', beakD: 'beakD' },
+    teen: { s: 0.75, mal: { R: 1.22, eye: 1.25, tailL_: 0.55 }, set: {}, k: 0.45,
+      juv: { face: '#8CBCB2', faceL: '#A8CEC6', cap: '#6A5E52', front: '#C88A70', patch: '#B89A80', belly: '#C8A08A', back: '#9A8064', backL: '#B09878', wing: '#8A7258', wingD: '#6E5A44', rump: '#8AA8B8', tail: '#7A8E94', tailL: '#9AAEB4' },
+      anim: { idle: 'idle', walk: 'walk', joy: 'joy', eat: 'eat' }, back: false } },
 };
 
 // weicher Flaumrand als gemeinsame Form (DEFS): Kreise rund um eine Ellipse um (0,0)
@@ -211,4 +219,4 @@ function eggSvg({ w = 9, h = 12, base, dark, spots = 0, scribble = false, round 
   return `<ellipse cx="0" cy="0" rx="${f(rw + 2)}" ry="2.6" fill="${C.ink}" opacity="0.18"/><g transform="rotate(${f(a)} 0 0)">${s}</g>`;
 }
 
-module.exports = { aukbaby: make('auk'), duckbaby: make('duck'), railbaby: make('rail'), parrotbaby: make('parrot'), SPECIES, eggSvg };
+module.exports = { aukbaby: make('auk'), duckbaby: make('duck'), railbaby: make('rail'), parrotbaby: make('parrot'), parakeetbaby: make('parakeet'), SPECIES, eggSvg };

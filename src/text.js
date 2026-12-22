@@ -345,6 +345,11 @@ const T = {
     en: ['Too heavy for our lift!', 'Big animals ride up alone on their own platform.'],
     de: ['Zu schwer für unseren Aufzug!', 'Große Tiere fahren einzeln auf einer eigenen Plattform hoch.'],
   },
+  // Einigeln (Ameisenigel-Bonus): einmal erklärt, beim ersten Mal
+  curlFirst: {
+    en: ['@Phew, curled up!', 'Your echidna\'s trick: that scare does not count.'],
+    de: ['@Puh, eingeigelt!', 'Der Trick deines Ameisenigels: Das Aufschrecken zählt nicht.'],
+  },
   youngTrail: {
     en: ['Her little one is coming along!', 'It follows its mother all the way home.'],
     de: ['Ihr Junges kommt mit!', 'Es läuft hinter seiner Mutter mit nach Hause.'],
@@ -617,6 +622,111 @@ const T = {
     en: ['@A giant monitor! It follows me!', 'Its call is recorded. The next one hunts dingos too.'],
     de: ['@Ein Riesenwaran! Er kommt mit!', 'Sein Ruf ist gespeichert. Der nächste jagt auch Dingos.'],
   },
+  thyIntro: {
+    en: ['@A thylacine! It peeks out from the rocks.', 'It is shy. Walk on calmly, it will follow you.'],
+    de: ['@Ein Beutelwolf! Er schaut aus den Felsen.', 'Er ist scheu. Geh ruhig weiter, er folgt dir.'],
+  },
+  thyFollow: {
+    en: ['@It follows me, always at a distance.', 'Keep walking. The longer it follows, the more it trusts you.'],
+    de: ['@Er folgt mir, immer mit Abstand.', 'Lauf weiter. Je länger er folgt, desto mehr vertraut er dir.'],
+  },
+  thyGape: {
+    en: ['@It opens its jaws wide! A warning.', 'Stand still. Do not walk towards it.'],
+    de: ['@Er reißt das Maul auf! Eine Warnung.', 'Bleib stehen. Lauf nicht auf ihn zu.'],
+  },
+  thyFled: {
+    en: ['@Too close! It ran back to its hiding place.'],
+    de: ['@Zu nah! Er rennt zurück in sein Versteck.'],
+  },
+  thyLie: {
+    en: ['@It lies down where it is.', 'When I stop, it waits there for a while.'],
+    de: ['@Er legt sich hin, wo er ist.', 'Bleib ich stehen, wartet er dort eine Weile.'],
+  },
+  thyBored: {
+    en: ['@Too boring for it. It trots back.'],
+    de: ['@Zu langweilig. Er trottet zurück.'],
+  },
+  thyNoise: {
+    en: ['@Too loud! It flinches back.', 'Noise costs its trust.'],
+    de: ['@Zu laut! Er zuckt zurück.', 'Krach kostet sein Vertrauen.'],
+  },
+  thyLoud: {
+    en: ['@It stays back. My line is too loud.', 'Bring it first, or with quiet animals.'],
+    de: ['@Er bleibt zurück. Meine Schlange ist zu laut.', 'Hol ihn zuerst oder nur mit leisen Tieren.'],
+  },
+  thyFoe: {
+    en: ['@It hides! It is afraid of dingos and crocodiles.', 'Lead it around them.'],
+    de: ['@Er versteckt sich! Er hat Angst vor Dingos und Krokodilen.', 'Führ ihn um sie herum.'],
+  },
+  thySniff: {
+    en: ['@It comes to me and sniffs my hand!', 'Now it trusts you.'],
+    de: ['@Er kommt und schnuppert an meiner Hand!', 'Jetzt vertraut er dir.'],
+  },
+  famIntro: {
+    en: ['@This one comes right to me!', 'Your thylacine taught it trust. Walk on calmly, it follows.'],
+    de: ['@Das hier kommt gleich zu mir!', 'Dein Beutelwolf hat es Vertrauen gelehrt. Geh ruhig weiter, es folgt dir.'],
+  },
+  famGape: {
+    en: ['@Too close, it warns me.', 'Stand still for a moment.'],
+    de: ['@Zu nah, es warnt mich.', 'Bleib kurz stehen.'],
+  },
+  famSniff: {
+    en: ['@It sniffs my hand!', 'Now it trusts you.'],
+    de: ['@Es schnuppert an meiner Hand!', 'Jetzt vertraut es dir.'],
+  },
+  // Donnervogel (src/thunderbird.js, plan.md 6f „Der Ruf der Beute“)
+  tbIntro: {
+    en: ['A thunderbird! It hunts frogs at the shore.', 'Play it the call of its prey!'],
+    de: ['Ein Donnervogel! Er jagt am Ufer nach Fröschen.', 'Spiel ihm den Ruf einer Beute vor!'],
+  },
+  tbNoCall: {
+    en: ['@I need the call of a small animal first.', 'A parakeet or an echidna.'],
+    de: ['@Ich brauche erst den Ruf eines kleinen Tiers.', 'Einen Sittich oder einen Ameisenigel.'],
+  },
+  tbLured: {
+    en: ['@It is coming to the call!'],
+    de: ['@Er kommt zum Ruf!'],
+  },
+  tbStomp: {
+    en: ['@It stomps so loudly!', 'It scares everything on its way.'],
+    de: ['@Er stampft so laut!', 'Er erschreckt alles auf seinem Weg.'],
+  },
+  tbSearch: {
+    en: ['@It is searching for the prey.', 'Now I can record its call.'],
+    de: ['@Er sucht nach der Beute.', 'Jetzt kann ich seinen Ruf aufnehmen.'],
+  },
+  tbPrey: {
+    en: ['@It hunts the real one instead!'],
+    de: ['@Er jagt lieber den echten!'],
+  },
+  tbSelf: {
+    en: ['@The parakeets called. It walks over quietly.'],
+    de: ['@Die Sittiche haben gerufen. Er geht leise hin.'],
+  },
+  tbAlarm: {
+    en: ['@It booms! I stand still.'],
+    de: ['@Er dröhnt! Ich halte still.'],
+  },
+  tbRun: {
+    en: ['@It ran off.', 'Later it comes back to the shore.'],
+    de: ['@Weg ist er.', 'Später kommt er ans Ufer zurück.'],
+  },
+  firstThunderbird: {
+    en: ['@A thunderbird! It follows me!', 'The prey call did it.'],
+    de: ['@Ein Donnervogel! Er kommt mit!', 'Der Ruf der Beute hat geklappt.'],
+  },
+  firstThunderbirdMore: {
+    en: ['@A thunderbird! It follows me!', 'Its call is recorded. The next one needs a prey call too.'],
+    de: ['@Ein Donnervogel! Er kommt mit!', 'Sein Ruf ist gespeichert. Der nächste braucht auch einen Beuteruf.'],
+  },
+  firstThylacine: {
+    en: ['@A thylacine! It follows me!', 'It was the last big hunter with a pouch.'],
+    de: ['@Ein Beutelwolf! Er kommt mit!', 'Er war das letzte große Raubtier mit Beutel.'],
+  },
+  firstThylacineMore: {
+    en: ['@A thylacine! It follows me!', 'Its call is recorded. The next one is shy too.'],
+    de: ['@Ein Beutelwolf! Er kommt mit!', 'Sein Ruf ist gespeichert. Der nächste ist auch scheu.'],
+  },
   hornIntro: {
     en: ['A horned turtle! It walks back and forth between water and bush.', 'It looks where it walks. Wait until it turns its back to me.'],
     de: ['Eine Hornschildkröte! Sie pendelt zwischen Wasser und Busch.', 'Sie schaut, wohin sie läuft. Warte, bis sie dir den Rücken zudreht.'],
@@ -652,6 +762,87 @@ const T = {
   firstMeiolaniaMore: {
     en: ['@A horned turtle! It follows me!', 'Its call is recorded. The next one only needs to stay calm.'],
     de: ['@Eine Hornschildkröte! Sie kommt mit!', 'Ihr Ruf ist gespeichert. Die nächste muss nur ruhig bleiben.'],
+  },
+  echIntro: {
+    en: ['A giant echidna cools off in the waterhole. Only its snout sticks out.', 'It loves termites. Open a termite mound!'],
+    de: ['Im Wasserloch kühlt sich ein Ameisenigel. Nur die Schnauze schaut heraus.', 'Er liebt Termiten. Mach einen Termitenhügel auf!'],
+  },
+  echFar: {
+    en: ['@A small hole, but far from the water.', 'It will not come that far for a little smell.'],
+    de: ['@Ein kleines Loch, aber weit weg vom Wasser.', 'So weit kommt er für das bisschen Duft nicht.'],
+  },
+  echBig: {
+    en: ['@The mound is wide open! Termites everywhere.', 'The echidna smells that all the way into the water.'],
+    de: ['@Der Hügel ist weit offen! Überall Termiten.', 'Das riecht der Ameisenigel bis ins Wasser.'],
+  },
+  echLick: {
+    en: ['@It licks up termites!', 'Now I can record its call.'],
+    de: ['@Er schleckt Termiten!', 'Jetzt kann ich seinen Ruf aufnehmen.'],
+  },
+  echLickBig: {
+    en: ['@It licks up termites, totally absorbed!', 'It does not even notice my steps.'],
+    de: ['@Er schleckt Termiten, ganz vertieft!', 'Meine Schritte bemerkt er gar nicht.'],
+  },
+  echSmall: {
+    en: ['@That was quick. A small hole has few termites.', 'A big animal could break a mound wide open.'],
+    de: ['@Das ging schnell. Ein kleines Loch hat wenig Termiten.', 'Ein großes Tier könnte einen Hügel weit aufbrechen.'],
+  },
+  echHide: {
+    en: ['@It dug itself in! Only spines are left.', 'I wait until it comes out again.'],
+    de: ['@Er hat sich eingegraben! Nur Stacheln sind noch da.', 'Ich warte, bis er wieder herauskommt.'],
+  },
+  echDingo: {
+    en: ['@Dingos! The echidna digs itself in.', 'It waits until they are gone.'],
+    de: ['@Dingos! Der Ameisenigel gräbt sich ein.', 'Er wartet, bis sie weg sind.'],
+  },
+  echFlee: {
+    en: ['@Too close! It waddled back into the water.'],
+    de: ['@Zu nah! Er ist zurück ins Wasser gewatschelt.'],
+  },
+  firstEchidna: {
+    en: ['@A giant echidna! It follows me!', 'It used its snout like a snorkel.'],
+    de: ['@Ein Ameisenigel! Er kommt mit!', 'Seine Schnauze war sein Schnorchel.'],
+  },
+  firstEchidnaMore: {
+    en: ['@A giant echidna! It follows me!', 'Its call is recorded. The next one just needs termites.'],
+    de: ['@Ein Ameisenigel! Er kommt mit!', 'Sein Ruf ist gespeichert. Der nächste braucht nur Termiten.'],
+  },
+  // Paradiessittich (src/parakeet.js, plan.md 6f „Die Samenspur“)
+  pkIntro: {
+    en: ['Paradise parakeets live on that termite mound.', 'They love grass seeds. Lay a trail of food!'],
+    de: ['Auf dem Termitenhügel wohnen Paradiessittiche.', 'Sie lieben Grassamen. Leg eine Futterspur!'],
+  },
+  pkSeed: {
+    en: ['@They found the seeds!', 'They hop from seed to seed.'],
+    de: ['@Sie haben die Körner gefunden!', 'Sie hüpfen von Korn zu Korn.'],
+  },
+  pkWait: {
+    en: ['@They wait until I step back from the seeds.'],
+    de: ['@Sie warten, bis ich von den Körnern weggehe.'],
+  },
+  pkNear: {
+    en: ['@Too close to their mound, they stay watchful.', 'The trail must lead further away.'],
+    de: ['@So nah am Hügel bleiben sie wachsam.', 'Die Spur muss weiter weg führen.'],
+  },
+  pkFeast: {
+    en: ['@End of the trail! They eat in peace.', 'Now I can record their call.'],
+    de: ['@Ende der Spur! Sie fressen in Ruhe.', 'Jetzt kann ich ihren Ruf aufnehmen.'],
+  },
+  pkFreeze: {
+    en: ['@They froze! I stand still.'],
+    de: ['@Sie sind erstarrt! Ich halte still.'],
+  },
+  pkFlee: {
+    en: ['@Whistling, they flew back to their mound.', 'Their whistle warns small animals too.'],
+    de: ['@Pfeifend sind sie auf ihren Hügel geflogen.', 'Ihr Pfiff warnt auch kleine Tiere.'],
+  },
+  firstParakeet: {
+    en: ['@A paradise parakeet! It follows me!', 'The seed trail did it.'],
+    de: ['@Ein Paradiessittich! Er kommt mit!', 'Die Körnerspur hat geklappt.'],
+  },
+  firstParakeetMore: {
+    en: ['@A paradise parakeet! It follows me!', 'Its call is recorded. One more from the flock!'],
+    de: ['@Ein Paradiessittich! Er kommt mit!', 'Sein Ruf ist gespeichert. Noch einer aus dem Schwarm!'],
   },
   rooIntro: {
     en: ['A giant kangaroo! It is thirsty.', 'But it never goes to the waterhole, too many animals there.'],
@@ -804,6 +995,10 @@ const T = {
   name_kangaroo: { en: 'Giant kangaroo', de: 'Riesenkänguru' },
   name_quinkana: { en: 'Land crocodile', de: 'Landkrokodil' },
   name_megalania: { en: 'Giant monitor', de: 'Riesenwaran' },
+  name_thylacine: { en: 'Thylacine', de: 'Beutelwolf' },
+  name_echidna: { en: 'Giant echidna', de: 'Ameisenigel' },
+  name_parakeet: { en: 'Paradise parakeet', de: 'Paradiessittich' },
+  name_thunderbird: { en: 'Thunderbird', de: 'Donnervogel' },
   // Arm-Scan bei neuen Arten (plan.md 8d.5, src/armScan.js): Fakt, Grund fürs Aussterben (kurz, kindgerecht), je Film ein Satz
   // (Film 3 in Teilen, die nacheinander erscheinen; Beginn je Teil in tools/build-scan.cjs)
   scanExtinct: { en: 'Extinct:', de: 'Ausgestorben:' },
@@ -833,6 +1028,30 @@ const T = {
   scanSteps_meiolania: {
     en: [['It walks between water and bush.'], ['If it walks towards you, it sees you.'], ['Stand still while it looks at you.', ' Then follow it.', '\nRecord its call.']],
     de: [['Sie pendelt zwischen Wasser und Busch.'], ['Läuft sie auf dich zu, sieht sie dich.'], ['Steh still, wenn sie dich ansieht.', ' Dann geh hinterher.', '\nNimm ihren Ruf auf.']],
+  },
+  scanFact_thylacine: { en: 'A predator with a pouch and stripes.', de: 'Ein Raubtier mit Beutel und Streifen.' },
+  scanWhy_thylacine: { en: 'People hunted it. The last one died in 1936.', de: 'Menschen jagten ihn. Der letzte starb 1936.' },
+  scanSteps_thylacine: {
+    en: [['It rests hidden between rocks.'], ['Walk towards it and it threatens you.'], ['Walk on calmly, it follows you.', ' Stop and it lies down.', '\nWhen it comes to your hand,', ' record its call.']],
+    de: [['Er ruht versteckt zwischen Felsen.'], ['Läufst du auf ihn zu, droht er.'], ['Geh ruhig weiter, er folgt dir.', ' Bleibst du stehen, legt er sich.', '\nKommt er an deine Hand,', ' nimm seinen Ruf auf.']],
+  },
+  scanFact_echidna: { en: 'A spiny anteater with a long tongue, as big as a dog.', de: 'Ein Igel mit langer Zunge, so groß wie ein Hund.' },
+  scanWhy_echidna: { en: 'It got hotter and drier.', de: 'Es wurde heißer und trockener.' },
+  scanSteps_echidna: {
+    en: [['It cools off in the water.', ' Then it licks termites.'], ['Get too close and it digs in.'], ['Dig a hole in a termite mound.', ' Walk away.', '\nWhile it licks, record its call.']],
+    de: [['Er kühlt sich im Wasser ab.', ' Dann leckt er Termiten.'], ['Kommst du zu nah, gräbt er sich ein.'], ['Grab ein Loch in einen Termitenhügel.', ' Geh weg.', '\nLeckt er, nimm seinen Ruf auf.']],
+  },
+  scanFact_parakeet: { en: 'A colorful parakeet that nested in termite mounds.', de: 'Ein bunter Sittich, der in Termitenhügeln brütete.' },
+  scanWhy_parakeet: { en: 'Droughts dried up its grass.', de: 'Dürren ließen sein Gras vertrocknen.' },
+  scanSteps_parakeet: {
+    en: [['A flock lives on a termite mound.', ' They peck grass seeds.'], ['Come close and they freeze.', ' Then they fly away.'], ['Lay a seed trail away from the mound.', ' Walk away.', '\nWhen they eat at the end, record their call.']],
+    de: [['Ein Schwarm wohnt auf einem Termitenhügel.', ' Sie picken Grassamen.'], ['Kommst du nah, erstarren sie.', ' Dann fliegen sie weg.'], ['Streu eine Körnerspur weg vom Hügel.', ' Geh weg.', '\nFressen sie am Ende, nimm ihren Ruf auf.']],
+  },
+  scanFact_thunderbird: { en: 'A giant running bird with a mighty beak.', de: 'Ein riesiger Laufvogel mit gewaltigem Schnabel.' },
+  scanWhy_thunderbird: { en: 'It vanished when the first people came.', de: 'Er verschwand, als die ersten Menschen kamen.' },
+  scanSteps_thunderbird: {
+    en: [['It hunts frogs by the water.', ' Small animals stay away.'], ['Come close and it booms.', ' Then it runs away.'], ['Play it the call of its prey.', ' It comes stomping.', '\nWhen it searches, record its call.']],
+    de: [['Er jagt am Wasser nach Fröschen.', ' Kleine Tiere bleiben weg.'], ['Kommst du nah, dröhnt er.', ' Dann rennt er weg.'], ['Spiel ihm den Ruf einer Beute vor.', ' Er stampft herbei.', '\nSucht er, nimm seinen Ruf auf.']],
   },
   // Inseln (Etappe 2)
   scanFact_dodo: { en: 'A big bird that could not fly.', de: 'Ein großer Vogel, der nicht fliegen konnte.' },
@@ -977,6 +1196,10 @@ const T = {
   fact_kangaroo: { en: 'Procoptodon, the giant short-faced kangaroo, stood over two metres tall. It did not hop on grass like kangaroos today but pulled down branches and ate leaves.', de: 'Procoptodon, das Riesen-Kurzgesichtskänguru, war über zwei Meter groß. Es fraß kein Gras wie heutige Kängurus, sondern zog Äste herunter und fraß Laub.' },
   fact_quinkana: { en: 'Quinkana was a crocodile that hunted on land. It had long, upright legs and teeth like knife blades, and ran down its prey instead of waiting in the water.', de: 'Quinkana war ein Krokodil, das an Land jagte. Es hatte lange, aufrechte Beine und Zähne wie Messerklingen und lief seiner Beute hinterher, statt im Wasser zu lauern.' },
   fact_megalania: { en: 'Megalania was a giant monitor lizard, the biggest lizard that ever lived. It was longer than a car and hunted big animals in the bush of Australia.', de: 'Megalania war ein Riesenwaran, die größte Echse, die je gelebt hat. Er war länger als ein Auto und jagte große Tiere im Busch Australiens.' },
+  fact_thylacine: { en: 'The thylacine looked like a striped dog, but it had a pouch like a kangaroo. It could open its jaws very wide. The last one died in 1936.', de: 'Der Beutelwolf sah aus wie ein gestreifter Hund, hatte aber einen Beutel wie ein Känguru. Er konnte sein Maul sehr weit aufreißen. Der letzte starb 1936.' },
+  fact_echidna: { en: 'The giant echidna was a spiny anteater as big as a dog. It cooled off in the water with its snout as a snorkel and licked up termites with its long, sticky tongue.', de: 'Der Riesenschnabeligel war ein Ameisenigel so groß wie ein Hund. Er kühlte sich im Wasser ab, die Schnauze als Schnorchel, und schleckte Termiten mit seiner langen, klebrigen Zunge.' },
+  fact_thunderbird: { en: 'Genyornis was a giant flightless bird, taller than a person, with a huge beak. It laid big eggs and vanished about 45,000 years ago, soon after the first people came to Australia.', de: 'Genyornis war ein riesiger Laufvogel, größer als ein Mensch, mit gewaltigem Schnabel. Er legte große Eier und verschwand vor etwa 45 000 Jahren, kurz nachdem die ersten Menschen nach Australien kamen.' },
+  fact_parakeet: { en: 'The paradise parakeet pecked grass seeds on the ground and dug its nest into a termite mound. When droughts dried up the grass, it vanished around 1927.', de: 'Der Paradiessittich pickte Grassamen am Boden und grub sein Nest in einen Termitenhügel. Als Dürren das Gras vertrocknen ließen, verschwand er um 1927.' },
   fact_meiolania: { en: 'Meiolania was a turtle with horns like a cow and a club tail with spikes. It could not pull its head into its shell, so it stood its ground instead.', de: 'Meiolania war eine Schildkröte mit Hörnern wie ein Rind und einem Keulenschwanz mit Stacheln. Den Kopf konnte sie nicht einziehen, darum stellte sie sich lieber.' },
   fact_teratorn: { en: 'Teratornis was a giant vulture of the Ice Age in America, with over three metres of wingspan. It soared for hours without flapping.', de: 'Teratornis war ein Riesengeier der Eiszeit in Amerika, mit über drei Metern Spannweite. Er segelte stundenlang, ohne mit den Flügeln zu schlagen.' },
   fact_duck: { en: 'A sea duck of the North American coast with a strange soft bill. The last one was shot in 1878.', de: 'Eine Meerente der Küste Nordamerikas mit seltsam weichem Schnabel. Die letzte wurde 1878 geschossen.' },
@@ -1032,6 +1255,7 @@ const T = {
   actPlay: { en: 'Play call', de: 'Ruf abspielen' },
   actPlayFor: { en: 'Play a call', de: 'Ruf vorspielen' },
   actNeedCall: { en: 'First record another animal', de: 'Erst anderes Tier aufnehmen' },
+  actNeedPrey: { en: 'First record a small animal', de: 'Erst kleines Tier aufnehmen' },
   actFood: { en: 'Put down fruit', de: 'Futter hinlegen' },
   actBait: { en: 'Put down fish', de: 'Fisch hinlegen' },
   actQuiet: { en: 'Step softly', de: 'Leise auftreten' },
@@ -1132,6 +1356,7 @@ const T = {
   spark_amberBig: { en: 'big amber', de: 'großer Bernstein' },
   spark_amberInsect: { en: 'amber with insect!', de: 'Bernstein mit Insekt!' },
   actDig: { en: 'Dig', de: 'Graben' },
+  actDigMound: { en: 'Dig into mound', de: 'Hügel aufgraben' },
   actDigFar: { en: 'Too far from water', de: 'Zu weit vom Wasser' },
   seepIntro: { en: ['The ground near the waterhole is damp.', 'Dig a hole with the trowel, water will seep in.'], de: ['Der Boden am Wasserloch ist feucht.', 'Grab mit der Handschaufel ein Loch, dann sickert Wasser hinein.'] },
   seepWater: { en: ['Water! Thirsty animals can smell that.'], de: ['Wasser! Das riechen durstige Tiere.'] },
@@ -1465,6 +1690,7 @@ const T = {
   pen_billabong: { en: 'Billabong', de: 'Billabong' },
   pen_monitors: { en: 'Monitor rocks', de: 'Waranfelsen' },
   pen_termites: { en: 'Termite meadow', de: 'Termitenwiese' },
+  pen_ferns: { en: 'Fern gully', de: 'Farnschlucht' },
   pen_auks: { en: 'Ice pen', de: 'Eisgehege' },
   pen_giants: { en: 'Elephant bird meadow', de: 'Elefantenvogel-Wiese' },
   pen_forest: { en: 'Forest', de: 'Wald' },
@@ -1528,6 +1754,18 @@ const T = {
   ins_megalania_pet: { en: 'Giant monitors like a slow hand along their scaly neck.', de: 'Riesenwarane mögen eine langsame Hand an ihrem schuppigen Hals.' },
   ins_megalania_feed: { en: 'Giant monitors love meat and lie still for a long time after eating.', de: 'Riesenwarane lieben Fleisch und liegen nach dem Fressen lange still.' },
   ins_megalania_play: { en: 'Giant monitors like to chase a dragged toy, like a hunt.', de: 'Riesenwarane jagen gern einem gezogenen Spielzeug hinterher, wie bei einer Jagd.' },
+  ins_thylacine_pet: { en: 'Thylacines like a scratch behind their round ears, but only when they come to you.', de: 'Beutelwölfe mögen ein Kraulen hinter den runden Ohren, aber nur, wenn sie selbst kommen.' },
+  ins_thylacine_feed: { en: 'Thylacines love meat and eat at dusk.', de: 'Beutelwölfe lieben Fleisch und fressen in der Dämmerung.' },
+  ins_thylacine_play: { en: 'Thylacines like to sneak after a dragged toy.', de: 'Beutelwölfe schleichen gern einem gezogenen Spielzeug hinterher.' },
+  ins_echidna_pet: { en: 'Echidnas like a gentle scratch on the snout, not on the spines.', de: 'Ameisenigel mögen ein sanftes Kraulen an der Schnauze, nicht an den Stacheln.' },
+  ins_echidna_feed: { en: 'Echidnas love termites and lick them up with their long tongue.', de: 'Ameisenigel lieben Termiten und schlecken sie mit der langen Zunge auf.' },
+  ins_echidna_play: { en: 'Echidnas like to snuffle after a rolling ball.', de: 'Ameisenigel schnüffeln gern einem rollenden Ball hinterher.' },
+  ins_thunderbird_pet: { en: 'Thunderbirds like being scratched on the neck, low down near the body.', de: 'Donnervögel mögen Kraulen am Hals, ganz unten am Körper.' },
+  ins_thunderbird_feed: { en: 'Thunderbirds eat almost anything: fruit, seeds, frogs and beetles.', de: 'Donnervögel fressen fast alles: Früchte, Samen, Frösche und Käfer.' },
+  ins_thunderbird_play: { en: 'Thunderbirds come stomping when you play a prey call and search the grass.', de: 'Donnervögel kommen angestampft, wenn du einen Beuteruf spielst, und suchen im Gras.' },
+  ins_parakeet_pet: { en: 'Parakeets like a gentle stroke on the head, not on the tail.', de: 'Sittiche mögen ein sanftes Streicheln am Kopf, nicht am Schwanz.' },
+  ins_parakeet_feed: { en: 'Parakeets love grass seeds and peck them from the ground.', de: 'Sittiche lieben Grassamen und picken sie vom Boden.' },
+  ins_parakeet_play: { en: 'Parakeets like to chase a rolling ball in short hops.', de: 'Sittiche jagen gern in kurzen Hüpfern einem rollenden Ball nach.' },
   ins_meiolania_pet: { en: 'Horned turtles like a scratch between their little horns.', de: 'Hornschildkröten mögen ein Kraulen zwischen den Hörnchen.' },
   ins_meiolania_feed: { en: 'Horned turtles love seeds and leaves and eat slowly.', de: 'Hornschildkröten lieben Körner und Blätter und fressen gemütlich.' },
   ins_meiolania_play: { en: 'Horned turtles like to nudge a rolling melon back with their horns.', de: 'Hornschildkröten stupsen gern eine rollende Melone mit den Hörnchen zurück.' },
@@ -1667,7 +1905,17 @@ const T = {
   sb_kangaroo: { en: 'Pouch:', de: 'Beutel:' },
   sb_quinkana: { en: 'Wading:', de: 'Watfährte:' },
   sb_megalania: { en: 'Scent:', de: 'Witterung:' },
+  sb_thylacine: { en: 'Familiar:', de: 'Vertrauter:' },
+  sbText_thylacine: { en: (v) => `${Math.round(v * 100)} % chance per clearing that a peaceful animal comes to you right away and follows like a thylacine`, de: (v) => `${Math.round(v * 100)} % Chance je Lichtung, dass ein friedliches Tier gleich zu dir kommt und wie ein Beutelwolf folgt` },
   sb_meiolania: { en: 'Piggyback:', de: 'Huckepack:' },
+  sb_echidna: { en: 'Curl up:', de: 'Einigeln:' },
+  sbText_echidna: { en: (v) => `the first ${v > 1 ? `${v} scares` : 'scare'} per clearing ${v > 1 ? 'do' : 'does'} not cost the gentle catch`, de: (v) => `${v > 1 ? `die ersten ${v} Male` : 'das erste Mal'} Aufschrecken je Lichtung ${v > 1 ? 'kosten' : 'kostet'} nicht den sanften Fang` },
+  sb_thunderbird: { en: 'Thunder run:', de: 'Donnerlauf:' },
+  sbText_thunderbird: { en: (v) => `jump to Australia clearings −${v}`, de: (v) => `Sprung zu Australien-Lichtungen −${v}` },
+  sb_parakeet: { en: 'Chirping:', de: 'Gezwitscher:' },
+  sbText_parakeet: { en: (v) => `${v} random ${v > 1 ? 'abilities' : 'ability'} of the ark animals at top level`, de: (v) => `${v} zufällige ${v > 1 ? 'Eigenschaften' : 'Eigenschaft'} der Tiere auf der Arche auf höchster Stufe` },
+  chirpTag: { en: '♪ Parakeet boost', de: '♪ Sittich-Boost' },
+  sumChirp: { en: (n) => `Parakeet boost: ${n} at top level`, de: (n) => `Sittich-Boost: ${n} auf höchster Stufe` },
   sbText_meiolania: { en: (v) => `walks along at the end of your line; loud animals ride on her back${v === 0 ? ' and are silent' : v >= 0.5 ? ' and are half as loud' : ' and are much quieter'}`, de: (v) => `läuft hinten in der Schlange mit, laute Tiere reiten auf ihr${v === 0 ? ' und sind still' : v >= 0.5 ? ' und sind nur halb so laut' : ' und sind viel leiser'}` },
   sbText_megalania: { en: (v) => `rare animals${v > 1 ? ' and epic ones' : ''} are marked on every clearing${v > 2 ? ', with an arrow at the screen edge' : ''}`, de: (v) => `seltene${v > 1 ? ' und epische' : ''} Tiere sind auf jeder Lichtung markiert${v > 2 ? ', dazu ein Pfeil am Bildrand' : ''}` },
   sbText_quinkana: { en: (v) => `${v.n} deep-water shadow${v.n > 1 ? 's' : ''} per clearing${v.fish ? ', deep-water fish bite there' : ''}`, de: (v) => `${v.n} Tiefwasser-Schatten je Lichtung${v.fish ? ', dort beißen Tiefenfische' : ''}` },
@@ -1679,11 +1927,13 @@ const T = {
   sbText_rhino: { en: (v) => `ice age clearing complete +${v}`, de: (v) => `Eiszeit-Lichtung komplett +${v}` },
   sbText_mammoth: { en: (v) => `jump to ice age clearings −${v}`, de: (v) => `Sprung zu Eiszeit-Lichtungen −${v}` },
   riverPath: { en: (n) => `River path: jump ${n}`, de: (n) => `Flusspfad: Sprung ${n}` },
+  ausPath: { en: (n) => `Thunder run: jump ${n}`, de: (n) => `Donnerlauf: Sprung ${n}` },
   icePath: { en: (n) => `Trampled path: jump ${n}`, de: (n) => `Trampelpfad: Sprung ${n}` },
   sumClueBoth: { en: (n, s) => `${n} % clue on every card${s ? ', start with 1 clue' : ''}`, de: (n, s) => `${n} % Hinweis auf jeder Karte${s ? ', Start mit 1 Hinweis' : ''}` },
   sumWarm: { en: (k, p) => (k >= 3 ? `All clues${p ? ' +1' : ''} carry over` : `${k} clue carries over`), de: (k, p) => (k >= 3 ? `Alle Hinweise${p ? ' +1' : ''} bleiben` : `${k} Hinweis bleibt`) },
   sumRiver: { en: (v) => `River jumps −${v}`, de: (v) => `Fluss-Sprünge −${v}` },
   sumIceComplete: { en: (v) => `Ice age clearing complete +${v}`, de: (v) => `Eiszeit-Lichtung komplett +${v}` },
+  sumAus: { en: (v) => `Australia jumps −${v}`, de: (v) => `Australien-Sprünge −${v}` },
   sumIce: { en: (v) => `Ice age jumps −${v}`, de: (v) => `Eiszeit-Sprünge −${v}` },
   sumCalm: { en: (v) => `Alarm rings ×${v} faster`, de: (v) => `Alarm-Ringe ×${String(v).replace('.', ',')} schneller` },
   sumSwap: { en: (e) => (e > 1 ? 'Swap 1 card at every 2nd railing' : 'Swap 1 card at every railing'), de: (e) => (e > 1 ? 'An jeder zweiten Reling 1 Karte tauschen' : 'An jeder Reling 1 Karte tauschen') },
@@ -1698,13 +1948,13 @@ const T = {
   tr_thorough: { en: 'Thorough', de: 'Gründlich' },
   trText_thorough: { en: (v) => `all rescued +${v}`, de: (v) => `alle gerettet +${v}` },
   tr_radiant: { en: 'Radiant', de: 'Strahlend' },
-  trText_radiant: { en: (v) => `${v.rare ? `rare +${v.rare}, ` : ''}epic +${v.epic}`, de: (v) => `${v.rare ? `selten +${v.rare}, ` : ''}episch +${v.epic}` },
+  trText_radiant: { en: (v) => `gentle catch: ${v.rare ? `rare +${v.rare}, ` : ''}epic +${v.epic}`, de: (v) => `sanft gefangen: ${v.rare ? `selten +${v.rare}, ` : ''}episch +${v.epic}` },   // gilt nur bei sanftem Fang (plan.md 3b.16)
   tr_weatherproof: { en: 'Weatherproof', de: 'Wetterfest' },
-  trText_weatherproof: { en: (v) => `rain or fog +${v}`, de: (v) => `Regen oder Nebel +${v}` },
+  trText_weatherproof: { en: (v) => `rain, fog or snow +${v}`, de: (v) => `Regen, Nebel oder Schnee +${v}` },
   sumTank: { en: (n) => `Tank ${n}`, de: (n) => `Tank ${n}` },
   sumNone: { en: 'No boni yet. Drag an animal to a researcher.', de: 'Noch keine Boni. Zieh ein Tier zu einem Forscher.' },
   sumSun: { en: (n) => `Sunny clearing: +${n}`, de: (n) => `Lichtung mit Sonne: +${n}` },
-  sumWeather: { en: (n) => `Rain or fog: +${n}`, de: (n) => `Regen oder Nebel: +${n}` },
+  sumWeather: { en: (n) => `Rain, fog or snow: +${n}`, de: (n) => `Regen, Nebel oder Schnee: +${n}` },
   sumMounds: { en: (n) => `+${n} mound${n > 1 ? 's' : ''} per clearing`, de: (n) => `+${n} Erdhügel je Lichtung` },
   sumBigAmber: { en: 'More big amber', de: 'Öfter großer Bernstein' },
   sumDice: { en: (n) => `+${n} reroll${n > 1 ? 's' : ''}`, de: (n) => `+${n} Würfel` },
@@ -1721,7 +1971,7 @@ const T = {
   xpMax: { en: 'Fully trained', de: 'Voll ausgebildet' },
   researcherLevelUp: { en: (who, p) => `${who} learned a lot on the trip: now ${p} research points!`, de: (who, p) => `${who} hat auf der Reise viel gelernt: jetzt ${p} Forschungspunkte!` },
   sumComplete: { en: (n) => `All rescued +${n}`, de: (n) => `Alle gerettet +${n}` },
-  sumRadiant: { en: (r, e) => `Rare +${r}, epic +${e}`, de: (r, e) => `Selten +${r}, episch +${e}` },
+  sumRadiant: { en: (r, e) => `Gentle catch: rare +${r}, epic +${e}`, de: (r, e) => `Sanft gefangen: selten +${r}, episch +${e}` },
   spark_sun: { en: 'sun store', de: 'Sonnenspeicher' },
   spark_weather: { en: 'weatherproof', de: 'wetterfest' },
   spark_fish: { en: 'fish haul', de: 'Fischzug' },
@@ -1770,10 +2020,10 @@ const T = {
   },
 };
 const PLURAL = {
-  en: { meiolania: ['horned turtle', 'horned turtles'], dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
+  en: { thunderbird: ['thunderbird', 'thunderbirds'], parakeet: ['paradise parakeet', 'paradise parakeets'], echidna: ['giant echidna', 'giant echidnas'], thylacine: ['thylacine', 'thylacines'], meiolania: ['horned turtle', 'horned turtles'], dodo: ['dodo', 'dodos'], tortoise: ['giant tortoise', 'giant tortoises'], skink: ['giant skink', 'giant skinks'],
     flyingfox: ['flying fox', 'flying foxes'], rail: ['red rail', 'red rails'], lemur: ['giant lemur', 'giant lemurs'], hippo: ['pygmy hippo', 'pygmy hippos'], mammoth: ['woolly mammoth', 'woolly mammoths'], rhino: ['woolly rhino', 'woolly rhinos'],
     parrot: ['broad-billed parrot', 'broad-billed parrots'], elephantbird: ['elephant bird', 'elephant birds'], ebchick: ['elephant bird chick', 'elephant bird chicks'], bear: ['cave bear', 'cave bears'], bearcub: ['cave bear cub', 'cave bear cubs'], auk: ['great auk', 'great auks'], duck: ['Labrador duck', 'Labrador ducks'], pika: ['giant pika', 'giant pikas'], teratorn: ['teratorn', 'teratorns'], deer: ['giant deer', 'giant deer'], smilodon: ['sabre-toothed cat', 'sabre-toothed cats'], kangaroo: ['giant kangaroo', 'giant kangaroos'], quinkana: ['land crocodile', 'land crocodiles'], megalania: ['giant monitor', 'giant monitors'] },
-  de: { meiolania: ['Hornschildkröte', 'Hornschildkröten'], dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
+  de: { thunderbird: ['Donnervogel', 'Donnervögel'], parakeet: ['Paradiessittich', 'Paradiessittiche'], echidna: ['Ameisenigel', 'Ameisenigel'], thylacine: ['Beutelwolf', 'Beutelwölfe'], meiolania: ['Hornschildkröte', 'Hornschildkröten'], dodo: ['Dodo', 'Dodos'], tortoise: ['Riesenschildkröte', 'Riesenschildkröten'], skink: ['Riesenskink', 'Riesenskinke'],
     flyingfox: ['Flughund', 'Flughunde'], rail: ['Rotralle', 'Rotrallen'], lemur: ['Riesenlemur', 'Riesenlemuren'], hippo: ['Zwergflusspferd', 'Zwergflusspferde'], mammoth: ['Wollhaarmammut', 'Wollhaarmammuts'], rhino: ['Wollnashorn', 'Wollnashörner'],
     parrot: ['Breitschnabelpapagei', 'Breitschnabelpapageien'], elephantbird: ['Elefantenvogel', 'Elefantenvögel'], ebchick: ['Elefantenvogel-Küken', 'Elefantenvogel-Küken'], bear: ['Höhlenbär', 'Höhlenbären'], bearcub: ['Höhlenbärenjunges', 'Höhlenbärenjunge'], auk: ['Riesenalk', 'Riesenalke'], duck: ['Labradorente', 'Labradorenten'], pika: ['Riesenpfeifhase', 'Riesenpfeifhasen'], teratorn: ['Teratorn', 'Teratorns'], deer: ['Riesenhirsch', 'Riesenhirsche'], smilodon: ['Säbelzahnkatze', 'Säbelzahnkatzen'], kangaroo: ['Riesenkänguru', 'Riesenkängurus'], quinkana: ['Landkrokodil', 'Landkrokodile'], megalania: ['Riesenwaran', 'Riesenwarane'] },
 };

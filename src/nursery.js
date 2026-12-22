@@ -32,10 +32,20 @@ export const YOUNG_SP = {
   skink: { egg: true, sheet: 'skinkbaby', adult: { eat: 'call' } },
   // Hornschildkröte (Andre, 19. Dezember 2026): Ei am warmen Brutplatz; nur Seitenansicht, von hinten das gespiegelte Vorderbild
   meiolania: { egg: true, sheet: 'meiolaniababy', adult: { idleBack: null, walkBack: null }, trail: { side: true, d: 62 } },
+  // Ameisenigel (Andre, 21. Dezember 2026): Ei am warmen Brutplatz (Kloakentier); nur Seitenansicht; tuck: schwimmt, gräbt oder
+  // versteckt sich die Mutter, steckt das Junge in ihrem Beutel (unsichtbar); eat: die Eltern-Figur leckt statt zu fressen
+  echidna: { egg: true, sheet: 'echidnababy', adult: { eat: 'lick', idleBack: null, walkBack: null }, trail: { side: true, d: 58, tuck: /-(swim|dig|hidden)$/ } },
+  // Paradiessittich (Andre, 22. Dezember 2026): Ei am warmen Brutplatz; nur von vorn wie die Eltern; trail: trippelt hinter der Mutter
+  parakeet: { egg: true, sheet: 'parakeetbaby', adult: { idleBack: null, walkBack: null }, trail: { d: 30 } },
+  // Donnervogel (Andre, 22. Dezember 2026, Entwurf D „Gesprenkelt“): gesprenkeltes Ei; nur Seitenansicht wie die Eltern;
+  // eat: die Eltern-Figur hackt im Boden
+  thunderbird: { egg: true, sheet: 'thunderbirdbaby', adult: { eat: 'peck', idleBack: null, walkBack: null }, trail: { side: true, d: 64 } },
   lemur: { egg: false, sheet: 'lemurbaby', adult: { eat: 'call' } },
   // still: fast erwachsen und groß bleibt er sitzen (die Eltern-Figur kann am Boden nicht laufen)
   flyingfox: { egg: false, sheet: 'flyingfoxbaby', still: true, adult: { idle: 'rest', walk: 'rest', idleBack: null, walkBack: null } },
   pika: { egg: false, sheet: 'pikababy', adult: { idleBack: null, walkBack: null } },
+  // Beutelwolf (Andre, 21. Dezember 2026, Entwurf B): Welpe ohne Ei; nur Seitenansicht wie die Eltern
+  thylacine: { egg: false, sheet: 'thylacinebaby', adult: { idleBack: null, walkBack: null }, trail: { side: true, d: 66 } },
 };
 // Bewegung der Eltern-Figur: { name, flip } (flip: Rückansicht fehlt, gespiegeltes Vorderbild)
 export function adultAnim(sp, anim) {
@@ -162,6 +172,7 @@ export function moveToPen(y) {
 // ?nursery=mammals: Katta neugeboren und so weit, Pfeifhase neugeboren, Flughund und Pfeifhase als Babys, halbwüchsig und fast erwachsen
 // ?nursery=reptiles: Schildkröten-Ei schlüpfbereit, Skink-Baby, Schildkröte halbwüchsig selten, Skink halbwüchsig und fast erwachsen
 // ?nursery=horn: Hornschildkröte (Ei schlüpfbereit, Baby Höcker, halbwüchsig Glut, fast erwachsen)
+// ?nursery=igel: Ameisenigel (Ei schlüpfbereit, Baby Goldstachel, halbwüchsig Nachtigel, fast erwachsen)
 // ?nlv=0–2: Ausbaustufe der Station (2, 4 oder 6 Plätze)
 const params = new URLSearchParams(location.search);
 if (params.has('nursery') || params.has('nlv')) {
@@ -181,7 +192,11 @@ if (params.has('nursery')) {
       mammals: [['lemur', 0, 'normal', null, null, true], ['pika', 0, 'epic', 'E4', null], ['flyingfox', 1, 'epic', 'E4', 'Flatter'], ['pika', 1, 'normal', null, 'Piep'], ['lemur', 2, 'epic', 'E1', 'Schatten'],
         ['flyingfox', 2, 'normal', null, 'Mango'], ['pika', 2, 'epic', 'E4', 'Minze'], ['pika', 3, 'normal', null, 'Heu'], ['flyingfox', 3, 'normal', null, 'Fledi']],
       reptiles: [['tortoise', 0, 'normal', null, null, true], ['skink', 1, 'normal', null, 'Flink'], ['tortoise', 2, 'epic', 'E4', 'Bernstein'], ['skink', 2, 'rare', 'S1', 'Moos'], ['skink', 3, 'normal', null, 'Sonne']],
+      thyl: [['thylacine', 0, 'normal', null, null, true], ['thylacine', 1, 'normal', null, 'Tiger'], ['thylacine', 2, 'rare', 'S2', 'Silber'], ['thylacine', 3, 'epic', 'E1', 'Flocke']],
       horn: [['meiolania', 0, 'normal', null, null, true], ['meiolania', 1, 'rare', 'S5', 'Knubbel'], ['meiolania', 2, 'epic', 'E5', 'Glut'], ['meiolania', 3, 'normal', null, 'Keule']],
+      sittich: [['parakeet', 0, 'normal', null, null, true], ['parakeet', 1, 'rare', 'S1', 'Goldi'], ['parakeet', 2, 'epic', 'E4', 'Regenbogen'], ['parakeet', 3, 'normal', null, 'Pieps']],
+      donner: [['thunderbird', 0, 'normal', null, null, true], ['thunderbird', 1, 'rare', 'S1', 'Rumms'], ['thunderbird', 2, 'epic', 'E5', 'Funke'], ['thunderbird', 3, 'normal', null, 'Stampfi']],
+      igel: [['echidna', 0, 'normal', null, null, true], ['echidna', 1, 'rare', 'S1', 'Goldi'], ['echidna', 2, 'epic', 'E3', 'Nachti'], ['echidna', 3, 'normal', null, 'Pieks']],
       birds: [['auk', 0, 'normal', null, null, true], ['duck', 0, 'normal', null, null], ['rail', 0, 'normal', null, null], ['duck', 1, 'normal', null, 'Flocke'], ['rail', 1, 'epic', 'E4', 'Ruß'],
         ['parrot', 2, 'epic', 'E2', 'Kiwi'], ['duck', 2, 'normal', null, 'Paddel'], ['auk', 3, 'epic', 'E4', 'Frost'], ['rail', 3, 'normal', null, 'Flitz']],
     };

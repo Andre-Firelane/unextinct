@@ -60,7 +60,8 @@ function head(o = {}) {
   let s = '';
   if (o.back) return headBack(v, o);
   const g = (o.mouth || 0) * 40;   // nicht zu weit (Andre)   // Öffnungswinkel des Unterkiefers
-  const rot = (x, y) => { const a = -g * D2R, dx = x + 4, dy = y - 6; return [-4 + dx * Math.cos(a) - dy * Math.sin(a), 6 + dx * Math.sin(a) + dy * Math.cos(a)]; };
+  const HX = -14, HY = 6;   // Kiefergelenk am Mundwinkel unter dem Auge (wie beim Beutelwolf), nicht hinten am Kopf
+  const rot = (x, y) => { const a = -g * D2R, dx = x - HX, dy = y - HY; return [HX + dx * Math.cos(a) - dy * Math.sin(a), HY + dx * Math.sin(a) + dy * Math.cos(a)]; };
   const sl = 5 + 15 * v.saber;     // Säbel-Länge unter dem Oberkiefer
   const sx = -(v.longHead || 0);   // langer Kopf: Schnauze, Nase und Säbel rücken nach vorn
   const sy = v.tallHead || 0;      // hohes Gesicht: Schnauze, Nase, Säbel und Kiefer rücken nach unten
@@ -79,21 +80,20 @@ function head(o = {}) {
   if (!v.broken) s += fw(`<path d="M-23 4 C-23.5 10 -22.5 ${f(4 + sl * 0.7)} -19.6 ${f(4 + sl)} C-20.4 ${f(4 + sl * 0.6)} -19.8 9 -18.6 4 Z" fill="${v.toothD}"/>`);
   // Mundhöhle, Unterkiefer
   if (sy) s += `<g transform="translate(0 ${sy})">`;
-  if (g > 1) {
-    const c1 = rot(-27 + sx, 7), c2 = rot(-10, 9);
-    s += `<polygon points="-4,6 ${-28 + sx},5 ${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])}" fill="#7A2E2E"/>`;
-    const tg = rot(-16, 7.5);
-    s += `<ellipse cx="${f(tg[0])}" cy="${f(tg[1])}" rx="6" ry="2" fill="#D9837A" transform="rotate(${f(-g * 0.8)} ${f(tg[0])} ${f(tg[1])})"/>`;
+  if (g > 1) {   // kleiner dunkler Rachen nur am Mundwinkel, vorn bleibt die Lücke zwischen den Kiefern offen
+    const [lx, ly] = rot(-20, 6.4);
+    s += `<path d="M${HX} ${HY} L-20 5.6 Q${f((-20 + lx) / 2 + 2)} ${f((5.6 + ly) / 2)} ${f(lx)} ${f(ly)} Z" fill="#4A3030"/>`;
   }
   const X = -28 + sx;   // Kinnspitze
-  s += `<g transform="rotate(${f(-g)} -4 6)">${v.longHead
+  s += `<g transform="rotate(${f(-g)} ${HX} ${HY})">${v.longHead
     ? `<path d="M${X} 6 L-4 5 L-3 10 L-14 ${v.brow ? 15 : 14} L${X + 4} ${v.brow ? 15.5 : 14.5} L${X - 0.5} 11 Z" fill="${v.fur}"/><path d="M${X} 11 L${X + 4} ${v.brow ? 15.5 : 14.5} L-14 ${v.brow ? 15 : 14} L-5 11 L-6 13 L-14 ${v.brow ? 17 : 16} L${X + 4} ${v.brow ? 17 : 16} Z" fill="${v.belly}"/>`
     : v.shortJaw
     ? `<path d="M-29 6 L-4 5 L-3 8 L-12 10 L-26.5 10.5 L-29.5 8.5 Z" fill="${v.fur}"/><path d="M-29.5 8.5 L-26.5 10.5 L-12 10 L-4.5 8 L-5.5 10 L-12 12 L-26.5 12.2 Z" fill="${v.belly}"/>`
     : v.chin
     ? (v.smooth ? `<path d="M-28 6 L-4 5 L-3 10 C-8 14 -18 16 -24 15 C-28 14 -29 10 -28 6 Z" fill="${v.fur}"/><path d="M-27 12 C-22 15.5 -12 15 -5 11 L-6 13 C-12 16.5 -22 17 -26 14 Z" fill="${v.belly}"/>`
       : `<path d="M-28 6 L-4 5 L-3 10 L-12 14.5 L-25 15 L-28.5 11 Z" fill="${v.fur}"/><path d="M-28 11 L-25 15 L-12 14.5 L-5 11 L-6 13 L-12 16.5 L-25 16.5 Z" fill="${v.belly}"/>`)
-    : `<path d="M-27 6 L-4 5 L-3 9 C-10 12 -20 12 -25 10 Z" fill="${v.fur}"/><path d="M-25 10 C-20 12 -10 12 -3 9 L-4 11 C-12 13.5 -20 13 -25 10 Z" fill="${v.belly}"/>`}${g > 10 ? (sx ? fw : (t) => t)('<path d="M-25 6 L-24 3.5 L-23 6 Z M-21 6 L-20.2 4.2 L-19.4 6 Z" fill="#FFFFFF"/>') : ''}</g>`;
+    : `<path d="M-27 6 L-4 5 L-3 9 C-10 12 -20 12 -25 10 Z" fill="${v.fur}"/><path d="M-25 10 C-20 12 -10 12 -3 9 L-4 11 C-12 13.5 -20 13 -25 10 Z" fill="${v.belly}"/>`}${g > 1 ? '<path d="M-24 6.4 C-20 5.4 -17 5.6 -14.5 6.4 L-14.5 7.6 C-17.5 7.6 -21 7.8 -23.6 7.6 C-24.6 7.2 -24.6 6.8 -24 6.4 Z" fill="#C97C78"/>' : ''}${g > 10 ? (sx ? fw : (t) => t)('<path d="M-25 6 L-24 3.5 L-23 6 Z M-21 6 L-20.2 4.2 L-19.4 6 Z" fill="#FFFFFF"/>') : ''}</g>`;
+  if (g > 1) { const [ax, ay] = rot(-14, 11), [bx, by] = rot(-6, 11); s += `<path d="M${HX} ${HY} L-6 7 L2 6.4 L${f(Math.max(bx, -2))} ${f(by)} L${f(ax)} ${f(ay)} Z" fill="${v.fur}"/>`; }   // Wange hinter dem Mundwinkel
   if (sy) s += '</g>';
   // Schädel
   s += sy

@@ -41,7 +41,7 @@ export class Roos {
   // k: { FPS }
   constructor(scene, k) {
     this.s = scene; this.k = k;
-    this.list = scene.animals.filter((a) => a.sp === 'kangaroo' && !a.rooTest);
+    this.list = scene.animals.filter((a) => a.sp === 'kangaroo' && !a.rooTest && !a.fam);
     for (const a of this.list) {
       a.home = { x: a.x, y: a.y };
       a.mode = 'shade'; a.modeT = 0; a.modeFor = rnd(LOOK); a.hole = null; a.sated = 0;

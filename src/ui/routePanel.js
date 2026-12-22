@@ -8,7 +8,7 @@ import { t } from '../text.js';
 import { run, REROLLS } from '../supply.js';
 import { exp, rollCards, nextCost, costOf, minCost, RIVER, swapHere, swapUsed, swapCard } from '../expedition.js';
 import { biomeOf } from '../maps.js';
-import { isWinter } from '../collection.js';
+import { isWinter, isAustralia } from '../collection.js';
 import { tankHtml } from './tank.js';
 import { cluesNow } from '../clue.js';
 import { askAbort } from './abort.js';
@@ -48,7 +48,8 @@ function cardHtml(c, i) {
     ${rewardHtml(c)}
     <div class="place"><b>${t(`map_${c.map}`)}</b><span class="wx">${ICONS[c.weather] || ''}${t(`weather_${c.weather}`)}</span></div>
     <div class="beasts">${beasts}</div>${swapTag(i)}${c.map === RIVER && exp.boni.riverJump ? `<div class="rpath">${t('riverPath', costOf(c))}</div>`
-      : biomeOf(c.map) === 'iceage' && exp.boni.iceJump ? `<div class="rpath">${t('icePath', costOf(c))}</div>` : ''}</button>`;
+      : biomeOf(c.map) === 'iceage' && exp.boni.iceJump ? `<div class="rpath">${t('icePath', costOf(c))}</div>`
+      : biomeOf(c.map) === 'australia' && exp.boni.ausJump ? `<div class="rpath">${t('ausPath', costOf(c))}</div>` : ''}</button>`;
 }
 
 // Beuteblick (Säbelzahnkatze): Tausch-Knopf unten an jeder Karte; benutzt wird er grau (für diese Reling)
@@ -115,7 +116,7 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
       <div class="rbar">${rerollBtn}<button class="go">${t('routeGo')}<kbd>Enter</kbd></button></div></div>` : `<div class="route-in">
       <div class="steps">${dots}</div>
       <h1>${t('routeTitle', exp.step + 1)}</h1><p>${t('routePick')}</p>
-      <div class="rtank"><div class="tank in">${tankHtml(exp.energy, isWinter() ? minCost() : nextCost(), exp.amber)}</div>
+      <div class="rtank"><div class="tank in">${tankHtml(exp.energy, isWinter() || isAustralia() ? minCost() : nextCost(), exp.amber)}</div>
         ${exp.record ? `<span>${t('recordLine', exp.record)}</span>` : ''}</div>
       <div class="rcards">${cards.map(cardHtml).join('')}</div>
       ${rerollBtn}

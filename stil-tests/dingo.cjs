@@ -48,7 +48,7 @@ function path(v, pts) {
 
 // Kopf, Ursprung am Hinterkopf (Ohransatz), Schnauze nach links. o: mouth 0..1, eye open|closed|happy|half, ear (Grad, + = angelegt), food (trägt etwas im Maul)
 function head(o = {}) {
-  const v = V(), g = (o.mouth || 0) * 26;
+  const v = V(), g = (o.mouth || 0) * 32;   // Gelenk weiter vorn: etwas mehr Winkel für gleich weit offen
   let s = '';
   if (o.back) {   // von hinten (läuft weg): Hinterkopf, beide Ohren, kein Gesicht
     const ear = (x, a, col) => `<g transform="translate(${x} -8) rotate(${f(a)}) scale(${v.ears})"><path d="M-5 1 L-1 -15 L4 1 Z" fill="${col}"/></g>`;
@@ -68,9 +68,15 @@ function head(o = {}) {
   // Unterkiefer (dreht sich um den Mundwinkel)
   const jaw = v.angular ? `<path d="M-27 2 L-6 3 L-6 7 L-22 6 Z" fill="${v.tan || v.belly}"/>`
     : `<path d="M-26 2 C-18 1 -10 2 -6 3 L-6 7 C-12 7.5 -20 6.5 -25 4.5 Z" fill="${v.tan || v.belly}"/>`;
-  if (g > 1) s += `<path d="M-6 4 L-26 1 L${f(-25 + 1)} ${f(1 + g * 0.35)} Z" fill="#7A2E2E"/>`;
-  s += `<g transform="rotate(${f(-g)} -6 4)">${jaw}${o.food ? `<ellipse cx="-24" cy="2" rx="5" ry="3" fill="${o.food}"/>` : ''}</g>`;
-  if (g > 1 && !o.food) s += `<path d="M-23 2 L-22 4.2 L-21 2 Z" fill="#FFFFFF"/>`;
+  // Offenes Maul wie beim Beutelwolf: Gelenk am Mundwinkel unter dem Auge, dahinter geschlossene Wange,
+  // kleiner dunkler Rachen nur am Mundwinkel, Zunge flach auf dem Unterkiefer
+  const HX = -12, HY = 3.4, D2 = Math.PI / 180;
+  const rot = (x, y) => { const t = -g * D2, dx = x - HX, dy = y - HY; return [HX + dx * Math.cos(t) - dy * Math.sin(t), HY + dx * Math.sin(t) + dy * Math.cos(t)]; };
+  if (g > 1) { const [lx, ly] = rot(-18, 2.2); s += `<path d="M${HX} ${HY} L-18 1.8 Q${f((-18 + lx) / 2 + 2)} ${f((1.8 + ly) / 2)} ${f(lx)} ${f(ly)} Z" fill="#4A3030"/>`; }
+  const tongue = g > 1 && !o.food ? `<path d="M-22 1.8 C-18.5 0.9 -15 1.1 -12.5 2.2 L-12.5 3.4 C-15.5 3.4 -19 3.6 -21.6 3.4 C-22.6 3 -22.6 2.3 -22 1.8 Z" fill="#C97C78"/>` : '';
+  s += `<g transform="rotate(${f(-g)} ${HX} ${HY})">${jaw}${tongue}${o.food ? `<ellipse cx="-24" cy="2" rx="5" ry="3" fill="${o.food}"/>` : ''}</g>`;
+  if (g > 1 && !o.food) s += `<path d="M-24 1.4 L-23 3.6 L-22 1.4 Z" fill="#FFFFFF"/>`;
+  if (g > 1) { const [ax, ay] = rot(-12, 7), [bx, by] = rot(-6, 7.2); s += `<path d="M${HX} ${HY} L-6 4.4 L2 4.2 L${f(Math.max(bx, -2))} ${f(by)} L${f(ax)} ${f(ay)} Z" fill="${v.tan || v.belly}"/>`; }
   // Schädel mit langer Schnauze
   const skull = v.round
     ? [[6, -2], [3, -10], [-6, -13], [-15, -11], [-20, -6], [-29, -3], [-31, 1], [-26, 3], [-6, 5], [4, 4]]

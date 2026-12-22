@@ -10,7 +10,7 @@ import { HABITAT, biomeOf } from './maps.js';
 import { WEATHERS, NIGHT_CHANCE } from './weather.js';
 import { run, REROLLS, bonus, TEST_BONI } from './supply.js';
 import { getItem, setItem } from './store.js';
-import { crewBoni, addAnimals, coreBonus, gainXp, coll, setAmber, setWarmClues, takeWarmClues, isWinter } from './collection.js';
+import { crewBoni, addAnimals, coreBonus, gainXp, coll, setAmber, setWarmClues, takeWarmClues, isWinter, isAustralia } from './collection.js';
 
 export const MAX_DROPS = 2;
 // Zugvogel (Labradorente, II): höchstens 3 Kapseln
@@ -246,10 +246,12 @@ export const RIVER = 'river';
 export const riverCost = () => Math.max(0, nextCost() - (exp.boni.riverJump || 0));
 // Trampelpfad (Mammut, plan.md 6d.7b): jeder Sprung zu einer Eiszeit-Lichtung kostet 1 / 2 / 3 weniger
 export const iceCost = () => Math.max(0, nextCost() - (exp.boni.iceJump || 0));
-export const costOf = (card) => (card && card.map === RIVER ? riverCost() : card && biomeOf(card.map) === 'iceage' ? iceCost() : nextCost());
+// Donnerlauf (Donnervogel, plan.md 6f): jeder Sprung zu einer Australien-Lichtung kostet 1 / 2 / 3 weniger
+export const ausCost = () => Math.max(0, nextCost() - (exp.boni.ausJump || 0));
+export const costOf = (card) => (card && card.map === RIVER ? riverCost() : card && biomeOf(card.map) === 'iceage' ? iceCost() : card && biomeOf(card.map) === 'australia' ? ausCost() : nextCost());
 // der billigste mögliche nächste Sprung (mit Flusspfad kommt dann sicher eine Fluss-Karte, rollCards; in der Eiszeit ist jede
 // Karte eine Eiszeit-Karte)
-export const minCost = () => (isWinter() ? iceCost() : exp.boni.riverJump ? riverCost() : nextCost());
+export const minCost = () => (isWinter() ? iceCost() : isAustralia() ? ausCost() : exp.boni.riverJump ? riverCost() : nextCost());
 // Durchlauf vorbei (Heimfliegen, Tank leer, Abbruch): ohne Endling bleiben mit der Duftmarke (Lemur) Hinweise für den
 // nächsten Durchlauf, ohne Lemur keine (Andre, 9. Dezember 2026). Mit Endling fängt die Spur neu an.
 export function endRun() {

@@ -294,6 +294,62 @@ const HORN = (() => {
   };
 })();
 
+// ================= Beutelwolf =================
+// Verhalten: ruht versteckt zwischen roten Felsen, schaut heraus. Hürde: läuft Ivy auf ihn zu, reißt er das Maul auf.
+// Fang: ruhig weitergehen, er folgt in Abstand; bleibt sie stehen, legt er sich hin; zuletzt schnuppert er an ihrer Hand, Ruf aufnehmen.
+const THY = (() => {
+  const T = require('./thylacine.cjs');
+  const TS = 1.1;
+  const redRock = (x, y, k = 1, m = 1) => at(x, y, `${m * k} ${k}`, poly([[-62, 0], [-54, -40], [-18, -62], [26, -58], [58, -30], [64, 0]], '#B0603C') +
+    poly([[-18, -62], [26, -58], [58, -30], [14, -34]], '#C9784E') + `<path d="M-30 0 L-22 -18 L-12 0 Z" fill="#6E3420"/>`);
+  const spin = (x, y, k = 1) => at(x, y, k, [-24, -8, 8, 24].map((bx, i) => `<path d="M${bx - 8} 0 L${bx - 16} -${34 + 6 * (i % 2)} L${bx} -10 L${bx + 14} -${30 + 8 * (i % 3)} L${bx + 8} 0 Z" fill="${i % 2 ? '#C9B26A' : '#A8944E'}"/>`).join(''));
+  const den = (x) => redRock(x - 110, gnd, 1.0) + redRock(x + 120, gnd, 1.15, -1);
+  const denFront = (x) => spin(x - 6, gnd + 4, 0.8) + spin(x + 50, gnd + 6, 0.9);
+  const walkT = (x0, x1, t, a, b) => { const x = lerp(x0, x1, ramp(t, a, b)); return at(x, gnd, x1 > x0 ? `-${TS} ${TS}` : TS, T.walk(gait(x - x0, T.TRAVEL, TS))); };
+  const DEN_X = 470;
+  function film1(t) {      // schläft im Versteck, hebt den Kopf und schaut heraus
+    const w = t < 1.8 ? T.sleep((t / 4) % 1) : T.lie(((t - 1.8) / 4) % 1);
+    return ground + holo(den(DEN_X) + at(DEN_X, gnd - 4, TS, w) + denFront(DEN_X) + euca(fw * 0.15, gnd, 1.0));
+  }
+  function film2(t) {      // Ivy läuft auf ihn zu: er droht mit weit offenem Maul
+    const ivy = t < 1.0 ? ivyWalk(110, 300, t / 1.0, t) : at(300, gnd, 1.05, girl.idle((t / 4) % 1));
+    const w = t < 0.8 ? at(560, gnd, TS, T.idle((t / 4) % 1)) : at(560, gnd, TS, T.gape(((t - 0.8) / 2) % 1));
+    return ground + holo(ivy + w) + blocked(t, 360, 450, gnd - 50);
+  }
+  // Ivy geht nach links, er folgt von rechts in Abstand; Ivy bleibt stehen, er legt sich; dann näher, zuletzt schnuppert er
+  const W1 = [0.3, 4.3], STOP = 4.3, W2 = [5.8, 9.0], COME = [9.0, 9.8], SNIFF = 9.8, REC_AT = 10.6;
+  const IV = [620, 380, 150], TH = [fw + 110, 610, 380, 300];
+  function film3(t) {
+    let ivy, w;
+    if (t < W1[0]) ivy = at(IV[0], gnd, '-1.05 1.05', girl.idle(0));
+    else if (t < W1[1]) ivy = ivyWalk(IV[0], IV[1], (t - W1[0]) / (W1[1] - W1[0]), t);
+    else if (t < W2[0]) ivy = at(IV[1], gnd, '-1.05 1.05', girl.idle(((t - STOP) / 4) % 1));
+    else if (t < W2[1]) ivy = ivyWalk(IV[1], IV[2], (t - W2[0]) / (W2[1] - W2[0]), t);
+    else if (t < REC_AT) ivy = at(IV[2], gnd, 1.05, girl.idle(((t - W2[1]) / 4) % 1));
+    else ivy = at(IV[2], gnd, 1.05, girl.record(((t - REC_AT) / 4) % 1));
+    if (t < STOP) w = walkT(TH[0], TH[1], t, W1[0] + 0.4, STOP);
+    else if (t < W2[0] + 0.3) w = at(TH[1], gnd, TS, T.lie(((t - STOP) / 4) % 1));
+    else if (t < COME[0]) w = walkT(TH[1], TH[2], t, W2[0] + 0.3, COME[0]);
+    else if (t < SNIFF) w = walkT(TH[2], TH[3], t, COME[0], SNIFF);
+    else w = at(TH[3], gnd, TS, T.sniff(((t - SNIFF) / 4) % 1));
+    let s = ground + holo(w + ivy);
+    if (t >= REC_AT + 0.2) s += waves(t - REC_AT, TH[3] - 40, gnd - 40);
+    if (t >= REC_AT) s += keyE(t - REC_AT, IV[2] - 22, gnd - 175);
+    return s;
+  }
+  return {
+    name: 'Beutelwolf', fact: 'Ein Raubtier mit Beutel und Streifen.', why: 'Menschen jagten ihn. Der letzte starb 1936.',
+    icon: (x, y) => at(x + 4, y - 14, 0.62, T.idle(0)),
+    bg: () => A.background(true, redRock(1000, 600, 1.6) + at(1090, 596, 1.8, T.lie(0.3)) + redRock(1190, 604, 1.7, -1) + spin(1080, 612, 1.8)),
+    films: [[4.2, film1], [3.5, film2], [14, film3]],
+    cap: [
+      [['Er ruht versteckt zwischen Felsen.', 0.2]],
+      [['Läufst du auf ihn zu, droht er.', 0.2]],
+      [['Geh ruhig weiter, er folgt dir.', 0.2], [' Bleibst du stehen, legt er sich.', STOP], ['\nKommt er an deine Hand,', SNIFF], [' nimm seinen Ruf auf.', REC_AT]],
+    ],
+  };
+})();
+
 // =====================================================================================================================
 // Inseln (Etappe ②): Ivy in ihrer normalen Kleidung (look 'island'), Kulisse Strand mit Palmen
 // =====================================================================================================================
@@ -1055,7 +1111,240 @@ const TERATORN = (() => {
   };
 })();
 
-const SPECS = { kangaroo: ROO, quinkana: CROC, megalania: MEGA, meiolania: HORN,
+// ================= Ameisenigel (Megalibgwilia) =================
+// Verhalten: kühlt sich im Wasserloch ab (nur Schnauze und Rücken schauen heraus), geht dann zu einem offenen Termitenhügel
+// und leckt. Hürde: kommt Ivy zu nah, gräbt er sich ein. Fang: Ivy gräbt ein Loch in einen Hügel und geht weg, er kommt
+// zögerlich, leckt (bereit), Ivy nimmt den Ruf auf.
+const ECH = (() => {
+  const E = require('./echidna.cjs'), AU = require('./australien.cjs'), AV = { ...AU.V.D, longShadow: false };
+  // Stacheln (der größte Teil jedes Bilds) nur einmal in <defs>, die Bilder verweisen darauf (Andre, 21. Dezember 2026)
+  const sp = (fn) => (...a) => { E.useSpines(true); const v = fn(...a); E.useSpines(false); return v; };
+  const ES = 1.1, R = `-${ES} ${ES}`;                       // die Figur schaut nach links; R = nach rechts
+  const MK = 1.7;                                           // Termitenhügel neben Ivy
+  const hill = (x, open = 0) => at(x, gnd, MK, open ? AU.moundOpen(AV, 1, open > 1) : AU.mound(AV, 1));
+  const PRX = 130, PRY = 30;
+  const pondAt = (px, rx = PRX, ry = PRY) => `<ellipse cx="${f(px)}" cy="${f(gnd - 4)}" rx="${rx + 10}" ry="${ry + 5}" fill="${HOLO.line}" opacity="0.45"/>` +
+    `<ellipse cx="${f(px)}" cy="${f(gnd - 4)}" rx="${rx}" ry="${ry}" fill="#10404A" opacity="0.9"/>`;
+  const walkE = (x0, x1, t, a, b) => { const x = lerp(x0, x1, ramp(t, a, b)); return at(x, gnd, x1 > x0 ? R : ES, E.walk(gait(x - x0, E.TRAVEL, ES))); };
+  const LICK_D = 66;
+  // schwimmt: nur was über dem Wasser ist (Schnauze, Rücken, Ringe), der Rest liegt unter der dunklen Wasserfläche
+  // schwimmt: über dem Wasser Schnauze, Rücken und Ringe, darunter der Körper blass, nur innerhalb der Wasserfläche (px: Teich)
+  const swimE = (x, k, t, px) => { const sw = E.swim(t);
+    return `<clipPath id="ecw${Math.round(px)}"><ellipse cx="${f(px)}" cy="${f(gnd - 4)}" rx="${PRX}" ry="${PRY}"/></clipPath>` +
+      `<g clip-path="url(#ecw${Math.round(px)})">${at(x, gnd - 4, k, sw + `<g opacity="0.5">${sw}</g>`)}</g>`; };
+  // Film 1: schwimmt links im Wasserloch, steigt heraus, geht nach rechts zum offenen Hügel und leckt
+  const P1 = 170, M1 = 590, OUT = 1.6, AT1 = 3.6;
+  function film1(t) {
+    let e;
+    if (t < OUT) e = swimE(P1, R, (t / 4) % 1, P1);
+    else if (t < AT1) e = walkE(P1 + 110, M1 - LICK_D, t, OUT, AT1);
+    else e = at(M1 - LICK_D, gnd, R, E.lick(((t - AT1) / 2) % 1));
+    return ground + pondAt(P1) + holo(hill(M1, 1) + e + euca(fw * 0.9, gnd, 1.0));
+  }
+  // Film 2: geht zum Hügel, Ivy läuft auf ihn zu: er gräbt sich ein (nur ein Stachelfleck bleibt)
+  const DIG = 0.9;
+  function film2(t) {
+    const ivy = t < 1.0 ? ivyWalk(90, 260, t / 1.0, t) : at(260, gnd, 1.05, girl.idle((t / 4) % 1));
+    const x = 520;
+    let e;
+    if (t < DIG) e = at(lerp(560, x, t / DIG), gnd, ES, E.walk(gait(40 * t / DIG, E.TRAVEL, ES)));
+    else if (t < DIG + 2) e = at(x, gnd, ES, E.dig(Math.min(1, (t - DIG) / 2)));
+    else e = at(x, gnd, ES, E.hidden(((t - DIG - 2) / 4) % 1));
+    return ground + holo(ivy + e + hill(680, 0)) + blocked(t, 320, 410, gnd - 50);
+  }
+  // Film 3: Ivy gräbt ein Loch in den Hügel und geht weg; er steigt aus dem Wasser, kommt zögerlich (bleibt einmal stehen und
+  // schnuppert), leckt; Ivy kommt zurück und nimmt den Ruf auf
+  const HILL = 340, DIG_X = HILL - 80, OPEN_AT = 2.2;
+  const PX = fw * 0.8, SWIM_END = 4.0, W1 = [4.0, 5.4], SNIFF = [5.4, 6.4], W2 = [6.4, 7.4], LICK = 7.4;
+  const REC_IN = 8.2, REC_AT = 9.6, REC_X = 110, STOP_X = lerp(PX - 110, HILL + LICK_D, 0.55);
+  function film3(t) {
+    let ivy = '', e;
+    if (t < 1.0) ivy = ivyWalk(-40, DIG_X, t / 1.0, t);
+    else if (t < 2.6) ivy = at(DIG_X, gnd, 1.05, girl.dig(((t - 1.0) / 0.8) % 1));
+    else if (t < 3.8) ivy = ivyWalk(DIG_X, -50, (t - 2.6) / 1.2, t - 2.6);
+    else if (t >= REC_IN && t < REC_AT) ivy = ivyWalk(-50, REC_X, (t - REC_IN) / (REC_AT - REC_IN), t - REC_IN);
+    else if (t >= REC_AT) ivy = at(REC_X, gnd, 1.05, girl.record(((t - REC_AT) / 4) % 1));
+    if (t < SWIM_END) e = swimE(PX, ES, (t / 4) % 1, PX);
+    else if (t < W1[1]) e = walkE(PX - 110, STOP_X, t, W1[0], W1[1]);
+    else if (t < SNIFF[1]) e = at(STOP_X, gnd, ES, E.idle(((t - SNIFF[0]) / 2) % 1));
+    else if (t < W2[1]) e = walkE(STOP_X, HILL + LICK_D, t, W2[0], W2[1]);
+    else e = at(HILL + LICK_D, gnd, ES, E.lick(((t - LICK) / 2) % 1));
+    let s = ground + pondAt(PX) + holo(hill(HILL, t >= OPEN_AT ? 1 : 0) + ivy + e);
+    if (t >= REC_AT + 0.2) s += waves(t - REC_AT, HILL + LICK_D - 40, gnd - 40);
+    if (t >= REC_AT) s += keyE(t - REC_AT, REC_X - 22, gnd - 175);
+    return s;
+  }
+  return {
+    name: 'Ameisenigel', fact: 'Ein Igel mit langer Zunge, so groß wie ein Hund.', why: 'Es wurde heißer und trockener.',
+    icon: (x, y) => at(x + 6, y - 16, 1.15, E.idle(0)),
+    bg: () => A.background(true, at(1120, 604, 1.7, E.swim(0.3)) + at(990, 612, 2.2, AU.moundOpen(AV, 1, true))),
+    films: [[5.2, sp(film1)], [4.2, sp(film2)], [14, sp(film3)]],
+    defs: () => E.spineDefs(),
+    cap: [
+      [['Er kühlt sich im Wasser ab.', 0.2], [' Dann leckt er Termiten.', OUT + 0.3]],
+      [['Kommst du zu nah, gräbt er sich ein.', 0.2]],
+      [['Grab ein Loch in einen Termitenhügel.', 0.2], [' Geh weg.', 2.6], ['\nLeckt er, nimm seinen Ruf auf.', LICK + 0.4]],
+    ],
+  };
+})();
+
+// ================= Paradiessittich =================
+// Verhalten: ein Schwarm wohnt auf einem Termitenhügel, einer pickt daneben Grassamen. Hürde: kommt Ivy nah, erstarren sie,
+// dann fliegen sie pfeifend auf den Hügel. Fang: Körnerspur weg vom Hügel streuen, weggehen; der Schwarm folgt der Spur von
+// Korn zu Korn, am Ende fressen sie in Ruhe: Ruf aufnehmen.
+const PK = (() => {
+  const M = require('./parakeet.cjs'), AU = require('./australien.cjs'), AV = { ...AU.V.D, longShadow: false };
+  const PS = 1.5, R = `-${PS} ${PS}`, MK = 1.7;           // Figur schaut nach links; R = nach rechts
+  const hill = (x) => at(x, gnd, MK, AU.mound(AV, 1));
+  const seed = (x) => at(x, gnd, 2.2, FX.grassFood(0));
+  // Sitzplätze am Hügel bei x: Spitze, Nebenhügel, Boden daneben
+  const slots = (x) => [[x - MK, gnd - 54 * MK + 3], [x + 16 * MK, gnd - 22 * MK + 2], [x + 46, gnd]];
+  const bird = (x, y, fn, p, k = PS) => at(x, y, k, fn(p));
+  // Flug von a nach b (Bogen nach oben)
+  const flyTo = (a, b, k, t, arc = 40) => { const e = ease(k); return at(lerp(a[0], b[0], e), lerp(a[1], b[1], e) - arc * Math.sin(Math.PI * k), b[0] > a[0] ? R : PS, M.fly((t * 2.4) % 1)); };
+  // Pfiff: kleine Bögen über dem Vogel
+  const whistle = (x, y, t) => [0, 1].map((i) => { const q = (t * 1.6 + i / 2) % 1, r = 6 + 14 * q;
+    return `<path d="M${f(x - r)} ${f(y - r * 0.6)} Q${f(x)} ${f(y - r * 1.3)} ${f(x + r)} ${f(y - r * 0.6)}" stroke="${HOLO.glow}" stroke-width="3" fill="none" stroke-linecap="round" opacity="${f(1 - q)}"/>`; }).join('');
+
+  // Film 1: drei sitzen am Hügel, einer pickt daneben Grassamen
+  const MX1 = 470;
+  function film1(t) {
+    const S = slots(MX1);
+    const b = bird(S[0][0], S[0][1], M.idle, (t / 4) % 1) + bird(S[1][0], S[1][1], M.idle, (t / 4 + 0.4) % 1, R)
+      + bird(S[2][0], S[2][1], M.call, Math.min(1, ((t - 0.5) % 4) / 2))
+      + seed(MX1 - 150) + bird(MX1 - 120, gnd, M.eat, (t / 2) % 1);
+    return ground + holo(hill(MX1) + b + euca(fw * 0.12, gnd, 1.0));
+  }
+  // Film 2: zwei picken am Boden; Ivy kommt nah: sie erstarren, dann fliegen sie pfeifend auf den Hügel
+  const MX2 = 640, B2 = [[470, gnd], [520, gnd]], FRZ = 1.0, UP = [1.9, 2.6];
+  function film2(t) {
+    const ivy = t < FRZ ? ivyWalk(60, 300, t / FRZ, t) : at(300, gnd, 1.05, girl.idle((t / 4) % 1));
+    const S = slots(MX2);
+    let b = '';
+    B2.forEach(([x, y], i) => {
+      if (t < FRZ) b += bird(x, y, M.eat, (t / 2 + i * 0.3) % 1);
+      else if (t < UP[0]) b += bird(x, y, M.alarm, ((t - FRZ) / 2) % 1);
+      else if (t < UP[1]) b += flyTo([x, y], S[i], ramp(t, UP[0], UP[1]), t);
+      else b += bird(S[i][0], S[i][1], M.alarm, ((t - UP[1]) / 2) % 1, i ? R : PS);
+    });
+    let s = ground + holo(hill(MX2) + b + ivy) + blocked(t, 340, 400, gnd - 50, 0.4);
+    if (t >= UP[0] && t < UP[1] + 0.8) s += whistle(lerp(B2[0][0], S[0][0], ramp(t, UP[0], UP[1])), lerp(B2[0][1], S[0][1], ramp(t, UP[0], UP[1])) - 50, t);
+    return s;
+  }
+  // Film 3: Ivy streut auf dem Rückweg eine Spur weg vom Hügel und geht; der Schwarm fliegt zum ersten Korn, trippelt von
+  // Korn zu Korn, frisst am Ende in Ruhe; Ivy kommt zurück und nimmt auf
+  const MX3 = 660, TRAIL = [530, 400, 270], OUT = [0, 2.2], BACK = [2.2, 3.8];
+  const FLY = [4.2, 5.0], EAT = [[5.0, 5.9], [7.0, 7.8], [9.0, 99]], HOPS = [[5.9, 7.0], [7.8, 9.0]];
+  const REC_IN = 9.8, REC_AT = 11.0, REC_X = 110, OFF = [0, 30, 58];
+  function film3(t) {
+    let ivy = '', food = '', b = '';
+    if (t < OUT[1]) ivy = ivyWalk(-40, 560, t / OUT[1], t);
+    else if (t < BACK[1]) ivy = ivyWalk(560, -50, (t - BACK[0]) / (BACK[1] - BACK[0]), t - BACK[0]);
+    else if (t >= REC_IN && t < REC_AT) ivy = ivyWalk(-50, REC_X, (t - REC_IN) / (REC_AT - REC_IN), t - REC_IN);
+    else if (t >= REC_AT) ivy = at(REC_X, gnd, 1.05, girl.record(((t - REC_AT) / 4) % 1));
+    // Körner fallen, wo Ivy auf dem Rückweg vorbeikommt; aufgefressen verschwinden sie
+    const ivx = lerp(560, -50, ease(ramp(t, BACK[0], BACK[1])));
+    TRAIL.forEach((x, i) => { if (t >= BACK[0] && ivx <= x && t < EAT[i][1]) food += seed(x); });
+    const S = slots(MX3);
+    OFF.forEach((o, i) => {
+      if (t < FLY[0]) b += bird(S[i][0], S[i][1], M.idle, (t / 4 + i * 0.3) % 1, i === 1 ? R : PS);
+      else if (t < FLY[1]) b += flyTo(S[i], [TRAIL[0] + 26 + o, gnd], ramp(t, FLY[0], FLY[1]), t, 30);
+      else {
+        let x = TRAIL[0] + 26 + o, fn = M.eat, ph = ((t + i * 0.3) / 2) % 1;
+        for (let k = 0; k < 2; k++) {
+          const [a, c] = HOPS[k];
+          if (t >= a && t < c) { x = lerp(TRAIL[k] + 26 + o, TRAIL[k + 1] + 26 + o, ramp(t, a, c)); fn = M.walk; ph = gait(x, M.TRAVEL, PS); }
+          else if (t >= c) x = TRAIL[k + 1] + 26 + o;
+        }
+        b += bird(x, gnd, fn, ph);
+      }
+    });
+    let s = ground + holo(hill(MX3) + food + b + ivy);
+    if (t >= REC_AT + 0.2) s += waves(t - REC_AT, TRAIL[2] + 10, gnd - 40);
+    if (t >= REC_AT) s += keyE(t - REC_AT, REC_X - 22, gnd - 175);
+    return s;
+  }
+  return {
+    name: 'Paradiessittich', fact: 'Ein bunter Sittich, der in Termitenhügeln brütete.', why: 'Dürren ließen sein Gras vertrocknen.',
+    icon: (x, y) => at(x - 6, y - 8, 1.6, M.idle(0)),
+    bg: () => A.background(true, at(1060, 604, 2.6, AU.mound(AV, 1)) + at(1058, 604 - 54 * 2.6 + 4, 2.4, M.idle(0.3)) + at(980, 612, 2.4, M.eat(0.4))),
+    films: [[5.0, film1], [4.0, film2], [14, film3]],
+    cap: [
+      [['Ein Schwarm wohnt auf einem Termitenhügel.', 0.2], [' Sie picken Grassamen.', 1.8]],
+      [['Kommst du nah, erstarren sie.', 0.2], [' Dann fliegen sie weg.', UP[0]]],
+      [['Streu eine Körnerspur weg vom Hügel.', 0.2], [' Geh weg.', BACK[0] + 0.3], ['\nFressen sie am Ende, nimm ihren Ruf auf.', EAT[2][0] + 0.3]],
+    ],
+  };
+})();
+
+// ================= Donnervogel =================
+// Verhalten: stakst am Wasserloch, hackt im Schlamm; ein Sittich traut sich nicht ans Wasser. Hürde: kommt Ivy nah, dröhnt er
+// und rennt davon. Fang: Ivy spielt den Ruf einer Beute vor, er stampft herbei und sucht den Boden ab: Ruf aufnehmen.
+const TB = (() => {
+  const M = require('./thunderbird.cjs'), PKM = require('./parakeet.cjs'), AU = require('./australien.cjs'), AV = { ...AU.V.D, longShadow: false };
+  const TS = 1.15, R = `-${TS} ${TS}`;                     // die Figur schaut nach links; R = nach rechts
+  const PRX = 120, PRY = 28;
+  const pondAt = (px) => `<ellipse cx="${f(px)}" cy="${f(gnd - 4)}" rx="${PRX + 10}" ry="${PRY + 5}" fill="${HOLO.line}" opacity="0.45"/>` +
+    `<ellipse cx="${f(px)}" cy="${f(gnd - 4)}" rx="${PRX}" ry="${PRY}" fill="#10404A" opacity="0.9"/>`;
+  const move = (anim, travel) => (x0, x1, t, a, b) => { const x = lerp(x0, x1, ramp(t, a, b));
+    return at(x, gnd, x1 > x0 ? R : TS, M[anim](gait(x - x0, travel, TS))); };
+  const walkT = move('walk', M.TRAVEL), stompT = move('stomp', M.STOMP_TRAVEL), runT = move('run', M.RUN_TRAVEL);
+  // Dröhnen: tiefe Bögen vor dem Schnabel
+  const boom = (x, y, t) => [0, 1, 2].map((i) => { const q = (t * 1.2 + i / 3) % 1, r = 14 + 40 * q;
+    return `<path d="M${f(x - r * 0.4)} ${f(y - r)} A${f(r)} ${f(r)} 0 0 0 ${f(x - r * 0.4)} ${f(y + r)}" stroke="${HOLO.glow}" stroke-width="4" fill="none" stroke-linecap="round" opacity="${f(1 - q)}"/>`; }).join('');
+  // Staub beim Stampfen
+  const dust = (x, t) => [0, 1].map((i) => { const q = (t * 2 + i / 2) % 1;
+    return `<circle cx="${f(x - 10 + 26 * i)}" cy="${f(gnd - 4 - 10 * q)}" r="${f(5 + 6 * q)}" fill="${HOLO.line}" opacity="${f(0.6 * (1 - q))}"/>`; }).join('');
+
+  // Film 1: stakst am Ufer, hackt im Schlamm; ein Sittich wartet weiter weg und kommt nicht ans Wasser
+  const P1 = 190;
+  function film1(t) {
+    const b = t < 1.6 ? walkT(470, 360, t, 0, 1.6) : at(360, gnd, TS, M.peck(((t - 1.6) / 2) % 1));
+    const pk = at(640, gnd, 1.5, PKM.idle((t / 4) % 1));
+    return ground + pondAt(P1) + holo(b + pk + euca(fw * 0.92, gnd, 1.0)) + blocked(t, 520, 470, gnd - 40, 2.2);
+  }
+  // Film 2: Ivy läuft auf ihn zu: er reckt den Hals und dröhnt; läuft sie weiter, rennt er davon
+  const ALARM = 1.1, RUN = 2.6;
+  function film2(t) {
+    const ivy = t < ALARM ? ivyWalk(40, 250, t / ALARM, t) : t < RUN - 0.3 ? at(250, gnd, 1.05, girl.idle(0)) : ivyWalk(250, 330, Math.min(1, (t - RUN + 0.3) / 0.6), t);
+    let b;
+    if (t < ALARM) b = at(500, gnd, TS, M.peck((t / 2) % 1));
+    else if (t < RUN) b = at(500, gnd, R, M.alarm(Math.min(0.99, (t - ALARM) / 1.2)));
+    else b = runT(500, 860, t, RUN, RUN + 1.2);
+    let s = ground + holo(ivy + b);
+    if (t >= ALARM + 0.3 && t < RUN) s += boom(450, gnd - 150, t);
+    return s;
+  }
+  // Film 3: Ivy bleibt weit weg stehen und spielt den Ruf eines Sittichs; er stampft laut zu ihr und sucht den Boden ab;
+  // Ivy nimmt seinen Ruf auf
+  const IX = 170, BX = 640, PLAY = [1.0, 2.6], STOMP = [2.6, 5.6], SX = IX + 140, REC = 7.2;
+  function film3(t) {
+    let ivy, b;
+    if (t < PLAY[0]) ivy = ivyWalk(-40, IX, t / PLAY[0], t);
+    else if (t < PLAY[1]) ivy = at(IX, gnd, 1.05, girl.reach(((t - PLAY[0]) / 2) % 1));
+    else ivy = at(IX, gnd, 1.05, girl.idle(0));
+    if (t < STOMP[0]) b = at(BX, gnd, TS, M.peck((t / 2) % 1));
+    else if (t < STOMP[1]) b = stompT(BX, SX, t, STOMP[0], STOMP[1]);
+    else b = at(SX, gnd, TS, M.search(((t - STOMP[1]) / 4) % 1));
+    let s = ground + pondAt(fw - 60) + holo(b + (t < REC ? ivy : ''));
+    if (t >= PLAY[0] && t < PLAY[1]) s += notes(t, IX + 20, gnd - 90, 1);
+    if (t >= STOMP[0] && t < STOMP[1]) s += dust(lerp(BX, SX, ramp(t, STOMP[0], STOMP[1])), t);
+    return s + recordAt(t, IX, REC, REC + 0.01, SX - 40, gnd - 40, IX);
+  }
+  return {
+    name: 'Donnervogel', fact: 'Ein riesiger Laufvogel mit gewaltigem Schnabel.', why: 'Er verschwand, als die ersten Menschen kamen.',
+    icon: (x, y) => at(x - 4, y - 4, 0.78, M.idle(0)),
+    bg: () => A.background(true, at(1130, 612, 1.7, M.idle(0.3)) + at(1010, 618, 1.7, AU.mound(AV, 1))),
+    films: [[5.0, film1], [4.4, film2], [11, film3]],
+    cap: [
+      [['Er jagt am Wasser nach Fröschen.', 0.2], [' Kleine Tiere bleiben weg.', 2.2]],
+      [['Kommst du nah, dröhnt er.', 0.2], [' Dann rennt er weg.', RUN]],
+      [['Spiel ihm den Ruf einer Beute vor.', 0.2], [' Er stampft herbei.', STOMP[0]], ['\nSucht er, nimm seinen Ruf auf.', STOMP[1] + 0.3]],
+    ],
+  };
+})();
+
+const SPECS = { kangaroo: ROO, quinkana: CROC, megalania: MEGA, meiolania: HORN, thylacine: THY, echidna: ECH, parakeet: PK, thunderbird: TB,
   dodo: DODO, tortoise: TORT, skink: SKINK, rail: RAIL, lemur: LEMUR, hippo: HIPPO, parrot: PARROT, flyingfox: BATS,
   mammoth: MAMMOTH, rhino: RHINO, deer: DEER, smilodon: SMILODON, auk: AUK, duck: DUCK, pika: PIKA, teratorn: TERATORN };
 // Ivys Kleidung je Art (Figuren in den Filmen und der Ärmel in der Nahaufnahme): Australien Sommer, Inseln normal, Eiszeit Wintermantel
@@ -1069,6 +1358,7 @@ function build(sp) {
   const L = LOOKS[P.look || 'summer'];
   girl.SUMMER.look = L.summer; girl.WINTER.look = L.winter;          // Ivys Kleidung in den Filmen dieser Art
   const EXT_B = 'Ausgestorben:';
+  // Arten mit eigenen <defs> (Ameisenigel: Stachel-Sätze) geben sie nach den Bildern dazu
   // erst der Kopf (Name, dann Fakt und Grund Buchstabe für Buchstabe), danach nacheinander die drei Filme
   // (im Spiel richtet sich der Zeitplan des Kopfs nach den Texten der Sprache, src/armScan.js)
   const H0 = 0.8, FACT0 = H0 + 0.4, EXT0 = FACT0 + P.fact.length / CPS + 0.4, FILM0 = EXT0 + (EXT_B + ' ' + P.why).length / CPS + 1.0;
@@ -1115,7 +1405,8 @@ function build(sp) {
     frames.film.push(fl);
   }
   const armSvg = `<g transform="translate(0 ${ARM_DY})">${A.arm(...L.sleeve)}</g>`;
-  return { sp, P, EXT_B, T, FPS, CPS, CAP: P.cap, frames, defs: DEFS + A.holoDefs, bg: P.bg(), screenSvg, armSvg, EM: [624, 572 + ARM_DY], SCR, W: SW, H: SH, N };
+  const bg = P.bg();
+  return { sp, P, EXT_B, T, FPS, CPS, CAP: P.cap, frames, defs: DEFS + A.holoDefs + (P.defs ? P.defs() : ''), bg, screenSvg, armSvg, EM: [624, 572 + ARM_DY], SCR, W: SW, H: SH, N };
 }
 // fürs Spiel (tools/build-scan.cjs → public/art/scan-<art>.json, src/armScan.js)
 module.exports = { SPECS, build, CAP_DY: 30 };

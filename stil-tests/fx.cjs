@@ -210,6 +210,22 @@ function alert() {
     <path d="M-1.6 -6.8 L2.2 -6.8 L1.2 2.2 L-0.8 2.2 Z" fill="#FFF7EA"/><circle cx="0.2" cy="5.4" r="1.8" fill="#FFF7EA"/>`;
 }
 fx.alert = alert;
+// Einigeln (Ameisenigel-Bonus, Andre 21. Dezember 2026): statt des roten „!“ dieselbe Plakette in Igel-Grau mit einer kleinen
+// Stachelkugel (der eingerollte Igel): das Aufschrecken zählt nicht
+function curl() {
+  const P = 'M-8.5 -6 L-3 -10.5 L6 -9.5 L10 -2 L7.5 7 L-1 10.5 L-8.5 6.5 L-10.5 -1 Z';
+  let s = `<path d="${P}" fill="#3E3A36" transform="translate(1.2 1.6)"/><path d="${P}" fill="#6E6A66"/>
+    <path d="M-8.5 -6 L-3 -10.5 L6 -9.5 L2 -6.5 L-5 -4 Z" fill="#8A8580"/>`;
+  const n = 11, cx = 0.2, cy = 0.6;
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + i / n * TAU + 0.15, b = 0.42;
+    const p = (ang, r) => `${f(cx + Math.cos(ang) * r)} ${f(cy + Math.sin(ang) * r)}`;
+    s += `<path d="M${p(a - b, 3.6)} L${p(a, 7.4)} L${p(a + b, 3.6)} Z" fill="#FFF7EA"/>`;
+  }
+  s += `<circle cx="${cx}" cy="${cy}" r="4.1" fill="#2E2A28"/><circle cx="${f(cx - 1.4)}" cy="${f(cy - 1.2)}" r="1.1" fill="#4E4A46"/>`;
+  return s;
+}
+fx.curl = curl;
 
 // ---- Lastenplattform für große Tiere (plan.md 2, 11. Dezember 2026): achteckig, an vier Seilen, Geländer nur hinten,
 // vorn offen (das Tier steigt von selbst auf), türkiser Rand wie die Geräte des Professors. Ursprung = Mitte der Oberseite.
@@ -285,7 +301,7 @@ const CELLS = {
   noteBlue: { CW: 34, CH: 50, FX: 17, FY: 32 }, noteTeal: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progress: { CW: 24, CH: 24, FX: 12, FY: 12 }, progressTort: { CW: 24, CH: 24, FX: 12, FY: 12 },
   arcsTort: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteTort: { CW: 34, CH: 50, FX: 17, FY: 32 },
-  fruit: { CW: 20, CH: 20, FX: 10, FY: 17 }, bubbleFood: { CW: 40, CH: 38, FX: 4, FY: 35 }, bubbleWonder: { CW: 40, CH: 38, FX: 4, FY: 35 }, alert: { CW: 26, CH: 26, FX: 13, FY: 13 },
+  fruit: { CW: 20, CH: 20, FX: 10, FY: 17 }, bubbleFood: { CW: 40, CH: 38, FX: 4, FY: 35 }, bubbleWonder: { CW: 40, CH: 38, FX: 4, FY: 35 }, alert: { CW: 26, CH: 26, FX: 13, FY: 13 }, curl: { CW: 26, CH: 26, FX: 13, FY: 13 },
   progressSkink: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsSkink: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteSkink: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressBat: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsBat: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteBat: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressRail: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsRail: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteRail: { CW: 34, CH: 50, FX: 17, FY: 32 },

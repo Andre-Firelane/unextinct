@@ -2,7 +2,7 @@
 // „passen alle“): Riesenschildkröte (Schlüpfling wie die Eltern in klein, Ei kugelrund) und Riesenskink (Schlüpfling mit
 // hellen Jugendstreifen, die beim Halbwüchsigen verblassen). Bewegungen der Eltern-Figur, kleiner gezeichnet; Namen wie in
 // dodobaby.cjs (egg, baby*, teen*). Seltene Eltern geben ihr Aussehen ganz weiter (Reptilien haben kein Kükenkleid).
-// module.exports = { tortoisebaby, skinkbaby, meiolaniababy } (für build-art).
+// module.exports = { tortoisebaby, skinkbaby, meiolaniababy, echidnababy } (für build-art).
 const { TAU, bump } = require('./rig.cjs');
 const { eggSvg } = require('./vogeljunge.cjs');
 
@@ -23,6 +23,15 @@ const SPECIES = {
     teenSet: { v: { hs: 1.6, hornK: 0.7, spikeK: 0.8, club: 0.72, TL: 12, SW: 24, SH: 18.5 } },
     anim: { idle: 'idle', walk: 'walk', joy: 'joy', sleep: 'sleep', eat: 'eat', idleBack: 'idle', walkBack: 'walk' },
     CELL: { CW: 104, CH: 50, FX: 54, FY: 42 } },
+  // Ameisenigel (Andre, 21. Dezember 2026: „igel braucht auch tierkinder“): legt wie die Reptilien ein Ei (Kloakentier), kleines
+  // ledriges Ei; das Baby (Puggle) ist fast kahl und rosig-grau mit großem Kopf und Stummelstacheln, beim Halbwüchsigen wachsen
+  // Stacheln und Fell grau. Nur Seitenansicht wie die Eltern
+  echidna: { mod: './echidna.cjs', baby: 0.42, teen: 0.68, egg: { w: 6.5, h: 7.8, base: '#F4EEE4', dark: '#D2C6B2' },
+    babySet: { v: { sp: 2.4, rows: 2, dens: 0.75, hd: 1.6, eye: 1.9, snoutL: 6, h: 1.15 },
+      c: { fur: '#A8908A', furD: '#8A7470', furL: '#C4AEA6', spine: '#EDE2DA', spineD: '#9A8680', snout: '#5A4A46', snoutL: '#7A6862', foot: '#7A6660' } },
+    teenSet: { v: { sp: 5.6, rows: 3, dens: 1.1, hd: 1.32, eye: 1.6, snoutL: 7.5 } },
+    anim: { idle: 'idle', walk: 'walk', joy: 'joy', sleep: 'sleep', eat: 'lick', idleBack: 'idle', walkBack: 'walk' },
+    CELL: { CW: 84, CH: 64, FX: 42, FY: 54 } },
 };
 
 function make(sp) {
@@ -54,4 +63,4 @@ function make(sp) {
   };
 }
 
-module.exports = { tortoisebaby: make('tortoise'), skinkbaby: make('skink'), meiolaniababy: make('meiolania'), SPECIES };
+module.exports = { tortoisebaby: make('tortoise'), skinkbaby: make('skink'), meiolaniababy: make('meiolania'), echidnababy: make('echidna'), SPECIES };

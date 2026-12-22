@@ -116,15 +116,27 @@ MAPS.outback = {
   dingos: 2,                               // Störenfriede: ein kleines Rudel (src/dingo.js)
   // Riesenkängurus warten im Schatten großer Eukalypten (spots.shade, src/kangaroo.js)
   // Landkrokodil lauert im Wasserloch (spots.water, src/quinkana.js); Fische aus dem Wasserloch sind sein Köder
-  // ZUM TESTEN immer nur 2 Arten gleichzeitig (Andre, 19. Dezember 2026): gerade Känguru + Krokodil (Arm-Scan, plan.md 8d.5;
-  // vorher Hornschildkröte + Krokodil)
+  // ZUM TESTEN immer nur 2 Arten gleichzeitig (Andre, 19. Dezember 2026): gerade Paradiessittich + Donnervogel (vorher Paradiessittich + Ameisenigel, Ameisenigel + Hornschildkröte, Känguru +
+  // Beutelwolf, davor Känguru + Krokodil, Hornschildkröte + Krokodil)
   animals: (spots) => [
-    ...(spots.shade || []).slice(0, 2).map((p, i) => ({ sp: 'kangaroo', x: p.x, y: p.y, mirror: i % 2 === 1 })),
-    ...(spots.water ? [{ sp: 'quinkana', x: spots.water.x, y: spots.water.y }] : []),
+    // ...(spots.shade || []).slice(0, 2).map((p, i) => ({ sp: 'kangaroo', x: p.x, y: p.y, mirror: i % 2 === 1 })),
+    // Ameisenigel kühlen sich im Wasserloch (Platz sucht src/echidna.js), schlecken an aufgemachten Termitenhügeln
+    // ...(spots.water ? [0, 1].map(() => ({ sp: 'echidna', x: spots.water.x, y: spots.water.y })) : []),
+    // Paradiessittiche: ein Schwarm aus 4 auf einem Termitenhügel (Nest sucht src/parakeet.js); folgt einer Körnerspur
+    ...(spots.water ? [0, 1, 2, 3].map(() => ({ sp: 'parakeet', x: spots.water.x, y: spots.water.y })) : []),
+    // ...(spots.water ? [{ sp: 'quinkana', x: spots.water.x, y: spots.water.y }] : []),
+    // Beutelwolf ruht in einem Versteck zwischen Felsen im Busch (Platz sucht src/thylacine.js), folgt Ivy in Abstand
+    // zum Testen zu zweit (Andre, 21. Dezember 2026): der zweite ist vorsichtiger, beide folgen
+    // ...(spots.water ? [0, 1].map(() => ({ sp: 'thylacine', x: spots.water.x, y: spots.water.y })) : []),
     // Riesenwaran lauert an Land (Lauerplatz sucht src/megalania.js); jagt die Dingos, wenn Ivy sie mit Futter heranlockt
     // ...(spots.water ? [{ sp: 'megalania', x: spots.water.x, y: spots.water.y }] : []),
     // Hornschildkröten pendeln zwischen Ufer und Busch (Weg sucht src/meiolania.js)
-    // ...(spots.water ? [0, 1].map(() => ({ sp: 'meiolania', x: spots.water.x, y: spots.water.y })) : [])
+    // Partner des Ameisenigels: Körner auf einem Hügel an ihrem Weg, sie wühlt ihn auf
+    // ...(spots.water ? [{ sp: 'meiolania', x: spots.water.x, y: spots.water.y }] : [])
+    // Ameisenigel dazu: hört den Warnpfiff der Sittiche (gräbt sich ein)
+    // ...(spots.water ? [0, 1].map(() => ({ sp: 'echidna', x: spots.water.x, y: spots.water.y })) : []),
+    // Donnervögel staksen am Ufer (Uferstellen sucht src/thunderbird.js), kommen zum Ruf einer Beute (Sittich-Ruf)
+    ...(spots.water ? [0, 1].map(() => ({ sp: 'thunderbird', x: spots.water.x, y: spots.water.y })) : []),
   ],
 };
 

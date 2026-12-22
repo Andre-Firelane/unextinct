@@ -136,6 +136,7 @@ export class Dingos {
       else if (this.t > 14) { f.dingo = false; f.dingoCd = s.time_ + 20; this.food = null; this.setMode('pause'); this.for = rnd([1, 3]); }   // kommt nicht hin: aufgeben
       else if (dist(L, f) < 16) {
         // aufnehmen (weg vom Boden) und ein Stück wegtragen
+        if (s.echidnas && !f.fish) s.echidnas.fed(f, 'dingo');   // Körner auf einem Termitenhügel: sie scharren danach und öffnen ihn halb
         s.removeFruit(f); s.fruitStolen('dingo');
         this.food = null;
         this.setMode('carry', this.carrySpot(L) || { x: L.x, y: L.y });

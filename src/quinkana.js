@@ -124,7 +124,8 @@ export class Crocs {
         if (walk(a.goal, WALK)) { this.set(a, 'eat'); a.fish.eater = a; a.mirror = a.fish.x > a.x; a.back = false; }
         else if (a.modeT > STUCK) this.goBack(a);
       } else if (a.mode === 'eat') {
-        if (a.fish && a.modeT > 1.1) { if (s.fruits.includes(a.fish)) s.removeFruit(a.fish); a.fish = null; a.gulp = true; }   // geschnappt
+        if (a.fish && a.modeT > 1.1) { if (s.echidnas) s.echidnas.fed(a.fish, 'croc');   // Fisch auf einem Termitenhügel: es kriecht schwer darüber und drückt ihn ein
+          if (s.fruits.includes(a.fish)) s.removeFruit(a.fish); a.fish = null; a.gulp = true; }   // geschnappt
         if (a.modeT > EAT && !busy) {
           if (a.fish && s.fruits.includes(a.fish)) s.removeFruit(a.fish);
           a.fish = null; a.gulp = false; a.fed++;

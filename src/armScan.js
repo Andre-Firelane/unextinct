@@ -14,11 +14,11 @@ import { holdRadio } from './ui/radio.js';
 // Arten mit fertigem Scan, in dieser Reihenfolge: zuerst die Art, von der eine andere abhängt (Krokodil vor Känguru;
 // Andre: zwei neue Arten auf einer Lichtung kommen nacheinander in derselben Szene, eine beliebige Taste geht zur nächsten)
 // Inseln: Dodos fressen jedes Futter (zuerst), das Flusspferd scheucht die Ralle auf, der Papagei plappert fremde Rufe (zuletzt)
-const SPECIES = ['quinkana', 'megalania', 'meiolania', 'kangaroo', 'dodo', 'hippo', 'rail', 'tortoise', 'skink', 'flyingfox', 'lemur', 'parrot',
+const SPECIES = ['quinkana', 'megalania', 'meiolania', 'echidna', 'parakeet', 'thunderbird', 'kangaroo', 'thylacine', 'dodo', 'hippo', 'rail', 'tortoise', 'skink', 'flyingfox', 'lemur', 'parrot',
   'mammoth', 'rhino', 'deer', 'smilodon', 'auk', 'duck', 'pika', 'teratorn'];
 // Funkspruch zur Art, den der Scan ersetzt (erklärt dasselbe; Andre, 20. Dezember 2026: auch beim Krokodil)
 // Nicht beim Papagei: seine Vorstellung hängt davon ab, ob Ivy schon einen fremden Ruf hat.
-const TOLD = { kangaroo: 'roo', quinkana: 'croc', megalania: 'mon', meiolania: 'horn', hippo: 'hippo', lemur: 'lemur', flyingfox: 'bats', rail: 'railFled',
+const TOLD = { kangaroo: 'roo', quinkana: 'croc', megalania: 'mon', meiolania: 'horn', echidna: 'echIntro', parakeet: 'pkIntro', thunderbird: 'tbIntro', thylacine: 'thyIntro', hippo: 'hippo', lemur: 'lemur', flyingfox: 'bats', rail: 'railFled',
   mammoth: 'mammoth', rhino: 'rhino', deer: 'deer', smilodon: 'smilodon', auk: 'auk', duck: 'duck', pika: 'pika', teratorn: 'teratorn' };
 const FORCE = new URLSearchParams(location.search).has('scan');
 const N = 12, REST = [-12.8, -42], AIM = [16, -50];   // wie girl.cjs (SCAN, scanHand)

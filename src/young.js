@@ -137,7 +137,7 @@ export class Young {
     const lift = this.ride ? (m.lift || 0) + 4 * this.CS : 0;
     s.at(this.img, this.x, this.y + off(this) - lift)
       .setDepth(this.ride ? s.depthOf(m) + 0.02 : s.depthOf(this))
-      .setVisible(!gone && m.seen > 0.01 && m.img.visible && !m.img.isCropped && !(this.ride && TUCKED.test(m.key || '')))
+      .setVisible(!gone && m.seen > 0.01 && m.img.visible && !m.img.isCropped && !(this.ride && TUCKED.test(m.key || '')) && !((YOUNG_SP[this.sp].trail || {}).tuck || /$^/).test(m.key || '') && !(m.den && ['hide', 'watch'].includes(m.mode)))   // Beutelwolf im Versteck: das Junge liegt mit drin
       .setAlpha(Math.min(1, m.img.alpha));
   }
   destroy() { if (this.img) this.img.destroy(); this.img = null; this.mother = null; }

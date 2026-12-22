@@ -43,8 +43,9 @@ const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join
   deer: require(path.join(ST, 'deer.cjs')), smilodon: require(path.join(ST, 'smilodon.cjs')), ptarmigan: require(path.join(ST, 'ptarmigan.cjs')),
   bear: require(path.join(ST, 'bear.cjs')), duck: require(path.join(ST, 'duck.cjs')), pika: require(path.join(ST, 'pika.cjs')), teratorn: require(path.join(ST, 'teratorn.cjs')),
   cavebat: require(path.join(ST, 'cavebat.cjs')), kangaroo: require(path.join(ST, 'kangaroo.cjs')), dingo: require(path.join(ST, 'dingo.cjs')),
-  quinkana: require(path.join(ST, 'quinkana.cjs')), megalania: require(path.join(ST, 'megalania.cjs')),
-  meiolania: require(path.join(ST, 'meiolania.cjs')) };
+  quinkana: require(path.join(ST, 'quinkana.cjs')), megalania: require(path.join(ST, 'megalania.cjs')), thylacine: require(path.join(ST, 'thylacine.cjs')),
+  meiolania: require(path.join(ST, 'meiolania.cjs')), echidna: require(path.join(ST, 'echidna.cjs')),
+  parakeet: require(path.join(ST, 'parakeet.cjs')), thunderbird: require(path.join(ST, 'thunderbird.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
@@ -84,9 +85,10 @@ function sheetRaw(name, N, cell, draw, defs = DEFS) {
   meta.sheets[name] = { N, CW, CH, FX, FY, ...(cell.C ? { C: cell.C } : {}) };
 }
 
-{ const VJ = require(path.join(ST, 'vogeljunge.cjs')); for (const k of ['aukbaby', 'duckbaby', 'railbaby', 'parrotbaby']) figs[k] = VJ[k];
-  const RJ = require(path.join(ST, 'reptiljunge.cjs')); for (const k of ['tortoisebaby', 'skinkbaby', 'meiolaniababy']) figs[k] = RJ[k];
-  const SJ = require(path.join(ST, 'saeugerjunge.cjs')); for (const k of ['lemurbaby', 'flyingfoxbaby', 'pikababy']) figs[k] = SJ[k]; }
+{ const VJ = require(path.join(ST, 'vogeljunge.cjs')); for (const k of ['aukbaby', 'duckbaby', 'railbaby', 'parrotbaby', 'parakeetbaby']) figs[k] = VJ[k];
+  const RJ = require(path.join(ST, 'reptiljunge.cjs')); for (const k of ['tortoisebaby', 'skinkbaby', 'meiolaniababy', 'echidnababy']) figs[k] = RJ[k];
+  const SJ = require(path.join(ST, 'saeugerjunge.cjs')); for (const k of ['lemurbaby', 'flyingfoxbaby', 'pikababy', 'thylacinebaby']) figs[k] = SJ[k];
+  figs.thunderbirdbaby = require(path.join(ST, 'thunderbirdbaby.cjs')); }
 // Junges der Höhlenbärin in der Zuflucht (Bärenhöhle in der Alk-Halle): dieselben Bilder wie in der Höhle (bear-cub*), als eigene Art
 { const Bm = figs.bear, K = { idle: 'cubIdle', idleBack: 'cubIdleBack', walk: 'cubWalk', walkBack: 'cubWalkBack', joy: 'cubJoy', sleep: 'cubSleep' };
   figs.bearcub = { CELL: Bm.CELLS.cubIdle, CELLS: {}, TRAVEL: Bm.TRAVEL_CUB, icon: () => Bm.cubIdle(0) };
@@ -98,12 +100,12 @@ const ANIMS = {
   dodo: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, call: 24, joy: 24, eat: 24 },
   // Dodo-Nachwuchs in der Aufzuchtstation (plan.md 7.0c): baby* Flaumkugel, teen* halbwüchsig; seltene Eltern vererben ihre Farben
   dodobaby: figs.dodobaby.ANIMS,
-  // Vogeljunge (stil-tests/vogeljunge.cjs): Riesenalk, Labradorente, Ralle, Papagei; Ei, Küken, halbwüchsig im Jugendkleid
-  aukbaby: figs.aukbaby.ANIMS, duckbaby: figs.duckbaby.ANIMS, railbaby: figs.railbaby.ANIMS, parrotbaby: figs.parrotbaby.ANIMS,
+  // Vogeljunge (stil-tests/vogeljunge.cjs): Riesenalk, Labradorente, Ralle, Papagei, Paradiessittich; Ei, Küken, halbwüchsig im Jugendkleid
+  aukbaby: figs.aukbaby.ANIMS, duckbaby: figs.duckbaby.ANIMS, railbaby: figs.railbaby.ANIMS, parrotbaby: figs.parrotbaby.ANIMS, parakeetbaby: figs.parakeetbaby.ANIMS,
   // Reptilienjunge (stil-tests/reptiljunge.cjs): Schildkröte, Skink; Bewegungen der Eltern, kleiner
-  tortoisebaby: figs.tortoisebaby.ANIMS, skinkbaby: figs.skinkbaby.ANIMS, meiolaniababy: figs.meiolaniababy.ANIMS,
+  tortoisebaby: figs.tortoisebaby.ANIMS, skinkbaby: figs.skinkbaby.ANIMS, meiolaniababy: figs.meiolaniababy.ANIMS, echidnababy: figs.echidnababy.ANIMS,
   // Säugerjunge (stil-tests/saeugerjunge.cjs): Katta, Flughund, Pfeifhase; kein Ei
-  lemurbaby: figs.lemurbaby.ANIMS, flyingfoxbaby: figs.flyingfoxbaby.ANIMS, pikababy: figs.pikababy.ANIMS,
+  lemurbaby: figs.lemurbaby.ANIMS, flyingfoxbaby: figs.flyingfoxbaby.ANIMS, pikababy: figs.pikababy.ANIMS, thylacinebaby: figs.thylacinebaby.ANIMS, thunderbirdbaby: figs.thunderbirdbaby.ANIMS,
   tortoise: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, hide: 12, eat: 24, call: 24, alarm: 24, joy: 24 },
   skink: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, doze: 48, call: 24, joy: 24 },
   macaque: { sit: 48, restless: 24, run: 12, runFruit: 12, climb: 12, climbFruit: 12, eat: 24 },
@@ -156,6 +158,20 @@ const ANIMS = {
   // Hornschildkröte Meiolania (Australien, plan.md 6f „Die Pendlerin“, Aussehen C, Größe 1,45): pendelt, frisst am Busch,
   // trinkt, Alarm (scharrt), Keulenschlag (Krach), starrt ein Raubtier an
   meiolania: figs.meiolania.N,
+  // Beutelwolf (Australien, plan.md 6f „Der stille Verfolger“, Aussehen E: Farbe A, Gesicht D, Streifen B): folgt Ivy in Abstand
+  // (walk), liegt abgelegt (lie), Gähn-Drohung (gape), schnuppert an Ivys Hand (sniff = bereit), flieht ins Versteck (run)
+  thylacine: figs.thylacine.N,
+  // Ameisenigel Megalibgwilia (Australien, plan.md 6f „Der Schnorchler“, Aussehen D Stachelkugel, Größe 2,0): schnorchelt im
+  // Wasserloch (swim, nur die Schnauzenspitze), watschelt, schleckt Termiten (lick = bereit), gräbt sich ein (dig, rückwärts =
+  // heraus), eingegraben (hidden), Alarm (Stacheln hoch)
+  echidna: figs.echidna.N,
+  // Paradiessittich (Australien, plan.md 6f „Die Samenspur“, Aussehen A naturnah, Größe 1,6): pickt Körner (eat = bereit),
+  // trinkt, erstarrt bei Alarm, fliegt pfeifend auf seinen Termitenhügel, Ruf = zwei Pfiffe
+  parakeet: figs.parakeet.N,
+  // Donnervogel Genyornis (Australien, plan.md 6f „Der Ruf der Beute“, Aussehen A2, Größe 1,0): stakst leise (walk), stampft gelockt
+  // laut (stomp, STOMP_TRAVEL), sucht den Boden ab (search = bereit), hackt im Uferschlamm (peck), trinkt, Alarm (plustert, Kehlsack,
+  // Dröhnen), Ruf, rennt davon (run, RUN_TRAVEL), Freude, schläft sitzend
+  thunderbird: figs.thunderbird.N,
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
@@ -171,7 +187,7 @@ for (const [fig, anims] of Object.entries(ANIMS)) {
     // Hand: Werkzeug in der Hand; Schulter: Sitzplatz des Robo-Papageis
     if (M.HAND) { meta.sheets[`${fig}-${kind}`].hands = hands; meta.sheets[`${fig}-${kind}`].shoulders = shoulders; }
   }
-  meta.figs[fig] = { TRAVEL: M.TRAVEL, ...(M.RUN_TRAVEL ? { RUN_TRAVEL: M.RUN_TRAVEL } : {}), ...(M.TRAVEL_CALF ? { TRAVEL_CALF: M.TRAVEL_CALF } : {}), ...(M.TRAVEL_CUB ? { TRAVEL_CUB: M.TRAVEL_CUB } : {}) };
+  meta.figs[fig] = { TRAVEL: M.TRAVEL, ...(M.RUN_TRAVEL ? { RUN_TRAVEL: M.RUN_TRAVEL } : {}), ...(M.STOMP_TRAVEL ? { STOMP_TRAVEL: M.STOMP_TRAVEL } : {}), ...(M.TRAVEL_CALF ? { TRAVEL_CALF: M.TRAVEL_CALF } : {}), ...(M.TRAVEL_CUB ? { TRAVEL_CUB: M.TRAVEL_CUB } : {}) };
   // seltene und epische Varianten (plan.md 5.9): eigene Bögen <Art><Id>-<Anim>, z. B. dodoE1-walk
   if (M.RARE) {
     meta.variants[fig] = {};
@@ -238,7 +254,7 @@ for (const [kind, N] of Object.entries(ANIMS.girl)) {
 
 // ---- Effekte und Aufzug ----
 const FX = { arcsBlue: 12, arcsTeal: 12, rings: 12, noteBlue: 24, noteTeal: 24, progress: 25, liftBack: 1, liftFront: 1, liftShadow: 1,
-  arcsTort: 12, noteTort: 24, progressTort: 25, fruit: 4, liftRamp: 12, arcsSkink: 12, noteSkink: 24, progressSkink: 25, bubbleFood: 1, bubbleWonder: 1, alert: 1,
+  arcsTort: 12, noteTort: 24, progressTort: 25, fruit: 4, liftRamp: 12, arcsSkink: 12, noteSkink: 24, progressSkink: 25, bubbleFood: 1, bubbleWonder: 1, alert: 1, curl: 1,
   arcsBat: 12, noteBat: 24, progressBat: 25, arcsRail: 12, noteRail: 24, progressRail: 25,
   arcsLemur: 12, noteLemur: 24, progressLemur: 25,
   arcsHippo: 12, noteHippo: 24, progressHippo: 25,
@@ -371,7 +387,7 @@ for (const [k, n] of [['stalagmite', 2], ['cavebone', 3], ['cavedrift', 1], ['pa
   sheet('prop-hearth', 1, HC, () => T.hearth());
   sheet('prop-hearthlit', 12, HC, (p) => T.hearth({ lit: true, taken: true, p })); }
 // Australien, Outback (Look D Roter Sandstein): Eukalyptus, Grasbaum, Boab, Termitenhügel, Sandstein, Spinifex, Totholz, Binsen, Geröll
-for (const [k, n] of [['ogum', 3], ['ogumc', 3], ['grasstree', 3], ['boab', 1], ['termite', 2], ['redrock', 3], ['spinifex', 3], ['deadlog', 2], ['otuft', 3], ['reeds', 2], ['rubble', 1], ['tower', 3], ['rockwall', 2], ['ledge', 2]]) sheet(`prop-${k}`, n, obk.CELLS[k], (p, i) => obk[k](p, i));
+for (const [k, n] of [['ogum', 3], ['ogumc', 3], ['grasstree', 3], ['boab', 1], ['termite', 2], ['termiteopen', 4], ['redrock', 3], ['spinifex', 3], ['deadlog', 2], ['otuft', 3], ['reeds', 2], ['rubble', 1], ['tower', 3], ['rockwall', 2], ['ledge', 2]]) sheet(`prop-${k}`, n, obk.CELLS[k], (p, i) => obk[k](p, i));
 sheet('fx-dustdevil', 12, { CW: 90, CH: 150, FX: 45, FY: 140 }, (p) => obk.dustDevil(p));   // Staubteufel im Outback
 const BLOCK = {
   ogum: () => ({ x: 0, y: 0, r: 8 }), grasstree: () => ({ x: 0, y: 0, r: 7 }), boab: () => ({ x: 0, y: -2, r: 24 }), termite: () => ({ x: 0, y: -2, r: 14 }),
@@ -439,7 +455,7 @@ function addBigMap(id, M, type = id) {
     kind: q.kind, key: q.kind === 'palm' ? `prop-palm${'ABCD'[q.variant]}` : q.kind === 'tallgrass' ? `prop-tallgrass-${M.tallColor}` : `prop-${q.kind}`, x: q.x, y: q.y,
     ...(q.patch ? { patch: q.patch } : {}),
     ...(q.kind === 'flowers' ? { frame: q.variant } : q.frame !== undefined ? { frame: q.frame } : {}),
-    scale: q.scale, flip: q.flip, phase: q.phase, block: BLOCK[q.kind] ? BLOCK[q.kind](q.scale || 1, q) : null, ...(q.high ? { high: 1 } : {}),
+    scale: q.scale, flip: q.flip, phase: q.phase, block: BLOCK[q.kind] ? BLOCK[q.kind](q.scale || 1, q) : null, ...(q.high ? { high: 1 } : {}), ...(q.near ? { near: 1 } : {}),   // Termitenhügel nah am Wasser (Ameisenigel)
     // Palmen: Kronenpunkt relativ zum Fuß (dort sitzen die Makaken; der Stamm biegt sich dorthin)
     ...(SWAY[q.kind] ? { crown: { x: (q.flip ? -1 : 1) * SWAY[q.kind](q.frame || 0)[0] * (q.scale || 1), y: SWAY[q.kind](q.frame || 0)[1] * (q.scale || 1) } } : {}),
     ...(q.kind === 'ogum' ? { crown: { x: (q.flip ? -1 : 1) * obk.GUM_PIVOT[q.frame || 0][0] * (q.scale || 1), y: obk.GUM_PIVOT[q.frame || 0][1] * (q.scale || 1) } } : {}),
@@ -468,7 +484,7 @@ sheet('fx-carry-shovel', 1, { CW: 30, CH: 34, FX: 12, FY: 6 }, () => figs.girl.t
 // Ausschnitt = genaue Umrisse der Figur (mit getBBox im Browser gemessen) plus 2 Rand; nichts wird abgeschnitten.
 // Im HUD stehen alle Tiere gleich groß (Größenverhältnisse egal, siehe .roster img). Ändert sich eine Pose: neu messen.
 // Varianten mit Schopf und langem Busch brauchen mehr Platz
-const VARIANT_BOX = { duck: [-37, -49, 64, 52], pika: [-36, -50, 66, 53], dodo: [-36, -74, 80, 83], tortoise: [-57, -54, 94, 63], mammoth: [-179.3, -167.8, 248.6, 169.9], kangaroo: [-47.8, -130.7, 135.2, 137.7] };
+const VARIANT_BOX = { echidna: [-47.9, -63.8, 94.5, 69], duck: [-37, -49, 64, 52], pika: [-36, -50, 66, 53], dodo: [-36, -74, 80, 83], tortoise: [-57, -54, 94, 63], mammoth: [-179.3, -167.8, 248.6, 169.9], kangaroo: [-47.8, -130.7, 135.2, 137.7] };
 const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58.7], skink: [-33, -20, 68, 25],
   flyingfox: [-16.5, -0.6, 28.1, 57.2], rail: [-47.3, -43.6, 73.4, 47.8], lemur: [-17.1, -68.1, 54.6, 72.6],
   hippo: [-68.5, -65.3, 116.7, 65.3], parrot: [-26, -58, 48, 74], elephantbird: [-60, -180, 133.9, 186.3], ebchick: [-30, -54, 50.9, 57.8],
@@ -479,7 +495,10 @@ const ICON_BOX = { dodo: [-34, -58.6, 68, 65], tortoise: [-55.8, -49.7, 92.2, 58
   kangaroo: [-47.3, -130.4, 123.3, 137.4],   // Riesenkänguru (Australien)
   quinkana: [-99.1, -48.6, 195.1, 56.9],   // Landkrokodil (Australien)
   megalania: [-115, -70.2, 282.2, 79.7],   // Riesenwaran (Australien)
-  meiolania: [-72, -48, 142, 56] };   // Hornschildkröte (Australien)   // Riesenwaran (Australien)   // Landkrokodil (Australien)
+  meiolania: [-72, -48, 142, 56],
+  thylacine: [-72.2, -69.7, 138.4, 75.1],
+  echidna: [-47.9, -60.3, 91.9, 65.5], parakeet: [-25.5, -34.5, 66.4, 51],
+  thunderbird: [-54.7, -127.2, 128.6, 135.7] };   // Donnervogel (Australien)   // Ameisenigel (Australien)   // Beutelwolf (Australien)   // Hornschildkröte (Australien)   // Riesenwaran (Australien)   // Landkrokodil (Australien)
 // Bild der Aufzuchtstation für die Tafel vor dem Freischalten (src/scenes/RefugeScene.js unlockDoor): warmes Licht, Stroh,
 // Dodo-Ei, Baby und halbwüchsiges Junges nebeneinander
 { const DB = figs.dodobaby, g = (x, y, k, svg) => `<g transform="translate(${x} ${y}) scale(${k})">${svg}</g>`;

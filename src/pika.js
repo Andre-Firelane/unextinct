@@ -39,7 +39,7 @@ export class Pikas {
   // k: { CS, FPS, calmK }
   constructor(scene, k) {
     this.s = scene; this.k = k;
-    this.list = scene.animals.filter((a) => a.sp === 'pika');
+    this.list = scene.animals.filter((a) => a.sp === 'pika' && !a.fam);
     if (!this.list.length) return;
     this.g = scene.add.graphics().setDepth(-9.7e4);
     this.piles = [];

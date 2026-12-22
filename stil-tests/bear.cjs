@@ -59,11 +59,12 @@ function head(v, o = {}) {
   const g = (o.mouth || 0) * 16, open = g > 1;   // nicht zu weit (Andre)
   const R = (x, y) => { const a = -g * D2R, dx = x + 14, dy = y - 5; return [-14 + dx * Math.cos(a) - dy * Math.sin(a), 5 + dx * Math.sin(a) + dy * Math.cos(a)]; };   // Gelenk unter dem Auge
   if (open) {   // Mundhöhle und Unterkiefer (dreht um das Kiefergelenk)
-    const a = R(mx(-36), 2), b = R(-16, 4);
-    s += `<polygon points="-14,5 ${f(mx(-36))},1.5 ${f(a[0])},${f(a[1])} ${f(b[0])},${f(b[1])}" fill="#6A2A26"/>`;
-    const t = R(mx(-26), 4); s += `<ellipse cx="${f(t[0])}" cy="${f(t[1] - 1)}" rx="5" ry="1.8" fill="#C9776E" transform="rotate(${f(-g * 0.7)} ${f(t[0])} ${f(t[1])})"/>`;
-    s += `<g transform="rotate(${f(-g)} -14 5)"><path d="${shape([[mx(-36), 2], [mx(-28), 2.8], [-18, 3.6], [-14, 5.2], [-19, 6.6], [mx(-28), 6.2], [mx(-35), 4.6]], sm)}" fill="${v.muzzle}"/>`
-      + (o.cub ? '' : `<path d="M${f(mx(-34))} 2.4 l1 -2 l1 2 Z" fill="#FFFFFF"/>`) + '</g>';
+    // wie beim Beutelwolf: nur am Mundwinkel ein kleiner dunkler Rachen, vorn bleibt die Lücke offen; Zunge flach auf dem Unterkiefer
+    const a = R(-21, 3.4);
+    s += `<path d="M-14 5 L-21 3 Q${f((-21 + a[0]) / 2 + 2)} ${f((3 + a[1]) / 2)} ${f(a[0])} ${f(a[1])} Z" fill="#4A3030"/>`;
+    s += `<g transform="rotate(${f(-g)} -14 5)"><path d="${shape([[mx(-31.5), 2.2], [mx(-26), 2.8], [-18, 3.6], [-14, 5.2], [-19, 6.6], [mx(-26), 6.2], [mx(-31), 4.6]]   /* kürzer als der Oberkiefer (Andre) */, sm)}" fill="${v.muzzle}"/>`
+      + `<path d="M${f(mx(-29))} 2.8 C${f(mx(-25))} 2 -19 2.4 -15 3.8 L-15.4 4.8 C-19 4.6 ${f(mx(-25))} 4.4 ${f(mx(-28.6))} 4.2 C${f(mx(-29.6))} 3.8 ${f(mx(-29.6))} 3.2 ${f(mx(-29))} 2.8 Z" fill="#C97C78"/>`
+      + (o.cub ? '' : `<path d="M${f(mx(-30))} 2.6 l1 -2 l1 2 Z" fill="#FFFFFF"/>`) + '</g>';
   }
   const skull = open
     ? [[4, -6], [-2, -16], [-10, -19], [-18, -15], [-22, -8], [mx(-33), -6], [mx(-38), -2], [mx(-37), 1.5], [mx(-28), 2.5], [-16, 4], [-10, 8], [2, 6]]

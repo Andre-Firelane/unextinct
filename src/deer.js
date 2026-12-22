@@ -38,7 +38,7 @@ export class Deers {
   // k: { CS, FPS, calmK, travel, runTravel }
   constructor(scene, k) {
     this.s = scene; this.k = k;
-    this.list = scene.animals.filter((a) => a.sp === 'deer');
+    this.list = scene.animals.filter((a) => a.sp === 'deer' && !a.fam);
     for (const a of this.list) {
       a.mode = 'graze'; a.modeT = 0; a.modeFor = rnd(GRAZE) * Math.random();
       a.quietT = rnd(QUIET_FIRST) + Math.random() * 2;    // bis zum nächsten Röhren

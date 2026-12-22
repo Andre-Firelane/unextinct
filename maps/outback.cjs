@@ -188,6 +188,12 @@ function make(seed) {
         else put('termite', p, { frame: Math.floor(rnd() * 2), flip: rnd() < 0.5 });
         occupy(p.x, p.y, 12);
       }
+      // Termitenhügel nah am Wasser (Ameisenigel, plan.md 6f: Ivy gräbt selbst nur an Hügeln nah am Wasser): zuletzt gesetzt,
+      // damit der Rest der Karte gleich bleibt; außerhalb der knirschenden Kruste
+      for (let m = 0, k = 0; m < 2000 && k < 2; m++) {
+        const p = randomLand((tx, ty) => ld(tx, ty) >= 4 && ld(tx, ty) <= 5 && !nearBed(tx, ty) && cd(tx, ty) >= 2);
+        if (p && dLift(p) > 200 && free(p.x, p.y, 44)) { put('termite', p, { frame: k % 2, flip: rnd() < 0.5, near: 1 }); occupy(p.x, p.y, 26); k++; }
+      }
     },
     // Trockenkruste (Grabzone, hell mit Rissen): knackt laut beim Drüberlaufen, ein trinkendes Känguru hört Ivy (Leise-Sohlen)
     scree: ({ spots }) => spots.dig.tiles.filter((k) => !inBed(Math.floor(k / 1000), k % 1000)).map((k) => [Math.floor(k / 1000), k % 1000, 3]),

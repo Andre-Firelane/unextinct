@@ -61,6 +61,10 @@ const SPX = {
   quinkana: { v: 16, extra: 'bask', swim: true, calm: true },   // Landkrokodil, Billabong im Outback: treibt im Becken, sonnt sich an Land
   megalania: { v: 16, extra: 'pant', calm: true },   // Riesenwaran, Felsplateau ④ im Outback: sonnt sich hechelnd, lauert an der Kante
   meiolania: { v: 10, extra: 'eat', calm: true },    // Hornschildkröte, Termitenwiese ② im Outback: frisst, trinkt an der Tränke
+  echidna: { v: 14, extra: 'lick' },                 // Ameisenigel, auch Termitenwiese ②: schleckt Termiten, schläft
+  parakeet: { v: 16, extra: 'eat', perch: true, flier: true },   // Paradiessittich, im Kängurugehege ①: trippelt, pickt Körner, fliegt auf Termitenhügel und Fels (pen.perches)
+  thunderbird: { v: 20, extra: 'peck' },              // Donnervogel, im Kängurugehege ①: stakst, hackt im Boden, trinkt am Wasserloch
+  thylacine: { v: 20, extra: 'sniff' },              // Beutelwolf, Farnschlucht ⑤ im Outback: schnuppert, liegt im Farn, trinkt am Becken
   // calm: große Echsen hüpfen nicht vor Freude, wenn Hilde kommt (Andre, 19. Dezember 2026: der Waran wippte nur auf und ab)
 };
 const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: ['doze', 'joy'], lemur: ['sun', 'joy'], hippo: ['graze', 'float', 'swim', 'dive', 'joy'],
@@ -68,6 +72,10 @@ const ANIMS = { dodo: ['eat', 'joy'], tortoise: ['eat', 'hide', 'joy'], skink: [
   elephantbird: ['eat', 'sniff', 'joy', 'sit'], ebchick: ['eat', 'joy'], bearcub: ['sleep', 'joy'], mammoth: ['graze', 'trumpet', 'joy'], rhino: ['graze', 'scrape', 'snort', 'joy'], deer: ['graze', 'bellow', 'joy'], smilodon: ['doze', 'lurk', 'pounce', 'joy'], teratorn: ['eat', 'call', 'spreadUp', 'alarm', 'joy'], auk: ['call', 'gulp', 'shake', 'joy', 'swim', 'dive'], duck: ['call', 'joy', 'swim', 'under'], pika: ['eat', 'joy', 'carry', 'call'], kangaroo: ['drink', 'sleep', 'joy'], quinkana: ['bask', 'float', 'swim', 'eat', 'sleep', 'joy'],
   megalania: ['pant', 'lurk', 'eat', 'sleep', 'joy'],
   meiolania: ['eat', 'drink', 'stare', 'sleep', 'joy'],
+  thylacine: ['sniff', 'lie', 'drink', 'eat', 'sleep', 'joy'],
+  echidna: ['lick', 'sleep', 'joy'],
+  parakeet: ['eat', 'drink', 'call', 'fly', 'sleep', 'joy'],
+  thunderbird: ['peck', 'drink', 'search', 'call', 'stomp', 'sleep', 'joy'],
 };   // joy, hide, run …: Freude und Spielen
 
 const toW = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 });
@@ -994,7 +1002,7 @@ export class RefugeScene extends Phaser.Scene {
       if (pen.hall) this.aukHall.place(m);
       return m;
     });
-    // Raubtiergehege: gut die Hälfte sitzt beim Betreten schon oben
+    // Raubtiergehege (und Sittiche auf den Termitenhügeln): gut die Hälfte sitzt beim Betreten schon oben
     for (const a of this.animals) if (a.S.perch && Math.random() < 0.55) { const q = this.freePerch(a); if (q) this.sitOn(a, q, rand(4, 30)); }
   }
   // ---------- Sitzplätze (Raubtiergehege, pen.perches): Katzen auf dem Fels, Teratorne auf Ästen und Stangen ----------
@@ -1005,7 +1013,7 @@ export class RefugeScene extends Phaser.Scene {
   sitOn(a, q, t) {
     a.perch = q; a.mode = 'perch'; a.x = q.x; a.y = q.y; a.z = q.z; a.t = t; a.hop = 0; a.frame = 0; a.back = false;
     const r = Math.random();
-    a.anim = a.sp === 'smilodon' ? (r < 0.65 ? 'doze' : 'idle') : r < 0.55 ? 'idle' : r < 0.85 ? 'sleep' : 'spreadUp';
+    a.anim = a.sp === 'smilodon' ? (r < 0.65 ? 'doze' : 'idle') : a.sp === 'parakeet' ? (r < 0.6 ? 'idle' : r < 0.85 ? 'call' : 'sleep') : r < 0.55 ? 'idle' : r < 0.85 ? 'sleep' : 'spreadUp';
   }
   // hinauf: der Teratorn fliegt hin, die Katze läuft zum Fuß des Felsens (q.base) und springt von dort
   goPerch(a, q) {
@@ -1296,7 +1304,7 @@ export class RefugeScene extends Phaser.Scene {
       if (a.follow) this.followIvy(a, dt); else if (!this.updateFriend(a, dt)) this.updateAnimal(a, dt);
       // Tiere im Gehege rufen ab und zu (alle 12–30 s, leiser je weiter weg; Schildkröte und Skink nicht, Zischen ist Abwehr)
       const snd = a.sp !== 'tortoise' && a.sp !== 'skink' && ANIMAL_SOUND[a.sp];
-      if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6, detune: CALL_DETUNE[a.sp] || 0 }); a.sndT = (a.sp === 'elephantbird' || a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'deer' || a.sp === 'teratorn' ? 40 : 12) + Math.random() * 18; }   // große Rufe seltener
+      if (snd && (a.sndT = (a.sndT ?? 3 + Math.random() * 15) - dt) <= 0) { callAt(this, snd, a, { vol: 0.6, detune: CALL_DETUNE[a.sp] || 0 }); a.sndT = (a.sp === 'elephantbird' || a.sp === 'mammoth' || a.sp === 'rhino' || a.sp === 'deer' || a.sp === 'teratorn' || a.sp === 'thunderbird' ? 40 : 12) + Math.random() * 18; }   // große Rufe seltener
       // Schwimmbilder (Flusspferd) gibt es nur von vorn: nach hinten wie von vorn spiegeln, sonst schwimmt es rückwärts
       // Ohne Rückansicht (Alk, Pfeifhase …) zeigt sheet() die Bewegung von vorn: dann ebenso umgekehrt spiegeln, sonst liefen sie
       // rückwärts (Andre, 11. Dezember 2026, auf der Arche)
@@ -1514,19 +1522,19 @@ export class RefugeScene extends Phaser.Scene {
     return new Promise((r) => this.tweens.add({ targets: a, frame: back ? 0 : N - 1, duration: N / FPS * 1000, onComplete: r }));
   }
   loopAnim(a, anim, ms) { a.anim = anim; a.holdFrame = false; a.frame = 0; return this.wait(ms); }
-  // Tier läuft zu p (Weltpunkt); Flusspferd schwimmt im Wasser
+  // Tier läuft zu p (Weltpunkt); Flusspferd schwimmt im Wasser; run als Name: diese Gangart (Donnervogel: 'stomp')
   walkTo(a, p, v = 40, run = false) {
     const from = { x: a.x, y: a.y }, d = dist(from, p);
     if (d < 1) return Promise.resolve();
     a.holdFrame = true;
-    const tr = (this.art.figs[a.sp] && this.art.figs[a.sp].TRAVEL) || 40, o = { k: 0 };
+    const F = this.art.figs[a.sp], tr = (F && (run === 'stomp' ? F.STOMP_TRAVEL : F.TRAVEL)) || 40, o = { k: 0 };
     let last = { x: a.x, y: a.y };
     return new Promise((r) => this.tweens.add({ targets: o, k: 1, duration: d / v * 1000, onUpdate: () => {
       a.x = from.x + (p.x - from.x) * o.k; a.y = from.y + (p.y - from.y) * o.k;
       const dx = p.x - from.x, dy = p.y - from.y;
       a.back = dy < -0.01 * d; a.mirror = a.back ? dx < 0 : dx > 0;
       const water = SPX[a.sp].swim && this.inWater(a);
-      a.anim = water ? 'swim' : a.carry ? 'carry' : `${run ? 'run' : 'walk'}${a.back ? 'Back' : ''}`;
+      a.anim = water ? 'swim' : a.carry ? 'carry' : `${typeof run === 'string' ? run : run ? 'run' : 'walk'}${a.back ? 'Back' : ''}`;
       if (water) a.frame += 0.5; else { a.walkAcc += this.gait(a, dist(last, a), tr); a.frame = a.walkAcc; }
       last = { x: a.x, y: a.y };
     }, onComplete: r }));
@@ -1661,7 +1669,7 @@ export class RefugeScene extends Phaser.Scene {
       await this.loopAnim(a, 'stare', 700);
       await this.loopAnim(a, 'joy', 1000);
       this.tweens.add({ targets: m, alpha: 0, duration: 300, onComplete: () => m.destroy() });
-    } else if (sp === 'ebchick' || sp === 'bearcub' || sp === 'megalania') {
+    } else if (sp === 'ebchick' || sp === 'bearcub' || sp === 'megalania' || sp === 'thylacine' || sp === 'echidna' || sp === 'parakeet') {
       // Ball rollen: das Küken rennt hinterher, schubst ihn und freut sich
       const p = this.spotNear(a, a, 60, 90, Math.atan2(a.y - g.y, a.x - g.x)) || { x: a.x + 40, y: a.y };
       const b = this.toy('ball', hand().x, hand().y); this.toyDepth(b, a);
@@ -1669,6 +1677,19 @@ export class RefugeScene extends Phaser.Scene {
       await this.walkTo(a, { x: p.x - (p.x > a.x ? 8 : -8), y: p.y }, 70, true);
       a.mirror = p.x > a.x; await this.loopAnim(a, 'joy', 1000);
       this.tweens.add({ targets: b, alpha: 0, duration: 300, onComplete: () => b.destroy() });
+    } else if (sp === 'thunderbird') {
+      // Beuteruf-Suche (wie auf der Lichtung): Ivy spielt den Ruf eines Sittichs, er stampft zur Stelle, sucht den Boden ab, freut sich
+      g.anim = 'record'; g.frame = 0; g.loop = true;
+      voiceFx('parakeet', 'radio', { delay: 0.2 });
+      this.notes(g.x + (g.mirror ? 8 : -8), g.y - 70 * CS, 3);
+      await this.wait(1100);
+      g.loop = false; g.anim = 'idle'; g.hold = true; g.frame = 0;
+      const p = this.spotNear(a, g, 50, 110) || this.spotNear(a, a, 80, 130, Math.atan2(g.y - a.y, g.x - a.x)) || { x: a.x, y: a.y };
+      await this.walkTo(a, p, 46, 'stomp');
+      a.back = false; a.mirror = g.x > a.x;
+      await this.loopAnim(a, 'search', 2400);
+      callAt(this, ANIMAL_SOUND.thunderbird, a, { detune: CALL_DETUNE.thunderbird });
+      await this.loopAnim(a, 'joy', 1000);
     } else if (sp === 'elephantbird') {
       // wie in der Nacht auf Madagaskar: Ivy hält die Hand hin, er kommt, senkt den Kopf und schnuppert, dann Freude
       g.anim = 'reach'; g.frame = 0; g.hold = true;

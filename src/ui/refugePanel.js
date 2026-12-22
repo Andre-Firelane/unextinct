@@ -10,7 +10,7 @@ import { edge } from '../view.js';
 import { t, LANG } from '../text.js';
 import { ICONS } from './icons.js';
 import { confirmBox } from './confirm.js';
-import { coll, ensureVariants, POINTS, FAME, crewBoni, speciesValue, traitValue, byId, rById, usedPoints, ownerOf, fits,
+import { coll, ensureVariants, POINTS, FAME, crewBoni, chirpKey, speciesValue, traitValue, byId, rById, usedPoints, ownerOf, fits,
   assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint, resting, friendLevel, friendHearts, friendNext, FRIEND_ARK, releaseAnimal } from '../collection.js';
 import { tankSize } from '../expedition.js';
 import { lookIndex, R_LOOKS } from '../looks.js';
@@ -42,12 +42,19 @@ function portrait(r) {
 // ark: am Kartentisch der Arche: neue Tiere tragen „neu“, Tank und Würfel wirken erst ab der nächsten Expedition
 // drag: Karte lässt sich ziehen (nur Globus/Abflug/Arche); sonst kein data-drag, damit man auf Touch über die Karte scrollen kann
 function cardHtml(a, better = false, ark = false, drag = false) {
-  const sv = speciesValue(a);
   const owner = ownerOf(a.id);
+  // Gezwitscher (Paradiessittich): Tiere auf der Arche, deren Arten-Bonus oder Nebeneigenschaft auf höchster Stufe läuft
+  const ch = owner && seated().includes(owner) ? crewBoni().chirp : null;
+  const boostSp = !!(ch && ch.species.has(a.sp));
+  const sv = speciesValue(boostSp ? { ...a, tier: 'epic' } : a);
+  const chirpTag = `<i class="chirp-tag">${t('chirpTag')}</i>`;
+  // Stufe der Hauptfähigkeit (Arten-Bonus) 1–3 = Seltenheit, mit Sittich-Boost 3; Punkte wie bei den Nebenfähigkeiten (Andre, 22. Dezember 2026)
+  const sbLv = boostSp ? 3 : { normal: 1, rare: 2, epic: 3 }[a.tier] || 1;
   const sb = a.egg ? `<span class="sb">${t('ebEggText')}</span>` : isEndling(a) ? `<span class="sb"><b>${t({ ebchick: 'ebChickTag', bearcub: 'bearCubTag' }[a.sp] || 'endlingTag')}</b> ${t({ ebchick: 'ebChickText', bearcub: 'bearCubText' }[a.sp] || 'endlingCardText')}</span>` : sv === null ? `<span class="sb none">${t('sbLater')}</span>`
-    : `<span class="sb"><b>${t(`sb_${a.sp}`)}</b> ${t(`sbText_${a.sp}`, sv)}${ark && (a.sp === 'tortoise' || sv.dice) ? `<em class="later">${t('nextRunOnly')}</em>` : ''}</span>`;
+    : `<span class="sb lv${sbLv}${boostSp ? ' chirp' : ''}">${boostSp ? chirpTag : ''}<span class="lvd" title="${t('trLv', sbLv)}">${dots(sbLv, 3)}</span><b>${t(`sb_${a.sp}`)}</b> ${t(`sbText_${a.sp}`, sv)}${ark && (a.sp === 'tortoise' || sv.dice) ? `<em class="later">${t('nextRunOnly')}</em>` : ''}</span>`;
   // Stufe 1–3 als Punkte vor dem Namen (Stufe 3 lila wie episch)
-  const traits = a.traits.map((tr) => `<li class="lv${tr.lv}"><span class="lvd" title="${t('trLv', tr.lv)}">${dots(tr.lv, 3)}</span><b>${t(`tr_${tr.id}`)}</b> ${t(`trText_${tr.id}`, traitValue(tr))}</li>`).join('');
+  const traits = a.traits.map((tr0) => { const up = !!(ch && ch.traits.has(chirpKey(a, tr0))), tr = up ? { ...tr0, lv: 3 } : tr0;
+    return `<li class="lv${tr.lv}${up ? ' chirp' : ''}">${up ? chirpTag : ''}<span class="lvd" title="${t('trLv', tr.lv)}">${dots(tr.lv, 3)}</span><b>${t(`tr_${tr.id}`)}</b> ${t(`trText_${tr.id}`, traitValue(tr))}</li>`; }).join('');
   const rest = resting(a);
   return `<div class="acard t-${a.tier}${owner ? ' in' : ''}${rest ? ' rest' : ''}"${drag ? ` data-drag="a:${a.id}"` : ''}>
     ${isEndling(a) ? '' : `<span class="cost">${dots(POINTS[a.tier], POINTS[a.tier])}</span>`}
@@ -81,11 +88,13 @@ function summary(b, ark = false) {
   if (b.warmKeep) add('sumWarm', b.warmKeep, b.warmPlus);
   if (b.riverJump) add('sumRiver', b.riverJump);
   if (b.iceJump) add('sumIce', b.iceJump);
+  if (b.ausJump) add('sumAus', b.ausJump);
   if (b.iceComplete) add('sumIceComplete', b.iceComplete);
   if (b.fishEnergy) add('sumFish', b.fishEnergy);
   if (b.calm > 1) add('sumCalm', b.calm);
   if (b.swapEvery) add('sumSwap', b.swapEvery);
   if (b.hayN) add('sumHay', b.hayEvery, b.hayN);
+  if (b.chirp && b.chirp.n) L.push(`<li class="chirp">${t('sumChirp', b.chirp.species.size + b.chirp.traits.size)}</li>`);
   // an Bord: statt der Tankgröße (zählt erst beim nächsten Aufbruch) die Lichtung, ab der die Boni gelten
   return `<div class="tk">${ICONS.energy}<b>${ark ? t('crewFrom') : t('sumTank', tankSize(b))}</b></div>
     ${L.length ? `<ul>${L.join('')}</ul>` : `<p class="none">${t('sumNone')}</p>`}`;

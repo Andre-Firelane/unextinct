@@ -100,7 +100,7 @@ const OUTBACK = {
   GUM_PIVOT,
   CELLS: {
     ogum: { CW: 140, CH: 160, FX: 70, FY: 150 }, ogumc: { CW: 140, CH: 110, FX: 70, FY: 98 }, grasstree: { CW: 80, CH: 140, FX: 40, FY: 130 }, boab: { CW: 120, CH: 150, FX: 60, FY: 140 },
-    termite: { CW: 64, CH: 74, FX: 28, FY: 66 }, redrock: { CW: 100, CH: 60, FX: 50, FY: 48 }, spinifex: { CW: 54, CH: 36, FX: 27, FY: 28 },
+    termite: { CW: 64, CH: 74, FX: 28, FY: 66 }, termiteopen: { CW: 76, CH: 74, FX: 36, FY: 66 }, redrock: { CW: 100, CH: 60, FX: 50, FY: 48 }, spinifex: { CW: 54, CH: 36, FX: 27, FY: 28 },
     deadlog: { CW: 70, CH: 40, FX: 35, FY: 28 }, otuft: { CW: 34, CH: 28, FX: 17, FY: 24 }, reeds: { CW: 30, CH: 28, FX: 15, FY: 24 },
     rubble: { CW: 110, CH: 70, FX: 52, FY: 48 },
     tower: { CW: 130, CH: 170, FX: 65, FY: 140 }, rockwall: { CW: 200, CH: 140, FX: 100, FY: 108 }, ledge: { CW: 160, CH: 90, FX: 80, FY: 62 },
@@ -112,6 +112,8 @@ const OUTBACK = {
   grasstree: (p, i) => A.grasstree(V, [0.95, 1.1, 0.85][i], sd(10 + i), i !== 2),
   boab: () => A.boab(V, 1, sd(20)),
   termite: (p, i) => A.mound(V, [0.9, 1.15][i]),
+  // aufgemacht (Ameisenigel): Bild 0/1 kleines Loch (Ivy gräbt), 2/3 weit aufgebrochen (großes Tier); Größe wie termite
+  termiteopen: (p, i) => A.moundOpen(V, [0.9, 1.15][i % 2], i >= 2),
   redrock: (p, i) => { const r = sd(30 + i); return A.rock(V, [16, 24, 32][i], [12, 18, 24][i], r); },
   spinifex: (p, i) => A.spinifex(V, [0.8, 1.0, 1.2][i], sd(40 + i)),
   deadlog: (p, i) => A.deadLog(V, [0.85, 1.1][i]),

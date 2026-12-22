@@ -36,7 +36,7 @@ export class Hornturtles {
   // k: { CS, FPS }
   constructor(scene, k) {
     this.s = scene; this.k = k;
-    this.list = scene.animals.filter((a) => a.sp === 'meiolania');
+    this.list = scene.animals.filter((a) => a.sp === 'meiolania' && !a.fam);
     this.imgs = [];
     const paths = this.list.length ? this.paths(this.list.length) : [];
     this.list.forEach((a, i) => {
@@ -75,8 +75,31 @@ export class Hornturtles {
         img.setScale(img.scaleX * sc).setDepth(y).setFlipX(side < 0);
         this.imgs.push(img);
       }
+      this.mound(p, side);
     }
     return out;
+  }
+
+  // Termitenhügel gleich hinter dem Busch am Ende ihres Wegs (Andre, 21. Dezember 2026): Körner darauf riecht sie sicher, sie
+  // frisst sie mit dem Rücken zu Ivy und bricht den Hügel dabei weit auf (Partner-Weg des Ameisenigels, src/echidna.js).
+  // Wie die Hügel der Karte: Bild, Kollision, in scene.termites (die Ameisenigel kommen erst danach dazu)
+  mound(p, side) {
+    const s = this.s, CS = this.k.CS, ref = (s.termites || [])[0];
+    if (!s.termites || !s.textures.exists('prop-termite')) return;
+    const refBlock = ref && s.blocks.find((b) => b.img === ref.img);
+    const r = refBlock ? refBlock.r : 14, scale = ref ? ref.p.scale : undefined;
+    for (const dy of [-34, 30]) {
+      const x = p.B.x + side * 34 * CS, y = p.B.y + dy * CS;
+      if (!s.onLand(x, y + 20) || !s.walkable(x, y + 30, 10) || s.inLift({ x, y }, 5)) continue;
+      const q = { kind: 'termite', x, y, frame: Math.random() < 0.5 ? 0 : 1, flip: side < 0, ...(scale ? { scale } : {}) };
+      const img = s.sprite('prop-termite', q.frame, x, y);
+      if (scale) img.setScale(scale / s.RES);
+      img.setFlipX(q.flip).setDepth(y);
+      s.termites.push({ p: q, img });
+      s.blocks.push({ x, y: y - 2, r, kind: 'termite', img });
+      p.mound = q;
+      return;
+    }
   }
 
   end(a) { return a.goal === 'B' ? a.B : a.W; }
@@ -172,7 +195,7 @@ export class Hornturtles {
         if (p) { a.prey = p; a.lostT = 0; s.faceTo(a, p, true); } else if ((a.lostT = (a.lostT || 0) + dt) > STARE_END) this.set(a, 'walk');
       } else if (a.mode === 'toFood') {
         if (!a.fruit || !s.fruits.includes(a.fruit) || a.fruit.dingo) { a.fruit = null; this.set(a, 'walk'); }
-        else if (walk(a.eatAt, WALK)) { this.set(a, 'eat'); a.mirror = a.fruit.x > a.x; if (!s.told.hornFood) { s.told.hornFood = true; radio(t('hornFood'), null, () => a.mode === 'eat' && a.state === 'wild'); } }
+        else if (walk(a.eatAt, WALK)) { this.set(a, 'eat'); a.mirror = a.fruit.x > a.x; if (s.echidnas) s.echidnas.fed(a.fruit, 'meiolania'); /* Körner auf einem Termitenhügel: sie wühlt ihn mit den Hörnchen auf */ if (!s.told.hornFood) { s.told.hornFood = true; radio(t('hornFood'), null, () => a.mode === 'eat' && a.state === 'wild'); } }
       } else if (a.mode === 'eat') {
         if (!a.fruit || !s.fruits.includes(a.fruit)) { a.fruit = null; this.set(a, 'walk'); }
         else if (a.modeT > FOOD_T && !this.busy(a)) { s.removeFruit(a.fruit); a.fruit = null; this.set(a, 'walk'); }

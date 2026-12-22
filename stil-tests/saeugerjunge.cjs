@@ -29,24 +29,31 @@ const SPECIES = {
     babyMal: { head_: 1.3, eye: 1.25, ears: 1.15 }, teenMal: { head_: 1.12, eye: 1.1 },
     anim: { idle: 'idle', walk: 'walk', joy: 'joy', sleep: 'sleep', eat: 'eat', idleBack: null, walkBack: null },
     CELL: { CW: 80, CH: 70, FX: 42, FY: 58 } },
+  // Beutelwolf (Andre, 21. Dezember 2026: Entwurf B aus thylacinebaby-entwuerfe.cjs, ohne Braue, Ohr etwas weiter vorn):
+  // rund, sehr großer Kopf, ganz kurze Schnauze, 4 breite Streifen; babySet/teenSet: feste Werte statt Faktoren
+  thylacine: { mod: './thylacine.cjs', baby: 0.48, teen: 0.72,
+    babyMal: { head: 1.6, button: 1.4, leg: 0.7, body: 0.72, stripes: 0.58, sw: 1.15 }, babySet: { tailK: 0.55, round: true, snout: 0.5, noBrow: true, earDx: -0.8 },
+    teenMal: { head: 1.27, button: 1.18, leg: 0.865, body: 0.874, stripes: 0.81, sw: 1.07 }, teenSet: { tailK: 0.8, snout: 0.775, noBrow: true, earDx: -0.4 },
+    anim: { idle: 'idle', walk: 'walk', joy: 'joy', sleep: 'sleep', eat: 'eat', idleBack: null, walkBack: null },
+    CELL: { CW: 110, CH: 74, FX: 62, FY: 66 } },   // gemessen (tools/measure-svg.cjs): x -57 bis 43, y -61 bis 4
 };
 
 function make(sp) {
   const S = SPECIES[sp], M = require(S.mod), fn = (n) => (sp === 'flyingfox' && FF_EXTRA[n]) || M[n];
   let RID = null;
-  const lookFor = (mal) => {
+  const lookFor = (mal, set) => {
     const v = { ...M.VARIANTS[M.VARIANT.id], ...(RID ? M.RARE[RID].look : {}) }, L = { ...(RID ? M.RARE[RID].look : {}) };
     for (const [k, x] of Object.entries(mal)) if (typeof v[k] === 'number') L[k] = v[k] * x;
-    return L;
+    return { ...L, ...(set || {}) };
   };
-  const draw = (k, mal, name, back) => (p) => {
-    M.setLook(lookFor(mal));
+  const draw = (k, mal, name, back, set) => (p) => {
+    M.setLook(lookFor(mal, set));
     const svg = `<g transform="scale(${k})">${fn(name)(p)}</g>`;
     M.setLook({});
     return back ? mirror(svg) : svg;
   };
   const A = S.anim;
-  const B = (n, back = false) => draw(S.baby, S.babyMal, n, back), T = (n, back = false) => draw(S.teen, S.teenMal, n, back);
+  const B = (n, back = false) => draw(S.baby, S.babyMal, n, back, S.babySet), T = (n, back = false) => draw(S.teen, S.teenMal, n, back, S.teenSet);
   const FRAMES = { babyIdle: 48, babyWalk: 12, babyJoy: 24, babySleep: 48, babyIdleBack: 48, babyWalkBack: 12,
     teenIdle: 48, teenWalk: 12, teenJoy: 24, teenEat: 24, teenIdleBack: 48, teenWalkBack: 12 };
   const RARE = Object.fromEntries(Object.entries(M.RARE || {}).map(([id, v]) => [id, { tier: v.tier, size: v.size, name: v.name, say: v.say, look: { rare: id } }]));
@@ -60,4 +67,4 @@ function make(sp) {
   };
 }
 
-module.exports = { lemurbaby: make('lemur'), flyingfoxbaby: make('flyingfox'), pikababy: make('pika'), SPECIES, FF_EXTRA };
+module.exports = { lemurbaby: make('lemur'), flyingfoxbaby: make('flyingfox'), pikababy: make('pika'), thylacinebaby: make('thylacine'), SPECIES, FF_EXTRA };

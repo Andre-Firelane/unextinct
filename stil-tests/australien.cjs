@@ -110,6 +110,32 @@ function mound(v, k) {
   return shade(v, 22 * k, 6 * k) + poly(Q, M[1]) + poly([Q[0], Q[1], Q[2], [14 * k, -6 * k]], M[0]) + poly(P, M[1]) + poly([P[0], P[1], P[2], P[3], P[4], [-1 * k, -30 * k], [-3 * k, 0]], M[0])
     + poly([[-6 * k, -46 * k], [-2 * k, -54 * k], [0, -44 * k]], M[2]) + `<path d="M${f(-9 * k)} ${f(-20 * k)} l${f(5 * k)} ${f(-2 * k)} M${f(4 * k)} ${f(-30 * k)} l${f(4 * k)} ${f(2 * k)}" stroke="${M[1]}" stroke-width="${f(1.2 * k)}" opacity="0.8"/>`;
 }
+// Termitenhügel, aufgemacht (Ameisenigel, plan.md 6f „Der Schnorchler“): big = false: Ivy hat ein kleines Loch unten
+// hineingegraben (Erdhäufchen davor, ein paar Termiten); big = true: ein großes Tier hat ihn weit aufgebrochen (Spitze weg,
+// helles Inneres mit Gängen, Brocken am Boden, Termiten wimmeln)
+function moundOpen(v, k, big) {
+  const M = v.mound, T = '#F2E6CC';
+  const bugs = (list) => list.map(([x, y]) => `<ellipse cx="${f(x * k)}" cy="${f(y * k)}" rx="${f(0.9 * k)}" ry="${f(0.55 * k)}" fill="${T}"/>`).join('');
+  if (!big) {
+    let s = mound(v, k);
+    s += poly([[-7 * k, 0], [-6 * k, -8 * k], [-1 * k, -11 * k], [3 * k, -8 * k], [4 * k, 0]], '#4A2A1C');
+    s += poly([[-6 * k, -1 * k], [-5 * k, -7 * k], [-1 * k, -9 * k], [2 * k, -7 * k], [3 * k, -1 * k]], '#2E1A12');
+    s += poly([[-14 * k, 2 * k], [-11 * k, -2 * k], [-6 * k, 1 * k], [-9 * k, 3 * k]], M[0]) + poly([[4 * k, 3 * k], [8 * k, -1 * k], [12 * k, 2 * k], [8 * k, 4 * k]], M[1]);
+    return s + bugs([[-3, -5], [0, -3], [-8, 1], [6, 1], [-2, -8]]);
+  }
+  let s = shade(v, 24 * k, 7 * k);
+  const Q = [[6, 0], [9, -14], [13, -24], [17, -20], [20, -8], [21, 0]].map(([x, y]) => [x * k, y * k]);
+  s += poly(Q, M[1]) + poly([Q[0], Q[1], Q[2], [14 * k, -6 * k]], M[0]);
+  // Stumpf mit gezackter Bruchkante, innen hell mit dunklen Gängen
+  const P = [[-15, 0], [-13, -16], [-11, -26], [-7, -24], [-4, -30], [0, -25], [4, -29], [7, -22], [10, -14], [13, -6], [15, 0]].map(([x, y]) => [x * k, y * k]);
+  s += poly(P, M[1]) + poly([P[0], P[1], P[2], [-6 * k, -18 * k], [-3 * k, 0]], M[0]);
+  s += poly([[-11 * k, -26 * k], [-7 * k, -24 * k], [-4 * k, -30 * k], [0, -25 * k], [4 * k, -29 * k], [7 * k, -22 * k], [5 * k, -17 * k], [-1 * k, -15 * k], [-8 * k, -18 * k]], M[2]);
+  s += [[-6, -21, 1.6], [-1, -19, 1.3], [3, -23, 1.4], [-3, -24, 1], [1, -16, 1]].map(([x, y, r]) => `<ellipse cx="${f(x * k)}" cy="${f(y * k)}" rx="${f(r * k)}" ry="${f(r * 0.7 * k)}" fill="#5A3220"/>`).join('');
+  // Brocken am Boden
+  s += [[-20, 1, 5, 3, 0], [18, 3, 4, 2.6, 1], [-12, 5, 3.4, 2.2, 1], [24, -1, 3, 2, 0], [-26, -2, 3, 2, 1], [9, 6, 3, 2, 0]].map(([x, y, w, h, c]) =>
+    poly([[(x - w) * k, y * k], [(x - w * 0.4) * k, (y - h) * k], [(x + w) * k, (y - h * 0.6) * k], [(x + w * 0.8) * k, y * k]], M[c])).join('');
+  return s + bugs([[-6, -24], [-2, -21], [2, -26], [4, -20], [-8, -20], [0, -17], [-14, 3], [16, 4], [-18, -1], [21, 1], [-4, 4], [6, 5]]);
+}
 // Spinifex: stachelige, runde Grasbulte
 function spinifex(v, k, r) {
   const S = v.spin;
@@ -238,4 +264,4 @@ if (require.main === module) {
     console.log(out.replace('.svg', '.png'));
   })();
 }
-module.exports = { scene, V, gum, mound, spinifex, rock, grasstree, boab, deadLog, rubble, reeds, tuft };
+module.exports = { scene, V, gum, mound, moundOpen, spinifex, rock, grasstree, boab, deadLog, rubble, reeds, tuft };
