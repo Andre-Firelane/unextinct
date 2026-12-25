@@ -119,14 +119,14 @@ export class Fishing {
     const s = this.s, N = s.N, land = s.land;
     const isl = s.isl, river = new Set((isl.flow || []).map((f) => `${f.x},${f.y}`));
     // Eiszeit-Karten: nur der Teich (Süßwasser wie der Fluss) bzw. das Meer der Felsküste (isl.sea)
-    const pond = isl.edge && isl.biome !== 'australia' ? new Set((isl.pond || []).map(([a, b]) => a * 1000 + b)) : null;   // Outback: das Wasserloch
+    const pond = isl.edge ? new Set((isl.pond || []).map(([a, b]) => a * 1000 + b)) : null;   // auch Australien: nur echte Wasserkacheln (der Randgürtel ist kein Land, aber auch kein Wasser; in der Savanne lag dort ein Fisch)
     const at = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 + 16 });
-    const hole = isl.biome === 'australia' && isl.spots ? isl.spots.water : null;
+    const holes = isl.biome === 'australia' && isl.spots ? (isl.spots.waters || (isl.spots.water ? [isl.spots.water] : null)) : null;   // Billabong: 3 Stellen im Altarm
     const cands = [], okW = new Set();   // okW: Wasserkacheln, auf denen Schatten liegen dürfen (für die Tiefwasser-Schatten)
     for (let tx = 1; tx < N - 1; tx++) for (let ty = 1; ty < N - 1; ty++) {   // Rand ausgelassen (Nachbarn immer gültig)
       if (land[tx * N + ty] === 1 || (pond && !pond.has(tx * 1000 + ty))) continue;
       if (s.ducks && s.ducks.isLake(tx, ty)) continue;
-      if (hole && Math.hypot(at(tx, ty).x - hole.x, (at(tx, ty).y - hole.y) * 2) > 300) continue;   // Outback: nur im Wasserloch (nicht im Dunst am Rand)   // zugefrorener See (src/duck.js): dort kein Fisch zu sehen
+      if (holes && !holes.some((h) => Math.hypot(at(tx, ty).x - h.x, (at(tx, ty).y - h.y) * 2) <= 300)) continue;   // Outback: nur im Wasserloch (nicht im Dunst am Rand)   // zugefrorener See (src/duck.js): dort kein Fisch zu sehen
       const p = at(tx, ty);
       if (s.inLift(p, 2.2)) continue;
       okW.add(tx * N + ty);
@@ -392,7 +392,7 @@ export class Fishing {
     const c = this.cur, k = keeps(c.id), g = this.s.girl;
     this.caught.push({ ...c });
     if (k) this.kept.push({ ...c, x: g.x, y: g.y - 104 * this.CS, gx: g.x, gy: g.y, t: 0, ph: 0, v: 0, r: 11 });   // von dort, wo Ivy sie hochhielt
-    else if (this.s.isl.biome === 'australia') sfx('pop_2');   // Outback: häufige Fische steckt Ivy als Köder ein (Gürtel, Landkrokodil)
+    else if (this.s.isl.biome === 'australia') sfx('pop_2');   // Outback: häufige Fische steckt Ivy als Köder ein (Futterbeutel, Landkrokodil)
     else { this.pops = { x: this.bob.x, y: this.bob.y, t: 0, id: c.id }; sfx('splash', { vol: 0.6, detune: 200 }); }   // springt zurück ins Wasser
     this.rest();
   }

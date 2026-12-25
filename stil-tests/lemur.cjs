@@ -228,13 +228,32 @@ function joyO(p) {
     head: { rot: 8 * Math.sin(TAU * p), eye: p > 0.04 && p < 0.96 ? 'happy' : 'open' }, shadow: true,
   };
 }
+// Putzen (48, Labor 25. Dezember 2026: eindeutig, auch klein zu erkennen): zieht den Ringelschwanz nach vorn, hält ihn mit
+// beiden Händen und leckt ihn, Kopf tief, Augen zu; viermal je Runde, der Schwanz wippt mit
+function groomO(p) {
+  const lick = Math.sin(TAU * p * 4), br = Math.sin(TAU * p);
+  return {
+    H: [8, -12], S: [4, -34 - 0.5 * br], legN: [-9, 0], legF: [-4, -1], kneeB: -1, elbowB: -1,
+    armN: [-15, -21 + 1.5 * lick], armF: [-11, -23 + 1.5 * lick], tailA: 168, tailCurl: 13 + 2 * lick,
+    head: { rot: -30 + 7 * lick, eye: 'closed' },
+  };
+}
+// Fressen (24): sitzt, beide Hände an der Schnauze, kaut (Kopf nickt klein), Augen halb zu
+function eatO(p) {
+  const ch = Math.sin(TAU * p * 3);
+  return {
+    H: [8, -12], S: [5, -36], legN: [-9, 0], legF: [-4, -1], kneeB: -1, elbowB: -1,
+    armN: [-13, -40 + ch], armF: [-10, -41 + ch], tailA: 80, tailCurl: -14,
+    head: { rot: -6 + 3 * ch, eye: p > 0.3 && p < 0.7 ? 'closed' : 'open', mouth: 0.25 + 0.25 * ch },
+  };
+}
 const F = (fn) => (p) => { VARIANT.id = 'C'; return pose(fn(p)); };
 const B = (fn) => (p) => { VARIANT.id = 'C'; return pose({ ...fn(p), back: true }); };
 // Weg pro Schritt-Zyklus in Figur-Einheiten (für die Bildrate beim Laufen)
 const TRAVEL = 34 * SIZE;
 const ANIM = {
   idle: F(idleO), idleBack: B(idleO), wary: F(wary), cling: F(clingO), climb: F(climbO),
-  walk: F(walkO), walkBack: B(walkO), sun: F(sun), call: F(callO), joy: F(joyO),
+  walk: F(walkO), walkBack: B(walkO), sun: F(sun), call: F(callO), joy: F(joyO), groom: F(groomO), eat: F(eatO),
 };
 // Zellen nach gemessenen Umrissen aller Bilder (Schwanz unten, Kopf beim Tanzen/Freuen oben) mit etwas Rand
 const CELLS = { cling: { CW: 90, CH: 136, FX: 40, FY: 88 }, climb: { CW: 90, CH: 136, FX: 40, FY: 88 } };

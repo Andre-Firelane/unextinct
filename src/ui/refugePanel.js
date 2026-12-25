@@ -11,8 +11,10 @@ import { t, LANG } from '../text.js';
 import { ICONS } from './icons.js';
 import { confirmBox } from './confirm.js';
 import { coll, ensureVariants, POINTS, FAME, crewBoni, chirpKey, speciesValue, traitValue, byId, rById, usedPoints, ownerOf, fits,
-  assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint, resting, friendLevel, friendHearts, friendNext, FRIEND_ARK, releaseAnimal } from '../collection.js';
-import { tankSize } from '../expedition.js';
+  assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint, resting, friendLevel, friendHearts, friendNext, FRIEND_ARK, releaseAnimal, stageOf, CAREER, FAREWELL_AT, isRetired, activeTeam, teamFull, TEAM_MAX } from '../collection.js';
+import { tankSize, exp } from '../expedition.js';
+import { NEU_CATCH } from '../collection.js';
+const nk = (sp) => (NEU_CATCH && (sp === 'dodo' || sp === 'skink' || sp === 'hippo') ? 'Neu' : '');   // neues Fangsystem: Vielfraß, Tarnfarbe, Weicher Tritt
 import { lookIndex, R_LOOKS } from '../looks.js';
 
 const ORDER = { epic: 0, rare: 1, normal: 2 };
@@ -33,25 +35,34 @@ const sorted = (list) => list.slice().sort((a, b) => ORDER[a.tier] - ORDER[b.tie
 
 // Porträt: Prof. Noah aus seinem Bildbogen, alle anderen nach ihrem Aussehen (wie die Figur in der Zuflucht, src/looks.js);
 // Hintergrund in der Farbe des Fachgebiets, unten rechts ein Tier des Fachgebiets
-function portrait(r) {
+// Zeile im Bogen = Stufe der Laufbahn (Kittelfarbe, Abzeichen; 4 = Ruhestand mit Hut, plan.md 3b.12b)
+export function portrait(r, stage = stageOf(r)) {
   if (r.id === 'ez') return '<span class="portrait"><i class="s"></i><i class="f"></i></span>';
-  const x = (lookIndex(r) / (R_LOOKS.length - 1)) * 100;
-  return `<span class="portrait rp f-${r.field}"><i class="s"></i><i class="f" style="background-position:${x}% 0"><img src="art/icon-${REP[r.field]}.svg" alt=""></i></span>`;
+  const x = (lookIndex(r) / (R_LOOKS.length - 1)) * 100, y = stage * 25;
+  return `<span class="portrait rp f-${r.field}"><i class="s"></i><i class="f" style="background-position:${x}% ${y}%"><img src="art/icon-${REP[r.field]}.svg" alt=""></i></span>`;
+}
+// Laufbahn als Balken 0–45 Lichtungen mit Marken an den Stufen (Kittelfarbe der Stufe); x: Erfahrung, ab: Wert vor dem Durchlauf
+export const CAREER_MARKS = [...CAREER.slice(1), FAREWELL_AT];
+export function careerBar(x, ab = x) {
+  const k = (v) => Math.min(100, (100 * v) / FAREWELL_AT), pc = (v) => `${k(v).toFixed(1)}%`;
+  const ticks = CAREER_MARKS.map((m, i) => `<i class="tick st${i + 1}${x >= m ? ' on' : ''}" style="left:${pc(m)}"></i>`).join('');
+  return `<span class="cbar"><i class="old" style="width:${pc(Math.min(ab, x))}"></i><i class="new" style="left:${pc(Math.min(ab, x))};width:${Math.max(0, k(x) - k(Math.min(ab, x))).toFixed(1)}%"></i>${ticks}</span>`;
 }
 
 // ark: am Kartentisch der Arche: neue Tiere tragen „neu“, Tank und Würfel wirken erst ab der nächsten Expedition
 // drag: Karte lässt sich ziehen (nur Globus/Abflug/Arche); sonst kein data-drag, damit man auf Touch über die Karte scrollen kann
 function cardHtml(a, better = false, ark = false, drag = false) {
   const owner = ownerOf(a.id);
-  // Gezwitscher (Paradiessittich): Tiere auf der Arche, deren Arten-Bonus oder Nebeneigenschaft auf höchster Stufe läuft
-  const ch = owner && seated().includes(owner) ? crewBoni().chirp : null;
+  // Gezwitscher (Paradiessittich): Tiere auf der Arche, deren Arten-Bonus oder Nebeneigenschaft auf der nächsten Lichtung auf
+  // höchster Stufe läuft. Nur an Bord: vor der Reise ist noch nichts gewürfelt (je Lichtung neu)
+  const ch = ark && owner && seated().includes(owner) ? crewBoni(exp.step).chirp : null;
   const boostSp = !!(ch && ch.species.has(a.sp));
   const sv = speciesValue(boostSp ? { ...a, tier: 'epic' } : a);
   const chirpTag = `<i class="chirp-tag">${t('chirpTag')}</i>`;
   // Stufe der Hauptfähigkeit (Arten-Bonus) 1–3 = Seltenheit, mit Sittich-Boost 3; Punkte wie bei den Nebenfähigkeiten (Andre, 22. Dezember 2026)
   const sbLv = boostSp ? 3 : { normal: 1, rare: 2, epic: 3 }[a.tier] || 1;
   const sb = a.egg ? `<span class="sb">${t('ebEggText')}</span>` : isEndling(a) ? `<span class="sb"><b>${t({ ebchick: 'ebChickTag', bearcub: 'bearCubTag' }[a.sp] || 'endlingTag')}</b> ${t({ ebchick: 'ebChickText', bearcub: 'bearCubText' }[a.sp] || 'endlingCardText')}</span>` : sv === null ? `<span class="sb none">${t('sbLater')}</span>`
-    : `<span class="sb lv${sbLv}${boostSp ? ' chirp' : ''}">${boostSp ? chirpTag : ''}<span class="lvd" title="${t('trLv', sbLv)}">${dots(sbLv, 3)}</span><b>${t(`sb_${a.sp}`)}</b> ${t(`sbText_${a.sp}`, sv)}${ark && (a.sp === 'tortoise' || sv.dice) ? `<em class="later">${t('nextRunOnly')}</em>` : ''}</span>`;
+    : `<span class="sb lv${sbLv}${boostSp ? ' chirp' : ''}">${boostSp ? chirpTag : ''}<span class="lvd" title="${t('trLv', sbLv)}">${dots(sbLv, 3)}</span><b>${t(`sb_${a.sp}${nk(a.sp)}`)}</b> ${t(`sbText_${a.sp}${nk(a.sp)}`, sv)}${ark && (a.sp === 'tortoise' || sv.dice) ? `<em class="later">${t('nextRunOnly')}</em>` : ''}</span>`;
   // Stufe 1–3 als Punkte vor dem Namen (Stufe 3 lila wie episch)
   const traits = a.traits.map((tr0) => { const up = !!(ch && ch.traits.has(chirpKey(a, tr0))), tr = up ? { ...tr0, lv: 3 } : tr0;
     return `<li class="lv${tr.lv}${up ? ' chirp' : ''}">${up ? chirpTag : ''}<span class="lvd" title="${t('trLv', tr.lv)}">${dots(tr.lv, 3)}</span><b>${t(`tr_${tr.id}`)}</b> ${t(`trText_${tr.id}`, traitValue(tr))}</li>`; }).join('');
@@ -94,7 +105,7 @@ function summary(b, ark = false) {
   if (b.calm > 1) add('sumCalm', b.calm);
   if (b.swapEvery) add('sumSwap', b.swapEvery);
   if (b.hayN) add('sumHay', b.hayEvery, b.hayN);
-  if (b.chirp && b.chirp.n) L.push(`<li class="chirp">${t('sumChirp', b.chirp.species.size + b.chirp.traits.size)}</li>`);
+  if (b.chirp && b.chirp.n) L.push(`<li class="chirp">${t('sumChirp', b.chirp.n)}</li>`);
   // an Bord: statt der Tankgröße (zählt erst beim nächsten Aufbruch) die Lichtung, ab der die Boni gelten
   return `<div class="tk">${ICONS.energy}<b>${ark ? t('crewFrom') : t('sumTank', tankSize(b))}</b></div>
     ${L.length ? `<ul>${L.join('')}</ul>` : `<p class="none">${t('sumNone')}</p>`}`;
@@ -112,20 +123,24 @@ function seatHtml(r, i) {
     <span class="who-tap" data-tap="pick:${i}">${portrait(r)}</span>
     <div class="info" data-tap="pick:${i}"><span class="tag">${short(r)}</span><span class="fld">${fieldName(r)}</span>
       <span class="pts">${dots(used, r.points, 'pt')}</span>${xpHtml(r)}</div>
-    <div class="slots">${slots || `<span class="empty">${t('dropHere')}</span>`}</div>
+    <div class="slots">${slots || `<span class="add big" data-tap="addHint"><i>+</i><span>${t('dropHere')}</span></span>`}${slots && used < r.points ? '<span class="add" data-tap="addHint"><i>+</i></span>' : ''}</div>
   </div>`;
 }
 
 // Erfahrung des Forschers: Lichtungen bis zum nächsten Punkt (plan.md 3b.12)
+// Laufbahn (plan.md 3b.12b): Titel als farbiges Schild, Balken mit den Stufen, Eigenschaft, letzte Fahrt
 function xpHtml(r) {
   if (isHome(r)) return `<span class="xp">${t('homeOnly')}</span>`;   // Startteam (plan.md 8c.1): fährt nie mit
-  const n = nextXp(r);
-  return `<span class="xp">${n === null ? t('xpMax') : t('xpLine', r.xp || 0, n)}</span>`;
+  const st = stageOf(r), x = r.xp || 0, next = CAREER_MARKS.find((m) => m > x);
+  if (isRetired(r)) return `<span class="xp"><b class="stg st4">${t('stage_4')}</b> ${r.deep ? t('retiredStats', x, r.deep) : t('careerXp', x)}${r.favSp ? ` · ${t('retiredFav', t(`name_${r.favSp}`))}` : ''}${r.movedTo ? `<small>${t('movedTo', t(`place_${r.movedTo}`))}</small>` : ''}</span>`;
+  return `<span class="xp"><b class="stg st${st}">${t(`stage_${st}`)}</b>${r.perk ? `<b class="perk" title="${t(`perkText_${r.perk}`)}">${t(`perk_${r.perk}`)}</b>` : ''}${r.farewell != null ? `<b class="last">${t('careerFarewellTag')}</b>` : ''}
+    ${careerBar(x)}<small>${t('careerXp', x)}${next ? ` · ${t('careerNextAt', next)}` : ''}</small></span>`;
 }
 
 // Forscher als kleine Karte (Team-Reiter und Brief)
 function rcardHtml(r, extra = '') {
-  return `<div class="rcd t-${r.tier}">
+  if (r.of) extra = `<span class="saw">${t('studentOf', `Dr. ${r.of.split(' ').slice(-1)[0]}`)}</span>${extra}`;   // Schüler eines Ruheständlers
+  return `<div class="rcd t-${r.tier}${isRetired(r) ? ' retired' : ''}">
     ${portrait(r)}
     <div class="info"><span class="tag">${short(r)}</span><span class="fld">${fieldName(r)}</span>
       <span class="pts">${dots(r.points, r.points, 'pt')}</span>${xpHtml(r)}${extra}</div>
@@ -142,14 +157,8 @@ function giveHtmlUnused(a) {
 
 // Ein Brief an der Pinnwand: Anlass, darunter die 3 Bewerber (antippen = einstellen; der älteste auch mit 1–3)
 function letterHtml(L, li) {
-  const art = window.__game && window.__game.registry.get('art');
-  const seen = (s) => {
-    const v = s.variant && art && art.variants[s.sp] && art.variants[s.sp][s.variant];
-    return v ? v.name[LANG] : t(`name_${s.sp}`);
-  };
   return `<div class="bgroup"><h4>${t(L.why === 'epic' ? 'letterEpic' : L.why === 'first' ? 'letterFirst' : 'letterBoard')}</h4>
-    <div class="appl">${L.people.map((r, i) => `<button class="pick" data-pick="${li}:${i}">${rcardHtml(r,
-      r.saw ? `<span class="saw">${t('saw', seen(r.saw))}</span>` : '')}${li === 0 ? `<kbd>${i + 1}</kbd>` : ''}</button>`).join('')}</div></div>`;
+    <div class="appl">${L.people.map((r, i) => `<button class="pick" data-pick="${li}:${i}">${rcardHtml(r)}${li === 0 ? `<kbd>${i + 1}</kbd>` : ''}</button>`).join('')}</div></div>`;
 }
 // Nächster Brief: 3 leere Karten mit Fragezeichen, darüber wie viel Ansehen noch fehlt
 const nextHtml = () => `<div class="bgroup next"><h4>${t('nextAppl', coll.fame, threshold())}</h4>
@@ -195,14 +204,16 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
       <span><b>${t(`comp_${id}`)}</b><small>${t(`compEff_${id}`)}</small></span></button>`).join('')}</div>`;
 
   const boardHtml = () => {
-    const team = coll.team.map((r) => rcardHtml(r, coll.seats.includes(r.id) ? `<span class="aboard">${t('onArk')}</span>` : '')).join('');
+    const active = coll.team.filter((r) => !isRetired(r)), old = [...coll.team.filter(isRetired), ...(coll.alumni || []).slice().reverse()];
+    const team = active.map((r) => rcardHtml(r, coll.seats.includes(r.id) ? `<span class="aboard">${t('onArk')}</span>` : '')).join('')
+      + (old.length ? `<h4 class="ret-h">${t('retiredTitle')}</h4>${old.map((r) => rcardHtml(r)).join('')}` : '');   // Ahnengalerie (plan.md 3b.12b)
     return `
     <div class="team-bottom fill">
       <div class="board">
         <h3>${t('applTitle')}</h3>
         <div class="bscroll sc" data-sc="board">${coll.letters.map(letterHtml).join('')}${nextHtml()}</div>
       </div>
-      <div class="give"><h3>${t('teamAll')}</h3><div class="give-list sc" data-sc="team">${team}</div></div>
+      <div class="give"><h3>${t('teamAll')} <small class="tcount${teamFull() ? ' full' : ''}">${t('teamCount', activeTeam().length, TEAM_MAX)}</small></h3><div class="give-list sc" data-sc="team">${team}</div></div>
     </div>`;
   };
 
@@ -210,7 +221,7 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
   const pickHtml = () => {
     if (picking < 0) return '';
     const cur = coll.seats[picking];
-    const pool = coll.team.filter((r) => !coll.seats.includes(r.id) && !isHome(r));   // das Startteam fährt nie mit (plan.md 8c.1)
+    const pool = coll.team.filter((r) => !coll.seats.includes(r.id) && !isHome(r) && !isRetired(r));   // das Startteam fährt nie mit (plan.md 8c.1)
     const list = pool.map((r) => `<button class="pick" data-seat="${r.id}">${rcardHtml(r)}</button>`).join('');
     return `<div class="letter picker"><div class="lin">
       <h2>${t('pickTitle')}</h2>
@@ -219,6 +230,17 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
     </div></div>`;
   };
 
+  // Team voll (TEAM_MAX): wer geht für den Bewerber in den Ruhestand? (plan.md 3b.12b)
+  let full = null;                                        // { li, i }: Bewerber, für den Platz gemacht wird
+  const fullHtml = () => {
+    if (!full) return '';
+    const list = activeTeam().map((r) => `<button class="pick" data-out="${r.id}">${rcardHtml(r)}</button>`).join('');
+    return `<div class="letter picker"><div class="lin">
+      <h2>${t('teamFullTitle', TEAM_MAX)}</h2><p class="pick-line">${t('teamFullLine')}</p>
+      <div class="appl wrap sc" data-sc="full">${list}</div>
+      <div class="pick-foot"><button class="back cancel full-x">${t('back')}<kbd>Esc</kbd></button></div>
+    </div></div>`;
+  };
   const render = () => {
     el.querySelectorAll('.sc').forEach((s) => { scroll[s.dataset.sc] = s.scrollTop; });
     const plan = mode !== 'board', canGo = mode === 'go';
@@ -227,19 +249,31 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
       <p class="line">${t(ark ? 'crewLine' : plan ? 'planLine' : 'boardLine')}</p>
       ${plan ? planHtml() : boardHtml()}
       ${onBack ? `<button class="back">${t('back')}<kbd>Esc</kbd></button>` : ''}${canGo ? `<button class="go">${t('toBiomes')}<kbd>↵</kbd></button>` : plan && !ark ? `<p class="go-hint">${t('goHint')}</p>` : ''}
-      ${plan ? pickHtml() : ''}</div>
+      ${plan ? pickHtml() : fullHtml()}</div>
       <div class="ref-toast"></div>`;
     el.querySelectorAll('.sc').forEach((s) => { s.scrollTop = scroll[s.dataset.sc] || 0; });
     el.querySelectorAll('[data-comp]').forEach((b) => b.addEventListener('click', () => { setCompanion(b.dataset.comp); render(); }));
     el.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { const [li, i] = b.dataset.pick.split(':'); pickApplicant(+li, +i); }));
     el.querySelectorAll('[data-seat]').forEach((b) => b.addEventListener('click', () => { const v = b.dataset.seat; if (v === '-') unseat(coll.seats[picking]); else seat(v, picking); picking = -1; render(); }));
-    const cancel = el.querySelector('.picker .cancel');
+    el.querySelectorAll('[data-out]').forEach((b) => b.addEventListener('click', () => {
+      const f = full, r0 = activeTeam().find((x) => x.id === b.dataset.out);
+      full = null;
+      const r = hire(f.li, f.i, b.dataset.out);
+      render();
+      if (r) toast(t('hiredFor', short(r), r0 ? short(r0) : ''));
+    }));
+    const fx = el.querySelector('.full-x');
+    if (fx) fx.addEventListener('click', () => { full = null; render(); });
+    const cancel = el.querySelector('.picker .cancel:not(.full-x)');
     if (cancel) cancel.addEventListener('click', () => { picking = -1; render(); });
     if (canGo) el.querySelector('.go').addEventListener('click', go);
     if (onBack) el.querySelector('.route-in > .back').addEventListener('click', (e) => close(e, onBack));
     fit();
   };
-  const pickApplicant = (li, i) => { const r = hire(li, i); if (r) { render(); toast(t('hired', short(r))); } };
+  const pickApplicant = (li, i) => {
+    if (teamFull()) { full = { li, i }; render(); return; }   // erst jemanden in den Ruhestand schicken
+    const r = hire(li, i); if (r) { render(); toast(t('hired', short(r))); }
+  };
 
   let toastT = 0;
   const toast = (msg) => {
@@ -275,6 +309,7 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
   const tap = (what) => {
     if (kind(what) === 'pick') { if (!ark && +val(what) < openSeats()) { picking = +val(what); render(); } }
     else if (kind(what) === 'off') { unassign(+val(what)); render(); }
+    else if (what === 'addHint') toast(t('dropHereTap'));   // leerer Platz: zuweisen geht per Ziehen
   };
 
   let st = null, noClick = false;
@@ -369,6 +404,7 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
   const onKey = (e) => {
     if (document.querySelector('.done.confirm')) return;          // die Rückfrage hat ihre eigenen Tasten
     if (picking >= 0) { if (e.code === 'Escape') { picking = -1; render(); } }
+    else if (full) { if (e.code === 'Escape') { full = null; render(); } }
     else if (mode === 'board' && coll.letters.length && { Digit1: 1, Digit2: 1, Digit3: 1, Numpad1: 1, Numpad2: 1, Numpad3: 1 }[e.code]) {
       pickApplicant(0, { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]);
     } else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && mode === 'go') go(e);

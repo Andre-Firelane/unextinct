@@ -221,13 +221,24 @@ const joyO = (p) => {
   return { bob: -h, near: air, far: air, headRot: -10 + 14 * Math.sin(Math.PI * p), beakOpen: 14 * bump(p, 0.1, 0.6),
     tail: 16 * Math.sin(TAU * p * 3), wing: -30 * Math.abs(Math.sin(TAU * p * 3)), happy: p > 0.05 && p < 0.95 };
 };
+// Fressen (48, Labor 25. Dezember 2026: eindeutig, auch klein): halb geduckt, pickt dreimal schnell tief in den Boden
+// (Kopf ganz hinunter, Körper kippt nach vorn), dann Kopf hoch und schluckt (Schnabel auf, Kopf in den Nacken), Schwanz zuckt
+const eatO = (p) => {
+  const pk = (a) => bump(p, a, a + 0.11);
+  const peck = Math.max(pk(0.04), pk(0.18), pk(0.32));
+  const sw = bump(p, 0.52, 0.78);
+  return {
+    crouch: 0.45, bob: 1.5 * peck, lean: -26 * peck + 6 * sw, neck: [-4 * peck, 9 * peck - 2 * sw], headRot: -14 - 40 * peck + 26 * sw,
+    beakOpen: 18 * sw * (0.6 + 0.4 * Math.sin(TAU * p * 6)), tail: -10 + 14 * (bump(p, 0.84, 0.9) + bump(p, 0.92, 0.98)), blink: sw > 0.5,
+  };
+};
 const F = (fn) => (p) => { VARIANT.id = 'F'; return pose(fn(p)); };
 const B = (fn) => (p) => { VARIANT.id = 'F'; return pose({ ...fn(p), back: true }); };
 
 module.exports = {
   VARIANTS, VARIANT, LOOK, RARE, setLook, pose, stand, run, peek, TRAVEL, RUN_TRAVEL,
   walk: F(walkO), walkBack: B(walkO), run: F(runO), runBack: B(runO), idle: F(idleO), idleBack: B(idleO),
-  hide: F(hideO), pant: F(pantO), call: F(callO), joy: F(joyO),
+  hide: F(hideO), pant: F(pantO), call: F(callO), joy: F(joyO), eat: F(eatO),
   icon: () => { VARIANT.id = 'F'; return pose({ tail: -6, headRot: -16 }); },
   stand1: run,
   CELL: { CW: 104, CH: 70, FX: 52, FY: 60 },

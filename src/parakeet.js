@@ -15,7 +15,6 @@
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { sfx } from './sound.js';
-import { exp } from './expedition.js';
 
 const PK_N = 4;                // Vögel im Schwarm
 const PK_CATCH = 2;            // so viele holt man, dann fliegt der Rest davon
@@ -27,7 +26,6 @@ const FEAST_T = 16;            // am Ende der Spur (bereit)
 const HOP = 34;                // Tempo am Boden (trippeln)
 // Dürre (plan.md 6f): je tiefer die Lichtung im Durchlauf, desto weniger Gras und desto hungriger der Schwarm (Stufe 0–2):
 // er bemerkt Körner von weiter weg, pickt an den Zwischenkörnern kürzer und trippelt schneller. ?dry=0/1/2 zum Testen
-const DRY = () => { const q = new URLSearchParams(location.search).get('dry'); return Math.max(0, Math.min(2, q !== null ? +q || 0 : exp.step || 0)); };
 const DRY_SEED = [1, 1.15, 1.3], DRY_EAT = [1, 0.7, 0.45], DRY_HOP = [1, 1.25, 1.5];
 const FLY = 150;               // Tempo im Flug
 const SEE_R = 170;             // so nah darf Ivy in Bewegung kommen, dann erstarrt der Schwarm
@@ -52,7 +50,7 @@ const ease = (p) => (p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p));
 export class Parakeets {
   // k: { CS, FPS }; mounds: [{ p, img }] die Termitenhügel der Karte (der Nesthügel wird markiert: p.nest, src/echidna.js lässt ihn aus)
   constructor(scene, k, mounds = []) {
-    this.s = scene; this.k = k; this.dry = DRY();
+    this.s = scene; this.k = k; this.dry = scene.dry || 0;   // Dürre-Stufe der Lichtung (src/drought.js, ?dry=0/1/2)
     this.list = scene.animals.filter((a) => a.sp === 'parakeet');
     this.flocks = [];
     if (!this.list.length) return;

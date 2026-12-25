@@ -57,7 +57,7 @@ function make(seed) {
   const inBed = (tx, ty) => bed && bed.has(tx * 1000 + ty);
 
   return buildIsland({
-    N: 40, seed, radius: 14.5, lobes: 0.6, rampReach: 6,
+    N: 40, seed, radius: 16, lobes: 0.6, rampReach: 6,   // 16: so groß wie die Inselkarten (Andre, 23. Dezember 2026: 14.5 war zu klein)
     palette: { tops: TOPS, cliffL: '#6A3A26', cliffR: '#56301F', foam: '#FFFFFF', surf: FOG, shallow: V.water[0], deep: V.deep, tallTop: V.spin[0], leafBase: V.spin[1] },
     grassy: () => false,
     color: (ctx, tx, ty) => {

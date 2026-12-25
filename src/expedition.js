@@ -7,10 +7,12 @@
 // Die Tiefe ist der Rekord: Er wird im Browser gespeichert (localStorage), sonst noch nichts.
 // Neu würfeln teilt sich die Würfel mit der Kapsel (run.rerolls aus src/supply.js). Der Durchlauf lebt, solange die Seite offen ist.
 import { HABITAT, biomeOf } from './maps.js';
+import { NEU } from './lab.js';
+import { rollDry } from './drought.js';
 import { WEATHERS, NIGHT_CHANCE } from './weather.js';
 import { run, REROLLS, bonus, TEST_BONI } from './supply.js';
 import { getItem, setItem } from './store.js';
-import { crewBoni, addAnimals, coreBonus, gainXp, coll, setAmber, setWarmClues, takeWarmClues, isWinter, isAustralia } from './collection.js';
+import { crewBoni, addAnimals, coreBonus, gainXp, BREATH, coll, setAmber, setWarmClues, takeWarmClues, isWinter, isAustralia } from './collection.js';
 
 export const MAX_DROPS = 2;
 // Zugvogel (Labradorente, II): höchstens 3 Kapseln
@@ -59,7 +61,7 @@ export const exp = {
   toldSpark: false,                      // Prof. Noah hat den ersten Funken erklärt
   toldFind: false,                       // … die erste Fundstelle
   toldAmber: false,                      // … den ersten Bernstein
-  boni: crewBoni(),                      // Boni der Crew (src/collection.js), fest für den ganzen Durchlauf
+  boni: crewBoni(),                      // Boni der Crew (src/collection.js); Gezwitscher wird je Lichtung neu gewürfelt (refreshBoni)
   gentleN: 0,                            // sanfte Fänge in diesem Durchlauf (für Sanftmut)
   offer: null,                           // Karten an der Reling { step, cards }: bleiben, wenn man die Tafel schließt
   clues: CLUES_START,                    // gefundene Hinweise auf den Endling (plan.md 4.8, src/clue.js), 0–3
@@ -73,11 +75,15 @@ export const exp = {
 Object.defineProperty(exp, 'amber', { get: () => coll.amber, set: (v) => setAmber(v), enumerable: true });
 
 export function resetRun() {
-  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, swapStep: -1, clues: CLUES_START, toldEndCard: false, fish: [], ended: false, pouch: null, trail: null });
+  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, swapStep: -1, clues: CLUES_START, toldEndCard: false, fish: [], ended: false, pouch: null, trail: null,
+    breathUsed: false, left: null, secondUsed: false, secondStep: -1, secondCard: null });
   Object.assign(run, { boni: { ...TEST_BONI }, rerolls: REROLLS, drops: 0, sparkN: 0 });
 }
 
 // Neuer Durchlauf mit den Boni der Crew: Tank (Schildkröte), Würfel (Ralle)
+// Weiche ?neu: alle Crew-Boni wirken (Andre, 25. Dezember 2026); Dodo, Skink und Flusspferd haben dort ihre Fang-Boni (collection.js)
+// Weiche ?neu (plan.md 4.8): der Elefantenvogel ist umgebaut, die Höhlenbärin (Eiszeit) noch nicht: dort keine Spur
+const noEndling = () => NEU && isWinter();
 export function startRun() {
   resetRun();
   exp.boni = crewBoni();
@@ -102,9 +108,16 @@ const mapIds = () => { const all = ONLY.length ? ONLY : Object.keys(HABITAT), ow
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // mögliche Anzahlen einer Art (Papageien: ein Schwarm, 2 zu fangen; Mammuts: eine Herde aus mindestens 2)
-const amounts = (sp, cap) => (sp === 'parrot' ? [2] : Array.from({ length: cap }, (_, i) => i + 1).filter((n) => sp !== 'mammoth' || n >= 2));
+const amounts = (sp, cap) => (sp === 'parrot' ? [2] : sp === 'parakeet' ? [3, 4] : Array.from({ length: cap }, (_, i) => i + 1).filter((n) => sp !== 'mammoth' || n >= 2));   // Sittiche: ein Schwarm aus 3–4
 
 // 2 Arten mit zusammen 4–6 Tieren. fix = { sp, n }: diese Art mit genau n Tieren
+// Arten, die einen Partner auf derselben Lichtung brauchen: Der Donnervogel lässt sich nur mit dem Ruf eines kleinen Tiers
+// locken (Sittich oder Ameisenigel, plan.md 6f Donnervogel), ohne eines davon gäbe es keinen Weg zu ihm. Hat Ivy im Durchlauf
+// schon einen dieser Rufe aufgenommen (exp.recorded gilt für den ganzen Durchlauf), kommt er auch allein
+const NEEDS = { thunderbird: ['parakeet', 'echidna'] };
+const needs = (a, b) => !NEEDS[a] || NEEDS[a].includes(b) || NEEDS[a].some((sp) => exp.recorded && exp.recorded[sp]);
+const pairOk = (a, b) => needs(a, b) && needs(b, a);
+
 function rollCounts(map, fix) {
   const H = HABITAT[map], sps = Object.keys(H);
   // Karte mit nur einer Art (Mammutsteppe: eine Herde): 2 bis alle Tiere, Wunsch-Art = die ganze Herde
@@ -114,7 +127,7 @@ function rollCounts(map, fix) {
   }
   const pairs = [];
   for (const a of sps) for (const b of sps) {
-    if (a >= b) continue;
+    if (a >= b || !pairOk(a, b)) continue;
     const combos = [];
     for (const na of amounts(a, H[a])) for (const nb of amounts(b, H[b])) {
       if (na + nb < TOTAL[0] || na + nb > TOTAL[1]) continue;
@@ -154,7 +167,7 @@ function makeCard(reward, avoidMaps, only = null) {
     // Nacht: etwa jede vierte Lichtung, nicht auf der ersten (plan.md 6c); nachts ist ein Flughund-Paar mehr unterwegs
     const night = all.includes('night') && exp.step > 0 && Math.random() < NIGHT_CHANCE;
     if (night && counts.flyingfox) counts = { ...counts, flyingfox: counts.flyingfox + 1 };
-    return { map, weather: night ? 'night' : pick(weather), counts, reward, sp, tier };
+    return { map, weather: night ? 'night' : pick(weather), counts, reward, sp, tier, ...(biomeOf(map) === 'australia' ? { dry: rollDry(map, exp.step) } : {}) };   // Dürre-Stufe (src/drought.js)
   }
   return null;
 }
@@ -182,13 +195,13 @@ export function rollCards() {
   }
   // eine Karte mit Hinweis, nie alle: der Spur folgen kostet die andere Belohnung. Inseln: Spur des Elefantenvogels,
   // Eiszeit: Spur der Höhlenbärin (plan.md 6d.7, src/clue.js)
-  if (exp.step >= CLUE_FROM && exp.clues < CLUE_MAX && cards.length) {
+  if (!noEndling() && exp.step >= CLUE_FROM && exp.clues < CLUE_MAX && cards.length) {   // Weiche ?neu: Spur nur auf den Inseln (Höhlenbärin noch nicht umgebaut)
     // Nachtflug (Flughund): manchmal tragen alle Karten einen Hinweis
     if (exp.boni.clueBoth && Math.random() < exp.boni.clueBoth) cards.forEach((c) => { c.clue = true; });
     else cards[Math.floor(Math.random() * cards.length)].clue = true;
   }
   // alle Hinweise gefunden: die Endling-Karte liegt ab jetzt bei jeder Wahl dabei (plan.md 4.8, Schritt 8)
-  if (exp.clues >= CLUE_MAX) cards.push(endlingCard());
+  if (!noEndling() && exp.clues >= CLUE_MAX) cards.push(endlingCard());
   return cards;
 }
 
@@ -272,7 +285,28 @@ export const variantOdds = (base) => {
   return { rare: base.rare * RAMP.rare[i] * k + luck * 0.8, epic: base.epic * RAMP.epic[i] * k + luck * 0.2 };
 };
 
+// Letzter Atem (Eigenschaft eines Reptilienforschers, plan.md 3b.12b): einmal je Durchlauf springt die Arche, auch wenn bis
+// zu BREATH Energie fehlen (erst, wenn kein Bernstein mehr im Rucksack ist); danach ist der Tank leer
+export const breathReady = () => !!exp.boni.breath && !exp.breathUsed;
+export const breathFor = (card) => exp.energy < costOf(card) && breathReady() && exp.amber <= 0 && costOf(card) - exp.energy <= BREATH;
+export const canJump = (card) => exp.energy >= costOf(card) || breathFor(card);
+// Zweite Chance (Eigenschaft eines Vogelkundlers): einmal je Durchlauf liegt die nicht gewählte Karte der letzten Wahl noch einmal da
+export const secondReady = () => !!exp.boni.second && !exp.secondUsed && !!exp.left;
+const RANK = { endling: -1, animals: 0, drop: 1, rare: 2 };
+export function leaveCards(cards, chosen) {
+  const rest = cards.filter((c) => c !== chosen && c.reward !== 'endling');
+  rest.sort((a, b) => (RANK[b.reward] + (b.tier === 'epic' ? 1 : 0)) - (RANK[a.reward] + (a.tier === 'epic' ? 1 : 0)));
+  exp.left = rest[0] ? { ...rest[0], clue: false, isle: null } : null;
+}
+export function useSecond(cards) {
+  if (!secondReady()) return false;
+  exp.secondCard = { ...exp.left, second: true };
+  exp.secondUsed = true; exp.secondStep = exp.step;
+  cards.push(exp.secondCard);
+  return true;
+}
 export function startClearing(card) {
+  if (breathFor(card)) { exp.breathUsed = true; exp.energy = 0; exp.card = card; if (card.reward === 'drop') exp.dropCards++; return; }
   exp.energy -= costOf(card);
   exp.card = card;
   if (card.reward === 'drop') exp.dropCards++;
@@ -284,9 +318,10 @@ export function finishClearing(animals, fish = []) {
   exp.saved.push(...animals);
   exp.fish.push(...fish);
   addAnimals(animals);                   // gleich speichern: auch wenn der Durchlauf abbricht, sind sie gerettet
-  gainXp();                              // Forscher auf der Arche sammeln Erfahrung (plan.md 3b.12)
+  gainXp(exp.step + 1);                  // Forscher auf der Arche sammeln Erfahrung (plan.md 3b.12, Laufbahn 3b.12b)
   exp.played.push(exp.card);
   exp.step++;
+  refreshBoni();                         // Gezwitscher (Sittich): vor jeder Lichtung neu würfeln
   if (exp.step > exp.record) {
     exp.record = exp.step;
     exp.newRecord = true;
@@ -299,10 +334,10 @@ export function finishClearing(animals, fish = []) {
 // raus, wieder rein). Die Karten an der Reling sind schon gewürfelt (exp.offer); mehr Karten oder Glück zählen ab der nächsten Wahl.
 export function refreshBoni() {
   const { tank, dice } = exp.boni;
-  exp.boni = { ...crewBoni(), tank, dice };
+  exp.boni = { ...crewBoni(exp.step), tank, dice };
 }
 
 // Vorbei, wenn der Tank den nächsten Sprung nicht mehr schafft, auch nicht mit dem Bernstein im Rucksack
-export const runOver = () => exp.energy + exp.amber < minCost();
+export const runOver = () => exp.energy + exp.amber + (breathReady() ? BREATH : 0) < minCost();
 // Bernstein aus dem Rucksack in den Zeitkern: 1 Bernstein = 1 Energie
 export function throwAmber() { if (exp.amber <= 0) return false; exp.amber--; exp.energy++; return true; }

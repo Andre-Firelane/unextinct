@@ -15,9 +15,12 @@ const STAGE = { normal: 0, rare: 1, epic: 2 };
 export const POINTS = { normal: 1, rare: 2, epic: 3 };
 
 // Arten-Boni, Werte je Stufe [normal, selten, episch]. Säugetiere helfen bei der Spur zum Endling (plan.md 3b.5).
+// Neues Fangsystem (?lab, ?neu; src/lab.js NEU, hier ohne Import wegen des Kreises collection → lab → sound → collection):
+// Futter und Schleichen sind Grundfertigkeiten, Inseltiere bieten je einen Boost (Andre, 25. Dezember 2026)
+export const NEU_CATCH = ['lab', 'neu'].some((k) => new URLSearchParams(location.search).has(k));
 export const SPECIES_BONUS = {
   tortoise: [2, 4, 6],                                            // Langlebiger Zeitkern: Tank größer (war 3/5/8, plan.md 3b.12)
-  skink: [1, 2, 3],                                               // Sonnenspeicher: Sonne gibt beim Ankommen Energie
+  skink: [2, 4, 6],                                               // Sonnenspeicher: Sonne gibt beim Ankommen Energie (war 1/2/3, Andre 23. Dezember 2026: löst nur auf ~35 % der Lichtungen aus)
   dodo: [{ n: 1, big: 0 }, { n: 1, big: 15 }, { n: 2, big: 0 }],  // Spürsinn: mehr Erdhügel (big: großer Bernstein +15 Prozentpunkte)
   rail: [{ dice: 1 }, { dice: 2 }, { cards: 3 }],                 // Späherin: mehr Würfel, episch immer 3 Karten
   parrot: [0.03, 0.05, 0.08],                                     // Seltenheitsfänger: mehr seltene Tiere (war 5/8/12 %)
@@ -40,16 +43,19 @@ export const SPECIES_BONUS = {
   thunderbird: [1, 2, 3],                                        // Donnerlauf: jeder Sprung zu einer Australien-Lichtung kostet n weniger (Andre, 22. Dezember 2026)
   thylacine: [0.5, 0.75, 1],                                     // Vertrauter: so oft kommt auf einer Lichtung ein friedliches Tier gleich zu Ivy und folgt wie ein Beutelwolf (src/thylacine.js fam; Andre, 21. Dezember 2026)
   teratorn: [0.06, 0.1, 0.15],                                   // Rückenwind: Ivy läuft auf den Lichtungen so viel schneller, zählt zu Flinke Schuhe aus der Kapsel dazu (Andre, 11. Dezember 2026)
-};
+};// Neues Fangsystem: Dodo = Vielfraß (mehr Futter, und es wird länger gefressen; Andre: Menge allein ist lahm, mit einer zweiten Eigenschaft gut),
+// Skink = Tarnfarbe (beim Schleichen sehen die Tiere nur so weit, sonst 0,6)
+if (NEU_CATCH) { SPECIES_BONUS.dodo = [{ bag: 1, eat: 1.2 }, { bag: 2, eat: 1.35 }, { bag: 3, eat: 1.5 }]; SPECIES_BONUS.skink = [0.5, 0.42, 0.35]; SPECIES_BONUS.hippo = [0.6, 0.4, 0.2]; }   // Flusspferd: Weicher Tritt (Rascheln, Platschen leiser)
+
 
 // Nebeneigenschaften: Werte je Stufe [1, 2, 3] (plan.md 3b.12). Die Stufe wird je Tier ausgewürfelt (TRAIT_LV).
 export const TRAITS = {
-  amberNose: [{ all: 1, big: 0 }, { all: 1, big: 1 }, { all: 2, big: 0 }],   // jeder Bernstein +all, großer und mit Insekt noch +big
-  insectLuck: [2, 3, 4],                              // Bernstein mit Insekt n-mal so oft
+  amberNose: [{ all: 0, big: 1 }, { all: 1, big: 0 }, { all: 1, big: 1 }],   // jeder Bernstein +all, großer und mit Insekt noch +big (nur die beste zählt; gesenkt 23. Dezember 2026, Andre)
+  insectLuck: [3, 6, 10],                             // Bernstein mit Insekt n-mal so oft (war 2/3/4, Andre 23. Dezember 2026)
   gentle: [3, 2, 1],                                  // jeder n-te sanfte Fang +1 (Stufen zählen zusammen, höchstens 3)
   thorough: [1, 2, 3],                                // Lichtung komplett +n
   radiant: [{ rare: 0, epic: 1 }, { rare: 1, epic: 1 }, { rare: 1, epic: 2 }],   // seltene / epische Tiere geben mehr (nur das stärkste zählt)
-  weatherproof: [1, 2, 3],                            // Regen oder Nebel gibt beim Ankommen +n
+  weatherproof: [2, 3, 5],                            // Regen, Nebel oder Schnee gibt beim Ankommen +n (war 1/2/3, Andre 23. Dezember 2026)
 };
 // Chance je Stufe 1 / 2 / 3, nach Seltenheit des Tiers
 const TRAIT_LV = { normal: [0.85, 0.15, 0], rare: [0.65, 0.30, 0.05], epic: [0.45, 0.40, 0.15] };
@@ -63,7 +69,30 @@ export const FIELDS = ['reptiles', 'birds', 'mammals'];
 export const R_POINTS = { normal: 2, rare: 3, epic: 4 };
 export const R_MAX = { normal: 4, rare: 5, epic: 6 };
 const EZ_MAX = 5;
-export const XP_STEPS = [5, 15, 30];
+// Laufbahn (plan.md 3b.12b, Andre 23. Dezember 2026): +1 Punkt nach 5 und 30 Lichtungen, nach 15 eine Eigenschaft (Wahl 1 aus 2),
+// nach 45 kündigt er die letzte Fahrt an, nach der nächsten Rückkehr geht er in den Ruhestand. Wer schon (nach der alten
+// Schwelle 15) einen Punkt mehr hat, behält ihn.
+export const XP_STEPS = [5, 30];
+export const CAREER = [0, 5, 15, 30];      // Stufe 0–3: Neuling, Spürnase, Profi, Koryphäe
+export const PERK_AT = 15, FAREWELL_AT = 45;
+// Stufe 0–3 nach Erfahrung, 4 = im Ruhestand (Kittelfarbe, Porträt, Titel)
+export const stageOf = (r) => (!r ? 0 : r.retired ? 4 : CAREER.filter((x) => (r.xp || 0) >= x).length - 1);
+// nächste Marke der Laufbahn (Balken): null ab der Ankündigung
+export const careerNext = (r) => [...CAREER.slice(1), FAREWELL_AT].find((x) => x > (r.xp || 0)) ?? null;
+export const careerPrev = (r) => [...CAREER, FAREWELL_AT].filter((x) => x <= (r.xp || 0)).pop() || 0;
+// Eigenschaften der Forscher: eine für alle, eine je Fachgebiet; Wahl zwischen beiden
+export const PERKS = ['light', 'breath', 'second', 'allround'];
+const FIELD_PERK = { reptiles: 'breath', birds: 'second', mammals: 'allround' };
+export const perkChoices = (r) => ['light', FIELD_PERK[r.field] || 'second'];
+export const hasPerk = (r, k) => !!r && r.perk === k;
+export function setPerk(rid, k) {
+  const r = rById(rid);
+  if (!r || r.perk || !perkChoices(r).includes(k)) return false;
+  r.perk = k; delete r.perkPending;
+  save();
+  return true;
+}
+export const BREATH = 3;                   // Letzter Atem: so viel Energie darf für den Sprung fehlen
 export const maxPoints = (r) => (r.id === 'ez' ? EZ_MAX : R_MAX[r.tier]);
 // nächste Schwelle (null: schon am Höchstwert oder alle Schwellen erreicht)
 export const nextXp = (r) => (r.points >= maxPoints(r) ? null : XP_STEPS.find((s) => s > (r.xp || 0)) ?? null);
@@ -328,15 +357,81 @@ export function isBest(a) {
 }
 // Erfahrung: jede geschaffte Lichtung zählt für alle Forscher auf der Arche; an den Schwellen +1 Punkt.
 // Aufstiege merkt sich die Sammlung (levelUps), Prof. Noah verkündet sie bei der Rückkehr.
-export function gainXp() {
+// Laufbahn (plan.md 3b.12b): depth = die eben geschaffte Lichtung (tiefste je Forscher), gezählt werden auch die
+// getragenen Tiere (Lieblingstier im Ruhestand); xpGain merkt sich den Zuwachs dieses Durchlaufs für die Tafel danach.
+export function gainXp(depth = 0) {
+  if (!coll.xpGain) coll.xpGain = {};
   for (const r of seated()) {
-    const next = nextXp(r);
+    const next = nextXp(r), was = stageOf(r);
     r.xp = (r.xp || 0) + 1;
+    coll.xpGain[r.id] = (coll.xpGain[r.id] || 0) + 1;
+    r.deep = Math.max(r.deep || 0, depth);
+    r.fav = r.fav || {};
+    for (const a of r.animals.map(byId).filter(Boolean)) r.fav[a.sp] = (r.fav[a.sp] || 0) + 1;
     if (next !== null && r.xp >= next) { r.points = Math.min(maxPoints(r), r.points + 1); coll.levelUps.push({ rid: r.id, points: r.points }); }
+    if (stageOf(r) > was) coll.levelUps.push({ rid: r.id, stage: stageOf(r) });
+    if (r.xp >= PERK_AT && !r.perk && !r.perkPending) { r.perkPending = true; coll.levelUps.push({ rid: r.id, perk: true }); }
+    if (r.xp >= FAREWELL_AT && r.farewell == null) { r.farewell = coll.stayN || 0; coll.levelUps.push({ rid: r.id, farewell: true }); }
   }
   save();
 }
 export function takeLevelUps() { const l = coll.levelUps; coll.levelUps = []; save(); return l; }
+// Für die Tafel nach dem Durchlauf: Zuwachs je Forscher und die Ereignisse (Punkt, Stufe, Eigenschaft, Abschied, Ruhestand)
+export function takeCareer() {
+  const gains = coll.xpGain || {}, events = coll.levelUps;
+  coll.xpGain = {}; coll.levelUps = [];
+  save();
+  return { gains, events };
+}
+export const careerPending = () => coll.levelUps.length > 0 || Object.keys(coll.xpGain || {}).length > 0 || coll.team.some((r) => r.perkPending);
+// Ruhestand: wer seine letzte Fahrt angekündigt hat, geht bei der Rückkehr danach. Seine Tiere werden frei, sein Schüler
+// steht im nächsten Brief (gleiches Fachgebiet, gleiche Seltenheit, +1 Punkt).
+function retireDue() {
+  for (const r of coll.team) {
+    if (r.retired || r.farewell == null || (coll.stayN || 0) <= r.farewell) continue;
+    retire(r);
+    coll.levelUps.push({ rid: r.id, retired: true });
+  }
+  for (const m of moveOut()) coll.levelUps.push({ rid: m.id, moved: m.movedTo });
+}
+// Gegen Überbevölkerung (Andre, 23. Dezember 2026): höchstens TEAM_MAX aktive Forscher (ohne Startteam und Ruheständler);
+// höchstens RETIRED_MAX Ruheständler wohnen in der Zuflucht, die ältesten ziehen als Berater an eine Partner-Zuflucht
+// (coll.alumni: nur noch in der Ahnengalerie, ohne Figur, studieren nicht mehr)
+export const TEAM_MAX = 6, RETIRED_MAX = 2;
+export const isRetired = (r) => !!r && !!r.retired;
+export const activeTeam = () => coll.team.filter((r) => !isHome(r) && !isRetired(r));
+export const teamFull = () => activeTeam().length >= TEAM_MAX;
+function retire(r) {
+  r.retired = true;
+  r.retiredAt = coll.stayN || 0;
+  r.animals = [];
+  delete r.perkPending;
+  coll.seats = coll.seats.map((id) => (id === r.id ? null : id));
+  const fav = Object.entries(r.fav || {}).sort((a, b) => b[1] - a[1])[0];
+  r.favSp = fav ? fav[0] : null;
+  (coll.students || (coll.students = [])).push({ field: r.field, tier: r.tier, of: r.name });
+}
+function moveOut() {
+  const old = coll.team.filter(isRetired).sort((a, b) => (a.retiredAt || 0) - (b.retiredAt || 0)), out = [];
+  while (old.length > RETIRED_MAX) {
+    const r = old.shift();
+    r.movedTo = randomPlace();
+    coll.team = coll.team.filter((x) => x !== r);
+    (coll.alumni || (coll.alumni = [])).push(r);
+    out.push(r);
+  }
+  return out;
+}
+// Vorzeitig in den Ruhestand (Team voll, ein Bewerber soll kommen): auch er bringt seinen Schüler mit
+export function retireNow(rid) {
+  const r = rById(rid);
+  if (!r || isHome(r) || isRetired(r)) return null;
+  retire(r);
+  const moved = moveOut();
+  save();
+  return { r, moved };
+}
+export const alumniById = (id) => (coll.alumni || []).find((r) => r.id === id);
 
 // gerettete Tiere aufnehmen: [{ sp, variant, tier }] (tier null = normal)
 export function addAnimals(list) {
@@ -344,7 +439,7 @@ export function addAnimals(list) {
     if (bookCount(coll.book, a.sp, a.variant)) fresh_(a.sp);
     if (ENDLINGS.includes(a.sp)) {   // er selbst bleibt draußen: sein Ei kommt
       coll.arrivals.push(coll.next);
-      coll.animals.push({ id: coll.next++, sp: YOUNG[a.sp], variant: null, tier: 'normal', traits: [], ...(a.sp === 'bear' ? {} : { egg: true, laid: coll.stayN }), at: Date.now() });
+      coll.animals.push({ id: coll.next++, sp: YOUNG[a.sp], variant: null, tier: a.tier || 'normal', look: a.look || null, traits: [], ...(a.sp === 'bear' ? {} : { egg: true, laid: coll.stayN }), at: Date.now() });
       continue;
     }
     const tier = a.tier || 'normal';
@@ -353,9 +448,10 @@ export function addAnimals(list) {
     // Das erste epische Tier ist eine Weltsensation: ein Brief, darin sicher ein Forscher seines Fachgebiets (plan.md 3b.3)
     if (tier === 'epic' && !coll.firstEpic) {
       coll.firstEpic = true;
-      // alle Bewerber mit mindestens 3 Punkten, damit das epische Tier gleich zu ihnen passt (plan.md 3b.3)
+      // nur seltene oder epische Bewerber (mindestens 3 Punkte), damit das epische Tier gleich zu ihnen passt (plan.md 3b.3);
+      // Farbe und Punkte stimmen so überein (Andre, 25. Dezember 2026: grüne mit 3 Rauten verwirrten)
       const people = applicants(FIELD[a.sp]);
-      for (const p of people) p.points = Math.max(p.points, POINTS.epic);
+      for (const p of people) if (p.tier === 'normal') Object.assign(p, { tier: 'rare', points: Math.max(p.points, R_POINTS.rare) });
       coll.letters.push({ why: 'epic', sp: a.sp, people });
     }
   }
@@ -489,7 +585,7 @@ function addWissen(n) { coll.wissen += n; coll.wissenTotal += n; }
 export const BIOMES = [
   { id: 'islands', need: 0, built: true },
   { id: 'iceage', need: 40, built: true },             // spielbar seit 10. Dezember 2026 (Mammutsteppe)
-  { id: 'australia', need: 150 },
+  { id: 'australia', need: 150, built: true },       // spielbar seit 23. Dezember 2026 (5 Kartentypen)
   { id: 'cretaceous', need: 400 },
 ];
 export const biomeOpen = (b) => coll.wissenTotal >= b.need;
@@ -549,6 +645,7 @@ export function beginStay() {
   fedSp.clear();
   // Eier vom vorletzten Besuch sind jetzt so weit (die eben angekommenen erst bei der nächsten Rückkehr). Sie schlüpfen
   // aber erst, wenn Ivy am Nest steht (Schlüpf-Event, plan.md 7.0, RefugeScene.hatch)
+  retireDue();                         // Laufbahn: wer seine letzte Fahrt hinter sich hat (plan.md 3b.12b)
   coll.stayN++;
   restAfterRun();
   coll.runN = (coll.runN || 0) + 1;   // Reisezähler (Gezwitscher: neue Auswahl je Reise)
@@ -607,17 +704,21 @@ export function study(sp, r) {
   save();
   return { n };
 }
-export const usedPoints = (r) => r.animals.map(byId).filter(Boolean).reduce((s, a) => s + POINTS[a.tier], 0);
+// Punkte eines Tiers bei diesem Forscher: Leichtes Gepäck (Eigenschaft) macht epische seines Fachgebiets 1 billiger
+export const costFor = (r, a) => (hasPerk(r, 'light') && a.tier === 'epic' && r.field === FIELD[a.sp] ? POINTS.epic - 1 : POINTS[a.tier]);
+export const usedPoints = (r) => r.animals.map(byId).filter(Boolean).reduce((s, a) => s + costFor(r, a), 0);
 export const ownerOf = (id) => coll.team.find((r) => r.animals.includes(id));
-export const fieldFits = (r, a) => !r.field || r.field === FIELD[a.sp];
+// Allrounder (Eigenschaft): ein Tier aus einem fremden Fachgebiet darf er tragen
+export const fieldFits = (r, a) => !r.field || r.field === FIELD[a.sp]
+  || (hasPerk(r, 'allround') && !r.animals.some((id) => { const x = byId(id); return id !== a.id && x && FIELD[x.sp] !== r.field; }));
 // Passt das Tier zu diesem Forscher? 'ok', 'field' (falsches Fachgebiet) oder 'points'
 export function fits(r, a) {
   if (isEndling(a)) return 'endling';
-  if (isHome(r)) return 'home';
+  if (isHome(r) || isRetired(r)) return 'home';
   if (resting(a)) return 'rest';
   if (!fieldFits(r, a)) return 'field';
-  const mine = r.animals.includes(a.id) ? POINTS[a.tier] : 0;
-  return usedPoints(r) - mine + POINTS[a.tier] <= r.points ? 'ok' : 'points';
+  const mine = r.animals.includes(a.id) ? costFor(r, a) : 0;
+  return usedPoints(r) - mine + costFor(r, a) <= r.points ? 'ok' : 'points';
 }
 // Tier einem Forscher geben (von einem anderen weg); false, wenn es nicht passt
 export function assign(id, rid) {
@@ -634,7 +735,7 @@ export function unassign(id) {
 }
 // Forscher auf einen Platz der Arche (null: Platz leeren). Wer den Platz verlässt, gibt seine Tiere zurück.
 export function seat(rid, i) {
-  if (i >= openSeats() || isHome(rById(rid))) return;
+  if (i >= openSeats() || isHome(rById(rid)) || isRetired(rById(rid))) return;
   const from = rid ? coll.seats.indexOf(rid) : -1;
   const old = coll.seats[i];
   if (from >= 0) coll.seats[from] = old;                 // Tausch zwischen zwei Plätzen
@@ -836,13 +937,22 @@ function newResearcher(field = pickField(), also = []) {
 function applicants(field, saw) {
   const people = [];
   for (let i = 0; i < 3; i++) people.push(newResearcher(i === 0 ? field || undefined : undefined, people));
-  if (saw) { people[0].field = FIELD[saw.sp]; people[0].saw = { sp: saw.sp, variant: saw.variant }; }
+  // einer hat sicher das Fachgebiet des abgegebenen Tiers (die Zeile „Hat dein Tier gesehen“ ist raus, sie verwirrte nur)
+  if (saw) people[0].field = FIELD[saw.sp];
+  // Schüler eines Ruheständlers (plan.md 3b.12b): steht sicher im nächsten Brief, schon als Spürnase (+1 Punkt)
+  const st = coll && coll.students && coll.students.shift();
+  if (st) {
+    const s = people[saw ? 1 : 0];
+    Object.assign(s, { field: st.field, tier: st.tier, points: Math.min(R_MAX[st.tier], R_POINTS[st.tier] + 1), xp: CAREER[1], of: st.of });
+  }
   return people;
 }
 // Bewerber i aus Brief li annehmen (die anderen des Briefs gehen); kommt ins Team, auf einen freien Platz, wenn es einen gibt
-export function hire(li, i) {
+// Team voll (TEAM_MAX): nur, wenn dafür jemand in den Ruhestand geht (out: seine id)
+export function hire(li, i, out = null) {
   const letter = coll.letters[li];
   if (!letter || !letter.people[i]) return null;
+  if (teamFull() && !(out && retireNow(out))) return null;
   coll.letters.splice(li, 1);
   const r = letter.people[i];
   delete r.saw;
@@ -859,10 +969,10 @@ export const traitValue = (tr) => TRAITS[tr.id][(tr.lv || 1) - 1];
 
 // Gezwitscher (Paradiessittich, plan.md 6f): Die Sittiche trällern auf dem Deck, die Crew ist motivierter. 1 / 2 / 3 zufällige
 // Eigenschaften der Tiere auf der Arche laufen auf der höchsten Stufe: der Arten-Bonus einer Art (wie episch) oder eine
-// Nebeneigenschaft (Stufe 3). Nur was noch nicht ganz oben ist. Die Auswahl hängt an Reise (coll.runN) und Crew, bleibt also
-// gleich, solange sich die Crew nicht ändert. ?chirp=1/2/3 zum Testen ohne Sittich in der Crew.
+// Nebeneigenschaft (Stufe 3). Nur was noch nicht ganz oben ist. Vor jeder Lichtung neu gewürfelt (Andre, 23. Dezember 2026):
+// fester Zufall aus Reise (coll.runN), Lichtung (step = exp.step, 0 = erste) und Crew. ?chirp=1/2/3 zum Testen ohne Sittich.
 export const chirpKey = (a, tr) => `${a ? a.id : 'p'}:${tr.id}`;
-function chirp(crew, best) {
+function chirp(crew, best, step) {
   const none = { n: 0, species: new Set(), traits: new Set() };
   const test = +params.get('chirp') || 0;
   const n = test ? SPECIES_BONUS.parakeet[Math.min(3, test) - 1] : best.parakeet !== undefined ? SPECIES_BONUS.parakeet[best.parakeet] : 0;
@@ -872,7 +982,7 @@ function chirp(crew, best) {
   for (const { a, traits } of crew) for (const tr of traits) if ((tr.lv || 1) < 3) cand.push(`t:${chirpKey(a, tr)}`);
   cand.sort();
   // fester Zufall aus Reise und Kandidaten (mulberry32)
-  let h = (coll.runN || 0) * 7919 + 17;
+  let h = ((coll.runN || 0) * 7919 + (step || 0) * 104729 + 17) >>> 0;
   for (const c of cand) for (let i = 0; i < c.length; i++) h = Math.imul(h ^ c.charCodeAt(i), 2654435761) >>> 0;
   const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let x = h; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
   for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
@@ -880,11 +990,12 @@ function chirp(crew, best) {
   return { n, species: new Set(pick.filter((c) => c[0] === 's').map((c) => c.slice(2))), traits: new Set(pick.filter((c) => c[0] === 't').map((c) => c.slice(2))) };
 }
 
-// Alle Boni der Crew für eine Expedition
-export function crewBoni() {
+// Alle Boni der Crew für eine Expedition; step: Lichtung im Durchlauf (0 = erste), nur fürs Gezwitscher
+export function crewBoni(step = 0, none = false) {
   const b = { tank: 0, sun: 0, mounds: 0, bigAmber: 0, dice: 0, cards: 2, luck: 0,
     amberPlus: 0, amberBigPlus: 0, insectMul: 1, gentleK: 0, completePlus: 0, rarePlus: 0, epicPlus: 0, weatherPlus: 0,
-    clueBoth: 0, clueStart: 0, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, ausJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0, wind: 0, young: 0, fam: 0, deep: 0, deepFish: 0, horn: null, hornVariant: null };
+    clueBoth: 0, clueStart: 0, tasty: null, camo: 0, soft: 1, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, ausJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0, wind: 0, young: 0, fam: 0, deep: 0, deepFish: 0, horn: null, hornVariant: null };
+  if (none) return { ...b, chirp: { n: 0, species: new Set(), traits: new Set() }, breath: false, second: false };   // Weiche ?neu: ohne Boni
   const best = {};
   // Passagier auf Stufe 5: seine stärkste Nebeneigenschaft zählt eine Stufe stärker. Trägt ihn ein Forscher, wird sie dort
   // stärker; sonst bringt er nur diese eine mit (keinen Arten-Bonus)
@@ -897,14 +1008,18 @@ export function crewBoni() {
   }
   for (const { a } of crew) if (a && SPECIES_BONUS[a.sp] && (best[a.sp] === undefined || STAGE[a.tier] > best[a.sp])) best[a.sp] = STAGE[a.tier];
   // Gezwitscher (Paradiessittich): n zufällige Eigenschaften der Crew-Tiere auf höchster Stufe
-  const ch = chirp(crew, best);
+  const ch = chirp(crew, best, step);
   b.chirp = ch;
   for (const sp of ch.species) best[sp] = 2;
   for (const x of crew) x.traits = x.traits.map((tr) => (ch.traits.has(chirpKey(x.a, tr)) ? { ...tr, lv: 3 } : tr));
+  let noseLv = 0;                                     // Bernsteinnase: nur die beste Stufe zählt (wie Strahlend)
+  // Eigenschaften der Forscher an Bord (plan.md 3b.12b): Letzter Atem, Zweite Chance
+  b.breath = seated().some((r) => hasPerk(r, 'breath'));
+  b.second = seated().some((r) => hasPerk(r, 'second'));
   for (const { traits } of crew) {
     for (const tr of traits) {
       const v = traitValue(tr);
-      if (tr.id === 'amberNose') { b.amberPlus += v.all; b.amberBigPlus += v.big; }
+      if (tr.id === 'amberNose') { if (tr.lv > noseLv) { noseLv = tr.lv; b.amberPlus = v.all; b.amberBigPlus = v.big; } }
       else if (tr.id === 'insectLuck') b.insectMul += v - 1;
       else if (tr.id === 'gentle') b.gentleK += tr.lv;
       else if (tr.id === 'thorough') b.completePlus += v;
@@ -915,13 +1030,13 @@ export function crewBoni() {
   for (const [sp, st] of Object.entries(best)) {
     const v = SPECIES_BONUS[sp][st];
     if (sp === 'tortoise') b.tank += v;
-    else if (sp === 'skink') b.sun += v;
-    else if (sp === 'dodo') { b.mounds += v.n; b.bigAmber += v.big; }
+    else if (sp === 'skink') { if (NEU_CATCH) b.camo = v; else b.sun += v; }
+    else if (sp === 'dodo') { if (NEU_CATCH) b.tasty = v; else { b.mounds += v.n; b.bigAmber += v.big; } }
     else if (sp === 'rail') { b.dice += v.dice || 0; if (v.cards) b.cards = v.cards; }
     else if (sp === 'parrot') b.luck += v;
     else if (sp === 'flyingfox') { b.clueBoth = v.both; b.clueStart = v.start || 0; }
     else if (sp === 'lemur') { b.warmKeep = v.keep; b.warmPlus = v.plus || 0; }
-    else if (sp === 'hippo') b.riverJump = v;
+    else if (sp === 'hippo') { if (NEU_CATCH) b.soft = v; else b.riverJump = v; }
     else if (sp === 'mammoth') b.iceJump = v;
     else if (sp === 'thunderbird') b.ausJump = v;
     else if (sp === 'rhino') b.iceComplete = v;

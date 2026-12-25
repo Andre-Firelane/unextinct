@@ -47,6 +47,10 @@ const SOUNDS = [
   ['Nilpferd.mp3', 'hippo_1', 1.0, 1.6, 0.8],
   // Elefantenvogel (Endling): die ersten beiden Schreie der Aufnahme
   ['Elefant Bird.mp3', 'ebird_1', 0, 2.4, 0.8, { fadeOut: 0.35 }],
+  // Dingo-Heulen: das Wolfsheulen aus dem Zoo-Spiel (dort Andre: etwas zu doll), höher (kleineres Tier), kürzer, ohne die
+  // tiefsten und schärfsten Töne, sanft ein- und ausgeblendet und leise (VOL.dingo)
+  ['Wolf Howl.wav', 'dingo_1', 0.6, 3.0, 0.55, { af: 'asetrate=44100*1.22,aresample=44100,highpass=f=380,lowpass=f=3200', fadeIn: 0.35, fadeOut: 0.7 }],
+  ['Wolf Howl.wav', 'dingo_2', 1.0, 2.4, 0.5, { af: 'asetrate=44100*1.32,aresample=44100,highpass=f=420,lowpass=f=3400', fadeIn: 0.3, fadeOut: 0.6 }],
   ['Elefant Bird.mp3', 'ebird_2', 2.95, 2.3, 0.8, { fadeOut: 0.35 }],
   ['Nilpferd.mp3', 'hippo_2', 11.8, 1.8, 0.8, { fadeOut: 0.3 }],
   // Mammut: der ganze Trompetenstoß (Alarm, Aufnehmen, Fangen) und ein kurzer Anfang (ab und zu aus der Herde)

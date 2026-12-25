@@ -85,8 +85,10 @@ export class Thylacines {
     for (const [key, dx, dy, k, fr] of [['prop-redrock', -58, -14, 1.1, 0], ['prop-redrock', 52, -12, 1.25, 1], ['prop-spinifex', -30, 12, 1.6, 0],
       ['prop-spinifex', 10, 14, 1.8, 1], ['prop-spinifex', 46, 10, 1.5, 2], ['prop-spinifex', -62, 4, 1.3, 2]]) {
       const x = p.x + dir * dx * CS, y = p.y + dy * CS;
-      const img = s.sprite(key, fr, x, y);
-      img.setScale(img.scaleX * k).setDepth(y + (dy > 0 ? 2 : -2)).setFlipX(dx < 0);
+      // im Regenwald (keine Outback-Pflanzen): bemooste Felsen und Farne statt roter Felsen und Spinifex
+      const wet = s.isl.type === 'rainforest', kk = wet ? (key === 'prop-spinifex' ? 'prop-fern' : 'prop-mossrock') : key;
+      const img = s.sprite(kk, fr, x, y);
+      img.setScale(img.scaleX * k * (wet && key === 'prop-spinifex' ? 0.62 : 1)).setDepth(y + (dy > 0 ? 2 : -2)).setFlipX(dx < 0);
       p.imgs.push(img);
     }
   }

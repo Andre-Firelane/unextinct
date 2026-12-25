@@ -146,7 +146,31 @@ function buildIsland(cfg) {
     }
   }
   const rampAt = (tx, ty) => ramps.find((r) => r.tx === tx && r.ty === ty) || null;
-  for (const pl of plateaus) {
+  if (cfg.plateauMerge) {
+    // zusammenhängende Plateaus (überlappende Kreise, z. B. Felsrücken der Schlucht) zählen als eines: eine Rampe reicht
+    const comp = new Array(N * N).fill(0);
+    let nc = 0;
+    const keep = new Set();
+    for (let tx = 0; tx < N; tx++) for (let ty = 0; ty < N; ty++) {
+      if (!isHigh(tx, ty) || comp[idx(tx, ty)]) continue;
+      nc++; const q = [[tx, ty]]; comp[idx(tx, ty)] = nc;
+      while (q.length) { const [x, y] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = x + a, v = y + b; if (isHigh(u, v) && !comp[idx(u, v)]) { comp[idx(u, v)] = nc; q.push([u, v]); } } }
+    }
+    // Rampen in Gruppen (eine Gruppe endet mit side 1); je Rücken höchstens cfg.plateauMerge Rampen (sonst eine je Kreis)
+    const groups = [];
+    for (let i = 0, g = []; i < ramps.length; i++) { g.push(ramps[i]); if (ramps[i].side === 1) { groups.push(g); g = []; } }
+    const per = new Map(), kept = [];
+    for (const g of groups) {
+      const r = g[0], [a, b] = r.dir === 'x' ? [r.tx - 1, r.ty] : [r.tx, r.ty - 1];
+      if (!isHigh(a, b)) continue;
+      const c = comp[idx(a, b)], n = per.get(c) || 0;
+      if (n >= cfg.plateauMerge) continue;
+      per.set(c, n + 1); keep.add(c); kept.push(...g);
+    }
+    ramps.length = 0; ramps.push(...kept);
+    for (let i = 0; i < N * N; i++) if (height[i] === 1 && !keep.has(comp[i])) { height[i] = 0; lava[i] = 0; }
+    for (const pl of plateaus) pl.tiles = pl.tiles.filter(([a, b]) => isHigh(a, b));
+  } else for (const pl of plateaus) {
     const has = ramps.some((r) => pl.tiles.some(([a, b]) => (r.dir === 'x' ? a === r.tx - 1 && b === r.ty : a === r.tx && b === r.ty - 1)));
     if (!has) { for (const [a, b] of pl.tiles) { height[idx(a, b)] = 0; lava[idx(a, b)] = 0; } pl.tiles = []; }
   }
@@ -166,7 +190,7 @@ function buildIsland(cfg) {
       const [cx, cy, r, shape] = spot, tiles = [];
       const R = Math.ceil(r) + 2;
       for (let tx = cx - R; tx <= cx + R; tx++) for (let ty = cy - R; ty <= cy + R; ty++) {
-        if (!isLand(tx, ty) || cd(tx, ty) < 3 || nearHigh(tx, ty)) continue;
+        if (!isLand(tx, ty) || cd(tx, ty) < (cfg.lagoonMinCd ?? 3) || nearHigh(tx, ty)) continue;   // lagoonMinCd: Wasser darf näher an den Rand (Billabong)
         if (shape) { if (shape(tx, ty)) tiles.push([tx, ty]); continue; }   // eigene Form vom Kartentyp (z. B. Treppenkante)
         // Uferwelle aus dem Rauschen; ohne Meer (cfg.edge) gröber, sonst reicht das Rauschraster nicht über die ganze Karte
         const wob = cfg.edge ? nz.small(tx * 0.9, ty * 0.9) : nz.small(tx * 2.1, ty * 2.1);
@@ -280,7 +304,11 @@ function buildIsland(cfg) {
     for (let tx = -EB; tx < N + EB; tx++) for (let ty = -EB; ty < N + EB; ty++) {
       if (isLand(tx, ty) || isPond(tx, ty)) continue;     // Teich: Wasser zeichnet das Spiel
       const { x, y } = iso(tx, ty), col = P.tops[cfg.edge.color(ctx, tx, ty)];
-      add(`<polygon points="${diamond(x, y)}" fill="${col}" stroke="${col}" stroke-width="0.8" stroke-linejoin="round"/>`, x - 33, y - 17, x + 33, y + 17);
+      // Uferkante zum Bach im Randgürtel (wie an Land): das Wasser liegt 10 px tiefer, sonst bliebe ein heller Streifen frei
+      let side = '';
+      if (isPond(tx + 1, ty)) side += `<polygon points="${x + 32},${y} ${x},${y + 16} ${x},${y + 26} ${x + 32},${y + 10}" fill="${P.cliffR}"/>`;
+      if (isPond(tx, ty + 1)) side += `<polygon points="${x - 32},${y} ${x},${y + 16} ${x},${y + 26} ${x - 32},${y + 10}" fill="${P.cliffL}"/>`;
+      add(`${side}<polygon points="${diamond(x, y)}" fill="${col}" stroke="${col}" stroke-width="0.8" stroke-linejoin="round"/>`, x - 33, y - 17, x + 33, y + (side ? 27 : 17));
     }
   }
   const od = (tx, ty) => (tx < -EB || ty < -EB || tx >= N + EB || ty >= N + EB ? 99 : outD[(tx + EB) * EN + ty + EB]);
@@ -291,7 +319,7 @@ function buildIsland(cfg) {
     const { x, y } = iso(tx, ty);
     if (isCrossing(tx, ty)) continue;                    // unter der Brücke: Wasser (zeichnet das Spiel)
     let svg = '';
-    const wet = (a, b) => (cfg.edge ? isPond(a, b) : !isLand(a, b) || isCrossing(a, b));   // Uferkante auch zur Brücke hin (ohne Meer keine)
+    const wet = (a, b) => (cfg.edge ? isPond(a, b) || isCrossing(a, b) : !isLand(a, b) || isCrossing(a, b));   // Uferkante auch zur Brücke/Furt hin (sonst heller Streifen hinter den Steinplatten)
     if (wet(tx + 1, ty)) svg += `<polygon points="${x + 32},${y} ${x},${y + 16} ${x},${y + 26} ${x + 32},${y + 10}" fill="${P.cliffR}"/>`;
     if (wet(tx, ty + 1)) svg += `<polygon points="${x - 32},${y} ${x},${y + 16} ${x},${y + 26} ${x - 32},${y + 10}" fill="${P.cliffL}"/>`;
     const col = P.tops[colOf(tx, ty)];

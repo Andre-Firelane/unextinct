@@ -7,7 +7,7 @@ import { isWinter } from './collection.js';
 
 export const VOL = {
   step: 0.24, ui: 0.5, pop: 0.45, radio: 0.28, dodo: 0.55, lift: 0.35, ark: 0.5,
-  tortoise: 0.5, rail: 0.85, auk: 0.5, duck: 0.55, pika: 0.5, rhino: 0.55, deer: 0.5, splash: 0.45, line: 0.4, door: 0.4, success: 0.45, bat: 0.85, ebird: 0.6, lemur: 0.2, parrot: 0.4, hippo: 0.55, mammoth: 0.6, teratorn: 0.5,
+  tortoise: 0.5, rail: 0.85, auk: 0.5, duck: 0.55, pika: 0.5, rhino: 0.55, deer: 0.5, splash: 0.45, line: 0.4, door: 0.4, success: 0.45, bat: 0.85, ebird: 0.6, lemur: 0.2, parrot: 0.4, hippo: 0.55, mammoth: 0.6, teratorn: 0.5, dingo: 0.3,
   dig: 0.45, ping: 0.35, warp: 0.45,
   amb_birds: 0.22, amb_rain: 0.32, amb_ark: 0.32, amb_wind: 0.26,
   amb_ice: 0.3, amb_night: 0.3, amb_river: 0.22, amb_reef: 0.3, amb_cannon: 0.18,
@@ -122,7 +122,7 @@ export class Loop {
 }
 
 // Klicks der Oberfläche an einer Stelle (statt in jeder Tafel): Knöpfe nach ihrer Art, Tasten nur bei offener Tafel,
-// und ein Ton, wenn eine Tafel aufgeht. Der Gürtel spielt seine Töne selbst (src/ui/belt.js).
+// und ein Ton, wenn eine Tafel aufgeht.
 const PANEL = '.route, .supply, .done';
 function kindOf(el) {
   const c = el.classList;
@@ -135,8 +135,8 @@ function kindOf(el) {
 export function initUiSounds() {
   const root = document.getElementById('ui');
   root.addEventListener('pointerdown', (e) => {
-    const el = e.target.closest('button, .companion');
-    if (!el || el.disabled || el.closest('.belt')) return;
+    const el = e.target.closest('button, .companion, .skill');
+    if (!el || el.disabled) return;
     ui(kindOf(el));
   }, true);
   window.addEventListener('keydown', (e) => {

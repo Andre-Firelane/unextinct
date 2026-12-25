@@ -6,12 +6,22 @@ import { edge } from '../view.js';
 import { ICONS } from './icons.js';
 import { t } from '../text.js';
 import { run, REROLLS } from '../supply.js';
-import { exp, rollCards, nextCost, costOf, minCost, RIVER, swapHere, swapUsed, swapCard } from '../expedition.js';
+import { exp, rollCards, nextCost, costOf, minCost, RIVER, swapHere, swapUsed, swapCard, canJump, breathFor, secondReady, useSecond, leaveCards } from '../expedition.js';
 import { biomeOf } from '../maps.js';
 import { isWinter, isAustralia } from '../collection.js';
 import { tankHtml } from './tank.js';
 import { cluesNow } from '../clue.js';
 import { askAbort } from './abort.js';
+
+// Dürre-Stufe (Australien, src/drought.js): drei Sonnen, so viele kräftig, wie heiß es ist (Trocken 1, Dürre 2, Glut 3)
+const sunsSvg = (dry) => `<svg class="suns" viewBox="0 0 66 22">${[0, 1, 2].map((i) => {
+  const cx = 11 + i * 22, on = i <= dry, col = on ? '#F0A33A' : '#E3D3BC';
+  const rays = Array.from({ length: 8 }, (_, k) => { const a = k * Math.PI / 4, c = Math.cos(a), d = Math.sin(a);
+    return `M${(cx + c * 6.5).toFixed(1)} ${(11 + d * 6.5).toFixed(1)}L${(cx + c * 9.5).toFixed(1)} ${(11 + d * 9.5).toFixed(1)}`; }).join('');
+  return `<circle cx="${cx}" cy="11" r="4.6" fill="${col}"/><path d="${rays}" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`;
+}).join('')}</svg>`;
+const wxHtml = (c) => (c.dry == null ? `${ICONS[c.weather] || ''}${t(`weather_${c.weather}`)}`
+  : `${c.weather === 'sun' ? '' : ICONS[c.weather] || ''}${sunsSvg(c.dry)}${t(`dry_${c.dry}`)}`);
 
 const animalImg = (sp, cls = '') => `<img class="${cls}" src="art/icon-${sp}.svg" alt="">`;
 
@@ -39,15 +49,17 @@ function cardHtml(c, i) {
     <div class="place"><b>${t(`map_${c.map}`)}</b><span class="eclues">${clues}</span></div>
     <div class="elast">${t('endlingLast')}</div></button>`;
   }
-  // Köder: die zusätzlichen Tiere als kleines „+1“ neben der Zahl
-  const lure = (sp) => (c.lured && c.lured[sp] ? `<i class="lure" title="${t('bonus_lure')}">+${c.lured[sp]}</i>` : '');
-  const beasts = Object.entries(c.counts).map(([sp, n]) => `<span class="beast" title="${t(`name_${sp}`)}">${animalImg(sp)}<b>×${n}</b>${lure(sp)}</span>`).join('');
+  // Keine Aufteilung der Tiere mehr (Andre, 25. Dezember 2026): die Karte sagt nur, was garantiert ist; wer sonst noch da ist,
+  // zeigt erst die Lichtung. Nur ein Köder (Bonus) bleibt sichtbar: die Art mit ihrem „+1“
+  const beasts = Object.entries(c.lured || {}).filter(([, n]) => n > 0)
+    .map(([sp, n]) => `<span class="beast" title="${t('bonus_lure')}">${animalImg(sp)}<i class="lure">+${n}</i></span>`).join('');
   // Hinweis auf den Endling (plan.md 4.8): Bild des nächsten Hinweises in der Ecke
   const clue = c.clue ? `<span class="rclue"><img src="art/icon-clue-${cluesNow()[Math.min(exp.clues, cluesNow().length - 1)]}.svg" alt="">${t('clueTag')}</span>` : '';
-  return `<button class="rcard r-${c.reward}${c.tier ? ` t-${c.tier}` : ''}${c.clue ? ' has-clue' : ''}" data-i="${i}"><kbd>${i + 1}</kbd>${clue}
+  const second = c.second ? `<span class="rsecond">${t('perk_second')}</span>` : '';
+  return `<button class="rcard r-${c.reward}${c.tier ? ` t-${c.tier}` : ''}${c.clue ? ' has-clue' : ''}${c.second ? ' is-second' : ''}" data-i="${i}"><kbd>${i + 1}</kbd>${clue}${second}
     ${rewardHtml(c)}
-    <div class="place"><b>${t(`map_${c.map}`)}</b><span class="wx">${ICONS[c.weather] || ''}${t(`weather_${c.weather}`)}</span></div>
-    <div class="beasts">${beasts}</div>${swapTag(i)}${c.map === RIVER && exp.boni.riverJump ? `<div class="rpath">${t('riverPath', costOf(c))}</div>`
+    <div class="place"><b>${t(`map_${c.map}`)}</b><span class="wx">${wxHtml(c)}</span></div>
+    ${beasts ? `<div class="beasts">${beasts}</div>` : ''}${swapTag(i)}${c.map === RIVER && exp.boni.riverJump ? `<div class="rpath">${t('riverPath', costOf(c))}</div>`
       : biomeOf(c.map) === 'iceage' && exp.boni.iceJump ? `<div class="rpath">${t('icePath', costOf(c))}</div>`
       : biomeOf(c.map) === 'australia' && exp.boni.ausJump ? `<div class="rpath">${t('ausPath', costOf(c))}</div>` : ''}</button>`;
 }
@@ -100,9 +112,10 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     // Flusspfad: der Sprung zum Endling kann billiger sein als die anderen, also je Karte prüfen
     const go = el.querySelector('.go');
     if (go) {
-      const short = exp.energy < costOf(cards[i]);
+      const short = !canJump(cards[i]), breath = breathFor(cards[i]);   // Letzter Atem: springt trotzdem (plan.md 3b.12b)
       go.disabled = short;
-      go.innerHTML = short ? t('routeShort') : `${t('routeGo')}<kbd>Enter</kbd>`;
+      go.classList.toggle('breath', breath);
+      go.innerHTML = short ? t('routeShort') : breath ? `${t('routeBreath')}<kbd>Enter</kbd>` : `${t('routeGo')}<kbd>Enter</kbd>`;
     }
   };
   const render = () => {
@@ -110,7 +123,8 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     el.classList.toggle('four', cards.length > 3);     // Ralle (episch) und Endling-Karte
     const dots = Array.from({ length: exp.step + 1 }, (_, i) => `<i class="${i < exp.step ? 'past' : 'now'}"></i>`).join('');
     const dice = Array.from({ length: run.maxRerolls || REROLLS }, (_, i) => `<span class="${i < run.rerolls ? '' : 'used'}">${ICONS.die}</span>`).join('');
-    const rerollBtn = `<button class="reroll"${run.rerolls > 0 ? '' : ' disabled'}><span class="dice">${dice}</span>${t('reroll')}<kbd>R</kbd></button>`;
+    const rerollBtn = `<button class="reroll"${run.rerolls > 0 ? '' : ' disabled'}><span class="dice">${dice}</span>${t('reroll')}<kbd>R</kbd></button>`
+      + (secondReady() ? `<button class="reroll second" title="${t('perkText_second')}">${t('perk_second')}<kbd>Z</kbd></button>` : '');
     el.innerHTML = (rail ? `<div class="route-in">
       <div class="rcards">${cards.map(cardHtml).join('')}</div>
       <div class="rbar">${rerollBtn}<button class="go">${t('routeGo')}<kbd>Enter</kbd></button></div></div>` : `<div class="route-in">
@@ -129,7 +143,9 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     if (ab) ab.addEventListener('pointerdown', (e) => { e.preventDefault(); abort(); });
     el.querySelectorAll('.rcard').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (rail) select(+b.dataset.i); else pick(+b.dataset.i); }));
     el.querySelectorAll('.rswap').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); swap(+b.dataset.s); }));
-    el.querySelector('.reroll').addEventListener('pointerdown', (e) => { e.preventDefault(); reroll(); });
+    el.querySelector('.reroll:not(.second)').addEventListener('pointerdown', (e) => { e.preventDefault(); reroll(); });
+    const sec = el.querySelector('.reroll.second');
+    if (sec) sec.addEventListener('pointerdown', (e) => { e.preventDefault(); second(); });
     const go = el.querySelector('.go');
     if (go) go.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(sel); });
     if (rail) select(Math.min(sel, cards.length - 1));
@@ -139,10 +155,20 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     if (run.rerolls <= 0) return;
     run.rerolls--;
     cards = rollCards();
+    if (exp.secondStep === exp.step && exp.secondCard) cards.push(exp.secondCard);   // die zweite Chance bleibt liegen
     exp.offer = { step: exp.step, cards };
     sel = 0;
     render();
     el.querySelector('.rcards').classList.add('roll');
+  };
+  // Zweite Chance (Vogelkundler): die liegengelassene Karte der letzten Wahl kommt dazu
+  const second = () => {
+    if (!useSecond(cards)) return;
+    exp.offer = { step: exp.step, cards };
+    sel = cards.length - 1;
+    render();
+    const b = el.querySelector(`.rcard[data-i="${sel}"]`);
+    if (b) b.classList.add('swapped');
   };
   const swap = (i) => {
     if (!swapCard(cards, i)) return;
@@ -154,7 +180,8 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
   };
   const pick = (i) => {
     const c = cards[i];
-    if (!c || (rail && exp.energy < costOf(c))) return;   // an der Reling: erst Bernstein in den Zeitkern
+    if (!c || (rail && !canJump(c))) return;   // an der Reling: erst Bernstein in den Zeitkern
+    leaveCards(cards, c);                      // für die Zweite Chance
     exp.offer = null;
     close();
     onPick(c);
@@ -170,6 +197,7 @@ export function openRoute(onPick, onAbort, onClose, onSelect) {
     if (n !== undefined) { if (rail) select(n); else pick(n); }
     else if (rail && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space')) pick(sel);
     else if (e.code === 'KeyR') reroll();
+    else if (e.code === 'KeyZ') second();
     else if (rail && e.code === 'KeyT') swap(sel);
     e.stopPropagation(); e.preventDefault();
   };

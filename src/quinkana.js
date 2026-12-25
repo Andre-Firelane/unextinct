@@ -1,6 +1,6 @@
 // Landkrokodil Quinkana (Australien, Outback, plan.md 6f „Der Wächter am Wasser“, Andre 17. und 19. Dezember 2026).
 // - Es lauert im Wasserloch (float, nur Rücken und Augen schauen heraus).
-// - Köder: Ivy legt einen Fisch an Land (Werkzeug „bait“; jeder Fang im Outback gibt einen). Riecht es ihn (SMELL) und steht
+// - Köder: Ivy legt einen Fisch an Land (Futter-Knopf in Riechweite, wants(); jeder Fang im Outback gibt einen). Riecht es ihn (SMELL) und steht
 //   Ivy nicht zu nah daran (IVY_R), schwimmt es zum Ufer, kriecht hinaus und läuft hin (Quinkana war ein Landjäger).
 // - Es frisst (EAT), döst danach an Land (DOZE, ein Ring zeigt die Zeit) und kriecht zurück ins Wasser. Kein Scheitern:
 //   dann eben noch ein Fisch. Nach FULL Fischen ist es satt und sonnt sich mit offenem Maul am Ufer: bereit.
@@ -44,6 +44,8 @@ export class Crocs {
   }
 
   ready(a) { return a.state === 'wild' && a.mode === 'bask' && a.modeT > 0.6; }
+  // Futter-Knopf legt hier einen Köderfisch statt Futter: ein hungriges wildes Krokodil röche ihn von Ivys Platz aus
+  wants(g) { return this.list.some((a) => a.state === 'wild' && a.fed < FULL && a.mode !== 'bask' && dist(g, a.home) < SMELL); }
   onLand(a) { return a.state === 'wild' && ['climbOut', 'toFish', 'eat', 'doze', 'back', 'bask', 'hiss', 'retreat'].includes(a.mode); }
   set(a, m) { a.mode = m; a.modeT = 0; }
 

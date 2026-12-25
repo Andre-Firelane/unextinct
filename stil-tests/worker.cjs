@@ -53,6 +53,18 @@ const RLOOKS = {
   rF: { hair: '#1E2A32', hairD: '#141C22', hs: 'bob', skin: ['#B9805A', '#9E6A48'] },
 };
 for (const [k, v] of Object.entries(RLOOKS)) LOOKS[k] = { ...v, anims: STUDY };
+// Laufbahn (plan.md 3b.12b): Ruheständler im langen grünen Mantel mit Sonnenhut, je Aussehen r<Id>R. Sie schauen den Tieren
+// weiter zu, aber nur mit dem Fernglas (weniger Bögen)
+const RETIRE = { coat: '#3F6E58', coatD: '#335B48', mantle: true, hat: 'sun', hatC: '#E3CF9C', hatD: '#C4AE76', hatBand: '#E9876D' };
+const RSTUDY = { walk: 12, walkBack: 12, idle: 24, idleBack: 24, binoBack: 24 };
+for (const [k, v] of Object.entries(RLOOKS)) LOOKS[`${k}R`] = { ...v, ...RETIRE, anims: RSTUDY };
+// Kittel-Ebene (Stufen der Forscher): dieselben Bewegungen, Kittel magenta, alles andere fällt im Filter coatKey weg.
+// Im Spiel über die Figur gelegt und in der Farbe der Stufe eingefärbt (Bögen wcoat-<Bewegung>, gilt für alle sechs Aussehen)
+LOOKS.coatMask = { ...RLOOKS.rA, coat: '#FF00FF', coatD: '#E600E6', anims: STUDY };
+const COAT_KEY = '<filter id="coatKey" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  4 -8 4 0 -3" result="k"/><feComposite in="k" in2="SourceAlpha" operator="in"/></filter>';
+// Langer Mantel (Ruhestand): Schoß bis übers Knie
+const mantleF = (c, d) => `<path d="M-14.5 -29 L14.5 -29 L16 -15 L-16 -15 Z" fill="${c}"/><path d="M3.5 -29 L14.5 -29 L16 -15 L4 -15 Z" fill="${d}"/><path d="M-0.4 -29 L-0.6 -15" stroke="${d}" stroke-width="1"/>`;
+const mantleB = (c, d) => `<path d="M-14.5 -29 L14.5 -29 L16 -15 L-16 -15 Z" fill="${c}"/><path d="M3.5 -29 L14.5 -29 L16 -15 L4 -15 Z" fill="${d}"/><path d="M-0.7 -29 L-0.8 -15" stroke="${d}" stroke-width="1.2"/>`;
 
 // Winterkleidung der Crew (Eiszeit, plan.md 6d.6, Andre 9. Dezember 2026): alle im orangen Polar-Anorak wie Ivy (B2),
 // Kapuze mit Fellrand, türkise Fäustlinge, dunkle Hose, braune Stiefel mit Fellrand. Erkennbar bleiben sie an Gesicht,
@@ -136,6 +148,7 @@ function front(L, o) {
   s += o.farBehind === false ? '' : armTo(shF.map((v, i) => i ? v - bob : v), hF.map((v, i) => i ? v - bob : v), coatD, skD);
   const cl = L.parka ? -26 : L.overall ? -34 : -28;
   s += `<path d="M-12 -73 L12 -73 L14.5 ${cl} L-14.5 ${cl} Z" fill="${coat}"/><path d="M3 -73 L12 -73 L14.5 ${cl} L3.5 ${cl} Z" fill="${coatD}"/>`;
+  if (L.mantle) s += mantleF(coat, coatD);
   if (L.parka) s += parkaFront(cl);
   else if (!L.overall) s += `<path d="M-3.5 -73 L4.5 -73 L2.2 -54 L-1.4 -54 Z" fill="${C.teal}"/><path d="M0.4 -73 L4.5 -73 L2.2 -54 L0.6 -60 Z" fill="${C.tealD}"/>` +
     `<path d="M-3.5 -73 L-7 -72 L-1.4 -54 Z" fill="${coatD}"/><rect x="-11" y="-48" width="6" height="5" fill="${coatD}"/><rect x="-10" y="-64" width="4" height="1.6" fill="${C.teal}"/>`;
@@ -165,7 +178,7 @@ function front(L, o) {
   else s += `<ellipse cx="${f(5.4 + ex)}" cy="${-87.6 + ey}" rx="1.5" ry="2" fill="${ink}"/><ellipse cx="${f(12.2 + ex)}" cy="${-87.6 + ey}" rx="1.4" ry="2" fill="${ink}"/>`;
   if (L.specs) s += `<g transform="translate(0 ${f(-(o.specsUp || 0))})"><rect x="1.6" y="-91" width="7.4" height="6" rx="2" fill="none" stroke="${ink}" stroke-width="1.2"/><rect x="9.8" y="-91" width="5.6" height="6" rx="2" fill="none" stroke="${ink}" stroke-width="1.2"/></g>`;
   s += (L.ez ? '' : `<path d="M3 -92.5 L7.4 -93 M10 -93 L13.2 -92.5" stroke="${hairD}" stroke-width="1.1" stroke-linecap="round"/>`) + `<circle cx="2.6" cy="-82.6" r="2.2" fill="${C.coral}" opacity="0.4"/>`;
-  s += hatFront(L) + (L.hood ? hoodFrontF() : '');
+  s += (L.mantle ? `<g transform="translate(1 -97) scale(1.3 1.25) translate(-1 97)">${hatFront(L)}</g>` : hatFront(L)) + (L.hood ? hoodFrontF() : '');
   if (L.ez && L.parka) s += `<path d="M-1 -78 L3 -71 L7 -78 Z" fill="#FFFFFF"/><path d="M-1 -76 L3 -73.5 L-1 -71 Z M7 -76 L3 -73.5 L7 -71 Z" fill="${C.coral}"/>` +   // Fliege über dem Kragen, Headset über der Kapuze
     `<path d="M-10 -90 C-13 -117 16 -120 16.5 -97" fill="none" stroke="#3B4F63" stroke-width="2.2" stroke-linecap="round"/><rect x="-13.5" y="-93" width="6.5" height="9" rx="2.6" fill="#3B4F63"/>` +
     `<path d="M-9 -84 C-6 -77 0 -75.5 4 -76.5" fill="none" stroke="#3B4F63" stroke-width="1.3" stroke-linecap="round"/><circle cx="4.5" cy="-76.5" r="1.7" fill="${C.coral}"/>`;
@@ -197,6 +210,7 @@ function backV(L, o) {
   const cl = L.parka ? -26 : L.overall ? -34 : -28;
   s += `<path d="M-12 -73 L12 -73 L14.5 ${cl} L-14.5 ${cl} Z" fill="${coat}"/><path d="M3 -73 L12 -73 L14.5 ${cl} L3.5 ${cl} Z" fill="${coatD}"/>`;
   s += `<path d="M-0.6 -70 L0.6 -70 L0.8 ${cl} L-0.8 ${cl} Z" fill="${coatD}"/>`;
+  if (L.mantle) s += mantleB(coat, coatD);
   if (L.parka) s += `<path d="M-14.8 ${cl - 3} L14.8 ${cl - 3} L14.5 ${cl} L-14.5 ${cl} Z" fill="${POLAR.fur}"/>`;
   if (L.overall) s += `<path d="M-12 -46 L14 -46 L14 -43 L-12 -43 Z" fill="${coatD}"/>`;
   if (L.vest) s += `<path d="M-12 -73 L12 -73 L13.6 -46 L-13.4 -46 Z" fill="${C.ochre}"/><path d="M-13 -58 L13.2 -58 L13.4 -54 L-13.2 -54 Z" fill="${C.cream}"/><path d="M1 -73 L12 -73 L13.6 -46 L1.5 -46 Z" fill="${C.ochreD}" opacity="0.5"/>`;
@@ -211,7 +225,7 @@ function backV(L, o) {
   // Prof. Noah von hinten im Winter: weiße Büschel schauen unter der Bommelmütze heraus
   if (L.ez && L.parka) s += `<path d="M-12 -94 L-17 -92 L-18.5 -86 L-16 -85.5 L-17.5 -80 L-13 -82 L-11 -88 Z M10 -94 L15 -92 L16.5 -86 L14 -85.5 L15.5 -80 L11 -82 L9 -88 Z" fill="${hair}"/>` +
     `<path d="M-12 -94 L-14 -88 L-11 -88 Z M10 -94 L12 -88 L9 -88 Z" fill="${hairD}"/>`;
-  s += hatBack(L) + (L.hood ? hoodBackV() : '');
+  s += (L.mantle ? `<g transform="translate(-1 -97) scale(1.3 1.25) translate(1 97)">${hatBack(L)}</g>` : hatBack(L)) + (L.hood ? hoodBackV() : '');
   s += (o.after || '') + '</g>';
   return s;
 }
@@ -365,4 +379,4 @@ anims.bucketIdle = (L, p) => front(L, { bob: -0.6 * (0.5 + 0.5 * breath(p)), rol
 
 function draw(look, anim, p) { const L = { ...LOOKS[look], id: look }; return anims[anim](WINTER.on ? winterOf(L) : L, p); }
 
-module.exports = { WINTER, POLAR, LOOKS, front, backV, bucket, anims, RLOOKS: Object.keys(RLOOKS), draw, TRAVEL, CELL: { CW: 96, CH: 130, FX: 48, FY: 118 } };
+module.exports = { COAT_KEY, WINTER, POLAR, LOOKS, front, backV, bucket, anims, RLOOKS: Object.keys(RLOOKS), RETIRED: Object.keys(RLOOKS).map((k) => `${k}R`), draw, TRAVEL, CELL: { CW: 96, CH: 130, FX: 48, FY: 118 } };

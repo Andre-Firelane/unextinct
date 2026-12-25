@@ -27,6 +27,7 @@ const RUN = 40;                // erschreckt ins Wasser
 const HESITATE = [1.2, 0.9];   // kleines Loch: so lange laufen, dann so lange stehen und schnuppern
 const LICK_SMALL = 7;          // so lange schleckt er am kleinen Loch
 const LICK_BIG = 22;           // und am weit offenen Hügel
+const LICK_DRY = [1, 0.8, 0.6]; // je heißer die Dürre-Stufe (src/drought.js), desto kürzer die Ausflüge (plan.md 6f Ameisenigel)
 const LICK_DX = 44;            // Abstand Hügel–Fuß beim Schlecken (Weltpixel, Figur mal CS)
 const SEE_R = 130;             // so nah darf Ivy (in Bewegung) an Land kommen, dann gräbt er sich ein
 const QUIET_R = 70;            // mit Leise-Sohlen erst so nah
@@ -207,7 +208,7 @@ export class Echidnas {
         const q = this.pick(a);
         if (!q) { a.cool = 1.5; continue; }
         a.mound = q.m; q.m.taken = a; a.goal = q.L; a.route = q.R; a.deep = q.m.open === 'big';
-        a.lickFor = a.deep ? LICK_BIG : LICK_SMALL;
+        a.lickFor = (a.deep ? LICK_BIG : LICK_SMALL) * LICK_DRY[this.s.dry || 0];
         this.set(a, 'swimOut');
       } else if (a.mode === 'swimOut') {
         if (glide(R.w, SWIM)) this.set(a, 'climbOut');
@@ -216,7 +217,7 @@ export class Echidnas {
       } else if (a.mode === 'toMound') {
         if (!a.mound || !a.mound.open) { this.goBack(a); continue; }
         // weit offen gegangen, während er unterwegs war: jetzt zielstrebig
-        if (a.mound.open === 'big' && !a.deep) { a.deep = true; a.lickFor = LICK_BIG; }
+        if (a.mound.open === 'big' && !a.deep) { a.deep = true; a.lickFor = LICK_BIG * LICK_DRY[this.s.dry || 0]; }
         if (this.danger(a.mound, PRED_R * CS / 0.8) === 'pred') { this.goBack(a); continue; }
         if (!a.deep && (a.hesT += dt) > HESITATE[0]) { a.hesT = 0; this.set(a, 'sniff'); continue; }
         if (walk(a.goal, a.deep ? WALK_BIG : WALK_SMALL)) {

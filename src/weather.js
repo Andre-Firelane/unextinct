@@ -21,6 +21,9 @@ export const WEATHERS = {
   valley: ['sun', 'snow', 'fog', 'night'],
   glacier: ['sun', 'snow', 'night'],
   taiga: ['sun', 'snow', 'fog', 'night'],
+  // Australien (plan.md 6f.0): kein Wetter wie auf den Inseln, nur Nacht (etwa jede 4. Lichtung, nie die erste); im Regenwald Nebel
+  outback: ['sun', 'night'], billabong: ['sun', 'night'], savanna: ['sun', 'night'], gorge: ['sun', 'night'],
+  rainforest: ['sun', 'fog', 'night'],
 };
 export const SNOW_SMELL = 0.7;                // im Schneefall duftet Futter nur so weit (eingeschneit)
 export const SNOW_PRINT = 0.35;               // im Schneefall bleiben Fußstapfen nur so lange (Anteil)

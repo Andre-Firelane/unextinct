@@ -37,8 +37,9 @@ export class ArmScan {
     this.g = scene.add.graphics().setVisible(false);
     // welche Arten brauchen noch ihren Scan? (alle, die auf der Lichtung leben, nacheinander)
     const here = new Set(scene.animals.map((a) => a.sp));
-    // nicht auf der Übungsinsel (Andre, 20. Dezember 2026: die wird später ganz von Hand gemacht)
-    const list = scene.mapId === 'tutorial' ? [] : SPECIES.filter((sp) => here.has(sp) && (FORCE || !toldEver(`scan-${sp}`)));
+    // nicht auf der Übungsinsel (Andre, 20. Dezember 2026: die wird später ganz von Hand gemacht); nicht mit dem neuen
+    // Fangsystem (?lab, ?neu): die alten Scans erklären die alten Wege
+    const list = scene.mapId === 'tutorial' || ['lab', 'neu'].some((k) => new URLSearchParams(location.search).has(k)) ? [] : SPECIES.filter((sp) => here.has(sp) && (FORCE || !toldEver(`scan-${sp}`)));
     this.want = list.length ? list : null;
     this.datas = {};
     if (this.want) holdRadio(true);         // kein Funk vor dem Scan (Andre: der Scan kommt zuerst)

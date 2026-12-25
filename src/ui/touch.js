@@ -1,6 +1,6 @@
 // Tablet-Steuerung (wie im Zoo): Joystick in der linken Bildschirmhälfte, er erscheint dort, wo der Finger aufsetzt.
 // Laufen nur damit, Tippen ins Bild lässt Ivy nicht hinlaufen (die Szenen fragen pointer.wasTouch ab); die Aktionskarte
-// ist der Aktionsknopf. Kurzes Tippen in der Joystick-Hälfte schließt nur einen offenen Gürtel. Erscheint erst, wenn der Bildschirm berührt wird
+// ist der Aktionsknopf. Erscheint erst, wenn der Bildschirm berührt wird
 // (body.touch); am PC ändert sich nichts. Beim ersten Tippen geht das Spiel ins Vollbild (quer); Knopf unten links.
 import { t } from '../text.js';
 
@@ -115,7 +115,7 @@ export function setupTouch(g) {
   document.addEventListener('fullscreenchange', () => { if (id !== null && !stick.x && !stick.y) reset(); });
 }
 
-// Kurzes Tippen in der Joystick-Hälfte: an die laufende Szene weitergeben wie ein Tippen ins Bild (schließt den Gürtel)
+// Kurzes Tippen in der Joystick-Hälfte: an die laufende Szene weitergeben wie ein Tippen ins Bild
 function tap(cx, cy) {
   if (!game) return;
   const r = game.canvas.getBoundingClientRect();

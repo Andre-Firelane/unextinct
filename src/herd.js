@@ -97,7 +97,7 @@ export class Herds {
       if (playing && !s.told.mammoth && wild.some((a) => dist(g, a) < 430)) {
         s.told.mammoth = true;
         radio(t('mammothIntro'), null, () => wild.some((a) => a.state === 'wild'));
-        if (s.belt.held !== 'food') s.belt.hint(true);
+        s.skills.hint('food', true);
       }
       const near = wild.filter((a) => this.inHerd(a));
       if (h.mode === 'calm') {

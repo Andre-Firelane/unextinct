@@ -297,7 +297,7 @@ function pose(o) {
     <path d="M-9.5 -49 L-3 -49 L-3 -43 L-9.5 -43 Z" fill="${C.ochreD}"/>
     <path d="M4.5 -49 L10 -49 L10 -43 L4.5 -43 Z" fill="#B07F2A"/>
     <path d="M-9 -63.5 L-6 -63.8 L-5 -46 L-8 -46 Z" fill="${C.coralD}"/>`}
-    ${pouchSvg(o)}${o.rod && !o.rodFront ? rod(o.rod) : ''}${o.ear ? '' : o.grip && o.grip.near ? armTo([-12.8, -61.5], o.grip.near, SUMMER.look && SUMMER.look.shirt || C.teal, C.skin, o.grip.bendN ?? 1) : arm(o.armNear, [-12.8, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin)}${(HAND.near = o.ear || o.grip ? null : bodyPt(arm.last, o)) ? '' : ''}${o.rod && o.rodFront ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
+    ${pouchSvg(o)}${o.rod && !o.rodFront ? rod(o.rod) : ''}${o.ear ? '' : o.grip && o.grip.near ? armTo([-12.8, -61.5], o.grip.near, SUMMER.look && SUMMER.look.shirt || C.teal, C.skin, o.grip.bendN ?? 1) : arm(o.armNear, [-12.8, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin)}${(HAND.near = o.ear || (o.grip && !o.handFree) ? null : bodyPt(o.grip && o.handFree ? o.grip.near : arm.last, o)) ? '' : ''}${o.rod && o.rodFront ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
     <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>${W ? winterScarf(W) : SUMMER.look ? summerNeck(SUMMER.look) : ''}
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <g transform="rotate(${f(o.tail)} -11 -90)"${W && W.hat === 'hood' ? ' display="none"' : ''}>
@@ -334,6 +334,97 @@ function walk(p) {
     tail: 7 + 2.5 * Math.sin(2 * TAU * p - 1.6) + 4 * Math.sin(TAU * p - 2.2),
     ant: 4 * Math.sin(2 * TAU * p - 1.0),
     headRot: 0, look: 0, blink: false, glow: 0,
+  });
+}
+
+// Rennen (plan.md 5.4, Andre 23. Dezember 2026): kurze Standphase, dazwischen eine Flugphase (beide Füße in der Luft), Fuß
+// schwingt hinten hoch zum Po und vorn weit vor, Oberkörper nach vorn geneigt, Arme angewinkelt und kräftig gegengleich,
+// Pferdeschwanz und Antenne wippen stark. Fester Takt im Spiel (RUN_CADENCE in src/scenes/ClearingScene.js).
+const RUN = { A: 12, STANCE: 0.36, LIFT: 9, TILT: 24, LEAN: 7 };
+function runCycle(dir) {
+  return (pp) => {
+    pp = ((pp % 1) + 1) % 1;
+    if (pp < RUN.STANCE) return { u: -RUN.A + (2 * RUN.A * pp) / RUN.STANCE, lift: 0, tilt: 0 };
+    const t = (pp - RUN.STANCE) / (1 - RUN.STANCE);
+    // Ferse geht früh hoch (nach hinten oben), dann schwingt der Fuß flacher nach vorn und setzt auf
+    return { u: RUN.A - 2 * RUN.A * smoothRun(t), lift: RUN.LIFT * Math.sin(Math.PI * Math.pow(t, 0.7)), tilt: dir * RUN.TILT * Math.sin(Math.PI * Math.min(1, t * 1.3)) };
+  };
+}
+const smoothRun = (t) => t * t * (3 - 2 * t);
+const runF = runCycle(1), runB = runCycle(-0.6);
+const RUN_TRAVEL = (2 * RUN.A) / RUN.STANCE;
+// hoch in der Flugphase (zwischen den Standphasen), tief mitten im Stand
+const runBob = (p) => -0.6 - 2.6 * (0.5 + 0.5 * Math.cos(2 * TAU * (p - RUN.STANCE / 2 - 0.25)));
+// angewinkelter Arm, der vor- und zurückschwingt (Körper-Koordinaten): s +1 = Hand vorn oben, -1 = Hand hinten
+const runHand = (sh, s, back) => back
+  ? [sh[0] - 7 * s + 1, sh[1] + 15 - 4 * Math.max(0, s)]
+  : [sh[0] + 9 * s + 1, sh[1] + 15 - 5 * Math.max(0, s) + 2 * Math.max(0, -s)];
+function run(p) {
+  const swing = Math.cos(TAU * p);
+  return pose({
+    bob: runBob(p),
+    roll: RUN.LEAN + 1.5 * Math.sin(TAU * p),
+    near: runF(p), far: runF(p + 0.5),
+    grip: { near: runHand([-12.8, -61.5], -swing, false), far: runHand([12.6, -61.5], swing, false), bendN: -1, bendF: -1 },
+    handFree: true,
+    tail: 14 + 6 * Math.sin(2 * TAU * p - 1.2) + 5 * Math.sin(TAU * p - 2.2),
+    ant: -4 + 7 * Math.sin(2 * TAU * p - 0.6),
+    headRot: -RUN.LEAN * 0.5, look: 1, blink: false, glow: 0.3,
+  });
+}
+function runBack(p) {
+  const swing = Math.cos(TAU * p);
+  return poseBack({
+    bob: runBob(p),
+    roll: -RUN.LEAN * 0.6 - 1.5 * Math.sin(TAU * p),
+    near: runB(p), far: runB(p + 0.5),
+    armNear: -1.7 * swing, armFar: 1.7 * swing, armK: 0.78,
+    tail: 3 * Math.sin(2 * TAU * p - 1.2) + 7 * Math.sin(TAU * p - 2.2),
+    ant: -3 + 7 * Math.sin(2 * TAU * p - 0.6),
+    headRot: 0, glow: 0.3,
+  });
+}
+
+// Schleichen (plan.md 5.4, Andre 23. Dezember 2026): geduckt (Hüfte tief, Knie gebeugt), kurze vorsichtige Schritte, der Fuß
+// wird hoch angehoben und mit der Spitze zuerst aufgesetzt, Oberkörper vorgebeugt, Hände vor der Brust, Kopf etwas eingezogen.
+// Langsamer Takt im Spiel (SNEAK_CADENCE in src/scenes/ClearingScene.js).
+const SNEAK = { A: 6.5, STANCE: 0.62, LIFT: 5.5, TILT: -10, CROUCH: 3.5, LEAN: 6 };   // weniger geduckt (Andre, 23. Dezember 2026)
+function sneakCycle(tilt) {
+  return (pp) => {
+    pp = ((pp % 1) + 1) % 1;
+    if (pp < SNEAK.STANCE) return { u: -SNEAK.A + (2 * SNEAK.A * pp) / SNEAK.STANCE, lift: 0, tilt: 0 };
+    const t = (pp - SNEAK.STANCE) / (1 - SNEAK.STANCE);
+    // Fuß hoch und langsam vor, kurz vor dem Aufsetzen zeigt die Spitze nach unten
+    return { u: SNEAK.A - 2 * SNEAK.A * smoothRun(t), lift: SNEAK.LIFT * Math.sin(Math.PI * t), tilt: tilt * Math.sin(Math.PI * t) };
+  };
+}
+const sneakF = sneakCycle(SNEAK.TILT), sneakB = sneakCycle(6);
+const SNEAK_TRAVEL = (2 * SNEAK.A) / SNEAK.STANCE;
+// tief geduckt, sinkt beim Aufsetzen jedes Fußes noch ein wenig
+const sneakBob = (p) => SNEAK.CROUCH + 0.8 * (0.5 + 0.5 * Math.cos(2 * TAU * (p - 0.1)));
+function sneak(p) {
+  const s = Math.sin(TAU * p);
+  return pose({
+    bob: sneakBob(p),
+    roll: SNEAK.LEAN + 0.8 * s,
+    near: sneakF(p), far: sneakF(p + 0.5),
+    grip: { near: [-3 + 1.5 * s, -50 + 0.6 * Math.cos(TAU * p)], far: [16 - 1.5 * s, -51 - 0.6 * Math.cos(TAU * p)], bendN: -1, bendF: -1 },
+    handFree: true,
+    tail: 6 + 2 * Math.sin(2 * TAU * p - 1.6),
+    ant: 3 + 2 * Math.sin(2 * TAU * p),
+    headRot: -SNEAK.LEAN * 0.4, look: 1.4, blink: false, glow: 0.2,
+  });
+}
+function sneakBack(p) {
+  const s = Math.sin(TAU * p);
+  return poseBack({
+    bob: sneakBob(p),
+    roll: -SNEAK.LEAN * 0.5 - 0.8 * s,
+    near: sneakB(p), far: sneakB(p + 0.5),
+    armNear: -0.9 + 0.25 * s, armFar: -0.9 - 0.25 * s, armK: 0.8,
+    tail: 2 * Math.sin(2 * TAU * p - 1.6),
+    ant: 2 + 2 * Math.sin(2 * TAU * p),
+    headRot: 0, glow: 0.2,
   });
 }
 
@@ -460,8 +551,8 @@ function legB(c, hip, base, skin, sock, sole, L) {
 }
 // Arm von hinten: "vorn" ist jetzt oben links
 const FWD_B = [-0.62, -0.3];
-function armB(fwd, shoulder, sleeveCol, skin) {
-  const th = (24 * Math.PI / 180) * fwd, L = 19.5;
+function armB(fwd, shoulder, sleeveCol, skin, k = 1) {   // k: Länge (beim Rennen angewinkelt = kürzer)
+  const th = (24 * Math.PI / 180) * fwd, L = 19.5 * k;
   const dx = Math.sin(th) * FWD_B[0], dy = Math.cos(th) + Math.sin(th) * FWD_B[1];
   const at = (k) => [shoulder[0] + dx * k, shoulder[1] + dy * k];
   const hand = at(L);
@@ -508,7 +599,7 @@ function poseBack(o) {
   ${legB(o.far, [4.5, -31.5 + o.bob], [4.5, -9], W ? W.pantsD : C.skinD, C.creamD, C.creamD, legLen(-31.5, [4.5, -9]))}
   ${legB(o.near, [-4.5, -29 + o.bob], [-4.5, -7], W ? W.pants : C.skin, C.cream, C.cream, legLen(-29, [-4.5, -7]))}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
-    ${armB(o.armFar, [12.6, -61.5], W ? W.coatD : SUMMER.look && SUMMER.look.shirtD || C.tealD, W ? W.coatD : C.skinD)}${o.rod ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
+    ${armB(o.armFar, [12.6, -61.5], W ? W.coatD : SUMMER.look && SUMMER.look.shirtD || C.tealD, W ? W.coatD : C.skinD, o.armK)}${o.rod ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
     ${W ? winterBack(W) : `<path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -27 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
     <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="${C.shortsL}"/>
     <path d="M-11 -63 L0 -64 L0 -36 L-11.5 -36 Z" fill="${C.ochre}"/>
@@ -525,7 +616,7 @@ function poseBack(o) {
       <circle cx="26.4" cy="-91" r="2.8" fill="${C.lens}"/>
       <circle cx="25.6" cy="-91.8" r="0.9" fill="${C.cream}"/>
     </g>
-    ${o.grip ? armTo([-12.6, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? -1) : armB(o.armNear, [-12.6, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin)}${(HAND.near = o.grip ? null : bodyPt(armB.last, o)) ? '' : ''}
+    ${o.grip ? armTo([-12.6, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? -1) : armB(o.armNear, [-12.6, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin, o.armK)}${(HAND.near = o.grip ? null : bodyPt(armB.last, o)) ? '' : ''}
     <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>${W ? `<path d="M-8.5 -69.5 L9.5 -69.5 L10.5 -61 L-9.5 -61 Z" fill="${W.coat}"/><path d="M1 -69.5 L9.5 -69.5 L10.5 -61 L1 -61 Z" fill="${W.coatD}"/>` : SUMMER.look ? summerNeckBack(SUMMER.look) : ''}
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <circle cx="1" cy="-80" r="14" fill="${C.skin}"/>
@@ -622,7 +713,7 @@ const fishReel = (p) => fishReelAt(false, p), fishReelBack = (p) => fishReelAt(t
 const FISH_CELL = { CW: 150, CH: 150, FX: 75, FY: 135 };
 
 const WINTER_PICK = 'B2';          // gewählt (Andre, 9. Dezember 2026): Polar-Orange mit Kapuze, ohne Brille und Schal
-module.exports = { scan, SCAN, scanK, scanHand, POUCH, pouchLayer, trowel, SUMMER, SUMMER_LOOKS, SUMMER_PICK, WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B,
+module.exports = { scan, SCAN, scanK, scanHand, POUCH, pouchLayer, trowel, SUMMER, SUMMER_LOOKS, SUMMER_PICK, WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, run, runBack, sneak, sneakBack, TRAVEL, RUN_TRAVEL, SNEAK_TRAVEL, DIR, DIR_B,
   fishWait, fishWaitBack, fishCast, fishCastBack, fishBite, fishBiteBack, fishReel, fishReelBack,
   CELL: { CW: 90, CH: 120, FX: 50, FY: 110 }, CELLS: { dig: { CW: 110, CH: 120, FX: 50, FY: 110 },
     fishWait: FISH_CELL, fishWaitBack: FISH_CELL, fishCast: FISH_CELL, fishCastBack: FISH_CELL, fishBite: FISH_CELL, fishBiteBack: FISH_CELL, fishReel: FISH_CELL, fishReelBack: FISH_CELL } };

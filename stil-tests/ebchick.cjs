@@ -43,7 +43,13 @@ function pose(o = {}) {
   g += fluffRing(2, cy, RX, RY, 36, 3, V.downD, 2);
   g += `<ellipse cx="2" cy="${f(cy)}" rx="${RX}" ry="${RY}" fill="${V.down}"/>`;
   g += `<ellipse cx="-1" cy="${f(cy - RY * 0.35)}" rx="${RX * 0.6}" ry="${RY * 0.45}" fill="${V.downL}" opacity="0.6"/>`;
-  for (const k of [-0.4, 0, 0.4]) g += `<path d="M${f(2 + RX * k - 6)} ${f(cy - RY * 0.9)} Q${f(2 + RX * k)} ${f(cy)} ${f(2 + RX * k - 3)} ${f(cy + RY * 0.8)}" stroke="${V.stripe}" stroke-width="2.4" fill="none" opacity="0.8"/>`;
+  // Muster (seltene Küken, ebchick-selten.cjs): stripes (Standard) | spots | bands | saddle | speckle | wide | none
+  const pat = V.pattern || 'stripes', sc = V.stripe;
+  if (pat === 'stripes' || pat === 'wide') for (const k of pat === 'wide' ? [-0.3, 0.3] : [-0.4, 0, 0.4]) g += `<path d="M${f(2 + RX * k - 6)} ${f(cy - RY * 0.9)} Q${f(2 + RX * k)} ${f(cy)} ${f(2 + RX * k - 3)} ${f(cy + RY * 0.8)}" stroke="${sc}" stroke-width="${pat === 'wide' ? 5 : 2.4}" fill="none" opacity="0.8"/>`;
+  if (pat === 'spots') for (const [dx, dy, r] of [[-8, -6, 2.6], [0, -8, 2.2], [8, -5, 2.6], [-4, 1, 2.4], [5, 2, 2.2], [12, 3, 1.8], [-10, 4, 1.8], [1, 8, 1.8]]) g += `<circle cx="${f(2 + dx)}" cy="${f(cy + dy)}" r="${r}" fill="${sc}" opacity="0.8"/>`;
+  if (pat === 'bands') for (const dy of [-0.45, 0.05, 0.5]) g += `<path d="M${f(2 - RX * 0.85)} ${f(cy + RY * dy)} Q${f(2)} ${f(cy + RY * dy + 3)} ${f(2 + RX * 0.85)} ${f(cy + RY * dy - 1)}" stroke="${sc}" stroke-width="2.6" fill="none" opacity="0.8"/>`;
+  if (pat === 'saddle') g += `<path d="M${f(2 - RX * 0.7)} ${f(cy - RY * 0.55)} Q${f(2)} ${f(cy - RY * 1.15)} ${f(2 + RX * 0.85)} ${f(cy - RY * 0.4)} Q${f(2 + RX * 0.3)} ${f(cy + RY * 0.1)} ${f(2 - RX * 0.7)} ${f(cy - RY * 0.55)} Z" fill="${sc}" opacity="0.85"/>`;
+  if (pat === 'speckle') for (let i = 0; i < 26; i++) { const an = i * 2.39996, rr = Math.sqrt((i + 0.5) / 26); g += `<circle cx="${f(2 + Math.cos(an) * RX * 0.85 * rr)}" cy="${f(cy + Math.sin(an) * RY * 0.8 * rr)}" r="1" fill="${sc}" opacity="0.85"/>`; }
   // Stummelflügel (flattert bei Freude)
   const w = (o.wing || 0) * 34;
   g += `<g transform="rotate(${f(-w)} ${f(2 + RX * 0.1)} ${f(cy - 3)})"><path d="M${f(2 + RX * 0.1)} ${f(cy - 3)} q8 2 9 10 q-8 -1 -9 -10 Z" fill="${V.downD}"/></g>`;

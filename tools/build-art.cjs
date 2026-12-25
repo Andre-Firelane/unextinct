@@ -29,6 +29,11 @@ const taigaMap = require(path.join(__dirname, '..', 'maps', 'taiga.cjs'));
 const caveMap = require(path.join(__dirname, '..', 'maps', 'cave.cjs'));   // Endling-Höhle der Bärin (plan.md 6d.7)
 const tga = require(path.join(ST, 'eis-wald.cjs')).TAIGA;
 const outbackMap = require(path.join(__dirname, '..', 'maps', 'outback.cjs'));
+const billabongMap = require(path.join(__dirname, '..', 'maps', 'billabong.cjs'));
+const savannaMap = require(path.join(__dirname, '..', 'maps', 'savanna.cjs'));
+const gorgeMap = require(path.join(__dirname, '..', 'maps', 'gorge.cjs'));         // Australien, Felsschlucht (plan.md 6f.3)
+const rainforestMap = require(path.join(__dirname, '..', 'maps', 'rainforest.cjs'));   // Australien, Tasmanischer Regenwald (plan.md 6f.3)
+const rfw = require(path.join(ST, 'regenwald.cjs')).RAINFOREST;   // Australien, Eukalyptus-Savanne (plan.md 6f.3)   // Australien, Altarm (plan.md 6f.3)
 const obk = require(path.join(ST, 'outback.cjs')).OUTBACK;
 const riv = require(path.join(ST, 'river.cjs'));
 const tallgrass = require(path.join(ST, 'tallgrass.cjs'));
@@ -45,7 +50,7 @@ const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join
   cavebat: require(path.join(ST, 'cavebat.cjs')), kangaroo: require(path.join(ST, 'kangaroo.cjs')), dingo: require(path.join(ST, 'dingo.cjs')),
   quinkana: require(path.join(ST, 'quinkana.cjs')), megalania: require(path.join(ST, 'megalania.cjs')), thylacine: require(path.join(ST, 'thylacine.cjs')),
   meiolania: require(path.join(ST, 'meiolania.cjs')), echidna: require(path.join(ST, 'echidna.cjs')),
-  parakeet: require(path.join(ST, 'parakeet.cjs')), thunderbird: require(path.join(ST, 'thunderbird.cjs')) };
+  parakeet: require(path.join(ST, 'parakeet.cjs')), thunderbird: require(path.join(ST, 'thunderbird.cjs')), cockatoo: require(path.join(ST, 'kakadu.cjs')) };
 
 fs.mkdirSync(OUT, { recursive: true });
 const COLS = 12;
@@ -59,6 +64,7 @@ const CROWN = '<!--crown-->';
 const SWAY = {
   ebony: (i) => [0, -[78, 70, 88][i]], baobab: (i) => [0, -[150, 118][i]], tamarind: () => [0, -64], mangrove: (i) => [0, -[46, 58][i]],
   pandanus: (i) => [[7, -6][i], -58], larch: (i) => [0, -10 * [0.9, 1.15][i]], spruce: (i) => [0, -14 * [0.85, 1.0, 1.15][i]],
+  beech: (i) => [0, -[52.2, 58, 66.7][i]], treefern: (i) => [0, -[39.1, 46, 55.2][i]],   // Regenwald (stil-tests/regenwald.cjs PIVOT)
 };
 function sheet(name, N, cell, draw, defs = DEFS) {
   const sw = name.startsWith('prop-') && SWAY[name.slice(5)];
@@ -95,7 +101,7 @@ function sheetRaw(name, N, cell, draw, defs = DEFS) {
   for (const [k, v] of Object.entries(K)) { figs.bearcub[k] = Bm[v]; figs.bearcub.CELLS[k] = Bm.CELLS[v]; } }
 // ---- Figuren ----
 const ANIMS = {
-  girl: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, offer: 48, dig: 24, scan: 12,   // scan: Arm-Scan (plan.md 8d.5)
+  girl: { walk: 12, walkBack: 12, run: 12, runBack: 12, sneak: 16, sneakBack: 16, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, offer: 48, dig: 24, scan: 12,   // scan: Arm-Scan (plan.md 8d.5)
     fishCast: 14, fishCastBack: 14, fishWait: 48, fishWaitBack: 48, fishBite: 12, fishBiteBack: 12, fishReel: 24, fishReelBack: 24 },   // Angeln (Pose B)
   dodo: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, call: 24, joy: 24, eat: 24 },
   // Dodo-Nachwuchs in der Aufzuchtstation (plan.md 7.0c): baby* Flaumkugel, teen* halbwüchsig; seltene Eltern vererben ihre Farben
@@ -109,8 +115,8 @@ const ANIMS = {
   tortoise: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, hide: 12, eat: 24, call: 24, alarm: 24, joy: 24 },
   skink: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, doze: 48, call: 24, joy: 24 },
   macaque: { sit: 48, restless: 24, run: 12, runFruit: 12, climb: 12, climbFruit: 12, eat: 24 },
-  rail: { walk: 12, walkBack: 12, run: 12, runBack: 12, idle: 48, idleBack: 48, hide: 96, pant: 48, call: 24, joy: 24 },
-  lemur: { idle: 48, idleBack: 48, wary: 48, cling: 48, climb: 12, walk: 12, walkBack: 12, sun: 48, call: 24, joy: 24 },
+  rail: { walk: 12, walkBack: 12, run: 12, runBack: 12, idle: 48, idleBack: 48, hide: 96, pant: 48, call: 24, joy: 24, eat: 48 },
+  lemur: { idle: 48, idleBack: 48, wary: 48, cling: 48, climb: 12, walk: 12, walkBack: 12, sun: 48, call: 24, joy: 24, groom: 48, eat: 24 },
   hippo: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, run: 12, runBack: 12, graze: 48, sniff: 24, startle: 12, alarm: 24, call: 24, joy: 24, float: 48, swim: 24, dive: 12 },
   parrot: { idle: 48, idleBack: 48, idleGround: 48, chatter: 24, call: 24, screech: 24, guard: 24, fly: 12, flyBack: 12, joy: 24 },
   bearcub: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, joy: 24, sleep: 48 },   // Junges der Höhlenbärin (plan.md 6d.7)
@@ -172,6 +178,9 @@ const ANIMS = {
   // laut (stomp, STOMP_TRAVEL), sucht den Boden ab (search = bereit), hackt im Uferschlamm (peck), trinkt, Alarm (plustert, Kehlsack,
   // Dröhnen), Ruf, rennt davon (run, RUN_TRAVEL), Freude, schläft sitzend
   thunderbird: figs.thunderbird.N,
+  // Kakadu (Australien, Störenfried, plan.md 6f, Aussehen A Gelbhaubenkakadu): sitzt in der Krone, späht mit Haube (wary),
+  // kreischt im Auffliegen (screech), fliegt, schläft; src/cockatoo.js
+  cockatoo: figs.cockatoo.N,
   flyingfox: { sleep: 48, sleepRain: 48, sniff: 24, fly: 12, flyFruit: 12, flyBack: 12, glide: 48, glideBack: 48, eat: 24, quarrel: 12, call: 24, joy: 24, rest: 48 },
 };
 for (const [fig, anims] of Object.entries(ANIMS)) {
@@ -206,7 +215,9 @@ sheet('elephantbird-shadow', 6, figs.elephantbird.SHADOW, (p) => figs.elephantbi
 sheet('elephantbird-shadowR', 6, figs.elephantbird.SHADOW, (p) => figs.elephantbird.shadow(p, true));
 // Arbeiter der Zuflucht (Deko-Leute): Bögen w<Aussehen>-<Bewegung>, nur die Bewegungen, die das Aussehen braucht
 { const W = require(path.join(ST, 'worker.cjs'));
-  for (const [id, L] of Object.entries(W.LOOKS)) for (const [kind, N] of Object.entries(L.anims)) sheet(`w${id}-${kind}`, N, W.CELL, (p) => W.draw(id, kind, p));
+  for (const [id, L] of Object.entries(W.LOOKS)) if (id !== 'coatMask') for (const [kind, N] of Object.entries(L.anims)) sheet(`w${id}-${kind}`, N, W.CELL, (p) => W.draw(id, kind, p));
+  // Kittel-Ebene für die Stufen der Forscher (plan.md 3b.12b): nur der Kittel, grau, im Spiel eingefärbt (Filter coatKey)
+  for (const [kind, N] of Object.entries(W.LOOKS.coatMask.anims)) sheet(`wcoat-${kind}`, N, W.CELL, (p) => `<g filter="url(#coatKey)">${W.draw('coatMask', kind, p)}</g>`, DEFS + W.COAT_KEY);
   // Forscher an Deck der Arche im Eis-Durchlauf (plan.md 6d.6): dieselben Bewegungen im orangen Anorak, Bögen w<Aussehen>W-<Bewegung>
   W.WINTER.on = true;
   for (const id of W.RLOOKS) for (const [kind, N] of Object.entries(W.LOOKS[id].anims)) sheet(`w${id}W-${kind}`, N, W.CELL, (p) => W.draw(id, kind, p));
@@ -331,7 +342,8 @@ sheet('profw', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg
   sheet('ivys', 49, PROF, (p, i) => `<rect width="100" height="100" fill="${PC.bg}"/>${IV.portrait({ v: 'C', summer: true, ...ivyFrame(i) })}`, ''); }   // Australien: Strohhut
 // Porträts der eingestellten Forscher, eins je Aussehen (rA … rF, wie die Figuren in der Zuflucht)
 { const FP = require(path.join(ST, 'forscher-portraits.cjs'));
-  sheet('rportraits', FP.IDS.length, PROF, (p, i) => FP.portrait(FP.IDS[i]), ''); }
+  // Zeilen: Stufe 0–3 der Laufbahn, 4 = Ruhestand (plan.md 3b.12b)
+  sheet('rportraits', FP.IDS.length * 5, { ...PROF, C: FP.IDS.length }, (p, i) => FP.portrait(FP.IDS[i % FP.IDS.length], Math.floor(i / FP.IDS.length)), ''); }
 
 meta.maps.tutorial = { N: scene.N, land: landTiles, bounds: GB, chunks: [{ key: 'ground-tutorial-0', ...GB }], props };
 
@@ -388,6 +400,8 @@ for (const [k, n] of [['stalagmite', 2], ['cavebone', 3], ['cavedrift', 1], ['pa
   sheet('prop-hearthlit', 12, HC, (p) => T.hearth({ lit: true, taken: true, p })); }
 // Australien, Outback (Look D Roter Sandstein): Eukalyptus, Grasbaum, Boab, Termitenhügel, Sandstein, Spinifex, Totholz, Binsen, Geröll
 for (const [k, n] of [['ogum', 3], ['ogumc', 3], ['grasstree', 3], ['boab', 1], ['termite', 2], ['termiteopen', 4], ['redrock', 3], ['spinifex', 3], ['deadlog', 2], ['otuft', 3], ['reeds', 2], ['rubble', 1], ['tower', 3], ['rockwall', 2], ['ledge', 2]]) sheet(`prop-${k}`, n, obk.CELLS[k], (p, i) => obk[k](p, i));
+// Australien, Tasmanischer Regenwald (erster Entwurf): Südbuche, Baumfarn (Kronen wiegen), Bodenfarn, bemooster Fels und Stamm
+for (const [k, n] of [['beech', 3], ['treefern', 3], ['fern', 3], ['mossrock', 3], ['mosslog', 2]]) sheet(`prop-${k}`, n, rfw.CELLS[k], (p, i) => rfw[k](p, i));
 sheet('fx-dustdevil', 12, { CW: 90, CH: 150, FX: 45, FY: 140 }, (p) => obk.dustDevil(p));   // Staubteufel im Outback
 const BLOCK = {
   ogum: () => ({ x: 0, y: 0, r: 8 }), grasstree: () => ({ x: 0, y: 0, r: 7 }), boab: () => ({ x: 0, y: -2, r: 24 }), termite: () => ({ x: 0, y: -2, r: 14 }),
@@ -405,8 +419,9 @@ const BLOCK = {
   spruce: () => ({ x: 0, y: 0, r: 10 }), berry: () => ({ x: 0, y: -2, r: 15 }), tlog: () => ({ x: 0, y: -4, r: 26 }),
   darkrock: (s) => ({ x: 0, y: -2, r: 24 * s }), driftwood: () => ({ x: 0, y: -1, r: 16 }),
   stalagmite: (s, q) => ({ x: 0, y: -2, r: (q.frame ? 8 : 13) * s }),
+  beech: () => ({ x: 0, y: 0, r: 10 }), treefern: () => ({ x: 0, y: 0, r: 8 }), mossrock: (s, q) => ({ x: 0, y: -2, r: [14, 20, 26][q.frame || 0] * s }), mosslog: () => ({ x: 0, y: -2, r: 17 }),
 };
-const BIOME = { outback: 'australia' };   // Karten mit Rand, die keine Eiszeit sind (keine Winterkleidung, kein Eiswind)
+const BIOME = { outback: 'australia', billabong: 'australia', savanna: 'australia', gorge: 'australia', rainforest: 'australia' };   // Karten mit Rand, die keine Eiszeit sind (keine Winterkleidung, kein Eiswind)
 function addBigMap(id, M, type = id) {
   const B = M.bounds, CH = 1024, chunks = [], P = M.palette, T = P.tops.length;
   for (let y = B.y; y < B.y + B.h; y += CH) for (let x = B.x; x < B.x + B.w; x += CH) {
@@ -464,10 +479,11 @@ function addBigMap(id, M, type = id) {
   meta.maps[id] = { type, N: M.N, land: M.land, height: M.height, lava: M.lava, scree: M.scree, tall: M.tall, patches: M.patches, tallColor: M.tallColor, E: M.E, high, ramps, tileHigh, tileRamp,
     shallow: P.shallow, deep: P.deep, ...(P.screeLeaves ? { leaves: 1 } : {}), bounds: B, chunks, props, lift: M.lift, spots: M.spots, ...(M.flow ? { flow: M.flow } : {}), ...(M.pond ? { pond: M.pond } : {}), ...(M.lake ? { lake: M.lake, lagoon: { x: M.lagoon.x, y: M.lagoon.y } } : {}), ...(M.sea ? { sea: 1 } : {}), ...(M.snow ? { snow: M.snow } : {}),
     ...(fogChunks.length ? { edge: 'fog', fogChunks, fog: M.fogColor } : {}), ...(BIOME[type] ? { biome: BIOME[type] } : {}),
+    ...(BIOME[type] === 'australia' ? { dryPal: { mud: P.tops[3], dry: P.tops[5], cliffL: P.cliffL, cliffR: P.cliffR } } : {}),   // Dürre: ausgetrocknetes Wasser (src/drought.js)
     ...(M.cave ? { cave: 1, edge: 'cave', walls, plugs } : {}) };   // Höhle: zählt wie die Eiszeit-Karten (Winterkleidung, Musik)
 }
 // je Kartentyp mehrere Inseln (eine je Startwert): grassland, grassland-2, … (die Lichtung nimmt eine davon)
-for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap], ['steppe', steppeMap], ['coast', coastMap], ['valley', valleyMap], ['glacier', glacierMap], ['taiga', taigaMap], ['cave', caveMap], ['outback', outbackMap]]) {
+for (const [type, mod] of [['mauritius', big], ['volcano', volcano], ['grassland', grassland], ['forest', forest], ['river', riverMap], ['madagascar', madMap], ['steppe', steppeMap], ['coast', coastMap], ['valley', valleyMap], ['glacier', glacierMap], ['taiga', taigaMap], ['cave', caveMap], ['outback', outbackMap], ['billabong', billabongMap], ['savanna', savannaMap], ['gorge', gorgeMap], ['rainforest', rainforestMap]]) {
   mod.SEEDS.forEach((seed, i) => addBigMap(i ? `${type}-${i + 1}` : type, i ? mod.make(seed) : mod, type));
 }
 

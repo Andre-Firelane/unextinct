@@ -10,7 +10,7 @@
 // Der Durchlauf ist nur im Speicher (src/expedition.js): Welche Tiere an Bord sind, sagt exp.saved.
 import Phaser from 'phaser';
 import { RefugeScene, D, CS, FPS, SPX, toW, toT, inPoly, rand } from './RefugeScene.js';
-import { exp, nextCost, minCost, startClearing, throwAmber, runOver, refreshBoni, CLUE_MAX, travelCost } from '../expedition.js';
+import { exp, nextCost, minCost, startClearing, throwAmber, runOver, refreshBoni, CLUE_MAX, travelCost, breathReady } from '../expedition.js';
 import { pickIsle } from '../maps.js';
 import { sfx } from '../sound.js';
 import { coll, rById, crewHint, passenger, friendLevel, isWinter } from '../collection.js';
@@ -376,7 +376,8 @@ export class ArkScene extends RefugeScene {
   openRail() {
     this.panelOpen = true; this.target = null;
     setAction(null); clearRadio();
-    if (exp.energy < minCost()) this.time.delayedCall(400, () => radio(t('arkLow')));   // jedes Mal: weiter nur mit Bernstein, sonst heim
+    if (exp.energy < minCost() && exp.amber <= 0 && breathReady()) this.time.delayedCall(400, () => radio(t('arkBreath')));   // Letzter Atem (plan.md 3b.12b)
+    else if (exp.energy < minCost()) this.time.delayedCall(400, () => radio(t('arkLow')));   // jedes Mal: weiter nur mit Bernstein, sonst heim
     else if (exp.clues >= CLUE_MAX && !exp.toldEndCard) { exp.toldEndCard = true; this.time.delayedCall(400, () => radio(t(isWinter() ? 'arkEndlingBear' : 'arkEndling'))); }   // Endling-Karte liegt dabei
     const g = this.girl; g.back = true; g.mirror = false;
     const H = this.sec.hole, cam = this.cameras.main;
@@ -440,6 +441,7 @@ export class ArkScene extends RefugeScene {
       img.setDisplaySize(w, w * img.height / img.width);
       const veil = this.add.graphics(), v = { rain: [0x6E7F8A, 0.3], fog: [0xFFFFFF, 0.4], snow: [0xE8EEF4, 0.3], night: [0x0B1430, 0.55] }[card.weather];
       if (v) veil.fillStyle(v[0], v[1]).fillEllipse(H.x, H.y, H.rx * 2.1, H.ry * 2.1);
+      if (card.dry) veil.fillStyle(0xFFE9C4, card.dry >= 2 ? 0.32 : 0.14).fillEllipse(H.x, H.y, H.rx * 2.1, H.ry * 2.1);   // Dürre/Glut: ausgeblichen
       const parts = [sea, img, veil];
       for (const o of parts) o.setDepth(D.bg + 2).setMask(this.holeMaskG).setAlpha(0);
       const old = this.rail.land;

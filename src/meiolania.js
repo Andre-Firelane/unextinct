@@ -71,8 +71,9 @@ export class Hornturtles {
     for (const p of out) {
       const side = Math.sign(p.B.x - p.W.x) || 1;
       for (const [dx, dy, sc, fr] of [[48, -6, 2.2, 0], [62, 4, 1.8, 1], [40, 8, 1.6, 2]]) {
-        const x = p.B.x + side * dx * CS, y = p.B.y + dy * CS, img = s.sprite('prop-spinifex', fr, x, y);
-        img.setScale(img.scaleX * sc).setDepth(y).setFlipX(side < 0);
+        const wet = s.isl.type === 'rainforest';   // im Regenwald ein Farn statt Spinifex
+        const x = p.B.x + side * dx * CS, y = p.B.y + dy * CS, img = s.sprite(wet ? 'prop-fern' : 'prop-spinifex', fr, x, y);
+        img.setScale(img.scaleX * sc * (wet ? 0.62 : 1)).setDepth(y).setFlipX(side < 0);
         this.imgs.push(img);
       }
       this.mound(p, side);
@@ -85,7 +86,7 @@ export class Hornturtles {
   // Wie die Hügel der Karte: Bild, Kollision, in scene.termites (die Ameisenigel kommen erst danach dazu)
   mound(p, side) {
     const s = this.s, CS = this.k.CS, ref = (s.termites || [])[0];
-    if (!s.termites || !s.textures.exists('prop-termite')) return;
+    if (!s.termites || !s.textures.exists('prop-termite') || s.isl.type === 'rainforest') return;   // im Regenwald keine Termitenhügel
     const refBlock = ref && s.blocks.find((b) => b.img === ref.img);
     const r = refBlock ? refBlock.r : 14, scale = ref ? ref.p.scale : undefined;
     for (const dy of [-34, 30]) {

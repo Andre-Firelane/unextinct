@@ -6,15 +6,25 @@
 // - Riecht volle gegrabene Löcher (WATER_R) und trinkt daran. Solange Dingos an einem Loch sind, traut sich kein Känguru hin
 //   (src/kangaroo.js calm). Trinkt dort gerade ein Känguru, jagen sie es weg (es flieht in den Schatten, zählt nicht als
 //   erschreckt: Grundregel Fairness).
-// - Ivy zu nah (IVY_R): das Rudel zieht ein Stück weiter. Ivy erschreckt sie nicht und kann sie nicht fangen.
+// - Ivy kommt näher (ALERT_R): alle merken auf (Kopf hoch, Ohren steil, schauen zu ihr) und warten ab. Geht sie wieder,
+//   machen sie weiter; kommt sie zu nah (IVY_R), zieht das Rudel ein Stück weiter. Ivy erschreckt sie nicht und kann sie nicht fangen.
+// - Rasten sie, heult das Rudel ab und zu (nachts öfter), einer nach dem anderen: so hört man, wo es gerade ist (Andre, 23. Dezember 2026).
 // - Jagt sie der Riesenwaran (src/megalania.js scatter), fliehen sie weit weg und bleiben eine Weile (AWAY_T) fern:
 //   kein Futter, kein Wasser, Streifziele weit weg von ihm.
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
+import { callAt } from './sound.js';
 
 const FOOD_R = 240;            // so weit riechen sie Futter (Andre, 19. Dezember 2026: 420 war zu weit, sie kamen von überall angerannt)
 const WATER_R = 320;           // so weit riechen sie ein volles Loch (war 560)
 const IVY_R = 85;              // so nah lassen sie Ivy heran, dann ziehen sie weiter
+const ALERT_R = 160;           // ab hier merken sie auf und schauen zu ihr (Vorwarnung), weiter weg machen sie weiter
+const ALERT_OFF = 185;         // so weit muss Ivy wieder weg sein, damit sie weitermachen
+const HOWL_EVERY = [32, 55];   // so oft heult das rastende Rudel (Sekunden)
+const HOWL_NIGHT = [14, 24];   // nachts
+const HOWL_T = 48 / 12;        // eine Heul-Bewegung (48 Bilder bei 12 je Sekunde, einmal)
+const HOWL_LAG = 0.7;          // jeder weitere setzt so viel später ein
+const HOWL_RANGE = 1300;       // so weit hört man es (Lautstärke nimmt mit dem Abstand ab)
 const ROAM = [260, 520];       // so weit liegt das nächste Streifziel
 const PAUSE = [3, 7];          // so lange bleiben sie an einem Ziel
 const DRINK = 5;               // so lange trinken sie
@@ -26,6 +36,7 @@ const AWAY_T = 75;             // vom Riesenwaran verjagt: so lange bleiben sie 
 const AWAY_R = 520;            // so weit weg vom Waran streifen sie dann           // so lange jagen sie das Känguru hinterher
 const SNIFF_EVERY = [3, 7];    // unterwegs: so lange trabt ein Dingo, dann bleibt er kurz stehen und schnüffelt
 const SNIFF_STOP = [1.4, 2.8]; // so lange schnüffelt er dann
+const JUMP_T = 0.35, JUMP_H = 16;   // Sprung über Felskanten: Dauer (s) und Höhe (px)
 const SPEED_K = { roam: 0.5, food: 1.5, carry: 0.9, water: 0.55, chase: 1.9, flee: 2.2 };   // zum Futter flitzen sie (stehlen, Andre)   // Tempo je Absicht (mal Ivys Tempo); langsam, man soll reagieren können
 const OFFS = [[0, 0], [-34, 16], [30, 20], [-10, 34]];   // Platz im Rudel relativ zum Ziel
 const rnd = ([a, b]) => a + Math.random() * (b - a);
@@ -39,6 +50,7 @@ export class Dingos {
     this.list = [];
     this.scaredT = 0; this.avoid = null;
     this.mode = 'pause'; this.t = 0; this.for = rnd(PAUSE); this.goal = null; this.hole = null; this.food = null; this.prey = null;
+    this.howlIn = rnd([12, 24]);   // das erste Mal schon bald
     if (!n) return;
     const start = this.spot(null, 500) || { x: scene.girl.x + 400, y: scene.girl.y };
     this.goal = start;
@@ -114,13 +126,33 @@ export class Dingos {
       const h = s.seeps.full().filter((q) => !(q.dingoCd > 0) && nose(q, L) < WATER_R).sort((a, b) => dist(a, L) - dist(b, L))[0];
       if (h) { this.hole = h; this.setMode('water', { x: h.x + (L.x < h.x ? -26 : 26), y: h.y + 4 }); }
     }
-    // Ivy zu nah: weiterziehen
-    if (['pause', 'drink'].includes(this.mode) && this.list.some((d) => Math.hypot(d.x - g.x, (d.y - g.y) * 2) < IVY_R)) {
+    // Ivy kommt näher: erst aufmerken (Vorwarnung), zu nah: weiterziehen
+    const ivyD = Math.min(...this.list.map((d) => Math.hypot(d.x - g.x, (d.y - g.y) * 2)));
+    if (['pause', 'drink', 'howl', 'alert'].includes(this.mode) && ivyD < IVY_R) {
       this.leaveHole();
       const p = this.spot(L, 260);
-      if (p) this.setMode('roam', p);
+      if (p) this.setMode('roam', p); else this.setMode('pause');
+    } else if (['pause', 'drink', 'howl'].includes(this.mode) && ivyD < ALERT_R && playing) {
+      this.before = this.mode === 'drink' ? 'drink' : 'pause';
+      this.setMode('alert');
     }
-    if (this.mode === 'flee') {
+    // Heulen: nur rastend, nicht verjagt
+    if (this.mode === 'pause' && !away && playing) {
+      this.howlIn -= dt;
+      if (this.howlIn <= 0) { this.howlIn = rnd(s.isNight ? HOWL_NIGHT : HOWL_EVERY); this.setMode('howl'); this.howled = []; }
+    }
+    if (this.mode === 'alert') {
+      if (ivyD > ALERT_OFF) { const m = this.before || 'pause'; this.setMode(m); this.for = rnd([1, 3]); }
+    } else if (this.mode === 'howl') {
+      // einer nach dem anderen, je mit eigenem Ton (der zweite etwas höher)
+      this.list.forEach((d, i) => {
+        if (this.howled[i] || this.t < i * HOWL_LAG) return;
+        this.howled[i] = true;
+        callAt(s, 'dingo', d, { range: HOWL_RANGE, gap: 0, detune: i * 150, vol: i ? 0.8 : 1 });
+      });
+      if (this.t > HOWL_T + (this.list.length - 1) * HOWL_LAG) { this.setMode('pause'); this.for = rnd([2, 4]); }
+      if (this.t > 0.5 && playing && !s.told.dingoHowl && ivyD > 380) { s.told.dingoHowl = true; radio(t('dingoHowl')); }
+    } else if (this.mode === 'flee') {
       if (this.arrived() || this.t > 9) { this.setMode('pause'); this.for = rnd(PAUSE); }
     } else if (this.mode === 'pause') {
       if (this.t > this.for) {
@@ -182,7 +214,9 @@ export class Dingos {
       if (d.stopT > 0) d.stopT -= dt;
       const far = dist(d, tgt);
       let v = 0;
-      if (!(d.stopT > 0) || run) {
+      const hold = this.mode === 'howl' || this.mode === 'alert';
+      if (hold) { if (this.mode === 'alert') s.faceTo(d, g, true); }
+      else if (!(d.stopT > 0) || run) {
         const k = d.pace * (i > 0 && far > 70 && !run ? 1.3 : 1);
         v = this.move(d, tgt, speed * k * dt);
         if (v > 0 && !run && this.mode !== 'food' && !(this.mode === 'carry' && i === 0)) {
@@ -200,13 +234,28 @@ export class Dingos {
     });
   }
   // ein Schritt Richtung Ziel, nur über begehbares Land (kein Wasser, keine Hindernisse); sonst seitlich ausweichen
-  move(d, tgt, maxV) {
-    const s = this.s, dx = tgt.x - d.x, dy = tgt.y - d.y, l = Math.hypot(dx, dy);
+  // Ist die gerade Linie versperrt (Felsecke in der Schlucht, Wasser), läuft er einen Umweg wie Ivy (ClearingScene.findPath);
+  // neu gesucht wird nur, wenn sich das Ziel ändert (höchstens alle 0,5 s). Sonst zappelte er in Ecken hin und her.
+  move(d, goal, maxV) {
+    const s = this.s, now = s.time_ || 0;
+    if (!d.routeTo || (Math.hypot(goal.x - d.routeTo.x, goal.y - d.routeTo.y) > 12 && now - (d.routeAt || 0) > 0.5)) {
+      d.routeTo = { x: goal.x, y: goal.y }; d.routeAt = now;
+      d.route = s.clearLine(d, goal) ? null : s.findPath(d, goal);
+    }
+    let tgt = goal;
+    if (d.route && d.route.length) {
+      if (d.route.length > 1 && Math.hypot(d.route[0].x - d.x, d.route[0].y - d.y) < 8) d.route.shift();
+      tgt = d.route.length > 1 ? d.route[0] : goal;
+    }
+    const dx = tgt.x - d.x, dy = tgt.y - d.y, l = Math.hypot(dx, dy);
     if (l < 0.5) return 0;
     const v = Math.min(l, maxV), base = Math.atan2(dy, dx);
     for (const off of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.8, -1.8]) {
       const an = base + off * (d.side || 1), nx = d.x + Math.cos(an) * v, ny = d.y + Math.sin(an) * v;
-      if (!s.walkable(nx, ny, 3, d) && s.walkable(d.x, d.y, 3, d)) continue;
+      // Stufen und Felskanten sind kein Hindernis: Dingos springen hinauf und hinunter (Andre, 23. Dezember 2026; sie blieben
+      // in Felsecken der Schlucht hängen); Wasser und Hindernisse bleiben eins
+      if (!s.walkable(nx, ny, 3) && s.walkable(d.x, d.y, 3)) continue;
+      if (s.height && Math.abs(s.elev(nx, ny) - s.elev(d.x, d.y)) > 6) d.jumpT = JUMP_T;
       if (off) d.side = Math.sign(off) * (d.side || 1); else d.side = d.side || 1;
       const fx = Math.cos(an), fy = Math.sin(an);
       d.back = fy < -0.2 ? true : fy > 0.2 ? false : d.back;
@@ -239,12 +288,17 @@ export class Dingos {
       if (d.moving && i === 0 && this.mode === 'carry') { key = 'dingo-carry'; fr = d.walkAcc; }   // Futter im Maul (nur von vorn)
       else if (d.moving) { key = d.run ? 'dingo-run' : 'dingo-trot'; if (d.back) key += 'Back'; fr = d.walkAcc; }
       else if (i === 0 && this.mode === 'eat') { key = 'dingo-eat'; fr = now * F; }
+      else if (this.mode === 'howl' && this.t >= i * HOWL_LAG) { key = 'dingo-howl'; fr = Math.min(47, (this.t - i * HOWL_LAG) * F); }   // einmal, einer nach dem anderen
+      else if (this.mode === 'alert') { key = 'dingo-alert'; fr = Math.min(11, this.t * F * 1.5); }   // Kopf hoch, bleibt so
       else if (this.mode === 'drink') { key = 'dingo-drink'; fr = now * F + d.ph; }
       else if (d.act === 'sniff') { key = 'dingo-sniff'; fr = now * F * d.pace + d.ph; }
       else { key = d.back ? 'dingo-idleBack' : 'dingo-idle'; fr = now * F * d.pace + d.ph; }
       const frontOnly = !key.endsWith('Back') && d.back;   // Bewegungen ohne Rückansicht: von vorn zeigen
       s.show(d.img, key, fr, frontOnly ? !d.mirror : d.mirror);
-      s.at(d.img, d.x, d.y).setDepth(s.depthOf(d));
+      // Sprung über eine Kante: kurzer Bogen nach oben
+      const hop = d.jumpT > 0 ? Math.sin(Math.PI * (1 - d.jumpT / JUMP_T)) * JUMP_H : 0;
+      if (d.jumpT > 0) d.jumpT -= s.game.loop.delta / 1000;
+      s.at(d.img, d.x, d.y - hop).setDepth(s.depthOf(d));
     });
   }
 }

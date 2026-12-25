@@ -37,6 +37,10 @@ export const ICONS = {
   soles: solesIcon('#4F8FD6', '#3A6FAE', '#BFDDF7'),
   solesOn: solesIcon('#4FAE5E', '#3A8A48', '#C4EBC8'),
   solesWait: solesIcon('#D9573F', '#B0402D', '#F5C2B6'),
+  // Rennen: Ivys Stiefel im Sprung, dahinter Tempo-Striche
+  run: svg(`<path d="M4 15 L13 15 M2 21 L11 21 M5 27 L12 27" stroke="#3E9E9A" stroke-width="2.6" stroke-linecap="round"/>
+    <g transform="rotate(-14 25 22)"><path d="M17 9 L26 9 L26 20 C32 20 37 23 37.5 29 L17 29 Z" fill="#6B4A32"/><path d="M26 9 L26 20 C32 20 37 23 37.5 29 L31 29 C31 24 29 21 26 20 Z" fill="#5A3D29"/>
+    <path d="M16 6 L27 6 L27 10.5 L16 10.5 Z" fill="#F1E6D0"/><path d="M16 28 L38 28 L38 32 L16 32 Z" fill="#F1E6D0"/></g>`),
   // Spurenscanner: Lupe über Fußspur
   scanner: svg(`<path d="M6 32 L10 30 M9 36 L13 34 M14 26 L18 24 M17 30 L21 28" stroke="#A06A36" stroke-width="2.4" stroke-linecap="round"/>
     <circle cx="24" cy="15" r="9" fill="#BFE3D6" stroke="#2C3A44" stroke-width="3"/><path d="M30.5 21.5 L36 27" stroke="#2C3A44" stroke-width="4" stroke-linecap="round"/>
@@ -91,6 +95,14 @@ export const ICONS = {
   bonusSparks: svg(`<path d="M20 9 L30 15 L30 28 L20 34 L10 28 L10 15 Z" fill="#E8B84E"/><path d="M20 9 L30 15 L30 28 L20 34 Z" fill="#C89436"/>
     <path d="M15 16 L20 13 L20 18 Z" fill="#F7E2A6"/>
     <path d="M5 6 L6.5 9.5 L10 11 L6.5 12.5 L5 16 L3.5 12.5 L0 11 L3.5 9.5 Z M35 4 L36.2 6.8 L39 8 L36.2 9.2 L35 12 L33.8 9.2 L31 8 L33.8 6.8 Z M34 27 L35 29.5 L37.5 30.5 L35 31.5 L34 34 L33 31.5 L30.5 30.5 L33 29.5 Z" fill="#3E9E9A"/>`),
+  // Scanner-Verstärker: Armscanner mit weiten Wellen
+  bonusScan: svg(`<path d="M22 12 Q30 20 22 28 M27 8 Q38 20 27 32" fill="none" stroke="#8FD3CC" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="4" y="13" width="14" height="14" rx="3" fill="#2C3A44"/><rect x="7" y="16" width="8" height="8" rx="1.5" fill="#3E9E9A"/>
+    <path d="M9 20 L13 20" stroke="#F7EEDC" stroke-width="1.6" stroke-linecap="round"/>`),
+  // Tierradar: Pfote, darunter ein ablaufender Balken
+  bonusRadar: svg(`<ellipse cx="20" cy="19" rx="6.5" ry="5.5" fill="#E9876D"/>
+    <circle cx="11.5" cy="11.5" r="3" fill="#E9876D"/><circle cx="17" cy="7.5" r="3" fill="#E9876D"/><circle cx="23" cy="7.5" r="3" fill="#E9876D"/><circle cx="28.5" cy="11.5" r="3" fill="#E9876D"/>
+    <rect x="6" y="29" width="28" height="6" rx="3" fill="#2C3A44"/><rect x="7.5" y="30.5" width="16" height="3" rx="1.5" fill="#4FAE5E"/>`),
   // Versorgungskapsel am Fallschirm (Hinweis am Bildschirmrand)
   drop: svg(`<path d="M4 15 C6 6 13 2 20 2 C27 2 34 6 36 15 Z" fill="#E9876D"/><path d="M20 2 C24 4 26 9 26 15 L14 15 C14 9 16 4 20 2 Z" fill="#FBF3E4"/>
     <path d="M5 15 L15 27 M35 15 L25 27 M14 15 L17 27 M26 15 L23 27" stroke="#7E8B95" stroke-width="1.2"/>

@@ -45,16 +45,19 @@ MAPS.volcano = {
 
 // Hochgras & Kalkplateau (Rodrigues): weite Savanne mit vielen Flecken hohen Grases, Kalkplateaus, Höhlen.
 // Zwei Schildkröten, zwei Dodos, zwei Rotrallen (Spezialist im hohen Gras, je in einem großen Fleck) und ein Flughund-Paar\n// in den Küstenpalmen (Generalist: überall, wo Palmen stehen; der Krach der Ralle lässt es umziehen).
+// Labor (?lab, src/lab.js): Dodos, Schildkröten und Rallen zufällig aus dem Vorrat statt der ersten Plätze (die liegen paarweise dicht)
+const LAB_Q = new URLSearchParams(location.search).has('lab');
+const labPick = (spots) => (sp, n) => randomPick(spots[sp] || [], n);
 MAPS.grassland = {
   intro: 'introGrassland',
   bats: 1,
-  animals: (spots) => [
-    ...spots.dodo.slice(0, 2).map((p, i) => ({ sp: 'dodo', x: p.x, y: p.y, mirror: i % 2 === 0 })),
-    ...spots.tortoise.slice(0, 2).map((p, i) => ({ sp: 'tortoise', x: p.x, y: p.y, mirror: i === 0 })),
-    ...spots.rail.slice(0, 2).map((p, i) => ({ sp: 'rail', x: p.x, y: p.y, patch: p.patch, mirror: i === 1 })),
+  animals: (spots) => { const pick = LAB_Q ? labPick(spots) : (sp, k) => (spots[sp] || []).slice(0, k), n = (k) => (LAB_Q ? 1 : k); return [   // Labor: je Art ein Tier (Andre)
+    ...pick('dodo', n(2)).map((p, i) => ({ sp: 'dodo', x: p.x, y: p.y, mirror: i % 2 === 0 })),
+    ...pick('tortoise', n(2)).map((p, i) => ({ sp: 'tortoise', x: p.x, y: p.y, mirror: i === 0 })),
+    ...pick('rail', n(2)).map((p, i) => ({ sp: 'rail', x: p.x, y: p.y, patch: p.patch, mirror: i === 1 })),
     ...(spots.lemur || []).slice(0, 1).map((p) => ({ sp: 'lemur', x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats })),
-    ...(spots.skink || []).slice(0, 3).map((p, i) => ({ sp: 'skink', x: p.x, y: p.y, rock: { x: p.rx, y: p.ry }, mirror: i % 2 === 1 })),
-  ],
+    ...pick('skink', n(3)).map((p, i) => ({ sp: 'skink', x: p.x, y: p.y, rock: { x: p.rx, y: p.ry }, mirror: i % 2 === 1 })),
+  ]; },
 };
 
 // Ebenholzwald (Mauritius): dichter Wald mit Lichtungen. Zwei Dodos, zwei Schildkröten (eine auf dem Hügel), Flughunde in
@@ -65,9 +68,9 @@ MAPS.forest = {
   bats: 1,
   parrots: 1,                        // Papageienschwarm (3 Vögel, 2 zu fangen) in einem Ebenholzbaum, dazu 2 Ausweichbäume
   animals: (spots) => [
-    ...spots.dodo.slice(0, 2).map((p, i) => ({ sp: 'dodo', x: p.x, y: p.y, mirror: i % 2 === 0 })),
-    ...spots.tortoise.slice(0, 2).map((p, i) => ({ sp: 'tortoise', x: p.x, y: p.y, mirror: i === 0 })),
-    ...spots.lemur.slice(0, 2).map((p, i) => ({ sp: 'lemur', x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats, mirror: i === 1 })),
+    ...spots.dodo.slice(0, LAB_Q ? 1 : 2).map((p, i) => ({ sp: 'dodo', x: p.x, y: p.y, mirror: i % 2 === 0 })),   // Labor: je Art ein Tier
+    ...spots.tortoise.slice(0, LAB_Q ? 1 : 2).map((p, i) => ({ sp: 'tortoise', x: p.x, y: p.y, mirror: i === 0 })),
+    ...spots.lemur.slice(0, LAB_Q ? 1 : 2).map((p, i) => ({ sp: 'lemur', x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats, mirror: i === 1 })),
   ],
 };
 
@@ -79,10 +82,10 @@ MAPS.river = {
   monkeys: true,
   bats: 1,
   parrots: 1,
-  animals: (spots) => [
-    ...spots.dodo.slice(0, 2).map((p, i) => ({ sp: 'dodo', x: p.x, y: p.y, mirror: i % 2 === 0 })),
+  animals: (spots) => [   // Labor: je Art ein Tier
+    ...spots.dodo.slice(0, LAB_Q ? 1 : 2).map((p, i) => ({ sp: 'dodo', x: p.x, y: p.y, mirror: i % 2 === 0 })),
     ...(spots.hippo || []).slice(0, 1).map((p) => ({ sp: 'hippo', x: p.x, y: p.y, meadow: p.meadow })),
-    ...(spots.rail || []).slice(0, 2).map((p, i) => ({ sp: 'rail', x: p.x, y: p.y, patch: p.patch, mirror: i === 1 })),
+    ...(spots.rail || []).slice(0, LAB_Q ? 1 : 2).map((p, i) => ({ sp: 'rail', x: p.x, y: p.y, patch: p.patch, mirror: i === 1 })),
     ...(spots.lemur || []).slice(0, 1).map((p) => ({ sp: 'lemur', x: p.x, y: p.y + 2, tree: { x: p.x, y: p.y }, seats: p.seats })),
   ],
 };
@@ -138,6 +141,61 @@ MAPS.outback = {
     // Donnervögel staksen am Ufer (Uferstellen sucht src/thunderbird.js), kommen zum Ruf einer Beute (Sittich-Ruf)
     ...(spots.water ? [0, 1].map(() => ({ sp: 'thunderbird', x: spots.water.x, y: spots.water.y })) : []),
   ],
+};
+
+// Australien, Billabong (plan.md 6f.3): langer, gebogener Altarm (U-Form), viel Ufer. Noch Testkarte (?map=billabong).
+// spots.waters = 3 Stellen im Wasser (Arm, Scheitel, Arm): das Krokodil bewacht nur einen Abschnitt (den ersten Arm).
+// Störenfriede: Kakadus (src/cockatoo.js, 3 Schwärme in Uferbäumen). ZUM TESTEN: Landkrokodil + Donnervogel.
+MAPS.billabong = {
+  intro: 'introBillabong',
+  cockatoos: 3,
+  food: 'grass',
+  tools: ['food', 'soles', 'shovel'],
+  animals: (spots) => {
+    const w = spots.waters || (spots.water ? [spots.water, spots.water, spots.water] : []);
+    return w.length ? [
+      { sp: 'quinkana', x: w[0].x, y: w[0].y },
+      ...[0, 1].map(() => ({ sp: 'thunderbird', x: w[1].x, y: w[1].y })),
+    ] : [];
+  },
+};
+
+// Australien, Eukalyptus-Savanne (plan.md 6f.3, Look B Ocker): mehrere kleine Pfützen statt eines Wasserlochs
+// (spots.waters, die größte zuerst; spots.water = die größte), viele Bäume und Gras. Noch Testkarte (?map=savanna).
+// ZUM TESTEN: Riesenkängurus im Schatten + Paradiessittiche, dazu Dingos.
+MAPS.savanna = {
+  intro: 'introSavanna',
+  food: 'grass',
+  tools: ['food', 'soles', 'shovel'],
+  dingos: 2,
+  animals: (spots) => [
+    ...(spots.shade || []).slice(0, 2).map((p, i) => ({ sp: 'kangaroo', x: p.x, y: p.y, mirror: i % 2 === 1 })),
+    ...(spots.water ? [0, 1, 2, 3].map(() => ({ sp: 'parakeet', x: spots.water.x, y: spots.water.y })) : []),
+  ],
+};
+
+// Australien, Felsschlucht (plan.md 6f.3, Look D): Schlucht zwischen zwei Felsrücken, Kette aus Felsbecken (spots.waters,
+// das größte am Eingang), Quelle am Ende (spots.spring), enge Durchgänge. Noch Testkarte (?map=gorge).
+// ZUM TESTEN: Hornschildkröte (Blickrichtung) + Riesenwaran, dazu Dingos (mit dem Waran immer Dingos).
+MAPS.gorge = {
+  intro: 'introGorge',
+  food: 'grass',
+  tools: ['food', 'soles', 'shovel'],
+  dingos: 2,
+  animals: (spots) => (spots.water ? [{ sp: 'meiolania', x: spots.water.x, y: spots.water.y }, { sp: 'megalania', x: spots.water.x, y: spots.water.y }] : []),
+};
+
+// Australien, Tasmanischer Regenwald (plan.md 6f.3, erster Entwurf): Bach mit Tümpel, keine Dürre, nichts zum Graben;
+// Südbuchen, Baumfarne, Bodenfarne. Noch Testkarte (?map=rainforest). ZUM TESTEN: 2 Beutelwölfe + Hornschildkröte.
+MAPS.rainforest = {
+  intro: 'introRainforest',
+  cockatoos: 2,                      // Störenfriede: Kakadus in den Südbuchen am Bach
+  food: 'grass',
+  tools: ['food', 'soles'],
+  animals: (spots) => (spots.water ? [
+    ...[0, 1].map(() => ({ sp: 'thylacine', x: spots.water.x, y: spots.water.y })),
+    { sp: 'meiolania', x: spots.water.x, y: spots.water.y },
+  ] : []),
 };
 
 MAPS.steppe = {
@@ -285,10 +343,19 @@ export const HABITAT = {
   coast: { auk: 3, teratorn: 2 },                                       // Eiszeit, Felsküste: 2–3 Riesenalke
   valley: { mammoth: 3, deer: 2, smilodon: 2, duck: 2 },
   taiga: { deer: 2, smilodon: 2, duck: 2 },                // Eiszeit, Nadelwald: Riesenhirsche, Säbelzahnkatzen, Labradorenten auf dem Waldweiher
+  // Australien (Vorschlag 23. Dezember 2026, plan.md 6f.4 „Wer lebt wo“): je Art 2–4 Kartentypen; Waran nur, wo Dingos sind;
+  // Krokodil am Wasserloch und im Altarm; Beutelwolf vor allem im Regenwald; Sittiche brauchen Termitenhügel (nicht im Regenwald),
+  // Kängurus Schatten und Grabzone (nicht im Regenwald). Sittich-Zahl = Größe des Schwarms. Auch hier 4–6 Tiere je Lichtung:
+  // Krokodil und Waran kommen einzeln, darum dürfen ihre Partner bis zu 3 sein
+  outback: { kangaroo: 3, quinkana: 1, thunderbird: 2, echidna: 3, megalania: 1, parakeet: 4 },
+  billabong: { quinkana: 1, thunderbird: 2, echidna: 3, meiolania: 3 },
+  savanna: { kangaroo: 3, parakeet: 4, meiolania: 3, echidna: 3 },
+  gorge: { meiolania: 3, megalania: 1, kangaroo: 3, thylacine: 1 },
+  rainforest: { thylacine: 2, meiolania: 3 },
   glacier: { rhino: 2, smilodon: 2, pika: 3, teratorn: 2 }, // Eiszeit, Gletscherrand: Wollnashörner, Säbelzahnkatzen, 1–3 Riesenpfeifhasen, 1–2 Teratorns   // Eiszeit, Schmelzwassertal: Herde, 1–2 Riesenhirsche, Säbelzahnkatzen, 1–2 Labradorenten
 };
 // Biom jedes Kartentyps (plan.md 6a): der Durchlauf bietet nur Karten des gewählten Bioms an
-export const MAP_BIOME = { cave: 'iceage', steppe: 'iceage', coast: 'iceage', valley: 'iceage', glacier: 'iceage', taiga: 'iceage', outback: 'australia' };
+export const MAP_BIOME = { cave: 'iceage', steppe: 'iceage', coast: 'iceage', valley: 'iceage', glacier: 'iceage', taiga: 'iceage', outback: 'australia', billabong: 'australia', savanna: 'australia', gorge: 'australia', rainforest: 'australia' };
 export const biomeOf = (map) => MAP_BIOME[map] || 'islands';
 
 // Tiere aus den Plätzen der Karte, je Art so viele wie in counts (Flughunde und Papageien kommen über bats/parrots)
@@ -306,25 +373,37 @@ const PLACE = {
 // mix: im Durchlauf zufällig aus dem Vorrat der Karte wählen (sonst die ersten, wie auf den Testkarten).
 // Die erste Art bekommt einen zufälligen Platz und die nächsten dazu (Dodos bleiben ein Grüppchen); jede weitere Art
 // wohnt bevorzugt in der Nähe der schon gewählten Tiere, damit sich die Arten begegnen (Wechselwirkungen).
-const NEAR = 420;
+// Plätze zufällig aus dem Vorrat (Andre, 24. Dezember 2026: keine Abstandsregeln, weder „nah beieinander“ noch „weit
+// auseinander“, einfach Zufall)
+export function randomPick(list, n) {
+  const left = list.slice(), got = [];
+  while (got.length < n && left.length) got.push(left.splice(Math.floor(Math.random() * left.length), 1)[0]);
+  return got;
+}
 export function placeAnimals(spots, counts, mix = false) {
   const out = [];
-  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   for (const [sp, n] of Object.entries(counts)) {
     if (!PLACE[sp]) continue;
-    let list = (spots[sp] || []).slice();
-    if (mix && list.length > n) {
-      if (!out.length) {
-        const start = list[Math.floor(Math.random() * list.length)];
-        list.sort((a, b) => d(a, start) - d(b, start));
-      } else {
-        const near = (p) => Math.min(...out.map((q) => d(p, q)));
-        const score = new Map(list.map((p) => [p, (near(p) < NEAR ? 0 : 1000) + Math.random() * 300 + near(p) * 0.3]));
-        const first = list.reduce((b, p) => (score.get(p) < score.get(b) ? p : b), list[0]);
-        list.sort((a, b) => d(a, first) - d(b, first));
-      }
+    const list = spots[sp] || [];
+    (mix && list.length > n ? randomPick(list, n) : list.slice(0, n)).forEach((p, i) => out.push({ sp, ...PLACE[sp](p, i) }));
+  }
+  return out;
+}
+
+// Australien: die meisten Arten suchen sich ihren Platz selbst vom Wasser aus (src/<art>.js), darum alle an spots.water;
+// Kängurus warten im Schatten (spots.shade, höchstens so viele wie Schattenplätze), das Krokodil lauert im ersten Abschnitt
+// des Wassers (spots.waters[0]: ein Arm des Billabongs, das größte Becken)
+export function ausAnimals(spots, counts) {
+  const w = spots.water, out = [];
+  if (!w) return out;
+  for (const [sp, n] of Object.entries(counts)) {
+    if (sp === 'kangaroo') {   // je eins in einen Schattenplatz; gibt es weniger Plätze als Kängurus, legt sich das nächste daneben
+      const sh = spots.shade && spots.shade.length ? spots.shade : [w];
+      for (let i = 0; i < n; i++) { const p = sh[i % sh.length], o = Math.floor(i / sh.length) * 46; out.push({ sp, x: p.x + o, y: p.y + o * 0.5, mirror: i % 2 === 1 }); }
+      continue;
     }
-    list.slice(0, n).forEach((p, i) => out.push({ sp, ...PLACE[sp](p, i) }));
+    const at = sp === 'quinkana' && spots.waters ? spots.waters[0] : w;
+    for (let i = 0; i < n; i++) out.push({ sp, x: at.x, y: at.y });
   }
   return out;
 }
@@ -332,6 +411,12 @@ export function placeAnimals(spots, counts, mix = false) {
 // Einstellungen einer Lichtung im Durchlauf: Karte wie in MAPS, aber Tiere, Flughunde, Papageien und Wetter aus der Karte der Wahl
 export function clearingConfig(card) {
   const base = MAPS[card.map];
+  if (biomeOf(card.map) === 'australia') return {
+    ...base, counts: card.counts, bats: 0, parrots: 0, weather: card.weather,
+    dingos: base.dingos || (card.counts.megalania ? 2 : 0),   // mit dem Waran immer Dingos (plan.md 6f)
+    cockatoos: base.cockatoos || 0,                          // Billabong und Regenwald: Kakadus statt Dingos
+    animals: (spots) => ausAnimals(spots, card.counts),
+  };
   return {
     ...base,
     counts: card.counts,
@@ -353,7 +438,7 @@ export function clearingConfig(card) {
 
 // ?map=… spielt eine einzelne Lichtung mit allen Arten der Karte (zum Testen, wie bisher); ohne startet ein Durchlauf
 // ?map=grassland-2 spielt eine bestimmte Insel des Typs (jeder Typ hat mehrere: grassland, grassland-2, …)
-const q = new URLSearchParams(location.search).get('map') || '';
+const q = new URLSearchParams(location.search).get('map') || (new URLSearchParams(location.search).has('lab') ? 'grassland' : '');   // ?lab: Labor auf dem Hochgras (src/lab.js)
 const qType = q.replace(/-\d+$/, '');
 export const TEST_MAP = MAPS[qType] ? qType : null;
 export const TEST_ISLE = TEST_MAP ? q : null;
@@ -361,7 +446,8 @@ export const TEST_ISLE = TEST_MAP ? q : null;
 // Insel für eine Lichtung: eine des Kartentyps, die genug Plätze für die Tiere der Karte hat; Inseln, die im Durchlauf
 // schon dran waren, kommen erst wieder, wenn keine andere passt
 export function pickIsle(maps, card, used = []) {
-  const fits = (id) => Object.entries(card.counts).every(([sp, n]) => !PLACE[sp] || ((maps[id].spots || {})[sp] || []).length >= n);
+  const fits = (id) => Object.entries(card.counts).every(([sp, n]) => (sp === 'kangaroo' ? ((maps[id].spots || {}).shade || []).length >= n   // Kängurus: lieber je eins ein Schattenplatz (sonst liegen zwei nebeneinander)
+    : !PLACE[sp] || ((maps[id].spots || {})[sp] || []).length >= n));
   const all = Object.keys(maps).filter((id) => (maps[id].type || id) === card.map);
   const ok = all.filter(fits), fresh = ok.filter((id) => !used.includes(id));
   const list = fresh.length ? fresh : ok.length ? ok : all;

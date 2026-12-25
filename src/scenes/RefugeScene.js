@@ -9,13 +9,15 @@ import { nextPet } from '../ui/logoPet.js';
 import Phaser from 'phaser';
 import { viewZoom } from '../view.js';
 import { radio, clearRadio, radioLook } from '../ui/radio.js';
-import { lookOf as lookOfR } from '../looks.js';
+import { lookOf as lookOfR, R_LOOKS } from '../looks.js';
 import { setAction, removeAction } from '../ui/actionHint.js';
+import { Skills } from '../ui/skills.js';
 import { t } from '../text.js';
-import { nurseryLevel, arrivals, byId, coll, ensureVariants, FIELD, study, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, randomName, NAME_MAX, takeLevelUps, rById, isEndling, readyEggs, firstHatch, hatchEgg, gainWissen, pendingNews, markNews, friendLevel, friendHearts, friendProgress, FRIEND_GREET, FRIEND_FOLLOW, FRIEND_ARK } from '../collection.js';
+import { nurseryLevel, arrivals, byId, coll, ensureVariants, FIELD, study, beginStay, markFed, shownOf, penLevel, NEEDS, needOpen, fulfillNeed, shouldAskName, markAsked, nameAnimal, randomName, NAME_MAX, takeCareer, careerPending, stageOf, isRetired, rById, isEndling, readyEggs, firstHatch, hatchEgg, gainWissen, pendingNews, markNews, friendLevel, friendHearts, friendProgress, FRIEND_GREET, FRIEND_FOLLOW, FRIEND_ARK } from '../collection.js';
 import { openNews } from '../ui/news.js';
 import { ICONS } from '../ui/icons.js';
 import { openRefuge, openArrivals, openSpecies } from '../ui/refugePanel.js';
+import { openCareer } from '../ui/careerPanel.js';
 import { openBiomes } from '../ui/biomePanel.js';
 import { tellOnce } from '../told.js';
 import { WissenHud } from '../ui/wissen.js';
@@ -32,6 +34,8 @@ import { exp } from '../expedition.js';
 import { nurseryOpen, unlockNursery, nurseryReturn, NURSERY_PRICE, isEgg } from '../nursery.js';
 import { confirmBox } from '../ui/confirm.js';
 
+// Rennen (Shift oder Knopf, plan.md 5.4): in der Zuflucht ohne Dauer und Ladezeit, es hält, bis Ivy stehen bleibt
+const RUN_K = 1.75, RUN_CADENCE = 2.5;
 const FPS = 25, SPEED = 72, CADENCE = 1.9, CS = 0.8, WORKER_SPEED = 42, NAME_Y = 94;   // NAME_Y: Name über dem Kopf
 const CALL_R = 230, CALL_N = 5;   // Füttern: wer so nah ist, kommt zu Hilde (Weltpunkte, y doppelt), höchstens so viele
 const PERCH_PRE = { teratorn: ['fly', 'sleep'] };   // Sitzplätze: Flug und Schlafen gleich laden (klein)
@@ -114,7 +118,9 @@ function researchersIn(art, secId) {
     return pool[i % pool.length].id === secId;
   });
 }
-const lookOf = (art, r) => lookOfR(r);   // src/looks.js: dasselbe Aussehen wie das Porträt auf den Tafeln
+const lookOf = (art, r) => (isRetired(r) ? `${lookOfR(r)}R` : lookOfR(r));   // src/looks.js: dasselbe Aussehen wie das Porträt; Ruhestand: Mantel und Hut
+// Kittelfarbe je Stufe der Laufbahn (plan.md 3b.12b, Entwurf A4): eigene Ebene wcoat-<Bewegung>, eingefärbt
+const COAT_TINT = [0, 0xE6E8E6, 0xAFC0CC, 0x3B4F63];
 // Schlüpf-Event (plan.md 7.0): beim allerersten Ei holt ein Forscher Ivy vom Landeplatz zum Nest. lead: er ist unterwegs
 // und wartet in jedem Abschnitt (Felsvorsprung, Tal) auf sie, bis sie am Nest ist
 const HATCH = { lead: false };
@@ -172,9 +178,10 @@ export class RefugeScene extends Phaser.Scene {
     ensureVariants(art.variants);
     preloadSounds(this);
     const sec = this.secs()[this.secId];
-    const sheets = new Set(['idle', 'idleBack', 'walk', 'walkBack', 'reach', 'record'].map((k) => `${this.gk}-${k}`));
+    const sheets = new Set(['idle', 'idleBack', 'walk', 'walkBack', 'run', 'runBack', 'reach', 'record'].map((k) => `${this.gk}-${k}`));
     const looks = this.looksHere(art, sec);
     for (const lk of looks) for (const k of Object.keys(art.sheets)) if (k.startsWith(`w${lk}-`)) sheets.add(k);
+    if (looks.some((lk) => R_LOOKS.includes(lk))) for (const k of Object.keys(art.sheets)) if (k.startsWith('wcoat-')) sheets.add(k);   // Kittel der Stufen
     if (this.eggsHere().length) { sheets.add('elephantbird-eggRoll'); for (const k of ['idle', 'idleBack', 'walk', 'walkBack', 'eat', 'joy']) sheets.add(`ebchick-${k}`); }
     // große Eiszeit-Tiere: nur Stehen, Laufen und ihre Gehege-Bewegung gleich; Freude, Spiel und Rufe erst, wenn ein Tier sie
     // braucht (wantSheet). Alle Varianten mit allen Bögen waren über 600 MB, das Schneegehege ruckelte am Tablet
@@ -323,7 +330,9 @@ export class RefugeScene extends Phaser.Scene {
     cam.fadeIn(250, 0, 0, 0);
 
     // Steuerung wie auf den Lichtungen
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE');
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,SHIFT');
+    this.running = false;
+    this.skills = new Skills(['run'], () => { if (!this.panelOpen) this.running = !this.running; });
     this.target = null; this.route = [];
     this.actionQueued = false;
     this.input.on('pointerdown', (q) => this.pointTo(q));
@@ -344,6 +353,7 @@ export class RefugeScene extends Phaser.Scene {
       if (this.arkHum) this.arkHum.stop();
       this.scale.off('resize', fit);
       removeAction();
+      this.skills.destroy();
       this.hud.destroy();
       // Bilder dieses Abschnitts wieder freigeben (Tablet-Speicher); Figuren-Bögen bleiben
       for (const L of sec.layers) for (const c of L.chunks) if (this.textures.exists(c.key)) this.textures.remove(c.key);
@@ -393,7 +403,7 @@ export class RefugeScene extends Phaser.Scene {
     if (this.hatchCall && !this.arriveScene() && !coll.arrivals.length) this.time.delayedCall(900, () => this.callGuide());
     if (this.arriveScene()) this.setupArrival();
     else if (coll.arrivals.length) this.time.delayedCall(300, () => this.openArrivals());
-    else if (coll.levelUps.length) this.time.delayedCall(400, () => this.tellLevelUps());
+    else if (careerPending()) this.time.delayedCall(400, () => this.tellLevelUps());
     else if (tellOnce('refugeHello')) this.time.delayedCall(400, () => radio(t('refugeHello')));
   }
 
@@ -1229,6 +1239,16 @@ export class RefugeScene extends Phaser.Scene {
     img.flipOff = mirror ? (2 * m.FX - m.CW) * img.scaleX * this.RES * k : 0;
   }
 
+  // Kittel in der Farbe der Stufe (Laufbahn, plan.md 3b.12b): eigene Ebene über der Figur, gleiche Bewegung
+  coatLayer(w, wy) {
+    const st = w.researcher && R_LOOKS.includes(w.look) ? stageOf(w.researcher) : 0, key = `wcoat-${w.anim}`;
+    if (!(st >= 1 && st <= 3) || !this.S[key] || !this.textures.exists(key)) { if (w.coat) w.coat.setVisible(false); return; }
+    if (!w.coat || !w.coat.scene) w.coat = this.add.image(0, 0, key, 0).setScale(w.img.scaleX, w.img.scaleY);
+    this.show(w.coat, key, w.frame, w.mirror);
+    w.coat.setTint(COAT_TINT[st]).setPosition(w.x + (w.coat.flipOff || 0), w.y + wy).setDepth(w.img.depth + 0.0005)
+      .setVisible(w.img.visible).setAlpha(w.img.alpha);
+  }
+
   // ---------- Ablauf ----------
   update(time, deltaMs) {
     const dt = Math.min(0.05, deltaMs / 1000);
@@ -1238,15 +1258,20 @@ export class RefugeScene extends Phaser.Scene {
     let moved = 0;
     this.stuckGuard(dt);
     if (!this.panelOpen && !this.leaving) {
+      if (Phaser.Input.Keyboard.JustDown(this.keys.SHIFT)) this.running = !this.running;
       const dir = this.inputDir();
+      if (!this.running) this.ranOff = false;
+      else if (dir) this.ranOff = true;
+      else if (this.ranOff) this.running = false;   // nach dem Losrennen beendet Stehenbleiben das Rennen
+      const runK = this.running ? RUN_K : 1;
       if (dir) {
-        moved = this.move(g, dir.x * SPEED * dt, dir.y * SPEED * dt);
+        moved = this.move(g, dir.x * SPEED * runK * dt, dir.y * SPEED * runK * dt);
         if (moved < 0.2 && this.target) { this.target = null; this.route = []; }
         if (moved > 0.05) {
           g.back = dir.y < -0.05 ? true : dir.y > 0.05 ? false : g.back;
           if (Math.abs(dir.x) > 0.05) g.mirror = g.back ? dir.x > 0 : dir.x < 0;
-          g.anim = g.back ? 'walkBack' : 'walk';
-          g.walkAcc += moved / (SPEED / (CADENCE * 12));
+          g.anim = g.back ? (this.running ? 'runBack' : 'walkBack') : (this.running ? 'run' : 'walk');
+          g.walkAcc += moved / (this.running ? SPEED * RUN_K / (RUN_CADENCE * 12) : SPEED / (CADENCE * 12));
           g.frame = g.walkAcc;
           const sn = Math.floor(g.walkAcc / 6);   // zwei Schritte je Zyklus
           if (sn !== g.stepN) { g.stepN = sn; step(this.groundAt(g)); }
@@ -1254,7 +1279,9 @@ export class RefugeScene extends Phaser.Scene {
       }
       this.checkDoors();
       this.updateAction();
-    }
+    } else this.running = false;
+    this.skills.set('run', { icon: 'run', state: this.running ? 'on' : 'ready', p: 1 });
+    this.skills.show(!this.panelOpen && !this.leaving);
     this.updateNeeds(dt);
     this.updateGates(dt);
     if (this.aquarium) this.aquarium.update(dt);
@@ -1293,6 +1320,7 @@ export class RefugeScene extends Phaser.Scene {
       const wp = this.penOf(w);   // wer im Gehege ist (Pflegerin, Forscher), steht hinter dem Glas
       const wy = (w.jy || 0) - this.heightAt(w.x, w.y);
       w.img.setPosition(w.x + (w.img.flipOff || 0), w.y + wy).setDepth(wp && !wp.room ? (wp.layer === 2 ? D.pen2 : D.pen0) + w.y : this.roomDepth(w));
+      this.coatLayer(w, wy);
       if (w.nameTag) w.nameTag.setPosition(w.x, w.y - NAME_Y + wy);
       if (w.bub && w.bub.side === 'left') w.bub.setPosition(w.x - 22, w.y - 50 + wy);
       else if (w.bub) w.bub.setPosition(w.x, w.y - (w.nameTag ? NAME_Y + 10 : 84) + wy + (w.bub.bob ? Math.sin(time / 180) * 2 : 0));
@@ -2430,8 +2458,7 @@ export class RefugeScene extends Phaser.Scene {
       const tell = () => {
         if (arrivals().some((a) => a.sp === 'bearcub') && tellOnce('bearArrived')) radio(t('bearArrived'));   // Junges der Höhlenbärin: der 3. Platz
         else if (endling && tellOnce('endlingArrived')) radio(t('endlingArrived'));   // erster Endling: +1 Forscherplatz
-        this.tellLevelUps();
-        if (this.hatchCall) this.time.delayedCall(1800, () => this.callGuide());
+        this.tellLevelUps(() => { if (this.hatchCall) this.time.delayedCall(1800, () => this.callGuide()); });
       };
       // durch die Abgaben kam ein neuer Brief: gleich danach die Pinnwand, damit man ihn nicht vergisst (Andre);
       // Prof. Noahs Ansagen erst, wenn sie zu ist
@@ -2444,12 +2471,13 @@ export class RefugeScene extends Phaser.Scene {
       if (this.arr) this.arrivalGo(go); else go();
     });
   }
-  // Forscher aufgestiegen (Erfahrung, plan.md 3b.12): Prof. Noah sagt es an
-  tellLevelUps() {
-    for (const u of takeLevelUps()) {
-      const r = rById(u.rid);
-      if (r) radio([t('researcherLevelUp', `Dr. ${r.name.split(' ').slice(-1)[0]}`, u.points)]);
-    }
+  // Laufbahn (plan.md 3b.12b): nach der Expedition die Tafel mit den Erfahrungsbalken der Crew, Aufstiegen, Eigenschaft
+  // (Wahl), letzter Fahrt und Ruhestand. after: wenn sie zu ist (oder gar nicht aufging)
+  tellLevelUps(after = null) {
+    if (!careerPending() || this.panelOpen) { if (after) after(); return; }
+    this.panelOpen = true; this.target = null;
+    setAction(null);
+    openCareer(takeCareer(), () => { this.panelOpen = false; if (after) after(); });
   }
   // mode: 'plan' (Holo-Globus, ohne Aufbruch), 'go' (Abflug draußen, mit Aufbruch), 'board' (Pinnwand)
   // after: nach dem Schließen (ohne Aufbruch); notice: kurze Meldung beim Öffnen

@@ -9,6 +9,8 @@
 import { sfx } from './sound.js';
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
+import { NEU } from './lab.js';
+import { bonus } from './supply.js';
 
 export const ENDLING_TEST = new URLSearchParams(location.search).has('endling');
 
@@ -63,7 +65,21 @@ const TRUST_EVERY = [2.5, 4];        // danach ruft er immer wieder
 const EVENING = 0.17, EVENING_FADE = 0.002;
 // Fang: er stupst Ivy das Ei zu; nach dem Funk ein Schnitt, Ivy und das Ei stehen schon auf der Plattform (ClearingScene.endlingCut)
 const EGG_ON_LIFT = { x: 18, y: -5 };   // Platz des Eis auf der Plattform (von der Mitte aus)
+// Neues Fangsystem (?neu, plan.md 4.8 Umbau 25. Dezember 2026): Verdachtsring, Sehkegel, Hörkreis wie die Lab-Tiere,
+// Regler und Boni der Lichtung (src/lab.js), 3 Federn Geduld. Ist sein Ring voll, erschrickt er (eine Feder weg);
+// sind alle weg, verschwindet er im Grasmeer und es geht ohne Ei heim.
+const N_SEE = 340, N_CONE = 0.85, N_GRASS = 0.5;   // Sicht (Bogenmaß halber Kegel); steht Ivy im hohen Gras, nur halb so weit
+const N_HEAR = 260, N_RUN = 1.6;                  // Gehen hört er so weit, Rennen weiter, Schleichen gar nicht (tagsüber)
+const N_EGG_HEAR = 240;                           // das rollende Ei hört er auch, wenn Ivy schleicht
+const N_NIGHT_SNEAK = 70, N_NIGHT_HEAR = 320;     // nachts: Schleichen bis 70, Gehen bis 320
+const N_CLOSE = 110;                              // so nah merkt er es immer (außer beim Fressen und Schreien)
+const N_FILL = { see: 0.6, hear: 0.45, close: 0.9 }, N_DRAIN = 0.2;   // je Sekunde (mal Ring-Tempo bzw. geteilt durch Nervosität)
+const N_GRACE = 4;                                // nach dem Erschrecken so lange keine neue Feder
+const FEATHERS = 3;
+const N_TURN = 0.45;                              // an einer Station dreht er sich mit dieser Chance (mal Nervosität) um
+const N_SMELL = 380, N_EAT = 7;                   // Früchte riecht er so weit, frisst so lange (mal Vielfraß)
 const rnd = (a, b) => a + Math.random() * (b - a);
+const isoD = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 2);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export class ElephantBird {
@@ -100,6 +116,9 @@ export class ElephantBird {
     this.lightA = 0;
     this.nightA = 0; this.night = null; this.duskT = 0; this.backT = 0; this.toldHeard = false; this.toldStill = false;
     this.gx = 0; this.gy = 0; this.alertT = 0; this.offering = false;
+    this.neu = NEU && !!spots;
+    this.sus = 0; this.feathers = FEATHERS; this.susGrace = 0; this.seesT = 0; this.heardT = 0; this.gone = false; this.fruit = null;
+    if (this.neu) { this.coneG = scene.add.graphics().setDepth(-9.5e4); this.featherHud(); }
     if (spots) {
       this.hold = true; this.arriveT = 0; this.passT = null; this.said = false;
       this.queue.push({ kind: 'walk', path: spots.arrive.slice(1), v: ARRIVE_SPEED, arrive: true });
@@ -179,6 +198,7 @@ export class ElephantBird {
   // Nach dem ersten Teil: Platzhalter bis Phase 2, er geht nervös zur Anhöhe mit dem Nest.
   nextRoam() {
     const sp = this.spots;
+    if (this.phase === 'gone') { this.queue.push({ kind: 'idle', T: 5 }); return; }
     if (this.phase === 'egg') {
       // wartet nervös unten am Hang und schaut zum Ei
       const to = sp.watch;
@@ -228,7 +248,9 @@ export class ElephantBird {
       return;
     }
     this.station++;
-    this.queue.push({ kind: water ? 'drink' : 'eat' }, { kind: 'idle', T: rnd(1.5, 3) }, { kind: water ? 'drink' : 'eat' }, { kind: 'idle', T: rnd(1, 2.5) });
+    // neues System: zwischen Fressen und Trinken schaut er sich um, manchmal dreht er sich dafür um (Nervosität)
+    const turn = () => (this.neu && Math.random() < N_TURN * this.nerv() ? [{ kind: 'turn' }] : []);
+    this.queue.push({ kind: water ? 'drink' : 'eat' }, ...turn(), { kind: 'idle', T: rnd(1.5, 3) }, { kind: water ? 'drink' : 'eat' }, ...turn(), { kind: 'idle', T: rnd(1, 2.5) });
   }
 
   // Phase 1 läuft (nach der Ankunft, solange der erste Teil fehlt)
@@ -237,7 +259,8 @@ export class ElephantBird {
   canRecord() {
     if (!this.calling) return false;
     const d = dist(this.s.girl, this);
-    return (this.following() && d < REC_R) || ((this.phase === 'brood' || this.phase === 'trust') && d < REC_R * 1.4);
+    const R = REC_R * this.recK();
+    return (this.following() && d < R) || ((this.phase === 'brood' || this.phase === 'trust') && d < R * 1.4);
   }
   // Ivy nimmt auf (jedes Bild, solange das Ritual läuft): 'done', wenn der Teil fertig ist, 'end', wenn er aufhört zu schreien
   recordStep(dt) {
@@ -265,6 +288,7 @@ export class ElephantBird {
         { kind: 'face', dir: -1 }, { kind: 'giveEgg' }];
       this.phase = 'done';
       radio(t('endlingPart3'));
+      if (this.neu) this.rollEgg();
     }
     return 'done';
   }
@@ -274,6 +298,7 @@ export class ElephantBird {
   updateFollow(dt) {
     const g = this.s.girl, d = dist(g, this);
     if (this.calling) return;
+    if (!this.neu) {
     if (this.graceT > 0) this.graceT -= dt;
     if (!this.angry && d < ANGRY_R && this.graceT <= 0) {
       this.angry = true; this.calmT = 0; this.growlT = 0.3;
@@ -287,6 +312,8 @@ export class ElephantBird {
       if (this.calmT > CALM_T) { this.angry = false; this.task = null; this.callIn = Math.max(this.callIn, 2.5); }
       return;
     }
+    }
+    if (this.task && this.task.kind === 'glare') return;   // neues System: nach dem Erschrecken erst ausschauen lassen
     if ((this.callIn -= dt) <= 0) {
       // jetzt schreit er, wo er gerade ist (bleibt dafür stehen, läuft danach weiter)
       this.calling = true; this.callIn = rnd(...CALL_EVERY);
@@ -344,7 +371,19 @@ export class ElephantBird {
     }
     const T = this.task, busy = (T && (T.kind === 'smell' || T.sniffWalk)) || this.queue.some((q) => q.kind === 'smell');
     // ohne Leise-Sohlen: er hört sie, hebt den Kopf, dröhnt und weicht ein Stück aus (bleibt aber sichtbar)
-    if (moved && !s.isQuiet() && d < HEAR_R && !(T && T.kind === 'walk' && T.away)) {
+    if (!this.neu && moved && !s.isQuiet() && d < HEAR_R && !(T && T.kind === 'walk' && T.away)) {
+      this.dodge();
+      if (!this.toldHeard) { this.toldHeard = true; radio(t('endlingHeard')); }
+      return;
+    }
+    if (busy) return;
+    // leise nah heran: jetzt die Hand hinhalten (Aktionskarte)
+    if (this.canOffer() && !this.toldStill) { this.toldStill = true; radio(t('endlingStill')); }
+  }
+  // nachts gehört: er hebt den Kopf, dröhnt und weicht ein Stück aus (bleibt aber sichtbar)
+  dodge() {
+    const s = this.s, g = s.girl, d = dist(g, this);
+    {
       const ux = (this.x - g.x) / (d || 1), uy = (this.y - g.y) / (d || 1);
       let to = null;
       for (const r of [BACK_OFF, BACK_OFF * 0.6]) for (const a of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) {
@@ -355,12 +394,148 @@ export class ElephantBird {
       this.queue = [...(to ? [{ kind: 'walk', path: [to], away: true }] : []), { kind: 'face', dir: g.x > this.x ? 1 : -1 }, { kind: 'idle', T: RETURN_T }];
       this.task = { kind: 'rumble', t: 0 };
       this.alertT = ALERT_T;
-      if (!this.toldHeard) { this.toldHeard = true; radio(t('endlingHeard')); }
-      return;
     }
-    if (busy) return;
-    // leise nah heran: jetzt die Hand hinhalten (Aktionskarte)
-    if (this.canOffer() && !this.toldStill) { this.toldStill = true; radio(t('endlingStill')); }
+  }
+
+  // ---------- neues Fangsystem (Sinne, Federn, Futter) ----------
+  nerv() { return this.s.lab ? this.s.lab.nerv : 1; }
+  recK() { return this.neu && this.s.lab ? this.s.lab.rec * (bonus('scan') ?? 1) : 1; }
+  // Blickrichtung (wie die Lab-Tiere): beim Laufen in Laufrichtung
+  facing() {
+    const fx = this.back ? (this.mirror ? -1 : 1) : (this.mirror ? 1 : -1), fy = this.back ? -1 : 1;
+    return { x: fx / Math.SQRT2, y: fy / Math.SQRT2 };
+  }
+  inCone(p) {
+    const f = this.facing(), vx = p.x - this.x, vy = (p.y - this.y) * 2, l = Math.hypot(vx, vy);
+    return l < 1 || (f.x * vx + f.y * vy) / l >= Math.cos(N_CONE);
+  }
+  // schaut er gerade? (fressen, trinken, schreien, brüten: nein)
+  looking() {
+    const T = this.task;
+    if (!T || this.calling || this.phase === 'night') return false;
+    return T.kind === 'idle' || T.kind === 'walk' || T.kind === 'nervous' || T.kind === 'rumble' || T.kind === 'glare' || T.kind === 'face' || T.kind === 'turn';
+  }
+  sensing() { return this.neu && !this.hold && !this.gone && (this.phase === 'follow' || this.phase === 'egg' || this.phase === 'night'); }
+  seeR() {
+    const s = this.s, L = s.lab, g = s.girl;
+    let R = N_SEE * (L ? L.seeW() : 1) * (s.isQuiet() ? (L ? L.sneakSee : 0.6) : 1);
+    if (s.tallAt(g.x, g.y)) R *= N_GRASS;
+    return R;
+  }
+  hearR(moving) {
+    const s = this.s, L = s.lab, w = L ? L.wx() : {}, pushing = s.time_ - this.pushT < 0.3;
+    let H = this.phase === 'night' ? (s.isQuiet() ? N_NIGHT_SNEAK : N_NIGHT_HEAR) : s.isQuiet() ? 0 : N_HEAR * (s.isRunning() ? N_RUN : 1);
+    if (!moving) H = 0;
+    if (pushing) H = Math.max(H, N_EGG_HEAR);
+    H *= w.rain ? 0.5 : w.fog ? 1.4 : 1;
+    if (this.task && this.task.kind === 'feast') H *= 0.4;
+    return H;
+  }
+  updateSenses(dt) {
+    const s = this.s, g = s.girl, L = s.lab;
+    this.seesT = Math.max(0, this.seesT - dt); this.heardT = Math.max(0, this.heardT - dt);
+    const drain = () => { this.sus = Math.max(0, this.sus - N_DRAIN / this.nerv() * dt); };
+    if (!this.sensing() || !L) { drain(); return; }
+    if (this.susGrace > 0) { this.susGrace -= dt; drain(); return; }
+    const d = isoD(g, this), moving = g.still < 0.15, eating = this.task && this.task.kind === 'feast';
+    let add = 0;
+    if (this.looking() && d < this.seeR() && this.inCone(g)) { add += N_FILL.see * (moving ? 1 : 0.5); this.seesT = 0.3; }
+    if (d < this.hearR(moving)) { add += N_FILL.hear; this.heardT = 0.3; }
+    if (d < N_CLOSE && !eating && !this.calling && this.phase !== 'night') add += N_FILL.close;
+    if (add > 0) this.sus = Math.min(1, this.sus + add * L.fill * dt);
+    else drain();
+    if (this.sus >= 1) this.startle();
+  }
+  // Ring voll: er erschrickt, eine Feder Geduld ist weg
+  startle() {
+    const s = this.s;
+    this.sus = 0.35; this.susGrace = N_GRACE; this.feathers--; this.alertT = ALERT_T;
+    this.growl();
+    this.calling = false; this.recording = false; this.offering = false;
+    this.dropFruit();
+    this.featherHud();
+    if (this.feathers <= 0) { this.leave(); return; }
+    radio(t(this.feathers === FEATHERS - 1 ? 'endlingFeather1' : 'endlingFeather2'));
+    if (this.phase === 'night') { this.dodge(); return; }
+    // tagsüber: er starrt sie an, dann zieht er weiter (in Phase 1 zur nächsten Station)
+    this.queue = []; this.task = { kind: 'glare', t: 0, T: 2.2 };
+    this.back = false; this.mirror = s.girl.x > this.x;
+  }
+  // alle Federn weg: er verschwindet im Grasmeer, es geht ohne Ei heim
+  leave() {
+    const s = this.s, g = s.girl, sp = this.spots;
+    this.gone = true; this.phase = 'gone'; this.queue = [];
+    const far = [...sp.stations, sp.arrive[sp.arrive.length - 1]].sort((a, b) => dist(b, g) - dist(a, g))[0];
+    this.task = { kind: 'walk', path: [far], v: SPEED * 2.2, t: 0 };
+    radio(t('endlingGone'), () => s.endlingFail());
+  }
+  dropFruit() {
+    if (this.fruit) { this.fruit.eater = null; this.fruit = null; }
+    if (this.task && this.task.kind === 'feast') this.task = null;
+    this.queue = this.queue.filter((q) => q.kind !== 'feast' && !q.toFruit);
+    if (this.task && this.task.toFruit) this.task = null;
+  }
+  // Futter (Phase 1 und 2): er riecht eine Frucht, geht hin und frisst; dabei sieht er nichts und hört schlecht
+  seekFruit() {
+    const s = this.s, L = s.lab;
+    if (this.fruit && !(this.task && (this.task.kind === 'feast' || this.task.toFruit)) && !this.queue.some((q) => q.kind === 'feast')) { this.fruit.eater = null; this.fruit = null; }
+    if (!this.neu || !L || this.fruit || this.calling || this.gone || this.hold) return;
+    if (this.phase !== 'follow' && this.phase !== 'egg') return;
+    if (this.task && (this.task.kind === 'glare' || this.task.kind === 'scream' || this.task.kind === 'nudge')) return;
+    const R = N_SMELL * (L.wx().rain ? 0.6 : 1);
+    const f = (s.fruits || []).filter((q) => !q.fish && !q.eater && dist(q, this) < R).sort((a, b) => dist(a, this) - dist(b, this))[0];
+    if (!f) return;
+    f.eater = this; this.fruit = f;
+    const side = this.x < f.x ? -1 : 1, H = (s.art.figs.elephantbird.HEAD || [-36, -164])[0];
+    let spot = { x: f.x - side * H * this.CS, y: f.y - 1 };
+    if (!s.walkable(spot.x, spot.y, 10)) spot = { x: f.x, y: f.y };
+    this.queue = [{ kind: 'walk', path: [spot], toFruit: true }, { kind: 'face', dir: -side }, { kind: 'feast' }];
+    this.task = null;
+    if (!this.toldFruit) { this.toldFruit = true; radio(t('endlingFruit')); }
+  }
+  // Seltenheit des Eis (plan.md 4.8): je tiefer die Lichtung, desto eher selten (blau) oder episch (lila).
+  // Küken gewählt (Andre, 25. Dezember 2026, stil-tests/ebchick-selten.cjs): selten S1 Dunkelflaum mit Tupfen / S2 Hellflaum
+  // mit Sprenkeln, episch E2 Schwarzes Küken / E3 Goldflaum mit Sattel. Test: ?eggtier=rare|epic
+  rollEgg() {
+    const q = new URLSearchParams(location.search).get('eggtier');
+    const st = (this.s.lab && this.s.lab.k.step) || 0, pE = Math.min(0.2, 0.03 * st), pR = Math.min(0.45, 0.08 * st), r = Math.random();
+    this.eggTier = q === 'rare' || q === 'epic' ? q : r < pE ? 'epic' : r < pE + pR ? 'rare' : null;
+    this.eggLook = this.eggTier === 'epic' ? (Math.random() < 0.5 ? 'black' : 'gold') : this.eggTier === 'rare' ? (Math.random() < 0.5 ? 'dark' : 'light') : null;
+  }
+  // Federn oben in der Mitte (DOM, wie die Spur im Tank)
+  featherHud() {
+    const ui = document.getElementById('ui');
+    if (!ui) return;
+    if (!this.hud) {
+      this.hud = document.createElement('div');
+      this.hud.className = 'eb-feathers';
+      this.hud.style.cssText = 'position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:5px 10px;background:rgba(251,243,228,.92);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;z-index:5';
+      ui.append(this.hud);
+      this.s.events.once('shutdown', () => { this.hud.remove(); });
+    }
+    this.hud.innerHTML = Array.from({ length: FEATHERS }, (_, i) => `<img src="art/icon-clue-feather.svg" alt="" style="width:28px;height:28px;${i < this.feathers ? '' : 'opacity:.22;filter:grayscale(1)'}">`).join('');
+  }
+  // Sichtkegel und Hörkreis am Boden (wie die Lab-Tiere; K schaltet aus)
+  drawCone() {
+    const G = this.coneG, s = this.s, g = s.girl, L = s.lab;
+    G.clear();
+    if (!this.sensing() || (L && L.cone === false) || isoD(g, this) > 900) return;
+    const cy = this.y - s.elev(this.x, this.y), moving = g.still < 0.15;
+    const H = this.hearR(true);
+    if (H > 1) {
+      const on = this.heardT > 0, n = 48;
+      G.lineStyle(on ? 2 : 1.2, on ? 0x8FC7E8 : 0xDDEBF2, on ? 0.75 : 0.4);
+      for (let i = 0; i < n; i += 2) {
+        const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2;
+        G.lineBetween(this.x + Math.cos(a0) * H, cy + Math.sin(a0) * H / 2, this.x + Math.cos(a1) * H, cy + Math.sin(a1) * H / 2);
+      }
+    }
+    if (!this.looking()) return;
+    const f = this.facing(), th = Math.atan2(f.y, f.x), R = this.seeR(), hot = this.seesT > 0, N = 24;
+    const pts = [{ x: this.x, y: cy }];
+    for (let i = 0; i <= N; i++) { const a = th - N_CONE + 2 * N_CONE * i / N; pts.push({ x: this.x + Math.cos(a) * R, y: cy + Math.sin(a) * R / 2 }); }
+    G.fillStyle(hot ? 0xE0902E : 0xFFF7EA, hot ? 0.24 : 0.16).fillPoints(pts, true);
+    void moving;
   }
   // Aktionskarte „Hand hinhalten“: nachts nah bei ihm, er weicht gerade nicht aus
   canOffer() {
@@ -422,6 +597,7 @@ export class ElephantBird {
     if (this.hold) this.arrival(dt);
     if (this.following()) this.updateFollow(dt);
     if (this.spots && !this.hold) { this.updateEgg(dt); this.updateBrood(dt); this.updateNight(dt); }
+    if (this.neu) { this.seekFruit(); this.updateSenses(dt); }
     if (this.doneT !== null) this.doneT += dt;
     if (this.alertT > 0) this.alertT = Math.max(0, this.alertT - dt);
     // Schnuppern: Ivy steht still dicht bei ihm (nicht auf seiner Karte: dort kommt das mit Phase 3)
@@ -460,7 +636,18 @@ export class ElephantBird {
         if (this.spots) this.trample(dx / l, dy / l);
         break;
       }
-      case 'glare': this.set('glare', T.t * F); break;           // bis Ivy zurückgeht (updateFollow)
+      case 'glare': this.set('glare', T.t * F); if (T.T && T.t > T.T) done(); break;   // bis Ivy zurückgeht (updateFollow); neues System: kurz
+      case 'turn': this.back = false; this.mirror = !this.mirror; this.set('idle', 0); done(); break;   // dreht sich um (schaut in die andere Richtung)
+      case 'feast': {                                            // frisst eine Frucht von Ivy (neues System)
+        const N = s.S['elephantbird-eat'].N, dur = N_EAT * (s.lab ? s.lab.eatK : 1);
+        T.dur = dur; this.back = false;
+        this.set('eat', (T.t * F) % N);
+        if (!this.fruit || T.t > dur) {
+          if (this.fruit) { if (s.fruits.includes(this.fruit)) s.removeFruit(this.fruit); this.fruit = null; }
+          this.grumble(0.25); done();
+        }
+        break;
+      }
       case 'scream': {                                           // ein Schrei = das Aufnahme-Fenster
         if (this.recording) this.mirror = g.x > this.x;          // beim Aufnehmen dreht er sich zu ihr
         const n = Math.floor(T.t / CALL_LEN);
@@ -500,7 +687,8 @@ export class ElephantBird {
         }
         if (T.t * F > 44) {
           done(); this.phase = 'given'; this.given = true;
-          radio(t('endlingGive'), () => this.s.endlingCut());
+          if (this.eggTier) { radio(t('endlingGive')); radio(t(this.eggTier === 'epic' ? 'endlingEggEpic' : 'endlingEggRare'), () => this.s.endlingCut()); }
+          else radio(t('endlingGive'), () => this.s.endlingCut());
         }
         break;
       }
@@ -609,6 +797,7 @@ export class ElephantBird {
       s.fx('fx-alert', 0, e.x, e.y - 22 * CS - 3 * (1 - pop), false, pop * Math.min(1, this.alertT / 0.25), 9.15e4);
     }
     const h = this.head(), dir = this.mirror ? 1 : -1;
+    if (this.neu) this.drawSus(G);
     if (this.anim === 'call') {
       const k = this.frame / 36;                       // Bögen breiten sich vom Schnabel aus
       for (let i = 0; i < 3; i++) {
@@ -642,6 +831,26 @@ export class ElephantBird {
         if (f > 0) { G.lineStyle(W, BLUE, al); G.beginPath(); G.arc(c.x, c.y, R, a0, a0 + (a1 - a0) * f); G.strokePath(); }
       }
     }
+  }
+
+  // Verdacht über dem Rücken (wie das Auge der Lab-Tiere: Bogen füllt sich, orange ab der Hälfte, rot kurz vor voll);
+  // Tierradar: Balken, wie lange er noch frisst
+  drawSus(G) {
+    const s = this.s, CS = this.CS, dir = this.mirror ? 1 : -1;
+    const c = { x: this.x + dir * 6 * CS, y: this.groundY() - 142 * CS - (this.calling || this.recording ? 44 * CS : 0) };
+    const T = this.task;
+    if (bonus('radar') && T && T.kind === 'feast' && T.dur) {
+      const left = Math.max(0, 1 - T.t / T.dur), w = 30 * CS, h = 4.5 * CS;
+      G.fillStyle(0x2C3A44, 0.55).fillRoundedRect(c.x - w / 2 - CS, c.y + 16 * CS - CS, w + 2 * CS, h + 2 * CS, 2.5 * CS);
+      G.fillStyle(left < 0.25 ? 0xE0902E : 0x4FAE5E, 0.95).fillRoundedRect(c.x - w / 2, c.y + 16 * CS, Math.max(h, w * left), h, 2 * CS);
+    }
+    const loud = this.seesT > 0 || this.heardT > 0;
+    if (!this.sensing() || (this.sus < 0.03 && !loud)) return;
+    const r = 12 * CS, k = Math.min(1, this.sus), col = k >= 0.99 ? 0xC0504D : k > 0.5 ? 0xE0902E : 0xFFF7EA;
+    G.fillStyle(loud ? 0x2C3A44 : 0xFFF7EA, loud ? 0.72 : 0.85).fillCircle(c.x, c.y, r);
+    G.fillStyle(loud ? 0xFFF7EA : 0x2C3A44, 0.9).fillEllipse(c.x, c.y, r * 1.1, r * 0.62);
+    G.fillStyle(loud ? 0x2C3A44 : 0xFFF7EA, 1).fillCircle(c.x + (s.girl.x > this.x ? 1 : -1) * r * 0.18, c.y, r * 0.24);
+    if (k > 0) { G.lineStyle(3 * CS, col, 1); G.beginPath(); G.arc(c.x, c.y, r + 2.5 * CS, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); G.strokePath(); }
   }
 
   // Nacht: dunkle Schicht über allem, mit weichen Löchern (Antenne, Mond auf dem Wasser); die Augen leuchten darüber
@@ -728,12 +937,13 @@ export class ElephantBird {
     }
     if (this.ghost) {
       // Spurenscanner: im hohen Gras sieht man ihn als türkisen Umriss durch das Gras
-      const on = s.belt.unlocked.has('scanner') && this.inGrass() && dist(s.girl, this) < 900;
+      const on = (s.tools || []).includes('scanner') && this.inGrass() && dist(s.girl, this) < 900;
       this.ghostA = Math.max(0, Math.min(0.42, (this.ghostA || 0) + (on ? 1 : -1) * 0.02));
       s.show(this.ghost, `elephantbird-${this.anim}`, Math.floor(this.frame), this.mirror);
       s.at(this.ghost, this.x, this.groundY()).setAlpha(this.ghostA * (0.8 + 0.2 * Math.sin(s.time_ * 3)));
     }
     this.drawFx();
+    if (this.coneG) this.drawCone();
     if (this.light) {
       // Abendstimmung ab Phase 2: das Licht wird langsam wärmer
       const nightPh = ['dusk', 'leaving', 'night', 'trust', 'done'].includes(this.phase);

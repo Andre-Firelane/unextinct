@@ -131,12 +131,14 @@ export class Thunderbirds {
     const s = this.s, C = this.k.CS / 0.8;
     if (this.busy(a)) { s.seq = null; s.girl.anim = 'idle'; s.girl.frame = 0; }
     a.spooked = true; a.alertT = 1.2;
+    // Ziel weg von p, zu dem der Weg frei ist (nicht übers Wasser: am Billabong liegt das andere Ufer oft genau gegenüber);
+    // erst weit, dann näher; findet sich so keins, irgendein Platz an Land (walk läuft dann ums Wasser herum)
     let best = null;
-    for (let k = 0; k < 16; k++) {
-      const an = Math.atan2(a.y - p.y, a.x - p.x) + (k % 2 ? 1 : -1) * Math.floor((k + 1) / 2) * 0.35;
-      const q = { x: a.x + Math.cos(an) * AWAY * C, y: a.y + Math.sin(an) * AWAY * C / 2 };
-      if (s.onLand(q.x, q.y) && s.walkable(q.x, q.y, 16) && !s.inLift(q, 5)) { best = q; break; }
-    }
+    const cand = (k, f) => { const an = Math.atan2(a.y - p.y, a.x - p.x) + (k % 2 ? 1 : -1) * Math.floor((k + 1) / 2) * 0.35;
+      return { x: a.x + Math.cos(an) * AWAY * C * f, y: a.y + Math.sin(an) * AWAY * C * f / 2 }; };
+    const fine = (q) => s.onLand(q.x, q.y) && s.walkable(q.x, q.y, 16) && !s.inLift(q, 5);
+    for (const f of [1, 0.65, 0.4]) { for (let k = 0; k < 16 && !best; k++) { const q = cand(k, f); if (fine(q) && s.clearLine(a, q)) best = q; } if (best) break; }
+    for (let k = 0; k < 16 && !best; k++) { const q = cand(k, 1); if (fine(q)) best = q; }
     a.awayTo = best || { x: a.home.x, y: a.home.y };
     this.set(a, 'run');
     if (!s.told.tbRun && s.phase === 'play') { s.told.tbRun = true; s.time.delayedCall(600, () => radio(t('tbRun'))); }
@@ -151,14 +153,27 @@ export class Thunderbirds {
   }
 
   // gehen: v Tempo, travel Schrittlänge des Bilds (Füße rutschen nicht)
+  // Geht die gerade Linie übers Wasser (Billabong), läuft er einen Umweg wie Ivy (ClearingScene.findPath); neu gesucht wird
+  // nur, wenn sich das Ziel ändert (höchstens alle 0,5 s)
   walk(a, p, v, dt, travel) {
-    const s = this.s, st = s.step(a, p, v * (this.k.CS / 0.8) * dt, false, true);
+    const s = this.s;
+    a.routeT = (a.routeT || 0) - dt;
+    if (!a.routeTo || (Math.hypot(p.x - a.routeTo.x, p.y - a.routeTo.y) > 12 && a.routeT <= 0)) {
+      a.routeTo = { x: p.x, y: p.y }; a.routeT = 0.5;
+      a.route = s.clearLine(a, p) ? null : s.findPath(a, p);
+    }
+    let q = p;
+    if (a.route && a.route.length) {
+      if (a.route.length > 1 && Math.hypot(a.route[0].x - a.x, a.route[0].y - a.y) < 6) a.route.shift();
+      q = a.route.length > 1 ? a.route[0] : p;
+    }
+    const st = s.step(a, q, v * (this.k.CS / 0.8) * dt, false, true);
     a.moving = st > 0;
     if (st > 0) {
       if (travel) a.walkAcc += st / (travel * this.k.CS / 12);
       else s.walkFrames(a, st, dt);
     }
-    a.back = false; if (Math.abs(p.x - a.x) > 1) a.mirror = p.x > a.x;
+    a.back = false; if (Math.abs(q.x - a.x) > 1) a.mirror = q.x > a.x;   // schaut in Laufrichtung (auch auf dem Umweg)
     return { st, at: Math.hypot(p.x - a.x, p.y - a.y) < 4 };
   }
   // ein echtes Beutetier nah am Weg (nur gelockt): Sittich am Boden oder Ameisenigel draußen

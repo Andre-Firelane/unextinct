@@ -88,38 +88,44 @@ body.touch .action { height: 66px; }
 @keyframes action-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @media (max-height: 500px) { .action { right: 14px; bottom: 14px; transform-origin: 100% 100%; } .action, .action.show.active { zoom: .8; } }
 
-/* Werkzeuggürtel unten rechts; die Aktionskarte sitzt links daneben */
-.action { right: 104px; }
-.belt { position: absolute; right: 22px; bottom: 22px; width: 64px; pointer-events: none; }
-.belt .btn, .belt .slot .sq { position: relative; width: 64px; height: 64px; pointer-events: auto; cursor: pointer; }
-.belt .shadow { position: absolute; left: 7px; top: 7px; right: -6px; bottom: -7px; background: #2E7C74; transform: rotate(2deg); }
-.belt .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(-2deg); }
-.belt .ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.belt .ico svg { width: 44px; height: 44px; }
-.belt kbd { position: absolute; left: -8px; top: -8px; font: inherit; font-weight: 700; font-size: 15px; padding: 0 6px 1px; color: #FFF7EA;
-  background: #2C3A44; transform: rotate(-4deg); }
-body.touch .belt kbd { display: none; }
-.belt .cnt { position: absolute; right: -7px; bottom: -7px; min-width: 20px; padding: 1px 5px; border-radius: 10px; font-weight: 700; font-size: 14px;
+/* Fähigkeiten unten rechts (src/ui/skills.js, plan.md 5.4) als 2×2-Gruppe mit dem Begleiter: unten Rennen und Futter, oben
+   Schleichen und Begleiter; die Aktionskarte sitzt links daneben */
+.action { right: 186px; }
+.skills { position: absolute; right: 0; bottom: 0; width: 0; height: 0; }
+.skill { position: absolute; width: 64px; height: 64px; pointer-events: auto; cursor: pointer; }
+.skill.sk-food { right: 22px; bottom: 22px; }
+.skill.sk-run { right: 104px; bottom: 22px; }
+.skill.sk-sneak { right: 104px; bottom: 106px; }
+.skills.solo .skill { right: 22px; bottom: 22px; }
+body:has(.skills.solo) .action { right: 104px; }
+.skill .shadow { position: absolute; left: 7px; top: 7px; right: -6px; bottom: -7px; background: #2E7C74; transform: rotate(2deg); }
+.skill .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(-2deg); }
+.skill .ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.skill .ico svg { width: 44px; height: 44px; }
+.skill kbd { position: absolute; left: -8px; top: -8px; font: inherit; font-weight: 700; font-size: 15px; padding: 0 6px 1px; color: #FFF7EA;
+  background: #2C3A44; transform: rotate(-4deg); z-index: 1; }
+body.touch .skill kbd { display: none; }
+.skill .cnt { position: absolute; right: -7px; bottom: -7px; min-width: 20px; padding: 1px 5px; border-radius: 10px; font-weight: 700; font-size: 14px;
   text-align: center; color: #FFF7EA; background: #4FAE5E; box-shadow: 0 1px 3px #0004; }
-.belt.hint .btn { animation: action-pulse 0.9s ease-in-out infinite; }
-.belt.hint .btn .shadow { background: #4FAE5E; }
-.belt .slots { position: absolute; right: 0; bottom: 78px; display: flex; flex-direction: column; gap: 12px; align-items: flex-end;
-  opacity: 0; transform: translateY(14px); transition: opacity .18s, transform .18s; pointer-events: none; }
-.belt.open .slots { opacity: 1; transform: none; }
-.belt:not(.open) .slot .sq { pointer-events: none; }
-.belt .slot { display: flex; align-items: center; gap: 10px; }
-.belt .slot .name { font-weight: 700; font-size: 17px; color: #2C3A44; background: #FBF3E4; padding: 2px 8px 3px; transform: rotate(-2deg);
-  white-space: nowrap; box-shadow: 3px 3px 0 rgba(44, 58, 68, .25); }
-.belt .slot.held .box { background: #CFEDE5; }
-.belt .slot .lock { position: absolute; right: -4px; bottom: -4px; display: none; }
-.belt .slot.locked .ico { opacity: .3; filter: grayscale(1); }
-.belt .slot.locked .lock { display: block; }
-.belt .slot.locked .name { opacity: .55; }
-.belt .slot.nope .sq { animation: nope .35s; }
+/* Ladezeit wie beim Begleiter: dunkle Fläche gibt den Knopf im Uhrzeigersinn frei; läuft die Fähigkeit, zeigt eine helle
+   türkise Fläche die Restzeit */
+.skill .cd { position: absolute; inset: 0; transform: rotate(-2deg); --p: 100%; }
+.skill.wait .cd { background: conic-gradient(transparent var(--p), rgba(44, 58, 68, .55) 0); }
+.skill.on .cd { background: conic-gradient(rgba(79, 174, 94, .35) var(--p), transparent 0); }
+.skill.on .box { background: #CFEDE5; }
+.skill.on .shadow { background: #4FAE5E; }
+.skill.hint { animation: action-pulse 0.9s ease-in-out infinite; }
+.skill.hint .shadow { background: #4FAE5E; }
+.skill.nope { animation: nope .35s; }
 @keyframes nope { 0%, 100% { transform: none; } 25% { transform: translateX(-5px) rotate(-3deg); } 75% { transform: translateX(5px) rotate(3deg); } }
-@media (max-height: 500px) { .belt { right: 14px; bottom: 14px; zoom: .8; } .action { right: 84px; } .belt .slots { gap: 8px; } }
+@media (max-height: 500px) {
+  .skills { zoom: .8; }
+  .skill.sk-food { right: 14px; bottom: 14px; } .skill.sk-run { right: 96px; bottom: 14px; } .skill.sk-sneak { right: 96px; bottom: 98px; }
+  .action { right: 150px; }
+  .skills.solo .skill { right: 14px; bottom: 14px; } body:has(.skills.solo) .action { right: 84px; }
+}
 
-/* Knopf des Begleiters (Robo-Papagei) über dem Gürtel; Ring = Ladung des Solarpaneels; bei offenem Gürtel weg */
+/* Knopf des Begleiters (Robo-Papagei) über dem Futter-Knopf; Ring = Ladung des Solarpaneels */
 .companion { position: absolute; right: 22px; bottom: 106px; width: 64px; height: 64px; pointer-events: auto; cursor: pointer; }
 .companion .shadow { position: absolute; left: 7px; top: 7px; right: -6px; bottom: -7px; background: #2E7C74; transform: rotate(2deg); }
 .companion .box { position: absolute; inset: 0; background: #FBF3E4; transform: rotate(-2deg); }
@@ -134,7 +140,6 @@ body.touch .companion kbd { display: none; }
 .companion.ready .shadow { background: #4FAE5E; }
 .companion.busy .cd { background: rgba(143, 211, 204, .35); }
 .companion.nope { animation: nope .35s; }
-.belt.open ~ .companion, body.belt-open .companion { display: none; }
 @media (max-height: 500px) { .companion { right: 14px; bottom: 96px; zoom: .8; } }
 
 /* HUD oben links: Tierarten der Karte mit „gerettet / vorhanden“ */
@@ -254,6 +259,7 @@ body.touch .supply kbd, body.touch .route kbd { display: none; }
 .route .place { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 18px; }
 .route .place .wx { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; opacity: .85; }
 .route .place .wx svg { width: 26px; height: 26px; }
+.route .place .wx svg.suns { width: 54px; height: 18px; }
 .route .beasts { display: flex; justify-content: center; gap: 16px; }
 .route .beast { display: inline-flex; align-items: center; gap: 2px; }
 .route .beast img { width: 54px; height: 42px; object-fit: contain; }
@@ -448,11 +454,11 @@ body.touch .ref .tabs kbd, body.touch .ref .appl kbd { display: none; }
 .ref .portrait.ph.f-reptiles .f { background: #CFE3B4; }
 .ref .portrait.ph.f-mammals .f { background: #EBC9B8; }
 .ref .portrait.ph b { font-size: 30px; color: #2C3A44; opacity: .8; }
-.ref .portrait.rp .f { background: #F4D9A6 url(/art/rportraits.svg) 0 0 / 600% 100% no-repeat; }   /* eingestellte Forscher, Bild nach Aussehen */
+.ref .portrait.rp .f { background: #F4D9A6 url(/art/rportraits.svg) 0 0 / 600% 500% no-repeat; }   /* Zeilen: Stufen der Laufbahn, 5. = Ruhestand */   /* eingestellte Forscher, Bild nach Aussehen */
 .ref .portrait.rp.f-reptiles .f { background-color: #CFE3B4; }
 .ref .portrait.rp.f-mammals .f { background-color: #EBC9B8; }
 .ref .portrait.rp img { position: absolute; right: -8px; bottom: -6px; width: 34px; height: 28px; object-fit: contain; }
-.ref .rcd .portrait.rp .f { background-size: 600% 100%; }
+.ref .rcd .portrait.rp .f { background-size: 600% 500%; }
 .ref .rcd .portrait.rp img { width: 28px; height: 22px; }
 .ref .portrait.ph img { position: absolute; right: -8px; bottom: -6px; width: 40px; height: 32px; object-fit: contain; }
 .ref .info { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; }
@@ -483,6 +489,14 @@ body.touch .ref .tabs kbd, body.touch .ref .appl kbd { display: none; }
 .ref .seat.t-epic { border-color: #8E5BB5; box-shadow: 5px 5px 0 #6E4390; }
 .ref .seat .slots { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; min-height: 44px; align-items: center; padding: 4px; background: #F4ECDC; }
 .ref .seat .slots .empty { padding-left: 6px; }
+/* leerer Tier-Platz (Andre, 23. Dezember 2026): großes gestricheltes Feld mit Plus, damit klar ist, dass hier Tiere hingehören */
+.ref .seat .slots .add { width: 50px; height: 40px; display: flex; align-items: center; justify-content: center; border: 2px dashed #9FB7A4; border-radius: 8px;
+  color: #4FAE5E; cursor: pointer; box-sizing: border-box; }
+.ref .seat .slots .add i { font-style: normal; font-size: 26px; font-weight: 700; line-height: 1; }
+.ref .seat .slots .add.big { width: 116px; height: 116px; text-align: center; padding: 6px; flex-direction: column; gap: 4px; border-width: 3px; background: #FFF9EF; }
+.ref .seat .slots .add.big i { font-size: 44px; }
+.ref .seat .slots .add.big span { font-size: 14px; font-weight: 700; color: #5E7A64; }
+.ref .seat.can .slots .add { border-color: #4FAE5E; background: #E4F4E2; }
 .ref .slot { width: 50px; height: 40px; display: flex; align-items: center; justify-content: center; background: #FFF7EA; box-shadow: inset 0 0 0 2px #4FAE5E; }
 .ref .slot img { width: 44px; height: 34px; object-fit: contain; pointer-events: none; }
 .ref .slot.t-rare { box-shadow: inset 0 0 0 2px #4F8FD6; }
@@ -999,9 +1013,13 @@ body:not(:has(.fullbtn)) .bookbtn { left: 20px; }
   body.touch:not(:has(.fullbtn)) .bookbtn { left: 44px; }
   body.touch .menubtn { left: 168px; bottom: 40px; }
   body.touch:not(:has(.fullbtn)) .menubtn { left: 106px; }
-  body.touch .belt { right: 44px; bottom: 40px; }
+  body.touch .skill.sk-food { right: 44px; bottom: 40px; }
+  body.touch .skill.sk-run { right: 126px; bottom: 40px; }
+  body.touch .skill.sk-sneak { right: 126px; bottom: 124px; }
+  body.touch .skills.solo .skill { right: 44px; bottom: 40px; }
+  body.touch:has(.skills.solo) .action { right: 126px; }
   body.touch .companion { right: 44px; bottom: 124px; }
-  body.touch .action { right: 126px; bottom: 40px; }
+  body.touch .action { right: 208px; bottom: 40px; }
 }
 
 /* Freundschaftsstufe am Namen (plan.md, wie im Zoo „Pip ♥♥“); ab Stufe 4 golden */
@@ -1044,3 +1062,74 @@ body.touch .fishtoast { bottom: 80px; transform-origin: 50% 100%; }
 #testpanel input:not([type=checkbox]) { width: 150px; font: inherit; padding: 3px 5px; }
 #testpanel input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
 .acard .nm .egm { display: inline-block; margin-right: 3px; vertical-align: -1px; font-style: normal; }
+
+/* ---------- Laufbahn der Forscher (plan.md 3b.12b): Titel-Schild in der Kittelfarbe, Balken 0–45 mit Marken ---------- */
+.ref .xp:has(.stg) { opacity: 1; }
+.ref .stg { display: inline-block; font-size: 12px; font-weight: 700; padding: 0 7px 1px; border-radius: 6px; margin-right: 5px; border: 1.5px solid #2C3A44;
+  color: #2C3A44; background: #FBF6EC; }
+.ref .stg.st1 { background: #E6E8E6; }
+.ref .stg.st2 { background: #AFC0CC; }
+.ref .stg.st3 { background: #3B4F63; color: #FFF7EA; }
+.ref .stg.st4 { background: #3F6E58; color: #FFF7EA; }
+.ref .perk { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 0 6px 1px; border-radius: 6px; margin-right: 5px; color: #FFF7EA; background: #E9876D; }
+.ref .last { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 0 6px 1px; border-radius: 6px; color: #2C3A44; background: #E8B84E; }
+.ref .xp small { display: block; font-size: 11px; opacity: .75; }
+.ref .cbar { position: relative; display: block; height: 8px; margin: 5px 6px 2px 2px; border-radius: 4px; background: rgba(44, 58, 68, .15); }
+.ref .cbar > i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.ref .cbar .old { left: 0; background: #4FAE5E; }
+.ref .cbar .new { background: #9BDB7E; box-shadow: 0 0 6px #9BDB7E; }
+.ref .cbar .tick { width: 4px; margin-left: -2px; top: -3px; bottom: -3px; border-radius: 2px; background: #FFF7EA; border: 1.5px solid #2C3A44; }
+.ref .cbar .tick.on.st1 { background: #E6E8E6; } .ref .cbar .tick.on.st2 { background: #AFC0CC; }
+.ref .cbar .tick.on.st3 { background: #3B4F63; } .ref .cbar .tick.on.st4 { background: #E8B84E; }
+.ref .rcd.retired { opacity: .92; }
+.ref .ret-h { width: 100%; margin: 14px 0 4px; font-size: 15px; color: #FFF7EA; }
+
+/* Tafel nach der Expedition */
+.route.career .route-in.cin { width: 720px; max-height: none; }
+.career .crows { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; cursor: pointer; }
+.career .crow { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px 10px; color: #2C3A44; background: #FFF7EA; border: 2px solid #2C3A44;
+  border-radius: 10px; box-shadow: 0 4px 12px rgba(44, 58, 68, .18); transition: transform .2s; }
+.career .crow.t-rare { border-color: #4F8FD6; } .career .crow.t-epic { border-color: #8E5BB5; }
+.career .crow.live { transform: scale(1.02); }
+.career .cpic .portrait { display: block; flex-basis: 78px; width: 78px; }
+.career .cpic.pop .portrait { animation: cpop .5s ease-out; }
+@keyframes cpop { 0% { transform: rotate(2deg) scale(1); } 40% { transform: rotate(-3deg) scale(1.18); } 100% { transform: rotate(2deg) scale(1); } }
+.career .cinfo { flex: 1; min-width: 0; overflow: hidden; }
+.career .chead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.career .chead .nm { font-size: 19px; }
+.career .chead .stg { font-size: 14px; }
+.career .chead .stg.up { animation: cpop .5s ease-out; }
+.career .gain { margin-left: auto; font-size: 14px; font-weight: 700; color: #3A8A48; }
+.career .cup { font-size: 15px; font-weight: 700; color: #FFF7EA; background: #4FAE5E; padding: 1px 9px 2px; border-radius: 8px; animation: cpop .5s ease-out; }
+.career .cbar { height: 14px; margin: 10px 8px 2px 4px; border-radius: 7px; }
+.career .cmarks { margin: 0 8px 0 4px; }
+.career .cbar > i { border-radius: 7px; transition: width .18s ease-out; }
+.career .cbar .tick { width: 6px; margin-left: -3px; top: -4px; bottom: -4px; }
+.career .cmarks { position: relative; height: 16px; font-size: 11px; font-weight: 700; opacity: .7; }
+.career .cmarks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.career .cmarks span:last-child { transform: translateX(-100%); }
+.career .cev { display: none; margin-top: 6px; }
+.career .cev.in { display: block; }
+.career .ce { font-size: 14px; font-weight: 700; margin-top: 4px; }
+.career .ce.pt { color: #3A8A48; }
+.career .ce.bye { color: #B86A2E; }
+.career .ce.pick > span { display: block; margin-bottom: 6px; }
+.career .perks { display: flex; gap: 10px; }
+.career .perkbtn { flex: 1; text-align: left; font: inherit; color: #2C3A44; background: #FBF6EC; border: 2px solid #4FAE5E; border-radius: 8px; padding: 8px 10px;
+  cursor: pointer; box-shadow: 0 3px 8px rgba(44, 58, 68, .15); }
+.career .perkbtn:hover { background: #EAF6E4; }
+.career .perkbtn b { display: block; font-size: 15px; }
+.career .perkbtn small { display: block; font-size: 12.5px; font-weight: 600; opacity: .85; margin-top: 2px; }
+.career .cfoot { text-align: right; }
+.route .ref.cin .go:disabled { background: #9AA6AE; cursor: default; }
+
+/* Reling: Zweite Chance und Letzter Atem */
+.route .rcard.is-second { outline: 3px dashed #E9876D; outline-offset: 3px; }
+.route .rsecond { position: absolute; left: 50%; top: -13px; transform: translateX(-50%); z-index: 1; font-size: 12px; font-weight: 700; color: #FFF7EA;
+  background: #E9876D; padding: 1px 8px 2px; border-radius: 6px; white-space: nowrap; }
+.route .reroll.second { margin-left: 12px; }
+.route .go.breath { background: #E8B84E; color: #2C3A44; }
+/* Team voll (TEAM_MAX) und Teamgröße an der Pinnwand */
+.ref .tcount { font-size: 13px; padding: 0 7px 1px; border-radius: 6px; color: #2C3A44; background: #FFF7EA; margin-left: 6px; }
+.ref .tcount.full { background: #E8B84E; }
+.ref .picker .pick-line { margin: 4px 0 10px; font-size: 15px; font-weight: 700; color: #2C3A44; text-align: center; }
