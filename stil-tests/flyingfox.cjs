@@ -64,7 +64,7 @@ function head(o = {}) {
   g += `<path d="M-3 -1.2 L-1.6 1.2 M0.5 -1 L1.5 1.8 M3.5 -1.6 L4.4 1" stroke="${v.mantleL}" stroke-width="0.8" stroke-linecap="round"/>`;
   const ex = -4.2, ey = -7, r = v.eye;
   if (e === 'closed') g += `<path d="M${f(ex - r)} ${ey} Q${ex} ${f(ey + r * 0.8)} ${f(ex + r)} ${ey}" fill="none" stroke="${C.ink}" stroke-width="0.9" stroke-linecap="round"/>`;
-  else g += `<circle cx="${ex}" cy="${ey}" r="${r}" fill="${C.ink}"/><circle cx="${f(ex - r * 0.35)}" cy="${f(ey - r * 0.35)}" r="${f(r * 0.34)}" fill="${C.cream}"/>`;
+  else g += `<circle cx="${ex}" cy="${ey}" r="${r}" fill="${C.ink}"/><circle cx="${f(ex - r * 0.35)}" cy="${f(ey - r * 0.35)}" r="${f(r * 0.34)}" fill="${C.cream}"/><circle class="eyeM" cx="${ex}" cy="${ey}" r="0" data-r="${r}"/>`;   // eyeM: Augenmarke
   return `<g transform="scale(${v.head})">${g}</g>`;
 }
 

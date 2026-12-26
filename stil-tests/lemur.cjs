@@ -74,7 +74,7 @@ function head(o) {
   if (e === 'closed') s += `<path d="M${f(ex - r)} ${ey} Q${ex} ${f(ey + r * 0.8)} ${f(ex + r)} ${ey}" fill="none" stroke="${v.mask || v.face === C.ink ? '#F7EEDC' : C.ink}" stroke-width="0.9" stroke-linecap="round"/>`;
   else if (e === 'happy') s += `<path d="M${f(ex - r)} ${f(ey + 0.5)} Q${ex} ${f(ey - r)} ${f(ex + r)} ${f(ey + 0.5)}" fill="none" stroke="${v.mask ? '#F7EEDC' : C.ink}" stroke-width="1.1" stroke-linecap="round"/>`;
   else s += `<circle cx="${ex}" cy="${ey}" r="${f(r)}" fill="${v.iris}"/><circle cx="${f(ex - 0.2)}" cy="${ey}" r="${f(r * 0.48)}" fill="${C.ink}"/>` +
-    `<circle cx="${f(ex - r * 0.4)}" cy="${f(ey - r * 0.4)}" r="${f(r * 0.28)}" fill="${C.cream}"/>`;
+    `<circle cx="${f(ex - r * 0.4)}" cy="${f(ey - r * 0.4)}" r="${f(r * 0.28)}" fill="${C.cream}"/>` + `<circle class="eyeM" cx="${ex}" cy="${ey}" r="0" data-r="${f(r)}"/>`;   // eyeM: Augenmarke
   return `<g transform="rotate(${f(o.rot || 0)}) scale(${f(v.head * 1.3)})">${s}</g>`;
 }
 

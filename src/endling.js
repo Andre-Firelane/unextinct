@@ -65,13 +65,15 @@ const TRUST_EVERY = [2.5, 4];        // danach ruft er immer wieder
 const EVENING = 0.17, EVENING_FADE = 0.002;
 // Fang: er stupst Ivy das Ei zu; nach dem Funk ein Schnitt, Ivy und das Ei stehen schon auf der Plattform (ClearingScene.endlingCut)
 const EGG_ON_LIFT = { x: 18, y: -5 };   // Platz des Eis auf der Plattform (von der Mitte aus)
-// Neues Fangsystem (?neu, plan.md 4.8 Umbau 25. Dezember 2026): Verdachtsring, Sehkegel, Hörkreis wie die Lab-Tiere,
+// Neues Fangsystem (Standard, plan.md 4.8 Umbau 25. Dezember 2026): Verdachtsring, Sehkegel, Hörkreis wie die Lab-Tiere,
 // Regler und Boni der Lichtung (src/lab.js), 3 Federn Geduld. Ist sein Ring voll, erschrickt er (eine Feder weg);
 // sind alle weg, verschwindet er im Grasmeer und es geht ohne Ei heim.
 const N_SEE = 340, N_CONE = 0.85, N_GRASS = 0.5;   // Sicht (Bogenmaß halber Kegel); steht Ivy im hohen Gras, nur halb so weit
 const N_HEAR = 260, N_RUN = 1.6;                  // Gehen hört er so weit, Rennen weiter, Schleichen gar nicht (tagsüber)
 const N_EGG_HEAR = 240;                           // das rollende Ei hört er auch, wenn Ivy schleicht
 const N_NIGHT_SNEAK = 70, N_NIGHT_HEAR = 320;     // nachts: Schleichen bis 70, Gehen bis 320
+const N_EGG_SENSE = 0.6;                          // Teil 2 (Ei rollen): sieht und hört Ivys Schritte nur so weit (Ablenken soll leicht sein)
+const N_NIGHT_GRACE = 6;                          // bei Einbruch der Nacht: so lange Schonzeit, Ring leer
 const N_CLOSE = 110;                              // so nah merkt er es immer (außer beim Fressen und Schreien)
 const N_FILL = { see: 0.6, hear: 0.45, close: 0.9 }, N_DRAIN = 0.2;   // je Sekunde (mal Ring-Tempo bzw. geteilt durch Nervosität)
 const N_GRACE = 4;                                // nach dem Erschrecken so lange keine neue Feder
@@ -413,6 +415,7 @@ export class ElephantBird {
   looking() {
     const T = this.task;
     if (!T || this.calling || this.phase === 'night') return false;
+    if (T.toFruit) return false;   // auf dem Weg zur Frucht hat er nur Augen für sie
     return T.kind === 'idle' || T.kind === 'walk' || T.kind === 'nervous' || T.kind === 'rumble' || T.kind === 'glare' || T.kind === 'face' || T.kind === 'turn';
   }
   sensing() { return this.neu && !this.hold && !this.gone && (this.phase === 'follow' || this.phase === 'egg' || this.phase === 'night'); }
@@ -420,12 +423,14 @@ export class ElephantBird {
     const s = this.s, L = s.lab, g = s.girl;
     let R = N_SEE * (L ? L.seeW() : 1) * (s.isQuiet() ? (L ? L.sneakSee : 0.6) : 1);
     if (s.tallAt(g.x, g.y)) R *= N_GRASS;
+    if (this.phase === 'egg') R *= N_EGG_SENSE;
     return R;
   }
   hearR(moving) {
     const s = this.s, L = s.lab, w = L ? L.wx() : {}, pushing = s.time_ - this.pushT < 0.3;
     let H = this.phase === 'night' ? (s.isQuiet() ? N_NIGHT_SNEAK : N_NIGHT_HEAR) : s.isQuiet() ? 0 : N_HEAR * (s.isRunning() ? N_RUN : 1);
     if (!moving) H = 0;
+    if (this.phase === 'egg') H *= N_EGG_SENSE;   // nur Schritte; das rollende Ei (unten) bleibt so laut
     if (pushing) H = Math.max(H, N_EGG_HEAR);
     H *= w.rain ? 0.5 : w.fog ? 1.4 : 1;
     if (this.task && this.task.kind === 'feast') H *= 0.4;
@@ -674,7 +679,7 @@ export class ElephantBird {
         break;
       }
       case 'arrive':                                             // an der Wasserstelle angekommen: jetzt ist Nacht
-        if (this.phase === 'leaving') { this.phase = 'night'; radio(t('endlingNight')); }
+        if (this.phase === 'leaving') { this.phase = 'night'; this.sus = 0; this.susGrace = N_NIGHT_GRACE; radio(t('endlingNight')); }
         done(); break;
       case 'giveEgg': {                                          // stupst das Ei aus dem Nest zur Rampe hin, dann gehört es Ivy
         this.set('nudge', T.t * F);
@@ -798,6 +803,12 @@ export class ElephantBird {
     }
     const h = this.head(), dir = this.mirror ? 1 : -1;
     if (this.neu) this.drawSus(G);
+    // nachts: weicher Kreis um ihn, so weit reicht „Hand hinhalten“ (Andre: man lief bis an ihn heran); drin wird er grün
+    if (this.neu && this.phase === 'night' && !this.offering) {
+      const inside = this.canOffer(), R = SMELL_R, a = inside ? 0.75 : 0.35, y0 = this.groundY();
+      G.lineStyle(2.5, inside ? 0x4FAE5E : 0xFFF7EA, a);
+      for (let i = 0; i < 24; i += 2) { G.beginPath(); G.arc(this.x, y0, R, i / 24 * Math.PI * 2, (i + 1) / 24 * Math.PI * 2, false); G.strokePath(); }
+    }
     if (this.anim === 'call') {
       const k = this.frame / 36;                       // Bögen breiten sich vom Schnabel aus
       for (let i = 0; i < 3; i++) {
@@ -834,12 +845,12 @@ export class ElephantBird {
   }
 
   // Verdacht über dem Rücken (wie das Auge der Lab-Tiere: Bogen füllt sich, orange ab der Hälfte, rot kurz vor voll);
-  // Tierradar: Balken, wie lange er noch frisst
+  // Balken, wie lange er noch frisst (Standard)
   drawSus(G) {
     const s = this.s, CS = this.CS, dir = this.mirror ? 1 : -1;
     const c = { x: this.x + dir * 6 * CS, y: this.groundY() - 142 * CS - (this.calling || this.recording ? 44 * CS : 0) };
     const T = this.task;
-    if (bonus('radar') && T && T.kind === 'feast' && T.dur) {
+    if (T && T.kind === 'feast' && T.dur) {
       const left = Math.max(0, 1 - T.t / T.dur), w = 30 * CS, h = 4.5 * CS;
       G.fillStyle(0x2C3A44, 0.55).fillRoundedRect(c.x - w / 2 - CS, c.y + 16 * CS - CS, w + 2 * CS, h + 2 * CS, 2.5 * CS);
       G.fillStyle(left < 0.25 ? 0xE0902E : 0x4FAE5E, 0.95).fillRoundedRect(c.x - w / 2, c.y + 16 * CS, Math.max(h, w * left), h, 2 * CS);

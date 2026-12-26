@@ -10,6 +10,7 @@ import { t } from './text.js';
 import { toldEver, tellOnce } from './told.js';
 import { viewZoom } from './view.js';
 import { holdRadio } from './ui/radio.js';
+import { NEU, LAB_SPECIES } from './lab.js';
 
 // Arten mit fertigem Scan, in dieser Reihenfolge: zuerst die Art, von der eine andere abhängt (Krokodil vor Känguru;
 // Andre: zwei neue Arten auf einer Lichtung kommen nacheinander in derselben Szene, eine beliebige Taste geht zur nächsten)
@@ -38,8 +39,8 @@ export class ArmScan {
     // welche Arten brauchen noch ihren Scan? (alle, die auf der Lichtung leben, nacheinander)
     const here = new Set(scene.animals.map((a) => a.sp));
     // nicht auf der Übungsinsel (Andre, 20. Dezember 2026: die wird später ganz von Hand gemacht); nicht mit dem neuen
-    // Fangsystem (?lab, ?neu): die alten Scans erklären die alten Wege
-    const list = scene.mapId === 'tutorial' || ['lab', 'neu'].some((k) => new URLSearchParams(location.search).has(k)) ? [] : SPECIES.filter((sp) => here.has(sp) && (FORCE || !toldEver(`scan-${sp}`)));
+    // Fangsystem für die umgebauten Arten (LAB_SPECIES): ihre alten Scans erklären die alten Wege
+    const list = scene.mapId === 'tutorial' ? [] : SPECIES.filter((sp) => here.has(sp) && !(NEU && LAB_SPECIES.includes(sp)) && (FORCE || !toldEver(`scan-${sp}`)));
     this.want = list.length ? list : null;
     this.datas = {};
     if (this.want) holdRadio(true);         // kein Funk vor dem Scan (Andre: der Scan kommt zuerst)

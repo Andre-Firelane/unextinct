@@ -70,7 +70,8 @@ function head(o = {}) {
   const lid = { sleepy: 0.55, squint: 0.8 }[e];
   if (e === 'closed') s += `<path d="M${ex - 2.6} ${ey + 0.3} Q${ex} ${ey + 2} ${ex + 2.6} ${ey + 0.3}" fill="none" stroke="${C.ink}" stroke-width="0.9" stroke-linecap="round"/>`;
   else if (e === 'happy') s += `<path d="M${ex - 2.6} ${ey + 0.8} Q${ex} ${ey - 2} ${ex + 2.6} ${ey + 0.8}" fill="none" stroke="${C.ink}" stroke-width="1" stroke-linecap="round"/>`;
-  else if (e === 'wide') s += `<circle cx="${ex}" cy="${ey}" r="2.7" fill="${C.cream}"/><circle cx="${ex - 0.3}" cy="${ey}" r="1.6" fill="${C.ink}"/><circle cx="${ex - 0.8}" cy="${ey - 0.6}" r="0.55" fill="${C.cream}"/>`;
+  if (e !== 'closed' && e !== 'happy') s += `<circle class="eyeM" cx="${ex}" cy="${ey}" r="0" data-r="2.4"/>`;   // eyeM: Augenmarke
+  if (e === 'closed') {} else if (e === 'happy') {} else if (e === 'wide') s += `<circle cx="${ex}" cy="${ey}" r="2.7" fill="${C.cream}"/><circle cx="${ex - 0.3}" cy="${ey}" r="1.6" fill="${C.ink}"/><circle cx="${ex - 0.8}" cy="${ey - 0.6}" r="0.55" fill="${C.cream}"/>`;
   else {
     s += `<circle cx="${ex}" cy="${ey}" r="2.1" fill="${C.ink}"/><circle cx="${ex - 0.7}" cy="${ey - 0.7}" r="0.75" fill="${C.cream}"/>`;
     if (lid) {

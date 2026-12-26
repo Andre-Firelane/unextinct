@@ -90,7 +90,7 @@ function pose(o) {
     ? `<path d="M-11.6 -50 Q-9 -53.4 -6.4 -50" fill="none" stroke="${C.ink}" stroke-width="1.2" stroke-linecap="round"/>`
     : o.blink
     ? `<path d="M-11.4 -50.6 Q-9 -49.2 -6.6 -50.6" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>`
-    : `<circle cx="-9" cy="-51" r="2.4" fill="${C.cream}"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="${C.ink}"/>`;
+    : `<circle cx="-9" cy="-51" r="2.4" fill="${C.cream}"/><circle cx="-8.6" cy="-50.8" r="1.5" fill="${C.ink}"/><circle class="eyeM" cx="-9" cy="-51" r="0" data-r="2.4"/>`;   // eyeM: Augenmarke für build-art
   return `
   <ellipse cx="0" cy="0" rx="${f(20 + o.bob)}" ry="6.4" fill="${C.ink}" opacity="0.16"/>
   ${leg(o.far, [6, -15.5 + o.bob], [6.5, -3.5], c.ochreD, c.dodoD)}

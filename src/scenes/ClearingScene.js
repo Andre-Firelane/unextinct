@@ -48,6 +48,7 @@ import { Thylacines } from '../thylacine.js';
 import { Echidnas } from '../echidna.js';
 import { Parakeets } from '../parakeet.js';
 import { Thunderbirds } from '../thunderbird.js';
+import { ICONS } from '../ui/icons.js';
 import { Lab, LAB, NEU, LAB_SNEAK, LAB_QUARREL, labGrass } from '../lab.js';
 // Arten-Bonus Vertrauter: diese friedlichen Arten können gleich zu Ivy kommen (laufen am Boden, keine Herden-, Baum- oder Wassertiere)
 const FAM_SP = new Set(['dodo', 'tortoise', 'rail', 'rhino', 'deer', 'pika', 'kangaroo', 'meiolania']);
@@ -105,6 +106,9 @@ const TEAL = 0x2E7C74;
 const SLIDE_ANGLES = [15, 30, 45, 60, 75];   // so weit abgedreht probiert sie, an einer Kante entlangzugleiten
 // Große Tiere vor Ivy oder einem anderen Tier werden halb durchsichtig (Andre 11.12.2026: Mammuts verdeckten die Sicht)
 const SEE_THRU = new Set(['mammoth', 'rhino', 'deer']);
+const GRIM = new Set(['mammoth']);
+const BPOP_CD = 6, BPOP_T = 1.1;   // Bonus blitzt auf: höchstens alle 6 s je Bonus, so lange sichtbar
+const BPOP_ICON = { camo: 'skink', soft: 'hippo', tasty: 'dodo' };   // sonst Kapsel-Symbol (Scanner-Verstärker)   // aufgeregt: grimmige Braue und Schnauben statt großer Augen und Zittern (drawGrim)
 const THRU_ALPHA = 0.4;     // so durchsichtig höchstens
 // Schneehaufen, klein und groß: man läuft hindurch (Andre 11.12.2026: sie versperrten Wege, gerade beim Aufnehmen der
 // Nashörner). Sie bleiben in this.blocks, dort findet das Nashorn seine großen Haufen (src/rhino.js).
@@ -406,7 +410,7 @@ export class ClearingScene extends Phaser.Scene {
     this.card = (data && data.card) || null;
     this.mapId = this.card ? this.card.map : TEST_MAP || 'mauritius';
     this.cfg = this.card ? clearingConfig(this.card) : MAPS[this.mapId];
-    if (NEU && !LAB) this.cfg = { ...this.cfg, monkeys: 0 };   // Weiche ?neu: ohne Makaken (der Platz-Makak passt nicht zum neuen Lemur)
+    if (NEU && !LAB) this.cfg = { ...this.cfg, monkeys: 0 };   // neues Fangsystem: ohne Makaken (der Platz-Makak passt nicht zum neuen Lemur)
     if (LAB && !this.card) { const ql = new URLSearchParams(location.search).get('only'); this.cfg = { ...this.cfg, monkeys: 0, bats: !ql || ql.split(',').includes('flyingfox') ? 1 : 0, parrots: !ql || ql.split(',').includes('parrot') ? 1 : 0 }; }   // Labor (src/lab.js): ein Flughund-Paar   // Labor (src/lab.js): nur Dodo, Schildkröte und Ralle
     // Insel (Bild und Plätze): im Durchlauf eine passende des Typs, auf der Testkarte die aus ?map=
     const maps = this.registry.get('art').maps;
@@ -680,7 +684,7 @@ export class ClearingScene extends Phaser.Scene {
     // Donnervögel (src/thunderbird.js): staksen am Ufer, kommen zum Ruf einer Beute (Sittich, Ameisenigel)
     this.thunderbirds = new Thunderbirds(this, { CS, FPS });
     // Labor (?lab, src/lab.js): Dodo, Schildkröte und Ralle mit Wachsamkeits-Rhythmus statt ihrer Hürde
-    this.lab = new Lab(this, { CS, FPS, step: this.card ? exp.step : null, tasty: this.card ? exp.boni.tasty : null, camo: this.card ? exp.boni.camo : 0, soft: this.card ? exp.boni.soft : 1 });   // step: Schwierigkeit je Lichtung (Weiche ?neu)
+    this.lab = new Lab(this, { CS, FPS, step: this.card ? exp.step : null, tasty: this.card ? exp.boni.tasty : null, camo: this.card ? exp.boni.camo : 0, soft: this.card ? exp.boni.soft : 1 });   // step: Schwierigkeit je Lichtung (neues Fangsystem)
     this.familiar = this.famA ? new Thylacines(this, { CS, FPS, vRef: SPECIES.thylacine.follow }, this.famA) : null;
     // Dingos (src/dingo.js): streunendes Rudel, frisst Futter, trinkt an Löchern, jagt das Känguru weg
     const df = this.art.figs.dingo || {};
@@ -994,7 +998,60 @@ export class ClearingScene extends Phaser.Scene {
   }
   // Bild so setzen, dass sein Fußpunkt (auch gespiegelt) genau auf x/y liegt
   at(img, x, y) { return img.setPosition(x + (img.flipOff || 0), y); }
+  // Aufgeregtes Tier (src/lab.js agitate): große, aufgerissene Augen über dem echten Auge (Lage je Bild aus art.json eyeM,
+  // gesetzt von tools/build-art.cjs), Pupille zu Ivy, dazu leichtes Zittern. Bei geschlossenen Augen nichts.
+  drawWideEyes(a, key, fr, mirror) {
+    const on = a.lab && a.agT > 0 && a.state === 'wild' && a.img.visible && a.seen > 0.5 && !a.img.isCropped;
+    if (GRIM.has(a.sp)) { this.drawGrim(a, key, fr, mirror, on); return; }   // große Tiere: grimmig statt zittrig
+    const m = this.S[key], e = on && m && m.eyeM ? m.eyeM[((Math.floor(fr) % m.N) + m.N) % m.N] : null;
+    if (!e) { if (a.eyeG) a.eyeG.clear(); return; }
+    if (!a.eyeG) a.eyeG = this.add.graphics();
+    const G = a.eyeG, u = a.img.scaleX * this.RES * (a.img.resK || 1);
+    a.img.x += Math.sin(this.time_ * 55 + a.i * 1.7) * 0.7;   // zittert leicht
+    const x = a.img.x - (a.img.flipOff || 0) + (mirror ? -e[0] : e[0]) * u, y = a.img.y + e[1] * u;
+    const R = Math.max(e[2] * 1.75, 2.8) * u * (1 + 0.06 * Math.sin(this.time_ * 9 + a.i));
+    const dx = this.girl.x - a.x, dy = (this.girl.y - a.y) * 2, l = Math.hypot(dx, dy) || 1;
+    G.clear().setDepth(a.img.depth + 0.01).setAlpha(a.img.alpha);
+    G.fillStyle(0xFFFFFF, 1).fillCircle(x, y, R);
+    G.lineStyle(Math.max(0.8, 0.22 * R), 0x2C3A44, 0.9).strokeCircle(x, y, R);
+    const px = x + dx / l * R * 0.35, py = y + dy / l * R * 0.2;
+    G.fillStyle(0x2C3A44, 1).fillCircle(px, py, R * 0.36);
+    G.fillStyle(0xFFFFFF, 0.9).fillCircle(px - R * 0.12, py - R * 0.14, R * 0.11);
+  }
 
+  // Große Tiere aufgeregt (Andre, 26. Dezember 2026, stil-tests/mammoth-grimmig.png Variante B): grimmige Braue (die alte
+  // wird in Fellfarbe übermalt, eyeM[3]) und Schnauben: alle 1,3–1,9 s eine Dampfwolke aus der Rüsselspitze (noseM)
+  drawGrim(a, key, fr, mirror, on) {
+    if (!on) { if (a.eyeG) a.eyeG.clear(); a.puffs = null; return; }
+    const m = this.S[key], i = m ? ((Math.floor(fr) % m.N) + m.N) % m.N : 0, e = m && m.eyeM ? m.eyeM[i] : null, n = m && m.noseM ? m.noseM[i] : null;
+    if (!a.eyeG) a.eyeG = this.add.graphics();
+    const G = a.eyeG.clear().setDepth(a.img.depth + 0.01).setAlpha(a.img.alpha), u = a.img.scaleX * this.RES * (a.img.resK || 1), sx = mirror ? -1 : 1;
+    const bx = a.img.x - (a.img.flipOff || 0), by = a.img.y, P = (px, py) => ({ x: bx + sx * px * u, y: by + py * u });
+    if (e) {
+      const S = e[2] / 1.44, k = S * 0.72, [ex, ey] = e, q = S / 1.9;
+      if (e[3]) {   // alte Braue (Bogen über dem Auge) in Fellfarbe übermalen
+        const pts = [];
+        for (let j = 0; j <= 10; j++) { const t = j / 10, x = (1 - t) * (1 - t) * (ex - 3 * S) + 2 * t * (1 - t) * ex + t * t * (ex + 3 * S), y = (1 - t) * (1 - t) * (ey - 3.2 * k) + 2 * t * (1 - t) * (ey - 4.6 * k) + t * t * (ey - 3 * k); pts.push(P(x, y)); }
+        G.lineStyle(3.4 * q * u, Phaser.Display.Color.HexStringToColor(e[3]).color, 1).strokePoints(pts);
+      }
+      G.fillStyle(0x3A2217, 1).fillPoints([P(ex - 5.5 * q, ey - 3.6 * q), P(ex + 6 * q, ey - 8.2 * q), P(ex + 6.3 * q, ey - 6.4 * q), P(ex - 5 * q, ey - 2.2 * q)], true);
+    }
+    if (!n) return;
+    const now = this.time_;
+    a.puffs = (a.puffs || []).filter((t) => now - t < 0.9);
+    if (!(a.puffNext > now - 3)) a.puffNext = now + 0.3;
+    if (now >= a.puffNext) { a.puffs.push(now); a.puffNext = now + 1.3 + Math.random() * 0.6; }
+    const B = [[-6, 3, 3.2, 0.95], [-12, 5, 4.4, 0.8], [-19, 6, 5.4, 0.55], [-4, -2, 2.4, 0.85], [-9, -5, 3.2, 0.6]];
+    for (const t0 of a.puffs) {
+      const p = (now - t0) / 0.9, grow = 0.35 + 0.65 * Math.sqrt(p), fade = 1 - p;
+      for (const [dx, dy, r, al] of B) { const c = P(n[0] + dx * 1.7 * grow, n[1] + dy * 1.7 * grow); G.fillStyle(0xD3DFE7, al * fade).fillCircle(c.x, c.y, r * 1.7 * (0.6 + 0.6 * p) * u); }
+      if (p < 0.4) {   // kurze Striche: das Schnauben
+        G.lineStyle(1.2 * u, 0x2C3A44, 0.7 * (1 - p / 0.4));
+        const a0 = P(n[0] - 3, n[1] - 7), a1 = P(n[0] - 8, n[1] - 10), b0 = P(n[0] - 1, n[1] - 9), b1 = P(n[0] - 3, n[1] - 14);
+        G.lineBetween(a0.x, a0.y, a1.x, a1.y).lineBetween(b0.x, b0.y, b1.x, b1.y);
+      }
+    }
+  }
   fx(key, frame, x, y, mirror = false, alpha = 1, depth = 9e4) {
     let img = this.fxPool[this.fxUsed];
     if (!img) { img = this.add.image(0, 0, key, 0).setScale(CS / this.RES); this.fxPool.push(img); }
@@ -1596,7 +1653,7 @@ export class ClearingScene extends Phaser.Scene {
         if ((!this.card || this.card.reward === 'drop') && !this.cfg.endling) this.dropT = DROP_AFTER;   // nicht auf der Endling-Lichtung
         // Endling-Lichtung: die Ankunftsszene (src/endling.js) funkt selbst, zu ihrer Zeit
         this.scan.beforeRadio(() => { if (!this.cfg.endling) radio(this.introText()); if (this.rain && tellOnce('rain')) radio(t('rain')); if (this.fog && tellOnce('fog')) radio(t('fog')); if (this.dry && tellOnce(`dry${this.dry}`)) radio(t(`dryFirst${this.dry}`)); if (this.snow && tellOnce('snow')) radio(t('snow')); if (this.isNight && tellOnce(this.ice ? 'nightIce' : 'night')) radio(t(this.ice ? 'nightIce' : 'night'));
-          if (this.clue) radio(t(tellOnce('clueFirst') ? 'clueArriveFirst' : 'clueArrive'));   // Hinweis auf den Endling: Scanner meldet ihn
+          if (this.clue && !exp.toldClue) { exp.toldClue = true; radio(t(tellOnce('clueFirst') ? 'clueArriveFirst' : 'clueArrive')); }   // je Durchlauf nur einmal   // Hinweis auf den Endling: Scanner meldet ihn
           this.tellChirp(); });
         // Wetter-Boni der Crew beim Ankommen: Skink bei Sonne, Wetterfest bei Regen oder Nebel
         if (this.tank) {
@@ -1924,6 +1981,7 @@ export class ClearingScene extends Phaser.Scene {
       this.target = null;
       a.wander = null;
       const rp = this.recProgress[a.sp] || 0;
+      if (a.lab && (bonus('scan') ?? 1) > 1 && dist(g, a) > a.S.near * CS * this.lab.rec) this.bonusPop('scan');   // Scanner-Verstärker: ohne ihn zu weit
       this.seq = this.recorded[a.sp] ? { type: 'catch', a, t: 0 }
         : { type: 'record', a, t: rp * REC_TIME, calls: REC_CALLS.filter((c) => c < rp * REC_TIME) };
       return;
@@ -1937,6 +1995,20 @@ export class ClearingScene extends Phaser.Scene {
     const s = this.seq, a = s.a;
     s.t += dt * ((s.type === 'record' || s.type === 'catch') && a && a.S.slow ? a.S.slow : 1);   // Hornschildkröte: doppelt so lang
     const k = s.t * FPS;                // in Bildern, wie in catch.py
+    if (s.type === 'pick') {
+      // Futterstelle pflücken (src/lab.js refillCheck): greifen, das Futter fliegt in Ivys Hand, dann ist der Beutel voll
+      const r = s.r;
+      this.faceGirlTo(r);
+      if (k < 24) { g.anim = 'reach'; g.frame = k; } else { if (g.anim === 'reach') { g.anim = 'idle'; g.frame = 0; } g.frame += dt * FPS; }
+      if (!s.from) s.from = r.imgs.map((img) => ({ x: img.x, y: img.y }));
+      const q = Math.max(0, Math.min(1, (k - 8 - 0) / 12)), hx = g.x + (g.mirror ? -14 : 14) * CS, hy = g.y - 34 * CS;
+      r.imgs.forEach((img, i) => {
+        const f = Math.max(0, Math.min(1, q * 1.3 - i * 0.15)), p = s.from[i];
+        img.setPosition(p.x + (hx - p.x) * f, p.y + (hy - p.y) * f - Math.sin(f * Math.PI) * 18 * CS).setScale(CS / this.RES * (1 - 0.6 * f)).setDepth(g.y + 1);
+      });
+      if (k >= 30) { this.seq = null; g.anim = 'idle'; g.frame = 0; this.lab.refillDone(r); }
+      return;
+    }
     if (s.type === 'clue') {
       // untersuchen: Ivy streckt die Hand mit der Lupe hin, ein türkiser Kreis wandert über den Fund; dann fliegt er in die Spur
       const c = this.clue;
@@ -1950,7 +2022,7 @@ export class ClearingScene extends Phaser.Scene {
         c.take();
         exp.clues++;
         bookClue(c.kind);
-        const n = exp.clues, line = () => radio(t(`clueFound_${c.kind}`));
+        const n = exp.clues, line = () => { if (tellOnce(`clueFound_${c.kind}`)) radio(t(`clueFound_${c.kind}`)); };   // jeder Hinweis-Funkspruch nur einmal
         sfx('success_1', { group: 'success' });
         if (this.tank) {
           const cam = this.cameras.main, wv = cam.worldView;
@@ -2114,18 +2186,29 @@ export class ClearingScene extends Phaser.Scene {
     if (!this.tank) return;
     let delay = 0;
     const b = exp.boni;
+    // unbemerkt (neues Fangsystem, src/lab.js notice): das Tier hat Ivy nie gesehen oder gehört
+    const unseen = NEU && !!a.lab && !a.spooked && !a.noticed;
     if (!a.spooked) {
-      exp.gentleN++;
-      const extra = b.gentleEvery && exp.gentleN % b.gentleEvery === 0 ? 1 : 0;   // Sanftmut
-      this.addEnergy(a, GAIN.gentle + extra, 'gentle');
+      const add = unseen ? 2 : 1;   // Sanftmut: ein unbemerkter Fang zählt doppelt
+      exp.gentleN += add;
+      const extra = b.gentleEvery ? Math.floor(exp.gentleN / b.gentleEvery) - Math.floor((exp.gentleN - add) / b.gentleEvery) : 0;
+      this.addEnergy(a, (unseen ? GAIN.unseen : GAIN.gentle) + extra, unseen ? 'unseen' : 'gentle');
       delay = 450;
       if (!exp.toldSpark) { exp.toldSpark = true; if (tellOnce('sparkFirst')) radio(t('sparkFirst')); }
+      else if (unseen && !exp.toldUnseen) { exp.toldUnseen = true; if (tellOnce('unseenFirst')) radio(t('unseenFirst')); }
     }
     let k = delay ? 1 : 0;   // wie viele Funken schon da sind (jeder weitere etwas später und höher)
     const v = a.variant && this.art.variants[a.sp][a.variant];
     // sanft gefangen gibt mehr, Strahlend nur dann (plan.md 3b.16); aufgeschreckt: selten 0 (kein Funke), episch 1
-    const vn = v && (a.spooked ? GAIN[v.tier] : GAIN[v.tier + 'Gentle'] + (v.tier === 'epic' ? b.epicPlus : b.rarePlus));
+    const radiant = (p) => p + (unseen && p ? 1 : 0);   // Strahlend: unbemerkt noch +1 (neues Fangsystem)
+    const vn = v && (a.spooked ? GAIN[v.tier] : GAIN[v.tier + (unseen ? 'Unseen' : 'Gentle')] + radiant(v.tier === 'epic' ? b.epicPlus : b.rarePlus));
     if (vn) { this.addEnergy(a, vn, v.tier, k * 450, k * -38); k++; }
+    // Trampelpfad (Mammut, Andre 26. Dezember 2026): je herdEvery gerettete Tiere dieser Lichtung +1, Junge zählen mit
+    if (b.herdEvery) {
+      const n = this.rescued().length, prev = this.herdCounted || 0, add = Math.floor(n / b.herdEvery) - Math.floor(prev / b.herdEvery);
+      this.herdCounted = n;
+      if (add > 0) { this.addEnergy(a, add, 'herd', k * 450, k * -38); k++; }
+    }
     // Funkenfang (Kapsel-Bonus): jedes 3. / 2. gerettete Tier, seit man ihn hat
     const every = bonus('sparks');
     if (every && ++run.sparkN % every === 0) this.addEnergy(a, 1, 'sparks', k * 450, k * -38);
@@ -2145,7 +2228,7 @@ export class ClearingScene extends Phaser.Scene {
   tellChirp() {
     const ch = this.tank && exp.boni.chirp;
     if (!ch || !ch.n) return;
-    const names = [...[...ch.species].map((sp) => t(`sb_${sp}`).replace(/:\s*$/, '')), ...[...ch.traits].map((k) => t(`tr_${k.split(':').pop()}`))];
+    const names = [...[...ch.species].map((sp) => t(`sb_${sp}${NEU && ['dodo', 'skink', 'hippo', 'mammoth'].includes(sp) ? 'Neu' : ''}`).replace(/:\s*$/, '')), ...[...ch.traits].map((k) => t(`tr_${k.split(':').pop()}`))];
     if (names.length) radio(t('chirpArrive', names.join(', ')));
   }
 
@@ -2273,7 +2356,8 @@ export class ClearingScene extends Phaser.Scene {
         const n = GAIN.complete + exp.boni.completePlus + (isWinter() ? exp.boni.iceComplete || 0 : 0);
         const soft = this.rescued().every((a) => !a.spooked);
         if (n) this.addEnergy(this.girl, n, 'complete');
-        if (soft) this.addEnergy(this.girl, gentleAllGain(exp.step + 1), 'gentleAll', n ? 450 : 0, n ? -38 : 0);
+        const ghost = NEU && this.rescued().every((a) => a.lab && !a.spooked && !a.noticed);   // alle unbemerkt
+        if (soft) this.addEnergy(this.girl, gentleAllGain(exp.step + 1, ghost), ghost ? 'unseenAll' : 'gentleAll', n ? 450 : 0, n ? -38 : 0);
       }
     }
   }
@@ -3006,6 +3090,50 @@ export class ClearingScene extends Phaser.Scene {
       G.fillStyle(col, 1).fillPoints([pt(0, s * 0.95), pt(2.4, s * 0.8), pt(-2.4, s * 0.8)], true);
     }
   }
+  // Bonus blitzt auf (Andre, 26. Dezember 2026): hat ein Bonus gerade den Unterschied gemacht, ploppt über Ivy kurz ein
+  // rundes Symbol auf (das Crew-Tier bzw. das Kapsel-Symbol), je Bonus höchstens alle BPOP_CD Sekunden
+  bonusPop(key) {
+    if (this.phase !== 'play') return;
+    this.popCd = this.popCd || {};
+    if (this.time_ - (this.popCd[key] ?? -99) < BPOP_CD) return;
+    this.popCd[key] = this.time_;
+    const el = document.createElement('div');
+    el.className = 'bpop';
+    el.innerHTML = BPOP_ICON[key] ? `<img src="art/icon-${BPOP_ICON[key]}.svg" alt="">` : ICONS.bonusScan;
+    document.getElementById('ui').append(el);
+    if (!this.pops) { this.pops = []; this.events.once('shutdown', () => { for (const p of this.pops) p.el.remove(); this.pops = []; }); }
+    this.pops.push({ el, t0: this.time_ });
+    this.placePops();
+  }
+  placePops() {
+    if (!this.pops || !this.pops.length) return;
+    this.pops = this.pops.filter((p) => { if (this.time_ - p.t0 < BPOP_T) return true; p.el.remove(); return false; });
+    const cam = this.cameras.main, wv = cam.worldView, g = this.girl, n = this.pops.length;
+    this.pops.forEach((p, i) => {
+      p.el.style.left = `${(g.x - wv.x) * cam.zoom + (i - (n - 1) / 2) * 44}px`;
+      p.el.style.top = `${(g.y - 96 * CS - this.elev(g.x, g.y) - wv.y) * cam.zoom}px`;
+    });
+  }
+  // nachts schläft der Schwarm: „z“ über dem Baum; steht Ivy still darunter, füllt sich ein Ring (Geduld), voll kommt einer
+  // herunter (Andre, 26. Dezember 2026: dass man nur warten muss, merkte man nicht)
+  drawParrotNap() {
+    if (!this.napG) this.napG = this.add.graphics().setDepth(9.2e4);
+    const G = this.napG, g = this.girl;
+    G.clear();
+    if (!this.isNight || this.phase !== 'play') return;
+    for (const F of this.flocks || []) {
+      const top = this.wildParrots(F).filter((a) => a.mode === 'perch');
+      if (!top.length || dist(g, F.tree) > PAR_PATIENCE_R * 1.6) continue;
+      const x = top.reduce((s, a) => s + a.x, 0) / top.length, y = Math.min(...top.map((a) => a.y - (a.lift || 0))) - 92 * CS - this.elev(F.tree.x, F.tree.y);
+      const k = Math.min(1, (F.patience || 0) / (this.rain ? PAR_RAIN_PATIENCE : PAR_PATIENCE)), r = 13 * CS, near = dist(g, F.tree) < PAR_PATIENCE_R;
+      G.fillStyle(0x2C3A44, 0.5).fillCircle(x, y, r);
+      if (k > 0) { G.lineStyle(3, 0xFFF7EA, 0.95).beginPath(); G.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2, false); G.strokePath(); }
+      else G.lineStyle(2, 0xFFF7EA, near ? 0.5 : 0.25).strokeCircle(x, y, r);
+      const z = (zx, zy, s) => G.lineStyle(1.8 * CS, 0xFFF7EA, 0.9).beginPath().moveTo(zx - 3 * s, zy - 3 * s).lineTo(zx + 3 * s, zy - 3 * s).lineTo(zx - 3 * s, zy + 3 * s).lineTo(zx + 3 * s, zy + 3 * s).strokePath();
+      const b = (this.time_ * 0.6) % 1;
+      z(x - 2.5 * CS, y + 2.5 * CS - b * 2 * CS, CS); z(x + 3.5 * CS, y - 3.5 * CS - b * 2 * CS, CS * 0.7);
+    }
+  }
   drawAlerts() {
     if (!this.alertRing) this.alertRing = this.add.graphics().setDepth(9.2e4);
     const g = this.alertRing;
@@ -3016,10 +3144,17 @@ export class ClearingScene extends Phaser.Scene {
       const ring = (a.sp === 'echidna' && a.mode === 'hidden') || (a.sp === 'parakeet' && a.mode === 'alarm') || (a.sp === 'thunderbird' && a.mode === 'alarm') || (a.sp === 'mammoth' && a.mode === 'circle') || ((a.sp === 'tortoise' || a.sp === 'hippo') && a.mode === 'alarm') || (a.sp === 'parrot' && a.mode === 'guard') || (a.sp === 'deer' && a.mode === 'alarm') || (a.sp === 'kangaroo' && a.mode === 'warn') || (a.sp === 'quinkana' && a.mode === 'hiss') || (a.sp === 'megalania' && a.mode === 'hiss') || ((a.sp === 'thylacine' || a.fam) && a.mode === 'gape') || (a.sp === 'meiolania' && a.mode === 'alarm') || (a.sp === 'smilodon' && a.mode === 'hiss') || (a.sp === 'duck' && a.mode === 'alarm') || (a.sp === 'teratorn' && (a.mode === 'alarm' || a.mode === 'spread')) || (a.sp === 'pika' && a.alarmLeft > 0 && (a.mode === 'in' || a.mode === 'whistle' || a.mode === 'flee' || a.mode === 'enter'));   // Mammuts im Kreis, Hirsch im Alarm: Ring zeigt, wie lange noch
       if (a.lab) {
         // Labor (src/lab.js): Auge (wachsam) mit Verdachts-Bogen; erschreckt das rote „!“
-        const x = a.x + (a.mirror ? 8 : -8) * CS, y = a.y + (a.sp === 'tortoise' ? -74 : a.sp === 'rail' ? -60 : a.sp === 'lemur' ? -92 : a.sp === 'hippo' ? -82 : a.sp === 'flyingfox' ? (a.mode === 'sleep' || a.mode === 'wake' ? -12 : -44) : a.sp === 'parrot' ? -66 : -66) * CS - this.elev(a.x, a.y) - (a.sp === 'lemur' || a.sp === 'flyingfox' || a.sp === 'parrot' ? a.lift || 0 : 0);
-        if (a.markT > 0) { const pop = Math.min(1, (ALERT_T - a.markT) / 0.12); this.fx('fx-alert', 0, x, y - 3 * (1 - pop), false, pop, 9.1e4); }
-        else this.lab.drawIcon(g, a, x, y);
-        if (bonus('radar')) this.lab.drawLeft(g, a, x, y);
+        if (a.sp === 'mammoth' && a.mode === 'circle') {   // Kreis: Ring mit Augen über der Leitkuh, wie lange noch
+          if (a === this.herds.leader(a.herdRef)) { const mx = a.x + (a.mirror ? 60 : -60) * CS, my = a.y - 192 * CS - this.elev(a.x, a.y); if (a.markT > 0) this.fx('fx-alert', 0, mx, my, false, 1, 9.1e4); else this.drawAlertRing(mx, my, Math.max(0, a.alertLeft || 0), a.x); }
+          continue;
+        }
+        const x = a.x + (a.sp === 'mammoth' ? (a.mirror ? 60 : -60) : a.mirror ? 8 : -8) * CS, y = a.y + (a.sp === 'mammoth' ? -192 : a.sp === 'tortoise' ? -74 : a.sp === 'rail' ? -60 : a.sp === 'lemur' ? -92 : a.sp === 'hippo' ? -82 : a.sp === 'flyingfox' ? (a.mode === 'sleep' || a.mode === 'wake' ? -12 : -44) : a.sp === 'parrot' ? -66 : -66) * CS - this.elev(a.x, a.y) - (a.sp === 'lemur' || a.sp === 'flyingfox' || a.sp === 'parrot' ? a.lift || 0 : 0);
+        if (a.markT > 0) {
+          const pop = Math.min(1, (ALERT_T - a.markT) / 0.12);
+          if (a.plopSpook) { this.lab.drawPlopSpook(g, x, y, pop); this.fx('fx-alert', 0, x + 12 * CS, y - 10 * CS - 3 * (1 - pop), false, pop, 9.25e4); }   // Frucht zu nah geworfen
+          else this.fx('fx-alert', 0, x, y - 3 * (1 - pop), false, pop, 9.1e4);
+        } else this.lab.drawIcon(g, a, x, y);
+        this.lab.drawLeft(g, a, x, y);   // Restzeit-Balken (Andre, 26. Dezember 2026: Standard statt Kapsel-Bonus)
         continue;
       }
       if (!(a.markT > 0) && !(a.curlT > 0) && !shell && !ring) continue;
@@ -4296,7 +4431,7 @@ export class ClearingScene extends Phaser.Scene {
         const c = (this.time_ + a.i * 0.7) % 2.6, back = a.back ? 'Back' : '';
         return c < 0.5 ? [`flyingfox-fly${back}`, c * FPS * 1.2] : [`flyingfox-glide${back}`, fr];
       }
-      if (a.mode === 'sleep') return [a.lureT > 0 || this.isNight ? 'flyingfox-sniff' : this.rain ? 'flyingfox-sleepRain' : 'flyingfox-sleep', fr];   // nachts wach
+      if (a.mode === 'sleep') return [a.lureT > 0 || this.isNight || a.agT > 0 ? 'flyingfox-sniff' : this.rain ? 'flyingfox-sleepRain' : 'flyingfox-sleep', fr];   // nachts wach
       if (a.mode === 'wake') return ['flyingfox-sniff', fr];
       if (a.mode === 'eat') return ['flyingfox-eat', fr];
       if (a.mode === 'quarrel') return ['flyingfox-quarrel', fr];
@@ -4391,7 +4526,7 @@ export class ClearingScene extends Phaser.Scene {
     // Früchte (springen beim Hinlegen kurz auf)
     for (const f of this.fruits) {
       const age = this.time_ - f.born;
-      const hop = age < 0.3 ? -8 * Math.sin(Math.PI * age / 0.3) : 0;
+      const hop = f.fallen && age < 0.42 ? -70 * (1 - (age / 0.42) ** 2) : f.fallen && age < 0.62 ? -6 * Math.sin(Math.PI * (age - 0.42) / 0.2) : age < 0.3 ? -8 * Math.sin(Math.PI * age / 0.3) : 0;   // Fallobst fällt aus der Palme (src/lab.js fallCheck)
       const fe = this.elev(f.x, f.y);
       if (!f.fish) f.img.setFrame(f.bites);
       f.img.setVisible(!(f.bat && (f.bat.mode === 'eat' || f.bat.mode === 'quarrel'))).setPosition(f.x, f.y - fe + hop).setDepth(fe > 0 ? f.y + 33 * fe / this.E : f.y - 1);
@@ -4462,6 +4597,7 @@ export class ClearingScene extends Phaser.Scene {
       this.at(a.img, a.x, a.y + off(a) - a.lift).setDepth(this.depthOf(a) + inGrass + (a.sp === 'teratorn' && a.lift > 40 ? 5e4 : a.lift ? 0.6 : 0)).setVisible(a.seen > 0.01 && a.state !== 'gone' && a.state !== 'aboard').setAlpha(Math.min(1, a.seen) * (1 - (1 - THRU_ALPHA) * (a.thru || 0)));
       // beim Rausschauen steckt der Körper im Loch: Bild nach hinten schieben, damit der Kopf genau im Loch sitzt
       if (a.img.isCropped && a.sp === 'skink') a.img.x += (a.mirror ? -1 : 1) * 22 * a.img.scaleX * this.RES;
+      this.drawWideEyes(a, key, fr, frontOnly ? !a.mirror : a.mirror);
     }
     if (this.young) this.young.draw(off);
     this.drawMonkeys();
@@ -4473,6 +4609,8 @@ export class ClearingScene extends Phaser.Scene {
     this.drawNoise(dt);
     this.lineNoise.draw(dt);
     this.drawAlerts();
+    this.drawParrotNap();
+    this.placePops();
     this.drawScent();
     if (this.isNight) this.drawSleep(off);
     // Futterblase über dem Kopf: zeigt, warum ein Tier losläuft (Dodo, Makak)

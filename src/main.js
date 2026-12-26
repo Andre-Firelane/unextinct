@@ -99,7 +99,7 @@ async function start() {
     const fly = new URLSearchParams(location.search).get('fly');
     if (fly) {
       const b = BIOMES.find((x) => x.id === fly);
-      if (b) coll.wissenTotal = Math.max(coll.wissenTotal, b.need);
+      if (b) { coll.wissenTotal = Math.max(coll.wissenTotal, b.need); if (b.after && !coll.opened.includes(b.id)) coll.opened.push(b.id); }   // offen wie nach dem Endling (plan.md 3b.17)
       coll.biome = fly; startRun(); game.scene.start('jump', { dir: 'out' });
     } else
     if (transit) {
@@ -141,7 +141,7 @@ async function start() {
         // Bewohner dazu. ?valley=ice: Eiszeit frei (klare Glaswand, Mammut und Nashorn im Schnee)
         const valley = new URLSearchParams(location.search).get('valley');
         if (valley !== null && !room) {
-          if (valley === 'ice') coll.wissenTotal = Math.max(coll.wissenTotal, 40);
+          if (valley === 'ice') { coll.wissenTotal = Math.max(coll.wissenTotal, 40); if (!coll.opened.includes('iceage')) coll.opened.push('iceage'); }
           if (!coll.animals.length) {
             addAnimals(['dodo', 'dodo', 'tortoise', 'hippo', 'lemur', 'parrot', 'rail', 'mammoth', 'mammoth', 'rhino', ...(valley === 'croc' ? ['quinkana'] : [])].map((sp) => ({ sp })));   // croc: auch eins als Bewohner im Bach
             coll.arrivals.length = 0;

@@ -13,10 +13,10 @@ export const REROLLS = 2;
 export const MAX_LEVEL = 2;
 
 // Werte je Stufe [I, II]. tool: nur, wenn das Werkzeug freigeschaltet ist. weight: wie oft die Karte kommt.
-// Neues Fangsystem (?lab / ?neu, plan.md 5.10b): Echo, Futter- und Leise-Sohlen-Boost fallen weg (Futter und Schleichen
+// Neues Fangsystem (Standard, plan.md 5.10b): Echo, Futter- und Leise-Sohlen-Boost fallen weg (Futter und Schleichen
 // verbessern die Tier-Boni, Leise-Sohlen werden ein Begleiter), dazu Scanner-Verstärker und Tierradar
-const NEU = ['lab', 'neu'].some((k) => new URLSearchParams(location.search).has(k));
-const OLD_ONLY = new Set(['echo', 'food', 'soles']), NEU_ONLY = new Set(['scan', 'radar']);
+const NEU = !new URLSearchParams(location.search).has('alt');   // neues Fangsystem (Standard, ?alt: altes)
+const OLD_ONLY = new Set(['echo', 'food', 'soles']), NEU_ONLY = new Set(['scan']);
 const ALL = {
   swift: { icon: 'bonusSwift', lv: [1.2, 1.35] },                                     // Laufgeschwindigkeit (Faktor)
   echo: { icon: 'bonusEcho', lv: [1, 2], weight: 0.6 },                                // so viele Tiere derselben Art lockt der Ruf an
@@ -26,7 +26,6 @@ const ALL = {
   lure: { icon: 'bonusLure', lv: [1, 2] },                                             // Köder: so viele Tiere mehr auf jeder folgenden Lichtung
   sparks: { icon: 'bonusSparks', lv: [3, 2] },                                         // Funkenfang: jedes n-te gerettete Tier +1 Zeitenergie
   scan: { icon: 'bonusScan', lv: [1.2, 1.4] },                                          // Scanner-Verstärker: Aufnahmereichweite (Faktor)
-  radar: { icon: 'bonusRadar', lv: [1], max: 1 },                                      // Tierradar: Balken, wie lange ein Tier noch frisst, sich putzt, schläft
 };
 export const BONI = Object.fromEntries(Object.entries(ALL).filter(([id]) => !(NEU ? OLD_ONLY : NEU_ONLY).has(id)));
 const maxLv = (id) => BONI[id].max || MAX_LEVEL;

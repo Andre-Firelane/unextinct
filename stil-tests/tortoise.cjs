@@ -32,7 +32,7 @@ function head(o) {
     ? `<path d="M-23.6 -10.6 Q-21.6 -13 -19.6 -10.6" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>`
     : o.eye === 'blink'
     ? `<path d="M-23.4 -11 Q-21.6 -9.8 -19.8 -11" fill="none" stroke="${C.ink}" stroke-width="1" stroke-linecap="round"/>`
-    : `<circle cx="-21.6" cy="-11.2" r="1.9" fill="${C.ink}"/><circle cx="-22.1" cy="-11.8" r="0.6" fill="${C.cream}"/>`;
+    : `<circle cx="-21.6" cy="-11.2" r="1.9" fill="${C.ink}"/><circle cx="-22.1" cy="-11.8" r="0.6" fill="${C.cream}"/><circle class="eyeM" cx="-21.6" cy="-11.2" r="0" data-r="1.9"/>`;   // eyeM: Augenmarke
   return `
     <path d="M4 -6 L-2 -9 L-12 -11 L-15 -5 L-6 -1 L4 2 Z" fill="${T.skin}"/>
     <path d="M-15 -5 L-6 -1 L4 2 L4 -1 L-8 -4 Z" fill="${T.skinD}"/>

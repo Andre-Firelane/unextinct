@@ -92,7 +92,8 @@ function pose(o = {}) {
     : (v.ring ? `<circle cx="${f(eyeX)}" cy="${f(eyeY)}" r="${f(v.eye + 1.3)}" fill="${v.ring}"/>` : '') +
       (v.iris !== INK ? `<circle cx="${f(eyeX)}" cy="${f(eyeY)}" r="${f(v.eye)}" fill="${v.iris}"/><circle cx="${f(eyeX - 0.2)}" cy="${f(eyeY)}" r="${f(v.eye * 0.55)}" fill="${INK}"/>`
         : `<circle cx="${f(eyeX)}" cy="${f(eyeY)}" r="${f(v.eye)}" fill="${INK}"/>`) +
-      `<circle cx="${f(eyeX - v.eye * 0.4)}" cy="${f(eyeY - v.eye * 0.45)}" r="${f(Math.max(0.5, v.eye * 0.3))}" fill="#F7EEDC"/>`;
+      `<circle cx="${f(eyeX - v.eye * 0.4)}" cy="${f(eyeY - v.eye * 0.45)}" r="${f(Math.max(0.5, v.eye * 0.3))}" fill="#F7EEDC"/>` +
+      `<circle class="eyeM" cx="${f(eyeX)}" cy="${f(eyeY)}" r="0" data-r="${f(v.eye)}"/>`;   // eyeM: Augenmarke
   // Haube: Federn an der Stirn, liegen nach hinten; aufgestellt zeigen sie nach oben
   const cs = v.crest;
   let crest = '';

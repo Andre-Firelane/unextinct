@@ -372,7 +372,7 @@ Reihenfolge der Schritte (mit Andre): 1 Tank und Tiefe → 2 Fundstellen und Ber
 **Abweichung:** Ruheständler haben keinen festen Ehrenplatz, sie leben weiter in den Habitaten und schauen mit dem Fernglas zu (studieren also weiter wie bisher); ihre Erfolge (Lichtungen, tiefste, Liebling) stehen auf ihrer Karte an der Pinnwand.
 **Warum:** Leveln mögen die Leute, aber die Boni sollen nicht stärker werden. Tiere werden **nicht** gelevelt: Sie sind Items, ihr Reiz ist das bessere Exemplar (3b.12 B3); ein hochgelevelter Altbestand würde jeden Neufund entwerten. Forscher findet man nicht, man behält sie, deshalb leveln sie. Mehr Wissen je Stufe wäre nur eine Zahl (verworfen). Der Ruhestand sorgt dafür, dass durchrotiert wird.
 
-**Laufbahn** (Lichtungen über alle Fahrten, wie A1):
+**Laufbahn** (Lichtungen über alle Fahrten, wie A1). **Seit 26. Dezember 2026 (3b.17):** Stufen nach Erfahrung (je Lichtung 1 / 2 / 3 nach Biom), Marken 5 / 25 / 60; nur der Ruhestand zählt weiter 45 Lichtungen. Die Tabelle zeigt den alten Stand:
 
 | Lichtungen | Titel | Was passiert |
 |---|---|---|
@@ -433,6 +433,7 @@ Problem: Nach 3–4 Durchläufen hat man 2–3 epische Tiere, mehr braucht man f
 - **Abgeben, was ins Tal zieht:** Der Knopf bei der Rückkehr gibt nicht mehr alle gewöhnlichen ab, sondern nur die gewöhnlichen, die im Gehege ihrer Art keinen Platz mehr hätten (Gehege zeigt 4/6/8, große Eiszeit-Tiere 2/3/4). Am Anfang füllt man so die Gehege, danach gehen die Doppelten weg. Solche Karten tragen den Zettel „Zieht ins Tal“ (auch seltene, die gibt der Knopf aber nicht ab).
 
 ### 3b.15 Anreise: weniger im Tank in späteren Biomen (eingebaut 12. Dezember 2026, Andre)
+**Ersetzt 26. Dezember 2026 durch den Faktor auf jeden Sprung (3b.17); `TRAVEL` steht auf 0.**
 
 Wer in die Eiszeit kommt, ist schon viel besser ausgestattet. Darum startet der Durchlauf mit weniger Zeitenergie im Tank, weil die Reise dorthin mehr verbraucht hat. Nach Freischalt-Reihenfolge, nicht nach Jahreszahl (der Beutelwolf 1936 passt sonst nicht): Inseln 0, Eiszeit −3, Australien −5, Kreidezeit −8 (Schätzwerte, `TRAVEL` in src/expedition.js). Die Tankgröße selbst bleibt gleich. Beim ersten Durchlauf in einem neuen Biom sagt Prof. Noah an der Arche einen Satz dazu („Die Reise so weit zurück hat mehr Zeitenergie gekostet, Ivy. Wir starten mit 3 weniger im Tank.“), danach nie wieder.
 
@@ -454,6 +455,20 @@ Damit sich die teurere Anreise trotzdem lohnt, kommen später Events und Aufträ
 - Alles aufgeschreckt kostet so etwa 7–9 Energie pro Lichtung statt 5 (gut 1–2 Lichtungen weniger tief). Bernstein bleibt unverändert (Belohnung fürs Erkunden, hat mit Aufschrecken nichts zu tun).
 - Code: GAIN und gentleAllGain in src/expedition.js, Funke „alle sanft!“ beim Abflug (ClearingScene). Erst testen, wie tief gute Läufe kommen; erst über Lichtung 9 die Kosten anheben.
 - **Später besprechen:** Sanft-Serie (jeder sanfte Fang in Folge +1 mehr); Tiere, die nach zweimal Aufschrecken die Lichtung verlassen (verstößt gegen „man kann nicht scheitern“, wäre aber ein Hebel für tiefe Lichtungen, z. B. Australien).
+
+### 3b.17 Biom-Stufen: jedes Biom ist ein Level höher (entschieden und eingebaut 26. Dezember 2026, Andre; Zahlen geschätzt)
+**Problem (Andre):** Wer viele Insel-Durchläufe gemacht hat, kommt mit 2 starken Forschern und starken Inseltieren in die Eiszeit. Die Eiszeit war kaum teurer (nur −3 im Tank, das gleicht eine Schildkröte II schon aus), man war schnell am Powerlimit. Die Eiszeit soll sich wie ein Level höher anfühlen, und man soll die Insel-Boni **brauchen**, um sie zu schaffen. Beim Sprung nach Australien genauso.
+
+1. **Größerer Zeitsprung kostet mehr Zeitenergie:** Jeder Sprung kostet im Biom das Vielfache: **Inseln ×1, Eiszeit ×1,4, Australien ×1,8, Kreidezeit ×2,2** (`BIOME_COST` in src/expedition.js). Ersetzt den festen Abzug bei der Anreise (3b.15, `TRAVEL` jetzt überall 0). Die Einnahmen bleiben gleich. Ein Faktor lässt sich nicht mit einem einzelnen Bonus wegkaufen und wirkt in der Tiefe am stärksten. Beim ersten Durchlauf im Biom funkt Prof. Noah einmal: „Je weiter zurück, desto mehr kostet jeder Sprung.“ (`travelMore`).
+   - **Zielwert zum Einstellen:** Eine solide Insel-Crew (2 Plätze, Forscher mit 3–4 Punkten, seltene und epische Inseltiere) schafft in der Eiszeit etwa 4 Lichtungen, wie ein Neuling auf den Inseln. Eine voll ausgebaute Insel-Crew etwa 6. 8–9 erst mit Eiszeit-Tieren und dem 3. Platz. Australien entsprechend eine Stufe höher.
+   - Einige Insel-Boni wirken in der Eiszeit ohnehin schwächer (Flusspfad braucht Fluss-Lichtungen, Skink braucht Sonne). Beim Einstellen beachten.
+2. **Erschwernis in der Tiefe früher (offen):** Die Schlange könnte in späteren Biomen schon ab Lichtung 1 laut sein. Wird entschieden, wenn die Eiszeit im Detail umgebaut ist.
+3. **Ein Biom öffnet sich mit dem Endling des vorigen** (Meilenstein statt Wissen-Schwelle): Eiszeit mit dem Elefantenvogel, Australien mit der Höhlenbärin, Kreidezeit mit der Diprotodon-Mutter (`after` in `BIOMES`, src/collection.js; offen, sobald das Junge in der Zuflucht lebt). Damit hat jeder beim Wechsel sicher den nächsten Platz auf der Arche. Gesperrte Karte in der Biomwahl: „Öffnet sich mit dem Elefantenvogel“.
+   - **Übergang:** Solange der Endling davor noch nicht spielbar ist (Höhlenbärin im neuen Fangsystem, Diprotodon), gilt die alte Wissen-Schwelle (150 / 400) mit Balken. Einmal offen bleibt offen (`coll.opened`), auch für alte Spielstände, die ein Biom schon über Wissen offen hatten.
+4. **Höhere Biome bringen mehr Erfahrung, die Laufbahn wird länger:** Erfahrung je Lichtung = Stufe des Bioms (**Inseln 1, Eiszeit 2, Australien 3**, `BIOME_XP`). Marken neu **Spürnase 5, Profi 25 (Eigenschaft), Koryphäe 60** (+1 Punkt bei 5 und 60; vorher 5 / 15 / 30). Der **Ruhestand zählt weiter Lichtungen** (45, `r.runs`), nicht Erfahrung. Folge: Nur auf den Inseln wird ein Forscher höchstens Profi; Koryphäe geht nur mit späteren Biomen (Eiszeit nach etwa 30 Lichtungen, Australien nach 20). Die Insel-Phase wird dadurch etwas langsamer als vorher, nicht schneller.
+   - Anzeige: Balken 0–60 Erfahrung mit den drei Stufen, darunter „Fahrt 12 / 45 Lichtungen“; Tafel nach der Expedition zeigt „+2 Erfahrung“.
+   - Alte Spielstände: Lichtungen werden zu `runs`, die Erfahrung wird umgerechnet (alt 5 / 15 / 30 → neu 5 / 25 / 60), niemand verliert seinen Titel.
+- **Ersetzt** in 6a den Satz „keine zusätzliche Energie-Hürde für ältere Epochen“ (ohne überlieferte Begründung) und die Wissen-Schwellen; ersetzt den Tank-Abzug aus 3b.15.
 
 ## 4. Die Expedition (Roguelite)
 
@@ -1028,7 +1043,13 @@ Nur ein ✓ (hier fehlt die Wahl): Papagei, Teratorn, Ente, Alk, Mammut. Das Wol
 3. Danach: Besonderheit und alternativer Weg je Art, mehr Tiere ins Labor.
 - Zahlen stehen oben in `P` in `src/lab.js`, zum Nachstellen nach Andres Test.
 
-### 5.10b Inseltiere im neuen System (Vorschlag 24. Dezember 2026, zum Abstimmen)
+### 5.10b Inseltiere im neuen System (**Standard seit 26. Dezember 2026**)
+
+> **Übernommen (Andre, 26. Dezember 2026):** Das neue Fangsystem ist das Standardsystem, ohne Schalter. `?alt` spielt zum Vergleich das alte, bis Eiszeit und Australien umgebaut sind, dann fliegt das alte raus. `?lab` ist nur noch die Testlichtung. Alles unten, was "nur mit ?neu" heißt, gilt jetzt immer.
+> - Neues Verhalten haben nur Arten mit Profil in `P` (src/lab.js, `LAB_SPECIES`): die 8 Inseltiere. Die Tiere der Eiszeit und Australiens verhalten sich noch wie bisher; Energie, Kapsel, Boni und drei Fangstufen gelten aber überall.
+> - **Nächste Schritte:** Australien umbauen, dann Eiszeit mit der Höhlenbärin (bis dahin keine Endling-Spur in der Eiszeit). Danach dieselbe Tabelle (A/B unten) für diese Arten.
+> - Übungsinsel (`tutorial`): noch die alten Wege, wird später von Hand gemacht. Arm-Scans: nur noch für Arten ohne neues Profil (die alten erklären die alten Wege).
+> - Texte (26. Dezember 2026): je Inseltier ein Einführungsfunk beim ersten Treffen (`neuIntro_*`, einmal überhaupt, src/lab.js intros; Flughund und Papagei haben ihre alten), Flughund-Sprüche (Zank = abgelenkt), Dodo/Ralle nach dem ersten Fang, Nacht beim Elefantenvogel (schleichen, Hand hinhalten).
 Jedes Tier = gemeinsames System (Sinne, Rhythmus, Fressart, Nervosität) + **eine Besonderheit** (meist die bisherige Hürde) + eventuell **ein alternativer Weg**. Gespielt wird die Kombination aus Futter, Gelände und Schleichen. Dodo, Schildkröte und Ralle sind im Labor gebaut (Zahlen in `P`, src/lab.js), die übrigen sind Vorschläge.
 
 **Nervosität** (Schwierigkeitsregler, 1 = sehr ruhig … 5 = sehr nervös): bestimmt, wie lange ein Tier frisst, wie oft es sich umschaut und umzieht, wie schnell der Verdacht steigt. Ruhige Arten zuerst; tiefere Lichtungen machen alle nervöser (Kurve offen, zum Testen `?lab&nerv=1.3`, Reichweiten bleiben gleich).
@@ -1098,6 +1119,56 @@ Jedes Tier = gemeinsames System (Sinne, Rhythmus, Fressart, Nervosität) + **ein
   - „Kreise aller Tiere“ ist kein Vorteil, das war absichtlich abgeschaltet.
   - Test: `?lab&boni=scan2,radar`.
 
+- **Drei Stufen beim Fang** (Andre, 26. Dezember 2026, gebaut, nur mit `?neu`/`?lab`): **unbemerkt** (der Ring hat sich nie gefüllt, weil das Tier Ivy nie gesehen oder gehört hat), **sanft** (bemerkt, nie erschreckt) und **aufgeschreckt**.
+  - **Was als bemerkt zählt:** Sehen, Hören, zu nah, Rascheln, Platschen, Krach. Das Plopp der Frucht zählt nicht. Hat ein Tier nur die Frucht gehört, zeigt es statt des Auges eine kleine Frucht im Kreis. Bei Papageien gilt: Bemerkt der Wächter Ivy, ist der ganze Schwarm bemerkt (`notice` in src/lab.js).
+  - **Energie, sanft / unbemerkt:** Fang +1 / +2. Seltenes Tier extra 0 / +1 (war +1). Episches extra +1 / +2 (war +2). Lichtung alle sanft +1/+1/+2 (war +1/+2/+3), alle unbemerkt +2/+3/+4. Sanftmut: Ein unbemerkter Fang zählt doppelt.
+  - **Sprungkosten** mit `?neu` × 1,2.
+  - **Funken** unbemerkt in Nachtblau #2C3A44. Beim ersten unbemerkten Fang funkt Ivy einmal.
+  - Der Elefantenvogel ist ausgenommen.
+
+- **Aufgeregte Tiere** (Andre, 26. Dezember 2026, gebaut):
+  - **Auslöser:** Hat ein Tier Ivy bemerkt und ist sein Ring über die Hälfte voll, ist es 22 s aufgeregt. Nach einem Schreck sind es 32 s.
+  - **Wirkung:** Nervosität 1,5-fach, also kürzere Pausen, öfter umschauen, der Ring füllt sich schneller und leert sich langsamer.
+  - **Erkennbar an** großen, aufgerissenen Augen über dem echten Auge (weiß, Pupille zu Ivy) und leichtem Zittern.
+  - **Augenmarken:** In den Zeichnungen der 8 Inseltiere steckt eine unsichtbare Marke (`<circle class="eyeM" r="0">`). tools/build-art.cjs rechnet daraus je Bild `eyeM` [x, y, r] in art.json.
+  - **Grundwert nach Tiefe gesenkt:** Nervosität +6 % je Lichtung, höchstens 1,4 (war +10 %, höchstens 1,6).
+  - **Rest-Balken** (wie lange ein Tier noch frisst, sich putzt oder schläft) ist jetzt Standard. Die Kapsel-Karte Tierradar ist weg.
+  - **Später:** Der Ruhepuls-Begleiter beruhigt aufgeregte Tiere.
+
+- **Fallobst** (Andre, 26. Dezember 2026, gebaut): Ohne Futter gab es keinen Weg zu den Flughunden, mit leerem Beutel blieben sie oben. Jetzt fällt aus jeder Palme mit Flughunden alle 40–60 s eine reife Frucht, 10–45 vom Stamm. Das passiert nur, wenn dort im Umkreis von 200 keine Frucht liegt und höchstens 2 Früchte auf der Lichtung sind. Die Flughunde holen sie sich wie eine geworfene, andere Tiere können sie auch nehmen. Es gibt kein Plopp (src/lab.js fallCheck, Fallen in ClearingScene f.fallen).
+- **Nachbesserungen 26. Dezember 2026** (gebaut, ?neu):
+  - Futter auf anderer Höhe: Riecht ein Tier Futter, das es nicht geradeaus erreicht, sucht es einen Weg über eine Rampe. Der Weg darf höchstens doppelt so lang sein wie die Riechweite (lab.js pathTo, foodPath).
+  - Hören: Tiere hören nur Schritte. Werfen und Hinlegen sind leise, nur der Plopp zählt. Vorher hörten die Flughunde jeden Wurf.
+  - Nervöse Flughunde sind wach (Augen offen, große Augen sichtbar).
+  - Erschreckt ein Tier, weil eine Frucht zu nah einschlägt: Frucht im Kreis mit rotem Ring und kleinem „!“ (drawPlopSpook).
+  - Hinweis-Funksprüche: jeder Fund-Spruch nur einmal überhaupt, die Ansage beim Ankommen einmal pro Durchlauf.
+  - Sanftmut: „unbemerkt zählt doppelt“. Strahlend: unbemerkt je +1 mehr.
+  - Papageien nachts: „z“ über dem Schwarm. Steht Ivy still darunter, füllt sich ein Ring, ist er voll, kommt einer herunter (drawParrotNap).
+  - Elefantenvogel Teil 2: Ivys Schritte sieht und hört er nur auf 60 % der Weite (das rollende Ei bleibt so laut). Auf dem Weg zur Frucht schaut er nicht.
+  - Elefantenvogel Teil 3: bei Einbruch der Nacht Ring leer und 6 s Schonzeit. Ein gestrichelter Kreis (150) zeigt, wo „Hand hinhalten“ geht, drin wird er grün.
+  - Skink-Tarnfarbe bleibt, wie sie ist.
+- **Eiszeit im neuen System, Mammut zuerst** (Andre, 26. Dezember 2026, gebaut, Test `?map=steppe`): **Die Herde ist ein Wesen.**
+  - Ein gemeinsamer Ring für die Herde (src/herd.js syncNeu: so wach wie das aufmerksamste Tier, nicht die Summe). Ring und Augen-Symbol nur über der Leitkuh.
+  - **Feste Leitkuh** = die Mutter mit dem Kalb. Nur sie schaut: Kopf hoch beim Stehen und Bummeln (Kegel 92°, Sicht 260), beim Grasen nicht. Sie grast kürzer und schaut länger als die anderen und dreht sich beim Aufschauen oft um. Sie geht **nie dem Gras nach** und bleibt mit dem Kalb als Letzte übrig; allein frisst sie Gras wie bisher.
+  - Die anderen grasen, hören Gehen (180) und spüren Ivy ganz nah (70), auch ohne Augen. Schleichen ist lautlos wie überall.
+  - Ring halb voll: alle heben den Kopf, die Leitkuh schaut zu Ivy. Voll: **Kreis** wie bisher, die ganze Herde gilt als **aufgeschreckt** (Andre: erst testen). Nach dem Kreis bleibt der Ring halb voll.
+  - **Allein** (mit Gras weggelockt oder an der Tränke) hat ein Mammut eigene Sinne und eigenen Ring; erschreckt lässt es das Gras liegen und eilt zur Herde. Bereit: frisst weit genug weg von den anderen, Ring unter der Hälfte. Rest-Balken zeigt, wie lange es noch frisst.
+  - Der alte Kreis-Auslöser (150 um jedes Mammut) ist im neuen System aus; Krach der eigenen Herde (Trompeten, Trampeln) zählt nicht. Arm-Scan Mammut aus (erklärt den alten Weg). Kalb ohne eigene Sinne.
+  - **Schwerer Weg: direkt aus der Herde** (Andre, 26. Dezember 2026: sobald eins weggelockt ist, war der Fang zu einfach und immer gleich, egal welcher Build). Ein Mammut in der ruhigen Herde, das grast oder Gras frisst (Kopf unten, steht still), ist bereit (auch ein mit Futter nur ein Stück weggelocktes: knifflig, nicht der leichte Weg; die Leitkuh erst, wenn sie allein übrig ist, dann auch beim Grasen ohne Futter), wenn der Herdenring unter der Hälfte ist; nie die Leitkuh. Während der Aufnahme (rund 5 s, nicht abbrechbar) füllt sich der Herdenring, **je näher an der Leitkuh, desto schneller** (Andre, 26. Dezember 2026: war immer leicht): bis 100 Abstand 0,38/s, ab 260 nur 0,05/s, dazwischen gleitend (mal Ring-Tempo). Keine Streuner (Andre: weg von der Leitkuh bringt man eins mit Futter, nicht zu leicht machen). **Nachgestellt (Andre: nah an der Herde unmöglich, Boni halfen nicht):** Abstand = Mittel aus Mammut–Leitkuh und Ivy–Leitkuh (110 … 280), schleichend × Sichtfaktor (0,6 normal, Tarnfarbe 0,5/0,42/0,35 → bis ×0,58), gehend ×1,3, verdeckt für die Leitkuh ×0,5; Scanner-Verstärker erlaubt Aufnahme von weiter weg. Ein Mammut auf dem Weg zum Futter schaut nach vorn (Kegel waagerecht in Laufrichtung, 140° breit: ein Schritt nach oben reichte sonst), Nahbereich 120 (Futter vor die Füße legen fiel sonst nicht auf). Leitkuh sieht jetzt 330 (war 260). Läuft er voll: Kreis, alle aufgeschreckt, das aufgenommene kommt trotzdem mit, zählt aber als aufgeschreckt. Ohne Futter machbar mit Tarnfarbe, Scanner-Verstärker (Aufnahme außerhalb der 70, ab denen grasende Kühe Ivy spüren), Flinke Schuhe, später Ruhepuls. Unbemerkt bleibt die Herde ruhig: gleich das nächste (Trampelpfad).
+  - **Futterstellen** (Andre, 26. Dezember 2026, alle Karten mit Futterbeutel): 1–2 je Lichtung (Fruchthaufen bzw. Grasbüschel mit weichem, pulsierendem Ring), nicht beim Start, nicht bei Tieren, weit auseinander. Drüberlaufen: Ivy bleibt kurz stehen und pflückt (Greifbewegung, das Futter fliegt in die Hand, 0,5 s), dann ist der Beutel ganz voll und die Stelle weg (voller Beutel: bleibt liegen). Mammuts fressen je Büschel 5 s (das letzte 7 s, beides mal Vielfraß; der Futterweg ist damit bewusst boni-abhängig), Andre: das Fenster war etwas zu knapp. Einmal Funk „foodRefill“. src/lab.js addRefills/refillCheck.
+  - **Große Tiere aufgeregt: grimmig statt zittrig** (Andre, 26. Dezember 2026, Entwurf stil-tests/mammoth-grimmig.png, Variante B): dunkle schräge Braue über dem Auge (die gezeichnete Braue wird in Fellfarbe übermalt) und Schnauben: alle 1,3–1,9 s eine Dampfwolke aus der Rüsselspitze. Marken eyeM (mit Fellfarbe data-c) und noseM in stil-tests/mammoth.cjs, tools/build-art.cjs; ClearingScene drawGrim, Arten in GRIM (bisher nur Mammut; später Wollnashorn, Riesenhirsch).
+
+- **Trampelpfad neu** (Mammut, Andre 26. Dezember 2026, gebaut): je 3 / 2 / 1 gerettete Tiere einer Lichtung +1 Energie, **Junge zählen mit** (Mammut-Kalb, Känguru-Beutel). Funke „Trampelpfad“ (braun). Der alte Trampelpfad (Eiszeit-Sprünge billiger) gilt nur noch mit `?alt`.
+
+- **Bonus blitzt auf** (Andre, 26. Dezember 2026: wie erklärt man, dass z. B. Tarnfarbe in der Herde hilft, ohne lange Texte?): Hat ein Bonus gerade den Unterschied gemacht, ploppt über Ivy kurz (1,1 s) ein rundes Symbol auf, je Bonus höchstens alle 6 s. Tarnfarbe (Skink): ein Tier hätte dich ohne den Bonus gesehen, oder du schleichst während einer Aufnahme in der Herde. Weicher Tritt (Flusspferd): ein Tier hätte Rascheln/Platschen ohne ihn gehört. Scanner-Verstärker (Kapsel-Symbol): Aufnahme, die ohne ihn zu weit gewesen wäre. Vielfraß (Dodo): ein Tier in deiner Nähe beginnt länger zu fressen. ClearingScene bonusPop/placePops, .bpop in style.css. Lange Erklärungen später nur im Crew-Bildschirm (Bonus antippen).
+
+**Kombos bei den Boni** (Andre, 26. Dezember 2026: Kombos machen ein Roguelike aus; Boni sollen sich gegenseitig verstärken). Gruppen, an denen neue Boni ausgerichtet werden:
+- **Herde (Masse):** Trampelpfad (Mammut: Energie je Tier) · Beutel (Känguru: kleine Tiere haben Junge, ein Tier mehr) · Köder (Kapsel: +1 Tier einer Art) · Kalb der Leitkuh. Gegengewicht: Gründlich (alle gerettet +n wird mit mehr Tieren schwerer). Fehlt noch: ein Tierbonus, der auf jeder Lichtung ein Tier mehr bringt (Idee „Lockruf“).
+- **Schleicher (unbemerkt):** Tarnfarbe (Skink) · Weicher Tritt (Flusspferd) · Flinke Schuhe (Kapsel: auch schneller schleichen) → belohnt von Sanftmut (unbemerkt zählt doppelt) und Strahlend (unbemerkt +1). Später: Ruhepuls-Begleiter.
+- **Futter:** Vielfraß (Dodo: mehr Futter, länger fressen) · noch frei: **Weitwurf** (Idee: Teratorn wirft Futter aus der Luft) und **Weiche Landung** (leiserer Plopp). Zusammen: aus sicherer Entfernung leise füttern.
+- **Selten (Jäger):** Seltenheitsfänger (Papagei: mehr seltene) · Witterung (Riesenwaran: zeigt sie) · Strahlend (geben mehr).
+- **Passt nicht mehr:** pauschale Biom-Boni ohne Zusammenspiel. Sie werden beim Umbau der jeweiligen Art einzeln durch Kombo-Boni ersetzt: Durchbruch (Wollnashorn: Eiszeit-Lichtung komplett +n), Donnerlauf (Donnervogel: Australien-Sprünge billiger). Flusspfad und alter Trampelpfad sind schon ersetzt.
+
 **Ideen für später (Andre, 24. Dezember 2026):**
 - **Ablenk-Begleiter zum Platzieren:** ein Begleiter (oder Gadget), den man an eine Stelle setzt; er lenkt Tiere in der Nähe ab (sie schauen zu ihm, Rücken zu Ivy).
 - **Sichtschutz:** ein Begleiter oder Gadget, das Deckung bietet (tragbarer Sichtschutz, wie ein Busch zum Mitnehmen).
@@ -1160,7 +1231,7 @@ Nebenbei lernen Kinder, dass auch Menschen Tiere ausgerottet haben. Das ist sanf
 - Es zählt das **insgesamt je erforschte Wissen**, nicht der Kontostand. Wissen in der Q-Werkstatt auszugeben schadet nie.
 - **Beim Aufbrechen wählt man immer das Biom**, auch wenn nur eins frei ist. So sieht man von Anfang an, dass es mehr gibt. Gesperrte Biome liegen im Nebel, mit der Silhouette ihres Endlings und dem Fortschritt (z. B. „Zeitkoordinaten berechnet: 340 / 500“).
 - **Das 2. Biom (Eiszeit) kommt nach etwa 4 Durchläufen**, das 3. deutlich später, die Kreidezeit als echtes Fernziel. Die genauen Schwellen ergeben sich aus dem Wissen pro Durchlauf.
-- Nur diese eine Sperre: keine zusätzliche Energie-Hürde für ältere Epochen.
+- ~~Nur diese eine Sperre: keine zusätzliche Energie-Hürde für ältere Epochen.~~ **Ersetzt 26. Dezember 2026 (3b.17):** Biome öffnen sich mit dem Endling des vorigen, und jeder Sprung kostet in älteren Epochen mehr (Faktor je Biom).
 
 **Gebaut (8. Dezember 2026:** Biomwahl vor jedem Aufbruch (`src/ui/biomePanel.js`), auch beim allerersten Start. In der Zuflucht: Abflug → Tafel mit „Weiter“ → Biomwahl → grüner Knopf „Aufbrechen“ (rot sah aus wie Abbrechen, Andre). Moodbilder aus `stil-tests/biomwahl.cjs` (`art/biome-<id>.svg`, gesperrt `-locked`): frei mit Tier, gesperrt nur Landschaft mit Spur und großem Schloss dort, wo sonst das Tier steht (Umrisse verrieten zu viel, Andre). Gesammeltes Wissen in `coll.wissenTotal` (alte Spielstände: Kontostand + bei Q Ausgegebenes), Schwellen in `BIOMES` (`src/collection.js`): Eiszeit 40, Australien 150, Kreidezeit 400 (geschätzt, im Spiel einstellen). Freigeschaltet, aber noch nicht gebaut: Bild mit Tier und „Kommt bald“, nicht wählbar. Testen: `?known=55`.
 

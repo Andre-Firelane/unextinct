@@ -15,9 +15,9 @@ const STAGE = { normal: 0, rare: 1, epic: 2 };
 export const POINTS = { normal: 1, rare: 2, epic: 3 };
 
 // Arten-Boni, Werte je Stufe [normal, selten, episch]. Säugetiere helfen bei der Spur zum Endling (plan.md 3b.5).
-// Neues Fangsystem (?lab, ?neu; src/lab.js NEU, hier ohne Import wegen des Kreises collection → lab → sound → collection):
+// Neues Fangsystem (Standard, ?alt: altes; src/lab.js NEU, hier ohne Import wegen des Kreises collection → lab → sound → collection):
 // Futter und Schleichen sind Grundfertigkeiten, Inseltiere bieten je einen Boost (Andre, 25. Dezember 2026)
-export const NEU_CATCH = ['lab', 'neu'].some((k) => new URLSearchParams(location.search).has(k));
+export const NEU_CATCH = !new URLSearchParams(location.search).has('alt');   // neues Fangsystem (Standard, ?alt: altes; src/lab.js NEU)
 export const SPECIES_BONUS = {
   tortoise: [2, 4, 6],                                            // Langlebiger Zeitkern: Tank größer (war 3/5/8, plan.md 3b.12)
   skink: [2, 4, 6],                                               // Sonnenspeicher: Sonne gibt beim Ankommen Energie (war 1/2/3, Andre 23. Dezember 2026: löst nur auf ~35 % der Lichtungen aus)
@@ -45,7 +45,7 @@ export const SPECIES_BONUS = {
   teratorn: [0.06, 0.1, 0.15],                                   // Rückenwind: Ivy läuft auf den Lichtungen so viel schneller, zählt zu Flinke Schuhe aus der Kapsel dazu (Andre, 11. Dezember 2026)
 };// Neues Fangsystem: Dodo = Vielfraß (mehr Futter, und es wird länger gefressen; Andre: Menge allein ist lahm, mit einer zweiten Eigenschaft gut),
 // Skink = Tarnfarbe (beim Schleichen sehen die Tiere nur so weit, sonst 0,6)
-if (NEU_CATCH) { SPECIES_BONUS.dodo = [{ bag: 1, eat: 1.2 }, { bag: 2, eat: 1.35 }, { bag: 3, eat: 1.5 }]; SPECIES_BONUS.skink = [0.5, 0.42, 0.35]; SPECIES_BONUS.hippo = [0.6, 0.4, 0.2]; }   // Flusspferd: Weicher Tritt (Rascheln, Platschen leiser)
+if (NEU_CATCH) { SPECIES_BONUS.dodo = [{ bag: 1, eat: 1.2 }, { bag: 2, eat: 1.35 }, { bag: 3, eat: 1.5 }]; SPECIES_BONUS.skink = [0.5, 0.42, 0.35]; SPECIES_BONUS.hippo = [0.6, 0.4, 0.2]; SPECIES_BONUS.mammoth = [3, 2, 1]; }   // Mammut: Trampelpfad neu (je n gerettete Tiere einer Lichtung +1, Junge zählen mit)   // Flusspferd: Weicher Tritt (Rascheln, Platschen leiser)
 
 
 // Nebeneigenschaften: Werte je Stufe [1, 2, 3] (plan.md 3b.12). Die Stufe wird je Tier ausgewürfelt (TRAIT_LV).
@@ -69,17 +69,22 @@ export const FIELDS = ['reptiles', 'birds', 'mammals'];
 export const R_POINTS = { normal: 2, rare: 3, epic: 4 };
 export const R_MAX = { normal: 4, rare: 5, epic: 6 };
 const EZ_MAX = 5;
-// Laufbahn (plan.md 3b.12b, Andre 23. Dezember 2026): +1 Punkt nach 5 und 30 Lichtungen, nach 15 eine Eigenschaft (Wahl 1 aus 2),
-// nach 45 kündigt er die letzte Fahrt an, nach der nächsten Rückkehr geht er in den Ruhestand. Wer schon (nach der alten
+// Laufbahn (plan.md 3b.12b, Andre 23. Dezember 2026; Marken seit 3b.17 in Erfahrung): +1 Punkt bei 5 und 60, bei 25 eine
+// Eigenschaft (Wahl 1 aus 2), nach 45 Lichtungen kündigt er die letzte Fahrt an, nach der nächsten Rückkehr geht er in den Ruhestand. Wer schon (nach der alten
 // Schwelle 15) einen Punkt mehr hat, behält ihn.
-export const XP_STEPS = [5, 30];
-export const CAREER = [0, 5, 15, 30];      // Stufe 0–3: Neuling, Spürnase, Profi, Koryphäe
-export const PERK_AT = 15, FAREWELL_AT = 45;
+// Biom-Stufen (plan.md 3b.17, Andre 26. Dezember 2026): Erfahrung je Lichtung = Stufe des Bioms (Inseln 1, Eiszeit 2, Australien 3),
+// die Marken liegen höher (5 / 25 / 60). Der Ruhestand zählt weiter Lichtungen (r.runs, 45), nicht Erfahrung: wer nur auf den
+// Inseln fährt, wird höchstens Profi, Koryphäe geht nur mit späteren Biomen.
+export const XP_STEPS = [5, 60];
+export const CAREER = [0, 5, 25, 60];      // Stufe 0–3: Neuling, Spürnase, Profi, Koryphäe (Erfahrung)
+export const CAREER_TOP = CAREER[CAREER.length - 1];
+export const PERK_AT = 25, FAREWELL_AT = 45;   // FAREWELL_AT: Lichtungen (r.runs)
+export const BIOME_XP = { islands: 1, iceage: 2, australia: 3, cretaceous: 4 };
 // Stufe 0–3 nach Erfahrung, 4 = im Ruhestand (Kittelfarbe, Porträt, Titel)
 export const stageOf = (r) => (!r ? 0 : r.retired ? 4 : CAREER.filter((x) => (r.xp || 0) >= x).length - 1);
-// nächste Marke der Laufbahn (Balken): null ab der Ankündigung
-export const careerNext = (r) => [...CAREER.slice(1), FAREWELL_AT].find((x) => x > (r.xp || 0)) ?? null;
-export const careerPrev = (r) => [...CAREER, FAREWELL_AT].filter((x) => x <= (r.xp || 0)).pop() || 0;
+// nächste Marke der Laufbahn (Balken): null ab Koryphäe
+export const careerNext = (r) => CAREER.slice(1).find((x) => x > (r.xp || 0)) ?? null;
+export const careerPrev = (r) => CAREER.filter((x) => x <= (r.xp || 0)).pop() || 0;
 // Eigenschaften der Forscher: eine für alle, eine je Fachgebiet; Wahl zwischen beiden
 export const PERKS = ['light', 'breath', 'second', 'allround'];
 const FIELD_PERK = { reptiles: 'breath', birds: 'second', mammals: 'allround' };
@@ -225,6 +230,15 @@ function migrate(c) {
   // Nebeneigenschaften mit Stufe (plan.md 3b.12): schwach → 1, stark → 3. Forscher behalten ihre Punkte, Erfahrung ab 0
   for (const a of c.animals) for (const tr of a.traits || []) if (!tr.lv) { tr.lv = tr.strong ? 3 : 1; delete tr.strong; }
   for (const r of c.team) if (typeof r.xp !== 'number') r.xp = 0;
+  // Biom-Stufen (plan.md 3b.17): bisher war Erfahrung = Lichtungen. Lichtungen nach r.runs (Ruhestand), Erfahrung auf die neuen
+  // Marken umgerechnet, damit niemand seinen Titel verliert (alt 5 / 15 / 30 → neu 5 / 25 / 60)
+  for (const r of [...c.team, ...(c.alumni || [])]) if (typeof r.runs !== 'number') {
+    const x = r.xp || 0;
+    r.runs = x;
+    r.xp = Math.round(x <= 5 ? x : x <= 15 ? 5 + (x - 5) * 2 : x <= 30 ? 25 + (x - 15) * 35 / 15 : 60 + (x - 30));
+  }
+  // Biome öffnen mit dem Endling des vorigen (plan.md 3b.17); was schon offen war (früher nach Wissen), bleibt offen
+  if (!Array.isArray(c.opened)) c.opened = [['iceage', 40], ['australia', 150]].filter(([, n]) => c.wissenTotal >= n).map(([id]) => id);
   if (!Array.isArray(c.levelUps)) c.levelUps = [];
   if (!Array.isArray(c.needLeft)) c.needLeft = c.animals.map((a) => a.id);
   if (!c.insights || typeof c.insights !== 'object') c.insights = {};
@@ -362,16 +376,17 @@ export function isBest(a) {
 export function gainXp(depth = 0) {
   if (!coll.xpGain) coll.xpGain = {};
   for (const r of seated()) {
-    const next = nextXp(r), was = stageOf(r);
-    r.xp = (r.xp || 0) + 1;
-    coll.xpGain[r.id] = (coll.xpGain[r.id] || 0) + 1;
+    const next = nextXp(r), was = stageOf(r), k = BIOME_XP[coll.biome] || 1;   // ältere Zeiten zählen mehr (plan.md 3b.17)
+    r.xp = (r.xp || 0) + k;
+    r.runs = (r.runs || 0) + 1;
+    coll.xpGain[r.id] = (coll.xpGain[r.id] || 0) + k;
     r.deep = Math.max(r.deep || 0, depth);
     r.fav = r.fav || {};
     for (const a of r.animals.map(byId).filter(Boolean)) r.fav[a.sp] = (r.fav[a.sp] || 0) + 1;
     if (next !== null && r.xp >= next) { r.points = Math.min(maxPoints(r), r.points + 1); coll.levelUps.push({ rid: r.id, points: r.points }); }
     if (stageOf(r) > was) coll.levelUps.push({ rid: r.id, stage: stageOf(r) });
     if (r.xp >= PERK_AT && !r.perk && !r.perkPending) { r.perkPending = true; coll.levelUps.push({ rid: r.id, perk: true }); }
-    if (r.xp >= FAREWELL_AT && r.farewell == null) { r.farewell = coll.stayN || 0; coll.levelUps.push({ rid: r.id, farewell: true }); }
+    if (r.runs >= FAREWELL_AT && r.farewell == null) { r.farewell = coll.stayN || 0; coll.levelUps.push({ rid: r.id, farewell: true }); }
   }
   save();
 }
@@ -582,13 +597,24 @@ function addWissen(n) { coll.wissen += n; coll.wissenTotal += n; }
 // Biome (plan.md 6a): beim Aufbrechen wählt man immer eins (src/ui/biomePanel.js). need: so viel gesammeltes Wissen.
 // built: schon spielbar; ein freigeschaltetes, noch nicht gebautes Biom zeigt „bald“. Schwellen geschätzt (Eiszeit nach etwa
 // 4 Durchläufen), werden im Spiel eingestellt.
+// Seit 26. Dezember 2026 (plan.md 3b.17, Andre: fühlt sich wie ein Meilenstein an): ein Biom öffnet sich mit dem Endling des
+// vorigen (after: sein Junges lebt in der Zuflucht). Solange dieser Endling noch nicht spielbar ist (Höhlenbärin im neuen
+// Fangsystem), gilt übergangsweise die Wissen-Schwelle need. Einmal offen, bleibt es offen (coll.opened).
 export const BIOMES = [
   { id: 'islands', need: 0, built: true },
-  { id: 'iceage', need: 40, built: true },             // spielbar seit 10. Dezember 2026 (Mammutsteppe)
-  { id: 'australia', need: 150, built: true },       // spielbar seit 23. Dezember 2026 (5 Kartentypen)
-  { id: 'cretaceous', need: 400 },
+  { id: 'iceage', after: 'elephantbird', need: 40, built: true },   // spielbar seit 10. Dezember 2026 (Mammutsteppe)
+  { id: 'australia', after: 'bear', need: 150, built: true },       // spielbar seit 23. Dezember 2026 (5 Kartentypen)
+  { id: 'cretaceous', after: 'diprotodon', need: 400 },
 ];
-export const biomeOpen = (b) => coll.wissenTotal >= b.need;
+// Endling spielbar? Elefantenvogel ja; Höhlenbärin nur im alten Fangsystem (?alt); Diprotodon-Mutter noch nicht gebaut
+export const endlingPlayable = (sp) => sp === 'elephantbird' || (sp === 'bear' && !NEU_CATCH);
+export const biomeOpen = (b) => !b.after || (coll.opened || []).includes(b.id) || hasYoung(b.after)
+  || (!endlingPlayable(b.after) && coll.wissenTotal >= b.need);
+// offene Biome merken (Biomwahl): ein Biom, das übergangsweise über Wissen offen ist, schließt sich nicht wieder
+export function noteOpened() {
+  const now = BIOMES.filter((b) => b.after && biomeOpen(b) && !coll.opened.includes(b.id)).map((b) => b.id);
+  if (now.length) { coll.opened.push(...now); save(); }
+}
 export function setBiome(id) { coll.biome = id; save(); }
 // Eiszeit: Ivy, Crew und Noah in Wintersachen, eigene Farben in den Zwischensequenzen (plan.md 6d.6)
 export const isWinter = () => coll.biome === 'iceage';
@@ -943,7 +969,7 @@ function applicants(field, saw) {
   const st = coll && coll.students && coll.students.shift();
   if (st) {
     const s = people[saw ? 1 : 0];
-    Object.assign(s, { field: st.field, tier: st.tier, points: Math.min(R_MAX[st.tier], R_POINTS[st.tier] + 1), xp: CAREER[1], of: st.of });
+    Object.assign(s, { field: st.field, tier: st.tier, points: Math.min(R_MAX[st.tier], R_POINTS[st.tier] + 1), xp: CAREER[1], runs: 0, of: st.of });
   }
   return people;
 }
@@ -994,8 +1020,8 @@ function chirp(crew, best, step) {
 export function crewBoni(step = 0, none = false) {
   const b = { tank: 0, sun: 0, mounds: 0, bigAmber: 0, dice: 0, cards: 2, luck: 0,
     amberPlus: 0, amberBigPlus: 0, insectMul: 1, gentleK: 0, completePlus: 0, rarePlus: 0, epicPlus: 0, weatherPlus: 0,
-    clueBoth: 0, clueStart: 0, tasty: null, camo: 0, soft: 1, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, ausJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0, wind: 0, young: 0, fam: 0, deep: 0, deepFish: 0, horn: null, hornVariant: null };
-  if (none) return { ...b, chirp: { n: 0, species: new Set(), traits: new Set() }, breath: false, second: false };   // Weiche ?neu: ohne Boni
+    clueBoth: 0, clueStart: 0, tasty: null, camo: 0, soft: 1, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, herdEvery: 0, ausJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0, wind: 0, young: 0, fam: 0, deep: 0, deepFish: 0, horn: null, hornVariant: null };
+  if (none) return { ...b, chirp: { n: 0, species: new Set(), traits: new Set() }, breath: false, second: false };   // neues Fangsystem: ohne Boni
   const best = {};
   // Passagier auf Stufe 5: seine stärkste Nebeneigenschaft zählt eine Stufe stärker. Trägt ihn ein Forscher, wird sie dort
   // stärker; sonst bringt er nur diese eine mit (keinen Arten-Bonus)
@@ -1037,7 +1063,7 @@ export function crewBoni(step = 0, none = false) {
     else if (sp === 'flyingfox') { b.clueBoth = v.both; b.clueStart = v.start || 0; }
     else if (sp === 'lemur') { b.warmKeep = v.keep; b.warmPlus = v.plus || 0; }
     else if (sp === 'hippo') { if (NEU_CATCH) b.soft = v; else b.riverJump = v; }
-    else if (sp === 'mammoth') b.iceJump = v;
+    else if (sp === 'mammoth') { if (NEU_CATCH) b.herdEvery = v; else b.iceJump = v; }
     else if (sp === 'thunderbird') b.ausJump = v;
     else if (sp === 'rhino') b.iceComplete = v;
     else if (sp === 'auk') b.fishEnergy = v;

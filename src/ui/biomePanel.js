@@ -4,7 +4,7 @@
 // Antippen oder 1–4 wählt, Enter/E bricht auf (grüner Knopf), Esc geht zurück (wenn es ein Zurück gibt).
 import { edge } from '../view.js';
 import { t } from '../text.js';
-import { coll, BIOMES, biomeOpen, setBiome, friendsForArk, passenger, setPassenger, friendLevel, friendHearts, boostTrait } from '../collection.js';
+import { coll, BIOMES, biomeOpen, noteOpened, endlingPlayable, setBiome, friendsForArk, passenger, setPassenger, friendLevel, friendHearts, boostTrait } from '../collection.js';
 
 // Passagier (Freundschaftsstufe 4, plan.md): ein benannter Freund darf mit auf die Arche; Stufe 5 macht eine Eigenschaft stärker
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -26,12 +26,15 @@ export function openBiomes(onGo, onBack = null) {
   const el = document.createElement('div');
   el.className = 'biomes';
   document.getElementById('ui').append(el);
+  noteOpened();
   if (!playable(BIOMES.find((b) => b.id === coll.biome) || {})) setBiome(BIOMES[0].id);
 
   const card = (b, i) => {
     const open = biomeOpen(b), ok = playable(b), sel = coll.biome === b.id;
     const p = Math.min(1, coll.wissenTotal / (b.need || 1));
-    const foot = !open
+    // gesperrt: mit spielbarem Endling davor „Rette den Elefantenvogel“, sonst (übergangsweise) der Wissen-Balken (plan.md 3b.17)
+    const foot = !open && b.after && endlingPlayable(b.after) ? `<span class="need">${t('biomeAfter', t(`name_${b.after}`))}</span>`
+      : !open
       ? `<span class="need">${t('biomeNeed', coll.wissenTotal, b.need)}</span><span class="bar"><i style="width:${(p * 100).toFixed(1)}%"></i></span>`
       : !ok ? `<span class="soon">${t('biomeSoon')}</span>` : '';
     return `<button class="bcard${sel ? ' sel' : ''}${ok ? '' : ' off'}" data-id="${b.id}"${ok ? '' : ' aria-disabled="true"'}>

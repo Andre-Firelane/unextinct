@@ -99,7 +99,8 @@ function pose(o = {}) {
     ? `<path d="M${f(-R * 0.55)} ${f(-R * 0.3)} Q${f(-R * 0.25)} ${f(-R * 0.3 + 1.2)} ${f(R * 0.1)} ${f(-R * 0.3)}" fill="none" stroke="${INK}" stroke-width="1" stroke-linecap="round"/>`
     : (v.ring ? `<circle cx="${f(-R * 0.25)}" cy="${f(-R * 0.3)}" r="${f(v.eyeR + 1)}" fill="#F7EEDC"/>` : '') +
       (v.eyeCol ? `<circle cx="${f(-R * 0.25)}" cy="${f(-R * 0.3)}" r="${f(v.eyeR + 0.7)}" fill="${v.eyeCol}"/>` : '') +
-      `<circle cx="${f(-R * 0.25)}" cy="${f(-R * 0.3)}" r="${f(v.eyeR)}" fill="${INK}"/><circle cx="${f(-R * 0.25 - v.eyeR * 0.35)}" cy="${f(-R * 0.3 - v.eyeR * 0.4)}" r="${f(v.eyeR * 0.38)}" fill="#F7EEDC"/>`;
+      `<circle cx="${f(-R * 0.25)}" cy="${f(-R * 0.3)}" r="${f(v.eyeR)}" fill="${INK}"/><circle cx="${f(-R * 0.25 - v.eyeR * 0.35)}" cy="${f(-R * 0.3 - v.eyeR * 0.4)}" r="${f(v.eyeR * 0.38)}" fill="#F7EEDC"/>` +
+      `<circle class="eyeM" cx="${f(-R * 0.25)}" cy="${f(-R * 0.3)}" r="0" data-r="${f(v.eyeR)}"/>`;   // eyeM: Augenmarke
   const cc = v.crestCol || v.bodyD;
   const crest = !v.crest ? '' : v.crestType === 'long'
     // lang zurückgekämmt: zwei gebogene Federn weit über den Hinterkopf hinaus

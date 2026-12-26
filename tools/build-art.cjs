@@ -77,18 +77,60 @@ function sheet(name, N, cell, draw, defs = DEFS) {
   }
   sheetRaw(name, N, cell, draw, defs);
 }
+// Augenmarke (<circle class="eyeM" cx cy r="0" data-r>, gesetzt in den Tierzeichnungen): Lage relativ zum Fußpunkt und
+// Größe, über alle verschachtelten transform-Angaben gerechnet; null, wenn das Auge zu ist oder fehlt (große Augen bei
+// aufgeregten Tieren, src/lab.js)
+const mul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+function parseTf(t) {
+  let M = [1, 0, 0, 1, 0, 0];
+  for (const m of (t || '').matchAll(/(\w+)\(([^)]*)\)/g)) {
+    const v = m[2].trim().split(/[\s,]+/).map(Number);
+    let T = [1, 0, 0, 1, 0, 0];
+    if (m[1] === 'translate') T = [1, 0, 0, 1, v[0] || 0, v[1] || 0];
+    else if (m[1] === 'scale') T = [v[0], 0, 0, v.length > 1 ? v[1] : v[0], 0, 0];
+    else if (m[1] === 'rotate') {
+      const r = (v[0] || 0) * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), cx = v[1] || 0, cy = v[2] || 0;
+      T = mul(mul([1, 0, 0, 1, cx, cy], [c, sn, -sn, c, 0, 0]), [1, 0, 0, 1, -cx, -cy]);
+    } else if (m[1] === 'matrix') T = v;
+    else if (m[1] === 'skewX') T = [1, 0, Math.tan(v[0] * Math.PI / 180), 1, 0, 0];
+    else if (m[1] === 'skewY') T = [1, Math.tan(v[0] * Math.PI / 180), 0, 1, 0, 0];
+    M = mul(M, T);
+  }
+  return M;
+}
+function eyeOf(svg, cls = 'eyeM') {
+  if (!svg.includes(cls)) return null;
+  const stack = [[1, 0, 0, 1, 0, 0]];
+  for (const m of svg.matchAll(/<(\/?)([a-zA-Z]+)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g)) {
+    if (m[1]) { if (stack.length > 1) stack.pop(); continue; }
+    const tf = /\stransform="([^"]*)"/.exec(m[3]);
+    const M = tf ? mul(stack[stack.length - 1], parseTf(tf[1])) : stack[stack.length - 1];
+    if (m[3].includes(`class="${cls}"`)) {
+      const g = (k) => +((new RegExp('\\s' + k + '="([^"]*)"').exec(m[3]) || [])[1] || 0);
+      const x = g('cx'), y = g('cy'), r = g('data-r'), c = (/\sdata-c="([^"]*)"/.exec(m[3]) || [])[1];   // data-c: Fellfarbe (Mammut: alte Braue übermalen)
+      const sc = Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2]));
+      const out = [Math.round((M[0] * x + M[2] * y + M[4]) * 10) / 10, Math.round((M[1] * x + M[3] * y + M[5]) * 10) / 10, Math.round(r * sc * 100) / 100];
+      return c ? [...out, c] : out;
+    }
+    if (!m[4]) stack.push(M);
+  }
+  return null;
+}
 function sheetRaw(name, N, cell, draw, defs = DEFS) {
   const { CW, CH, FX, FY } = cell, C = cell.C || COLS;   // C: weniger Spalten für große Tiere (Bogen sonst zu breit für die Grafikkarte)
   const rows = Math.ceil(N / C), cols = Math.min(N, C);
   let cells = '';
+  const eyeM = [], noseM = [];   // noseM: Rüssel-/Nasenspitze (Schnauben der großen Tiere)
   for (let i = 0; i < N; i++) {
     const x = (i % C) * CW + FX, y = Math.floor(i / C) * CH + FY;
-    cells += `<g transform="translate(${x} ${y})">${draw(i / N, i)}</g>`;
+    const d = draw(i / N, i);
+    eyeM.push(eyeOf(d)); noseM.push(eyeOf(d, 'noseM'));
+    cells += `<g transform="translate(${x} ${y})">${d}</g>`;
   }
   const W = CW * cols, H = CH * rows;
   fs.writeFileSync(path.join(OUT, `${name}.svg`),
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${defs}</defs>${cells}</svg>`);
-  meta.sheets[name] = { N, CW, CH, FX, FY, ...(cell.C ? { C: cell.C } : {}) };
+  meta.sheets[name] = { N, CW, CH, FX, FY, ...(cell.C ? { C: cell.C } : {}), ...(eyeM.some(Boolean) ? { eyeM } : {}), ...(noseM.some(Boolean) ? { noseM } : {}) };
 }
 
 { const VJ = require(path.join(ST, 'vogeljunge.cjs')); for (const k of ['aukbaby', 'duckbaby', 'railbaby', 'parrotbaby', 'parakeetbaby']) figs[k] = VJ[k];

@@ -2,6 +2,7 @@
 const q = new URLSearchParams(location.search).get('lang');
 export const LANG = q === 'de' || q === 'en' ? q : (navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
 // Touch-Geräte bekommen andere Bedienhinweise (antippen statt Tasten)
+const NEU_T = !new URLSearchParams(location.search).has('alt');   // neues Fangsystem (Standard, ?alt: altes)
 const touch = () => document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches;
 
 const T = {
@@ -27,7 +28,7 @@ const T = {
     en: ['Part two!', "Let's wait until dark. He's calmer at night."],
     de: ['Der zweite Teil!', 'Warten wir, bis es dunkel wird. Nachts ist er ruhiger.'],
   },
-  endlingNight: { en: ["It's dark. He's gone to the waterhole."], de: ['Es ist dunkel. Er ist zur Wasserstelle gegangen.'] },
+  endlingNight: { en: ["It's dark. He's gone to the waterhole.", "He can't see you now, but he hears you. Sneak closer and hold out your hand."], de: ['Es ist dunkel. Er ist zur Wasserstelle gegangen.', 'Jetzt sieht er dich nicht, aber er hört dich. Schleich dich an und halt ihm die Hand hin.'] },
   endlingHeard: { en: ["He can't see you, but he hears everything!", 'Use your quiet soles.'], de: ['Er sieht dich nicht, aber er hört alles!', 'Nimm die Leise-Sohlen.'] },
   endlingStill: { en: ['Now… hold out your hand.'], de: ['Jetzt… halt ihm die Hand hin.'] },
   endlingSmell: { en: ['He smells his egg on your hands!', 'He knows you now.'], de: ['Er riecht sein Ei an deinen Händen!', 'Jetzt kennt er dich.'] },
@@ -168,12 +169,19 @@ const T = {
     de: ['@Uff, das Geröll knirscht!', 'Darauf hören dich die Tiere von Weitem. Geh außen herum oder nimm die Leise-Sohlen.'],
   },
   batIntro: {
-    en: ['Two flying foxes are asleep up in that palm.', 'Fruit wakes them. But while one envies the other, neither sits still.'],
-    de: ['Da oben in der Palme schlafen zwei Flughunde.', 'Früchte wecken sie. Aber solange einer dem anderen das Futter neidet, hält keiner still.'],
+    en: ['Two flying foxes are asleep up in that palm.', 'A fruit brings one down. When they squabble, they forget about you.'],
+    de: ['Da oben in der Palme schlafen zwei Flughunde.', 'Eine Frucht holt einen herunter. Zanken sie sich, vergessen sie dich.'],
   },
+  // Einführung je Inseltier im neuen Fangsystem (src/lab.js intros; einmal überhaupt, Andre 26. Dezember 2026)
+  neuIntro_dodo: { en: ['A dodo! Curious and always hungry.', 'Throw it some food. While it eats, sneak up.'], de: ['Ein Dodo! Neugierig und verfressen.', 'Wirf ihm Futter hin. Solange er frisst, schleich dich an.'] },
+  neuIntro_tortoise: { en: ['A giant tortoise! Sharp eyes in front, almost blind behind.', 'Throw the food so it turns its back to you while eating.'], de: ['Eine Riesenschildkröte! Nach vorn sieht sie gut, nach hinten kaum.', 'Wirf das Futter so, dass sie dir beim Fressen den Rücken zudreht.'] },
+  neuIntro_skink: { en: ['A giant skink! In the sun it gets warm and quick.', 'When clouds come, it dozes. Then it is easy.'], de: ['Ein Riesenskink! In der Sonne wird er warm und flink.', 'Kommen Wolken, döst er. Dann ist er leicht zu holen.'] },
+  neuIntro_rail: { en: ['A red rail! It hears almost everything, even sneaking.', 'Food in tall grass it eats right there. Then it hears nothing.'], de: ['Eine Rotralle! Sie hört fast alles, sogar Schleichen.', 'Futter im hohen Gras frisst sie gleich dort. Dabei hört sie nichts.'] },
+  neuIntro_lemur: { en: ['A giant lemur, high up in the tree.', 'Noise brings it down to a low seat. Food there keeps it down longer.'], de: ['Ein Riesenlemur, ganz oben im Baum.', 'Krach holt ihn auf einen niedrigen Platz. Futter dort hält ihn länger unten.'] },
+  neuIntro_hippo: { en: ['A pygmy hippo! It always walks the same round.', 'It only sees movement. Stand still in its path and wait.'], de: ['Ein Zwergflusspferd! Es läuft immer dieselbe Runde.', 'Es sieht nur Bewegung. Stell dich still in seinen Weg und warte.'] },
   batQuarrel: {
-    en: ['Food envy! Now both are gone.', 'When the second one takes off, throw it its own fruit. Then you can catch them.'],
-    de: ['Futterneid! Jetzt sind beide weg.', 'Wenn der zweite losfliegt, wirf ihm eine eigene Frucht hin. Dann kannst du sie fangen.'],
+    en: ['Food envy! They are squabbling.', 'Now they are distracted. Quick! Or give each its own fruit.'],
+    de: ['Futterneid! Die beiden zanken sich.', 'Jetzt sind sie abgelenkt. Schnell! Oder gib jedem eine eigene Frucht.'],
   },
   firstFlyingfox: {
     en: ['@Got him! A small flying fox!', 'The other one flew off to find a new palm.'],
@@ -371,8 +379,8 @@ const T = {
     de: ['Die Ralle ist an der Schneise stehen geblieben!', 'Sie traut sich nicht hinüber. Schnell, jetzt!'],
   },
   mammothIntro: {
-    en: ['A mammoth herd! Get too close and they close ranks.', 'Lay a grass trail. One will follow it away from the others.'],
-    de: ['Eine Mammutherde! Kommst du zu nah, rücken sie zusammen.', 'Leg eine Grasspur. Eins folgt ihr weg von den anderen.'],
+    en: ['A mammoth herd! The lead cow keeps watch.', 'Lay a grass trail. One will follow it away from the others.'],
+    de: ['Eine Mammutherde! Die Leitkuh passt auf.', 'Leg eine Grasspur. Eins folgt ihr weg von den anderen.'],
   },
   mammothCircle: {
     en: ['@They formed a circle!', 'Tusks out, little one in the middle. Step back and wait until they calm down.'],
@@ -970,8 +978,8 @@ const T = {
     de: ['@Endlich! Eine Rotralle!', 'Kaum jemand hat je eine gesehen. Seefahrer sagten, man könne sie nicht fangen.'],
   },
   firstRailMore: {
-    en: ['@Finally! A red rail!', 'Its call is recorded. Next time, just walk up once it\'s tired.'],
-    de: ['@Endlich! Eine Rotralle!', 'Ihr Ruf ist gespeichert. Beim nächsten lauf einfach hin, wenn sie müde ist.'],
+    en: ['@Finally! A red rail!', 'Its call is recorded. Food in tall grass makes it deaf.'],
+    de: ['@Endlich! Eine Rotralle!', 'Ihr Ruf ist gespeichert. Futter im hohen Gras macht sie taub.'],
   },
   firstSkink: {
     en: ['@Got him! A giant skink!', 'They nap in the sun and hide when clouds come.'],
@@ -996,8 +1004,8 @@ const T = {
     de: (n) => ['@Prof. Noah! Sehen Sie das?!', `${n[0].toUpperCase() + n.slice(1)}!! Davon habe ich bisher nur gelesen! Ein unglaublich seltener Fund, Ivy!`],
   },
   firstDodoMore: {
-    en: ['Splendid, Ivy! You rescued a dodo!', 'Its call is recorded now. For the next dodo, just walk right up to it!'],
-    de: ['Großartig, Ivy! Du hast einen Dodo gerettet!', 'Sein Ruf ist jetzt gespeichert. Zum nächsten Dodo läufst du einfach hin!'],
+    en: ['Splendid, Ivy! You rescued a dodo!', 'Its call is recorded now. Feed the next one and sneak up while it eats!'],
+    de: ['Großartig, Ivy! Du hast einen Dodo gerettet!', 'Sein Ruf ist jetzt gespeichert. Beim nächsten: füttern und anschleichen, solange er frisst!'],
   },
   tortoiseIntro: {
     en: ['A giant tortoise! She is very shy.', 'Put down some food for her (Q).'],
@@ -1406,6 +1414,11 @@ const T = {
   spark_gentle: { en: 'gentle', de: 'sanft' },
   spark_complete: { en: 'all rescued', de: 'alle gerettet' },
   spark_gentleAll: { en: 'all gentle!', de: 'alle sanft!' },
+  spark_unseen: { en: 'unseen', de: 'unbemerkt' },
+  foodRefill: { en: ['@Food! My bag is full again.', 'There are one or two spots like this on every clearing. Then they are gone.'], de: ['@Futter! Mein Beutel ist wieder voll.', 'Solche Stellen gibt es ein- oder zweimal je Lichtung. Danach sind sie weg.'] },
+  spark_herd: { en: 'trampled path', de: 'Trampelpfad' },
+  spark_unseenAll: { en: 'all unseen!', de: 'alle unbemerkt!' },
+  unseenFirst: { en: ['@It never even noticed me!', 'Unseen catch: even more energy!'], de: ['@Es hat mich gar nicht bemerkt!', 'Unbemerkt gefangen: noch mehr Energie!'] },
   spark_rare: { en: 'rare', de: 'selten' },
   spark_epic: { en: 'epic', de: 'episch' },
   spark_amber: { en: 'amber', de: 'Bernstein' },
@@ -1521,8 +1534,9 @@ const T = {
   newRecord: { en: 'New record!', de: 'Neuer Rekord!' },
   // ---------- Biomwahl vor jedem Aufbruch (src/ui/biomePanel.js, plan.md 6a) ----------
   biomeTitle: { en: 'Where to?', de: 'Wohin geht die Reise?' },
-  biomeLine: { en: 'Collected knowledge unlocks new worlds.', de: 'Gesammeltes Wissen schaltet neue Welten frei.' },
+  biomeLine: { en: 'Each Endling you save opens an older world.', de: 'Jeder gerettete Endling öffnet eine ältere Welt.' },
   biomeNeed: { en: (n, need) => `Knowledge ${n} / ${need}`, de: (n, need) => `Wissen ${n} / ${need}` },
+  biomeAfter: { en: (name) => `Opens with the ${name}`, de: (name) => `Öffnet sich mit dem ${name}` },
   toBiomes: { en: 'Next', de: 'Weiter' },   // Knopf auf der Zuflucht-Tafel am Abflug: weiter zur Biomwahl
   biomeSoon: { en: 'Coming soon', de: 'Kommt bald' },
   // Dürre-Stufen auf den Karten an der Reling (Australien, src/drought.js)
@@ -1687,6 +1701,7 @@ const T = {
   homePlace: { en: 'The Refuge', de: 'Die Zuflucht' },
   homeYear: { en: 'Present Day', de: 'Gegenwart' },
   // erster Durchlauf in einem neuen Biom (Anreise, plan.md 3b.15)
+  travelMore: { en: ['The further back we go, the more every jump costs, Ivy. Our crew will need all its tricks here.'], de: ['Je weiter zurück, desto mehr kostet jeder Sprung, Ivy. Hier braucht die Crew alles, was sie kann.'] },
   travelLess: { en: (n) => [`The trip this far back ate more time energy, Ivy. We start with ${n} less in the tank.`], de: (n) => [`Die Reise so weit zurück hat mehr Zeitenergie gekostet, Ivy. Wir starten mit ${n} weniger im Tank.`] },
   arkHello: {
     en: ['Welcome aboard, Ivy! The rarest animals have their own stalls down here.', 'Up on deck, pick our next clearing at the railing.'],
@@ -2007,6 +2022,9 @@ const T = {
   sumRiver: { en: (v) => `River jumps −${v}`, de: (v) => `Fluss-Sprünge −${v}` },
   sumIceComplete: { en: (v) => `Ice age clearing complete +${v}`, de: (v) => `Eiszeit-Lichtung komplett +${v}` },
   sumAus: { en: (v) => `Australia jumps −${v}`, de: (v) => `Australien-Sprünge −${v}` },
+  sb_mammothNeu: { en: 'Trampled path:', de: 'Trampelpfad:' },
+  sbText_mammothNeu: { en: (v) => (v === 1 ? '+1 per rescued animal (young count)' : `+1 per ${v} rescued animals (young count)`), de: (v) => (v === 1 ? '+1 je gerettetes Tier (Junge zählen mit)' : `+1 je ${v} gerettete Tiere (Junge zählen mit)`) },
+  sumHerd: { en: (v) => (v === 1 ? '+1 per rescued animal' : `+1 per ${v} rescued animals`), de: (v) => (v === 1 ? '+1 je gerettetes Tier' : `+1 je ${v} gerettete Tiere`) },
   sumIce: { en: (v) => `Ice age jumps −${v}`, de: (v) => `Eiszeit-Sprünge −${v}` },
   sumCalm: { en: (v) => `Alarm rings ×${v} faster`, de: (v) => `Alarm-Ringe ×${String(v).replace('.', ',')} schneller` },
   sumSwap: { en: (e) => (e > 1 ? 'Swap 1 card at every 2nd railing' : 'Swap 1 card at every railing'), de: (e) => (e > 1 ? 'An jeder zweiten Reling 1 Karte tauschen' : 'An jeder Reling 1 Karte tauschen') },
@@ -2017,11 +2035,11 @@ const T = {
   tr_insectLuck: { en: 'Lucky find', de: 'Glückspilz' },
   trText_insectLuck: { en: (v) => `insect amber ×${v}`, de: (v) => `Insekt im Bernstein ×${v}` },
   tr_gentle: { en: 'Gentle', de: 'Sanftmut' },
-  trText_gentle: { en: (v) => (v === 1 ? 'every gentle catch +1' : `every ${v === 2 ? '2nd' : '3rd'} gentle catch +1`), de: (v) => (v === 1 ? 'jeder sanfte Fang +1' : `jeder ${v}. sanfte Fang +1`) },
+  trText_gentle: { en: (v) => (v === 1 ? 'every gentle catch +1' : `every ${v === 2 ? '2nd' : '3rd'} gentle catch +1`) + (NEU_T ? ', unseen counts double' : ''), de: (v) => (v === 1 ? 'jeder sanfte Fang +1' : `jeder ${v}. sanfte Fang +1`) + (NEU_T ? ', unbemerkt zählt doppelt' : '') },
   tr_thorough: { en: 'Thorough', de: 'Gründlich' },
   trText_thorough: { en: (v) => `all rescued +${v}`, de: (v) => `alle gerettet +${v}` },
   tr_radiant: { en: 'Radiant', de: 'Strahlend' },
-  trText_radiant: { en: (v) => `gentle catch: ${v.rare ? `rare +${v.rare}, ` : ''}epic +${v.epic}`, de: (v) => `sanft gefangen: ${v.rare ? `selten +${v.rare}, ` : ''}episch +${v.epic}` },   // gilt nur bei sanftem Fang (plan.md 3b.16)
+  trText_radiant: { en: (v) => `gentle catch: ${v.rare ? `rare +${v.rare}, ` : ''}epic +${v.epic}${NEU_T ? ', unseen +1 more each' : ''}`, de: (v) => `sanft gefangen: ${v.rare ? `selten +${v.rare}, ` : ''}episch +${v.epic}${NEU_T ? ', unbemerkt je +1 mehr' : ''}` },   // gilt nur bei sanftem Fang (plan.md 3b.16)
   tr_weatherproof: { en: 'Weatherproof', de: 'Wetterfest' },
   trText_weatherproof: { en: (v) => `rain, fog or snow +${v}`, de: (v) => `Regen, Nebel oder Schnee +${v}` },
   sumTank: { en: (n) => `Tank ${n}`, de: (n) => `Tank ${n}` },
@@ -2049,9 +2067,10 @@ const T = {
   stage_3: { en: 'Luminary', de: 'Koryphäe' },
   stage_4: { en: 'Retired', de: 'Im Ruhestand' },
   careerTitle: { en: 'Back from the expedition', de: 'Zurück von der Expedition' },
-  careerLine: { en: 'Every clearing counts as experience for the researchers on board.', de: 'Jede Lichtung zählt als Erfahrung für die Forscher an Bord.' },
-  careerGain: { en: (n) => `+${n} clearing${n === 1 ? '' : 's'}`, de: (n) => `+${n} Lichtung${n === 1 ? '' : 'en'}` },
-  careerXp: { en: (x) => `${x} clearings`, de: (x) => `${x} Lichtungen` },
+  careerLine: { en: 'Every clearing brings experience. The further back in time, the more.', de: 'Jede Lichtung bringt Erfahrung. Je weiter zurück in der Zeit, desto mehr.' },
+  careerGain: { en: (n) => `+${n} XP`, de: (n) => `+${n} Erfahrung` },
+  careerXp: { en: (x) => `${x} XP`, de: (x) => `${x} Erfahrung` },
+  careerRuns: { en: (n, max) => `trip ${n} / ${max} clearings`, de: (n, max) => `Fahrt ${n} / ${max} Lichtungen` },
   careerUp: { en: (s) => `Now: ${s}!`, de: (s) => `Jetzt: ${s}!` },
   careerPoint: { en: (p) => `+1 research point (now ${p})`, de: (p) => `+1 Forschungspunkt (jetzt ${p})` },
   careerPick: { en: 'Choose a trait (once, for good):', de: 'Wähle eine Eigenschaft (einmal, für immer):' },

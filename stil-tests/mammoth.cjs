@@ -107,6 +107,7 @@ function head(o = {}, calf) {
   s += taper(tp, 12, 5.5, v.fur);
   const tip = tp[tp.length - 1];
   s += `<ellipse cx="${f(tip[0])}" cy="${f(tip[1])}" rx="3.4" ry="2.6" fill="${v.skin}"/>`;
+  s += `<circle class="noseM" cx="${f(tip[0])}" cy="${f(tip[1])}" r="0" data-r="3"/>`;   // unsichtbare Marke: Rüsselspitze (Schnauben)
   // Querfalten am Rüssel
   for (const i of [4, 7, 10]) { const p = tp[i]; s += `<path d="M${f(p[0] - 4)} ${f(p[1])} l7 0.8" stroke="${v.furD}" stroke-width="1" stroke-linecap="round"/>`; }
   // Maul (nur beim Trompeten offen sichtbar)
@@ -119,7 +120,7 @@ function head(o = {}, calf) {
   const ex = -13 + (v.eyeX || 0), ey = -6 + (v.eyeY || 0), e = o.eye || 'open', ek = v.eyeK || 1;
   if (e === 'closed') s += `<path d="M${ex - 2.4} ${ey} Q${ex} ${ey + 1.8} ${ex + 2.4} ${ey}" fill="none" stroke="${C.ink}" stroke-width="0.9" stroke-linecap="round"/>`;
   else if (e === 'happy') s += `<path d="M${ex - 2.4} ${ey + 0.8} Q${ex} ${ey - 1.8} ${ex + 2.4} ${ey + 0.8}" fill="none" stroke="${C.ink}" stroke-width="1" stroke-linecap="round"/>`;
-  else s += `<circle cx="${ex}" cy="${ey}" r="${f(2 * ek)}" fill="${C.ink}"/><circle cx="${f(ex - 0.6 * ek)}" cy="${f(ey - 0.7 * ek)}" r="${f(0.7 * ek)}" fill="${C.cream}"/>` +
+  else s += `<circle class="eyeM" cx="${ex}" cy="${ey}" r="0" data-r="${f(2 * ek)}" data-c="${v.fur}"/><circle cx="${ex}" cy="${ey}" r="${f(2 * ek)}" fill="${C.ink}"/><circle cx="${f(ex - 0.6 * ek)}" cy="${f(ey - 0.7 * ek)}" r="${f(0.7 * ek)}" fill="${C.cream}"/>` +
     `<path d="M${ex - 3} ${f(ey - 3.2 * ek)} Q${ex} ${f(ey - 4.6 * ek)} ${ex + 3} ${f(ey - 3 * ek)}" fill="none" stroke="${v.furD}" stroke-width="1.1" stroke-linecap="round"/>`;
   // naher Stoßzahn vor dem Rüssel
   s += tusk(v, true, calf);

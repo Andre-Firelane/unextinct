@@ -11,6 +11,21 @@ import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { tellOnce } from './told.js';
 import { callAt, stepAt } from './sound.js';
+import { NEU } from './lab.js';
+
+// Neues Fangsystem (Andre, 26. Dezember 2026): Die Herde ist ein Wesen. Ein gemeinsamer Ring (syncNeu), nur die Leitkuh
+// (Mutter mit Kalb) schaut: Kopf hoch beim Stehen und Bummeln (Kegel), beim Grasen nicht. Die anderen hören nur und spüren
+// Ivy ganz nah (HERD_CLOSE). Halb voll: alle heben den Kopf. Voll: Kreis, die ganze Herde gilt als aufgeschreckt.
+// Die Leitkuh geht nie dem Gras nach, sie bleibt mit dem Kalb als Letzte. Wer allein ist (weggelockt, an der Tränke),
+// hat eigene Sinne und eigenen Ring (src/lab.js). Sinne, Ring und Kegel kommen aus src/lab.js (Profil P.mammoth).
+// direkt aus der Herde: so schnell füllt sich der Herdenring während der Aufnahme, je nach Abstand zur Leitkuh
+// (Andre, 26. Dezember 2026: neben ihr fast unmöglich, weiter weg machbar; weg von ihr kommt eins mit Futter); mal Ring-Tempo
+// Abstand = Mittel aus (Mammut–Leitkuh) und (Ivy–Leitkuh); schleichend × sneakSee/0,6 (Tarnfarbe wirkt), Ivy für die Leitkuh
+// verdeckt (Fels, Gebüsch) × 0,5 (Andre: Boni müssen helfen)
+const HERD_REC_FILL = [0.38, 0.04], HERD_REC_D = [110, 280], HERD_REC_HIDDEN = 0.5, HERD_REC_WALK = 1.3;
+const HERD_CLOSE = 70;        // so nah an einer grasenden Kuh: sie spürt Ivy trotzdem
+const LEAD_GRAZE = 0.5, LEAD_STAND = 1.3;   // Leitkuh: grast kürzer, schaut länger (Faktoren auf GRAZE/STAND)
+const isoD = (a, b) => Math.hypot(b.x - a.x, (b.y - a.y) * 2);
 
 const HERD_R = 95;          // so weit um die Herdenmitte grasen sie
 const SEE = 150;            // so nah an einem Mammut der Herde, und sie bilden den Kreis
@@ -21,8 +36,8 @@ const FLEE = 92;            // so nah an einem Mammut im Kreis: die Herde zieht 
 const TRUMPET_R = 420;      // Hörweite des Trompetens
 const SMELL = 210;          // so weit riecht ein Mammut Gras
 const REACH = 100;          // so weit vor dem Fußpunkt greift der Rüssel ins Gras (Zeichen-Einheiten)
-const EAT = 3;              // so lange frisst es an einem Büschel (Andre: 6 war zu lang)
-const EAT_LAST = 6;         // das letzte Mammut der Herde frisst länger: Zeit zum Einsammeln
+const EAT = 5;              // so lange frisst es an einem Büschel (Andre: 6 war zu lang, 3 und 4 im neuen System zu knapp)
+const EAT_LAST = 7;         // das letzte Mammut der Herde frisst länger: Zeit zum Einsammeln
 const APART = 240;          // so weit weg von den anderen frisst es allein: bereit
 const PAD = 14;             // Abstand zu Findlingen, Wasser und Rand (der Körper ist breit)
 const WALK = 18, FOOD_V = 34, CIRCLE_V = 42, FLEE_V = 58, CALF_V = 64;   // FOOD_V: zum Gras zügig (Andre: sonst dauert es zu lange)
@@ -78,7 +93,78 @@ export class Herds {
     if (!others.length) return dist(a, a.herdRef.c) > APART;
     return others.every((b) => dist(a, b) > APART);
   }
-  ready(a) { return !a.calf && a.mode === 'eat' && a.herdRef.mode === 'calm' && this.apart(a); }
+  ready(a) {
+    if (a.calf) return false;
+    if (a.mode === 'eat' && (NEU || a.herdRef.mode === 'calm') && this.apart(a)) return true;
+    // schwerer Weg (Andre, 26. Dezember 2026): direkt aus der ruhigen Herde, solange es grast oder Gras frisst (Kopf unten);
+    // nie die Leitkuh. Ein mit Futter ein Stück weggelocktes zählt genauso (Herdenring füllt sich je nach Abstand zur Leitkuh)
+    // die Leitkuh erst, wenn sie allein übrig ist (dann auch ohne Futter beim Grasen; Andre: mit leerem Beutel war sie nicht zu holen)
+    return NEU && a.herdRef.mode === 'calm' && !this.lone(a) && (a !== this.leader(a.herdRef) || this.alone(a)) && (a.mode === 'graze' || a.mode === 'eat') && !a.moving;
+  }
+
+  // ---------- neues Fangsystem ----------
+  leader(h) { return h.members.find((b) => b.mother && b.state === 'wild') || h.members.find((b) => b.state === 'wild' && this.inHerd(b)) || null; }
+  // allein unterwegs: weggelockt oder an der Tränke (eigene Sinne, eigener Ring)
+  lone(a) { return !this.inHerd(a) || a.mode === 'drinkGo' || a.mode === 'sip'; }
+  watching(a) {
+    if (a.asleep || a.state !== 'wild') return false;
+    if (this.lone(a)) return a.mode === 'stand' || a.mode === 'stroll' || a.mode === 'return' || a.mode === 'goto' || a.mode === 'drinkGo';
+    if (a.mode === 'goto') return true;   // auf dem Weg zum Futter schaut es nach vorn (Andre: Futter vor die Füße legen war zu leicht)
+    return a === this.leader(a.herdRef) && (a.mode === 'stand' || a.mode === 'stroll');
+  }
+  showsIcon(a) { return this.lone(a) || a === this.leader(a.herdRef); }
+  eatDur(a) { return (this.alone(a) ? EAT_LAST : EAT) * (NEU && this.s.lab ? this.s.lab.eatK : 1); }   // Vielfraß (Dodo): frisst länger
+  // misstrauisch (Lab lookUp): in der Herde heben alle den Kopf, die Leitkuh schaut zu Ivy; allein: schaut zu ihr (frisst weiter)
+  alert(a) {
+    const s = this.s, g = s.girl, h = a.herdRef;
+    if (this.lone(a)) { if (a.mode !== 'eat' && a.mode !== 'goto') s.faceTo(a, g, true); return; }
+    for (const b of h.members) {
+      if (b.state !== 'wild' || this.lone(b) || b.mode !== 'graze') continue;
+      b.mode = 'stand'; b.modeT = 0; b.modeFor = rnd(STAND) * 1.5;
+    }
+    const L = this.leader(h);
+    if (L && (L.mode === 'stand' || L.mode === 'graze')) { s.faceTo(L, g, true); L.back = false; }
+  }
+  // Ring voll: in der Herde Kreis (alle aufgeschreckt); allein lässt es das Gras liegen und eilt zur Herde zurück
+  spookNeu(a) {
+    const s = this.s, h = a.herdRef;
+    if (!this.lone(a) && h.mode === 'calm') {
+      for (const b of h.members) if (b.state === 'wild' && !this.lone(b)) { b.spooked = true; b.spookShown = b === a ? b.spookShown : false; b.noticed = true; b.sus = 1; }
+      h.sus = 1;
+      this.circle(h, s.girl);
+      return;
+    }
+    if (a.fruit) { a.fruit.eater = null; a.fruit = null; }
+    a.mode = 'return'; a.modeT = 0; a.goal = null; a.stuckT = 0; a.alertT = this.k.ALERT_T; a.runBack = true;
+  }
+  // nach den Sinnen (Lab.update): ein Ring für alle in der Herde; Kuh ganz nah spürt Ivy auch ohne Augen
+  syncNeu(L, dt) {
+    const s = this.s, g = s.girl;
+    for (const h of this.list) {
+      const mem = h.members.filter((b) => b.state === 'wild' && b.lab && !this.lone(b) && L.calm(b) && !(s.seq && s.seq.a === b));
+      if (!mem.length || h.mode !== 'calm') continue;
+      const base = h.sus || 0, lead = this.leader(h);
+      let gain = 0;
+      for (const b of mem) gain = Math.max(gain, b.sus - base);   // so wach wie die Aufmerksamste (nicht die Summe: Krach träfe sonst alle dreifach)
+      const near = s.phase === 'play' ? mem.find((b) => b !== lead && isoD(b, g) < HERD_CLOSE * (s.isQuiet() ? 0.8 : 1) && !b.hiddenFrom) : null;
+      if (near) { gain += near.lab.closeFill * dt; near.seesT = 0.6; L.notice(near); }
+      const rec = s.seq && s.seq.a && s.seq.a.herdRef === h && !this.lone(s.seq.a) ? s.seq.a : null;   // Aufnahme mitten in der Herde: die anderen werden unruhig
+      if (rec) {
+        const d = lead && lead !== rec ? (dist(rec, lead) + dist(g, lead)) / 2 : HERD_REC_D[1], f = Math.max(0, Math.min(1, (d - HERD_REC_D[0]) / (HERD_REC_D[1] - HERD_REC_D[0])));
+        const stealth = (s.isQuiet() ? L.sneakSee / 0.6 : HERD_REC_WALK) * (lead && !L.visible(lead, g, 1e9) ? HERD_REC_HIDDEN : 1);
+        gain += (HERD_REC_FILL[0] + (HERD_REC_FILL[1] - HERD_REC_FILL[0]) * f) * stealth * (mem[0].lab.fill / 0.9) * dt;
+        if (lead) lead.heardT = 0.6;
+        if (s.isQuiet() && L.sneakSee < 0.6) s.bonusPop('camo');   // Tarnfarbe bremst den Herdenring: Skink blitzt auf
+      }
+      const v = gain > 0 ? Math.min(1, base + gain) : Math.min(...mem.map((b) => b.sus));
+      h.sus = v;
+      for (const b of mem) b.sus = v;
+      if (lead && mem.includes(lead)) for (const b of mem) { lead.seesT = Math.max(lead.seesT || 0, b.seesT || 0); lead.heardT = Math.max(lead.heardT || 0, b.heardT || 0); }
+      if (v >= 1) { if (rec) { rec.spooked = true; rec.spookShown = false; rec.noticed = true; } L.spook(near || lead || mem[0]); }   // auch das aufgenommene zählt dann als aufgeschreckt
+      else if (gain > 0 && v > mem[0].lab.wary && !h.alerted) { h.alerted = true; this.alert(mem[0]); }
+      if (v < mem[0].lab.wary * 0.6) h.alerted = false;
+    }
+  }
 
   seeR() {
     const s = this.s;
@@ -103,7 +189,7 @@ export class Herds {
       if (h.mode === 'calm') {
         // Ivy läuft in die Herde: Kreis
         const busy = s.seq && near.includes(s.seq.a);
-        if (playing && !busy && near.some((a) => dist(g, a) < this.seeR())) this.circle(h, g);
+        if (playing && !busy && !NEU && near.some((a) => dist(g, a) < this.seeR())) this.circle(h, g);   // neu: Ring (syncNeu)
         // ab und zu trompetet eins (bei Nebel öfter: so findet man sie); ohne Krach
         else if ((h.callT -= dt) <= 0 && near.length) {
           h.callT = rnd(s.fog ? FOG_CALL : CALL);
@@ -160,7 +246,7 @@ export class Herds {
   // Kreis bilden: Mitte der Herde, Plätze ringsum (der erste zeigt zu Ivy), Kalb in die Mitte, eins trompetet
   circle(h, from) {
     const s = this.s, k = this.k;
-    const near = h.members.filter((a) => this.inHerd(a));
+    const near = h.members.filter((a) => this.inHerd(a) && !(s.seq && s.seq.a === a));   // das gerade aufgenommene bleibt stehen
     if (!near.length) return;
     const cc = { x: near.reduce((v, a) => v + a.x, 0) / near.length, y: near.reduce((v, a) => v + a.y, 0) / near.length };
     h.mode = 'circle'; h.left = 1; h.cc = cc;
@@ -202,6 +288,7 @@ export class Herds {
 
   relax(h) {
     h.mode = 'calm'; h.callT = rnd(CALL);
+    if (NEU) { h.sus = 0.5; for (const a of h.members) if (a.state === 'wild') a.sus = 0.5; }   // danach noch misstrauisch
     for (const a of h.members) {
       if (a.state !== 'wild' || a.mode !== 'circle') continue;
       a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND) * (this.s.isNight ? 2.5 : 1); a.alertLeft = 0;
@@ -381,9 +468,10 @@ export class Herds {
     const s = this.s, g = s.girl, CS = this.k.CS, busy = s.seq && s.seq.a === a;
     a.moving = false;
     a.modeT = (a.modeT || 0) + dt;
-    if (busy) { s.faceTo(a, g, true); if (a.mode === 'eat') return; }
+    if (busy) { s.faceTo(a, g, true); if (a.mode === 'eat' || (NEU && a.mode === 'graze')) return; }   // grasend aufgenommen: bleibt beim Grasen
     // Gras riechen: aus der ruhigen Herde und auf der Spur von Büschel zu Büschel
-    if (h.mode === 'calm' && ['graze', 'stand', 'stroll', 'return'].includes(a.mode)) {
+    const lead = NEU && a === this.leader(h);
+    if (h.mode === 'calm' && ['graze', 'stand', 'stroll', 'return'].includes(a.mode) && !(lead && !this.alone(a))) {   // Leitkuh: bleibt bei der Herde
       const f = this.smell(a);
       if (f) {
         a.mode = 'goto'; a.modeT = 0; a.fruit = f; f.eater = a; a.spot = null; a.stuckT = 0;
@@ -391,8 +479,8 @@ export class Herds {
       }
     }
     if (a.mode === 'graze' || a.mode === 'stand') {
-      if (a.modeT > a.modeFor) {
-        if (a.mode === 'graze') { a.mode = 'stand'; a.modeFor = rnd(STAND) * (this.s.isNight ? 2.5 : 1); }
+      if (a.modeT > a.modeFor * (lead ? (a.mode === 'graze' ? LEAD_GRAZE : LEAD_STAND) : 1)) {
+        if (a.mode === 'graze') { a.mode = 'stand'; a.modeFor = rnd(STAND) * (this.s.isNight ? 2.5 : 1); if (lead && Math.random() < 0.5) a.mirror = !a.mirror; }   // Leitkuh schaut sich um
         else { a.mode = 'stroll'; a.goal = this.strollGoal(a, h); a.stuckT = 0; }
         a.modeT = 0;
       }
@@ -410,11 +498,11 @@ export class Herds {
         else { f.eater = null; a.fruit = null; a.mode = 'return'; a.modeT = 0; a.goal = null; return; }
       }
       if (dist(a, a.spot) < 1) { a.mode = 'eat'; a.modeT = 0; a.eatT = 0; }
-      if (a.mode === 'eat') { a.back = false; a.mirror = f.x > a.x; a.moving = false; this.tellEat(a); }
+      if (a.mode === 'eat') { a.back = false; a.mirror = f.x > a.x; a.moving = false; this.tellEat(a); if (NEU && s.lab) s.lab.tastyPop(a); }
     } else if (a.mode === 'eat') {
       a.eatT += dt;
       const f = a.fruit;
-      const T = this.alone(a) ? EAT_LAST : EAT;
+      const T = this.eatDur(a);
       if (f) f.bites = Math.min(3, Math.floor(a.eatT / T * 3.4));
       if (a.eatT >= T) {
         const at = f ? { x: f.x, y: f.y } : a;
@@ -426,8 +514,8 @@ export class Herds {
       }
     } else if (a.mode === 'return') {
       if (!a.goal) a.goal = this.spotNear(h.c, this.herdR() * 0.6);
-      if (this.walk(a, a.goal, WALK, dt) < 0) a.goal = { x: a.x, y: a.y };
-      if (dist(a, a.goal) < 1) { a.mode = 'graze'; a.modeT = 0; a.modeFor = rnd(GRAZE); a.goal = null; }
+      if (this.walk(a, a.goal, a.runBack ? FLEE_V : WALK, dt) < 0) a.goal = { x: a.x, y: a.y };
+      if (dist(a, a.goal) < 1) { a.runBack = false; a.mode = 'graze'; a.modeT = 0; a.modeFor = rnd(GRAZE); a.goal = null; }
     } else if (a.mode === 'drinkGo') {
       // allein zum See (die Herde bleibt, wo sie ist), an Land bleiben
       if (this.walk(a, a.goal, WALK * 1.4, dt) < 0) { a.mode = 'return'; a.modeT = 0; a.goal = null; return; }

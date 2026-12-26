@@ -137,7 +137,7 @@ function pose(o = {}, back = false) {
     const e = o.eye || 'open';
     if (e === 'closed') h += `<path d="M-26.8 ${f(ey + 0.4)} Q-24.5 ${f(ey + 1.6)} -22.2 ${f(ey + 0.4)}" fill="none" stroke="${C.ink}" stroke-width="1" stroke-linecap="round"/>`;
     else if (e === 'happy') h += `<path d="M-26.8 ${f(ey + 0.8)} Q-24.5 ${f(ey - 1.6)} -22.2 ${f(ey + 0.8)}" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>`;
-    else h += `<circle cx="-24.5" cy="${f(ey)}" r="2.4" fill="${C.ink}"/><circle cx="-25.3" cy="${f(ey - 0.8)}" r="0.85" fill="${C.cream}"/>`;
+    else h += `<circle cx="-24.5" cy="${f(ey)}" r="2.4" fill="${C.ink}"/><circle cx="-25.3" cy="${f(ey - 0.8)}" r="0.85" fill="${C.cream}"/><circle class="eyeM" cx="-24.5" cy="${f(ey)}" r="0" data-r="2.4"/>`;   // eyeM: Augenmarke
     h += `<circle cx="-30.2" cy="${f(-12.8 - lift(-30))}" r="0.55" fill="${C.ink}"/>`;
   }
   s += rot(h);

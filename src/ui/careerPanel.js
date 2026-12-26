@@ -4,7 +4,7 @@
 // letzte Fahrt angekündigt, Ruhestand. „Weiter“ geht erst, wenn jede Eigenschaft gewählt ist.
 import { edge } from '../view.js';
 import { t } from '../text.js';
-import { coll, rById, stageOf, perkChoices, setPerk, CAREER, FAREWELL_AT } from '../collection.js';
+import { coll, rById, stageOf, perkChoices, setPerk, CAREER, CAREER_TOP, PERK_AT } from '../collection.js';
 import { portrait, careerBar, CAREER_MARKS } from './refugePanel.js';
 
 const short = (r) => `Dr. ${r.name.split(' ').slice(-1)[0]}`;
@@ -39,7 +39,7 @@ export function openCareer({ gains, events }, onDone) {
       <span class="cpic">${portrait(r, st0)}</span>
       <div class="cinfo"><div class="chead"><b class="nm">${short(r)}</b><b class="stg st${st0}">${t(`stage_${st0}`)}</b>
         ${w.gain ? `<span class="gain">${t('careerGain', w.gain)}</span>` : ''}</div>
-        ${careerBar(w.from)}<div class="cmarks">${CAREER_MARKS.map((m, k) => `<span style="left:${(100 * m / FAREWELL_AT).toFixed(1)}%">${k < 3 ? t(`stage_${k + 1}`) : t('careerFarewellTag')}</span>`).join('')}</div>
+        ${careerBar(w.from)}<div class="cmarks">${CAREER_MARKS.map((m, k) => `<span style="left:${(100 * m / CAREER_TOP).toFixed(1)}%">${t(`stage_${k + 1}`)}</span>`).join('')}</div>
         <div class="cev"></div></div></div>`;
   };
   el.innerHTML = `<div class="route-in ref cin">
@@ -64,7 +64,7 @@ export function openCareer({ gains, events }, onDone) {
     if (r.perkPending) {
       h += `<div class="ce pick"><span>${t('careerPick')}</span><div class="perks">${perkChoices(r).map((k) =>
         `<button class="perkbtn" data-perk="${k}"><b>${t(`perk_${k}`)}</b><small>${t(`perkText_${k}`)}</small></button>`).join('')}</div></div>`;
-    } else if (r.perk && w.from < 15 && w.to >= 15) h += `<div class="ce pt">${t('careerPicked', t(`perk_${r.perk}`))}</div>`;
+    } else if (r.perk && w.from < PERK_AT && w.to >= PERK_AT) h += `<div class="ce pt">${t('careerPicked', t(`perk_${r.perk}`))}</div>`;
     if (w.farewell) h += `<div class="ce bye">${t('careerFarewell')}</div>`;
     if (w.retired && !w.moved) h += `<div class="ce bye">${t('careerRetired')}</div>`;
     if (w.moved) h += `<div class="ce bye">${t('careerMoved', t(`place_${w.moved}`))}</div>`;

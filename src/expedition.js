@@ -30,16 +30,26 @@ const CLUES_START = Math.min(CLUE_MAX, +new URLSearchParams(location.search).get
 const START_ENERGY = Math.max(1, +new URLSearchParams(location.search).get('energy') || 8);
 // Bis Lichtung 4 wie bisher (Ziel: etwa 4 Lichtungen zum Einstieg, Andre), danach immer steiler: 3, 5, 8, 10, 14, 18, 23, 29, 35, 41 …
 // (10. Dezember 2026, Andre: mit frühen Boni lief man sonst endlos tief und hatte fast 40 im Tank; gute Läufe enden so bei 7–9)
-export const jumpCost = (n) => {
+const baseCost = (n) => {
   if (n <= 4) return Math.round(n * 2.5);
   const k = n - 4;
   return 10 + 4 * k + Math.floor(k * (k - 1) / 4);
 };
+// neues Fangsystem: unbemerkte Fänge geben mehr Energie, dafür kostet jeder Sprung etwa 20 % mehr (Andre, 26. Dezember 2026)
+// Biom-Stufen (plan.md 3b.17, Andre 26. Dezember 2026): größerer Zeitsprung = mehr Zeitenergie. Jeder Sprung kostet im Biom
+// das BIOME_COST-fache (ersetzt den festen Abzug bei der Anreise, TRAVEL). Schätzwerte, mit starker Insel-Crew einstellen.
+export const BIOME_COST = { islands: 1, iceage: 1.4, australia: 1.8, cretaceous: 2.2 };
+export const biomeCostK = () => BIOME_COST[coll.biome] || 1;
+export const jumpCost = (n) => Math.round(baseCost(n) * (NEU ? 1.2 : 1) * biomeCostK());
 // Umgeschichtet zum sanften Fang (plan.md 3b.16, Andre 15. Dezember 2026): Lichtung komplett gibt selbst nichts mehr (nur Gründlich
 // und Durchbruch), dafür „komplett sanft“ (gentleAll, wächst mit der Tiefe); seltene und epische Tiere geben sanft gefangen mehr
-export const GAIN = { gentle: 1, complete: 0, rare: 0, epic: 1, rareGentle: 1, epicGentle: 2 };
+export const GAIN = NEU
+  // drei Stufen (Andre, 26. Dezember 2026): unbemerkt (nie gesehen oder gehört) > sanft (bemerkt, nie erschreckt) > aufgeschreckt
+  ? { gentle: 1, unseen: 2, complete: 0, rare: 0, epic: 1, rareGentle: 0, rareUnseen: 1, epicGentle: 1, epicUnseen: 2 }
+  : { gentle: 1, complete: 0, rare: 0, epic: 1, rareGentle: 1, epicGentle: 2 };
 // Lichtung komplett und alle sanft: +1 auf Lichtung 1–3, +2 auf 4–6, +3 ab 7 (n = Nummer der Lichtung)
-export const gentleAllGain = (n) => (n >= 7 ? 3 : n >= 4 ? 2 : 1);
+// neues Fangsystem: alle sanft +1/+1/+2, alle unbemerkt +2/+3/+4
+export const gentleAllGain = (n, unseen = false) => (!NEU ? (n >= 7 ? 3 : n >= 4 ? 2 : 1) : unseen ? (n >= 7 ? 4 : n >= 4 ? 3 : 2) : (n >= 7 ? 2 : 1));
 const DEPTH_ODDS = 0.08;                 // je Lichtung tiefer: so viel mehr Chance auf seltene und epische Tiere (Faktor; war 0.12, plan.md 3b.12)
 const RECORD_KEY = 'unextinct.record';
 const loadRecord = () => +getItem(RECORD_KEY) || 0;
@@ -75,14 +85,14 @@ export const exp = {
 Object.defineProperty(exp, 'amber', { get: () => coll.amber, set: (v) => setAmber(v), enumerable: true });
 
 export function resetRun() {
-  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, swapStep: -1, clues: CLUES_START, toldEndCard: false, fish: [], ended: false, pouch: null, trail: null,
+  Object.assign(exp, { step: 0, played: [], saved: [], dropCards: 0, card: null, isles: [], energy: START_ENERGY, newRecord: false, recorded: {}, gentleN: 0, offer: null, swapStep: -1, clues: CLUES_START, toldEndCard: false, toldClue: false, fish: [], ended: false, pouch: null, trail: null,
     breathUsed: false, left: null, secondUsed: false, secondStep: -1, secondCard: null });
   Object.assign(run, { boni: { ...TEST_BONI }, rerolls: REROLLS, drops: 0, sparkN: 0 });
 }
 
 // Neuer Durchlauf mit den Boni der Crew: Tank (Schildkröte), Würfel (Ralle)
-// Weiche ?neu: alle Crew-Boni wirken (Andre, 25. Dezember 2026); Dodo, Skink und Flusspferd haben dort ihre Fang-Boni (collection.js)
-// Weiche ?neu (plan.md 4.8): der Elefantenvogel ist umgebaut, die Höhlenbärin (Eiszeit) noch nicht: dort keine Spur
+// neues Fangsystem: alle Crew-Boni wirken (Andre, 25. Dezember 2026); Dodo, Skink und Flusspferd haben dort ihre Fang-Boni (collection.js)
+// neues Fangsystem (plan.md 4.8): der Elefantenvogel ist umgebaut, die Höhlenbärin (Eiszeit) noch nicht: dort keine Spur
 const noEndling = () => NEU && isWinter();
 export function startRun() {
   resetRun();
@@ -95,7 +105,8 @@ export function startRun() {
 }
 // Anreise (Andre, 12. Dezember 2026, plan.md 3b.15): die Reise in ein späteres Biom verbraucht mehr, man startet mit weniger
 // im Tank. Beim ersten Mal in einem Biom erklärt es Prof. Noah (ArkScene.hello, travel_<biom>). Nach Freischalt-Reihenfolge.
-export const TRAVEL = { islands: 0, iceage: 3, australia: 5, cretaceous: 8 };
+// Seit 26. Dezember 2026 (plan.md 3b.17) überall 0: ersetzt durch BIOME_COST (Faktor auf jeden Sprung)
+export const TRAVEL = { islands: 0, iceage: 0, australia: 0, cretaceous: 0 };
 export const travelCost = () => TRAVEL[coll.biome] || 0;
 export const tankSize = (b = crewBoni()) => START_ENERGY + b.tank + coreBonus();   // + Zeitkern aus Qs Werkstatt
 
@@ -195,7 +206,7 @@ export function rollCards() {
   }
   // eine Karte mit Hinweis, nie alle: der Spur folgen kostet die andere Belohnung. Inseln: Spur des Elefantenvogels,
   // Eiszeit: Spur der Höhlenbärin (plan.md 6d.7, src/clue.js)
-  if (!noEndling() && exp.step >= CLUE_FROM && exp.clues < CLUE_MAX && cards.length) {   // Weiche ?neu: Spur nur auf den Inseln (Höhlenbärin noch nicht umgebaut)
+  if (!noEndling() && exp.step >= CLUE_FROM && exp.clues < CLUE_MAX && cards.length) {   // neues Fangsystem: Spur nur auf den Inseln (Höhlenbärin noch nicht umgebaut)
     // Nachtflug (Flughund): manchmal tragen alle Karten einen Hinweis
     if (exp.boni.clueBoth && Math.random() < exp.boni.clueBoth) cards.forEach((c) => { c.clue = true; });
     else cards[Math.floor(Math.random() * cards.length)].clue = true;

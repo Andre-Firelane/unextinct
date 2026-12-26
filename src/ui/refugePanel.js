@@ -11,10 +11,10 @@ import { t, LANG } from '../text.js';
 import { ICONS } from './icons.js';
 import { confirmBox } from './confirm.js';
 import { coll, ensureVariants, POINTS, FAME, crewBoni, chirpKey, speciesValue, traitValue, byId, rById, usedPoints, ownerOf, fits,
-  assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint, resting, friendLevel, friendHearts, friendNext, FRIEND_ARK, releaseAnimal, stageOf, CAREER, FAREWELL_AT, isRetired, activeTeam, teamFull, TEAM_MAX } from '../collection.js';
+  assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint, resting, friendLevel, friendHearts, friendNext, FRIEND_ARK, releaseAnimal, stageOf, CAREER, CAREER_TOP, FAREWELL_AT, isRetired, activeTeam, teamFull, TEAM_MAX } from '../collection.js';
 import { tankSize, exp } from '../expedition.js';
 import { NEU_CATCH } from '../collection.js';
-const nk = (sp) => (NEU_CATCH && (sp === 'dodo' || sp === 'skink' || sp === 'hippo') ? 'Neu' : '');   // neues Fangsystem: Vielfraß, Tarnfarbe, Weicher Tritt
+const nk = (sp) => (NEU_CATCH && (sp === 'dodo' || sp === 'skink' || sp === 'hippo' || sp === 'mammoth') ? 'Neu' : '');   // neues Fangsystem: Vielfraß, Tarnfarbe, Weicher Tritt, Trampelpfad (neu)
 import { lookIndex, R_LOOKS } from '../looks.js';
 
 const ORDER = { epic: 0, rare: 1, normal: 2 };
@@ -41,10 +41,11 @@ export function portrait(r, stage = stageOf(r)) {
   const x = (lookIndex(r) / (R_LOOKS.length - 1)) * 100, y = stage * 25;
   return `<span class="portrait rp f-${r.field}"><i class="s"></i><i class="f" style="background-position:${x}% ${y}%"><img src="art/icon-${REP[r.field]}.svg" alt=""></i></span>`;
 }
-// Laufbahn als Balken 0–45 Lichtungen mit Marken an den Stufen (Kittelfarbe der Stufe); x: Erfahrung, ab: Wert vor dem Durchlauf
-export const CAREER_MARKS = [...CAREER.slice(1), FAREWELL_AT];
+// Laufbahn als Balken 0–60 Erfahrung mit Marken an den Stufen (Kittelfarbe der Stufe); x: Erfahrung, ab: Wert vor dem Durchlauf.
+// Der Ruhestand zählt Lichtungen (plan.md 3b.17) und steht als Zeile darunter, nicht mehr auf dem Balken.
+export const CAREER_MARKS = CAREER.slice(1);
 export function careerBar(x, ab = x) {
-  const k = (v) => Math.min(100, (100 * v) / FAREWELL_AT), pc = (v) => `${k(v).toFixed(1)}%`;
+  const k = (v) => Math.min(100, (100 * v) / CAREER_TOP), pc = (v) => `${k(v).toFixed(1)}%`;
   const ticks = CAREER_MARKS.map((m, i) => `<i class="tick st${i + 1}${x >= m ? ' on' : ''}" style="left:${pc(m)}"></i>`).join('');
   return `<span class="cbar"><i class="old" style="width:${pc(Math.min(ab, x))}"></i><i class="new" style="left:${pc(Math.min(ab, x))};width:${Math.max(0, k(x) - k(Math.min(ab, x))).toFixed(1)}%"></i>${ticks}</span>`;
 }
@@ -99,6 +100,7 @@ function summary(b, ark = false) {
   if (b.warmKeep) add('sumWarm', b.warmKeep, b.warmPlus);
   if (b.riverJump) add('sumRiver', b.riverJump);
   if (b.iceJump) add('sumIce', b.iceJump);
+  if (b.herdEvery) add('sumHerd', b.herdEvery);
   if (b.ausJump) add('sumAus', b.ausJump);
   if (b.iceComplete) add('sumIceComplete', b.iceComplete);
   if (b.fishEnergy) add('sumFish', b.fishEnergy);
@@ -132,9 +134,9 @@ function seatHtml(r, i) {
 function xpHtml(r) {
   if (isHome(r)) return `<span class="xp">${t('homeOnly')}</span>`;   // Startteam (plan.md 8c.1): fährt nie mit
   const st = stageOf(r), x = r.xp || 0, next = CAREER_MARKS.find((m) => m > x);
-  if (isRetired(r)) return `<span class="xp"><b class="stg st4">${t('stage_4')}</b> ${r.deep ? t('retiredStats', x, r.deep) : t('careerXp', x)}${r.favSp ? ` · ${t('retiredFav', t(`name_${r.favSp}`))}` : ''}${r.movedTo ? `<small>${t('movedTo', t(`place_${r.movedTo}`))}</small>` : ''}</span>`;
+  if (isRetired(r)) return `<span class="xp"><b class="stg st4">${t('stage_4')}</b> ${r.deep ? t('retiredStats', r.runs ?? x, r.deep) : t('careerXp', x)}${r.favSp ? ` · ${t('retiredFav', t(`name_${r.favSp}`))}` : ''}${r.movedTo ? `<small>${t('movedTo', t(`place_${r.movedTo}`))}</small>` : ''}</span>`;
   return `<span class="xp"><b class="stg st${st}">${t(`stage_${st}`)}</b>${r.perk ? `<b class="perk" title="${t(`perkText_${r.perk}`)}">${t(`perk_${r.perk}`)}</b>` : ''}${r.farewell != null ? `<b class="last">${t('careerFarewellTag')}</b>` : ''}
-    ${careerBar(x)}<small>${t('careerXp', x)}${next ? ` · ${t('careerNextAt', next)}` : ''}</small></span>`;
+    ${careerBar(x)}<small>${t('careerXp', x)}${next ? ` · ${t('careerNextAt', next)}` : ''}</small><small>${t('careerRuns', r.runs || 0, FAREWELL_AT)}</small></span>`;
 }
 
 // Forscher als kleine Karte (Team-Reiter und Brief)

@@ -26,14 +26,17 @@
 // - Verdacht voll = aufgeschreckt (sanfter Fang weg) mit einer eigenen Folge je Art, und andere Tiere in der Nähe werden
 //   wachsam (Ansteckung; das kostet ihnen nichts, erst Ivys nächster Fehler).
 // Profile je Art (P): Sinne, Rhythmus, wie schnell sich der Verdacht füllt und wieder legt, was beim Aufschrecken passiert.
-import { callAt, ANIMAL_SOUND } from './sound.js';
+import { callAt, ANIMAL_SOUND, sfx } from './sound.js';
+import { t } from './text.js';
+import { tellOnce, toldEver } from './told.js';
+import { radio } from './ui/radio.js';
 
 const Q = new URLSearchParams(location.search);
 export const LAB = Q.has('lab');
-// Weiche (Andre, 25. Dezember 2026): ?neu spielt einen ganz normalen Durchlauf mit dem neuen Fangsystem (Sinne, Ring, Futter,
-// Gelände, Besonderheiten je Art), ohne Boni der Crew und ohne Endling; die Schwierigkeit steigt je Lichtung (diff).
-// ?lab ist die Testlichtung (eine Karte, je Art ein Tier, Anzeige oben links) und schaltet das System natürlich auch ein.
-export const NEU = LAB || Q.has('neu');
+// Neues Fangsystem ist Standard (Andre, 26. Dezember 2026: übernommen; vorher Weiche ?neu). ?alt spielt zum Vergleich das
+// alte, bis Eiszeit und Australien umgebaut sind, dann fliegt es raus. ?lab ist nur noch die Testlichtung (eine Karte, je Art
+// ein Tier, Anzeige oben links). Das neue Verhalten haben nur Arten mit Profil in P (LAB_SPECIES), die anderen wie bisher.
+export const NEU = LAB || !Q.has('alt');
 
 // Labor ohne viel hohes Gras (Andre, 24. Dezember 2026: wie fühlt sich Anschleichen ohne Deckung an?): nur ein kleiner
 // Fleck (3×3 Kacheln) um jede Ralle bleibt, damit sie sich ducken kann. ?lab&grass: volle Graskarte wie vorher.
@@ -95,10 +98,16 @@ const P = {
   // wandert (schwenkt, hält kurz, schwenkt weiter), sieht weit. Alle 14–22 s Wachwechsel mit einer kurzen Lücke (Fenster).
   // Herunter holt man einen wie im Spiel (Ruf vorspielen oder 20 s still unter dem Baum). Bereit: unten (wie im Spiel).
   // Verdacht voll: der Schwarm kreischt (Krach für alle ringsum) und zieht in einen Ausweichbaum. Kein Futter.
+  // Mammut (Herde, plan.md 6d.2 neu, Andre 26. Dezember 2026): Verhalten in src/herd.js. In der Herde ein gemeinsamer Ring;
+  // nur die Leitkuh (Mutter mit Kalb) schaut (Kopf hoch beim Stehen), die anderen grasen und hören nur. Wer allein ist
+  // (weggelockt, an der Tränke), hat eigene Sinne. busy/watch: ungenutzt (Rhythmus in herd.js)
+  mammoth: { see: 330, hear: 180, busy: [6, 12], watch: [2, 4], fill: 0.9, hearFill: 0.6, drain: 0.3, wary: 0.5, spread: 0,
+    back: null, reloc: null, relocD: [0, 0], close: 120, closeFill: 0.6, cone: 0.8, behind: 0.3, smell: 0 },
   parrot: { see: 260, hear: 220, busy: [3, 5], watch: [2, 3], fill: 1.0, hearFill: 0.6, drain: 0.4, wary: 0.4, spread: 0,
     back: null, reloc: null, relocD: [0, 0], close: 70, closeFill: 0.5, sneakHear: 0, cone: 0.6, behind: 0.15, smell: 0 },
   rail: { see: 150, hear: 300, busy: [3, 6], watch: [1, 2], fill: 1.1, hearFill: 0.7, drain: 0.5, wary: 0.35, spread: 400, back: [40, 70], reloc: [18, 30], relocD: [180, 400], close: 120, closeFill: 0.8, sneakHear: 0.12, cone: 1.9, behind: 0.5, smell: 320, eat: 'carry', eatT: 6, foodV: 3 },
 };
+export const LAB_SPECIES = Object.keys(P);
 // Nervosität (Andre, 24. Dezember 2026: Schwierigkeitsregler für Arten und tiefere Lichtungen), zum Testen ?lab&nerv=1.3:
 // frisst kürzer, dreht sich und zieht öfter um, Verdacht füllt sich schneller und legt sich langsamer. Reichweiten bleiben
 // gleich (die gelernten Kegel sollen stimmen).
@@ -124,6 +133,13 @@ export const LAB_SNEAK = 0.42;   // Labor: so schnell schleicht Ivy (normal 0,6;
 const NOISE_SUS = 0.6;    // Krach in der Nähe (Rennen, Geröll): so viel Verdacht auf einmal
 const SPREAD_SUS = 0.75;  // angesteckt: so viel Verdacht (nie voll, aufschrecken kann nur Ivy)
 const AFTER_SUS = 0.65;   // nach dem Aufschrecken: so misstrauisch geht es weiter
+// Aufgeregt (Andre, 26. Dezember 2026): Hat ein Tier Ivy bemerkt (Ring über der Hälfte) oder ist es erschrocken, ist es eine
+// Weile nervöser: kürzere Pausen, schaut sich öfter um, Ring füllt sich schneller und leert sich langsamer. Man sieht es an
+// großen, aufgerissenen Augen (ClearingScene, Augenmarken aus build-art) und leichtem Zittern.
+const AG_T = 22, AG_T_SPOOK = 32, AG_K = 1.5;
+// Fallobst (Andre, 26. Dezember 2026: ohne Futter gab es keinen Weg zu den Flughunden): aus Palmen mit Flughunden fällt ab
+// und zu eine reife Frucht, die sie sich holen wie eine geworfene. Nur wenn dort keine Frucht liegt und Platz ist.
+const FALL_T = [40, 60], FALL_R = [10, 45];
 const SHELL_T = 10;       // Schildkröte: so lange im Panzer (läuft nur, wenn Ivy weiter als SHELL_NEAR weg ist)
 const SHELL_NEAR = 130;
 const HIDE_T = 8;         // Ralle: so lange kaum zu sehen nach der Flucht
@@ -156,11 +172,14 @@ const HIP_FLOAT = [6, 11], HIP_SWIM = 24, HIP_WALK = 26, HIP_RUN = 100, HIP_BUMP
 const W_RAIN_HEAR = 0.5, W_RAIN_SMELL = 0.6, PUDDLE_STEP = 26, PUDDLE_R = [150, 230], PUDDLE_SUS = 0.35;
 const W_FOG_SEE = 0.6, W_FOG_HEAR = 1.4, W_FOG_SHOW = 250;
 const W_NIGHT_SEE = 0.8, W_NIGHT_BUSY = 1.8, SLEEP_HEAR = 45, RAIL_NIGHT_CALL = [7, 13], W_NIGHT_LONGER = 1.5;
+const MAM_GOTO_CONE = 1.22;   // Mammut zum Futter: halber Kegel (140° statt 92°)
+const MAM_CALM = new Set(['graze', 'stand', 'stroll', 'return', 'goto', 'eat', 'drinkGo', 'sip']);   // Mammut: Sinne an
 const SLEEPERS = new Set(['dodo', 'tortoise', 'rail', 'skink', 'lemur']);
 const HIP_GRAZE = 14;     // so lange grast es auf der Weide (Kopf unten und oben im Wechsel)
 const HIP_SNIFF = 8, HIP_PASS = 5, HIP_UNDER = 12, HIP_TRAMPLE = 3;
 const PAR_SHIFT = [14, 22], PAR_GAP = 1.5, PAR_TURN = 1.0, PAR_HOLD = [1.5, 3.5];   // Papagei-Wächter: Wachwechsel, Lücke, Schwenktempo (rad/s), Halten
 export const LAB_QUARREL = 2.5;   // Flughund-Zank: so lange (Spiel 1,8 s); kurzes Fenster, beide fressen lassen (zweite Frucht) ist das lange
+const REFILL_N = [1, 2], REFILL_R = 30, REFILL_FAR = [320, 160, 480];   // Futterstellen je Lichtung; Aufsammel-Abstand; weg von Ivy, Tieren, einander
 const LAB_FOOD = 4;       // Portionen je Lichtung (erst 6, Andre 25. Dezember 2026: Grundfertigkeit, der Dodo-Bonus vergrößert den Beutel)
 const HOLD_T = 0.22;      // Q so lange halten: Zielen statt Hinlegen
 const THROW_R = 160, AIM_V = 330, THROW_T = 0.55;   // Wurfweite (Kachel-Abstand), Zielkreis-Tempo, Flugzeit
@@ -187,19 +206,19 @@ export class Lab {
     // Schwierigkeit je Lichtung im Durchlauf (k.step: 0 = erste): Nervosität +0,1, Ring-Tempo +0,1, Aufnahmereichweite −4 %
     // je Lichtung (gedeckelt); ?nerv / ?fill / ?rec geben fest vor
     const st = k.step;
-    this.nerv = Q.has('nerv') || st == null ? NERV : Math.min(1.6, 1 + 0.1 * st);
+    this.nerv = Q.has('nerv') || st == null ? NERV : Math.min(1.4, 1 + 0.06 * st);   // leiser Grundwert (war bis 1,6): Aufregung kommt je Tier dazu
     this.fill = Q.has('fill') || st == null ? FILL : Math.min(1.3, 0.7 + 0.1 * st);
     this.rec = Q.has('rec') || st == null ? LAB_REC : Math.max(0.75, 1 - 0.04 * st);
     // Fang-Boni der Crew: Dodo (Vielfraß: mehr Futter, frisst länger), Skink (Tarnfarbe: beim Schleichen später gesehen)
     this.smellK = 1; this.bag = (k.tasty && k.tasty.bag) || 0; this.eatK = (k.tasty && k.tasty.eat) || 1; this.sneakSee = k.camo || SNEAK_SEE;
     this.soft = k.soft || 1;   // Flusspferd (Weicher Tritt): Rascheln und Platschen tragen nicht so weit
-    this.list = NEU ? scene.animals.filter((a) => P[a.sp] && !a.fam) : [];
+    this.list = NEU && scene.mapId !== 'tutorial' ? scene.animals.filter((a) => P[a.sp] && !a.fam && !a.calf) : [];   // Übungsinsel: noch die alten Wege (wird später von Hand gemacht)
     for (const a of this.list) this.adopt(a);
     this.start();
   }
   adopt(a) {
-    a.lab = filled(nervous(P[a.sp], this.nerv), this.fill); a.sus = 0; a.spooks = 0; a.hideT = 0; a.seen = 1; a.relocT = a.lab.reloc ? rnd(a.lab.reloc) : 1e9; a.nk = 1;
-    if (a.sp === 'flyingfox' || a.sp === 'parrot') { a.modeT = a.modeT || 0; return; }   // Zustände wie im Spiel (updateBat, updateParrot)
+    a.lab = a.labCalm = filled(nervous(P[a.sp], this.nerv), this.fill); a.labAg = nervous(a.labCalm, AG_K); a.agT = 0; a.sus = 0; a.spooks = 0; a.hideT = 0; a.seen = 1; a.relocT = a.lab.reloc ? rnd(a.lab.reloc) : 1e9; a.nk = 1;
+    if (a.sp === 'flyingfox' || a.sp === 'parrot' || a.sp === 'mammoth') { a.modeT = a.modeT || 0; return; }   // Zustände wie im Spiel (updateBat, updateParrot, herd.js)
     if (a.sp === 'hippo') { this.setMode(a, 'float', rnd(HIP_FLOAT)); return; }
     if (a.sp === 'lemur') { a.lift = LEM_UP; a.trunk = { x: a.x, y: a.y }; a.shyT = 0; a.walkAcc = 0; this.setMode(a, 'up'); return; }
     if (a.sp === 'skink') { a.seen = 0; a.warm = 0; a.lift = 0; a.hole = { ...a.home }; this.setMode(a, 'hidden', 1 + Math.random() * 3); return; }
@@ -208,7 +227,7 @@ export class Lab {
   // Flughunde entstehen erst nach dem Labor (setupBats): hier nachträglich übernehmen
   late() {
     if (!NEU) return;
-    for (const a of this.s.animals) if (P[a.sp] && !a.lab && !a.fam) { this.list.push(a); this.adopt(a); }
+    for (const a of this.s.animals) if (P[a.sp] && !a.lab && !a.fam && !a.calf) { this.list.push(a); this.adopt(a); }
     this.start();
   }
   // Endling-Lichtung (src/endling.js, neues System): Futterbeutel und Wurf ohne Lab-Tiere, ohne Deckungen und Anzeige
@@ -225,6 +244,7 @@ export class Lab {
       this.on = true; this.food = LAB_FOOD + this.bag; this.flying = [];
       this.aimG = scene.add.graphics().setDepth(-9.4e4);
       this.addTerrain(Q.get('cover') !== '0');
+      this.addRefills();
       this.cone = Q.get('cone') !== '0';
       this.coneG = scene.add.graphics().setDepth(-9.5e4);   // über dem Boden (und den Fußspuren), unter allem anderen
       scene.input.keyboard?.on('keydown-K', () => { this.cone = !this.cone; });
@@ -259,13 +279,22 @@ export class Lab {
     this.splashAcc = 0;
     const r = PUDDLE_R[quiet ? 0 : 1] * this.soft;
     s.noises = [{ x: g.x, y: g.y, t: 0 }];
+    this.softPop(PUDDLE_R[quiet ? 0 : 1], r);
     for (const a of this.list) {
       if (a.state !== 'wild' || !this.calm(a) || this.deaf(a) || isoD(a, g) > r) continue;
-      a.sus = Math.min(1, a.sus + PUDDLE_SUS); a.heardT = 0.9;
+      a.sus = Math.min(1, a.sus + PUDDLE_SUS); a.heardT = 0.9; this.notice(a);
       if (a.sus >= 1) this.spook(a); else this.lookUp(a);
     }
   }
 
+  // Weicher Tritt hat gerade geholfen: ein Tier hätte es ohne Bonus gehört (Flusspferd blitzt auf)
+  softPop(r0, r) {
+    if (this.soft >= 1) return;
+    const g = this.s.girl;
+    if (this.list.some((a) => a.state === 'wild' && this.calm(a) && !this.deaf(a) && isoD(a, g) > r && isoD(a, g) <= r0)) this.s.bonusPop('soft');
+  }
+  // Vielfraß: frisst länger (Dodo blitzt auf), nur in Ivys Nähe
+  tastyPop(a) { if (this.eatK > 1 && isoD(a, this.s.girl) < 600) this.s.bonusPop('tasty'); }
   setMode(a, m, dur = 0) { a.mode = m; a.modeT = 0; a.modeFor = dur; a.moving = false; }
 
   ready(a) {
@@ -275,6 +304,7 @@ export class Lab {
       const p = a.pair, off = !p || p.leaves || p.state !== 'wild' || p.mode === 'eat' || (p.mode === 'sleep' && p.scaredT > 8);
       return a.mode === 'quarrel' || (a.mode === 'eat' && off);   // hängend nicht (Andre: zu einfach)
     }
+    if (a.sp === 'mammoth') return a.state === 'wild' && this.s.herds.ready(a) && a.sus < a.lab.wary;
     if (a.sp === 'hippo' && a.mode !== 'busy' && a.mode !== 'watch' && a.mode !== 'sniff') return false;   // nur beim Grasen und Schnuppern
     return a.state === 'wild' && this.calm(a) && a.sus < a.lab.wary;
   }
@@ -284,18 +314,20 @@ export class Lab {
   scare(a, x, y, why) {
     if (a.sp === 'flyingfox' && why === 'bats') return false;   // der eigene Zank
     if (a.sp === 'parrot' && why === 'parrot') return false;    // der eigene Alarm
+    if (a.sp === 'mammoth' && (why === 'trumpet' || why === 'trample')) return false;   // die eigene Herde
     if (a.state === 'wild' && a.sp === 'lemur' && a.mode === 'up') { if (!(a.shyT > 0)) this.lemurDown(a, { x, y }); return false; }   // Krach holt ihn herunter (kein Erschrecken)
     if (a.state !== 'wild' || !this.calm(a) || this.deaf(a)) return false;
-    a.sus = Math.min(1, a.sus + NOISE_SUS); a.heardT = 0.9;
+    a.sus = Math.min(1, a.sus + NOISE_SUS); a.heardT = 0.9; this.notice(a);
     if (a.sus >= 1) this.spook(a);
     else this.lookUp(a);
     return false;
   }
 
-  calm(a) { if (a.sp === 'parrot') return !!a.flock && a.flock.lab && a.flock.lab.w === a && a.mode === 'perch'; if (a.sp === 'flyingfox') return !a.leaves && (a.mode === 'sleep' || a.mode === 'wake' || a.mode === 'eat'); return a.mode === 'busy' || a.mode === 'watch' || a.mode === 'move' || a.mode === 'curious' || a.mode === 'step' || a.mode === 'toFood' || a.mode === 'eat' || a.mode === 'gulp' || a.mode === 'carry' || a.mode === 'out' || a.mode === 'back' || a.mode === 'fetch' || a.mode === 'toMeadow' || a.mode === 'home' || a.mode === 'sniff'; }
-  watching(a) { if (a.sp === 'parrot') return this.calm(a); if (a.sp === 'flyingfox') return a.mode === 'eat' || a.mode === 'wake'; return a.mode === 'watch' || a.mode === 'move' || a.mode === 'curious' || a.mode === 'step' || a.mode === 'toFood' || a.mode === 'carry' || a.mode === 'out' || a.mode === 'back' || a.mode === 'fetch' || a.mode === 'toMeadow' || a.mode === 'home'; }
+  calm(a) { if (a.sp === 'mammoth') return MAM_CALM.has(a.mode); if (a.sp === 'parrot') return !!a.flock && a.flock.lab && a.flock.lab.w === a && a.mode === 'perch'; if (a.sp === 'flyingfox') return !a.leaves && (a.mode === 'sleep' || a.mode === 'wake' || a.mode === 'eat'); return a.mode === 'busy' || a.mode === 'watch' || a.mode === 'move' || a.mode === 'curious' || a.mode === 'step' || a.mode === 'toFood' || a.mode === 'eat' || a.mode === 'gulp' || a.mode === 'carry' || a.mode === 'out' || a.mode === 'back' || a.mode === 'fetch' || a.mode === 'toMeadow' || a.mode === 'home' || a.mode === 'sniff'; }
+  watching(a) { if (a.sp === 'mammoth') return this.s.herds.watching(a); if (a.sp === 'parrot') return this.calm(a); if (a.sp === 'flyingfox') return a.mode === 'eat' || a.mode === 'wake'; return a.mode === 'watch' || a.mode === 'move' || a.mode === 'curious' || a.mode === 'step' || a.mode === 'toFood' || a.mode === 'carry' || a.mode === 'out' || a.mode === 'back' || a.mode === 'fetch' || a.mode === 'toMeadow' || a.mode === 'home'; }
 
   lookUp(a) {
+    if (a.sp === 'mammoth') { this.s.herds.alert(a); return; }
     if (a.sp === 'flyingfox' || a.sp === 'parrot') return;   // hängt, frisst oder wacht: dreht sich nicht weg
     if (a.mode === 'busy' || a.mode === 'move') this.setMode(a, 'watch', a.lab.watch[1] + 1);
     else if (a.mode === 'watch') a.modeFor = Math.max(a.modeFor, a.modeT + 1);
@@ -303,19 +335,68 @@ export class Lab {
     this.s.faceTo(a, this.s.girl, true);
   }
 
+  // Futterstellen (Andre, 26. Dezember 2026: der Beutel ist knapp, Mammuts brauchen eine Spur): 1–2 je Lichtung, darüber
+  // laufen füllt den Beutel ganz auf, danach ist die Stelle weg. Insel: Fruchthaufen, Eiszeit: Grasbüschel
+  addRefills() {
+    const s = this.s, g = s.girl, b = s.isl.bounds, CS = this.k.CS, grass = s.cfg.food === 'grass';
+    const n = REFILL_N[0] + Math.floor(Math.random() * (REFILL_N[1] - REFILL_N[0] + 1));
+    this.refills = [];
+    for (let k = 0; k < 400 && this.refills.length < n; k++) {
+      const p = { x: b.x + Math.random() * b.w, y: b.y + Math.random() * b.h };
+      if (!s.onLand(p.x, p.y) || !s.walkable(p.x, p.y, 16) || s.inLift(p, 2) || (s.tallAt && s.tallAt(p.x, p.y))) continue;
+      if (dist(p, g) < REFILL_FAR[0] || s.animals.some((a) => dist(a, p) < REFILL_FAR[1]) || this.refills.some((q) => dist(q, p) < REFILL_FAR[2])) continue;
+      const imgs = [[-9, 0], [8, 2], [0, -6]].map(([dx, dy]) => s.sprite(grass ? 'fx-grassFood' : 'fx-fruit', 0, p.x + dx * CS, p.y + dy * CS).setScale(CS / s.RES).setDepth(p.y + dy * 0.1));
+      this.refills.push({ x: p.x, y: p.y, imgs });
+    }
+    this.refillG = s.add.graphics().setDepth(-9.45e4);
+  }
+  refillCheck() {
+    const s = this.s, g = s.girl, G = this.refillG;
+    if (!this.refills || !G) return;
+    G.clear();
+    const max = LAB_FOOD + this.bag, pulse = 0.5 + 0.5 * Math.sin(s.time_ * 3);
+    for (const r of this.refills) {
+      if (r.picking) continue;
+      G.lineStyle(2, 0xFFF7EA, 0.35 + 0.35 * pulse).strokeEllipse(r.x, r.y, 62 + 6 * pulse, 31 + 3 * pulse);   // weicher Ring: hier gibt es Futter
+      if (r.picking || dist(g, r) > REFILL_R || this.food >= max || s.seq) continue;
+      r.picking = true;
+      s.seq = { type: 'pick', r, t: 0 };   // Pflücken (ClearingScene updateSeq): Ivy greift zu, das Futter fliegt in die Hand
+    }
+  }
+  // nach dem Pflücken: Beutel voll, Stelle weg
+  refillDone(r) {
+    this.food = LAB_FOOD + this.bag;
+    for (const img of r.imgs) img.destroy();
+    this.refills = this.refills.filter((q) => q !== r);
+    sfx('pop_2', { group: 'pop' });
+    if (tellOnce('foodRefill')) radio(t('foodRefill'));
+  }
+  // Einführung je Art (einmal überhaupt): sobald eins in Ivys Nähe auf dem Bild ist; höchstens eine alle 10 s
+  intros(dt) {
+    if ((this.introCd = (this.introCd || 0) - dt) > 0 || this.s.seq) return;
+    const g = this.s.girl, v = this.s.cameras.main.worldView;
+    for (const a of this.list) {
+      if (a.state !== 'wild' || a.sp === 'flyingfox' || a.sp === 'parrot' || a.sp === 'mammoth' || isoD(a, g) > 280 || !v.contains(a.x, a.y)) continue;
+      if (toldEver(`neuIntro_${a.sp}`) || !tellOnce(`neuIntro_${a.sp}`)) continue;
+      radio(t(`neuIntro_${a.sp}`)); this.introCd = 10; return;
+    }
+  }
   update(dt) {
     const s = this.s, g = s.girl, playing = s.phase === 'play';
     for (const F of s.flocks || []) this.flockWatch(F, dt, playing);
     this.foodInput(dt);
+    if (playing) { this.fallCheck(dt); this.intros(dt); this.refillCheck(); }
     if (this.actT > 0) this.actT -= dt;
     const moving = (g.still < MOVING || this.actT > 0) && !s.inLift(g);   // Futter hinlegen oder werfen zählt als Bewegung
     const quiet = s.isQuiet();
+    const steps = g.still < MOVING && !s.inLift(g);   // hören: nur Schritte; Werfen und Hinlegen ist leise (der Plopp zählt extra)
     if (!this.wxDone) { this.wxDone = true; this.applyWeather(); }
     if (!this.wx().rain) this.rustleCheck(quiet); else this.puddleCheck(quiet);   // Regen: kein Rascheln, dafür Pfützen
     for (const a of this.list) {
       if (a.state !== 'wild') continue;
+      if (a.agT > 0 && (a.agT -= dt) <= 0) { a.agT = 0; a.lab = a.labCalm; }   // beruhigt sich wieder
       const L = a.lab;
-      if (a.sp !== 'parrot') a.modeT += dt;   // Papagei: zählt updateParrot selbst
+      if (a.sp !== 'parrot' && a.sp !== 'mammoth') a.modeT += dt;   // Papagei, Mammut: zählen updateParrot und herd.js selbst
       if (s.seq && s.seq.a === a) { a.sus = Math.max(0, a.sus - L.drain * dt); a.moving = false; continue; }   // Aufnahme: stillhalten
       // Sinne
       if (playing && this.calm(a)) {
@@ -325,7 +406,11 @@ export class Lab {
         const front = this.inCone(a, g), full = a.mode === 'carry' || a.mode === 'back' ? 0.5 : 1;   // Ralle mit vollem Schnabel, kalter Skink: halbe Sinne
         const R = seeR * full * (front ? 1 : L.behind);
         a.seeR = seeR * full; a.hiddenFrom = !this.visible(a, g, 1e9);     // für den Sichtkegel und die Anzeige
-        const seen = moving && this.watching(a) && d < R && this.visible(a, g, R), heard = moving && d < hearR * full;
+        const seen = moving && this.watching(a) && d < R && this.visible(a, g, R), heard = steps && d < hearR * full;
+        if (!seen && quiet && moving && this.sneakSee < SNEAK_SEE && this.watching(a)) {   // Tarnfarbe hat gerade geholfen: Skink blitzt auf
+          const R0 = L.see * this.seeW() * SNEAK_SEE * full * (front ? 1 : L.behind);
+          if (d < R0 && this.visible(a, g, R0)) s.bonusPop('camo');
+        }
         const close = this.watching(a) && front && d < L.close * (quiet ? 0.8 : 1) && !a.hiddenFrom;   // so nah sieht es sie auch im Stehen (nur vorn)
         // hört es sie hinter sich: nach kurzem dreht es sich zu ihr um
         a.turnT = heard && !front ? (a.turnT || 0) + dt : 0;
@@ -334,6 +419,7 @@ export class Lab {
         if (seen) a.sus += L.fill * nk * (0.5 + (1 - d / seeR)) * dt;
         if (heard) a.sus += L.hearFill * nk * dt;
         if (close && !seen) a.sus += L.closeFill * nk * dt;
+        if (seen || heard || close) this.notice(a);
         a.heardT = heard ? 0.8 : Math.max(0, (a.heardT || 0) - dt);   // fürs Ohr-Symbol (klingt kurz nach, sonst flackert es)
         a.seesT = seen || close ? 0.6 : Math.max(0, (a.seesT || 0) - dt);   // fürs Sieht-dich-Auge
         if (!seen && !heard && !close) a.sus = Math.max(0, a.sus - L.drain * dt);
@@ -343,6 +429,7 @@ export class Lab {
         a.seenNow = seen;
       } else { a.seenNow = false; a.seesT = 0; a.heardT = 0; }
       if (a.backCd > 0) a.backCd -= dt;
+      if (a.sp === 'mammoth') continue;   // Verhalten: src/herd.js
       if (a.sp === 'flyingfox') { s.updateBat(a, dt); continue; }
       if (a.sp === 'parrot') {
         if (a.mode === 'screech' && a.labMove && a.modeT > 0.9) { a.labMove = false; s.parrotUp(a); continue; }   // in den Ausweichbaum
@@ -359,6 +446,7 @@ export class Lab {
       if (a.mode === 'step') { this.walkTo(a, dt, BACK_V[a.sp], () => { this.setMode(a, 'watch', rnd(L.watch) + 0.6); s.faceTo(a, g, true); }); continue; }
       this[a.sp](a, dt, playing);
     }
+    if (s.herds) s.herds.syncNeu(this, dt);   // Mammutherde: ein gemeinsamer Ring
     this.drawCones();
     this.drawAim(dt);
     this.hudT = (this.hudT || 0) - dt;
@@ -493,7 +581,7 @@ export class Lab {
     F.patience = 0; F.alarmCd = 15;
     if (F.lab) { if (F.lab.w) F.lab.w.faceAng = undefined; F.lab.w = null; F.lab.gapT = 3; }
     for (const b of s.wildParrots(F)) {
-      b.sus = 0;
+      b.sus = 0; b.noticed = true;
       if (b.mode === 'low' || b.mode === 'fly') { s.parrotUp(b); continue; }
       b.mode = 'screech'; b.modeT = 0; b.alertT = 1; b.spooked = true; b.labMove = true; s.faceTo(b, g, true);
     }
@@ -641,10 +729,25 @@ export class Lab {
   }
 
   // ---------- Aufschrecken ----------
+  // Ivy wurde bemerkt (gesehen, gehört, zu nah, Rascheln, Platschen, Krach): kein unbemerkter Fang mehr (Andre, 26. Dezember 2026).
+  // Das Plopp der Frucht zählt nicht. Papageien: bemerkt der Wächter Ivy, gilt das für den ganzen Schwarm.
+  // aufgeregt: eine Weile das nervösere Profil
+  agitate(a, T = AG_T) {
+    if (!a.labAg) return;
+    a.agT = Math.max(a.agT || 0, T); a.lab = a.labAg;
+  }
+  notice(a) {
+    a.noticed = true;
+    if (a.sus > a.lab.wary) this.agitate(a);
+    if (a.flock) for (const b of this.s.wildParrots(a.flock)) b.noticed = true;
+    if (a.sp === 'mammoth' && a.herdRef && !this.s.herds.lone(a)) for (const b of a.herdRef.members) if (!this.s.herds.lone(b)) b.noticed = true;
+  }
   spook(a) {
     const s = this.s, g = s.girl, L = a.lab;
-    a.spooked = true; a.spookShown = false; a.spooks++; a.sus = 1;
+    this.notice(a); this.agitate(a, AG_T_SPOOK);
+    a.spooked = true; a.spookShown = false; a.spooks++; a.sus = 1; a.plopSpook = false;
     this.dropFood(a);   // spookShown: die Lichtung zeigt das rote „!“ jedes Mal
+    if (a.sp === 'mammoth') { s.herds.spookNeu(a); return; }   // Kreis (Herde) oder zurück zur Herde (allein)
     try { callAt(s, ANIMAL_SOUND[a.sp], a, { vol: 0.8, detune: 250 }); } catch (e) { /* ohne Ton weiter */ }
     // Ansteckung: andere Tiere in der Nähe schauen auf (nie bis zum Aufschrecken)
     if (L.spread) for (const o of this.list) {
@@ -664,6 +767,29 @@ export class Lab {
     // Ralle: in einen anderen Grasfleck, weg von Ivy
     a.goal = this.otherPatch(a, g) || this.away(a, g, [250, 420]) || this.spotNear(a, 160);
     this.setMode(a, 'sprint'); a.sus = 1;
+  }
+
+  // Fallobst unter den Palmen der Flughunde
+  fallCheck(dt) {
+    const s = this.s, done = new Set();
+    this.fallT ??= new Map();
+    for (const a of this.list) {
+      if (a.sp !== 'flyingfox' || a.state !== 'wild' || a.leaves || !a.palm || done.has(a.palm)) continue;
+      const P = a.palm; done.add(P);
+      let t = this.fallT.has(P) ? this.fallT.get(P) : rnd(FALL_T);
+      if ((t -= dt) > 0) { this.fallT.set(P, t); continue; }
+      this.fallT.set(P, rnd(FALL_T));
+      const fr = s.fruits.filter((f) => !f.fish);
+      if (fr.length >= 3 || fr.some((f) => dist(f, P) < 200)) continue;
+      let q = null;
+      for (let k = 0; k < 12 && !q; k++) {
+        const an = Math.random() * Math.PI * 2, r = rnd(FALL_R), c = { x: P.x + Math.cos(an) * r, y: P.y + Math.abs(Math.sin(an)) * r * 0.5 + 4 };
+        if (s.onLand(c.x, c.y)) q = c;
+      }
+      if (!q) continue;
+      const img = s.sprite('fx-fruit', 0, q.x, q.y).setScale(this.k.CS / s.RES).setDepth(q.y);   // Fallen zeigt ClearingScene (f.fallen)
+      s.fruits.push({ x: q.x, y: q.y, img, born: s.time_, eater: null, bites: 0, fallen: true });
+    }
   }
 
   // ---------- Futter ----------
@@ -758,9 +884,10 @@ export class Lab {
     for (const a of this.list) {
       if (a.state === 'wild' && a.sp === 'lemur' && a.mode === 'up' && isoD(a, p) < a.lab.hear) { this.scare(a, p.x, p.y); continue; }
       if (a.state !== 'wild' || !this.calm(a) || this.deaf(a)) continue;
+      if (a.sp === 'flyingfox') continue;   // Flughunde oben in der Palme: fallende Früchte sind sie gewohnt (Andre: erschraken zu schnell)
       const d = isoD(a, p);
-      if (d < PLOP_SCARE) { this.spook(a); continue; }
-      if (d < a.lab.hear * 0.8) { a.sus = Math.min(0.95, a.sus + PLOP_SUS); a.heardT = 0.9; this.lookUp(a); this.s.faceTo(a, p, true); }
+      if (d < PLOP_SCARE) { this.spook(a); a.plopSpook = true; continue; }   // zu nah geworfen: Frucht statt „!“
+      if (d < a.lab.hear * 0.8) { a.sus = Math.min(0.95, a.sus + PLOP_SUS); a.heardT = 0.9; a.plopSus = true; this.lookUp(a); this.s.faceTo(a, p, true); }
     }
   }
   // Futter suchen und fressen; true, wenn das Tier gerade damit beschäftigt ist
@@ -770,11 +897,12 @@ export class Lab {
     if (a.mode === 'toFood') {
       if (!f || !s.fruits.includes(f) || f.labBy !== a) { this.dropFood(a); this.setMode(a, 'watch', rnd(L.watch)); return true; }
       if (a.sp === 'rail' && isoD(g, a) < RAIL_SAFE * 0.7) { this.dropFood(a); this.setMode(a, 'watch', rnd(L.watch)); return true; }   // zu nah: lieber nicht
+      if (a.foodPath && a.foodPath.length > 1) { a.goal = a.foodPath[0]; this.walkTo(a, dt, V[a.sp] * L.foodV, () => a.foodPath.shift()); return true; }   // Umweg
       a.goal = { x: f.x, y: f.y };
-      this.walkTo(a, dt, V[a.sp] * L.foodV, () => this.atFood(a));
+      this.walkTo(a, dt, V[a.sp] * L.foodV, () => { a.foodPath = null; this.atFood(a); });
       return true;
     }
-    if (a.mode === 'carry') { this.walkTo(a, dt, V.rail * L.foodV, () => { a.home = { x: a.x, y: a.y }; this.setMode(a, 'eat', L.eatT * this.eatK); }); return true; }
+    if (a.mode === 'carry') { this.walkTo(a, dt, V.rail * L.foodV, () => { a.home = { x: a.x, y: a.y }; this.setMode(a, 'eat', L.eatT * this.eatK); this.tastyPop(a); }); return true; }
     if (a.mode === 'eat' || a.mode === 'gulp') {
       if (a.modeT < a.modeFor) return true;
       if (f && s.fruits.includes(f)) s.removeFruit(f);
@@ -790,19 +918,22 @@ export class Lab {
   }
   seek(a) {
     const s = this.s, g = s.girl, L = a.lab;
-    let best = null, bd = 1e9, wants = false;
+    let best = null, bd = 1e9, wants = false, path = null;
     for (const f of s.fruits) {
       if (f.fish || f.eater || (f.seatOf && f.seatOf !== a)) continue;   // auf dem Lemur-Platz: nur für ihn
       const by = f.labBy && f.labBy !== a && f.labBy.state === 'wild' ? f.labBy : null;
       if (by && !(a.sp === 'dodo' && by.sp !== 'dodo' && by.mode === 'toFood' && isoD(a, f) < isoD(by, f))) continue;   // Dodo schnappt es weg
       const d = isoD(a, f);
-      if (d > L.smell * this.smellK * (this.wx().rain ? W_RAIN_SMELL : 1) || d >= bd || !this.reach(a, f)) continue;
+      const sm = L.smell * this.smellK * (this.wx().rain ? W_RAIN_SMELL : 1);
+      if (d > sm || d >= bd) continue;
+      let p = null;
+      if (!this.reach(a, f) && !(p = this.pathTo(a, f, sm))) continue;   // nicht geradeaus: Umweg über eine Rampe?
       if (a.sp === 'rail' && (isoD(g, f) < RAIL_SAFE || isoD(g, a) < RAIL_SAFE * 0.8)) { wants = true; continue; }   // riecht es, traut sich aber nicht
-      best = f; bd = d;
+      best = f; bd = d; path = p;
     }
     a.wantT = !best && wants ? 0.6 : 0;   // Anzeige: will Futter, Ivy ist zu nah
     if (!best) return false;
-    a.food = best; best.labBy = a; a.relocating = false;
+    a.food = best; best.labBy = a; a.relocating = false; a.foodPath = path;
     this.setMode(a, 'toFood');
     return true;
   }
@@ -811,7 +942,7 @@ export class Lab {
     if (!f || !s.fruits.includes(f)) { a.food = null; this.setMode(a, 'watch', rnd(L.watch)); return; }
     if (L.eat === 'carry' && this.inGrass(f.x, f.y)) {
       // liegt es schon im hohen Gras: gleich dort fressen, dabei taub (Andre, 25. Dezember 2026: Futter war bei der Ralle schwach)
-      f.eater = a; this.setMode(a, 'eat', L.eatT * this.eatK); return;
+      f.eater = a; this.setMode(a, 'eat', L.eatT * this.eatK); this.tastyPop(a); return;
     }
     if (L.eat === 'carry') {
       // schnappen und ins hohe Gras tragen
@@ -824,11 +955,12 @@ export class Lab {
     }
     f.eater = a;
     this.setMode(a, L.eat === 'gulp' ? 'gulp' : 'eat', L.eatT * this.eatK);
+    this.tastyPop(a);
   }
   dropFood(a) {
     const f = a.food;
     if (f) { if (f.labBy === a) f.labBy = null; if (f.eater === a) f.eater = null; }
-    a.food = null;
+    a.food = null; a.foodPath = null;
   }
 
   // ---------- Gelände ----------
@@ -859,9 +991,10 @@ export class Lab {
     this.rustleAcc = 0;
     const r = RUSTLE_R[quiet ? 0 : 1] * this.soft;
     s.noises = [{ x: g.x, y: g.y, t: 0 }];   // Kritzel an den Füßen
+    this.softPop(RUSTLE_R[quiet ? 0 : 1], r);
     for (const a of this.list) {
       if (a.state !== 'wild' || !this.calm(a) || this.deaf(a) || isoD(a, g) > r) continue;
-      a.sus = Math.min(1, a.sus + RUSTLE_SUS); a.heardT = 0.9;
+      a.sus = Math.min(1, a.sus + RUSTLE_SUS); a.heardT = 0.9; this.notice(a);
       if (a.sus >= 1) this.spook(a); else this.lookUp(a);
     }
     for (const img of this.bushAt.get(this.tileOf(g.x, g.y)) || []) img.rT = 0.4;   // Busch wackelt
@@ -908,7 +1041,7 @@ export class Lab {
     };
     this.groundG = s.add.graphics().setDepth(-9.6e4);   // Bodenfarbe unter neuem Gras
     // Flusspferd: Weg zur Weide frei lassen
-    for (const a of this.list.filter((o) => o.sp !== 'skink' && o.sp !== 'hippo')) { place(a, 'rock', 2, 4); place(a, 'thicket', 2, 4); place(a, 'grass', 2.5, 5); }
+    for (const a of this.list.filter((o) => o.sp !== 'skink' && o.sp !== 'hippo' && o.sp !== 'mammoth')) { place(a, 'rock', 2, 4); place(a, 'thicket', 2, 4); place(a, 'grass', 2.5, 5); }
   }
   addTile(kind, tx, ty, p) {
     const s = this.s, N = s.N, t = tx * N + ty;
@@ -946,13 +1079,16 @@ export class Lab {
 
   // Blickrichtung im Kachelraum (y doppelt): gespiegelt = nach rechts, back = nach hinten oben
   facing(a) {
+    if (a.sp === 'mammoth' && a.mode === 'goto') return { x: a.mirror ? 1 : -1, y: 0 };   // zum Futter: waagerecht in Laufrichtung
     if (a.faceAng !== undefined) return { x: Math.cos(a.faceAng), y: Math.sin(a.faceAng) };   // Papagei-Wächter: frei schwenkender Kegel
     const fx = a.back ? (a.mirror ? -1 : 1) : (a.mirror ? 1 : -1), fy = a.back ? -1 : 1;
     return { x: fx / Math.SQRT2, y: fy / Math.SQRT2 };
   }
+  // halber Kegelwinkel; Mammut auf dem Weg zum Futter breit (Andre: ein Schritt nach oben reichte zum Ausweichen)
+  coneOf(a) { return a.sp === 'mammoth' && a.mode === 'goto' ? MAM_GOTO_CONE : a.lab.cone; }
   inCone(a, p) {
     const f = this.facing(a), vx = p.x - a.x, vy = (p.y - a.y) * 2, l = Math.hypot(vx, vy);
-    return l < 1 || (f.x * vx + f.y * vy) / l >= Math.cos(a.lab.cone);
+    return l < 1 || (f.x * vx + f.y * vy) / l >= Math.cos(this.coneOf(a));
   }
   // Sichtkegel am Boden, Strahl für Strahl mit den Regeln aus visible(): hinter Felsen und tief im Gebüsch Schatten, über Gras
   // und Gebüsch kürzer. Nur, solange das Tier schaut; orange, wenn es Ivy gerade sieht.
@@ -997,7 +1133,7 @@ export class Lab {
         }
       }
       if (!this.watching(a) || !a.seeR) continue;
-      const f = this.facing(a), th = Math.atan2(f.y, f.x), half = a.lab.cone, R = a.seeR;
+      const f = this.facing(a), th = Math.atan2(f.y, f.x), half = this.coneOf(a), R = a.seeR;
       const cx = a.x, cy = a.y - s.elev(a.x, a.y), hot = (a.seesT || 0) > 0, own = this.tileOf(a.x, a.y);
       G.fillStyle(hot ? 0xE0902E : 0xFFF7EA, hot ? 0.24 : 0.16);
       const P = (t, r) => ({ x: cx + Math.cos(t) * r, y: cy + Math.sin(t) * r / 2 });
@@ -1033,6 +1169,16 @@ export class Lab {
     a.stuckT = before - dist(a, a.goal) < v * dt * 0.3 ? (a.stuckT || 0) + dt : 0;
     if (st <= 0.01 || dist(a, a.goal) < 2 || a.stuckT > 0.4) { a.moving = false; a.goal = null; a.stuckT = 0; a.home = { x: a.x, y: a.y }; done(); }
     else if (a.mode === 'flee' || a.mode === 'sprint') a.sus = 1;   // auf der Flucht bleibt der Verdacht voll
+  }
+  // Weg zum Futter auf anderer Höhe (Rampe): höchstens doppelt so weit wie die Riechweite; ein Fehlschlag gilt 3 s
+  pathTo(a, f, sm) {
+    const s = this.s;
+    if (!s.findPath || (a.noPath && a.noPath.f === f && a.noPath.t > s.time_)) return null;
+    const p = s.findPath({ x: a.x, y: a.y }, { x: f.x, y: f.y });
+    let l = 0, c = a;
+    if (p) for (const q of p) { l += dist(c, q); c = q; }
+    if (!p || l > sm * 2 || dist(c, f) > 24) { a.noPath = { f, t: s.time_ + 3 }; return null; }
+    return p;
   }
   // Ziel p von a aus geradeaus erreichbar: begehbar, gleiche Höhe, nicht an eine Kante
   reach(a, p) {
@@ -1081,7 +1227,7 @@ export class Lab {
 
   // ---------- Bild ----------
   frame(a) {
-    if (a.sp === 'flyingfox' || a.sp === 'parrot') return null;   // Bilder wie im Spiel
+    if (a.sp === 'flyingfox' || a.sp === 'parrot' || a.sp === 'mammoth') return null;   // Bilder wie im Spiel
     if (this.asleep(a) && a.sp !== 'rail' && a.sp !== 'skink') return a.sp === 'tortoise' ? ['tortoise-hide', 11] : [`${a.sp}-idle`, 0];   // Nacht: schläft (Ralle geduckt, Skink döst)
     const s = this.s, FPS = this.k.FPS, fr = s.time_ * FPS + 17 * a.i, sp = a.sp;
     const idle = [`${sp}-${a.back ? 'idleBack' : 'idle'}`, fr];
@@ -1141,17 +1287,27 @@ export class Lab {
     if (this.wx().fog && isoD(a, this.s.girl) > W_FOG_SHOW) return;
     const m = a.mode;
     if (m !== 'busy' && m !== 'eat' && m !== 'gulp') return;
-    const total = m === 'eat' && a.sp === 'lemur' ? a.lab.eatT * this.eatK : a.modeFor;
+    if (a.sp === 'mammoth' && m !== 'eat') return;
+    const total = a.sp === 'mammoth' ? this.s.herds.eatDur(a) : m === 'eat' && a.sp === 'lemur' ? a.lab.eatT * this.eatK : a.modeFor;
     if (!(total > 0)) return;
-    const left = Math.max(0, 1 - a.modeT / total), CS = this.k.CS, w = 26 * CS, h = 4 * CS, bx = x - w / 2, by = y + 12 * CS;
+    const left = Math.max(0, 1 - (a.sp === 'mammoth' ? a.eatT || 0 : a.modeT) / total), CS = this.k.CS, w = 26 * CS, h = 4 * CS, bx = x - w / 2, by = y + 12 * CS;
     G.fillStyle(0x2C3A44, 0.55).fillRoundedRect(bx - CS, by - CS, w + 2 * CS, h + 2 * CS, 2.5 * CS);
     G.fillStyle(left < 0.25 ? 0xE0902E : 0x4FAE5E, 0.95).fillRoundedRect(bx, by, Math.max(h, w * left), h, 2 * CS);
+  }
+  // erschreckt, weil die Frucht zu nah eingeschlagen ist (Andre, 26. Dezember 2026): Frucht im dunklen Kreis mit vollem rotem Ring
+  drawPlopSpook(G, x, y, pop) {
+    const CS = this.k.CS, r = 12 * CS * pop;
+    G.fillStyle(0x2C3A44, 0.6 * pop).fillCircle(x, y, r);
+    G.lineStyle(2.5, 0xC0504D, 0.95 * pop).strokeCircle(x, y, r);
+    G.fillStyle(0xD9543F, pop).fillCircle(x, y + 1 * CS * pop, 4.6 * CS * pop);
+    G.fillStyle(0x5E9A45, pop).fillEllipse(x + 2.4 * CS * pop, y - 4 * CS * pop, 4.4 * CS * pop, 2.2 * CS * pop);
   }
   drawIcon(G, a, x, y) {
     if (!a.lab || a.state !== 'wild') return false;
     if (this.s.seq && this.s.seq.a === a) { a.eyeT = 0; return false; }   // beim Aufnehmen kein Symbol
     if (a.mode === 'flee' || a.mode === 'sprint' || a.mode === 'hidden' || a.mode === 'under' || a.mode === 'dive' || a.mode === 'fly' || a.leaves) return false;
     const s = this.s, CS = this.k.CS, open = this.watching(a);
+    if (a.sp === 'mammoth' && !s.herds.showsIcon(a)) return false;   // Herde: nur die Leitkuh zeigt den gemeinsamen Ring
     if (this.wx().fog && isoD(a, s.girl) > W_FOG_SHOW) return false;   // Nebel: nur in Ivys Nähe
     if (a.callShowT > 0) {
       // Ralle ruft nachts: kleine Note (verrät ihren Platz)
@@ -1178,6 +1334,18 @@ export class Lab {
       const z = (zx, zy, k) => G.lineStyle(1.6 * CS, 0xFFF7EA, 0.7).beginPath().moveTo(zx - 3 * k, zy - 3 * k).lineTo(zx + 3 * k, zy - 3 * k).lineTo(zx - 3 * k, zy + 3 * k).lineTo(zx + 3 * k, zy + 3 * k).strokePath();
       const b = (s.time_ * 0.8 + a.i * 0.3) % 1;
       z(x - 3 * CS, y + 2 * CS - b * 3 * CS, CS); z(x + 4 * CS, y - 6 * CS - b * 3 * CS, CS * 0.75);
+      return true;
+    }
+    // nur die Frucht gehört, Ivy noch unbemerkt: kleine Frucht im Kreis, der Verdachtsbogen läuft drumherum (statt des Auges)
+    if (!a.noticed && a.plopSus && fill > 0.03) {
+      const r = 12 * CS, col = fill >= 0.99 ? 0xC0504D : fill > a.lab.wary ? 0xE0902E : 0xFFF7EA;
+      G.fillStyle(0x2C3A44, 0.6).fillCircle(x, y, r);
+      G.lineStyle(2.5, col, 0.9).beginPath();
+      G.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + fill * Math.PI * 2, false);
+      G.strokePath();
+      G.fillStyle(0xD9543F, 1).fillCircle(x, y + 1 * CS, 4.6 * CS);
+      G.fillStyle(0x5E9A45, 1).fillEllipse(x + 2.4 * CS, y - 4 * CS, 4.4 * CS, 2.2 * CS);
+      a.eyeT = 0;
       return true;
     }
     // Aufploppen nur bei „bemerkt dich“

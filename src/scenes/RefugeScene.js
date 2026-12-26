@@ -331,8 +331,8 @@ export class RefugeScene extends Phaser.Scene {
 
     // Steuerung wie auf den Lichtungen
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,SHIFT');
-    this.running = false;
-    this.skills = new Skills(['run'], () => { if (!this.panelOpen) this.running = !this.running; });
+    this.running = false; this.runOn = false;   // runOn: Schalter (Touch-Knopf); Shift rennt nur, solange man es hält (wie in der Wildnis)
+    this.skills = new Skills(['run'], () => { if (!this.panelOpen) this.runOn = !this.runOn; });
     this.target = null; this.route = [];
     this.actionQueued = false;
     this.input.on('pointerdown', (q) => this.pointTo(q));
@@ -1258,11 +1258,13 @@ export class RefugeScene extends Phaser.Scene {
     let moved = 0;
     this.stuckGuard(dt);
     if (!this.panelOpen && !this.leaving) {
-      if (Phaser.Input.Keyboard.JustDown(this.keys.SHIFT)) this.running = !this.running;
       const dir = this.inputDir();
-      if (!this.running) this.ranOff = false;
+      // Shift halten = rennen (wie in der Wildnis, Andre 26. Dezember 2026: der Umschalter verwirrte); der Knopf schaltet,
+      // nach dem Losrennen beendet Stehenbleiben ihn
+      if (!this.runOn) this.ranOff = false;
       else if (dir) this.ranOff = true;
-      else if (this.ranOff) this.running = false;   // nach dem Losrennen beendet Stehenbleiben das Rennen
+      else if (this.ranOff) this.runOn = false;
+      this.running = !!dir && (this.keys.SHIFT.isDown || this.runOn);
       const runK = this.running ? RUN_K : 1;
       if (dir) {
         moved = this.move(g, dir.x * SPEED * runK * dt, dir.y * SPEED * runK * dt);
@@ -1279,7 +1281,7 @@ export class RefugeScene extends Phaser.Scene {
       }
       this.checkDoors();
       this.updateAction();
-    } else this.running = false;
+    } else { this.running = false; this.runOn = false; }
     this.skills.set('run', { icon: 'run', state: this.running ? 'on' : 'ready', p: 1 });
     this.skills.show(!this.panelOpen && !this.leaving);
     this.updateNeeds(dt);
