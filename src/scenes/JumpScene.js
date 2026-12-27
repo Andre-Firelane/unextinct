@@ -12,6 +12,7 @@
 import Phaser from 'phaser';
 import { endRun } from '../expedition.js';
 import { bakeTex, bakedImage, frontCloud } from '../bake.js';
+import { lateBar } from '../artPack.js';
 import { t } from '../text.js';
 import { isWinter } from '../collection.js';
 import { sfx, preloadSounds, loadBigSounds, Loop } from '../sound.js';
@@ -60,6 +61,7 @@ export class JumpScene extends Phaser.Scene {
     preloadSounds(this);
     this.sideKey = isWinter() ? 'ark-sidew' : 'ark-side';   // Eiszeit: Ivy an der Reling im Anorak
     if (!this.textures.exists(this.sideKey)) this.load.svg(this.sideKey, `art/${this.sideKey}.svg`, { scale: 2 });
+    lateBar(this);
   }
   create() {
     const W = this.scale.width, H = this.scale.height;

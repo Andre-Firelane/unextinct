@@ -45,7 +45,7 @@ export const SPECIES_BONUS = {
   teratorn: [0.06, 0.1, 0.15],                                   // Rückenwind: Ivy läuft auf den Lichtungen so viel schneller, zählt zu Flinke Schuhe aus der Kapsel dazu (Andre, 11. Dezember 2026)
 };// Neues Fangsystem: Dodo = Vielfraß (mehr Futter, und es wird länger gefressen; Andre: Menge allein ist lahm, mit einer zweiten Eigenschaft gut),
 // Skink = Tarnfarbe (beim Schleichen sehen die Tiere nur so weit, sonst 0,6)
-if (NEU_CATCH) { SPECIES_BONUS.dodo = [{ bag: 1, eat: 1.2 }, { bag: 2, eat: 1.35 }, { bag: 3, eat: 1.5 }]; SPECIES_BONUS.skink = [0.5, 0.42, 0.35]; SPECIES_BONUS.hippo = [0.6, 0.4, 0.2]; SPECIES_BONUS.mammoth = [3, 2, 1]; }   // Mammut: Trampelpfad neu (je n gerettete Tiere einer Lichtung +1, Junge zählen mit)   // Flusspferd: Weicher Tritt (Rascheln, Platschen leiser)
+if (NEU_CATCH) { SPECIES_BONUS.dodo = [{ bag: 1, eat: 1.2 }, { bag: 2, eat: 1.35 }, { bag: 3, eat: 1.5 }]; SPECIES_BONUS.skink = [0.5, 0.42, 0.35]; SPECIES_BONUS.hippo = [0.6, 0.4, 0.2]; SPECIES_BONUS.mammoth = [3, 2, 1]; SPECIES_BONUS.rail = [1.3, 1.6, 2]; SPECIES_BONUS.deer = [0.85, 0.75, 0.65]; SPECIES_BONUS.smilodon = [1, 2, 3]; SPECIES_BONUS.rhino = [1, 2, 3]; }   // Wollnashorn: Dickschädel (in der Wehe gefangen +n, zielt genauer auf Wehen)   // Säbelzahnkatze: Überraschungsangriff (in der Schreckstarre gefangen +n; Tempo-Stil)   // Riesenhirsch: Ruhepuls neu (Wahrnehmungsring füllt sich langsamer; Andre 27. Dezember 2026)   // Rotralle: Hetzjagd (Schreckstarre länger, Tempo-Stil; Andre 27. Dezember 2026)   // Mammut: Trampelpfad neu (je n gerettete Tiere einer Lichtung +1, Junge zählen mit)   // Flusspferd: Weicher Tritt (Rascheln, Platschen leiser)
 
 
 // Nebeneigenschaften: Werte je Stufe [1, 2, 3] (plan.md 3b.12). Die Stufe wird je Tier ausgewürfelt (TRAIT_LV).
@@ -1020,7 +1020,7 @@ function chirp(crew, best, step) {
 export function crewBoni(step = 0, none = false) {
   const b = { tank: 0, sun: 0, mounds: 0, bigAmber: 0, dice: 0, cards: 2, luck: 0,
     amberPlus: 0, amberBigPlus: 0, insectMul: 1, gentleK: 0, completePlus: 0, rarePlus: 0, epicPlus: 0, weatherPlus: 0,
-    clueBoth: 0, clueStart: 0, tasty: null, camo: 0, soft: 1, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, herdEvery: 0, ausJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0, wind: 0, young: 0, fam: 0, deep: 0, deepFish: 0, horn: null, hornVariant: null };
+    clueBoth: 0, clueStart: 0, tasty: null, camo: 0, soft: 1, freezeK: 1, fillK: 1, ambush: 0, headstrong: 0, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, herdEvery: 0, ausJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0, wind: 0, young: 0, fam: 0, deep: 0, deepFish: 0, horn: null, hornVariant: null };
   if (none) return { ...b, chirp: { n: 0, species: new Set(), traits: new Set() }, breath: false, second: false };   // neues Fangsystem: ohne Boni
   const best = {};
   // Passagier auf Stufe 5: seine stärkste Nebeneigenschaft zählt eine Stufe stärker. Trägt ihn ein Forscher, wird sie dort
@@ -1058,17 +1058,17 @@ export function crewBoni(step = 0, none = false) {
     if (sp === 'tortoise') b.tank += v;
     else if (sp === 'skink') { if (NEU_CATCH) b.camo = v; else b.sun += v; }
     else if (sp === 'dodo') { if (NEU_CATCH) b.tasty = v; else { b.mounds += v.n; b.bigAmber += v.big; } }
-    else if (sp === 'rail') { b.dice += v.dice || 0; if (v.cards) b.cards = v.cards; }
+    else if (sp === 'rail') { if (NEU_CATCH) b.freezeK = v; else { b.dice += v.dice || 0; if (v.cards) b.cards = v.cards; } }
     else if (sp === 'parrot') b.luck += v;
     else if (sp === 'flyingfox') { b.clueBoth = v.both; b.clueStart = v.start || 0; }
     else if (sp === 'lemur') { b.warmKeep = v.keep; b.warmPlus = v.plus || 0; }
     else if (sp === 'hippo') { if (NEU_CATCH) b.soft = v; else b.riverJump = v; }
     else if (sp === 'mammoth') { if (NEU_CATCH) b.herdEvery = v; else b.iceJump = v; }
     else if (sp === 'thunderbird') b.ausJump = v;
-    else if (sp === 'rhino') b.iceComplete = v;
+    else if (sp === 'rhino') { if (NEU_CATCH) b.headstrong = v; else b.iceComplete = v; }
     else if (sp === 'auk') b.fishEnergy = v;
-    else if (sp === 'deer') b.calm = v;
-    else if (sp === 'smilodon') { b.swapEvery = v.every; b.swapKeep = v.keep || 0; }
+    else if (sp === 'deer') { if (NEU_CATCH) { b.fillK = v; b.calm = [1.5, 2, 3][st]; } else b.calm = v; }   // neu: Ring langsamer, Mammutkreis wie bisher schneller
+    else if (sp === 'smilodon') { if (NEU_CATCH) b.ambush = v; else { b.swapEvery = v.every; b.swapKeep = v.keep || 0; } }
     else if (sp === 'pika') { b.hayEvery = v.every; b.hayN = v.n; }
     else if (sp === 'duck') { b.dropMore = v.more; b.dropMax = v.max || 0; b.dropFour = v.four || 0; }
     else if (sp === 'teratorn') b.wind = v;

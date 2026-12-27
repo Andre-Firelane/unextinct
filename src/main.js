@@ -12,6 +12,7 @@ import { coll, addAnimals, INVENTIONS, seat, built, BIOMES } from './collection.
 import { loadSoundList, initUiSounds } from './sound.js';
 import { openBiomes } from './ui/biomePanel.js';
 import { setupTouch } from './ui/touch.js';
+import { installLoader, loadPackList, fetchJson, LOADER } from './artPack.js';
 import { setupBook } from './ui/book.js';
 import { setupGameMenu } from './ui/gameMenu.js';
 import { setupFps } from './ui/fps.js';
@@ -25,7 +26,10 @@ startBarPet(document.getElementById('loading'));    // dasselbe Tier läuft auf 
 // damit sie bei der Kamera-Vergrößerung scharf bleiben.
 
 async function start() {
-  const art = await (await fetch('art/art.json')).json();
+  installLoader();   // Bilder in Paketen, hängende Dateien neu versuchen (src/artPack.js)
+  const packList = loadPackList();
+  const art = await fetchJson('art/art.json');
+  await packList;
   await loadSoundList();
   initUiSounds();
   // Tablet und Handy (Finger-Bedienung): höchstens 1,5, sonst ruckelt es (bei 2,5 auf Andres Tablet, 8. Dezember 2026);
@@ -48,6 +52,7 @@ async function start() {
     backgroundColor: '#3A968F',
     scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
     render: { antialias: true },
+    loader: LOADER,
     scene: [],
   });
   game.registry.set('art', art);

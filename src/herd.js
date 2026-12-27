@@ -480,7 +480,7 @@ export class Herds {
     }
     if (a.mode === 'graze' || a.mode === 'stand') {
       if (a.modeT > a.modeFor * (lead ? (a.mode === 'graze' ? LEAD_GRAZE : LEAD_STAND) : 1)) {
-        if (a.mode === 'graze') { a.mode = 'stand'; a.modeFor = rnd(STAND) * (this.s.isNight ? 2.5 : 1); if (lead && Math.random() < 0.5) a.mirror = !a.mirror; }   // Leitkuh schaut sich um
+        if (a.mode === 'graze') { a.mode = 'stand'; a.modeFor = rnd(STAND) * (this.s.isNight ? 2.5 : 1); if (lead) { if (Math.random() < 0.5) a.mirror = !a.mirror; a.gaze = (Math.random() * 2 - 1) * 1.05; } }   // Leitkuh schaut sich um, auch etwas nach oben oder unten
         else { a.mode = 'stroll'; a.goal = this.strollGoal(a, h); a.stuckT = 0; }
         a.modeT = 0;
       }

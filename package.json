@@ -9,7 +9,7 @@
     "predev": "node tools/build-art.cjs",
     "dev": "node tools/check-params.cjs && vite --port 5176 --strictPort",
     "prebuild": "node tools/build-art.cjs",
-    "build": "vite build",
+    "build": "vite build && node tools/pack-art.mjs",
     "preview": "vite preview --port 5176",
     "tablet": "npm run build && vite preview --host --port 5177 --strictPort"
   },

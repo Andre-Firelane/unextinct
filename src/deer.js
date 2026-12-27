@@ -13,6 +13,7 @@ import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { tellOnce } from './told.js';
 import { callAt, stepAt } from './sound.js';
+import { NEU } from './lab.js';
 
 const SEE = 250;            // so weit sieht er Ivy, wenn er nicht röhrt (Kachel-Abstand, y doppelt, wie der Wolf im Zoo; Andre: 330 zu weit, 220 etwas zu nah)
 const QUIET_K = 0.55;       // mit Leise-Sohlen nur so weit
@@ -28,6 +29,7 @@ const TROT_V = 120, WALK = 18;
 const STUCK_T = 6;          // so lange hängt er im Weidengebüsch fest
 const BUSH_R = 34;          // so nah an einer Weide verfängt sich das Geweih
 const HEADX = 52;           // Geweih so weit seitlich vor der Mitte (gezeichnet wird von vorn)
+const LOOK_TURN = 1.1, LOOK_HOLD = [1.4, 3.0], LOOK_BACK_HOLD = [2.0, 3.5], HEAD_MAX = 2.7, LOOK_BACK_P = 0.4;   // gezielt nach vorn (±0,9) oder bewusst zurück (2,1–2,7), dort länger   // neues System: Kopf schwenkt (rad/s), hält; höchstens so weit (rad) zur Seite der Körperrichtung
 const NOISE_R = 380;        // Krach so nah: Alarm
 const ROAM_R = 70;
 const GRAZE = [5, 10], STAND = [2, 4];
@@ -71,7 +73,8 @@ export class Deers {
       const busy = s.seq && s.seq.a === a;
       const d = Math.hypot(g.x - a.x, (g.y - a.y) * 2), see = this.seeR(), moving = g.still < MOVING;
       // erstes Treffen: Noah erklärt das Röhren
-      if (playing && !s.told.deer && dist(g, a) < 460) { s.told.deer = true; radio(t('deerIntro'), null, () => a.state === 'wild'); }
+      if (playing && !s.told.deer && dist(g, a) < 460) { s.told.deer = true; radio(t(NEU ? 'deerIntroNeu' : 'deerIntro'), null, () => a.state === 'wild'); }
+      if (NEU && a.lab) { this.updateNeu(a, dt, busy, playing); continue; }   // neues Fangsystem: Sinne und Ring aus src/lab.js
       if (this.calm(a)) {
         // still: er sieht Ivy, wenn sie sich bewegt
         if (playing && !busy && moving && d < see) { this.alarm(a); continue; }
@@ -95,6 +98,60 @@ export class Deers {
     }
   }
 
+  // neues Fangsystem (Andre, 26. Dezember 2026): sieht und hört weit (src/lab.js P.deer), röhrt ab und zu (blind und taub,
+  // das Fenster). Misstrauisch (Ring über der Hälfte): steht still und starrt Ivy an, bis es sich legt. Ring voll: trabt davon.
+  updateNeu(a, dt, busy, playing) {
+    const s = this.s, g = s.girl;
+    if (a.mode === 'graze' || a.mode === 'stand' || a.mode === 'stroll') {
+      if ((a.quietT -= dt) <= 0 && playing && !busy) { this.bellow(a); return; }
+      if (!busy) this.roam(a, dt);
+    } else if (a.mode === 'bellow') {
+      if (busy) { a.modeT = Math.min(a.modeT, BELLOW_T * 0.6); return; }   // während der Aufnahme röhrt er weiter
+      if (a.modeT >= BELLOW_T) { a.mode = 'look'; a.modeT = 0; a.aimAng = Math.atan2((g.y - a.y) * 2, g.x - a.x); a.fastTurn = true; }
+    } else if (a.mode === 'look') {
+      if (a.modeT >= LOOK_T) { a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); a.quietT = rnd(QUIET); }
+    } else if (a.mode === 'alarm') {
+      a.aimAng = Math.atan2((g.y - a.y) * 2, g.x - a.x);
+      if (a.modeT > 1 && a.sus < a.lab.wary * 0.6) { a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); a.quietT = rnd(QUIET_FIRST); }
+    } else if (a.mode === 'flee') this.trot(a, dt);
+    else if (a.mode === 'stuck') {
+      if (busy) a.modeT -= dt;
+      if (a.modeT >= STUCK_T) { a.ignore = a.stuckIn; a.stuckIn = null; a.mode = 'flee'; a.modeT = 0; }
+    }
+    if (!busy) this.look(a, dt);
+  }
+  // Kopf und Sichtkegel (Andre, 27. Dezember 2026: wie der Papagei-Wächter, aber nur der Kopf dreht sich, der Körper bleibt):
+  // schwenkt ruhig zu einem Ziel bis HEAD_MAX zur Seite der Körperrichtung, hält, schwenkt weiter; misstrauisch, im Alarm und
+  // nach dem Röhren schnell zu Ivy (steht sie außerhalb des Kopfbereichs, dreht er einmal den Körper); beim Bummeln nach vorn.
+  look(a, dt) {
+    const s = this.s, g = s.girl;
+    if (a.mode === 'flee' || a.mode === 'stuck') { a.faceAng = undefined; return; }
+    const body = a.mirror ? 0 : Math.PI, rel = (x) => Math.atan2(Math.sin(x - body), Math.cos(x - body));
+    if (a.faceAng === undefined) { a.faceAng = body; a.aimAng = body; a.holdT = rnd(LOOK_HOLD); }
+    if (a.mode === 'bellow') return;   // Kopf hoch, blind
+    const wary = a.lab && a.sus > a.lab.wary, toIvy = Math.atan2((g.y - a.y) * 2, g.x - a.x);
+    if (a.mode === 'stroll' && a.goal) { a.aimAng = a.faceAng = Math.atan2((a.goal.y - a.y) * 2, a.goal.x - a.x); return; }   // läuft: schaut sofort in Laufrichtung (Andre: Kegel zeigte beim Gehen nach hinten)
+    else if (wary || a.mode === 'alarm' || a.fastTurn) {
+      if (Math.abs(rel(toIvy)) > HEAD_MAX && !a.moving) { a.mirror = g.x > a.x; a.back = false; a.faceAng = a.mirror ? 0 : Math.PI; }   // Ivy hinter ihm: Körper drehen
+      a.aimAng = toIvy;
+    } else if ((a.holdT -= dt) <= 0) {
+      const back = Math.random() < LOOK_BACK_P, side = Math.random() < 0.5 ? -1 : 1;
+      a.aimAng = body + (back ? side * rnd([2.1, HEAD_MAX]) : (Math.random() * 2 - 1) * 0.9);
+      a.holdT = rnd(back ? LOOK_BACK_HOLD : LOOK_HOLD) + 1;   // + Drehzeit
+    }
+    const b2 = a.mirror ? 0 : Math.PI, r = Math.atan2(Math.sin(a.aimAng - b2), Math.cos(a.aimAng - b2));
+    a.aimAng = b2 + Math.max(-HEAD_MAX, Math.min(HEAD_MAX, r));   // Kopf nur so weit zur Seite
+    let d = a.aimAng - a.faceAng;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    const turn = LOOK_TURN * (wary || a.fastTurn || a.mode === 'alarm' ? 3 : 1) * dt;
+    if (Math.abs(d) <= turn) { a.faceAng = a.aimAng; a.fastTurn = false; } else a.faceAng += Math.sign(d) * turn;
+  }
+  // misstrauisch (Lab lookUp): Kopf hoch, ein Tritt, starrt Ivy an
+  alertNeu(a) {
+    if (a.state !== 'wild' || !(a.mode === 'graze' || a.mode === 'stand' || a.mode === 'stroll' || a.mode === 'look')) return;
+    a.mode = 'alarm'; a.modeT = 0; a.moving = false; a.goal = null;
+    a.aimAng = Math.atan2((this.s.girl.y - a.y) * 2, this.s.girl.x - a.x);
+  }
   // bummeln: grasen, stehen, ein Stück um seinen Platz gehen
   roam(a, dt) {
     const s = this.s;
@@ -119,7 +176,7 @@ export class Deers {
   }
 
   bellow(a) {
-    a.mode = 'bellow'; a.modeT = 0; a.moving = false; a.goal = null; a.back = false;
+    a.mode = 'bellow'; a.modeT = 0; a.modeFor = BELLOW_T; a.moving = false; a.goal = null; a.back = false;   // modeFor: Rest-Balken
     callAt(this.s, 'deer', a, { range: 700, vol: 0.9 });
     if (this.s.phase === 'play' && dist(this.s.girl, a) < 600 && tellOnce('deerBellow')) radio(t('deerBellow'), null, () => a.state === 'wild');
   }
@@ -183,6 +240,12 @@ export class Deers {
     if (tellOnce('deerStuck')) radio(t('deerStuck'), null, () => a.mode === 'stuck' && a.state === 'wild');
   }
 
+  // neues System: zeigt der Blick (Kegel) mehr als 90° von der Körperrichtung weg, schaut er zurück
+  looksBack(a) {
+    if (a.faceAng === undefined || a.mode === 'bellow' || a.mode === 'flee' || a.mode === 'stuck') return false;
+    const body = a.mirror ? 0 : Math.PI, r = Math.atan2(Math.sin(a.faceAng - body), Math.cos(a.faceAng - body));
+    return Math.abs(r) > Math.PI / 2;
+  }
   // Bild des Hirschs
   frame(a) {
     const s = this.s, FPS = this.k.FPS, fr = s.time_ * FPS + 17 * a.i;
@@ -197,7 +260,8 @@ export class Deers {
       if (a.mode === 'alarm') return ['deer-alert', Math.min(23, a.modeT * FPS * 0.6)];   // einmal: Kopf hoch, ein Tritt, dann still
       if (a.mode === 'flee') return [a.back ? 'deer-trotBack' : 'deer-trot', a.walkAcc];
       if (a.mode === 'stuck') return ['deer-stuck', fr];
-      if (a.mode === 'graze' && !a.moving) return ['deer-graze', fr];
+      if (a.mode === 'graze' && !a.moving && !this.looksBack(a)) return ['deer-graze', fr];
+      if (!a.moving && !a.back && this.looksBack(a)) return ['deer-idleLook', fr];   // Blick nach hinten: Kopf gespiegelt
     }
     if (a.moving) return [a.back ? 'deer-walkBack' : 'deer-walk', a.walkAcc];
     return [a.back ? 'deer-idleBack' : 'deer-idle', fr];

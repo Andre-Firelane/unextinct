@@ -123,7 +123,7 @@ function pose(o) {
   s += `<circle cx="${f(H[0] + 1)}" cy="${f(H[1] - 1)}" r="${f(11 * k)}" fill="${v.limbC}"/>`;   // Schenkel
   s += limb(H, o.legN, 15, 15, o.kneeB ?? -1, v.limbC, 7, 1.5);
   const hd = o.head || {};
-  s += `<g transform="translate(${f(neck[0])} ${f(neck[1])})">${head({ ...hd, back: o.back })}</g>`;
+  s += `<g transform="translate(${f(neck[0])} ${f(neck[1])})${o.turn ? ' scale(-1 1)' : ''}">${head({ ...hd, back: o.back })}</g>`;   // turn: schaut zurück
   s += limb(S, o.armN, 13, 13, o.elbowB ?? 1, v.limbC, 5.8);
   return `<g transform="scale(${o.back ? -SIZE : SIZE} ${SIZE})">${s}</g>`;
 }
@@ -252,7 +252,7 @@ const B = (fn) => (p) => { VARIANT.id = 'C'; return pose({ ...fn(p), back: true 
 // Weg pro Schritt-Zyklus in Figur-Einheiten (für die Bildrate beim Laufen)
 const TRAVEL = 34 * SIZE;
 const ANIM = {
-  idle: F(idleO), idleBack: B(idleO), wary: F(wary), cling: F(clingO), climb: F(climbO),
+  idle: F(idleO), idleBack: B(idleO), wary: F(wary), waryLook: (p) => { VARIANT.id = 'C'; return pose({ ...wary(p), turn: true }); }, cling: F(clingO), climb: F(climbO),
   walk: F(walkO), walkBack: B(walkO), sun: F(sun), call: F(callO), joy: F(joyO), groom: F(groomO), eat: F(eatO),
 };
 // Zellen nach gemessenen Umrissen aller Bilder (Schwanz unten, Kopf beim Tanzen/Freuen oben) mit etwas Rand

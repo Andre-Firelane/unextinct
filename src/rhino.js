@@ -16,6 +16,7 @@ import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { tellOnce } from './told.js';
 import { callAt, stepAt } from './sound.js';
+import { NEU } from './lab.js';
 
 const SCRAPE_R = 270;       // so nah, und es wird wütend (scharrt, dann stürmt es immer los)
 const SCRAPE_T = 2.8, SCRAPE_IRR = 2.0;   // so lange scharrt es (gereizt kürzer): Zeit zum Hinstellen
@@ -37,6 +38,7 @@ const BEHIND = 150, BEHIND_ANG = 0.5;   // Schneehaufen so nah hinter Ivy (und i
 const HIT_ANIMAL = 46;      // so nah vor einem anderen Tier bremst es
 const RUN_NOISE = 190;      // Krach am Ende des Ansturms
 const ROAM_R = 80, WALK = 16;
+const FUME_TURN = 1.8, FUME_HOLD = [0.8, 1.6];   // wütend: so schnell dreht es sich (rad/s), so lange hält es eine Richtung
 const GRAZE = [5, 10], STAND = [2, 4];
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
@@ -70,7 +72,21 @@ export class Rhinos {
       const busy = s.seq && s.seq.a === a;
       const d = dist(g, a), seeK = s.seeK();
       // erstes Treffen: Noah erklärt den Ansturm
-      if (playing && !s.told.rhino && d < 430) { s.told.rhino = true; radio(t('rhinoIntro'), null, () => a.state === 'wild'); }
+      if (playing && !s.told.rhino && d < 430) { s.told.rhino = true; radio(t(NEU ? 'rhinoIntroNeu' : 'rhinoIntro'), null, () => a.state === 'wild'); }
+      if (NEU && a.lab && (a.mode === 'graze' || a.mode === 'stand' || a.mode === 'stroll' || a.mode === 'fume')) {
+        // neues Fangsystem: kein Ansturm aus der Nähe; aufgeregt (provoziert) scharrt es mit bösem Blick und schaut sich um
+        if (a.agT > 0) {
+          // wütend: dreht sich scharrend auf der Stelle zu immer neuen Richtungen, der Kegel kommt überall hin (Andre)
+          if (a.mode !== 'fume') { a.mode = 'fume'; a.modeT = 0; a.goal = null; a.lookT = 0; a.faceAng = a.mirror ? 0 : Math.PI; a.aimAng = a.faceAng; }
+          if ((a.lookT -= dt) <= 0) { a.lookT = FUME_HOLD[0] + Math.random() * (FUME_HOLD[1] - FUME_HOLD[0]); a.aimAng = a.faceAng + (Math.random() < 0.5 ? -1 : 1) * (1.2 + Math.random() * 1.8); }
+          let dA = a.aimAng - a.faceAng; dA = Math.atan2(Math.sin(dA), Math.cos(dA));
+          const turn = FUME_TURN * dt;
+          a.faceAng += Math.abs(dA) <= turn ? dA : Math.sign(dA) * turn;
+          a.mirror = Math.cos(a.faceAng) > 0; a.back = false;
+        } else if (a.mode === 'fume') { a.mode = 'stand'; a.modeT = 0; a.modeFor = rnd(STAND); a.faceAng = undefined; }
+        else this.roam(a, dt);
+        continue;
+      }
       if (a.mode === 'graze' || a.mode === 'stand' || a.mode === 'stroll') {
         if (playing && !busy && a.coolT <= 0 && d < SCRAPE_R * seeK) { this.startScrape(a); continue; }
         this.roam(a, dt);
@@ -121,8 +137,17 @@ export class Rhinos {
     return { x: c.x, y: c.y };
   }
 
+  // misstrauisch geworden (src/lab.js lookUp): wird aufgeregt, dreht sich zu Ivy
+  fume(a) {
+    if (a.state !== 'wild') return;
+    const g = this.s.girl;
+    if (a.faceAng !== undefined) { a.aimAng = Math.atan2((g.y - a.y) * 2, g.x - a.x); a.lookT = 1.2; }   // wütend: dreht sich zu Ivy
+    else this.s.faceTo(a, g, true);
+    if (a.lab && !(a.agT > 0) && this.s.lab) this.s.lab.agitate(a, 25);
+  }
   // target: ein anderes Ziel als Ivy (der Teratorn, src/teratorn.js: Nashörner mögen ihn nicht)
   startScrape(a, target = null) {
+    a.faceAng = undefined;
     a.mode = 'scrape'; a.modeT = 0; a.goal = null; a.target = target;
     this.s.faceTo(a, target || this.s.girl, true);
     callAt(this.s, 'rhino', a, { vol: 0.7 });
@@ -175,7 +200,8 @@ export class Rhinos {
       if (!SOFT_HIT[b.kind]) continue;
       const dB = Math.hypot(b.x - a.x, b.y - a.y), dI = Math.hypot(b.x - g.x, (b.y - g.y) * 2);
       let da = Math.abs(Math.atan2(b.y - a.y, b.x - a.x) - ang); if (da > Math.PI) da = 2 * Math.PI - da;
-      if (dB > dG && dI < BEHIND && da < BEHIND_ANG && dB < RUN_MAX && dI < bd) { best = b; bd = dI; }
+      const hs = this.headstrong ? 1.6 : 1;   // Dickschädel: zielt genauer auf eine Wehe hinter Ivy
+      if (dB > dG && dI < BEHIND * hs && da < BEHIND_ANG * hs && dB < RUN_MAX && dI < bd) { best = b; bd = dI; }
     }
     return best;
   }
@@ -283,9 +309,10 @@ export class Rhinos {
   frame(a) {
     const s = this.s, FPS = this.k.FPS, fr = s.time_ * FPS + 17 * a.i;
     if (a.state === 'joy') return ['rhino-joy', Math.min(23, a.joyT * FPS)];
+    if (a.state === 'wild' && a.mode === 'stuck') return [a.back ? 'rhino-stuckBack' : 'rhino-stuck', fr];   // steckt fest, auch während der Aufnahme (Andre: wechselte mit dem Schnauben)
     if (a.callT !== undefined) return ['rhino-snort', Math.min(23, a.callT * FPS)];   // Ruf beim Aufnehmen: schnauben
     if (a.state === 'wild') {
-      if (a.mode === 'scrape') return ['rhino-scrape', fr];
+      if (a.mode === 'scrape' || a.mode === 'fume') return ['rhino-scrape', fr];   // fume: aufgeregt, scharrt mit bösem Blick
       if (a.mode === 'charge') return ['rhino-charge', a.walkAcc];
       if (a.mode === 'brake') return ['rhino-brake', Math.min(11, a.modeT / BRAKE_T * 12)];
       if (a.mode === 'snort') return ['rhino-snort', a.modeT * FPS];

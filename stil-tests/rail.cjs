@@ -111,11 +111,11 @@ function pose(o = {}) {
     ? `<path d="M${f(-R * 0.6)} ${f(-R * 0.6)} L${f(-R * 0.5)} ${f(-R * 1.9)} L${f(-R * 0.05)} ${f(-R * 1)} L${f(R * 0.2)} ${f(-R * 2.2)} L${f(R * 0.5)} ${f(-R * 1)} L${f(R * 1.1)} ${f(-R * 1.9)} L${f(R * 1)} ${f(-R * 0.7)} L${f(R * 1.7)} ${f(-R * 1.2)} L${f(R * 0.9)} ${f(-R * 0.2)} Z" fill="${cc}"/>`
     : `<path d="M${f(R * 0.2)} ${f(-R * 0.9)} L${f(R * 1.6)} ${f(-R * 1.5)} L${f(R * 0.9)} ${f(-R * 0.4)} Z" fill="${cc}"/>`;
   const head = `<g transform="translate(${f(hx)} ${f(hy)}) rotate(${f(o.headRot)})">
-      ${crest}
+      ${o.turn ? `<g transform="scale(-1 1)">${crest}</g>` : crest}
       <circle cx="0" cy="0" r="${f(R)}" fill="${v.body}"/>
       <path d="M${f(-R)} 0 A${f(R)} ${f(R)} 0 0 1 ${f(R * 0.2)} ${f(-R * 0.98)} C${f(-R * 0.5)} ${f(-R * 0.6)} ${f(-R * 0.8)} ${f(-R * 0.2)} ${f(-R * 0.7)} ${f(R * 0.4)} Z" fill="${v.bodyL}"/>
       ${v.throat && !o.back ? `<path d="M${f(-R * 0.9)} ${f(R * 0.3)} C${f(-R * 0.5)} ${f(R * 1.1)} ${f(R * 0.4)} ${f(R * 1.2)} ${f(R * 0.7)} ${f(R * 0.6)} C${f(R * 0.1)} ${f(R * 0.6)} ${f(-R * 0.4)} ${f(R * 0.5)} ${f(-R * 0.9)} ${f(R * 0.3)} Z" fill="${v.throat}"/>` : ''}
-      <g transform="translate(${f(-R * 0.85)} ${f(R * 0.05)})">${beak(v, o.beakOpen || 0)}</g>
+      <g transform="translate(${f((o.turn ? 1 : -1) * R * 0.85)} ${f(R * 0.05)})${o.turn ? ' scale(-1 1)' : ''}">${beak(v, o.beakOpen || 0)}</g>
       ${eye}
     </g>`;
   // Halsband: ein heller Streifen quer über den Hals (zwischen Kopf und Körper)
@@ -238,7 +238,7 @@ const B = (fn) => (p) => { VARIANT.id = 'F'; return pose({ ...fn(p), back: true 
 
 module.exports = {
   VARIANTS, VARIANT, LOOK, RARE, setLook, pose, stand, run, peek, TRAVEL, RUN_TRAVEL,
-  walk: F(walkO), walkBack: B(walkO), run: F(runO), runBack: B(runO), idle: F(idleO), idleBack: B(idleO),
+  walk: F(walkO), walkBack: B(walkO), run: F(runO), runBack: B(runO), idle: F(idleO), idleLook: (p) => { VARIANT.id = 'F'; return pose({ ...idleO(p), turn: true }); }, idleBack: B(idleO),
   hide: F(hideO), pant: F(pantO), call: F(callO), joy: F(joyO), eat: F(eatO),
   icon: () => { VARIANT.id = 'F'; return pose({ tail: -6, headRot: -16 }); },
   stand1: run,

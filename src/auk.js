@@ -12,6 +12,14 @@ import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { tellOnce } from './told.js';
 import { callAt } from './sound.js';
+import { NEU } from './lab.js';
+
+// Neues Fangsystem (Andre, 27. Dezember 2026; Sinne aus src/lab.js P.auk): an Land wechselt er zwischen Umschauen (stand) und
+// Putzen (preen, abgelenkt: anschleichen). Erschreckt: kurze Starre, dann watschelt er langsam zum Wasser; steht Ivy dazwischen,
+// sitzt er in der Falle (cornered = bereit, aufgeschreckt). Fisch zuwerfen wie bisher.
+const PREEN = [2, 3.5], LOOKAROUND = [3.5, 6], WADDLE_V = 36, CORNER_T = 5, BLOCK_W = 46;
+const LOOK_TURN = 2.2, LOOK_HOLD = [1.0, 2.0], LAND_P = 0.6;   // Umschauen: Drehtempo, Halten, so oft landeinwärts
+const AUK_SAFE = 150, AUK_SAFE_LATE = 100, AUK_WAIT_MAX = 5, AUK_EAT = 3.5;   // Fisch: kommt nur heraus, wenn Ivy so weit vom Fisch weg ist; frisst so lange (mal Vielfraß) = das Fenster (Andre: war zu leicht)
 
 const SHY_R = 115;          // so nah, und er hüpft ins Wasser
 const LURE_R = 400;         // angelt Ivy so nah, kommt er betteln
@@ -79,22 +87,45 @@ export class Auks {
     let lured = null;
     if (playing && fishing && !this.list.some((a) => a.state === 'wild' && (a.lured || a.mode === 'wait' || a.mode === 'out' || a.mode === 'gulp' || a.mode === 'joy'))) {
       let bd = LURE_R;
-      for (const a of this.list) if (a.state === 'wild' && (a.mode === 'stand' || a.mode === 'swim') && dist(a, g) < bd) { bd = dist(a, g); lured = a; }
+      for (const a of this.list) if (a.state === 'wild' && (a.mode === 'stand' || a.mode === 'preen' || a.mode === 'swim') && dist(a, g) < bd) { bd = dist(a, g); lured = a; }
     }
     for (const a of this.list) {
       if (a.state !== 'wild') continue;
       a.moving = false; a.back = false;
       a.modeT += dt;
+      if (a.mode !== 'stand') a.faceAng = undefined;
       if (a.shakeT > 0) a.shakeT -= dt;
       const d = dist(g, a);
-      if (playing && !s.told.auk && d < 430) { s.told.auk = true; radio(t('aukIntro'), null, () => a.state === 'wild'); }
+      if (playing && !s.told.auk && d < 430) { s.told.auk = true; radio(t(NEU ? 'aukIntroNeu' : 'aukIntro'), null, () => a.state === 'wild'); }
       a.asleep = s.isNight && a.mode === 'stand' && a !== lured;   // nachts dösen sie an Land (z), Angeln weckt sie
-      if (a.mode === 'stand') {
+      if (NEU && a.lab && a.mode === 'preen') {
         if (a === lured) { a.lured = true; this.flee(a, false); continue; }
+        if (a.modeT > (a.modeFor || 5)) { a.mode = 'stand'; a.modeT = 0; a.modeFor = LOOKAROUND[0] + Math.random() * (LOOKAROUND[1] - LOOKAROUND[0]); }
+      } else if (NEU && a.lab && a.mode === 'cornered') {
+        s.faceTo(a, g, true);
+        if (a.modeT > CORNER_T) { a.water = this.waterNear(a); a.mode = 'toEdge'; a.modeT = 0; }   // findet doch einen Weg
+      } else if (a.mode === 'stand') {
+        if (a === lured) { a.lured = true; this.flee(a, false); continue; }
+        if (NEU && a.lab) {   // umschauen, dann putzen
+          if (a.modeT > (a.modeFor || 3)) { a.faceAng = undefined; a.mode = 'preen'; a.modeT = 0; a.modeFor = PREEN[0] + Math.random() * (PREEN[1] - PREEN[0]); continue; }
+          // Blick schwenkt frei (Andre: schauten nur zum Wasser, von hinten kam man leicht heran); öfter landeinwärts
+          if (a.faceAng === undefined) { a.faceAng = a.mirror ? 0 : Math.PI; a.aimAng = a.faceAng; }
+          if (a.lookT === undefined || (a.lookT -= dt) <= 0) {
+            a.lookT = LOOK_HOLD[0] + Math.random() * (LOOK_HOLD[1] - LOOK_HOLD[0]);
+            const sea = Math.atan2((a.water.in.y - a.y) * 2, a.water.in.x - a.x);
+            a.aimAng = Math.random() < LAND_P ? sea + Math.PI + (Math.random() - 0.5) * 2.2 : sea + (Math.random() - 0.5) * 2.6;
+          }
+          let dA = a.aimAng - a.faceAng; dA = Math.atan2(Math.sin(dA), Math.cos(dA));
+          a.faceAng += Math.abs(dA) <= LOOK_TURN * dt ? dA : Math.sign(dA) * LOOK_TURN * dt;
+          a.mirror = Math.cos(a.faceAng) > 0;
+          continue;
+        }
         if (playing && d < SHY_R * s.seeK() * (s.isNight ? 0.75 : 1)) { this.flee(a, true); continue; }
         if (a.modeT > 4) { a.modeT = 0; a.mirror = Math.random() < 0.5; }
       } else if (a.mode === 'toEdge') {
-        if (this.walk(a, a.water.edge, WALK_V * 2.2, dt)) { a.mode = 'hop'; a.modeT = 0; s.faceTo(a, a.water.in, true); }
+        // erschreckt (neues System): langsam watscheln; steht Ivy zwischen ihm und dem Wasser, sitzt er in der Falle
+        if (NEU && a.lab && a.spooked && !a.lured && playing && this.blocked(a)) { a.mode = 'cornered'; a.modeT = 0; a.moving = false; s.faceTo(a, g, true); callAt(s, 'auk', a, { vol: 0.7, detune: 300 }); if (tellOnce('aukCornered')) radio(t('aukCornered'), null, () => a.mode === 'cornered'); continue; }
+        if (this.walk(a, a.water.edge, NEU && a.lab && a.spooked ? WADDLE_V : WALK_V * 2.2, dt)) { a.mode = 'hop'; a.modeT = 0; s.faceTo(a, a.water.in, true); }
       } else if (a.mode === 'hop') {
         if (a.modeT * this.k.FPS >= 18) { a.x = a.water.in.x; a.y = a.water.in.y; a.mode = 'swim'; a.modeT = 0; a.goal = null; }
       } else if (a.mode === 'swim') {
@@ -120,14 +151,29 @@ export class Auks {
         const f = a.fishTo, stop = { x: f.x + (a.x < f.x ? -18 : 18), y: f.y };
         const onL = s.onLand(a.x, a.y);
         if (onL ? this.walk(a, stop, WALK_V * 1.6, dt) : this.swimTo(a, stop, dt, true)) { a.mode = 'gulp'; a.modeT = 0; s.faceTo(a, f, true); this.eat(a); }
+      } else if (a.mode === 'hesitate') {
+        // Fisch liegt am Ufer, Ivy ist zu nah: bleibt im Wasser und schaut sehnsüchtig, bis sie zurückgeht
+        a.bubbleT = 0.6; a.bubbleKey = 'fx-bubbleFish';
+        if (dist(g, a.fishTo) >= (a.modeT > AUK_WAIT_MAX ? AUK_SAFE_LATE : AUK_SAFE)) { a.mode = 'out'; a.modeT = 0; }   // wartet er länger, genügt weniger Abstand
+        else if (tellOnce('aukShy')) radio(t('aukShy'), null, () => a.mode === 'hesitate' && a.state === 'wild');
       } else if (a.mode === 'gulp') {
-        if (a.modeT >= GULP_T) { a.mode = 'joy'; a.modeT = 0; callAt(s, 'auk', a, { vol: 0.7, detune: 100 }); }
+        const eatT = NEU && a.lab ? AUK_EAT * (s.lab ? s.lab.eatK : 1) : GULP_T;
+        if (NEU && a.lab && a.modeT < 0.1 && s.lab) s.lab.tastyPop(a);
+        if (a.modeT >= eatT) { a.mode = 'joy'; a.modeT = 0; callAt(s, 'auk', a, { vol: 0.7, detune: 100 }); }
       } else if (a.mode === 'joy') {
-        if (a.modeT >= JOY_T) { a.mode = 'ready'; a.modeT = 0; if (tellOnce('aukReady')) radio(t('aukReady'), null, () => a.mode === 'ready' && a.state === 'wild'); }
+        if (a.modeT >= JOY_T && NEU && a.lab) { a.mode = 'stand'; a.modeT = 0; a.modeFor = 3; }   // neu: danach wieder ein wachsamer Alk
+        else if (a.modeT >= JOY_T) { a.mode = 'ready'; a.modeT = 0; if (tellOnce('aukReady')) radio(t('aukReady'), null, () => a.mode === 'ready' && a.state === 'wild'); }
       }
     }
   }
 
+  // steht Ivy auf seinem Weg zum Wasser (vor ihm, nah an der Linie zur Kante)?
+  blocked(a) {
+    const g = this.s.girl, e = a.water.edge, dx = e.x - a.x, dy = e.y - a.y, l2 = dx * dx + dy * dy || 1;
+    const u = ((g.x - a.x) * dx + (g.y - a.y) * dy) / l2;
+    if (u < 0 || u > 1.15) return false;
+    return Math.hypot(a.x + dx * u - g.x, (a.y + dy * u - g.y) * 2) < BLOCK_W && dist(a, g) < 150;
+  }
   // ins Wasser: zur Kante watscheln, hüpfen. scared: von Ivy verscheucht (sanfter Fang verloren)
   flee(a, scared) {
     if (scared) {
@@ -225,7 +271,7 @@ export class Auks {
         if (p >= 1) {
           f.landed = true; f.img.setRotation(0).setDepth(f.to.y - 2);
           const a = f.auk;
-          if (a.state === 'wild' && a.mode === 'wait') { a.mode = 'out'; a.modeT = 0; }
+          if (a.state === 'wild' && a.mode === 'wait') { a.mode = NEU && a.lab ? 'hesitate' : 'out'; a.modeT = 0; }   // neu: erst, wenn Ivy Abstand hält
         }
       } else f.img.setRotation(Math.sin(f.t * 14) * 0.25 * Math.max(0, 1 - (f.t - FLY) / 1.5));
     }
@@ -245,8 +291,11 @@ export class Auks {
       if (a.mode === 'hop') return ['auk-hop', Math.min(17, a.modeT * FPS)];
       if (a.mode === 'swim' || a.mode === 'toBeg' || a.mode === 'toShore' || a.mode === 'wait' || (a.mode === 'out' && !s.onLand(a.x, a.y))) return ['auk-swim', fr];
       if (a.mode === 'beg') return ['auk-beg', fr];
-      if (a.mode === 'gulp') return ['auk-gulp', Math.min(23, a.modeT / GULP_T * 24)];
+      if (a.mode === 'gulp') return ['auk-gulp', NEU && a.lab ? (a.modeT * FPS) % 24 : Math.min(23, a.modeT / GULP_T * 24)];
+      if (a.mode === 'hesitate') return ['auk-swim', fr];
       if (a.mode === 'joy') return ['auk-joy', fr];
+      if (a.mode === 'preen') return ['auk-shake', (s.time_ * FPS * 0.6 + 7 * a.i) % 18];   // putzt sich (vorerst das Schüttel-Bild)
+      if (a.mode === 'cornered') return ['auk-beg', fr];   // in der Falle: flattert aufgeregt
     }
     if (a.moving) return ['auk-walk', a.walkAcc];
     return ['auk-idle', fr];

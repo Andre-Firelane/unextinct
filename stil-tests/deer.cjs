@@ -156,7 +156,7 @@ function head(o = {}) {
   if (e === 'closed') s += `<path d="M${ex - r - 0.6} ${ey} Q${ex} ${ey + r} ${ex + r + 0.6} ${ey}" fill="none" stroke="${C.ink}" stroke-width="1" stroke-linecap="round"/>`;
   else if (e === 'happy') s += `<path d="M${ex - r - 0.6} ${ey + 0.8} Q${ex} ${ey - r} ${ex + r + 0.6} ${ey + 0.8}" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>`;
   else if (e !== 'none') s += (v.cute ? `<circle cx="${ex}" cy="${ey}" r="${f(r + 1)}" fill="#FFFFFF"/>` : '') +
-    `<circle cx="${ex}" cy="${ey}" r="${f(r)}" fill="${C.ink}"/><circle cx="${f(ex - r * 0.35)}" cy="${f(ey - r * 0.4)}" r="${f(r * 0.38)}" fill="${C.cream}"/>`;
+    `<circle class="eyeM" cx="${ex}" cy="${ey}" r="0" data-r="${f(r)}"/><circle cx="${ex}" cy="${ey}" r="${f(r)}" fill="${C.ink}"/><circle cx="${f(ex - r * 0.35)}" cy="${f(ey - r * 0.4)}" r="${f(r * 0.38)}" fill="${C.cream}"/>`;
   if (!o.back && (o.steam || 0) > 0.02) { const st = o.steam;
     s += [[-32, 22, 3], [-40, 20, 4.5], [-50, 17, 6]].map(([x, y, rr], i) => `<circle cx="${f(x - st * 8 * (i + 1))}" cy="${f(y - st * 4 * i)}" r="${f(rr * (0.5 + st))}" fill="#FFFFFF" opacity="${f(0.8 * (1 - st * 0.6))}"/>`).join(''); }
   // vorderes Geweih
@@ -227,7 +227,9 @@ function pose(o = {}) {
     let d = `M${f(-26)} ${f(-22)}`;
     for (let i = 0; i <= 8; i++) { const t = i / 8, x = -26 + 24 * t, y = -22 + 30 * t; d += ` L${f(x - 1)} ${f(y + (i % 2 ? 5 : 11))} L${f(x + 1.5)} ${f(y)}`; }
     n += `<path d="${d} L${f(0)} ${f(4)} L${f(-8)} ${f(-6)} Z" fill="${v.hairCol}"/>`; }
-  n += `<g transform="translate(-24 -28)">${head({ ...(o.head || {}), back: o.back })}</g>`;
+  // o.turn (Kopf drehen, neues Fangsystem): 'front' = zur Kamera (schmal), 'back' = über die Schulter (gespiegelt)
+  const tf = o.turn === 'back' ? ' scale(-1 1)' : o.turn === 'front' ? ' scale(0.62 1)' : '';
+  n += `<g transform="translate(-24 -28)${tf}">${head({ ...(o.head || {}), back: o.back })}</g>`;
   const ng = `<g transform="translate(${f(nx)} ${f(ny)}) rotate(${f(na)})">${n}</g>`;
   r = o.back ? ng + r : r + ng;
   s += `<g transform="rotate(${f(o.lean || 0)} 0 ${f(y0 - 20)})">${r}</g>`;
@@ -320,7 +322,7 @@ const Fn = (fn, extra = {}) => (p = 0) => pose({ ...fn(p), ...extra });
 // Weg pro Zyklus (für die Bildrate): ein Fuß gleitet in der halben Runde 2·A zurück
 const TRAVEL = 4 * WALK_A * SIZE.v, TRAVEL_RUN = 4 * TROT_A * SIZE.v;
 const ANIM = {
-  idle: Fn(idleO), idleBack: Fn(idleO, { back: true }), walk: Fn(walkO), walkBack: Fn(walkO, { back: true }),
+  idle: Fn(idleO), idleLook: Fn(idleO, { turn: 'back' }), idleBack: Fn(idleO, { back: true }), walk: Fn(walkO), walkBack: Fn(walkO, { back: true }),   // idleLook: schaut zurück (Kopf gespiegelt, Andre B)
   trot: Fn(trotO), trotBack: Fn(trotO, { back: true }), graze: Fn(grazeO), bellow: Fn(bellowO),
   stuck: Fn(stuckO), joy: Fn(joyO), alert: Fn(alertO),
 };
@@ -332,7 +334,7 @@ module.exports = { VARIANTS, VARIANT, LOOK, SIZE, RARE, TRAVEL, TRAVEL_RUN, RUN_
   icon: () => pose({ shadow: false }), CELL: { CW: 300, CH: 260, FX: 150, FY: 220 },
   // gemessen über alle Bilder und Varianten (measure-svg im Browser), ~3 Rand
   CELLS: {
-    idle: { CW: 167, CH: 200, FX: 108, FY: 188 }, idleBack: { CW: 166, CH: 200, FX: 58, FY: 188 },
+    idle: { CW: 167, CH: 200, FX: 108, FY: 188 }, idleLook: { CW: 190, CH: 200, FX: 108, FY: 188 }, idleBack: { CW: 166, CH: 200, FX: 58, FY: 188 },
     walk: { CW: 167, CH: 196, FX: 108, FY: 184 }, walkBack: { CW: 166, CH: 196, FX: 58, FY: 184 },
     trot: { CW: 178, CH: 211, FX: 115, FY: 199 }, trotBack: { CW: 178, CH: 211, FX: 63, FY: 199 },
     graze: { CW: 216, CH: 191, FX: 158, FY: 179 }, bellow: { CW: 224, CH: 258, FX: 154, FY: 246 },

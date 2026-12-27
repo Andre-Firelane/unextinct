@@ -1,12 +1,9 @@
 // Kleine Bilder für Gürtel und Aktionskarte (40×40), im flachen Stil des Spiels.
 const svg = (s) => `<svg viewBox="0 0 40 40" width="40" height="40">${s}</svg>`;
 
-function solesIcon(felt, dark, pad) {
-  return svg(`<path d="M11 9 L21 9 L21 18 C28 18 34 22 34.5 29 L11 29 Z" fill="${felt}"/>
-    <path d="M10 5 L22 5 L22 10 L10 10 Z" fill="${dark}"/>
-    <path d="M8 28 L36 28 C38.5 31 37.5 36 33.5 36 L11.5 36 C8 36 6.8 32 8 28 Z" fill="${pad}"/>
-    <path d="M13 32 L17 32 M20 32 L24 32 M27 32 L31 32" stroke="${felt}" stroke-width="1.6" stroke-linecap="round"/>`);
-}
+// Schleichen: Ivy (Kopf wie in stil-tests/girl.cjs) schaut über das hohe Gras (Andre, 27. Dezember 2026; vorher ein Filzschuh)
+const SNEAK = svg(`<g transform="translate(23.4 89) scale(.85)"><path d="M-9 -93 C-17 -96 -25 -91 -26 -82 C-27 -74 -24 -68 -19 -63 C-18.5 -65 -17.5 -66 -17 -70 C-16 -78 -14 -85 -8 -88 Z" fill="#6B4A32"/><path d="M-12 -88 C-16 -84 -18 -76 -19 -63 C-17 -67 -15.5 -72 -14 -78 C-13 -82 -11 -86 -8 -88 Z" fill="#573A28"/><circle cx="1" cy="-80" r="14" fill="#F0BE94"/><path d="M-14 -78 L-15 -88 L-11 -94 L-4 -97 L4 -97 L11 -94 L15.5 -88 L16 -79 C12 -82 6 -85 0 -90 C-3 -87 -6 -85.5 -9 -85 L-10 -77 L-13 -74 Z" fill="#6B4A32"/><path d="M-14 -79 L-15 -88 L-11 -94 L-9 -86 L-10 -77 L-13 -75 Z" fill="#573A28"/><ellipse cx="4.6" cy="-78" rx="2.1" ry="2.9" fill="#2C3A44"/><ellipse cx="11.6" cy="-78" rx="1.9" ry="2.8" fill="#2C3A44"/><circle cx="5.3" cy="-79.2" r=".8" fill="#fff"/><circle cx="12.2" cy="-79.2" r=".8" fill="#fff"/><path d="M-14.5 -88.5 L15.5 -91" stroke="#2C3A44" stroke-width="2.8"/><circle cx="2.4" cy="-91" r="4.6" fill="#8FD3CC" stroke="#2C3A44" stroke-width="2.2"/><ellipse cx="12.6" cy="-91.6" rx="3.4" ry="4.4" fill="#8FD3CC" stroke="#2C3A44" stroke-width="2.2"/><circle cx="1.2" cy="-92.4" r="1.4" fill="#F7EEDC"/></g>
+    <path d="M1 38 L2 25 L6 32 L9.5 22 L13 31 L17 24 L20 31 L23.6 22.5 L27 30 L30.3 23 L33.5 30 L37.5 22.5 L39 38 Z" fill="#4FAE5E"/><path d="M1 38 L6 31 L10 36 L16 31 L21 36 L27 31 L32 36 L37 31 L39 38 Z" fill="#3A8A48"/>`);
 
 export const ICONS = {
   // Ruf-Rekorder: Rucksack mit Antenne und Schallbögen
@@ -19,13 +16,10 @@ export const ICONS = {
     <rect x="17" y="13" width="7" height="7" fill="none" stroke="#E8B84E" stroke-width="2"/>
     <path d="M6 19 L15 18.5 L15.5 30 L6.5 31 Z" fill="#3E9E9A"/><path d="M6 19 L15 18.5 L15 21.5 L6 22 Z" fill="#2E7C74"/>
     <path d="M26 18 L34 17.5 L34.5 28 L26.5 28.5 Z" fill="#E8B84E"/><path d="M26 18 L34 17.5 L34 20.5 L26 21 Z" fill="#C89436"/>`),
-  // Futterbeutel: Säckchen mit Frucht und Blatt
-  food: svg(`<path d="M9 36 C6 28 8 20 13 17 L27 17 C32 20 34 28 31 36 Z" fill="#E8B84E"/>
-    <path d="M22 17 L27 17 C32 20 34 28 31 36 L24 36 C27 28 26 22 22 17 Z" fill="#C89436"/>
-    <path d="M12 17 L28 17 L26 14 L14 14 Z" fill="#C89436"/><path d="M13 19 L27 19" stroke="#A06A36" stroke-width="2"/>
-    <circle cx="20" cy="10" r="6" fill="#E9876D"/><path d="M14 10 A6 6 0 0 1 20 4 C17 6 16 8 16.5 13 C15 12.5 14 11.4 14 10 Z" fill="#F2A285"/>
-    <path d="M20 4 L21 1.5" stroke="#2C3A44" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M20.8 2.4 C24 0 28 1 29 3.5 C26 4 23 3.8 20.8 2.4 Z" fill="#4E9A7E"/>`),
+  // Futter: nur die Frucht mit Blatt, ohne Beutel (Andre, 27. Dezember 2026)
+  food: svg(`<circle cx="20" cy="24" r="13" fill="#E9876D"/><path d="M7 24 A13 13 0 0 1 20 11 C13.5 15.3 11.3 19.7 12.4 30.5 C9.2 29.4 7 27 7 24 Z" fill="#F2A285"/>
+    <path d="M20 11.5 L21.6 5.5" stroke="#2C3A44" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M21.3 7.6 C26 2.6 33.5 4 35.8 8.6 C30 10.8 25 10.6 21.3 7.6 Z" fill="#4E9A7E"/>`),
   // Locktuch: rotes Tuch am Stock
   cloth: svg(`<path d="M8 37 L14 4" stroke="#A06A36" stroke-width="2.6" stroke-linecap="round"/>
     <path d="M14 5 C20 3 26 8 34 6 L32 22 C25 24 19 19 11.5 21 Z" fill="#D9573F"/><path d="M14 5 C20 3 26 8 34 6 L33.4 11 C26 13 20 8 13.2 10 Z" fill="#E9876D"/>`),
@@ -33,10 +27,10 @@ export const ICONS = {
   lantern: svg(`<path d="M15 8 L25 8 L27 12 L13 12 Z" fill="#2C3A44"/><path d="M20 3 L20 8" stroke="#2C3A44" stroke-width="2"/>
     <path d="M14 12 L26 12 L27 32 L13 32 Z" fill="#F4D77E"/><path d="M20 12 L26 12 L27 32 L20 32 Z" fill="#E8B84E"/>
     <path d="M12 32 L28 32 L28 36 L12 36 Z" fill="#2C3A44"/><circle cx="20" cy="22" r="3.4" fill="#FFF7EA"/>`),
-  // Leise-Sohlen: weicher Filzschuh mit dicker Polstersohle, Farbe nach Zustand: blau bereit, grün aktiv (leise), rot lädt
-  soles: solesIcon('#4F8FD6', '#3A6FAE', '#BFDDF7'),
-  solesOn: solesIcon('#4FAE5E', '#3A8A48', '#C4EBC8'),
-  solesWait: solesIcon('#D9573F', '#B0402D', '#F5C2B6'),
+  // Schleichen: ob es an ist, zeigt der Knopf selbst (hell türkis)
+  soles: SNEAK,
+  solesOn: SNEAK,
+  solesWait: SNEAK,
   // Rennen: Ivys Stiefel im Sprung, dahinter Tempo-Striche
   run: svg(`<path d="M4 15 L13 15 M2 21 L11 21 M5 27 L12 27" stroke="#3E9E9A" stroke-width="2.6" stroke-linecap="round"/>
     <g transform="rotate(-14 25 22)"><path d="M17 9 L26 9 L26 20 C32 20 37 23 37.5 29 L17 29 Z" fill="#6B4A32"/><path d="M26 9 L26 20 C32 20 37 23 37.5 29 L31 29 C31 24 29 21 26 20 Z" fill="#5A3D29"/>

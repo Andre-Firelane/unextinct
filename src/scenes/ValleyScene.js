@@ -8,6 +8,7 @@
 import Phaser from 'phaser';
 import { coll, SPECIES_BIOME, BIOMES, biomeOpen } from '../collection.js';
 import { trackTextures, sheetRes, sliceSheet, fitRes } from '../texMem.js';
+import { lateBar } from '../artPack.js';
 
 const CS = 0.8, FPS = 25;
 const TROPIC = new Set(['lemur', 'parrot', 'flyingfox', 'skink']), WATER = new Set(['hippo', 'quinkana']);
@@ -54,6 +55,7 @@ export class ValleyScene extends Phaser.Scene {
       const key = `${a.vk}-${k}`;
       if (art.sheets[key] && !this.textures.exists(key)) this.load.svg(key, `art/${key}.svg`, { scale: sheetRes(key, RES) });
     }
+    lateBar(this);
   }
   create() {
     const art = this.registry.get('art'), V = art.valley;

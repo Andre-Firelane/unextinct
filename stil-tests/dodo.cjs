@@ -106,7 +106,7 @@ function pose(o) {
     <g transform="rotate(${f(o.wing)} 7 -33)">
       <path d="M6 -34 C14 -36 21 -31 22 -24 L19 -25 L18 -21 L15 -24 L13 -20 L11 -24 C9 -27 7 -30 6 -34 Z" fill="${c.wing}"/>
     </g>
-    <g transform="translate(${f(o.head[0])} ${f(o.head[1])}) rotate(${f(o.headRot)} -4 -34)">
+    <g transform="translate(${f(o.head[0])} ${f(o.head[1])}) rotate(${f(o.headRot)} -4 -34)${o.turn ? ' translate(-8 0) scale(-1 1)' : ''}">
       ${LOOK.crest ? crest(c) : ''}
       <path d="M-18 -44 C-20 -54 -12 -60 -5 -58 C2 -56 3 -48 0 -42 C-2 -38 -1 -35 2 -32 L-12 -28 C-15 -33 -18 -38 -18 -44 Z" fill="${c.dodo}"/>
       <path d="M-18 -44 C-17 -38 -14 -33 -12 -28 L-9 -29 C-12 -34 -14 -39 -15 -45 Z" fill="${c.dodoL}"/>
@@ -130,7 +130,7 @@ function walk(p) {
 }
 
 // Ruhe: atmen, Kopf neugierig schief legen, zweimal zum Boden nicken, blinzeln, Büschel schütteln
-function idle(p) {
+function idle(p, turn = false) {   // turn: schaut zurück (Kopf gespiegelt, neues Fangsystem)
   const breath = Math.sin(TAU * p);
   const shake = bump(p, 0.88, 1.0);
   return pose({
@@ -141,9 +141,10 @@ function idle(p) {
     headRot: -9 * bump(p, 0.3, 0.58),
     tail: 2 * breath + 12 * shake * Math.sin(TAU * 3 * (p - 0.88) / 0.12),
     wing: -1.5 * (0.5 + 0.5 * breath) - 7 * shake,
-    blink: p >= 0.15 && p < 0.19,
+    blink: p >= 0.15 && p < 0.19, turn,
   });
 }
+const idleLook = (p) => idle(p, true);
 
 // Rufen (einmal, 24 Bilder): Kopf hoch, Schnabel auf und vibrierend, Körper streckt sich
 function call(p) {
@@ -273,4 +274,4 @@ function idleBack(p) {
   });
 }
 
-module.exports = { LOOK, RARE: VARIANTS, setLook, pose, walk, idle, call, joy, eat, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, CELL: { CW: 96, CH: 92, FX: 46, FY: 82 } };
+module.exports = { LOOK, RARE: VARIANTS, setLook, pose, walk, idle, idleLook, call, joy, eat, poseBack, walkBack, idleBack, TRAVEL, DIR, DIR_B, CELL: { CW: 96, CH: 92, FX: 46, FY: 82 } };

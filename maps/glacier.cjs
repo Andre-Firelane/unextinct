@@ -183,6 +183,14 @@ function make(seed) {
         const p = randomLand((tx, ty) => cd(tx, ty) >= 1 && !toIce(tx, ty, 62));
         if (p && free(p.x, p.y, 4)) put('steppetuft', p, { frame: n % 3, flip: rnd() < 0.5 });
       }
+      // vereinzelte Deckung (Andre, 27. Dezember 2026: zum Anschleichen auf allen Karten): je etwa 130 auseinander
+      { const cover = [];
+        for (let m = 0; m < 6000 && cover.length < 14; m++) {
+          const p = randomLand((tx, ty) => cd(tx, ty) >= 2);
+          if (!p || dLift(p) < 160 || !free(p.x, p.y, 34) || cover.some((q) => Math.hypot(q.x - p.x, (q.y - p.y) * 2) < 130)) continue;
+          put('erratic', p, { frame: 1, flip: rnd() < 0.5, scale: +(0.8 + rnd() * 0.3).toFixed(2) });
+          occupy(p.x, p.y, 26); cover.push(p);
+        } }
       // Randgürtel abseits des Gletschers: Findlinge und Schneewehen, keine Bäume (zu kalt)
       for (let tx = -8; tx < N + 8; tx++) for (let ty = -8; ty < N + 8; ty++) {
         const d = od(tx, ty);

@@ -190,6 +190,28 @@ function make(seed) {
         const p = randomLand((tx, ty) => cd(tx, ty) >= 1 && dry(tx, ty));
         if (p && free(p.x, p.y, 4)) put('vtuft', p, { frame: n % 3, flip: rnd() < 0.5 });
       }
+      // Pfeifhasen-Baue (Andre, 27. Dezember 2026: der Hase auch in den Wald): kleines Geröllfeld auf trockenem Waldboden,
+      // in der Mitte der Bau (das Loch zeichnet das Spiel)
+      spots.pika = [];
+      for (let m = 0; m < 6000 && spots.pika.length < 3; m++) {
+        const p = randomLand((tx, ty) => cd(tx, ty) >= 3 && rd(tx, ty) >= 3 && ld(tx, ty) >= 3);
+        if (!p || dLift(p) < 240 || !free(p.x, p.y, 60) || spots.pika.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 280)) continue;
+        for (let k = 0; k < 7; k++) {
+          const a = k / 7 * Math.PI * 2 + rnd() * 0.5, d = 24 + rnd() * 16, q = { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d * 0.5 };
+          if (Math.abs(q.x - p.x - 20) < 14 && Math.abs(q.y - p.y - 6) < 8) continue;   // Platz für den Heuhaufen
+          if (free(q.x, q.y, 6)) put('pebble', q, { frame: k % 2, flip: rnd() < 0.5 });
+        }
+        occupy(p.x, p.y, 56);
+        spots.pika.push({ x: Math.round(p.x), y: Math.round(p.y) });
+      }
+      // vereinzelte Deckung (Andre, 27. Dezember 2026: zum Anschleichen auf allen Karten): je etwa 130 auseinander
+      { const cover = [];
+        for (let m = 0; m < 6000 && cover.length < 18; m++) {
+          const p = randomLand((tx, ty) => cd(tx, ty) >= 2);
+          if (!p || dLift(p) < 160 || !free(p.x, p.y, 34) || cover.some((q) => Math.hypot(q.x - p.x, (q.y - p.y) * 2) < 130)) continue;
+          if (cover.length % 2) put('berry', p, { frame: Math.floor(rnd() * 2), flip: rnd() < 0.5 }); else put('erratic', p, { frame: 1, flip: rnd() < 0.5, scale: +(0.8 + rnd() * 0.3).toFixed(2) });
+          occupy(p.x, p.y, 26); cover.push(p);
+        } }
       // Randgürtel: dichter Fichtenwald mit ein paar Findlingen; am Bach, der aus dem Nebel kommt, Beerensträucher
       for (let tx = -8; tx < N + 8; tx++) for (let ty = -8; ty < N + 8; ty++) {
         const d = od(tx, ty);

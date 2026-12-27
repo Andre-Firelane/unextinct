@@ -145,7 +145,7 @@ function sheetRaw(name, N, cell, draw, defs = DEFS) {
 const ANIMS = {
   girl: { walk: 12, walkBack: 12, run: 12, runBack: 12, sneak: 16, sneakBack: 16, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, offer: 48, dig: 24, scan: 12,   // scan: Arm-Scan (plan.md 8d.5)
     fishCast: 14, fishCastBack: 14, fishWait: 48, fishWaitBack: 48, fishBite: 12, fishBiteBack: 12, fishReel: 24, fishReelBack: 24 },   // Angeln (Pose B)
-  dodo: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, call: 24, joy: 24, eat: 24 },
+  dodo: { walk: 12, walkBack: 12, idle: 48, idleLook: 48, idleBack: 48, call: 24, joy: 24, eat: 24 },
   // Dodo-Nachwuchs in der Aufzuchtstation (plan.md 7.0c): baby* Flaumkugel, teen* halbwüchsig; seltene Eltern vererben ihre Farben
   dodobaby: figs.dodobaby.ANIMS,
   // Vogeljunge (stil-tests/vogeljunge.cjs): Riesenalk, Labradorente, Ralle, Papagei, Paradiessittich; Ei, Küken, halbwüchsig im Jugendkleid
@@ -157,8 +157,8 @@ const ANIMS = {
   tortoise: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, hide: 12, eat: 24, call: 24, alarm: 24, joy: 24 },
   skink: { walk: 12, walkBack: 12, idle: 48, idleBack: 48, doze: 48, call: 24, joy: 24 },
   macaque: { sit: 48, restless: 24, run: 12, runFruit: 12, climb: 12, climbFruit: 12, eat: 24 },
-  rail: { walk: 12, walkBack: 12, run: 12, runBack: 12, idle: 48, idleBack: 48, hide: 96, pant: 48, call: 24, joy: 24, eat: 48 },
-  lemur: { idle: 48, idleBack: 48, wary: 48, cling: 48, climb: 12, walk: 12, walkBack: 12, sun: 48, call: 24, joy: 24, groom: 48, eat: 24 },
+  rail: { walk: 12, walkBack: 12, run: 12, runBack: 12, idle: 48, idleLook: 48, idleBack: 48, hide: 96, pant: 48, call: 24, joy: 24, eat: 48 },
+  lemur: { idle: 48, idleBack: 48, wary: 48, waryLook: 48, cling: 48, climb: 12, walk: 12, walkBack: 12, sun: 48, call: 24, joy: 24, groom: 48, eat: 24 },
   hippo: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, run: 12, runBack: 12, graze: 48, sniff: 24, startle: 12, alarm: 24, call: 24, joy: 24, float: 48, swim: 24, dive: 12 },
   parrot: { idle: 48, idleBack: 48, idleGround: 48, chatter: 24, call: 24, screech: 24, guard: 24, fly: 12, flyBack: 12, joy: 24 },
   bearcub: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, joy: 24, sleep: 48 },   // Junges der Höhlenbärin (plan.md 6d.7)
@@ -174,9 +174,9 @@ const ANIMS = {
   // Riesenalk (Eiszeit, plan.md 6d.2, Aussehen B): nur von vorn (Tiere werden im Spiel nicht von hinten gezeichnet)
   auk: { idle: 48, walk: 12, hop: 18, swim: 24, beg: 24, gulp: 24, joy: 24, shake: 18, call: 24, dive: 24 },
   // Riesenhirsch (Eiszeit, plan.md 6d, Körper A + Geweih A4 Krone, Fell graubraun): röhrt, scheu, hängt im Weidengebüsch fest
-  deer: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, trot: 8, trotBack: 8, graze: 48, bellow: 24, stuck: 24, joy: 24, alert: 24 },
+  deer: { idle: 48, idleLook: 48, idleBack: 48, walk: 12, walkBack: 12, trot: 8, trotBack: 8, graze: 48, bellow: 24, stuck: 24, joy: 24, alert: 24 },
   // Säbelzahnkatze (Eiszeit, plan.md 6d.2, Aussehen C2): Fang „Lauern“ (von hinten anschleichen)
-  smilodon: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, stalk: 12, lurk: 48, lurkEar: 12, doze: 48, hiss: 24, pounce: 24, sulk: 12, sulkBack: 12, run: 8, runBack: 8, joy: 24 },
+  smilodon: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, stalk: 12, lurk: 48, lurkLook: 48, lurkEar: 12, doze: 48, hiss: 24, pounce: 24, sulk: 12, sulkBack: 12, run: 8, runBack: 8, joy: 24 },
   // Höhlenbärin (Eiszeit-Endling, plan.md 6d.7, Aussehen A2) samt Junges (cub*); schläft als Koloss in fester Pose (sleep*, nudge)
   bear: { idle: 48, idleBack: 48, walk: 16, walkBack: 16, sniff: 24, call: 24, sleep: 48, sleepCall: 48, nudge: 36,
     wake: 24, rise: 24, rear: 48, lieDown: 24,

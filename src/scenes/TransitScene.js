@@ -11,6 +11,7 @@
 import Phaser from 'phaser';
 import { SKY, mix, pastSky } from './JumpScene.js';
 import { isWinter } from '../collection.js';
+import { lateBar } from '../artPack.js';
 import { preloadSounds, loadBigSounds, Loop } from '../sound.js';
 import { bakeLayer, frontCloud, cloudShade, cloudLight } from '../bake.js';
 
@@ -49,6 +50,7 @@ export class TransitScene extends Phaser.Scene {
     if (this.endling === 'elephantbird' && !this.textures.exists('ark-ebird')) this.load.svg('ark-ebird', 'art/ark-ebird.svg', { scale: 2 });
     for (const k of ['ark-hull', this.liftKey]) if (!this.textures.exists(k)) this.load.svg(k, `art/${k}.svg`, { scale: 2 });
     if (this.isle && !this.textures.exists(`view-${this.isle}`)) this.load.image(`view-${this.isle}`, `art/view-${this.isle}.png`);   // sonst schon im Wolkenloch geladen
+    lateBar(this);
   }
   create() {
     const past = this.mode === 'lower';

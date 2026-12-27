@@ -14,6 +14,16 @@ import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { tellOnce } from './told.js';
 import { callAt } from './sound.js';
+import { NEU } from './lab.js';
+
+// Neues Fangsystem (Andre, 27. Dezember 2026; Sinne aus src/lab.js P.teratorn):
+// - Futter: frisst in Schüben (BOUT, Kopf unten, abgelenkt = Fenster, Balken), dazwischen reckt er den Kopf und schaut sich um
+//   (LOOKUP, Blick schwenkt frei, auch nach hinten). Vielfraß verlängert das Fressen.
+// - Sonnenbad: ohne Futter landet er alle SUN_EVERY Sekunden neben einem Findling und breitet die Flügel aus (SUN_T, halb
+//   geschlossene Augen = bereit, Balken).
+// - Startlauf: erschreckt braucht er Anlauf (Schreckstarre in src/lab.js, FREEZE.teratorn): hüpft schwerfällig, dabei bereit
+//   (aufgeschreckt, zählt für Überraschungsangriff), dann hebt er ab.
+const BOUT = [2, 3], LOOKUP = [1, 1.5], SUN_EVERY = [50, 70], SUN_T = 8, RUNUP_V = 40;
 
 const HIGH = 170;            // Flughöhe beim Kreisen (Weltpixel über dem Boden)
 const LOW = 95;              // Höhe, wenn er über Futter kreist und wartet
@@ -84,8 +94,9 @@ export class Teratorns {
       a.moving = false;
       const busy = s.seq && s.seq.a === a;
       if (!busy) a.modeT += dt;
-      if (playing && !s.told.teratorn && dist(g, a) < 600) { s.told.teratorn = true; radio(t('terIntro'), null, () => a.state === 'wild'); }
+      if (playing && !s.told.teratorn && dist(g, a) < 600) { s.told.teratorn = true; radio(t(NEU ? 'terIntroNeu' : 'terIntro'), null, () => a.state === 'wild'); }
       const moving = g.still < MOVING, d = iso(g, a);
+      if (NEU && a.lab && this.groundNeu(a, dt, busy, playing)) { if (playing) { this.scareSmall(a); this.rhinoCheck(a); } this.drawShade(a); continue; }
       switch (a.mode) {
         case 'soar': case 'circle': {
           // Futter in Sicht? Dann darüber kreisen (tiefer) und warten, bis Ivy weit genug weg ist
@@ -100,19 +111,21 @@ export class Teratorns {
           if (f && playing) {
             a.waitT = iso(g, f) > AWAY ? a.waitT + dt : 0;
             if (a.waitT > WAIT) this.glideIn(a);
-          }
+          } else if (NEU && a.lab && playing && (a.sunIn = (a.sunIn ?? rnd(SUN_EVERY)) - dt) <= 0) { a.sunIn = rnd(SUN_EVERY); this.glideSun(a); }
           break;
         }
         case 'glide': {
           const f = a.fruit;
-          if (!f || !s.fruits.includes(f) || f.eater !== a) { this.rise(a); break; }   // ein Mammut war schneller
+          if (!a.sunGlide && (!f || !s.fruits.includes(f) || f.eater !== a)) { this.rise(a); break; }   // ein Mammut war schneller
           const to = a.spot, L = dist(a, to), v = GLIDE_V * dt;
           if (L > 1) { const k2 = Math.min(1, v / L); this.moveTo(a, a.x + (to.x - a.x) * k2, a.y + (to.y - a.y) * k2); }
           a.lift = LAND_H * this.k.CS + (a.glideH - LAND_H * this.k.CS) * Math.min(1, dist(a, to) / a.glideL);
-          if (L <= 1.5) { a.x = to.x; a.y = to.y; a.lift = 0; a.mode = 'land'; a.modeT = 0; a.mirror = f.x > a.x; }
+          if (L <= 1.5) { a.x = to.x; a.y = to.y; a.lift = 0; a.mode = 'land'; a.modeT = 0; if (f) a.mirror = f.x > a.x; }
           break;
         }
         case 'land':
+          if (a.modeT >= LAND_T && a.sunGlide) { a.sunGlide = false; a.mode = 'sun'; a.modeT = 0; a.modeFor = SUN_T; break; }   // Sonnenbad
+          if (a.modeT >= LAND_T && NEU && a.lab) { a.mode = 'eat'; a.modeT = 0; a.modeFor = rnd(BOUT); a.eatLeft = rnd(EAT) * (s.lab ? s.lab.eatK : 1); if (s.lab) s.lab.tastyPop(a); break; }
           if (a.modeT >= LAND_T) {
             a.mode = 'eat'; a.modeT = 0; a.modeFor = rnd(EAT);
             if (playing && tellOnce('terLand')) radio(t('terLand'), null, () => a.mode === 'eat' && a.state === 'wild');
@@ -150,6 +163,64 @@ export class Teratorns {
     }
   }
 
+  // ---------- neues Fangsystem: am Boden ----------
+  groundNeu(a, dt, busy, playing) {
+    const s = this.s, g = s.girl;
+    if (!['eat', 'look', 'rest', 'sun', 'freeze'].includes(a.mode)) { a.faceAng = undefined; return false; }
+    if (busy) { a.modeT = Math.min(a.modeT, (a.modeFor || 1) - 0.1); return true; }
+    if (a.mode === 'freeze') {   // Startlauf: schwerfällig hüpfend weg von Ivy (das Abheben macht src/lab.js spookAct)
+      a.faceAng = undefined;
+      const dx = a.x - g.x, dy = a.y - g.y, l = Math.hypot(dx, dy) || 1, nx = a.x + dx / l * RUNUP_V * dt, ny = a.y + dy / l * RUNUP_V * dt;
+      if (s.walkable(nx, ny, 8, null, true)) { a.x = nx; a.y = ny; a.mirror = dx > 0; a.moving = true; }
+      return true;
+    }
+    if (this.mammothCheck(a)) return true;
+    const f = a.fruit, food = f && s.fruits.includes(f);
+    if (a.mode === 'eat') {
+      a.faceAng = undefined;
+      if (!food) { a.mode = 'rest'; a.modeT = 0; a.modeFor = rnd(REST); return true; }
+      a.eatLeft -= dt;
+      if (a.eatLeft <= 0) { s.removeFruit(f); a.fruit = null; a.mode = 'rest'; a.modeT = 0; a.modeFor = rnd(REST); return true; }
+      if (a.modeT > a.modeFor) this.lookUp(a);
+    } else if (a.mode === 'look') {
+      // reckt den Kopf und schaut sich um (Blick schwenkt, auch nach hinten)
+      let dA = a.aimAng - a.faceAng; dA = Math.atan2(Math.sin(dA), Math.cos(dA));
+      a.faceAng += Math.abs(dA) <= 3 * dt ? dA : Math.sign(dA) * 3 * dt;
+      a.mirror = Math.cos(a.faceAng) > 0;
+      if (a.modeT > a.modeFor && a.sus <= a.lab.wary) {
+        if (food) { a.mode = 'eat'; a.modeT = 0; a.modeFor = rnd(BOUT); a.mirror = f.x > a.x; }
+        else { a.mode = 'rest'; a.modeT = 0; a.modeFor = rnd(REST); }
+      }
+    } else if (a.mode === 'rest') {
+      a.faceAng = undefined;
+      if (a.modeT > a.modeFor) this.takeoff(a, false);
+    } else if (a.mode === 'sun') {
+      a.faceAng = undefined;
+      if (a.modeT > a.modeFor) this.takeoff(a, false);
+    }
+    return true;
+  }
+  // Kopf hoch, umschauen (aus dem Fressen; misstrauisch: zu Ivy)
+  lookUp(a, toIvy = false) {
+    const g = this.s.girl;
+    a.mode = 'look'; a.modeT = 0; a.modeFor = rnd(LOOKUP);
+    if (a.faceAng === undefined) a.faceAng = a.mirror ? 0 : Math.PI;
+    a.aimAng = toIvy ? Math.atan2((g.y - a.y) * 2, g.x - a.x) : Math.random() * Math.PI * 2;
+  }
+  // Sonnenbad: neben einem Findling landen (weg von Ivy)
+  glideSun(a) {
+    const s = this.s, g = s.girl;
+    const rocks = s.blocks.filter((b) => (b.kind === 'erratic' || b.kind === 'darkrock') && dist(b, g) > 300 && dist(b, a) < 900);
+    for (const r of rocks.sort(() => Math.random() - 0.5)) {
+      for (const sd of [1, -1]) {
+        const p = { x: r.x + sd * (r.r + 26), y: r.y + 4 };
+        if (!s.walkable(p.x, p.y, 10, null, true)) continue;
+        a.spot = p; a.mode = 'glide'; a.modeT = 0; a.waitT = 0; a.sunGlide = true;
+        a.glideH = a.lift; a.glideL = Math.max(1, dist(a, p));
+        return;
+      }
+    }
+  }
   // Futter in Sicht, das kein anderes Tier gerade nimmt (das nächste)
   findFood(a) {
     const s = this.s;
@@ -284,6 +355,9 @@ export class Teratorns {
       if (a.mode === 'spread') return ['teratorn-spreadUp', Math.min(11, a.modeT / SPREAD_T * 12)];
       if (a.mode === 'alarm') return ['teratorn-alarm', fr];
       if (a.mode === 'eat') return ['teratorn-eat', fr * 0.8];
+      if (a.mode === 'sun') return ['teratorn-spreadUp', 11];   // Sonnenbad: Flügel ausgebreitet
+      if (a.mode === 'look') return ['teratorn-idle', fr];
+      if (a.mode === 'freeze') return ['teratorn-hop', fr * 1.4];   // Startlauf
       if (a.mode === 'rest') return ['teratorn-idle', fr];
       if (a.mode === 'glide') return ['teratorn-glide', fr * 0.5];
       return air();

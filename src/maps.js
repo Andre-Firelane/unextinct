@@ -212,7 +212,7 @@ MAPS.coast = {
   intro: 'introCoast',
   food: 'grass',
   tools: ['food', 'soles'],
-  animals: (spots, md) => [...(spots.auk || []).slice(0, 3).map((p, i) => ({ sp: 'auk', x: p.x, y: p.y, mirror: i % 2 === 1 })), ...teratornsOf(md, 1)],
+  animals: (spots, md) => [...(spots.auk || []).slice(0, 3).map((p, i) => ({ sp: 'auk', x: p.x, y: p.y, mirror: i % 2 === 1 })), ...teratornsOf(md, 1), ...ducksOf(md, 2)],
 };
 
 // Eiszeit, Schmelzwassertal (plan.md 6d.8, Look B2): Bach aus dem Nebel durch einen eckigen See, Furten aus Steinplatten.
@@ -268,7 +268,7 @@ MAPS.taiga = {
   intro: 'introTaiga',
   food: 'grass',
   tools: ['food', 'soles'],
-  animals: (spots, md) => { const o = [...deerOf(spots, md, 2, null), ...ducksOf(md, 2)]; return [...o, ...catsOf(spots, md, 1, o)]; },
+  animals: (spots, md) => { const o = [...deerOf(spots, md, 2, null), ...ducksOf(md, 2), ...pikasOf(spots, md, 2, null)]; return [...o, ...catsOf(spots, md, 1, o)]; },
 };
 
 function ducksOf(md, n) {
@@ -284,8 +284,13 @@ function deerOf(spots, md, n, herd) {
   const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
   const ok = list.filter((p) => d(p, lift) >= DEER_LIFT && (!herd || d(p, herd.herdC || herd) >= DEER_HERD));
   const pool = (ok.length >= n ? ok : list).sort(() => Math.random() - 0.5), out = [];
-  for (const p of pool) if (out.length < n && out.every((q) => d(p, q) >= 300)) out.push(p);
-  for (const p of pool) if (out.length < n && !out.includes(p)) out.push(p);
+  // so weit auseinander wie möglich (Andre, 27. Dezember 2026: zwei Hirsche nah beieinander waren kaum zu holen): der erste
+  // zufällig, jeder weitere der Platz, der am weitesten von den schon gewählten liegt
+  if (pool.length) out.push(pool[0]);
+  while (out.length < n && out.length < pool.length) {
+    const far = pool.filter((p) => !out.includes(p)).reduce((b, p) => (Math.min(...out.map((q) => d(p, q))) > Math.min(...out.map((q) => d(b, q))) ? p : b));
+    out.push(far);
+  }
   return out.map((p, i) => ({ sp: 'deer', x: p.x, y: p.y, mirror: i % 2 === 1 }));
 }
 
@@ -340,9 +345,9 @@ export const HABITAT = {
   grassland: { dodo: 3, tortoise: 3, rail: 3, skink: 3, lemur: 1, flyingfox: 1 },
   river: { dodo: 3, rail: 3, hippo: 1, lemur: 1, parrot: 2, flyingfox: 1 },
   steppe: { mammoth: 3, rhino: 2, smilodon: 2, pika: 2, teratorn: 2 },  // Eiszeit: eine Herde (2–3 Mammuts), Wollnashörner, Säbelzahnkatzen, 1–2 Riesenpfeifhasen
-  coast: { auk: 3, teratorn: 2 },                                       // Eiszeit, Felsküste: 2–3 Riesenalke
+  coast: { auk: 3, teratorn: 2, duck: 2 },                              // Eiszeit, Felsküste: 2–3 Riesenalke; Labradorenten auf dem zugefrorenen Tümpel (Andre, 27. Dezember 2026)
   valley: { mammoth: 3, deer: 2, smilodon: 2, duck: 2 },
-  taiga: { deer: 2, smilodon: 2, duck: 2 },                // Eiszeit, Nadelwald: Riesenhirsche, Säbelzahnkatzen, Labradorenten auf dem Waldweiher
+  taiga: { deer: 2, smilodon: 2, duck: 2, pika: 2 },   // Pfeifhasen im Wald (Andre, 27. Dezember 2026)                // Eiszeit, Nadelwald: Riesenhirsche, Säbelzahnkatzen, Labradorenten auf dem Waldweiher
   // Australien (Vorschlag 23. Dezember 2026, plan.md 6f.4 „Wer lebt wo“): je Art 2–4 Kartentypen; Waran nur, wo Dingos sind;
   // Krokodil am Wasserloch und im Altarm; Beutelwolf vor allem im Regenwald; Sittiche brauchen Termitenhügel (nicht im Regenwald),
   // Kängurus Schatten und Grabzone (nicht im Regenwald). Sittich-Zahl = Größe des Schwarms. Auch hier 4–6 Tiere je Lichtung:

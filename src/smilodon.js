@@ -13,6 +13,23 @@ import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { tellOnce } from './told.js';
 import { callAt, stepAt } from './sound.js';
+import { NEU } from './lab.js';
+
+// Neues Fangsystem (Andre, 27. Dezember 2026; Sinne, Ring, Kegel aus src/lab.js P.smilodon):
+// - Streift über die Karte, pirscht sich an Beute (Schneehühner, Mammut-Kalb, Hirsch) und lauert. Lauernd ein schmaler Kegel
+//   zur Beute; ab und zu schaut sie hoch (GLANCE, auf tieferen Lichtungen öfter): das Fenster zum Anschleichen.
+// - Kommt Ivy unbemerkt (Ring unter der Hälfte) bis in Aufnahmeweite, dreht sie sich um und brüllt (ROAR_T): nur dann aufnehmen.
+//   Lässt Ivy das Brüllen verstreichen, faucht sie und rennt zu einem anderen Felsen (aufgeschreckt).
+// - Ring voll: faucht und rennt zu einem anderen Felsen.
+// - Störenfried: unterwegs werden Tiere in ihrer Nähe aufgeregt, schauen zu ihr (nicht zu Ivy) und ziehen manchmal um.
+// - In Ivys Schlange: Tiere in der Nähe sehen das Raubtier, ihr Ring füllt sich (die Katze besser zuletzt holen).
+// - Schneehühner sind die versteckten Fallen der Eiszeit: blass im Schnee, erst nah zu sehen; tritt Ivy hinein, flattern
+//   sie laut auf (Krach für alle ringsum).
+const ROAR_T = 2.4, ROAR_K = 0.9;        // so lange brüllt sie; so nah (Anteil der Aufnahmeweite) dreht sie sich um
+const GLANCE_T = 3;   // lauernd: in der Mitte schaut sie einmal so lange über die Schulter nach hinten (Andre), sonst nach vorn
+const DISTURB_R = 260, RELOC_P = 0.3;   // unterwegs: so nah werden Tiere aufgeregt; so oft ziehen sie dabei um
+const LINE_SUS = 0.45;                  // in der Schlange: so viel Verdacht je Sekunde bei Tieren in der Nähe
+const FLOCK_HIDE = 170, FLOCK_ALPHA = 0.35, FLOCK_NOISE = 300;   // Schneehühner: erst so nah deutlich; Krach beim Auffliegen
 
 const ROCK_H = 40;          // so hoch liegt sie auf dem Findling (Weltpixel)
 const DOZE = [5, 10];       // so lange döst sie am Anfang (Andre 11.12.2026: nicht so viel schlafen, vorher 9–15)
@@ -42,6 +59,7 @@ const LINE_CD = 6;          // in der Schlange: so oft schreckt sie dasselbe Tie
 const NOISE_R = 320;        // Krach so nah stört Jagd und Dösen
 const FLOCK_N = [3, 4];     // Schneehühner je Trupp
 const BIRD_FLEE = 60;       // so nah an Ivy hüpfen sie auf und fliegen ein Stück
+const CALM_NEU = new Set(['doze', 'roam', 'stalk', 'lurk', 'sulk']);
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 const dist2 = (a, b) => Math.hypot(b.x - a.x, (b.y - a.y) * 2);   // Abstand mit doppeltem y (wie die Sichtweite des Hirschs)
@@ -137,12 +155,16 @@ export class Smilodons {
         F.x = F.from.x + (F.goal.x - F.from.x) * p; F.y = F.from.y + (F.goal.y - F.from.y) * p;
         for (const b of F.birds) { b.lift = 70 * Math.sin(Math.PI * p) + 10 * Math.min(1, p * 6) * (1 - p); b.mirror = F.goal.x > F.from.x; }
         if (p >= 1) { F.mode = 'peck'; F.t = 0; for (const b of F.birds) b.lift = 0; }
-      } else if (dist2(F, g) < BIRD_FLEE * 2 && s.phase === 'play') this.flushFlock(F, g);
+      } else if (dist2(F, g) < BIRD_FLEE * 2 && s.phase === 'play') {
+        this.flushFlock(F, g);
+        if (NEU) s.makeNoise(F.x, F.y, 'birds', FLOCK_NOISE);   // hineingetappt: lautes Flattern weckt alle ringsum
+      }
+      const hide = NEU && F.mode === 'peck' ? Math.min(1, FLOCK_ALPHA + (1 - FLOCK_ALPHA) * Math.max(0, 1 - (dist2(F, g) - 60) / FLOCK_HIDE)) : 1;   // im Schnee kaum zu sehen
       for (const b of F.birds) {
         b.x = F.x + b.dx; b.y = F.y + b.dy;
         const key = F.mode === 'fly' ? 'ptarmigan-fly' : 'ptarmigan-idle';
         s.show(b.img, key, (s.time_ * this.k.FPS * (F.mode === 'fly' ? 1.6 : 1)) + b.ph * 48, b.mirror);
-        s.at(b.img, b.x, b.y - s.elev(b.x, b.y) - b.lift).setDepth(s.depthOf(b) + (b.lift ? 0.6 : 0));
+        s.at(b.img, b.x, b.y - s.elev(b.x, b.y) - b.lift).setDepth(s.depthOf(b) + (b.lift ? 0.6 : 0)).setAlpha(hide);
       }
     }
   }
@@ -204,7 +226,8 @@ export class Smilodons {
     if (!this.flocked) { this.flocked = true; for (const a of this.list) this.addFlock(a); }
     this.updateFlocks(dt);
     // in Ivys Schlange bleibt sie ein Raubtier (6d.3): Hirsch und Mammuts in der Nähe laufen sofort davon (je Tier alle LINE_CD s)
-    if (playing) for (const c of this.list) if (c.state === 'follow') for (const o of s.animals) {
+    if (NEU && playing) this.lineNeu(dt);
+    if (!NEU && playing) for (const c of this.list) if (c.state === 'follow') for (const o of s.animals) {
       if (o.state !== 'wild' || !(o.sp === 'deer' || (o.sp === 'mammoth' && !o.calf)) || dist(o, c) > PRED_R * (this.s.fog ? 0.7 : 1)) continue;   // Nebel: Beute merkt sie später
       if ((o.catT || 0) > s.time_) continue;
       o.catT = s.time_ + LINE_CD;
@@ -219,7 +242,8 @@ export class Smilodons {
       const busy = s.seq && s.seq.a === a;
       if (!busy) a.modeT += dt;
       const d = dist2(g, a), moving = g.still < MOVING;
-      if (playing && !s.told.smilodon && dist(g, a) < 520) { s.told.smilodon = true; radio(t('smiIntro'), null, () => a.state === 'wild'); }
+      if (playing && !s.told.smilodon && dist(g, a) < 520) { s.told.smilodon = true; radio(t(NEU ? 'smiIntroNeu' : 'smiIntro'), null, () => a.state === 'wild'); }
+      if (NEU && a.lab) { this.updateNeu(a, dt, busy, playing); continue; }
       // vom Felsen herunter (springen), sobald sie losgeht
       if (a.lift && !['doze', 'hiss'].includes(a.mode)) a.lift = Math.max(0, a.lift - dt * 160);
       switch (a.mode) {
@@ -289,6 +313,113 @@ export class Smilodons {
           s.scare(o, a.x, a.y, 'cat');
         }
       if (a.moving && (a.stepT = (a.stepT || 0) - dt) <= 0) { a.stepT = 0.4; if (a.mode === 'flee') stepAt(s, 'mammoth', a, 0.2, 1200); }
+    }
+  }
+
+  // ---------- neues Fangsystem ----------
+  updateNeu(a, dt, busy, playing) {
+    const s = this.s, g = s.girl;
+    if (a.lift && !['doze', 'hiss'].includes(a.mode)) a.lift = Math.max(0, a.lift - dt * 160);
+    if (busy) { if (a.mode === 'roar') a.modeT = Math.min(a.modeT, ROAR_T * 0.5); return; }   // Aufnahme: brüllt weiter
+    if (a.mode !== 'lurk') { a.faceAng = undefined; a.glanceT = 0; }
+    // unbemerkt nah genug: umdrehen und brüllen
+    if (playing && CALM_NEU.has(a.mode) && a.sus < a.lab.wary && dist(g, a) < s.recR(a) * ROAR_K) { this.roar(a); return; }
+    switch (a.mode) {
+      case 'doze': if (a.modeT > a.modeFor && playing) this.hunt(a); break;
+      case 'stalk':
+        if (this.preyGone(a)) { this.sulk(a); break; }
+        if (!a.goal || (a.goalT = (a.goalT || 0) - dt) <= 0) { a.goal = this.lurkSpot(a); a.goalT = 1.5; }
+        if (!a.goal || this.walk(a, a.goal, STALK_V, dt) || a.modeT > 25) this.lurk(a);
+        break;
+      case 'lurk': {
+        if (this.preyGone(a)) { this.sulk(a); break; }
+        const pp = this.preyPos(a);
+        s.faceTo(a, pp, true);
+        // in der Mitte des Lauerns: einmal über die Schulter nach hinten schauen (GLANCE_T), sonst starr zur Beute
+        const g0 = (a.lurkFor - GLANCE_T) / 2, toPrey = Math.atan2((pp.y - a.y) * 2, pp.x - a.x);
+        a.glanceT = a.modeT >= g0 && a.modeT < g0 + GLANCE_T ? g0 + GLANCE_T - a.modeT : 0;
+        if (a.glanceT > 0 && a.glanceAng === undefined) a.glanceAng = toPrey + Math.PI + (Math.random() - 0.5) * 0.8;   // nach hinten, etwas zur Seite
+        if (!(a.glanceT > 0)) a.glanceAng = undefined;
+        a.faceAng = a.glanceT > 0 ? a.glanceAng : toPrey;
+        if (a.modeT > a.lurkFor) this.pounce(a);
+        break;
+      }
+      case 'pounce': {
+        const p = Math.min(1, a.modeT / POUNCE_T), jump = p > 0.35 && p < 0.75;
+        if (jump) { const dir = a.mirror ? 1 : -1, nx = a.x + dir * POUNCE_D / (POUNCE_T * 0.4) * dt; if (s.walkable(nx, a.y, 6, null, true)) a.x = nx; }
+        if (!a.pounced && p > 0.5) { a.pounced = true; this.scarePrey(a, PREY_SCARE); }
+        if (p >= 1) this.sulk(a);
+        break;
+      }
+      case 'roar':
+        s.faceTo(a, g, true);
+        if (a.modeT > ROAR_T) { a.spooked = true; a.spookShown = false; a.noticed = true; this.hissNeu(a); }   // verpasst: faucht und geht
+        break;
+      case 'hiss':
+        s.faceTo(a, g, true);
+        if (a.modeT > 0.8) this.flee(a);
+        break;
+      case 'sulk': case 'flee': case 'roam': {
+        const foot = a.rockAt && this.rockFoot(a.rockAt);
+        // kommt sie nicht hin (Hindernis, kein Weg) oder dauert es zu lange: döst, wo sie ist (Andre: lief nach dem Schreck endlos)
+        const giveUp = () => { a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(REST); a.lift = 0; a.back = false; a.moving = false; a.routeTo = null; a.tries = 0; };
+        if (!foot || a.modeT > 18) { giveUp(); break; }
+        if (this.walk(a, foot, a.mode === 'flee' ? RUN_V : a.mode === 'sulk' ? SULK_V : WALK, dt)) {
+          if (a.stuck && dist(a, foot) > 12) {
+            const r2 = this.otherRock(a); a.routeTo = null;
+            if (r2 !== a.rockAt && (a.tries = (a.tries || 0) + 1) <= 2) { a.rockAt = r2; break; }
+            giveUp(); break;
+          }
+          a.x = foot.x; a.y = foot.y; a.mode = 'doze'; a.modeT = 0; a.modeFor = rnd(REST) * (s.isNight ? 0.4 : s.isSnow ? SNOW_DOZE : 1);
+          a.lift = ROCK_H; a.back = false; a.tries = 0;
+        }
+        break;
+      }
+    }
+    if (playing) this.disturb(a);
+    if (a.moving && (a.stepT = (a.stepT || 0) - dt) <= 0) { a.stepT = 0.4; if (a.mode === 'flee') stepAt(s, 'mammoth', a, 0.2, 1200); }
+  }
+  roar(a) {
+    a.mode = 'roar'; a.modeT = 0; a.modeFor = ROAR_T; a.moving = false; a.goal = null; a.back = false; a.faceAng = undefined;
+    this.s.faceTo(a, this.s.girl, true);
+    callAt(this.s, 'rhino', a, { vol: 0.9, detune: 400 });   // eigener Brüll-Ton fehlt noch
+    if (tellOnce('smiRoar')) radio(t('smiRoar'), null, () => a.mode === 'roar' && a.state === 'wild');
+  }
+  // Ring voll (src/lab.js spookAct) oder Brüllen verpasst: faucht kurz, dann rennt sie zu einem anderen Felsen
+  hissNeu(a) {
+    a.mode = 'hiss'; a.modeT = 0; a.moving = false; a.back = false; a.prey = null; a.faceAng = undefined;
+    this.s.faceTo(a, this.s.girl, true);
+    callAt(this.s, 'rhino', a, { vol: 0.6, detune: 700 });
+    this.scarePrey(a);
+  }
+  // Störenfried: unterwegs (nicht lauernd, nicht dösend) werden Tiere ringsum aufgeregt, schauen zu ihr, ziehen manchmal um
+  disturb(a) {
+    const s = this.s, L = s.lab;
+    if (!L || !(a.moving || a.mode === 'pounce' || a.mode === 'hiss')) return;
+    for (const o of L.list) {
+      if (o === a || o.sp === 'smilodon' || o.state !== 'wild' || dist(o, a) > DISTURB_R * (s.fog ? 0.7 : 1)) continue;
+      L.agitate(o);
+      o.catWatch = { x: a.x, y: a.y, until: s.time_ + 3 };
+      if ((o.catRelT || 0) < s.time_) {
+        o.catRelT = s.time_ + SMELL_CD;
+        if (Math.random() < RELOC_P && L.calm(o) && !['mammoth', 'deer', 'parrot', 'flyingfox', 'tortoise'].includes(o.sp) && o.lab.reloc) L.relocate(o);
+      }
+    }
+  }
+  // in Ivys Schlange: Tiere in der Nähe sehen das Raubtier (Ring füllt sich, aufgeregt, schauen zur Katze)
+  lineNeu(dt) {
+    const s = this.s, L = s.lab;
+    if (!L) return;
+    for (const c of this.list) {
+      if (c.state !== 'follow') continue;
+      for (const o of L.list) {
+        if (o.sp === 'smilodon' || o.state !== 'wild' || !L.calm(o) || dist(o, c) > PRED_R * (s.fog ? 0.7 : 1)) continue;
+        L.agitate(o); L.notice(o);
+        o.catWatch = { x: c.x, y: c.y, until: s.time_ + 1 };
+        o.sus = Math.min(1, o.sus + LINE_SUS * o.lab.fill * dt);
+        if (o.sus >= 1) L.spook(o);
+        if (tellOnce('smiLine')) s.time.delayedCall(700, () => radio(t('smiLine')));
+      }
     }
   }
 
@@ -375,6 +506,8 @@ export class Smilodons {
 
   // Bild der Katze
   frame(a) {
+    if (a.state === 'wild' && a.mode === 'roar') return ['smilodon-hiss', Math.min(23, a.modeT * this.k.FPS * 0.6)];   // brüllt Ivy an
+    if (a.state === 'wild' && a.mode === 'lurk' && a.glanceT > 0) return GLANCE_T - a.glanceT < 0.25 ? ['smilodon-lurkEar', Math.min(11, (GLANCE_T - a.glanceT) * this.k.FPS * 2)] : ['smilodon-lurkLook', this.s.time_ * this.k.FPS];   // Ohr zuckt, dann Kopf hoch über die Schulter
     const s = this.s, FPS = this.k.FPS, fr = s.time_ * FPS + 13 * a.i;
     if (a.state === 'joy') return ['smilodon-joy', Math.min(23, a.joyT * FPS)];
     if (a.callT !== undefined) return ['smilodon-hiss', Math.min(23, a.callT * FPS)];   // Ruf beim Aufnehmen: faucht

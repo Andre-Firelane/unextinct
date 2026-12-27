@@ -412,6 +412,9 @@ body.touch .route .back kbd { display: none; }
 .spark.unseen, .spark.unseenAll { box-shadow: 3px 3px 0 #2C3A44; }   /* unbemerkt: Nachtblau wie ein Schatten */
 .spark.sparks { box-shadow: 3px 3px 0 #3E9E9A; }
 .spark.herd { box-shadow: 3px 3px 0 #7A4A32; }
+.spark.chain { box-shadow: 3px 3px 0 #E07A2E; }
+.spark.ambush { box-shadow: 3px 3px 0 #B8642E; }
+.spark.headstrong { box-shadow: 3px 3px 0 #6A4E36; }
 .spark.amber, .spark.amberBig { box-shadow: 3px 3px 0 #C89436; }
 .spark.amberInsect { box-shadow: 3px 3px 0 #8E5BB5; }
 .spark.fly { transform: translate(-50%, -50%) scale(.45); opacity: .3; }
@@ -1015,14 +1018,16 @@ body:not(:has(.fullbtn)) .bookbtn { left: 20px; }
   body.touch:not(:has(.fullbtn)) .bookbtn { left: 44px; }
   body.touch .menubtn { left: 168px; bottom: 40px; }
   body.touch:not(:has(.fullbtn)) .menubtn { left: 106px; }
-  body.touch .skill.sk-food { right: 44px; bottom: 40px; }
-  body.touch .skill.sk-run { right: 126px; bottom: 40px; }
-  body.touch .skill.sk-sneak { right: 126px; bottom: 124px; }
-  body.touch .skills.solo .skill { right: 44px; bottom: 40px; }
-  body.touch:has(.skills.solo) .action { right: 126px; }
-  body.touch .companion { right: 44px; bottom: 124px; }
-  body.touch .action { right: 208px; bottom: 40px; }
+  body.touch { --pad-r: 44px; --pad-b: 40px; }
 }
+/* Knöpfe unten rechts auf Touch-Geräten (Andre, 27. Dezember 2026): ganz unten ist der Platz der Aktionskarte reserviert,
+   darüber 2×2: am Rand Schleichen (unten) und Rennen (oben), die braucht man am häufigsten, daneben Futter und Begleiter */
+body.touch .action, body.touch:has(.skills.solo) .action { right: var(--pad-r, 14px); bottom: var(--pad-b, 14px); }
+body.touch .skill.sk-sneak, body.touch .skills.solo .skill { right: var(--pad-r, 14px); bottom: calc(var(--pad-b, 14px) + 84px); }
+body.touch .skills:not(.solo) .skill.sk-run { right: var(--pad-r, 14px); bottom: calc(var(--pad-b, 14px) + 168px); }
+body.touch .skill.sk-food { right: calc(var(--pad-r, 14px) + 82px); bottom: calc(var(--pad-b, 14px) + 84px); }
+body.touch .companion { right: calc(var(--pad-r, 14px) + 82px); bottom: calc(var(--pad-b, 14px) + 168px); }
+body.touch .skill, body.touch .companion { touch-action: none; }
 
 /* Freundschaftsstufe am Namen (plan.md, wie im Zoo „Pip ♥♥“); ab Stufe 4 golden */
 .acard .nm .fh { font-style: normal; font-size: .85em; color: #E9876D; letter-spacing: .03em; }
@@ -1143,3 +1148,11 @@ body.touch .fishtoast { bottom: 80px; transform-origin: 50% 100%; }
 .bpop img, .bpop svg { width: 30px; height: 30px; display: block; }
 @keyframes bpop { 0% { opacity: 0; transform: translate(-50%, -100%) scale(.3); } 18% { opacity: 1; transform: translate(-50%, -100%) scale(1.15); }
   30% { transform: translate(-50%, -100%) scale(1); } 75% { opacity: 1; transform: translate(-50%, -115%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -125%) scale(.95); } }
+
+/* Schwung (ClearingScene updateChain): Kette und Restzeit unter dem Tank */
+.chain { width: 136px; margin-top: 14px; padding: 4px 12px 6px; background: #FBF3E4; box-shadow: 4px 4px 0 #E07A2E; color: #2C3A44; pointer-events: none; transform: rotate(-0.8deg); }
+.chain span { display: flex; align-items: baseline; justify-content: space-between; }
+.chain small { font-size: 13px; font-weight: 700; opacity: .75; }
+.chain b { font-size: 20px; line-height: 1.1; }
+.chain i { display: block; height: 5px; margin-top: 3px; background: #E3D6BC; }
+.chain em { display: block; height: 100%; background: #E07A2E; }

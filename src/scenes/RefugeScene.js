@@ -5,6 +5,7 @@
 //
 // Tiefe (Zeichenreihenfolge): Hintergrund < Gehege (mit den Tieren; Ebene 0, Trennwand, Ebene 2) < Glaswände < Innenraum
 // (nach Fußpunkt, Ivy dazwischen nach ihrer Lage zu den Grundflächen der Möbel) < vorne (Schnittkanten, Reling).
+import { bakeTex, bakedImage } from '../bake.js';
 import { nextPet } from '../ui/logoPet.js';
 import Phaser from 'phaser';
 import { viewZoom } from '../view.js';
@@ -1950,14 +1951,24 @@ export class RefugeScene extends Phaser.Scene {
   // Schneegehege: die Schneekanonen pusten Schnee steil nach oben, er rieselt langsam herab; dazu schneit es im ganzen
   // Schneebereich leicht (nur hinter der Glaswand, nicht im Erker; Tiefe wie das Gehege, also hinter dem Glas)
   updateSnowGuns(dt) {
-    const flake = (g, q, a) => g.fillStyle(0xB9CCD6, a).fillCircle(q.x, q.y, q.r + 0.7).fillStyle(0xFFFFFF, a).fillCircle(q.x, q.y, q.r);
+    // Flocken sind fertige Bildchen aus einem Vorrat: als Graphics zerlegte Phaser jede in jedem Bild neu in Dreiecke, das
+    // kostete am PC 8,8 von 9 ms je Bild und ruckelte am Tablet stark (27. Dezember 2026)
+    const layer = (depth) => ({ box: this.add.container(0, 0).setDepth(depth), n: 0 });
+    const begin = (L) => { L.n = 0; };
+    const flake = (L, q, a) => {
+      let im = L.box.list[L.n++];
+      if (!im) { im = bakedImage(this, this.flakeTex); L.box.add(im); }
+      im.setVisible(true).setPosition(q.x, q.y).setScale((q.r + 0.7) / 2.7 / this.flakeTex.k).setAlpha(Math.max(0, a));
+    };
+    const end = (L) => { for (let i = L.n; i < L.box.list.length; i++) L.box.list[i].setVisible(false); };
     if (!this.snowFx) {
+      this.flakeTex = bakeTex(this, 'refuge-flake', [-3, -3, 6, 6], 6, (g) => g.fillStyle(0xB9CCD6, 1).fillCircle(0, 0, 2.7).fillStyle(0xFFFFFF, 1).fillCircle(0, 0, 2));
       this.snowFx = this.sec.snowGuns.map((q) => {
-        const w = toW(...q.at), g = this.add.graphics().setDepth(D.pen0 + w.y + 6);
+        const w = toW(...q.at), g = layer(D.pen0 + w.y + 6);
         return { x: w.x + q.tip[0], y: w.y + q.tip[1], dir: q.dir, g, p: [], ph: Math.random() * 4.5, t: 0, e: 0 };
       });
       const [[x0, y0], [x1, y1]] = this.sec.snowArea, sk = this.sec.snowSkip;
-      this.snowFall = { g: this.add.graphics().setDepth(D.pen0 + 5e3), p: [], e: 0, pick: () => {
+      this.snowFall = { g: layer(D.pen0 + 5e3), p: [], e: 0, pick: () => {
         for (let k = 0; k < 20; k++) { const tx = x0 + Math.random() * (x1 - x0), ty = y0 + Math.random() * (y1 - y0);
           if (tx > sk[0] && tx < sk[2] && ty > sk[1] && ty < sk[3]) continue; return toW(tx, ty); }
         return null; } };
@@ -1965,24 +1976,26 @@ export class RefugeScene extends Phaser.Scene {
     for (const f of this.snowFx) {
       f.t += dt;
       if ((f.t + f.ph) % 4.5 < 3) for (f.e += dt * 26; f.e >= 1; f.e--) f.p.push({ x: f.x, y: f.y, vx: f.dir * (12 + Math.random() * 30), vy: -(120 + Math.random() * 60), life: 0, max: 3.2 + Math.random() * 1.4, r: 1.2 + Math.random() * 1.6, sw: Math.random() * 6 });
-      f.g.clear();
+      begin(f.g);
       f.p = f.p.filter((q) => (q.life += dt) < q.max);
       for (const q of f.p) {
         q.vy = Math.min(q.vy + 90 * dt, 20); q.vx *= 1 - 0.5 * dt;
         q.x += (q.vx + (q.vy > 0 ? Math.sin(q.life * 3 + q.sw) * 8 : 0)) * dt; q.y += q.vy * dt;
         flake(f.g, q, Math.min(1, (q.max - q.life) / 0.6) * 0.95);
       }
+      end(f.g);
     }
     // leichter Schneefall: Flocken fallen senkrecht auf einen Bodenpunkt und schmelzen dort
     const S = this.snowFall;
     for (S.e += dt * 9; S.e >= 1; S.e--) { const w = S.pick(); if (w) { const h = 120 + Math.random() * 260; S.p.push({ gx: w.x, gy: w.y, h, x: w.x, y: w.y - h, r: 1 + Math.random() * 1.3, sw: Math.random() * 6, v: 16 + Math.random() * 10, life: 0 }); } }
-    S.g.clear();
+    begin(S.g);
     S.p = S.p.filter((q) => q.h > -0.5);
     for (const q of S.p) {
       q.life += dt; q.h -= q.v * dt;
       q.x = q.gx + Math.sin(q.life * 1.6 + q.sw) * 5; q.y = q.gy - Math.max(0, q.h);
       flake(S.g, q, Math.min(0.85, q.life * 2, q.h > 0 ? 1 : 0.85 + q.h));
     }
+    end(S.g);
   }
   // Freude: zwei Hüpfer, Herzen, ruft
   cheer(a) {

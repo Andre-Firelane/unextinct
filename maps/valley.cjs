@@ -159,6 +159,16 @@ function make(seed) {
           put('willow', q, { frame: Math.floor(rnd() * 2), flip: rnd() < 0.5 }); occupy(q.x, q.y, 18); break;
         }
       }
+      // vereinzelte Deckung auf der offenen Tundra (Andre, 27. Dezember 2026: zum Anpirschen an den Hirsch): kleine Findlinge
+      // und einzelne Weiden, je etwa 130 auseinander
+      const cover = [];
+      for (let n = 0; n < 6000 && cover.length < 22; n++) {
+        const p = randomLand((tx, ty) => cd(tx, ty) >= 2 && dry(tx, ty));
+        if (!p || dLift(p) < 160 || !free(p.x, p.y, 34) || cover.some((q) => Math.hypot(q.x - p.x, (q.y - p.y) * 2) < 130)) continue;
+        if (cover.length % 2) put('vwillow', p, { frame: Math.floor(rnd() * 2), flip: rnd() < 0.5 });
+        else put('erratic', p, { frame: 1, flip: rnd() < 0.5, scale: +(0.8 + rnd() * 0.3).toFixed(2) });
+        occupy(p.x, p.y, 26); cover.push(p);
+      }
       // Wollgras in feuchten Senken nah am Wasser, Steinchen am Kies, Grasbüschel überall
       for (let n = 0, k = 0; n < 1500 && k < 80; n++) {
         const p = randomLand((tx, ty) => dry(tx, ty) && (rd(tx, ty) <= 4 || ld(tx, ty) <= 4));

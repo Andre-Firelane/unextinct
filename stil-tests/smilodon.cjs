@@ -235,7 +235,7 @@ function neck(v, o) {
     : `<path d="M12 -2 C6 -12 -4 -16 -12 -14 L-17 4 C-10 12 2 14 12 8 Z" fill="${v.fur}"/>`;
   n += `<path d="M-17 4 C-12 10 -2 13 8 10 C0 8 -10 6 -16 -2 Z" fill="${v.belly}" opacity="0.9"/>`;
   if (v.ruff) { let d = 'M-18 -6'; for (let i = 0; i <= 8; i++) { const t = i / 8; d += ` L${f(-18 + 22 * t + (i % 2 ? -2 : 0))} ${f(-6 + 20 * t + (i % 2 ? 6 : 0))}`; } n += `<path d="${d} L8 6 L-6 -4 Z" fill="${v.belly}"/>`; }
-  n += `<g transform="translate(-10 -10)">${head(o.head || {})}</g>`;
+  n += `<g transform="translate(-10 -10)${o.turn ? ' scale(-1 1)' : ''}">${head(o.head || {})}</g>`;   // turn: schaut zurück (Kopf gespiegelt)
   return n;
 }
 
@@ -311,6 +311,8 @@ function lurkO(p) {
     head: { rot: 12, ear: -12, eye: 'open' } };
 }
 // Ohr nach hinten (12, einmal, letztes Bild bleibt): hört Ivy hinter sich
+// Lauern, Kopf hoch über die Schulter zurück (48, Schleife; Andre 27. Dezember 2026, Entwurf B in smilodon-kopfdrehen.png)
+function lurkLookO(p) { return { ...lurkO(p), neck: 4, turn: true, head: { rot: 0, ear: -6, eye: p > 0.5 && p < 0.54 ? 'closed' : 'open' } }; }
 function lurkEarO(p) { return { ...lurkO(0), head: { rot: 12, ear: -12, earN: 70 * ramp(p, 0, 0.6), eye: 'open' } }; }
 // Dösen (48): atmet langsam, Ohr zuckt, Schwanzspitze
 function dozeO(p) { return { lie: true, breath: 0.5 + 0.5 * Math.sin(TAU * p), tail: 8 * bump(p, 0.2, 0.35), head: { ear: 10 + 25 * bump(p, 0.62, 0.68) } }; }
@@ -345,7 +347,7 @@ function joyO(p) {
 const Fn = (fn, extra = {}) => (p = 0) => pose({ ...fn(p), ...extra });
 const ANIM = {
   idle: Fn(idleO), idleBack: Fn(idleO, { back: true }), walk: Fn(walkO), walkBack: Fn(walkO, { back: true }),
-  stalk: Fn(stalkO), lurk: Fn(lurkO), lurkEar: Fn(lurkEarO), doze: Fn(dozeO), hiss: Fn(hissO), pounce: Fn(pounceO),
+  stalk: Fn(stalkO), lurk: Fn(lurkO), lurkLook: Fn(lurkLookO), lurkEar: Fn(lurkEarO), doze: Fn(dozeO), hiss: Fn(hissO), pounce: Fn(pounceO),
   sulk: Fn(sulkO), sulkBack: Fn(sulkO, { back: true }), run: Fn(runO), runBack: Fn(runO, { back: true }), joy: Fn(joyO),
 };
 // Weg pro Zyklus (für die Bildrate): ein Fuß gleitet in der halben Runde 2·A zurück
@@ -359,7 +361,7 @@ module.exports = { VARIANTS, VARIANT, LOOK, SIZE, RARE, TRAVEL, TRAVEL_STALK, TR
   CELLS: {   // neu gemessen 17. Dezember 2026 (Aussehen T1, mit seltenen Varianten)
     idle: { CW: 156, CH: 112, FX: 82, FY: 101 }, idleBack: { CW: 150, CH: 111, FX: 74, FY: 100 },
     walk: { CW: 150, CH: 111, FX: 82, FY: 100 }, walkBack: { CW: 145, CH: 110, FX: 69, FY: 99 },
-    stalk: { CW: 160, CH: 104, FX: 95, FY: 93 }, lurk: { CW: 163, CH: 102, FX: 98, FY: 91 }, lurkEar: { CW: 162, CH: 101, FX: 98, FY: 90 },
+    stalk: { CW: 160, CH: 104, FX: 95, FY: 93 }, lurk: { CW: 163, CH: 102, FX: 98, FY: 91 }, lurkLook: { CW: 163, CH: 114, FX: 98, FY: 103 }, lurkEar: { CW: 162, CH: 101, FX: 98, FY: 90 },
     doze: { CW: 167, CH: 90, FX: 91, FY: 71 }, hiss: { CW: 152, CH: 114, FX: 86, FY: 103 }, pounce: { CW: 172, CH: 138, FX: 95, FY: 127 },
     sulk: { CW: 152, CH: 116, FX: 90, FY: 105 }, sulkBack: { CW: 144, CH: 115, FX: 62, FY: 104 },
     run: { CW: 158, CH: 115, FX: 85, FY: 104 }, runBack: { CW: 152, CH: 115, FX: 73, FY: 104 }, joy: { CW: 165, CH: 123, FX: 85, FY: 112 } } };

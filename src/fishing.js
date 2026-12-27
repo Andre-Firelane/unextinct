@@ -392,6 +392,7 @@ export class Fishing {
     const c = this.cur, k = keeps(c.id), g = this.s.girl;
     this.caught.push({ ...c });
     if (k) this.kept.push({ ...c, x: g.x, y: g.y - 104 * this.CS, gx: g.x, gy: g.y, t: 0, ph: 0, v: 0, r: 11 });   // von dort, wo Ivy sie hochhielt
+    else if (this.s.isl.biome !== 'australia' && this.s.lab && this.s.lab.on && this.s.lab.addFood(1)) sfx('pop_2');   // häufiger Fisch: in den Futterbeutel (Andre, 27. Dezember 2026; voll: zurück ins Wasser)
     else if (this.s.isl.biome === 'australia') sfx('pop_2');   // Outback: häufige Fische steckt Ivy als Köder ein (Futterbeutel, Landkrokodil)
     else { this.pops = { x: this.bob.x, y: this.bob.y, t: 0, id: c.id }; sfx('splash', { vol: 0.6, detune: 200 }); }   // springt zurück ins Wasser
     this.rest();

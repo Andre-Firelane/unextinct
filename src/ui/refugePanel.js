@@ -14,7 +14,7 @@ import { coll, ensureVariants, POINTS, FAME, crewBoni, chirpKey, speciesValue, t
   assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint, resting, friendLevel, friendHearts, friendNext, FRIEND_ARK, releaseAnimal, stageOf, CAREER, CAREER_TOP, FAREWELL_AT, isRetired, activeTeam, teamFull, TEAM_MAX } from '../collection.js';
 import { tankSize, exp } from '../expedition.js';
 import { NEU_CATCH } from '../collection.js';
-const nk = (sp) => (NEU_CATCH && (sp === 'dodo' || sp === 'skink' || sp === 'hippo' || sp === 'mammoth') ? 'Neu' : '');   // neues Fangsystem: Vielfraß, Tarnfarbe, Weicher Tritt, Trampelpfad (neu)
+const nk = (sp) => (NEU_CATCH && (sp === 'dodo' || sp === 'skink' || sp === 'hippo' || sp === 'mammoth' || sp === 'rail' || sp === 'deer' || sp === 'smilodon' || sp === 'rhino') ? 'Neu' : '');   // neues Fangsystem: Vielfraß, Tarnfarbe, Weicher Tritt, Trampelpfad (neu)
 import { lookIndex, R_LOOKS } from '../looks.js';
 
 const ORDER = { epic: 0, rare: 1, normal: 2 };
@@ -89,6 +89,7 @@ function summary(b, ark = false) {
   if (b.mounds) add('sumMounds', b.mounds);
   if (b.bigAmber) add('sumBigAmber');
   if (b.dice) add('sumDice', b.dice);
+  if (b.freezeK > 1) add('sumChase', b.freezeK);
   if (b.cards > 2) add('sumCards', b.cards);
   if (b.luck) add('sumLuck', Math.round(b.luck * 100));
   if (b.amberPlus || b.amberBigPlus) add('sumAmber', b.amberPlus, b.amberBigPlus);
@@ -103,9 +104,12 @@ function summary(b, ark = false) {
   if (b.herdEvery) add('sumHerd', b.herdEvery);
   if (b.ausJump) add('sumAus', b.ausJump);
   if (b.iceComplete) add('sumIceComplete', b.iceComplete);
+  if (b.headstrong) add('sumHeadstrong', b.headstrong);
   if (b.fishEnergy) add('sumFish', b.fishEnergy);
-  if (b.calm > 1) add('sumCalm', b.calm);
+  if (b.fillK < 1) add('sumFill', b.fillK);
+  else if (b.calm > 1) add('sumCalm', b.calm);
   if (b.swapEvery) add('sumSwap', b.swapEvery);
+  if (b.ambush) add('sumAmbush', b.ambush);
   if (b.hayN) add('sumHay', b.hayEvery, b.hayN);
   if (b.chirp && b.chirp.n) L.push(`<li class="chirp">${t('sumChirp', b.chirp.n)}</li>`);
   // an Bord: statt der Tankgröße (zählt erst beim nächsten Aufbruch) die Lichtung, ab der die Boni gelten
