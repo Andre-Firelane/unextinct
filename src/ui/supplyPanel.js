@@ -7,7 +7,7 @@ import { t } from '../text.js';
 import { BONI, run, REROLLS, level, rollCards, cardText, take } from '../supply.js';
 import { exp } from '../expedition.js';
 
-const iconOf = (id) => `${ICONS[id === 'robo' && companion() === 'dog' ? 'dog' : BONI[id].icon]}${BONI[id].boost ? '<i class="up"></i>' : ''}`;
+const iconOf = (id) => `${ICONS[id === 'robo' && companion() !== 'parrot' ? companion() : BONI[id].icon]}${BONI[id].boost ? '<i class="up"></i>' : ''}`;
 
 export function openSupply(tools, onDone) {
   const N = exp.boni && exp.boni.dropFour ? 4 : 3;   // Zugvogel III (Labradorente): 1 aus 4

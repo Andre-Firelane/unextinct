@@ -13,6 +13,13 @@ import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { tellOnce } from './told.js';
 import { callAt } from './sound.js';
+import { NEU } from './lab.js';
+
+// Neues Fangsystem (Andre, 28. Dezember 2026; Sinne aus src/lab.js P.pika): kein fester Pfiff aus der Nähe mehr, sein Ring
+// entscheidet. Fenster: Knabbern (Kopf unten), zufrieden auf dem vollen Heuhaufen (READY_T, dann trägt er eine Portion hinein),
+// oder nach dem Schreck den Bau versperren (CORNER_T). Erschreckt: kurze Starre, Pfiff (Krach), flitzt zum Bau.
+const READY_T = [6, 8], CORNER_T = 4, DEN_BLOCK = 42;
+const SMELL_NEU = 220;   // so weit riecht er Gras (um sich und um den Bau), auch beim Knabbern und Umschauen (Andre: holte liegendes Gras nicht)
 
 const PAUSE = [5, 8];          // so lange bleibt er im Bau
 const NEAR = 120;              // so nah darf Ivy beim Herauskommen nicht stehen
@@ -73,9 +80,10 @@ export class Pikas {
       a.modeT += dt;
       const busy = s.seq && s.seq.a === a;
       const d = iso(g, a), moving = g.still < MOVING;
-      if (playing && !s.told.pika && dist(g, a.den) < 420) { s.told.pika = true; radio(t('pikaIntro'), null, () => a.state === 'wild'); }
+      if (playing && !s.told.pika && dist(g, a.den) < 420) { s.told.pika = true; radio(t(NEU ? 'pikaIntroNeu' : 'pikaIntro'), null, () => a.state === 'wild'); }
+      const neu = NEU && a.lab;
       const out = ['look', 'forage', 'eat', 'home', 'fetch', 'carry'].includes(a.mode);
-      if (out && playing && !busy && moving && d < this.seeR()) { this.whistle(a, true); continue; }
+      if (!neu && out && playing && !busy && moving && d < this.seeR()) { this.whistle(a, true); continue; }
       if (a.mode === 'in') {
         a.seen = 0; a.x = a.den.x; a.y = a.den.y;
         if (a.alarmLeft > 0) { a.alarmLeft -= dt * this.k.calmK() / ALARM_T; a.modeT = 0; continue; }
@@ -84,17 +92,21 @@ export class Pikas {
       } else if (a.mode === 'emerge') {
         if (a.modeT * this.k.FPS >= T_EMERGE) {
           a.mode = 'look'; a.modeT = 0;
-          if (playing && iso(g, a.den) < NEAR) { this.whistle(a, true); continue; }
+          if (!neu && playing && iso(g, a.den) < NEAR) { this.whistle(a, true); continue; }
         }
       } else if (a.mode === 'look') {
         if (a.modeT > LOOK * (this.grassAt(a) ? 0.5 : 1)) this.next(a);
+      } else if (neu && a.mode === 'forage' && playing && !busy && this.grassNear(a)) {
+        this.next(a);   // unterwegs zum Knabbern: riecht Gras und holt es
       } else if (a.mode === 'forage' || a.mode === 'fetch' || a.mode === 'home' || a.mode === 'carry' || a.mode === 'flee') {
         const v = (a.mode === 'flee' ? FLEE : HOP * (a.mode === 'fetch' || (a.mode === 'carry' && a.brought) ? GRASS_K : 1)) * dt;
         if (a.mode === 'fetch' && (!a.grass || !s.fruits.includes(a.grass))) { a.grass = null; a.mode = 'home'; a.goal = a.den; }
+        if (neu && a.mode === 'flee' && playing && iso(g, a.den) < DEN_BLOCK && iso(g, a) < 160) { a.mode = 'cornered'; a.modeT = 0; a.modeFor = CORNER_T; a.moving = false; s.faceTo(a, g, true); if (tellOnce('pikaCornered')) radio(t('pikaCornered'), null, () => a.mode === 'cornered'); continue; }   // Bau versperrt
         const st = s.step(a, a.goal, v, false, true);
         if (st > 0.01) { a.moving = true; s.walkFrames(a, st, dt); }
         if (st <= 0.01 || dist(a, a.goal) < 2) this.arrive(a);
       } else if (a.mode === 'eat') {
+        if (neu && playing && !busy && this.grassNear(a)) { this.next(a); continue; }   // riecht Gras: holt es gleich
         if (a.modeT > a.modeFor) { a.mode = 'carry'; a.modeT = 0; a.goal = a.den; a.walkAcc = 0; }
       } else if (a.mode === 'enter') {
         if (a.modeT * this.k.FPS >= T_ENTER) {
@@ -108,9 +120,14 @@ export class Pikas {
         // Haufen voll: kommt heraus und setzt sich obendrauf
         a.seen = 0;
         if (a.modeT > a.modeFor) this.sitOnPile(a);
+      } else if (a.mode === 'cornered') {
+        s.faceTo(a, g, true);
+        if (busy) { a.modeT = Math.min(a.modeT, a.modeFor - 0.1); continue; }
+        if (a.modeT > a.modeFor) { a.mode = 'flee'; a.modeT = 0; a.goal = a.den; }   // findet doch hinein (Ivy geht zur Seite oder er schlüpft vorbei)
       } else if (a.mode === 'ready') {
         a.x = a.pile.x; a.y = a.pile.y + 1; a.lift = 9;
         if (busy) { a.modeT = 0; continue; }
+        if (neu && a.modeT > a.modeFor) { a.lift = 0; a.hay = HAY - 1; this.drawPile(a); a.mode = 'carry'; a.brought = false; a.goal = a.den; a.walkAcc = 0; a.modeT = 0; continue; }   // Fenster vorbei: trägt eine Portion hinein
         if (!(a.callT >= 0)) s.faceTo(a, g, true);
       } else if (a.mode === 'whistle') {
         if (a.modeT * this.k.FPS >= T_WHISTLE) { a.mode = 'flee'; a.modeT = 0; a.goal = a.den; a.walkAcc = 0; }
@@ -118,12 +135,15 @@ export class Pikas {
     }
   }
 
-  // Gras am Bau, das er holen darf
-  grassAt(a) { return this.s.fruits.some((f) => iso(f, a.den) < GRASS_R && (!f.eater || f.eater === a)); }
+  // Gras am Bau, das er holen darf (neu: weiter, um sich und um den Bau)
+  grassOk(a, f) { return !f.fish && (!f.eater || f.eater === a) && (iso(f, a.den) < (NEU && a.lab ? SMELL_NEU * this.lureK() : GRASS_R) || (NEU && a.lab && iso(f, a) < SMELL_NEU * this.lureK())); }
+  lureK() { return (this.s.lab && this.s.lab.smellK) || 1; }   // Lockente
+  grassAt(a) { return this.s.fruits.some((f) => this.grassOk(a, f)); }
+  grassNear(a) { return this.grassAt(a); }
   // nach dem Umschauen: Gras am Bau holen, sonst in der Nähe knabbern
   next(a) {
     const s = this.s;
-    const grass = s.fruits.filter((f) => iso(f, a.den) < GRASS_R && (!f.eater || f.eater === a)).sort((p, q) => dist(p, a) - dist(q, a))[0];
+    const grass = s.fruits.filter((f) => this.grassOk(a, f)).sort((p, q) => dist(p, a) - dist(q, a))[0];
     a.walkAcc = 0; a.modeT = 0;
     if (grass) { a.mode = 'fetch'; a.grass = grass; grass.eater = a; a.goal = { x: grass.x + (grass.x > a.x ? -6 : 6), y: grass.y }; return; }
     a.mode = 'forage'; a.goal = this.spotNear(a.den);
@@ -156,9 +176,11 @@ export class Pikas {
       if (tellOnce('pikaWhistle')) s.time.delayedCall(900, () => radio(t('pikaWhistle')));
     }
   }
+  // neues System: nach der Schreckstarre (src/lab.js spookAct) pfeifen und zum Bau flitzen
+  whistleNeu(a) { this.whistle(a, true); }
   sitOnPile(a) {
     const s = this.s;
-    a.mode = 'ready'; a.modeT = 0; a.seen = 1; a.whistles = 0; a.alarmLeft = 0;
+    a.mode = 'ready'; a.modeT = 0; a.modeFor = rnd(READY_T); a.seen = 1; a.whistles = 0; a.alarmLeft = 0;
     a.x = a.pile.x; a.y = a.pile.y + 1; a.lift = 9; a.mirror = s.girl.x > a.x;
     callAt(s, 'pika', a, { vol: 0.5, detune: 200 });
     if (tellOnce('pikaReady')) radio(t('pikaReady'), null, () => a.mode === 'ready' && a.state === 'wild');
@@ -211,7 +233,7 @@ export class Pikas {
       if (a.mode === 'emerge') return ['pika-emerge', Math.min(T_EMERGE - 1, a.modeT * FPS)];
       if (a.mode === 'enter') return ['pika-enter', Math.min(T_ENTER - 1, a.modeT * FPS)];
       if (a.mode === 'whistle') return ['pika-whistle', Math.min(T_WHISTLE - 1, a.modeT * FPS)];
-      if (a.mode === 'look') return ['pika-alert', fr];
+      if (a.mode === 'look' || a.mode === 'cornered') return ['pika-alert', fr];
       if (a.mode === 'eat') return ['pika-eat', fr];
       if (a.mode === 'ready') return ['pika-joy', fr * 0.5];
       if (a.mode === 'carry' && (a.moving || a.brought)) return a.moving ? ['pika-carry', a.walkAcc] : ['pika-idle', fr];

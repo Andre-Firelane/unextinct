@@ -179,7 +179,7 @@ function pose(o = {}) {
   }
   // ausgebreiteter naher Flügel (nach links oben, vor dem Körper)
   const nearW = sp > 0 ? `<g transform="translate(${f(shX)} ${f(shY)}) rotate(${f(o.wingA ?? 18 + 14 * sp)}) scale(${f(-(0.4 + 0.6 * sp))} 1)">${wing(v, 62, { bend: o.bend })}</g>` : '';
-  s += `<g transform="rotate(${f(o.tilt || 0)} 0 ${f(cy)})">${body}${nearW}${neck}${ruff}<g transform="translate(${f(hx)} ${f(hy)}) rotate(${f(o.headRot || 0)})">${head(v, o)}</g></g>`;
+  s += `<g transform="rotate(${f(o.tilt || 0)} 0 ${f(cy)})">${body}${nearW}${neck}${ruff}<g transform="translate(${f(hx)} ${f(hy)}) rotate(${f(o.headRot || 0)})${o.turn ? ' scale(-1 1)' : ''}">${head(v, o)}</g></g>`;
   s = `<g transform="scale(${SIZE.v})">${s}</g>`;
   if (o.lift) s = (o.fly || o.noShadow ? "" : `<ellipse cx="3" cy="${f(o.lift)}" rx="${f(L * 1.1)}" ry="3" fill="${INK}" opacity="0.12"/>`) + `<g transform="translate(0 ${f(-o.lift)})">${s}</g>`;
   return s;
@@ -213,6 +213,8 @@ const blinkAt = (p, a) => p > a && p < a + 0.05;
 
 // stehen: Kopf dreht sich langsam, schaut, zwinkert
 const idle = (p = 0) => pose({ headRot: Math.sin(p * TAU) * 6, headDy: Math.sin(p * TAU * 2) * 0.6, eye: blinkAt(p, 0.6) ? 'closed' : 'open' });
+// schaut zurück: nur der Kopf dreht sich über die Schulter (Andre, 28. Dezember 2026)
+const idleLook = (p = 0) => pose({ headRot: Math.sin(p * TAU) * 4, headDy: Math.sin(p * TAU * 2) * 0.6, turn: true, eye: blinkAt(p, 0.6) ? 'closed' : 'open' });
 // laufen: schwerfälliges Wackeln, Flügel bleiben angelegt
 const walk = (p) => pose({ walk: p, tilt: Math.sin(p * TAU) * 4, headDy: -Math.abs(Math.sin(p * TAU)) * 1.5, headDx: Math.sin(p * TAU) * 1.5 });
 // fressen: Kopf runter zum Futter, zweimal zupfen, reißen (Ruck nach oben), schlucken
@@ -267,7 +269,7 @@ const icon = () => pose({ noShadow: true });
 
 // Zellen gemessen (getBBox über alle Bilder, normale und seltene Varianten, +2 Rand), 11. Dezember 2026
 const CELLS = {
-  idle: { CW: 94, CH: 68, FX: 49, FY: 62 },
+  idle: { CW: 94, CH: 68, FX: 49, FY: 62 }, idleLook: { CW: 100, CH: 68, FX: 49, FY: 62 },
   walk: { CW: 99, CH: 71, FX: 52, FY: 65 },
   eat: { CW: 110, CH: 70, FX: 62, FY: 63 },
   spreadUp: { CW: 171, CH: 102, FX: 88, FY: 94 },
@@ -283,6 +285,6 @@ const CELLS = {
   shadow: { CW: 168, CH: 86, FX: 84, FY: 43 } };
 const CELL = CELLS.idle;
 const TRAVEL = 8;
-const ANIMS = { idle, walk, eat, alarm, spreadUp, takeoff, fly, glide, land, soarLoop, flapTop, sleep, call, joy, hop, shadow };
+const ANIMS = { idle, idleLook, walk, eat, alarm, spreadUp, takeoff, fly, glide, land, soarLoop, flapTop, sleep, call, joy, hop, shadow };
 
 module.exports = { ...ANIMS, ANIMS, icon, CELL, CELLS, TRAVEL, VARIANTS, VARIANT, SIZE, RARE, LOOK, setLook, pose, head, soar };

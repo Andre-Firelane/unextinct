@@ -38,7 +38,7 @@ function make(seed) {
       for (let n = 0; n < 600; n++) {
         const cx = Math.round(8 + rnd() * 24), cy = Math.round(8 + rnd() * 24);
         if (cd(cx, cy) < 6 || cx + cy > base - 9) continue;   // weg vom Meer und vom Rand
-        return [cx, cy, 3.3];
+        return [cx, cy, 2.6 + rnd() * 1.6];   // unterschiedlich groß (Andre)
       }
       return null;
     },
@@ -46,7 +46,7 @@ function make(seed) {
       reach: 9, fog: FOG, from: 1.5, span: 3.5, blur: 14, seaFrom: 5, seaSpan: 5,
       color: (ctx, tx, ty) => ((((tx + 9) * 73856093) ^ ((ty + 9) * 19349663)) >>> 0) % 100 < 50 ? 6 : 7,
     },
-    populate: ({ rnd, randomLand, put, free, occupy, cd, od, spots, lift, N, tileOf }) => {
+    populate: ({ rnd, randomLand, put, free, occupy, cd, od, spots, lift, N, tileOf, ld }) => {
       const dLift = (p) => Math.hypot(p.x - lift.x, p.y - lift.y);
       const at = (tx, ty) => iso(tx, ty);
       const isSea = (tx, ty) => sea(null, tx, ty);
@@ -109,6 +109,12 @@ function make(seed) {
       for (let n = 0; n < 120; n++) {
         const p = randomLand((tx, ty) => cd(tx, ty) >= 1);
         if (p && free(p.x, p.y, 4)) put('shoregrass', p, { frame: n % 3, flip: rnd() < 0.5 });
+      }
+      // Büsche am Ufer des Tümpels (Enten: aus der Deckung aufnehmen, Andre 28. Dezember 2026)
+      if (ld) for (let m = 0, k = 0; m < 3000 && k < 5; m++) {
+        const p = randomLand((tx, ty) => ld(tx, ty) === 1);
+        if (!p || !free(p.x, p.y, 26)) continue;
+        put('willow', p, { frame: Math.floor(rnd() * 2), flip: rnd() < 0.5 }); occupy(p.x, p.y, 22); k++;
       }
       // vereinzelte Deckung (Andre, 27. Dezember 2026: zum Anschleichen auf allen Karten): je etwa 130 auseinander
       { const cover = [];

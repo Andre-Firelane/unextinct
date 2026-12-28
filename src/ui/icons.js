@@ -52,6 +52,21 @@ export const ICONS = {
     <path d="M9.5 22.8 L24.5 30.3 M15.5 19.8 L30.5 27.3" stroke="#A06A36" stroke-width="0.9" opacity="0.6"/>
     <path d="M5 21 L20 28.5 L35 21" fill="none" stroke="#8A5A2E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M5 21 L5 25 M20 28.5 L20 32.5 M35 21 L35 25 M12.5 24.8 L12.5 28.8 M27.5 24.8 L27.5 28.8" stroke="#8A5A2E" stroke-width="1.8"/>`),
+  // Robo-Elster (Begleiter): blauschwarzer Kopf mit Drehknopf-Auge, Schnabel und Halsband in Koralle
+  magpie: svg(`<path d="M13 31 Q24 25 35 29 L36 38 L12 38 Z" fill="#F7EEDC"/><circle cx="24" cy="18" r="13" fill="#33486B"/><path d="M20 7.4 Q29 6 33.4 13" stroke="#4F8FD6" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M13 29.6 Q24 34.6 35.4 27.4 L36 31.6 Q24 38.6 12.6 33.6 Z" fill="#E9876D"/><path d="M13.6 15.6 L0.8 21.4 L13 22 Z" fill="#E9876D"/><path d="M4 21.5 L13 22 L13.6 25 Z" fill="#C96B53"/>
+    <circle cx="21" cy="16.6" r="5.8" fill="#F7EEDC"/><circle cx="21" cy="16.6" r="4.2" fill="#2C3A44"/><path d="M21 16.6 L18 14.4" stroke="#8FD3CC" stroke-width="1.6" stroke-linecap="round"/>`),
+  // Hover-Hörnchen (Begleiter): grauer Kopf mit Fliegerbrille, buschiger Schwanz mit ockerfarbener Spitze
+  squirrel: svg(`<path d="M14 37 Q0 30 3 17 Q4 9 1 5 Q13 1 14 13 Q14 22 20 28 Z" fill="#3B4F63"/><path d="M3.4 14 Q4 9 1 5 Q13 1 14 13 Q8 10 3.4 14 Z" fill="#E8B84E"/>
+    <path d="M15 14 L16 3 L23 8.6 Z M26 8.6 L32 2 L34 13 Z" fill="#7E8B95"/><ellipse cx="25" cy="21" rx="13" ry="12" fill="#A3AFB8"/><ellipse cx="32" cy="26" rx="7" ry="5.4" fill="#F7EEDC"/>
+    <rect x="33" y="30" width="4" height="4" rx="0.8" fill="#fff"/><circle cx="38" cy="23.4" r="2" fill="#2C3A44"/><path d="M12.6 17 L36 16" stroke="#2C3A44" stroke-width="3.2"/>
+    <circle cx="27.6" cy="17.6" r="6.6" fill="#C89436"/><circle cx="27.6" cy="17.6" r="4.8" fill="#8FD3CC"/><circle cx="28.6" cy="18" r="2.7" fill="#2C3A44"/><circle cx="26" cy="15.8" r="1.3" fill="#fff"/>`),
+  // Robo-Faultier (Begleiter): türkiser Kopf, helle Maske, dunkle Augenstreifen, gähnt
+  sloth: svg(`<path d="M17 8 L16 3 M22 8 L23.5 2.5" stroke="#7E8B95" stroke-width="2" stroke-linecap="round"/><ellipse cx="20" cy="21" rx="16.5" ry="14" fill="#3E9E9A"/>
+    <path d="M24 7.5 A16.5 14 0 0 1 32 30.5 Q34 17 24 7.5 Z" fill="#2E7C74"/><ellipse cx="20" cy="22.5" rx="12.6" ry="11" fill="#F7EEDC"/>
+    <ellipse cx="12.6" cy="21" rx="6.4" ry="3.8" fill="#2E7C74" transform="rotate(-24 12.6 21)"/><ellipse cx="27.4" cy="21" rx="6.4" ry="3.8" fill="#2E7C74" transform="rotate(24 27.4 21)"/>
+    <path d="M11 20 Q14 23.4 17 20 M23 20 Q26 23.4 29 20" stroke="#F7EEDC" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="20" cy="23" rx="2.4" ry="1.6" fill="#E9876D"/><ellipse cx="20" cy="29" rx="3.4" ry="3.6" fill="#2C3A44"/><ellipse cx="20" cy="31" rx="2" ry="1.4" fill="#E9876D"/>`),
   // Robo-Hund (Begleiter): türkiser Kopf mit Drehknopf-Auge, Spitzohr, cremefarbene Schnauze mit Nase in Koralle
   dog: svg(`<path d="M24 12 L28 2 L32 13 Z" fill="#3E9E9A"/><path d="M28 2 L32 13 L29.5 12.5 Z" fill="#2E7C74"/>
     <circle cx="23" cy="21" r="12" fill="#3E9E9A"/><path d="M35 21 A12 12 0 0 1 23 33 C29 29 31 22 29 10.5 A12 12 0 0 1 35 21 Z" fill="#2E7C74"/>

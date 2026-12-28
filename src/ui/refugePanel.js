@@ -14,7 +14,7 @@ import { coll, ensureVariants, POINTS, FAME, crewBoni, chirpKey, speciesValue, t
   assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint, resting, friendLevel, friendHearts, friendNext, FRIEND_ARK, releaseAnimal, stageOf, CAREER, CAREER_TOP, FAREWELL_AT, isRetired, activeTeam, teamFull, TEAM_MAX } from '../collection.js';
 import { tankSize, exp } from '../expedition.js';
 import { NEU_CATCH } from '../collection.js';
-const nk = (sp) => (NEU_CATCH && (sp === 'dodo' || sp === 'skink' || sp === 'hippo' || sp === 'mammoth' || sp === 'rail' || sp === 'deer' || sp === 'smilodon' || sp === 'rhino') ? 'Neu' : '');   // neues Fangsystem: Vielfraß, Tarnfarbe, Weicher Tritt, Trampelpfad (neu)
+const nk = (sp) => (NEU_CATCH && (sp === 'dodo' || sp === 'skink' || sp === 'hippo' || sp === 'mammoth' || sp === 'rail' || sp === 'deer' || sp === 'smilodon' || sp === 'rhino' || sp === 'pika' || sp === 'duck') ? 'Neu' : '');   // neues Fangsystem: Vielfraß, Tarnfarbe, Weicher Tritt, Trampelpfad (neu)
 import { lookIndex, R_LOOKS } from '../looks.js';
 
 const ORDER = { epic: 0, rare: 1, normal: 2 };
@@ -111,6 +111,8 @@ function summary(b, ark = false) {
   if (b.swapEvery) add('sumSwap', b.swapEvery);
   if (b.ambush) add('sumAmbush', b.ambush);
   if (b.hayN) add('sumHay', b.hayEvery, b.hayN);
+  if (b.hoard) add('sumHoard', b.hoard);
+  if (b.lure > 1) add('sumLure', b.lure);
   if (b.chirp && b.chirp.n) L.push(`<li class="chirp">${t('sumChirp', b.chirp.n)}</li>`);
   // an Bord: statt der Tankgröße (zählt erst beim nächsten Aufbruch) die Lichtung, ab der die Boni gelten
   return `<div class="tk">${ICONS.energy}<b>${ark ? t('crewFrom') : t('sumTank', tankSize(b))}</b></div>
@@ -206,7 +208,7 @@ export function openRefuge(onGo, onBack = null, mode = 'plan', notice = '') {
 
   // Begleiter wählen (plan.md 4.9), erst sobald Q den Robo-Hund gebaut hat: gilt für die ganze Expedition
   const compHtml = () => `<div class="comps"><h4>${t('companionTitle')}</h4>${companions().map((id) =>
-    `<button class="comp${companion() === id ? ' on' : ''}" data-comp="${id}"><span class="ico">${ICONS[id === 'dog' ? 'dog' : 'robo']}</span>
+    `<button class="comp${companion() === id ? ' on' : ''}" data-comp="${id}"><span class="ico">${ICONS[id === 'parrot' ? 'robo' : id]}</span>
       <span><b>${t(`comp_${id}`)}</b><small>${t(`compEff_${id}`)}</small></span></button>`).join('')}</div>`;
 
   const boardHtml = () => {

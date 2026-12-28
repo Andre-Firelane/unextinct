@@ -185,8 +185,7 @@ export class Teratorns {
     } else if (a.mode === 'look') {
       // reckt den Kopf und schaut sich um (Blick schwenkt, auch nach hinten)
       let dA = a.aimAng - a.faceAng; dA = Math.atan2(Math.sin(dA), Math.cos(dA));
-      a.faceAng += Math.abs(dA) <= 3 * dt ? dA : Math.sign(dA) * 3 * dt;
-      a.mirror = Math.cos(a.faceAng) > 0;
+      a.faceAng += Math.abs(dA) <= 3 * dt ? dA : Math.sign(dA) * 3 * dt;   // nur der Kopf dreht sich, der Körper bleibt (Andre)
       if (a.modeT > a.modeFor && a.sus <= a.lab.wary) {
         if (food) { a.mode = 'eat'; a.modeT = 0; a.modeFor = rnd(BOUT); a.mirror = f.x > a.x; }
         else { a.mode = 'rest'; a.modeT = 0; a.modeFor = rnd(REST); }
@@ -199,6 +198,12 @@ export class Teratorns {
       if (a.modeT > a.modeFor) this.takeoff(a, false);
     }
     return true;
+  }
+  // zeigt der Blick mehr als 90° von der Körperrichtung weg?
+  looksBack(a) {
+    if (a.faceAng === undefined) return false;
+    const body = a.mirror ? 0 : Math.PI, r = Math.atan2(Math.sin(a.faceAng - body), Math.cos(a.faceAng - body));
+    return Math.abs(r) > Math.PI / 2;
   }
   // Kopf hoch, umschauen (aus dem Fressen; misstrauisch: zu Ivy)
   lookUp(a, toIvy = false) {
@@ -356,7 +361,7 @@ export class Teratorns {
       if (a.mode === 'alarm') return ['teratorn-alarm', fr];
       if (a.mode === 'eat') return ['teratorn-eat', fr * 0.8];
       if (a.mode === 'sun') return ['teratorn-spreadUp', 11];   // Sonnenbad: Flügel ausgebreitet
-      if (a.mode === 'look') return ['teratorn-idle', fr];
+      if (a.mode === 'look') return [this.looksBack(a) ? 'teratorn-idleLook' : 'teratorn-idle', fr];   // Blick nach hinten: Kopf über die Schulter
       if (a.mode === 'freeze') return ['teratorn-hop', fr * 1.4];   // Startlauf
       if (a.mode === 'rest') return ['teratorn-idle', fr];
       if (a.mode === 'glide') return ['teratorn-glide', fr * 0.5];

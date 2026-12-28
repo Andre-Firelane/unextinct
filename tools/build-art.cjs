@@ -42,7 +42,7 @@ const terrain = require(path.join(__dirname, '..', 'maps', 'terrain.cjs'));
 const amb = require(path.join(ST, 'ambient.cjs'));
 const figs = { girl: require(path.join(ST, 'girl.cjs')), dodo: require(path.join(ST, 'dodo.cjs')), dodobaby: require(path.join(ST, 'dodobaby.cjs')), tortoise: require(path.join(ST, 'tortoise.cjs')), skink: require(path.join(ST, 'skink.cjs')), macaque: require(path.join(ST, 'macaque.cjs')),
   flyingfox: require(path.join(ST, 'flyingfox.cjs')), rail: require(path.join(ST, 'rail.cjs')), lemur: require(path.join(ST, 'lemur.cjs')), hippo: require(path.join(ST, 'hippo.cjs')),
-  parrot: require(path.join(ST, 'parrot.cjs')), robo: require(path.join(ST, 'robo-parrot.cjs')), dog: require(path.join(ST, 'robo-dog.cjs')),
+  parrot: require(path.join(ST, 'parrot.cjs')), robo: require(path.join(ST, 'robo-parrot.cjs')), dog: require(path.join(ST, 'robo-dog.cjs')), sloth: require(path.join(ST, 'robo-sloth.cjs')), magpie: require(path.join(ST, 'robo-magpie.cjs')), squirrel: require(path.join(ST, 'robo-squirrel.cjs')),
   elephantbird: require(path.join(ST, 'elephantbird.cjs')), ebchick: require(path.join(ST, 'ebchick.cjs')),
   mammoth: require(path.join(ST, 'mammoth.cjs')), rhino: require(path.join(ST, 'rhino.cjs')), auk: require(path.join(ST, 'auk.cjs')),
   deer: require(path.join(ST, 'deer.cjs')), smilodon: require(path.join(ST, 'smilodon.cjs')), ptarmigan: require(path.join(ST, 'ptarmigan.cjs')),
@@ -144,7 +144,8 @@ function sheetRaw(name, N, cell, draw, defs = DEFS) {
 // ---- Figuren ----
 const ANIMS = {
   girl: { walk: 12, walkBack: 12, run: 12, runBack: 12, sneak: 16, sneakBack: 16, idle: 48, idleBack: 48, listen: 48, record: 48, reach: 24, offer: 48, dig: 24, scan: 12,   // scan: Arm-Scan (plan.md 8d.5)
-    fishCast: 14, fishCastBack: 14, fishWait: 48, fishWaitBack: 48, fishBite: 12, fishBiteBack: 12, fishReel: 24, fishReelBack: 24 },   // Angeln (Pose B)
+    fishCast: 14, fishCastBack: 14, fishWait: 48, fishWaitBack: 48, fishBite: 12, fishBiteBack: 12, fishReel: 24, fishReelBack: 24,   // Angeln (Pose B)
+    board: 24, boardBack: 24 },   // auf dem Hover-Hörnchen (plan.md 4.9)
   dodo: { walk: 12, walkBack: 12, idle: 48, idleLook: 48, idleBack: 48, call: 24, joy: 24, eat: 24 },
   // Dodo-Nachwuchs in der Aufzuchtstation (plan.md 7.0c): baby* Flaumkugel, teen* halbwüchsig; seltene Eltern vererben ihre Farben
   dodobaby: figs.dodobaby.ANIMS,
@@ -166,6 +167,9 @@ const ANIMS = {
   elephantbird: figs.elephantbird.ANIMS,   // erster Endling (plan.md 4.8), Variante C Helmvogel
   robo: figs.robo.ANIMS,                // Robo-Papagei (Begleiter, plan.md 4.9)
   dog: figs.dog.ANIMS,                  // Robo-Hund (Begleiter, plan.md 4.9, Entwurf C)
+  squirrel: figs.squirrel.ANIMS,        // Hover-Hörnchen (Begleiter Hoverboard, plan.md 4.9, Entwurf C)
+  magpie: figs.magpie.ANIMS,            // Robo-Elster (Begleiter Futterabwurf, plan.md 4.9, Entwurf B1)
+  sloth: figs.sloth.ANIMS,              // Robo-Faultier (Begleiter „Siesta“, plan.md 4.9, Entwurf A)
   // Mammut (Eiszeit, plan.md 6d, Aussehen G) samt Kalb (calf*)
   mammoth: { idle: 48, idleBack: 48, walk: 12, walkBack: 12, graze: 48, trumpet: 24, defend: 24, startle: 12, joy: 24,
     calfIdle: 48, calfIdleBack: 48, calfWalk: 12, calfWalkBack: 12, calfJoy: 24 },
@@ -191,7 +195,7 @@ const ANIMS = {
   pika: { idle: 48, walk: 12, carry: 12, eat: 24, enter: 18, emerge: 24, whistle: 24, alert: 24, joy: 24, call: 18, sleep: 48 },
   // Teratorn (Eiszeit, plan.md 6d, Aussehen A): Fang „Landet am Futter“; nur von vorn, in der Luft seitlich (fly, glide ohne Höhe:
   // das Spiel hebt ihn mit a.lift), shadow = Schatten am Boden in 16 Flugrichtungen
-  teratorn: { idle: 48, walk: 12, eat: 24, spreadUp: 12, alarm: 24, takeoff: 24, fly: 12, glide: 24, land: 24, sleep: 48, call: 24, joy: 24, hop: 24, shadow: 16 },
+  teratorn: { idle: 48, idleLook: 48, walk: 12, eat: 24, spreadUp: 12, alarm: 24, takeoff: 24, fly: 12, glide: 24, land: 24, sleep: 48, call: 24, joy: 24, hop: 24, shadow: 16 },
   // Riesenkänguru (Australien, plan.md 6f, Aussehen A, Größe 1,0): hüpfen (ein Satz je Zyklus, auf den Zehen), flüchten (run),
   // trinken an der Tränke, Alarm (trommelt), Laub fressen (browse, hebt einen Zweig vom Boden auf), sich wehren (im Wasser), nass und
   // erschöpft (tired), Ruf, schlafen; Test ?roo, ?roo=<Bewegung> zeigt sie im Stehen

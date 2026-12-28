@@ -48,7 +48,7 @@ export function take(id) {
 // 3 Karten: { id, lv } (lv = Stufe, die man bekommt). tools: freigeschaltete Werkzeuge.
 export function rollCards(tools, n = 3) {
   // Papagei auf Stufe 3 zeigt die Tiere ohnehin immer: sein Boost wäre wertlos
-  const useless = (id) => id === 'robo' && companion() !== 'dog' && buddyLevel('parrot') >= 3;
+  const useless = (id) => id === 'robo' && companion() === 'parrot' && buddyLevel('parrot') >= 3;
   const ok = Object.keys(BONI).filter((id) => level(id) < maxLv(id) && !useless(id) && (!BONI[id].tool || tools.includes(BONI[id].tool)));
   const owned = ok.filter((id) => level(id) > 0);
   const fresh = ok.filter((id) => level(id) === 0);
@@ -69,6 +69,6 @@ export function rollCards(tools, n = 3) {
 export function cardText(id, lv) {
   const v = BONI[id].lv[lv - 1];
   // Begleiter-Boost gilt für den, der mitkommt: mit dem Robo-Hund heißt er Hunde-Boost (Spürnase und Aufladen)
-  const k = id === 'robo' && companion() === 'dog' ? 'dog' : id;
+  const k = id === 'robo' && companion() !== 'parrot' ? companion() : id;
   return { name: t(`bonus_${k}`), text: t(`bonusText_${k}`, v, lv) };
 }

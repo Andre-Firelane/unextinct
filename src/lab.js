@@ -126,6 +126,15 @@ const P = {
   // (src/teratorn.js groundNeu). Erschreckt: Startlauf (FREEZE), dann hebt er ab.
   teratorn: { see: 300, hear: 220, busy: [2, 3], watch: [1, 1.5], fill: 1.0, hearFill: 0.7, drain: 0.3, wary: 0.45, spread: 0,
     back: null, reloc: null, relocD: [0, 0], close: 80, closeFill: 0.7, cone: 1.2, behind: 0.35, smell: 0 },
+  // Riesenpfeifhase (Andre, 28. Dezember 2026): klein und flink, weite Sicht, gute Ohren. Wege: Heuhaufen (sitzt zufrieden
+  // obendrauf, Fenster), beim Knabbern anschleichen, oder nach dem Schreck den Bau versperren (src/pika.js). Erschreckt pfeift
+  // er (Krach für alle ringsum).
+  pika: { see: 220, hear: 200, busy: [1.6, 2.8], watch: [1, 2], fill: 1.0, hearFill: 0.7, drain: 0.3, wary: 0.45, spread: 0,
+    back: null, reloc: null, relocD: [0, 0], close: 70, closeFill: 0.7, cone: 1.2, behind: 0.4, sneakHear: 0.2, smell: 0 },
+  // Labradorente (Andre, 28. Dezember 2026, src/duckNeu.js): auf offenem Tümpel; gründelnd blind und taub, aufnehmbar nur aus der
+  // Deckung, wenn sie oben ist. Futter aufs Wasser lockt sie. Erschreckt fliegt sie laut auf.
+  duck: { see: 240, hear: 220, busy: [2.5, 4], watch: [3, 6], fill: 1.0, hearFill: 0.7, drain: 0.3, wary: 0.45, spread: 0,
+    back: null, reloc: null, relocD: [0, 0], close: 70, closeFill: 0.7, cone: 1.1, behind: 0.4, smell: 0 },
   parrot: { see: 260, hear: 220, busy: [3, 5], watch: [2, 3], fill: 1.0, hearFill: 0.6, drain: 0.4, wary: 0.4, spread: 0,
     back: null, reloc: null, relocD: [0, 0], close: 70, closeFill: 0.5, sneakHear: 0, cone: 0.6, behind: 0.15, smell: 0 },
   rail: { see: 150, hear: 300, busy: [3, 6], watch: [1, 2], fill: 1.1, hearFill: 0.7, drain: 0.5, wary: 0.35, spread: 400, back: [40, 70], reloc: [18, 30], relocD: [180, 400], close: 120, closeFill: 0.8, sneakHear: 0.12, cone: 1.9, behind: 0.5, smell: 320, eat: 'carry', eatT: 6, foodV: 3 },
@@ -197,6 +206,8 @@ const W_RAIN_HEAR = 0.5, W_RAIN_SMELL = 0.6, PUDDLE_STEP = 26, PUDDLE_R = [150, 
 const W_FOG_SEE = 0.6, W_FOG_HEAR = 1.4, W_FOG_SHOW = 250;
 const W_NIGHT_SEE = 0.8, W_NIGHT_BUSY = 1.8, SLEEP_HEAR = 45, RAIL_NIGHT_CALL = [7, 13], W_NIGHT_LONGER = 1.5;
 const MAM_GOTO_CONE = 1.22;   // Mammut zum Futter: halber Kegel (140° statt 92°)
+const DUCK_CALM = new Set(['swim', 'toShore', 'dabble', 'pause', 'toFood', 'walkFood', 'eat', 'walkBack']);   // Ente auf dem Tümpel: Sinne an (gründelnd blind und taub)
+const PIKA_CALM = new Set(['look', 'forage', 'eat', 'fetch', 'carry', 'home', 'ready']);   // Pfeifhase draußen: Sinne an
 const TER_CALM = new Set(['eat', 'look', 'rest', 'sun']);   // Teratorn am Boden: Sinne an
 const AUK_CALM = new Set(['stand', 'preen', 'ready', 'gulp']);   // Alk an Land: Sinne an (beim Putzen und Schlucken nur Ohren)
 const RHINO_CALM = new Set(['graze', 'stand', 'stroll', 'fume']);   // Nashorn: Sinne an
@@ -206,7 +217,9 @@ const CAT_CALM = new Set(['doze', 'roam', 'stalk', 'lurk', 'sulk']);   // Katze:
 const CAT_LURK_CONE = 0.4;   // lauernd: schmaler Kegel zur Beute (schaut sie hoch: normal breit)
 const DEER_CALM = new Set(['graze', 'stand', 'stroll', 'look']);   // Hirsch: Sinne an (röhrend blind und taub)
 // Schreckstarre je Art (Sekunden, geteilt durch die Nervosität der Lichtung); 0: reagiert sofort (Panzer, Schwarm, Herde)
-const FREEZE = { teratorn: 2.0, auk: 1.2, dodo: 1.4, rail: 0.65, skink: 0.85, lemur: 1.0, hippo: 1.3, deer: 0.85 };   // Andre: erst zu knapp, leicht erhöht
+const REED_GAP = 120;   // Schilf am Ententümpel: alle so viel ein Fleck entlang des Ufers
+const SNOW_MAPS = new Set(['glacier', 'steppe']);   // Karten mit Schneeboden (dunkle Kreise)
+const FREEZE = { pika: 0.7, teratorn: 2.0, auk: 1.2, dodo: 1.4, rail: 0.65, skink: 0.85, lemur: 1.0, hippo: 1.3, deer: 0.85 };   // Andre: erst zu knapp, leicht erhöht
 const GAZE_DEFAULT = 0.35, GAZE_MAX = 1.05;   // Blick: leicht nach unten; beim Umschauen bis so weit (rad) nach oben oder unten
 const HEAD_LOOK = new Set(['dodo', 'rail', 'lemur']);   // schauen sich mit dem Kopf um (Bild …Look), drehen nicht den Körper
 const MAM_CALM = new Set(['graze', 'stand', 'stroll', 'return', 'goto', 'eat', 'drinkGo', 'sip']);   // Mammut: Sinne an
@@ -249,7 +262,8 @@ export class Lab {
     this.fill = (Q.has('fill') || st == null ? FILL : Math.min(1.3, 0.7 + 0.1 * st)) * this.fillK;
     this.rec = Q.has('rec') || st == null ? LAB_REC : Math.max(0.75, 1 - 0.04 * st);
     // Fang-Boni der Crew: Dodo (Vielfraß: mehr Futter, frisst länger), Skink (Tarnfarbe: beim Schleichen später gesehen)
-    this.smellK = 1; this.bag = (k.tasty && k.tasty.bag) || 0; this.eatK = (k.tasty && k.tasty.eat) || 1; this.sneakSee = k.camo || SNEAK_SEE;
+    this.smellK = k.lure || 1; this.bag = ((k.tasty && k.tasty.bag) || 0) + (k.hoard ? k.hoard.bag || 0 : 0); this.refillPlus = k.hoard ? k.hoard.spots || 0 : 0;   // Hamstervorrat (Pfeifhase)
+    this.eatK = (k.tasty && k.tasty.eat) || 1; this.sneakSee = k.camo || SNEAK_SEE;
     this.soft = k.soft || 1;
     this.freezeK = k.freezeK || 1;   // Rotralle (Hetzjagd): Schreckstarre so viel länger   // Flusspferd (Weicher Tritt): Rascheln und Platschen tragen nicht so weit
     this.list = NEU && scene.mapId !== 'tutorial' ? scene.animals.filter((a) => P[a.sp] && !a.fam && !a.calf) : [];   // Übungsinsel: noch die alten Wege (wird später von Hand gemacht)
@@ -258,7 +272,7 @@ export class Lab {
   }
   adopt(a) {
     a.lab = a.labCalm = filled(nervous(P[a.sp], this.nerv), this.fill); a.labAg = nervous(a.labCalm, AG_K); a.agT = 0; a.sus = 0; a.spooks = 0; a.hideT = 0; a.seen = 1; a.relocT = a.lab.reloc ? rnd(a.lab.reloc) : 1e9; a.nk = 1;
-    if (a.sp === 'flyingfox' || a.sp === 'parrot' || a.sp === 'mammoth' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'teratorn') { a.modeT = a.modeT || 0; return; }   // Zustände wie im Spiel (updateBat, updateParrot, herd.js)
+    if (a.sp === 'flyingfox' || a.sp === 'parrot' || a.sp === 'mammoth' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'teratorn' || a.sp === 'pika' || a.sp === 'duck') { a.modeT = a.modeT || 0; return; }   // Zustände wie im Spiel (updateBat, updateParrot, herd.js)
     if (a.sp === 'hippo') { this.setMode(a, 'float', rnd(HIP_FLOAT)); return; }
     if (a.sp === 'lemur') { a.lift = LEM_UP; a.trunk = { x: a.x, y: a.y }; a.shyT = 0; a.walkAcc = 0; this.setMode(a, 'up'); return; }
     if (a.sp === 'skink') { a.seen = 0; a.warm = 0; a.lift = 0; a.hole = { ...a.home }; this.setMode(a, 'hidden', 1 + Math.random() * 3); return; }
@@ -285,6 +299,7 @@ export class Lab {
       this.aimG = scene.add.graphics().setDepth(-9.4e4);
       this.addTerrain(Q.get('cover') !== '0');
       this.addRefills();
+      if (scene.ducks && scene.ducks.water && scene.ducks.list.length) this.addReeds();   // Schilf am Ententümpel
       this.cone = Q.get('cone') !== '0';
       this.coneG = scene.add.graphics().setDepth(-9.5e4);   // über dem Boden (und den Fußspuren), unter allem anderen
       scene.input.keyboard?.on('keydown-K', () => { this.cone = !this.cone; });
@@ -296,7 +311,7 @@ export class Lab {
   seeW() { const w = this.wx(); return w.fog ? W_FOG_SEE : w.night ? W_NIGHT_SEE : 1; }
   asleep(a) { return this.wx().night && SLEEPERS.has(a.sp) && a.mode === 'busy'; }
   // so weit hört a Ivy gerade (ohne halbe Sinne)
-  deaf(a) { return a.sp === 'rail' && a.mode === 'eat'; }   // Ralle beim Picken: hört nichts (Futter = der schnelle Weg)
+  deaf(a) { return a.yawnT > 0 || (a.sp === 'rail' && a.mode === 'eat') || (a.sp === 'duck' && a.mode === 'dabble'); }   // yawnT: gähnt nach der Siesta (src/robosloth.js)   // Ralle beim Picken: hört nichts (Futter = der schnelle Weg)
   hearR(a, quiet) {
     if (this.deaf(a)) return 0;
     const L = a.lab, w = this.wx();
@@ -314,7 +329,7 @@ export class Lab {
     const s = this.s, g = s.girl, last = this.lastP || { x: g.x, y: g.y };
     const step = Math.hypot(g.x - last.x, g.y - last.y);
     this.lastP = { x: g.x, y: g.y };
-    if (!s.rain || !s.rain.inPuddle || !s.rain.inPuddle(g.x, g.y) || s.phase !== 'play') { this.splashAcc = 0; return; }
+    if (!s.rain || s.robo.riding || !s.rain.inPuddle || !s.rain.inPuddle(g.x, g.y) || s.phase !== 'play') { this.splashAcc = 0; return; }
     if ((this.splashAcc = (this.splashAcc || 0) + step) < PUDDLE_STEP) return;
     this.splashAcc = 0;
     const r = PUDDLE_R[quiet ? 0 : 1] * this.soft;
@@ -347,6 +362,8 @@ export class Lab {
     }
     if (a.sp === 'mammoth') return a.state === 'wild' && this.s.herds.ready(a) && a.sus < a.lab.wary;
     if (a.sp === 'smilodon') return a.state === 'wild' && a.mode === 'roar';
+    if (a.sp === 'duck') return a.state === 'wild' && (a.mode === 'swim' || a.mode === 'toShore' || a.mode === 'pause' || a.mode === 'eat' || a.mode === 'toFood' || a.mode === 'walkFood') && a.sus < a.lab.wary && this.hiddenFrom(a);   // nur aus der Deckung (Andre)
+    if (a.sp === 'pika') return a.state === 'wild' && (a.mode === 'cornered' || ((a.mode === 'eat' || a.mode === 'ready') && a.sus < a.lab.wary));   // knabbert, sitzt auf dem Heuhaufen, oder Bau versperrt
     if (a.sp === 'teratorn') return a.state === 'wild' && (a.mode === 'eat' || a.mode === 'sun') && a.sus < a.lab.wary;   // frisst (Kopf unten) oder sonnt sich
     if (a.sp === 'auk') return a.state === 'wild' && (a.mode === 'cornered' || ((a.mode === 'gulp' || a.mode === 'preen') && a.sus < a.lab.wary));   // frisst den Fisch, putzt sich, oder Weg abgeschnitten   // gefressen, beim Putzen, oder Weg abgeschnitten
     if (a.sp === 'rhino') return a.state === 'wild' && (a.mode === 'stuck' || (a.agT > 0 && RHINO_CALM.has(a.mode) && a.sus < a.lab.wary));   // nur aufgeregt (provoziert)   // nur während sie Ivy anbrüllt
@@ -360,6 +377,8 @@ export class Lab {
   scare(a, x, y, why) {
     if (a.sp === 'flyingfox' && why === 'bats') return false;   // der eigene Zank
     if (a.sp === 'parrot' && why === 'parrot') return false;    // der eigene Alarm
+    if (a.sp === 'pika' && why === 'pika') return false;        // der eigene Pfiff
+    if (a.sp === 'duck' && why === 'duck') return false;        // das eigene Schnattern
     if (a.sp === 'rhino' && a.state === 'wild' && !IVY_NOISE.has(why)) { if (a.mode === 'stuck') { if (why === 'trumpet') this.s.rhinos.free(a); } else if (why !== 'rhino') this.agitate(a, RHINO_AG); return false; }   // fremder Krach provoziert nur
     if (a.sp === 'mammoth' && (why === 'trumpet' || why === 'trample')) return false;   // die eigene Herde
     if (a.state === 'wild' && a.sp === 'lemur' && a.mode === 'up') { if (!(a.shyT > 0)) this.lemurDown(a, { x, y }); return false; }   // Krach holt ihn herunter (kein Erschrecken)
@@ -370,8 +389,8 @@ export class Lab {
     return false;
   }
 
-  calm(a) { if (a.sp === 'teratorn') return TER_CALM.has(a.mode); if (a.sp === 'auk') return AUK_CALM.has(a.mode); if (a.sp === 'rhino') return RHINO_CALM.has(a.mode); if (a.sp === 'smilodon') return CAT_CALM.has(a.mode); if (a.sp === 'mammoth') return MAM_CALM.has(a.mode); if (a.sp === 'deer') return DEER_CALM.has(a.mode) || a.mode === 'alarm'; if (a.sp === 'parrot') return !!a.flock && a.flock.lab && a.flock.lab.w === a && a.mode === 'perch'; if (a.sp === 'flyingfox') return !a.leaves && (a.mode === 'sleep' || a.mode === 'wake' || a.mode === 'eat'); return a.mode === 'busy' || a.mode === 'watch' || a.mode === 'move' || a.mode === 'curious' || a.mode === 'step' || a.mode === 'toFood' || a.mode === 'eat' || a.mode === 'gulp' || a.mode === 'carry' || a.mode === 'out' || a.mode === 'back' || a.mode === 'fetch' || a.mode === 'toMeadow' || a.mode === 'home' || a.mode === 'sniff'; }
-  watching(a) { if (a.sp === 'teratorn') return a.mode === 'look' || a.mode === 'rest'; if (a.sp === 'auk') return a.mode === 'stand' || a.mode === 'ready'; if (a.sp === 'rhino') return a.mode !== 'graze' && RHINO_CALM.has(a.mode); if (a.sp === 'smilodon') return a.mode !== 'doze'; if (a.sp === 'mammoth') return this.s.herds.watching(a); if (a.sp === 'deer') return DEER_CALM.has(a.mode) || a.mode === 'alarm'; if (a.sp === 'parrot') return this.calm(a); if (a.sp === 'flyingfox') return a.mode === 'eat' || a.mode === 'wake'; return a.mode === 'watch' || a.mode === 'move' || a.mode === 'curious' || a.mode === 'step' || a.mode === 'toFood' || a.mode === 'carry' || a.mode === 'out' || a.mode === 'back' || a.mode === 'fetch' || a.mode === 'toMeadow' || a.mode === 'home'; }
+  calm(a) { if (a.sp === 'duck') return DUCK_CALM.has(a.mode); if (a.sp === 'pika') return PIKA_CALM.has(a.mode); if (a.sp === 'teratorn') return TER_CALM.has(a.mode); if (a.sp === 'auk') return AUK_CALM.has(a.mode); if (a.sp === 'rhino') return RHINO_CALM.has(a.mode); if (a.sp === 'smilodon') return CAT_CALM.has(a.mode); if (a.sp === 'mammoth') return MAM_CALM.has(a.mode); if (a.sp === 'deer') return DEER_CALM.has(a.mode) || a.mode === 'alarm'; if (a.sp === 'parrot') return !!a.flock && a.flock.lab && a.flock.lab.w === a && a.mode === 'perch'; if (a.sp === 'flyingfox') return !a.leaves && (a.mode === 'sleep' || a.mode === 'wake' || a.mode === 'eat'); return a.mode === 'busy' || a.mode === 'watch' || a.mode === 'move' || a.mode === 'curious' || a.mode === 'step' || a.mode === 'toFood' || a.mode === 'eat' || a.mode === 'gulp' || a.mode === 'carry' || a.mode === 'out' || a.mode === 'back' || a.mode === 'fetch' || a.mode === 'toMeadow' || a.mode === 'home' || a.mode === 'sniff'; }
+  watching(a) { if (a.yawnT > 0) return false; if (a.sp === 'duck') return a.mode !== 'dabble' && DUCK_CALM.has(a.mode); if (a.sp === 'pika') return a.mode !== 'eat' && a.mode !== 'ready' && PIKA_CALM.has(a.mode); if (a.sp === 'teratorn') return a.mode === 'look' || a.mode === 'rest'; if (a.sp === 'auk') return a.mode === 'stand' || a.mode === 'ready'; if (a.sp === 'rhino') return a.mode !== 'graze' && RHINO_CALM.has(a.mode); if (a.sp === 'smilodon') return a.mode !== 'doze'; if (a.sp === 'mammoth') return this.s.herds.watching(a); if (a.sp === 'deer') return DEER_CALM.has(a.mode) || a.mode === 'alarm'; if (a.sp === 'parrot') return this.calm(a); if (a.sp === 'flyingfox') return a.mode === 'eat' || a.mode === 'wake'; return a.mode === 'watch' || a.mode === 'move' || a.mode === 'curious' || a.mode === 'step' || a.mode === 'toFood' || a.mode === 'carry' || a.mode === 'out' || a.mode === 'back' || a.mode === 'fetch' || a.mode === 'toMeadow' || a.mode === 'home'; }
 
   lookUp(a) {
     a.lookBack = false;
@@ -380,6 +399,7 @@ export class Lab {
     if (a.sp === 'deer') { this.s.deers.alertNeu(a); return; }
     if (a.sp === 'smilodon') { if (a.mode !== 'lurk') this.s.faceTo(a, this.s.girl, true); return; }
     if (a.sp === 'rhino') { this.s.rhinos.fume(a); return; }
+    if (a.sp === 'pika') { if (a.mode === 'eat') { a.mode = 'look'; a.modeT = 0; } this.s.faceTo(a, this.s.girl, true); return; }   // macht Männchen
     if (a.sp === 'teratorn') { if (a.mode === 'eat' || a.mode === 'sun' || a.mode === 'look') this.s.teratorns.lookUp(a, true); return; }
     if (a.sp === 'auk') { if (a.mode === 'preen') { a.mode = 'stand'; a.modeT = 0; a.modeFor = 3; } const g = this.s.girl; if (a.faceAng !== undefined) { a.aimAng = Math.atan2((g.y - a.y) * 2, g.x - a.x); a.lookT = 1.5; } else this.s.faceTo(a, g, true); return; }   // misstrauisch: wird aufgeregt, scharrt
     if (a.sp === 'flyingfox' || a.sp === 'parrot') return;   // hängt, frisst oder wacht: dreht sich nicht weg
@@ -393,7 +413,7 @@ export class Lab {
   // laufen füllt den Beutel ganz auf, danach ist die Stelle weg. Insel: Fruchthaufen, Eiszeit: Grasbüschel
   addRefills() {
     const s = this.s, g = s.girl, b = s.isl.bounds, CS = this.k.CS, grass = s.cfg.food === 'grass';
-    const n = REFILL_N[0] + Math.floor(Math.random() * (REFILL_N[1] - REFILL_N[0] + 1));
+    const n = REFILL_N[0] + Math.floor(Math.random() * (REFILL_N[1] - REFILL_N[0] + 1)) + (this.refillPlus || 0);
     this.refills = [];
     for (let k = 0; k < 400 && this.refills.length < n; k++) {
       const p = { x: b.x + Math.random() * b.w, y: b.y + Math.random() * b.h };
@@ -404,6 +424,34 @@ export class Lab {
     }
     this.refillG = s.add.graphics().setDepth(-9.45e4);
   }
+  // Schilf am Ufer der Ententümpel (Andre, 28. Dezember 2026: sich direkt an der Uferkante verstecken): 4 Flecken, je bis zu
+  // 2 Kacheln tief, begehbar wie Gebüsch (verdeckt, raschelt); Bild: die Büschel der Karte (Wollgras, Ufergras), größer
+  addReeds() {
+    const s = this.s, d = s.ducks, N = s.N;
+    const tileXY = (x, y) => { const a = (y - 16) / 16, b = x / 32; return [Math.round((a + b) / 2), Math.round((a - b) / 2)]; };
+    const center = (tx, ty) => ({ x: (tx - ty) * 32, y: (tx + ty) * 16 + 16 });
+    const water = d.tiles;
+    const nearWater = (tx, ty, r) => water.some(([a, b]) => Math.abs(a - tx) <= r && Math.abs(b - ty) <= r);
+    const tuft = s.isl.props.find((q) => ['cotton', 'shoregrass', 'vtuft', 'steppetuft', 'tuft'].includes(q.kind));
+    const edge = d.edgeTiles().slice().sort(() => Math.random() - 0.5), anchors = [];
+    for (const e of edge) if (anchors.every((q) => Math.hypot(q.x - e.x, (q.y - e.y) * 2) > REED_GAP)) anchors.push(e);   // rundum am Ufer (Andre: an seiner Kante war keins)
+    for (const A of anchors) {
+      const [ax, ay] = tileXY(A.x, A.y);
+      for (let tx = ax - 3; tx <= ax + 3; tx++) for (let ty = ay - 3; ty <= ay + 3; ty++) {
+        if (tx < 0 || ty < 0 || tx >= N || ty >= N || Math.hypot(tx - ax, ty - ay) > 2.2 || d.isLake(tx, ty) || !nearWater(tx, ty, 2)) continue;
+        const p = center(tx, ty), t = tx * N + ty;
+        if (!s.onLand(p.x, p.y) || !s.walkable(p.x, p.y, 12) || s.inLift(p, 1.5) || this.thicket.has(t) || this.rock.has(t)) continue;
+        const imgs = [];
+        if (tuft) for (const [dx, dy] of [[-10, -3], [9, -1], [0, 4], [-3, -7]]) {
+          const img = s.sprite(tuft.key, Math.floor(Math.random() * 3), p.x + dx + (Math.random() - 0.5) * 6, p.y + dy).setScale(((tuft.scale || 1) * 1.5) / s.RES).setDepth(p.y + dy);
+          if (Math.random() < 0.5) img.setFlipX(true);
+          img.rT = 0; img.ph = 0; img.sx0 = img.scaleX; img.sy0 = img.scaleY;
+          imgs.push(img);
+        }
+        this.thicket.add(t); this.bushAt.set(t, imgs);
+      }
+    }
+  }
   refillCheck() {
     const s = this.s, g = s.girl, G = this.refillG;
     if (!this.refills || !G) return;
@@ -411,8 +459,8 @@ export class Lab {
     const max = LAB_FOOD + this.bag, pulse = 0.5 + 0.5 * Math.sin(s.time_ * 3);
     for (const r of this.refills) {
       if (r.picking) continue;
-      G.lineStyle(2, 0xFFF7EA, 0.35 + 0.35 * pulse).strokeEllipse(r.x, r.y, 62 + 6 * pulse, 31 + 3 * pulse);   // weicher Ring: hier gibt es Futter
-      if (r.picking || dist(g, r) > REFILL_R || this.food >= max || s.seq) continue;
+      G.lineStyle(2, this.ink, (0.35 + 0.35 * pulse) * this.inkA).strokeEllipse(r.x, r.y, 62 + 6 * pulse, 31 + 3 * pulse);   // weicher Ring: hier gibt es Futter
+      if (r.picking || dist(g, r) > REFILL_R || this.food >= max || s.seq || s.robo.active) continue;   // active: auf dem Hover-Hörnchen nicht pflücken
       r.picking = true;
       s.seq = { type: 'pick', r, t: 0 };   // Pflücken (ClearingScene updateSeq): Ivy greift zu, das Futter fliegt in die Hand
     }
@@ -434,12 +482,22 @@ export class Lab {
     if (tellOnce('foodRefill')) radio(t('foodRefill'));
   }
   quarrelT() { return LAB_QUARREL / this.nerv; }
+  // Schneeboden (Gletscherrand, Steppe, oder es schneit): Kegel, Hörkreis, Wurf- und Futterstellen-Ring dunkel statt hell
+  // (Andre, 28. Dezember 2026: auf Schnee unsichtbar; nicht jede Eiszeit-Karte hat Schnee)
+  snowy() { const s = this.s; return SNOW_MAPS.has(s.mapId) || !!s.isSnow; }
+  get ink() { return this.snowy() ? 0x2C3A44 : 0xFFF7EA; }
+  get inkA() { return this.snowy() ? 0.7 : 1; }
+  get hearInk() { return this.snowy() ? [0x2A6E96, 0x2C3A44] : [0x8FC7E8, 0xDDEBF2]; }
+  // Ivy für a verdeckt: im Gebüsch oder Schilf stehend, oder ein Fels, Busch oder Baum dazwischen
+  hiddenFrom(a, R = 1e9) { const g = this.s.girl; return (this.thicket && this.thicket.has(this.tileOf(g.x, g.y))) || !this.visible(a, g, R); }
+  // Futter darf auf das Wasser eines Ententümpels (Enten füttern, Andre)
+  duckWater(p) { const d = this.s.ducks; return !!(d && d.waterAt && d.water && d.list.length && d.waterAt(p)); }
   // Einführung je Art (einmal überhaupt): sobald eins in Ivys Nähe auf dem Bild ist; höchstens eine alle 10 s
   intros(dt) {
     if ((this.introCd = (this.introCd || 0) - dt) > 0 || this.s.seq) return;
     const g = this.s.girl, v = this.s.cameras.main.worldView;
     for (const a of this.list) {
-      if (a.state !== 'wild' || a.sp === 'flyingfox' || a.sp === 'parrot' || a.sp === 'mammoth' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'teratorn' || isoD(a, g) > 280 || !v.contains(a.x, a.y)) continue;
+      if (a.state !== 'wild' || a.sp === 'flyingfox' || a.sp === 'parrot' || a.sp === 'mammoth' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'teratorn' || a.sp === 'pika' || a.sp === 'duck' || isoD(a, g) > 280 || !v.contains(a.x, a.y)) continue;
       if (toldEver(`neuIntro_${a.sp}`) || !tellOnce(`neuIntro_${a.sp}`)) continue;
       radio(t(`neuIntro_${a.sp}`)); this.introCd = 10; return;
     }
@@ -452,14 +510,15 @@ export class Lab {
     if (this.actT > 0) this.actT -= dt;
     const moving = (g.still < MOVING || this.actT > 0) && !s.inLift(g);   // Futter hinlegen oder werfen zählt als Bewegung
     const quiet = s.isQuiet();
-    const steps = g.still < MOVING && !s.inLift(g);   // hören: nur Schritte; Werfen und Hinlegen ist leise (der Plopp zählt extra)
+    const steps = g.still < MOVING && !s.inLift(g) && !s.robo.riding;   // hören: nur Schritte; Werfen und Hinlegen ist leise (der Plopp zählt extra)
     if (!this.wxDone) { this.wxDone = true; this.applyWeather(); }
     if (!this.wx().rain) this.rustleCheck(quiet); else this.puddleCheck(quiet);   // Regen: kein Rascheln, dafür Pfützen
     for (const a of this.list) {
       if (a.state !== 'wild') continue;
       if (a.agT > 0 && (a.agT -= dt) <= 0) { a.agT = 0; a.lab = a.labCalm; }   // beruhigt sich wieder
+      if (a.yawnT > 0) a.yawnT -= dt;
       const L = a.lab;
-      if (a.sp !== 'parrot' && a.sp !== 'mammoth' && a.sp !== 'deer' && a.sp !== 'smilodon' && a.sp !== 'rhino' && a.sp !== 'auk' && a.sp !== 'teratorn') a.modeT += dt;   // Papagei, Mammut: zählen updateParrot und herd.js selbst
+      if (a.sp !== 'parrot' && a.sp !== 'mammoth' && a.sp !== 'deer' && a.sp !== 'smilodon' && a.sp !== 'rhino' && a.sp !== 'auk' && a.sp !== 'teratorn' && a.sp !== 'pika' && a.sp !== 'duck') a.modeT += dt;   // Papagei, Mammut: zählen updateParrot und herd.js selbst
       if (s.seq && s.seq.a === a) { a.sus = Math.max(0, a.sus - L.drain * dt); a.moving = false; continue; }   // Aufnahme: stillhalten
       if (a.mode === 'freeze') { a.moving = false; a.seenNow = false; if (a.modeT >= a.modeFor) this.spookAct(a); continue; }   // Schreckstarre
       // Sinne
@@ -494,7 +553,7 @@ export class Lab {
         a.seenNow = seen;
       } else { a.seenNow = false; a.seesT = 0; a.heardT = 0; }
       if (a.backCd > 0) a.backCd -= dt;
-      if (a.sp === 'mammoth' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'teratorn') continue;   // Verhalten: src/herd.js, src/deer.js, src/smilodon.js
+      if (a.sp === 'mammoth' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'teratorn' || a.sp === 'pika' || a.sp === 'duck') continue;   // Verhalten: src/herd.js, src/deer.js, src/smilodon.js
       if (a.sp === 'flyingfox') { s.updateBat(a, dt); continue; }
       if (a.sp === 'parrot') {
         if (a.mode === 'screech' && a.labMove && a.modeT > 0.9) { a.labMove = false; s.parrotUp(a); continue; }   // in den Ausweichbaum
@@ -709,7 +768,9 @@ export class Lab {
   // ---------- Riesenlemur ----------
   // up (am Stamm) · down · dance (zum Platz) · busy/watch/eat (unten am Platz) · home (zurück) / flee (erschreckt) · climb
   lemurDown(a, from) {
-    const seats = a.seats && a.seats.length ? a.seats : [{ x: a.trunk.x + 40, y: a.trunk.y + 20, h: 0 }];
+    const all = a.seats && a.seats.length ? a.seats : [{ x: a.trunk.x + 40, y: a.trunk.y + 20, h: 0 }];
+    const seats = all.filter((q) => !(this.s.lemurBlocked && this.s.lemurBlocked(a, q)));   // ein Platz-Makak sitzt dort
+    if (!seats.length) { a.alertT = 1.6; if (this.s.lemurRefused) this.s.lemurRefused(a); return; }   // alle besetzt: bleibt oben und schimpft
     const fr = LEM_FRUIT * this.smellK * (this.wx().rain ? W_RAIN_SMELL : 1);
     const fruitAt = (q) => this.s.fruits.some((f) => !f.fish && !f.eater && isoD(f, q) < fr);
     const withFruit = seats.filter(fruitAt);   // Platz mit Frucht zuerst (Andre: reagierte nicht aufs Futter), sonst weg vom Krach
@@ -836,7 +897,9 @@ export class Lab {
       o.sus = Math.max(o.sus, SPREAD_SUS); this.lookUp(o); o.spreadT = 1.2;
     }
     if (a.sp === 'auk') { s.auks.flee(a, true); return; }
-    if (a.sp === 'teratorn') { s.teratorns.takeoff(a, true); return; }   // nach dem Startlauf: hebt ab   // watschelt zum Wasser (Weg abschneiden: src/auk.js)
+    if (a.sp === 'teratorn') { s.teratorns.takeoff(a, true); return; }
+    if (a.sp === 'pika') { s.pikas.whistleNeu(a); return; }
+    if (a.sp === 'duck') { s.ducks.takeoff(a); return; }   // fliegt laut auf   // pfeift, flitzt zum Bau (Bau versperren: src/pika.js)   // nach dem Startlauf: hebt ab   // watschelt zum Wasser (Weg abschneiden: src/auk.js)
     if (a.sp === 'tortoise') { a.shellT = SHELL_T; this.setMode(a, 'shell'); return; }
     if (a.sp === 'parrot') { this.parrotAlarm(a.flock); return; }
     if (a.sp === 'flyingfox') { a.sus = AFTER_SUS; if (a.mode === 'eat') { s.batRelease(a); a.scaredT = 12; s.batHome(a); } else if (!s.batMove(a)) a.scaredT = 12; return; }
@@ -934,7 +997,7 @@ export class Lab {
   }
   throwFood(to) {
     const s = this.s, g = s.girl;
-    if (this.food <= 0 || !s.onLand(to.x, to.y)) { s.skills.nope('food'); return; }
+    if (this.food <= 0 || !(s.onLand(to.x, to.y) || this.duckWater(to))) { s.skills.nope('food'); return; }
     this.food--; this.actT = 0.6;
     const img = s.sprite(s.cfg.food === 'grass' ? 'fx-grassFood' : 'fx-fruit', 0, g.x, g.y - 30).setScale(this.k.CS / s.RES).setDepth(9e4);
     this.flying.push({ from: { x: g.x, y: g.y - 30 }, to: { x: to.x, y: to.y }, t: 0, img });
@@ -952,7 +1015,7 @@ export class Lab {
     }
     this.flying = this.flying.filter((f) => f.t < 1);
     if (this.aim) {
-      const a = this.aim, g = s.girl, ok = s.onLand(a.x, a.y), col = ok ? 0xFFF7EA : 0xC0504D;
+      const a = this.aim, g = s.girl, ok = s.onLand(a.x, a.y) || this.duckWater(a), col = ok ? this.ink : 0xC0504D;
       // gestrichelter Bogen von Ivy zum Ziel, Kreis am Boden
       for (let i = 1; i < 12; i++) {
         const k = i / 12, x = g.x + (a.x - g.x) * k, y = g.y - 30 * (1 - k) + (a.y - g.y) * k - Math.sin(k * Math.PI) * 50;
@@ -962,10 +1025,15 @@ export class Lab {
       G.lineStyle(1, col, 0.35).strokeEllipse(a.x, a.y, PLOP_SCARE * 2, PLOP_SCARE);   // so nah erschrickt ein Tier beim Plopp
     }
   }
+  // von der Robo-Elster abgeworfen (src/robomagpie.js): kein Plopp; Gras neben dem Nashorn ärgert es trotzdem
+  landQuiet(f) {
+    this.onSeat(f);
+    for (const a of this.list) if (a.sp === 'rhino' && a.state === 'wild' && this.calm(a) && isoD(a, f) < RHINO_PLOP) this.agitate(a, RHINO_AG);
+  }
   land(f) {
     const s = this.s, p = f.to;
     f.img.setAngle(0).setPosition(p.x, p.y).setDepth(p.y);
-    if (s.fruits.filter((q) => !q.fish).length >= 3) { const old = s.fruits.find((q) => !q.fish && !q.eater && !q.labBy); if (old) s.removeFruit(old); }
+    if (s.fruits.filter((q) => !q.fish && !q.mag).length >= 3) { const old = s.fruits.find((q) => !q.fish && !q.mag && !q.eater && !q.labBy); if (old) s.removeFruit(old); }
     s.fruits.push({ x: p.x, y: p.y, img: f.img, born: s.time_, eater: null, bites: 0 });
     this.onSeat(s.fruits[s.fruits.length - 1]);
     // Plopp: wer ihn hört, wird misstrauisch und schaut hin; zu nah erschrickt es (Ivy hat geworfen). Im Regen hört ihn keiner
@@ -1077,7 +1145,7 @@ export class Lab {
     const s = this.s, g = s.girl, last = this.lastG || { x: g.x, y: g.y };
     const step = Math.hypot(g.x - last.x, g.y - last.y);
     this.lastG = { x: g.x, y: g.y };
-    if (!this.thicket || !this.thicket.has(this.tileOf(g.x, g.y)) || s.phase !== 'play') { this.rustleAcc = 0; return; }
+    if (!this.thicket || s.robo.riding || !this.thicket.has(this.tileOf(g.x, g.y)) || s.phase !== 'play') { this.rustleAcc = 0; return; }
     if ((this.rustleAcc = (this.rustleAcc || 0) + step) < RUSTLE_STEP) return;
     this.rustleAcc = 0;
     const r = RUSTLE_R[quiet ? 0 : 1] * this.soft;
@@ -1132,7 +1200,7 @@ export class Lab {
     };
     this.groundG = s.add.graphics().setDepth(-9.6e4);   // Bodenfarbe unter neuem Gras
     // Flusspferd: Weg zur Weide frei lassen
-    for (const a of this.list.filter((o) => o.sp !== 'skink' && o.sp !== 'hippo' && o.sp !== 'mammoth' && o.sp !== 'deer' && o.sp !== 'smilodon' && o.sp !== 'rhino' && o.sp !== 'auk' && o.sp !== 'teratorn')) { place(a, 'rock', 2, 4); place(a, 'thicket', 2, 4); place(a, 'grass', 2.5, 5); }
+    for (const a of this.list.filter((o) => o.sp !== 'skink' && o.sp !== 'hippo' && o.sp !== 'mammoth' && o.sp !== 'deer' && o.sp !== 'smilodon' && o.sp !== 'rhino' && o.sp !== 'auk' && o.sp !== 'teratorn' && o.sp !== 'pika' && o.sp !== 'duck')) { place(a, 'rock', 2, 4); place(a, 'thicket', 2, 4); place(a, 'grass', 2.5, 5); }
   }
   addTile(kind, tx, ty, p) {
     const s = this.s, N = s.N, t = tx * N + ty;
@@ -1222,7 +1290,7 @@ export class Lab {
         const hr0 = hearOf(a);
         const hr = hr0, cy0 = a.y - s.elev(a.x, a.y), on = (a.heardT || 0) > 0, n = 40;
         if (hr > 1) {
-        G.lineStyle(on ? 2 : 1.2, on ? 0x8FC7E8 : 0xDDEBF2, on ? 0.75 : 0.4);
+        G.lineStyle(on ? 2 : 1.2, on ? this.hearInk[0] : this.hearInk[1], (on ? 0.75 : 0.4) * this.inkA);
         for (let i = 0; i < n; i += 2) {
           const t0 = i / n * Math.PI * 2, t1 = (i + 1) / n * Math.PI * 2;
           G.lineBetween(a.x + Math.cos(t0) * hr, cy0 + Math.sin(t0) * hr / 2, a.x + Math.cos(t1) * hr, cy0 + Math.sin(t1) * hr / 2);
@@ -1232,7 +1300,7 @@ export class Lab {
       if (!this.watching(a) || !a.seeR) continue;
       const f = this.facing(a), th = Math.atan2(f.y, f.x), half = this.coneOf(a), R = a.seeR;
       const cx = a.x, cy = a.y - s.elev(a.x, a.y), hot = (a.seesT || 0) > 0, own = this.tileOf(a.x, a.y);
-      G.fillStyle(hot ? 0xE0902E : 0xFFF7EA, hot ? 0.24 : 0.16);
+      G.fillStyle(hot ? 0xE0902E : this.ink, hot ? 0.24 : 0.16 * (this.ink === 0xFFF7EA ? 1 : 0.75));
       const P = (t, r) => ({ x: cx + Math.cos(t) * r, y: cy + Math.sin(t) * r / 2 });
       // Strahlen auf einem festen Winkelraster (Andre: schwenkende Kegel flackerten), nur die Ränder werden angeschnitten
       const stepA = 2 * Math.PI / 96, i0 = Math.floor((th - half) / stepA), i1 = Math.ceil((th + half) / stepA);
@@ -1254,7 +1322,7 @@ export class Lab {
         close(Math.min(R, end));
       }
       // dahinter: kleiner Kreis, so weit sieht es nach hinten
-      if (a.lab.behind > 0.05) G.lineStyle(1, 0xFFF7EA, 0.18).strokeEllipse(cx, cy, R * a.lab.behind * 2, R * a.lab.behind);
+      if (a.lab.behind > 0.05) G.lineStyle(1, this.ink, 0.18).strokeEllipse(cx, cy, R * a.lab.behind * 2, R * a.lab.behind);
     }
   }
 
@@ -1327,7 +1395,7 @@ export class Lab {
 
   // ---------- Bild ----------
   frame(a) {
-    if (a.sp === 'flyingfox' || a.sp === 'parrot' || a.sp === 'mammoth' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'teratorn') return null;   // Bilder wie im Spiel
+    if (a.sp === 'flyingfox' || a.sp === 'parrot' || a.sp === 'mammoth' || a.sp === 'deer' || a.sp === 'smilodon' || a.sp === 'rhino' || a.sp === 'auk' || a.sp === 'teratorn' || a.sp === 'pika' || a.sp === 'duck') return null;   // Bilder wie im Spiel
     if (this.asleep(a) && a.sp !== 'rail' && a.sp !== 'skink') return a.sp === 'tortoise' ? ['tortoise-hide', 11] : [`${a.sp}-idle`, 0];   // Nacht: schläft (Ralle geduckt, Skink döst)
     const s = this.s, FPS = this.k.FPS, fr = s.time_ * FPS + 17 * a.i, sp = a.sp;
     const idle = [`${sp}-${a.back ? 'idleBack' : 'idle'}`, fr];
@@ -1392,6 +1460,20 @@ export class Lab {
     }
     if (this.s.seq && this.s.seq.a === a) return;
     if (this.wx().fog && isoD(a, this.s.girl) > W_FOG_SHOW) return;
+    if (a.sp === 'duck') {   // Ente: wie lange sie noch gründelt bzw. frisst
+      if (a.mode !== 'dabble' && a.mode !== 'eat' && a.mode !== 'pause') return;
+      const left = Math.max(0, 1 - a.modeT / (a.modeFor || 1)), CS = this.k.CS, w = 26 * CS, h = 4 * CS, bx = x - w / 2, by = y + 12 * CS;
+      G.fillStyle(0x2C3A44, 0.55).fillRoundedRect(bx - CS, by - CS, w + 2 * CS, h + 2 * CS, 2.5 * CS);
+      G.fillStyle(left < 0.25 ? 0xE0902E : 0x4FAE5E, 0.95).fillRoundedRect(bx, by, Math.max(h, w * left), h, 2 * CS);
+      return;
+    }
+    if (a.sp === 'pika') {   // Pfeifhase: Knabbern, Heuhaufen, versperrter Bau
+      if (a.mode !== 'eat' && a.mode !== 'ready' && a.mode !== 'cornered') return;
+      const left = Math.max(0, 1 - a.modeT / (a.modeFor || 1)), CS = this.k.CS, w = 26 * CS, h = 4 * CS, bx = x - w / 2, by = y + 12 * CS;
+      G.fillStyle(0x2C3A44, 0.55).fillRoundedRect(bx - CS, by - CS, w + 2 * CS, h + 2 * CS, 2.5 * CS);
+      G.fillStyle(left < 0.25 ? 0xE0902E : 0x4FAE5E, 0.95).fillRoundedRect(bx, by, Math.max(h, w * left), h, 2 * CS);
+      return;
+    }
     if (a.sp === 'teratorn') {   // Teratorn: Fressschub bzw. Sonnenbad
       if (a.mode !== 'eat' && a.mode !== 'sun') return;
       const left = Math.max(0, 1 - a.modeT / (a.modeFor || 1)), CS = this.k.CS, w = 26 * CS, h = 4 * CS, bx = x - w / 2, by = y + 12 * CS;

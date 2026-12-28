@@ -62,7 +62,11 @@ const SPOOK_V = 170;                 // so schnell rennt das erschrockene Junge 
 const CALM_T = 3;                    // nach dem Abholen so lange keine Angst vor Fledermäusen
 const FETCH_R = 80;                  // so nah muss Ivy wieder heran, dann kommt es mit
 const BATS_SEE = 300;                // so nah an einer hängenden Gruppe (mit dem Jungen): Ivy sieht sie (Funk, einmal)   // das gerettete Junge folgt Ivy so weit hinter ihr, so schnell
-const PAW_WHITE = 300;               // so weit hinter dem Höhlenmund ist der Schnee von den Tatzen ganz abgetreten
+const PAW_WHITE = 300;
+// neues Fangsystem (Andre, 28. Dezember 2026): 3 Pfoten Vertrauen; Junges nach einem Schreck geduckt (COWER_T) oder mit Futter
+// schneller (frisst, danach länger ruhig); die Katze pirscht dem Jungen nach und springt, wenn Ivy mit der Fackel nicht nah ist
+const PAWS = 3, COWER_T = 6, FOOD_R = 80, CUB_EAT = 1.5;
+const CAT_BACK = [22, 34], CAT_P2_V = 46, POUNCE_R = 95, POUNCE_T = 1.2;               // so weit hinter dem Höhlenmund ist der Schnee von den Tatzen ganz abgetreten
 // ruhend bis Schritt E (alte Phase 3)
 const OFFER_R = 190, OFFER_T = 2.2, HEAR_R = 330, STIR_T = 1.4, ALERT_T = 5, SLEEP_CALL = 2.0;
 const SLEEP_SEE = 430;                // so nah an der Mulde (mit dem folgenden Jungen): es sieht seine Mutter und rennt zu ihr
@@ -117,6 +121,8 @@ export class CaveBear {
     this.hearth = { x: H.x, y: H.y, img: sc('prop-hearth') };
     this.torch = false; this.torchK = 0; this.torchImg = sc('prop-torch').setVisible(false);
     this.bats = new CaveBats(scene, CS, FPS, spots);
+    this.paws = PAWS; this.catBackIn = rnd(...CAT_BACK);
+    this.pawHud();
     if (BEAR_TEST === 'find' || BEAR_TEST === 'echo' || BEAR_TEST === 'trap' || BEAR_TEST === 'saved' || BEAR_TEST === 'mom') {
       // ohne Ankunft: das Junge sitzt schon in der Kammer; trap: Teil 1 ist aufgenommen, die Katze lauert vor der Kammer
       this.startFind(true);
@@ -208,6 +214,7 @@ export class CaveBear {
     if (this.mode !== 'arrive') this.updateFind(dt);
     this.updateCub(dt);
     this.updateCat(dt);
+    if (this.phase === 'find' && this.mode === 'saved' && !this.failed) this.catHunt(dt);
     if (this.phase === 'find' && this.cub.mode === 'follow' && gdist(this.cub, this.spots.den) < SLEEP_SEE * 2) this.startP3();
     if (this.phase === 'sleep') this.updateP3(dt);
     this.updateMom(dt);
@@ -392,7 +399,7 @@ export class CaveBear {
     if (c.mode === 'relief') {
       // richtet sich auf, freut sich kurz, dann folgt es Ivy
       c.anim = 'cubJoy'; c.frame = c.taskT * F; c.mirror = g.x > c.x; c.back = false;
-      if (c.taskT > 1.6) { c.mode = 'follow'; c.taskT = 0; c.calmT = CALM_T; }
+      if (c.taskT > 1.6) { c.mode = 'follow'; c.taskT = 0; c.calmT = CALM_T * (c.fed ? 2 * (s.lab ? s.lab.eatK : 1) : 1); c.fed = false; }   // gefüttert: länger ruhig (Vielfraß)
       return;
     }
     if (c.mode === 'follow') { c.calmT = Math.max(0, (c.calmT || 0) - dt); this.cubFollow(dt); return; }
@@ -411,8 +418,18 @@ export class CaveBear {
     }
     if (c.mode === 'hide') {
       if ((c.whimperIn -= dt) <= 0) { c.whimperIn = rnd(...WHIMPER_EVERY); this.cubWhimper(Math.max(0, 1 - dist(g, c) / WHIMPER_HEAR)); }
+      // Futter in der Nähe: frisst es und traut sich danach gleich (neues System)
+      const f = !c.fed && s.fruits.find((q) => !q.fish && !q.eater && gdist(q, c) < FOOD_R * 2);
+      if (f) { f.eater = c; c.food = f; c.mode = 'eatHide'; c.taskT = 0; return; }
       c.anim = 'cubCower'; c.frame = s.time_ * F; c.back = false; if (Math.abs(g.x - c.x) > 25) c.mirror = g.x > c.x;
-      if (gdist(g, c) < FETCH_R * 2 && c.taskT > 1.2) { c.mode = 'relief'; c.taskT = 0.8; sfx('pika', { vol: 0.5, detune: -150 }); }
+      c.cowerLeft = c.fed ? 0 : Math.max(0, COWER_T - c.taskT);   // Balken (drawFx)
+      if (gdist(g, c) < FETCH_R * 2 && c.taskT > 1.2 && c.cowerLeft <= 0) { c.mode = 'relief'; c.taskT = 0.8; sfx('pika', { vol: 0.5, detune: -150 }); }
+      if (!this.told.cubCower && c.taskT > 1.5) { this.told.cubCower = true; radio(t('caveCubCower')); }
+      return;
+    }
+    if (c.mode === 'eatHide') {
+      c.anim = 'cubJoy'; c.frame = c.taskT * F; c.mirror = c.food ? c.food.x > c.x : c.mirror;
+      if (c.taskT > CUB_EAT * (s.lab ? s.lab.eatK : 1)) { if (c.food && s.fruits.includes(c.food)) s.removeFruit(c.food); c.food = null; c.fed = true; c.mode = 'hide'; c.taskT = 1.3; }
       return;
     }
     if (c.mode === 'cower') {
@@ -599,10 +616,66 @@ export class CaveBear {
     c.mode = 'scared'; c.taskT = 0;   // zittert noch in der Kammer, bis Ivy zu ihm hineingeht (Andre)
   }
 
+  // ---------- Katze in Phase 2 (neues System) ----------
+  // Sie kommt von hinten aus den Gängen und pirscht dem folgenden Jungen nach. Ist Ivy mit der Fackel nah, flieht sie wieder;
+  // erreicht sie das Junge, setzt sie zum Sprung an (POUNCE_T): eine Pfote weg, das Junge rennt zurück.
+  catHunt(dt) {
+    const s = this.s, g = s.girl, k = this.cat, c = this.cub, nerv = s.lab ? s.lab.nerv : 1;
+    if (k.mode === 'away' && c.mode === 'follow' && (this.catBackIn -= dt * nerv) <= 0) {
+      const gs = this.spots.gangs;
+      let i = 0, b = 1e9; gs.forEach((p, j) => { const d = dist(p, c); if (d < b) { b = d; i = j; } });
+      const from = gs[Math.max(0, i - 3)];
+      k.x = from.x; k.y = from.y; k.mode = 'hunt'; k.t = 0; k.img.setVisible(true);
+      if (!this.told.catHunt) { this.told.catHunt = true; radio(t('caveCatHunt')); }
+    }
+    if (k.mode === 'hunt') {
+      if (this.torch && gdist(g, k) < SCARE_R) { this.catAway(); return; }
+      if (gdist(k, c) < POUNCE_R * 2) { k.mode = 'pounceP2'; k.t = 0; sfx('rhino', { vol: 0.7, detune: 700 }); return; }
+      const dx = c.x - k.x, dy = c.y - k.y, l = Math.hypot(dx, dy) || 1, v = CAT_P2_V * nerv * dt;
+      k.x += dx / l * v; k.y += dy / l * v; k.mirror = dx > 0; k.back = false; k.anim = 'stalk';
+      k.frame += v / ((s.art.figs.smilodon.TRAVEL || 40) * this.CS / 12) * 1.25;
+    } else if (k.mode === 'pounceP2') {
+      k.anim = 'lurk'; k.frame = s.time_ * this.FPS; k.mirror = c.x > k.x;
+      if (this.torch && gdist(g, k) < SCARE_R) { this.catAway(); return; }   // gerade noch rechtzeitig dazwischen
+      if (k.t > POUNCE_T) {
+        sfx('rhino', { vol: 0.9, detune: 600 });
+        if (c.mode === 'follow') { const G = this.bats.groups[0]; c.mode = 'spooked'; c.path = this.fleeBack(G); c.walking = false; c.taskT = 0; c.spookBest = 1e9; c.spookT = 0; c.route = null; c.fed = false; }
+        this.losePaw();
+        this.catAway();
+      }
+    }
+  }
+  catAway() {
+    const k = this.cat, gs = this.spots.gangs;
+    k.mode = 'flee'; k.t = 0; k.path = [gs[2], gs[1], gs[0]].map((p) => ({ x: p.x, y: p.y }));
+    this.catBackIn = rnd(...CAT_BACK);
+  }
+  // Pfoten Vertrauen (wie die Federn beim Elefantenvogel)
+  losePaw() {
+    if (this.paws <= 0 || this.phase !== 'find') return;
+    this.paws--; this.pawHud();
+    if (this.paws <= 0) {
+      // das Junge flieht tief in die Höhle zur Mutter: diesmal kein Junges
+      this.failed = true;
+      radio(t('caveCubGone'), () => this.s.endlingFail());
+    } else radio(t(this.paws === PAWS - 1 ? 'cavePaw1' : 'cavePaw2'));
+  }
+  pawHud() {
+    const ui = document.getElementById('ui');
+    if (!ui) return;
+    if (!this.hud) {
+      this.hud = document.createElement('div');
+      this.hud.style.cssText = 'position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:5px 10px;background:rgba(251,243,228,.92);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;z-index:5';
+      ui.append(this.hud);
+      this.s.events.once('shutdown', () => { this.hud.remove(); });
+    }
+    this.hud.innerHTML = Array.from({ length: PAWS }, (_, i) => `<img src="art/icon-clue-footprint.svg" alt="" style="width:28px;height:28px;${i < this.paws ? '' : 'opacity:.22;filter:grayscale(1)'}">`).join('');
+  }
+
   // ---------- Fledermäuse (Phase 2) ----------
   updateBats(dt) {
     const g = this.s.girl, c = this.cub;
-    this.bats.update(dt, (G) => this.batScare(G));
+    this.bats.update(dt, (G) => this.batScare(G), this.cub, this.s.lab ? this.s.lab.nerv : 1);
     // fliegen sie noch (oder kommen gerade zurück), traut sich das Junge nicht darunter durch (Andre: wer es abholte und gleich
     // weiterlief, kam sonst einfach durch); erst wenn sie wieder hängen, mit Leise-Sohlen
     if (c.mode === 'follow' && c.calmT <= 0) {
@@ -618,8 +691,9 @@ export class CaveBear {
     const s = this.s, g = s.girl, c = this.cub;
     if (c.mode !== 'follow' || c.calmT > 0) return;   // gerade erst wieder abgeholt: kurz unempfindlich (sonst Dauerschreck)
     if (gdist(c, G) > BAT_SCARE_R * 2) return;
-    c.mode = 'spooked'; c.path = this.fleeBack(G); c.walking = false; c.taskT = 0; c.spookBest = 1e9; c.spookT = 0; c.route = null;
+    c.mode = 'spooked'; c.path = this.fleeBack(G); c.walking = false; c.taskT = 0; c.spookBest = 1e9; c.spookT = 0; c.route = null; c.fed = false;
     s.time.delayedCall(150, () => sfx('pika', { vol: 0.7, detune: -100 }));
+    this.losePaw();
     if (!this.told.batsCub) { this.told.batsCub = true; radio(t('caveBatsCub')); }
   }
 
@@ -647,6 +721,7 @@ export class CaveBear {
     const c = this.cub;
     this.phase = 'sleep'; this.p3 = 'reunite'; this.p3T = 0;
     c.mode = 'p3'; c.route = null; c.walking = false; c.taskT = 0;
+    const k = this.cat; if (k.mode === 'hunt' || k.mode === 'pounceP2') { k.mode = 'away'; k.path = null; k.img.setVisible(false); }   // Jagd aus Teil 2 endet hier
     sfx('pika', { vol: 0.6, detune: -150 });
   }
   snug() { const d = this.spots.den; return { x: d.x + SNUG[0], y: d.y + SNUG[1] }; }
@@ -803,6 +878,12 @@ export class CaveBear {
   drawFx() {
     const s = this.s, G = this.fxG, CS = this.CS;
     G.clear();
+    const cb = this.cub;
+    if (cb.mode === 'hide' && cb.cowerLeft > 0) {   // geduckt: grüner Balken, wie lange noch (mit Futter sofort vorbei)
+      const w = 26 * CS, h = 4 * CS, bx = cb.x - w / 2, by = cb.y - s.elev(cb.x, cb.y) - 52 * CS, left = cb.cowerLeft / COWER_T;
+      G.fillStyle(0x2C3A44, 0.6).fillRoundedRect(bx - CS, by - CS, w + 2 * CS, h + 2 * CS, 2.5 * CS);
+      G.fillStyle(left < 0.25 ? 0xE0902E : 0x4FAE5E, 0.95).fillRoundedRect(bx, by, Math.max(h, w * left), h, 2 * CS);
+    }
     const H = this.hearth, hy = H.y - s.elev(H.x, H.y);
     if (!this.torch) {   // letzte Glut: ein schwaches Glimmen, das man im Dunkeln von weitem sieht
       const a = 0.22 + 0.1 * Math.sin(s.time_ * 2.3) + 0.05 * Math.sin(s.time_ * 7.1);

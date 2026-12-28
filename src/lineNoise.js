@@ -41,7 +41,7 @@ export class LineNoise {
     const s = this.s;
     this.t += dt;
     const ride = s.hornRide ?? 1;
-    this.loud = s.followers.filter((a) => LOUD.has(a.sp) && !(a.riding && ride === 0));
+    this.loud = s.followers.filter((a) => LOUD.has(a.sp) && !(a.riding && ride === 0) && !(s.robo.carries && s.robo.carries(a)));   // auf dem Hover-Hörnchen still
     let r = lineRange(this.depth(), this.loud.length);
     if (s.weather && s.weather.rain) r *= this.k.RAIN_NOISE;   // Regen übertönt auch die Schlange
     this.r = r; this.warn = false;
@@ -71,7 +71,7 @@ export class LineNoise {
       if (f.lineFlash > 0) f.lineFlash -= dt;
       const g = f.lineG;
       if (g) g.clear();
-      if (!n || !LOUD.has(f.sp) || s.phase !== 'play') continue;
+      if (!n || !LOUD.has(f.sp) || s.phase !== 'play' || (s.robo.carries && s.robo.carries(f))) continue;
       if (!g) f.lineG = s.add.graphics();
       const G = f.lineG.setDepth(s.depthOf(f) + 0.03);
       // Takt: beim Laufen mit den Schritten, im Stehen langsamer (laut bleibt sie trotzdem)

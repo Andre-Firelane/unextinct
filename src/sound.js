@@ -250,6 +250,35 @@ function curve(kind, n) {
   }
   return (curves[id] = c);
 }
+// Gähnen des Robo-Faultiers (Siesta): weicher Ton, der erst etwas steigt und dann lang abfällt (ohne eigene Datei)
+export function yawnFx() {
+  const g = game(), ctx = g?.sound?.context;
+  if (!ctx || !g.sound.destination) return;
+  const t0 = ctx.currentTime, o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), v = ctx.createGain();
+  o.type = 'triangle'; lp.type = 'lowpass'; lp.frequency.value = 1100;
+  o.frequency.setValueAtTime(300, t0); o.frequency.linearRampToValueAtTime(430, t0 + 0.3); o.frequency.exponentialRampToValueAtTime(140, t0 + 1.35);
+  v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(0.22, t0 + 0.2); v.gain.linearRampToValueAtTime(0, t0 + 1.4);
+  o.connect(lp); lp.connect(v); v.connect(g.sound.destination);
+  o.start(t0); o.stop(t0 + 1.45);
+}
+// Hover-Hörnchen: Zischen beim Verwandeln (up) und beim Absteigen, ohne eigene Dateien
+export function boardFx(up) {
+  const g = game(), ctx = g?.sound?.context;
+  if (!ctx || !g.sound.destination) return;
+  const t0 = ctx.currentTime, o = ctx.createOscillator(), v = ctx.createGain(), T = up ? 0.95 : 0.5;
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(up ? 170 : 520, t0); o.frequency.exponentialRampToValueAtTime(up ? 640 : 170, t0 + T);
+  v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(0.12, t0 + T * 0.4); v.gain.linearRampToValueAtTime(0, t0 + T);
+  o.connect(v); v.connect(g.sound.destination); o.start(t0); o.stop(t0 + T + 0.05);
+}
+// leises Summen während der Fahrt; gibt die Funktion zum Beenden zurück (spätestens nach 60 s von selbst aus)
+export function hoverHum() {
+  const g = game(), ctx = g?.sound?.context;
+  if (!ctx || !g.sound.destination) return () => {};
+  const t0 = ctx.currentTime, v = ctx.createGain(), os = [110, 166].map((hz) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = hz; o.connect(v); o.start(t0); o.stop(t0 + 60); return o; });
+  v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(0.09, t0 + 0.25); v.connect(g.sound.destination);
+  return () => { const t = ctx.currentTime; v.gain.cancelScheduledValues(t); v.gain.setValueAtTime(v.gain.value, t); v.gain.linearRampToValueAtTime(0, t + 0.25); for (const o of os) try { o.stop(t + 0.3); } catch { /* schon aus */ } };
+}
 let noise = null;
 function crackleBuf(ctx) {
   if (noise) return noise;

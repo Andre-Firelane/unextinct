@@ -8,11 +8,23 @@ export class CompanionButton {
     const el = document.createElement('div');
     el.className = 'companion';
     el.innerHTML = `<div class="shadow"></div><div class="box"></div><div class="ico">${ICONS[icon]}</div><div class="cd"></div><kbd>F</kbd>`;
-    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); onUse(); });
+    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); this.startHold(e); onUse(); });
+    // Robo-Elster: Knopf halten und ziehen zielt, loslassen wirft ab (src/robomagpie.js); wie der Futter-Knopf (src/ui/skills.js)
+    this.hold = null; this.holdLost = false;
+    const mine = (e) => this.hold && e.pointerId === this.hold.id;
+    el.addEventListener('pointermove', (e) => { if (!mine(e)) return; const h = this.hold; h.dx = e.clientX - h.x0; h.dy = e.clientY - h.y0; if (Math.hypot(h.dx, h.dy) > 14) h.dragged = true; });
+    el.addEventListener('pointerup', (e) => { if (mine(e)) this.hold = null; });
+    const lost = (e) => { if (mine(e)) { this.hold = null; this.holdLost = true; } };
+    el.addEventListener('pointercancel', lost); el.addEventListener('lostpointercapture', lost);
     document.getElementById('ui').append(el);
     this.el = el;
     this.cd = el.querySelector('.cd');
     this.last = -1;
+  }
+
+  startHold(e) {
+    this.hold = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, dragged: false }; this.holdLost = false;
+    try { this.el.setPointerCapture(e.pointerId); } catch { /* Zeiger schon weg */ }
   }
 
   // charge 0..1 (1 = bereit), busy: gerade unterwegs

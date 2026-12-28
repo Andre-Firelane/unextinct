@@ -710,10 +710,19 @@ const fishWait = (p) => fishWaitAt(false, p), fishWaitBack = (p) => fishWaitAt(t
 const fishCast = (p) => fishCastAt(false, p), fishCastBack = (p) => fishCastAt(true, p);
 const fishBite = (p) => fishBiteAt(false, p), fishBiteBack = (p) => fishBiteAt(true, p);
 const fishReel = (p) => fishReelAt(false, p), fishReelBack = (p) => fishReelAt(true, p);
+// ---- Hoverboard (Hover-Hörnchen, plan.md 4.9): breit und tief in den Knien, Arme zum Ausgleichen, Zopf weht nach hinten.
+// Schleife mit 24 Bildern; Ursprung zwischen den Füßen auf dem Brett
+const RIDE_N = { u: 9.5, lift: 0, tilt: 0 }, RIDE_F = { u: -10.5, lift: 0, tilt: 0 };
+const board = (p) => { const s = Math.sin(TAU * p), c = Math.cos(TAU * p);
+  return pose({ bob: 5 + 0.7 * s, roll: 7 + 1.2 * c, near: RIDE_N, far: RIDE_F, grip: { near: [-28, -54 + 1.8 * s], far: [28, -58 - 1.8 * c], bendN: 1, bendF: -1 }, handFree: true,
+    tail: 33 + 5 * Math.sin(TAU * p * 3), ant: -15 + 3 * Math.sin(TAU * p * 3 + 1), headRot: -5 - c, look: 0.9, blink: false, glow: 1 }); };
+const boardBack = (p) => { const s = Math.sin(TAU * p), c = Math.cos(TAU * p);
+  return poseBack({ bob: 5 + 0.7 * s, roll: -6 - 1.2 * c, near: RIDE_F, far: RIDE_N, armNear: 2.7 + 0.1 * s, armFar: -2.7 + 0.1 * c, armK: 1,
+    tail: -24 + 5 * Math.sin(TAU * p * 3), ant: 12 + 3 * Math.sin(TAU * p * 3 + 1), headRot: 3 + c, glow: 1 }); };
 const FISH_CELL = { CW: 150, CH: 150, FX: 75, FY: 135 };
 
 const WINTER_PICK = 'B2';          // gewählt (Andre, 9. Dezember 2026): Polar-Orange mit Kapuze, ohne Brille und Schal
-module.exports = { scan, SCAN, scanK, scanHand, POUCH, pouchLayer, trowel, SUMMER, SUMMER_LOOKS, SUMMER_PICK, WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, run, runBack, sneak, sneakBack, TRAVEL, RUN_TRAVEL, SNEAK_TRAVEL, DIR, DIR_B,
+module.exports = { board, boardBack, scan, SCAN, scanK, scanHand, POUCH, pouchLayer, trowel, SUMMER, SUMMER_LOOKS, SUMMER_PICK, WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, run, runBack, sneak, sneakBack, TRAVEL, RUN_TRAVEL, SNEAK_TRAVEL, DIR, DIR_B,
   fishWait, fishWaitBack, fishCast, fishCastBack, fishBite, fishBiteBack, fishReel, fishReelBack,
   CELL: { CW: 90, CH: 120, FX: 50, FY: 110 }, CELLS: { dig: { CW: 110, CH: 120, FX: 50, FY: 110 },
     fishWait: FISH_CELL, fishWaitBack: FISH_CELL, fishCast: FISH_CELL, fishCastBack: FISH_CELL, fishBite: FISH_CELL, fishBiteBack: FISH_CELL, fishReel: FISH_CELL, fishReelBack: FISH_CELL } };

@@ -146,7 +146,7 @@ export class Herds {
       const base = h.sus || 0, lead = this.leader(h);
       let gain = 0;
       for (const b of mem) gain = Math.max(gain, b.sus - base);   // so wach wie die Aufmerksamste (nicht die Summe: Krach träfe sonst alle dreifach)
-      const near = s.phase === 'play' ? mem.find((b) => b !== lead && isoD(b, g) < HERD_CLOSE * (s.isQuiet() ? 0.8 : 1) && !b.hiddenFrom) : null;
+      const near = s.phase === 'play' ? mem.find((b) => b !== lead && isoD(b, g) < HERD_CLOSE * (s.isQuiet() ? 0.8 : 1) && !b.hiddenFrom && !(b.yawnT > 0)) : null;
       if (near) { gain += near.lab.closeFill * dt; near.seesT = 0.6; L.notice(near); }
       const rec = s.seq && s.seq.a && s.seq.a.herdRef === h && !this.lone(s.seq.a) ? s.seq.a : null;   // Aufnahme mitten in der Herde: die anderen werden unruhig
       if (rec) {

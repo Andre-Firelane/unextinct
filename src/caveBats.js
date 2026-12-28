@@ -14,6 +14,10 @@ const TRIGGER_R = 62;                // so nah (Abstand am Boden) unter der Grup
 const FLY_T = 2.8, BACK_T = 4.5;     // so lange fliegen sie sichtbar, so lange bis sie wieder hängen (kurz: wer das Junge holt
                                      // und ohne Leise-Sohlen zurückkommt, scheucht sie wieder auf, Andre)
 const FADE_IN = 1.2;
+// neues Fangsystem (Andre, 28. Dezember 2026, plan.md 6d.7 Umbau): Dösen (großer Hörkreis) und fester Schlaf (kleiner) im
+// Wechsel. Ivy hören sie schleichend nie, gehend schon; das Junge tapst laut. Durch geht es nur im festen Schlaf.
+const DOZE = [3, 5], DEEP = [5, 8];   // so lange dösen sie bzw. schlafen sie fest (fester Schlaf geteilt durch die Nervosität der Lichtung)
+const HEAR_DOZE = 62, HEAR_DEEP = 18; // Hörweite (am Boden, y doppelt)
 const BAT_D = 8.4e4;                 // über allen Figuren, unter der Dunkelheit (8.5e4)
 const gdist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 2);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -41,16 +45,23 @@ export class CaveBats {
       }
     }
     this.gx = null;
+    for (const G of this.groups) { G.deep = Math.random() < 0.5; G.sleepFor = rnd(...(G.deep ? DEEP : DOZE)); G.sleepT = G.sleepFor * Math.random(); }
+    this.hudG = scene.add.graphics().setDepth(9.1e4);   // Hörkreis und Schlaf-Balken über der Dunkelheit
   }
+  hearR(G) { return G.deep ? HEAR_DEEP : HEAR_DOZE; }
 
   // Ivy darunter ohne Leise-Sohlen (und in Bewegung): die Gruppe fliegt auf
-  update(dt, onScare) {
+  // cub: das Junge (laut, wenn es läuft); nerv: Nervosität der Lichtung (fester Schlaf kürzer)
+  update(dt, onScare, cub = null, nerv = 1) {
     const s = this.s, g = s.girl;
     const moved = this.gx !== null && Math.hypot(g.x - this.gx, g.y - this.gy) > 0.3;
     this.gx = g.x; this.gy = g.y;
+    const cubLoud = cub && (cub.walking || cub.mode === 'spooked');
     for (const G of this.groups) {
       G.t += dt;
-      if (G.state === 'hang' && moved && !s.isQuiet() && gdist(g, G) < TRIGGER_R * 2) this.scare(G, onScare);
+      if (G.state === 'hang' && (G.sleepT -= dt) <= 0) { G.deep = !G.deep; G.sleepFor = rnd(...(G.deep ? DEEP : DOZE)) / (G.deep ? nerv : 1); G.sleepT = G.sleepFor; }
+      const R = this.hearR(G) * 2;
+      if (G.state === 'hang' && ((moved && !s.isQuiet() && gdist(g, G) < R) || (cubLoud && gdist(cub, G) < R))) this.scare(G, onScare);
       else if (G.state === 'fly' && G.t > BACK_T) { G.state = 'back'; G.t = 0; }
       else if (G.state === 'back' && G.t > FADE_IN) G.state = 'hang';
       if (G.state === 'fly') for (const b of G.bats) {
@@ -70,7 +81,20 @@ export class CaveBats {
   }
 
   draw() {
-    const s = this.s, N = s.nightFx, F = this.FPS;
+    const s = this.s, N = s.nightFx, F = this.FPS, H = this.hudG, g = s.girl, CS = this.CS;
+    // Hörkreis am Boden (gestrichelt) und über der Gruppe ein Balken: fester Schlaf grün (wie lange noch), dösend ein „z“-loser Ring
+    H.clear();
+    for (const G of this.groups) {
+      if (G.state !== 'hang' || gdist(g, G) > 700) continue;
+      const r = this.hearR(G), gy = G.y - s.elev(G.x, G.y), n = 32;
+      H.lineStyle(1.4, G.deep ? 0x8FC7E8 : 0xFFF7EA, G.deep ? 0.45 : 0.6);
+      for (let i = 0; i < n; i += 2) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; H.lineBetween(G.x + Math.cos(a0) * r, gy + Math.sin(a0) * r / 2, G.x + Math.cos(a1) * r, gy + Math.sin(a1) * r / 2); }
+      if (G.deep) {
+        const left = Math.max(0, G.sleepT / G.sleepFor), w = 30 * CS, h = 4.5 * CS, bx = G.x - w / 2, by = gy - 112 * CS;
+        H.fillStyle(0x2C3A44, 0.6).fillRoundedRect(bx - CS, by - CS, w + 2 * CS, h + 2 * CS, 2.5 * CS);
+        H.fillStyle(left < 0.25 ? 0xE0902E : 0x4FAE5E, 0.95).fillRoundedRect(bx, by, Math.max(h, w * left), h, 2 * CS);
+      }
+    }
     for (const G of this.groups) for (const b of G.bats) {
       const x0 = G.x + b.dx, y0 = G.y + b.dy, gy = y0 - s.elev(x0, y0) - b.h;
       let key = 'cavebat-hangIdle', fr = s.time_ * F + b.ph, x = x0, y = gy, al = 1;
