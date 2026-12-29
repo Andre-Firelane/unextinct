@@ -40,8 +40,20 @@ const idleO = (p) => ({ bob: 0.3 * Math.sin(TAU * p * 2), nod: -0.5 * bump(p, 0.
   tail: -13 * bump(p, 0.44, 0.52) - 9 * bump(p, 0.54, 0.62), fan: 2 * bump(p, 0.42, 0.64), lid: p > 0.8 && p < 0.86 ? 1 : 0 });
 const flyO = (p) => { const w = Math.cos(TAU * p); return { w: 0.2 + 0.8 * w, bob: 1.6 * Math.sin(TAU * p), tail: 3 * Math.sin(TAU * p), head: -2 * Math.sin(TAU * p) }; };
 
+// Mini-Fallschirm am Futter (Andre, 29. Dezember 2026: damit man sieht, warum es leise landet). (0,0) = Fußpunkt der Frucht,
+// die Leinen treffen sich über ihr. w = halbe Breite, h = Wölbung, y = Höhe des Rands
+const dome = (w, h, y, c) => `<path d="M${f(-w)} ${f(y)} C${f(-w)} ${f(y - h * 1.35)} ${f(w)} ${f(y - h * 1.35)} ${f(w)} ${f(y)} Q0 ${f(y + 2.4)} ${f(-w)} ${f(y)} Z" fill="${c}"/>`;
+const canopy = (w, h, y) => dome(w, h, y, K.coral) + dome(w * 0.62, h, y + 0.6, K.cream) + dome(w * 0.22, h, y + 0.9, K.coral) + line(`M${f(-w * 0.78)} ${f(y - h * 0.5)} Q${f(-w * 0.55)} ${f(y - h * 0.86)} ${f(-w * 0.2)} ${f(y - h * 0.95)}`, '#fff', 0.9);
+const cords = (w, y) => [-1, -0.45, 0.45, 1].map((k) => line(`M0 -11 L${f(w * k)} ${f(y + (Math.abs(k) < 1 ? 1.4 : 0))}`, K.ink, 0.6)).join('');
+const chuteAt = (w, h, y) => cords(w, y) + canopy(w, h, y);
+// geht auf: schmales Bündel schießt hoch, bläht sich zu weit auf und federt zurück
+const chuteOpen = (p) => { const o = 1 - (1 - p) ** 3 * Math.cos(p * 5); return chuteAt(2.5 + 13.5 * o, 9 + 4 * o + 4 * bump(p, 0, 0.7), -15 - 12 * Math.min(1, p * 2.2)); };
+const chuteAir = (p) => { const b = Math.sin(TAU * p); return chuteAt(16 + 0.7 * b, 13 - 0.6 * b, -27); };
+// sinkt hinter der Frucht zusammen
+const chuteDrop = (p) => { const e = p * p * (3 - 2 * p), y = -27 + 26 * e, w = 16 + 3 * bump(p, 0.3, 1); return `<g transform="translate(${f(11 * e)} 0)">${p < 0.5 ? cords(w, y) : ''}<g transform="rotate(${f(14 * bump(p, 0, 0.9))} 0 ${f(y)})">${canopy(w, 13 - 9.5 * e, y)}</g></g>`; };
+
 module.exports = {
-  idle: (p) => sit(idleO(p)), idleBack: (p) => sitBack(idleO(p)), fly: (p) => fly(flyO(p)), flyBack: (p) => flyB(flyO(p)),
-  ANIMS: { idle: 48, idleBack: 48, fly: 12, flyBack: 12 },
+  idle: (p) => sit(idleO(p)), idleBack: (p) => sitBack(idleO(p)), fly: (p) => fly(flyO(p)), flyBack: (p) => flyB(flyO(p)), chuteOpen, chuteAir, chuteDrop,
+  ANIMS: { idle: 48, idleBack: 48, fly: 12, flyBack: 12, chuteOpen: 12, chuteAir: 24, chuteDrop: 16 },
   CELL: { CW: 80, CH: 84, FX: 32, FY: 50 },
 };

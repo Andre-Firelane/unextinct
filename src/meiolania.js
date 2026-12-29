@@ -11,6 +11,20 @@
 //   starrt es mit den Hörnern an, sie dreht sich nicht mehr um; Futter am Ende ihres Wegs frisst sie mit dem Rücken zu Ivy.
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
+import { tellOnce } from './told.js';
+
+// Neues Fangsystem (Andre, 29. Dezember 2026; Sinne aus src/lab.js P.meiolania): sie pendelt weiter und flieht nie.
+// - Bereit nur mit gesenktem Kopf: trinkt oder frisst an jedem Ende (HEAD_T), dann dreht sie um und schaut den Weg zurück.
+// - Futter (hinlegen oder werfen) bestimmt, wo sie steht und wohin sie schaut: 2 × BITE_T, dazwischen schaut sie sich um (LOOK_T).
+// - Raubtier in der Nähe: starrt es an, höchstens STARE_T bereit, dann STARE_CD Pause.
+// - Ring voll: holt mit der Keule aus (Schreckstarre, src/lab.js FREEZE), schlägt zu, passt GUARD_T auf Ivy auf.
+// - Aufnehmen dauert doppelt so lang: solange läuft ihr Fenster nur mit SLOW_K weiter (früh angefangen reicht es genau). Sieht
+//   sie Ivy dabei (nach dem Umdrehen oder Umschauen, ohne Deckung), bricht es ab; der Fortschritt läuft langsam zurück. Ist der Ruf aufgenommen, hält sie beim Fangen still.
+const HEAD_T = 4, BITE_T = 3.5, LOOK_T = 1.2, STARE_T = 6, STARE_CD = 12, GUARD_T = 6, SLOW_K = 0.35, DECAY_NEU = 1 / 40;
+// Blick schwenkt um die Körperrichtung (Andre: von unten lief man einfach hin): so weit zu jeder Seite, Kopf unten etwas weniger;
+// der Kegel reicht noch 54° weiter, sicher ist nur hinter ihr
+const SWAY = 1.92, SWAY_DOWN = 1.35, SWAY_V = 0.95;
+const DOWN = new Set(['graze', 'drink', 'eat']);   // Kopf unten
 
 const PATH = 130;              // Länge des Pendelwegs (Weltpixel, waagerecht)
 const WALK = 22;               // Laufen
@@ -25,7 +39,6 @@ const SLAM_R = 260;            // Krach des Keulenschlags
 const SLAM_HIT = 14 / 24;      // bei diesem Bild trifft die Keule den Boden
 const STARE_R = 240;           // so nah muss ein Raubtier kommen, dann starrt sie es an
 const STARE_END = 1.5;         // so lange nach dem Raubtier starrt sie noch
-const FOOD_R = 200;            // so weit riecht sie Futter (von ihrem Weg aus)
 const FOOD_T = 25;             // so lange frisst sie Futter
 const HEAD = 58;               // Abstand Fuß–Maul beim Fressen
 const DECAY = 1 / 14;          // Aufnahme-Fortschritt läuft so schnell zurück (je Sekunde, voller Ring = 1)
@@ -149,26 +162,125 @@ export class Hornturtles {
   }
   // Futter in Riechweite ihres Wegs (kein Fisch, nicht schon von einem anderen Tier gefressen)
   food(a) {
-    const s = this.s, CS = this.k.CS;
+    const s = this.s, CS = this.k.CS, FOOD_R = 200 * (a.lab ? s.lab.smellK || 1 : 1);   // Lockente: weiter
     return (s.fruits || []).filter((f) => !f.fish && !f.dingo && !f.eater && (iso(f, a.W) < FOOD_R * CS / 0.8 || iso(f, a.B) < FOOD_R * CS / 0.8 || iso(f, a) < FOOD_R * CS / 0.8))
       .sort((p, q) => iso(p, a) - iso(q, a))[0] || null;
+  }
+
+  // ---------- neues Fangsystem ----------
+  // misstrauisch: bleibt stehen, Hörnchen zu Ivy, scharrt, bis sich der Ring gelegt hat
+  suspect(a) {
+    if (a.mode === 'look' || !['walk', 'graze', 'drink', 'turn', 'toFood', 'eat', 'peek', 'stare'].includes(a.mode)) return;
+    a.lookFrom = a.mode; a.lookT = a.modeT; this.set(a, 'look'); a.moving = false; this.s.faceTo(a, this.s.girl, true); a.back = false;
+  }
+  // nach dem Ausholen (src/lab.js spookAct): schlägt zu, Krach; flieht nicht
+  slamNeu(a) {
+    const s = this.s;
+    this.drop(a); this.set(a, 'slam'); a.moving = false; a.sus = 0.4;
+    s.makeNoise(a.x, a.y, 'meiolania', SLAM_R * this.k.CS / 0.8);
+    if (s.cameras && s.cameras.main) s.cameras.main.shake(180, 0.004);
+    if (tellOnce('hornSlamNeu')) radio(t('hornSlamNeu'));
+  }
+  drop(a) { if (a.fruit && a.fruit.eater === a) a.fruit.eater = null; a.fruit = null; }
+  gaze(a, dt) {
+    const g = this.s.girl, to = (p) => Math.atan2((p.y - a.y) * 2, p.x - a.x);
+    if (a.mode === 'look' || a.mode === 'guard') { a.faceAng = to(g); return; }
+    if (a.mode === 'stare' && a.prey) { a.faceAng = to(a.prey); return; }
+    if (a.mode === 'freeze' || a.mode === 'slam') { a.faceAng = undefined; return; }
+    const R = DOWN.has(a.mode) ? SWAY_DOWN : SWAY;
+    if (a.gz === undefined) { a.gz = 0; a.gzDir = Math.random() < 0.5 ? -1 : 1; }
+    if (a.gz * a.gzDir > R) a.gzDir = -a.gzDir;
+    a.gz += a.gzDir * SWAY_V * dt;
+    a.faceAng = (a.mirror ? 0 : Math.PI) + a.gz;
+  }
+  // Aufnahme läuft: sieht sie Ivy jetzt? (Blick schwenkt weiter; ohne Deckung, Kopf unten kürzer)
+  caughtLooking(a) {
+    const s = this.s, L = s.lab, d = iso(s.girl, a);
+    a.seeR = a.lab.see * L.seeW() * (DOWN.has(a.mode) ? 0.65 : 1) * (s.isQuiet() ? L.sneakSee : 1);   // wie der gezeichnete Kegel (src/lab.js)
+    return d < a.seeR && L.inCone(a, s.girl) && !L.hiddenFrom(a);
+  }
+  updateNeu(a, dt, busy, playing, walk) {
+    const s = this.s, g = s.girl, CS = this.k.CS, lab = s.lab, K = a.lab.busy[0] / 4;   // K: nervös = kürzere Fenster
+    if (playing && iso(g, a) < 420 && tellOnce('hornIntroNeu')) radio(t('hornIntroNeu'), null, () => a.state === 'wild');
+    if (a.stareCd > 0) a.stareCd -= dt;
+    this.gaze(a, dt);
+    if (a.mode === 'freeze') { if (busy) a.modeT -= dt; return; }
+    if (busy && s.seq.type !== 'record') { a.modeT -= dt; return; }   // Ruf ist aufgenommen: beim Fangen hält sie still
+    if (busy) {
+      if (DOWN.has(a.mode) || a.mode === 'stare') a.modeT -= dt * (1 - SLOW_K);
+      if (this.caughtLooking(a)) {
+        s.seq = null; g.anim = 'idle'; g.frame = 0;
+        a.sus = Math.max(a.sus, 0.7); lab.notice(a); this.suspect(a);
+        if (tellOnce('hornBreakNeu')) radio(t('hornBreak'), null, () => a.state === 'wild');
+        return;
+      }
+    }
+    const calm = ['walk', 'graze', 'drink', 'turn'].includes(a.mode);
+    if (playing && calm && !busy) {
+      const p = !(a.stareCd > 0) && this.predator(a);
+      if (p) { a.prey = p; this.set(a, 'stare'); a.modeFor = STARE_T * K; s.faceTo(a, p, true); a.back = false; if (tellOnce('hornStareNeu')) radio(t('hornStare'), null, () => a.mode === 'stare' && a.state === 'wild'); return; }
+      const f = this.food(a);
+      if (f) { a.fruit = f; f.eater = a; const side = f.x >= a.x ? 1 : -1; a.eatAt = { x: f.x - side * HEAD * CS, y: f.y }; this.set(a, 'toFood'); }
+    }
+    const m = a.mode;
+    if (m === 'walk') {
+      if (walk(this.end(a), WALK)) { this.set(a, a.goal === 'B' ? 'graze' : 'drink'); a.mirror = a.goal === 'B' ? a.side > 0 : a.side < 0; a.modeFor = HEAD_T * K; }
+    } else if (m === 'graze' || m === 'drink') { if (a.modeT > a.modeFor) this.set(a, 'turn'); }
+    else if (m === 'turn') {
+      if (a.modeT > TURN_T * 0.5 && !a.turned) { a.turned = true; a.goal = a.goal === 'B' ? 'W' : 'B'; a.mirror = this.end(a).x > a.x; }
+      if (a.modeT > TURN_T) { a.turned = false; this.set(a, 'walk'); }
+    } else if (m === 'toFood') {
+      if (!a.fruit || !s.fruits.includes(a.fruit) || a.fruit.dingo || a.modeT > 25) { this.drop(a); this.set(a, 'walk'); }
+      else if (walk(a.eatAt, WALK * 1.5)) {
+        this.set(a, 'eat'); a.modeFor = BITE_T * K * lab.eatK; a.bitesNeu = 0; a.mirror = a.fruit.x > a.x; lab.tastyPop(a);
+        if (s.echidnas) s.echidnas.fed(a.fruit, 'meiolania');   // Körner auf einem Termitenhügel: sie wühlt ihn auf
+        if (tellOnce('hornFoodNeu')) radio(t('hornFoodNeu'), null, () => a.mode === 'eat' && a.state === 'wild');
+      }
+    } else if (m === 'eat') {
+      if (!a.fruit || !s.fruits.includes(a.fruit)) { a.fruit = null; this.set(a, 'walk'); }
+      else if (a.modeT > a.modeFor) {
+        if (++a.bitesNeu >= 2) { s.removeFruit(a.fruit); a.fruit = null; this.set(a, 'walk'); }
+        else { a.mirror = !a.mirror; this.set(a, 'peek'); }   // schaut sich um: einmal nach hinten
+      }
+    } else if (m === 'peek') {
+      if (a.modeT > LOOK_T) { if (a.fruit) a.mirror = a.fruit.x > a.x; else a.mirror = !a.mirror; this.set(a, 'eat'); }
+    } else if (m === 'stare') {
+      const p = this.predator(a);
+      if (p) { a.prey = p; a.lostT = 0; s.faceTo(a, p, true); a.back = false; } else a.lostT = (a.lostT || 0) + dt;
+      if (a.modeT > a.modeFor || a.lostT > STARE_END) { a.lostT = 0; a.stareCd = STARE_CD; this.set(a, 'walk'); }
+    } else if (m === 'look') {
+      s.faceTo(a, g, true); a.back = false;
+      if (a.modeT > 1 && a.sus < a.lab.wary * 0.6) {
+        const from = a.lookFrom, T = a.lookT;
+        a.turned = false;
+        if ((from === 'eat' || from === 'peek') && a.fruit && s.fruits.includes(a.fruit)) { a.mirror = a.fruit.x > a.x; this.set(a, 'eat'); a.modeT = from === 'eat' ? T : 0; }
+        else if (from === 'toFood' && a.fruit) this.set(a, 'toFood');
+        else { this.drop(a); this.set(a, 'walk'); }
+      }
+    } else if (m === 'slam') { if (a.modeT > 0.6) { this.set(a, 'guard'); a.guardLeft = GUARD_T; } }
+    else if (m === 'guard') {
+      s.faceTo(a, g, true); a.back = false;
+      a.guardLeft -= dt * (iso(g, a) > 420 || lab.hiddenFrom(a) ? 2 : 1);
+      if (a.guardLeft <= 0) { a.sus = 0.2; a.turned = false; this.set(a, 'walk'); }
+    }
   }
 
   update(dt) {
     const s = this.s, g = s.girl, playing = s.phase === 'play', CS = this.k.CS;
     // Aufnahme-Fortschritt läuft langsam zurück, solange gerade niemand ihren Ruf aufnimmt
     const rec = s.seq && s.seq.type === 'record' && s.seq.a && s.seq.a.sp === 'meiolania';
-    if (!rec && !s.recorded.meiolania && s.recProgress.meiolania > 0) s.recProgress.meiolania = Math.max(0, s.recProgress.meiolania - DECAY * dt);
+    if (!rec && !s.recorded.meiolania && s.recProgress.meiolania > 0) s.recProgress.meiolania = Math.max(0, s.recProgress.meiolania - (this.list.some((a) => a.lab) ? DECAY_NEU : DECAY) * dt);
     for (const a of this.list) {
       if (a.state !== 'wild') { if (a.fruit && a.fruit.eater === a) a.fruit.eater = null; continue; }
       a.modeT += dt; a.moving = false;
-      if (playing && !s.told.horn && iso(g, a) < 420) { s.told.horn = true; radio(t('hornIntro'), null, () => a.state === 'wild'); }
+      if (playing && !a.lab && !s.told.horn && iso(g, a) < 420) { s.told.horn = true; radio(t('hornIntro'), null, () => a.state === 'wild'); }
       const walk = (p, v) => {
         const st = s.step(a, p, v * dt, false, true);
         if (st > 0) { a.moving = true; s.walkFrames(a, st, dt); }
         a.back = false; if (Math.abs(p.x - a.x) > 1) a.mirror = p.x > a.x;   // nur seitlich, Blick in Laufrichtung
         return Math.hypot(p.x - a.x, p.y - a.y) < 3;
       };
+      if (a.lab) { this.updateNeu(a, dt, this.busy(a), playing, walk); continue; }
       const calm = ['walk', 'graze', 'drink', 'turn', 'heard'].includes(a.mode);
       // Raubtier: stehen bleiben und anstarren (nicht beim Fressen von Futter, nicht im Alarm)
       if (playing && calm) { const p = this.predator(a); if (p) { a.prey = p; this.set(a, 'stare'); if (!s.told.hornStare) { s.told.hornStare = true; radio(t('hornStare'), null, () => a.mode === 'stare' && a.state === 'wild'); } } }
@@ -225,7 +337,9 @@ export class Hornturtles {
     if (a.moving) return ['meiolania-walk', a.walkAcc];
     if (a.mode === 'graze' || a.mode === 'eat') return ['meiolania-eat', T];
     if (a.mode === 'drink') return ['meiolania-drink', T];
-    if (a.mode === 'alarm') return ['meiolania-alarm', T];
+    if (a.mode === 'freeze') return ['meiolania-slam', 13 * Math.min(1, a.modeT / (a.modeFor || 1))];   // holt aus, solange die Starre dauert
+    if (a.lab && a.mode === 'slam') return ['meiolania-slam', Math.min(23, 14 + a.modeT * F)];
+    if (a.mode === 'alarm' || a.mode === 'look' || a.mode === 'guard') return ['meiolania-alarm', T];
     if (a.mode === 'slam') return ['meiolania-slam', Math.min(23, a.modeT * F)];
     if (a.mode === 'stare') return ['meiolania-stare', T];
     return ['meiolania-idle', T];

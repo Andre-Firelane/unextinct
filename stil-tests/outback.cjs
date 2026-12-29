@@ -64,6 +64,19 @@ const LEDGES = [
   [[-30, 0, 40, 26, true], [26, 2, 36, 18]],
   [[0, 0, 46, 30], [-34, 12, 20, 14]],
 ];
+// Salzbusch (Deckung, Andre 29. Dezember 2026): runder, dichter Busch, graugrün, etwa eine Kachel breit; Ivy kann hineingehen
+// und sich verstecken (src/lab.js Gebüsch). Eckige Blattballen, unten dunkel, oben hell, ein paar rötliche Samenstände
+const SCRUB = { dark: '#56714F', mid: '#6E8C62', light: '#8CA878', seed: '#C98A5E', stem: '#7A5A44' };
+function scrub(k, r) {
+  const blob = (x, y, w, h, col) => { const n = 8, P = []; for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n + r() * 0.3, q = 0.86 + r() * 0.2; P.push([x + Math.cos(a) * w * q, y + Math.sin(a) * h * q]); } return `<polygon points="${pts(P)}" fill="${col}"/>`; };
+  let s = '<ellipse cx="0" cy="1" rx="31" ry="10" fill="#3A1A10" opacity="0.16"/>';
+  for (const x of [-12, -3, 8, 15]) s += `<path d="M${x * 0.5} 0 L${x} -14" stroke="${SCRUB.stem}" stroke-width="2.4" stroke-linecap="round"/>`;
+  for (const [x, y, w, h] of [[-17, -12, 14, 11], [17, -12, 14, 11], [0, -13, 17, 13], [-9, -25, 14, 11], [11, -24, 13, 11]]) s += blob(x, y, w, h, SCRUB.dark);
+  for (const [x, y, w, h] of [[-19, -15, 11, 8], [15, -15, 11, 8], [-2, -17, 13, 9], [-10, -28, 11, 8], [10, -27, 10, 8]]) s += blob(x, y, w, h, SCRUB.mid);
+  for (const [x, y, w, h] of [[-21, -18, 6, 4], [-13, -32, 6.5, 4], [7, -31, 6, 4], [-5, -21, 6, 4], [13, -19, 5.5, 3.6]]) s += blob(x, y, w, h, SCRUB.light);
+  for (let i = 0; i < 6; i++) { const x = (r() - 0.5) * 38, y = -14 - r() * 18; s += `<path d="M${f(x)} ${f(y)} l1.5 -6" stroke="${SCRUB.seed}" stroke-width="2" stroke-linecap="round"/>`; }
+  return `<g transform="scale(${k})">${s}</g>`;
+}
 const GUM_K = [0.9, 1.0, 1.1];
 const GUM_PIVOT = GUM_K.map((k, i) => { const lean = (sd(i)() - 0.5) * 10; return [Number((lean * 0.55 * k).toFixed(1)), Number((-50 * k).toFixed(1))]; });
 // Staubteufel (Wirbel, plan.md 6f.2): durchsichtiger Staubtrichter, unten schmal, oben breit und verweht; Bänder und
@@ -101,6 +114,7 @@ const OUTBACK = {
   CELLS: {
     ogum: { CW: 140, CH: 160, FX: 70, FY: 150 }, ogumc: { CW: 140, CH: 110, FX: 70, FY: 98 }, grasstree: { CW: 80, CH: 140, FX: 40, FY: 130 }, boab: { CW: 120, CH: 150, FX: 60, FY: 140 },
     termite: { CW: 64, CH: 74, FX: 28, FY: 66 }, termiteopen: { CW: 76, CH: 74, FX: 36, FY: 66 }, redrock: { CW: 100, CH: 60, FX: 50, FY: 48 }, spinifex: { CW: 54, CH: 36, FX: 27, FY: 28 },
+    scrub: { CW: 84, CH: 64, FX: 42, FY: 52 }, redstack: { CW: 100, CH: 84, FX: 50, FY: 70 },
     deadlog: { CW: 70, CH: 40, FX: 35, FY: 28 }, otuft: { CW: 34, CH: 28, FX: 17, FY: 24 }, reeds: { CW: 30, CH: 28, FX: 15, FY: 24 },
     rubble: { CW: 110, CH: 70, FX: 52, FY: 48 },
     tower: { CW: 130, CH: 170, FX: 65, FY: 140 }, rockwall: { CW: 200, CH: 140, FX: 100, FY: 108 }, ledge: { CW: 160, CH: 90, FX: 80, FY: 62 },
@@ -115,6 +129,9 @@ const OUTBACK = {
   // aufgemacht (Ameisenigel): Bild 0/1 kleines Loch (Ivy gräbt), 2/3 weit aufgebrochen (großes Tier); Größe wie termite
   termiteopen: (p, i) => A.moundOpen(V, [0.9, 1.15][i % 2], i >= 2),
   redrock: (p, i) => { const r = sd(30 + i); return A.rock(V, [16, 24, 32][i], [12, 18, 24][i], r); },
+  // Deckung: Salzbusch (begehbar) und gestapelter Sandstein (höher als redrock, sperrt sichtbar die Sicht)
+  scrub: (p, i) => scrub([1, 1.08, 0.94][i], sd(90 + i)),
+  redstack: (p, i) => { const r = sd(95 + i), m = i ? -1 : 1; return A.rock(V, 31, 23, r) + `<g transform="translate(${7 * m} 6)">${A.rock(V, 19, 14, r)}</g><g transform="translate(${-5 * m} -19)">${A.rock({ ...V }, 21, 16, r).replace(/^<ellipse[^>]*>/, '')}</g>`; },
   spinifex: (p, i) => A.spinifex(V, [0.8, 1.0, 1.2][i], sd(40 + i)),
   deadlog: (p, i) => A.deadLog(V, [0.85, 1.1][i]),
   otuft: (p, i) => A.tuft(V, [0.85, 1.05, 1.25][i]),

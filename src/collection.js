@@ -45,7 +45,8 @@ export const SPECIES_BONUS = {
   teratorn: [0.06, 0.1, 0.15],                                   // Rückenwind: Ivy läuft auf den Lichtungen so viel schneller, zählt zu Flinke Schuhe aus der Kapsel dazu (Andre, 11. Dezember 2026)
 };// Neues Fangsystem: Dodo = Vielfraß (mehr Futter, und es wird länger gefressen; Andre: Menge allein ist lahm, mit einer zweiten Eigenschaft gut),
 // Skink = Tarnfarbe (beim Schleichen sehen die Tiere nur so weit, sonst 0,6)
-if (NEU_CATCH) { SPECIES_BONUS.dodo = [{ bag: 1, eat: 1.2 }, { bag: 2, eat: 1.35 }, { bag: 3, eat: 1.5 }]; SPECIES_BONUS.skink = [0.5, 0.42, 0.35]; SPECIES_BONUS.hippo = [0.6, 0.4, 0.2]; SPECIES_BONUS.mammoth = [3, 2, 1]; SPECIES_BONUS.rail = [1.3, 1.6, 2]; SPECIES_BONUS.deer = [0.85, 0.75, 0.65]; SPECIES_BONUS.smilodon = [1, 2, 3]; SPECIES_BONUS.rhino = [1, 2, 3]; SPECIES_BONUS.pika = [{ spots: 1, bag: 0 }, { spots: 2, bag: 0 }, { spots: 2, bag: 1 }]; SPECIES_BONUS.duck = [1.3, 1.6, 2]; }   // Ente: Lockente (Futter wird von weiter her gerochen; Zugvogel nur noch mit ?alt)   // Pfeifhase: Hamstervorrat (mehr Futterstellen, III dazu Beutel +1)   // Wollnashorn: Dickschädel (in der Wehe gefangen +n, zielt genauer auf Wehen)   // Säbelzahnkatze: Überraschungsangriff (in der Schreckstarre gefangen +n; Tempo-Stil)   // Riesenhirsch: Ruhepuls neu (Wahrnehmungsring füllt sich langsamer; Andre 27. Dezember 2026)   // Rotralle: Hetzjagd (Schreckstarre länger, Tempo-Stil; Andre 27. Dezember 2026)   // Mammut: Trampelpfad neu (je n gerettete Tiere einer Lichtung +1, Junge zählen mit)   // Flusspferd: Weicher Tritt (Rascheln, Platschen leiser)
+export const HORN_CHAIN = [25, 30, 40];   // Hornschildkröte, Langer Atem: so viele Sekunden hält der Schwung (sonst 20)
+if (NEU_CATCH) { SPECIES_BONUS.dodo = [{ bag: 1, eat: 1.2 }, { bag: 2, eat: 1.35 }, { bag: 3, eat: 1.5 }]; SPECIES_BONUS.skink = [0.5, 0.42, 0.35]; SPECIES_BONUS.hippo = [0.6, 0.4, 0.2]; SPECIES_BONUS.mammoth = [3, 2, 1]; SPECIES_BONUS.rail = [1.3, 1.6, 2]; SPECIES_BONUS.deer = [0.85, 0.75, 0.65]; SPECIES_BONUS.smilodon = [1, 2, 3]; SPECIES_BONUS.rhino = [1, 2, 3]; SPECIES_BONUS.pika = [{ spots: 1, bag: 0 }, { spots: 2, bag: 0 }, { spots: 2, bag: 1 }]; SPECIES_BONUS.duck = [1.3, 1.6, 2]; SPECIES_BONUS.megalania = [2, 3, 4]; SPECIES_BONUS.thunderbird = [{ every: 2 }, { every: 1 }, { every: 1, rare: 0.25 }]; }   // Riesenwaran: Witterung neu (Beute je Lichtung, als erstes gefangen +n; Andre, 29. Dezember 2026)   // Ente: Lockente (Futter wird von weiter her gerochen; Zugvogel nur noch mit ?alt)   // Pfeifhase: Hamstervorrat (mehr Futterstellen, III dazu Beutel +1)   // Wollnashorn: Dickschädel (in der Wehe gefangen +n, zielt genauer auf Wehen)   // Säbelzahnkatze: Überraschungsangriff (in der Schreckstarre gefangen +n; Tempo-Stil)   // Riesenhirsch: Ruhepuls neu (Wahrnehmungsring füllt sich langsamer; Andre 27. Dezember 2026)   // Rotralle: Hetzjagd (Schreckstarre länger, Tempo-Stil; Andre 27. Dezember 2026)   // Mammut: Trampelpfad neu (je n gerettete Tiere einer Lichtung +1, Junge zählen mit)   // Flusspferd: Weicher Tritt (Rascheln, Platschen leiser)
 
 
 // Nebeneigenschaften: Werte je Stufe [1, 2, 3] (plan.md 3b.12). Die Stufe wird je Tier ausgewürfelt (TRAIT_LV).
@@ -615,8 +616,9 @@ export const BIOMES = [
   { id: 'australia', after: 'bear', need: 150, built: true },       // spielbar seit 23. Dezember 2026 (5 Kartentypen)
   { id: 'cretaceous', after: 'diprotodon', need: 400 },
 ];
-// Endling spielbar? Elefantenvogel ja; Höhlenbärin nur im alten Fangsystem (?alt); Diprotodon-Mutter noch nicht gebaut
-export const endlingPlayable = (sp) => sp === 'elephantbird' || (sp === 'bear' && !NEU_CATCH);
+// Endling spielbar? Elefantenvogel und Höhlenbärin (im neuen Fangsystem seit 29. Dezember 2026: Katzengang, Pfoten); Diprotodon-Mutter
+// noch nicht gebaut. Damit öffnet sich Australien erst mit dem Bärenjungen in der Zuflucht (schon offen bleibt offen, coll.opened)
+export const endlingPlayable = (sp) => sp === 'elephantbird' || sp === 'bear';
 export const biomeOpen = (b) => !b.after || (coll.opened || []).includes(b.id) || hasYoung(b.after)
   || (!endlingPlayable(b.after) && coll.wissenTotal >= b.need);
 // offene Biome merken (Biomwahl): ein Biom, das übergangsweise über Wissen offen ist, schließt sich nicht wieder
@@ -1029,7 +1031,7 @@ function chirp(crew, best, step) {
 export function crewBoni(step = 0, none = false) {
   const b = { tank: 0, sun: 0, mounds: 0, bigAmber: 0, dice: 0, cards: 2, luck: 0,
     amberPlus: 0, amberBigPlus: 0, insectMul: 1, gentleK: 0, completePlus: 0, rarePlus: 0, epicPlus: 0, weatherPlus: 0,
-    clueBoth: 0, clueStart: 0, tasty: null, camo: 0, soft: 1, freezeK: 1, fillK: 1, ambush: 0, headstrong: 0, hoard: null, lure: 1, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, herdEvery: 0, ausJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0, wind: 0, young: 0, fam: 0, deep: 0, deepFish: 0, horn: null, hornVariant: null };
+    clueBoth: 0, clueStart: 0, tasty: null, camo: 0, soft: 1, freezeK: 1, fillK: 1, ambush: 0, prey: 0, chainT: 0, callEvery: 0, callRare: 0, headstrong: 0, hoard: null, lure: 1, warmKeep: 0, warmPlus: 0, riverJump: 0, iceJump: 0, herdEvery: 0, ausJump: 0, iceComplete: 0, fishEnergy: 0, calm: 1, swapEvery: 0, swapKeep: 0, dropMore: 0, dropMax: 0, dropFour: 0, hayEvery: 0, hayN: 0, wind: 0, young: 0, fam: 0, deep: 0, deepFish: 0, horn: null, hornVariant: null };
   if (none) return { ...b, chirp: { n: 0, species: new Set(), traits: new Set() }, breath: false, second: false };   // neues Fangsystem: ohne Boni
   const best = {};
   // Passagier auf Stufe 5: seine stärkste Nebeneigenschaft zählt eine Stufe stärker. Trägt ihn ein Forscher, wird sie dort
@@ -1073,7 +1075,7 @@ export function crewBoni(step = 0, none = false) {
     else if (sp === 'lemur') { b.warmKeep = v.keep; b.warmPlus = v.plus || 0; }
     else if (sp === 'hippo') { if (NEU_CATCH) b.soft = v; else b.riverJump = v; }
     else if (sp === 'mammoth') { if (NEU_CATCH) b.herdEvery = v; else b.iceJump = v; }
-    else if (sp === 'thunderbird') b.ausJump = v;
+    else if (sp === 'thunderbird') { if (NEU_CATCH) { b.callEvery = v.every; b.callRare = v.rare || 0; } else b.ausJump = v; }   // neu: Lockruf
     else if (sp === 'rhino') { if (NEU_CATCH) b.headstrong = v; else b.iceComplete = v; }
     else if (sp === 'auk') b.fishEnergy = v;
     else if (sp === 'deer') { if (NEU_CATCH) { b.fillK = v; b.calm = [1.5, 2, 3][st]; } else b.calm = v; }   // neu: Ring langsamer, Mammutkreis wie bisher schneller
@@ -1085,8 +1087,9 @@ export function crewBoni(step = 0, none = false) {
     else if (sp === 'thylacine') b.fam = v;
     else if (sp === 'echidna') b.curl = v;
     else if (sp === 'quinkana') { b.deep = v.n; b.deepFish = v.fish || 0; }
-    else if (sp === 'megalania') b.scent = v;
+    else if (sp === 'megalania') { if (NEU_CATCH) { b.prey = v; b.scent = 2; } else b.scent = v; }   // neu: Beute, dazu seltene und epische markiert
     else if (sp === 'meiolania') {
+      if (NEU_CATCH) b.chainT = HORN_CHAIN[st];   // Langer Atem: Schwung hält länger (Andre, 29. Dezember 2026)
       b.horn = v;   // die beste Hornschildkröte der Crew läuft mit (ihr Aussehen)
       const h = crew.map((x) => x.a).filter((a) => a && a.sp === 'meiolania').sort((p, q) => STAGE[q.tier] - STAGE[p.tier])[0];
       b.hornVariant = (h && h.variant) || null;
@@ -1107,13 +1110,13 @@ export function crewBoni(step = 0, none = false) {
   // ?deep=1/2/3: Watfährte auf dieser Stufe, ohne Landkrokodil in der Crew (zum Testen)
   if (params.get('deep')) { const v = SPECIES_BONUS.quinkana[Math.min(3, +params.get('deep') || 1) - 1]; b.deep = v.n; b.deepFish = v.fish || 0; }
   // ?scent=1/2/3: Witterung auf dieser Stufe, ohne Riesenwaran in der Crew (zum Testen)
-  if (params.get('scent')) b.scent = SPECIES_BONUS.megalania[Math.min(3, +params.get('scent') || 1) - 1];
+  if (params.get('scent')) { const v = SPECIES_BONUS.megalania[Math.min(3, +params.get('scent') || 1) - 1]; if (NEU_CATCH) { b.prey = v; b.scent = 2; } else b.scent = v; }
   // ?ride=1/2/3: Huckepack auf dieser Stufe, ohne Hornschildkröte in der Crew (zum Testen)
   // ?curl=1/2/3: Einigeln auf dieser Stufe, ohne Ameisenigel in der Crew (zum Testen)
   // ?donner=1/2/3: Donnerlauf auf dieser Stufe, ohne Donnervogel in der Crew (zum Testen)
-  if (params.get('donner')) b.ausJump = SPECIES_BONUS.thunderbird[Math.min(3, +params.get('donner') || 1) - 1];
+  if (params.get('donner')) { const v = SPECIES_BONUS.thunderbird[Math.min(3, +params.get('donner') || 1) - 1]; if (NEU_CATCH) { b.callEvery = v.every; b.callRare = v.rare || 0; } else b.ausJump = v; }
   if (params.get('curl')) b.curl = SPECIES_BONUS.echidna[Math.min(3, +params.get('curl') || 1) - 1];
-  if (params.get('ride')) b.horn = SPECIES_BONUS.meiolania[Math.min(3, +params.get('ride') || 1) - 1];
+  if (params.get('ride')) { const k = Math.min(3, +params.get('ride') || 1) - 1; b.horn = SPECIES_BONUS.meiolania[k]; if (NEU_CATCH) b.chainT = HORN_CHAIN[k]; }
   if (params.get('wind')) b.wind = SPECIES_BONUS.teratorn[Math.min(3, +params.get('wind') || 1) - 1];
   if (params.get('hay')) { const v = SPECIES_BONUS.pika[Math.min(3, +params.get('hay') || 1) - 1]; b.hayEvery = v.every; b.hayN = v.n; }
   return b;

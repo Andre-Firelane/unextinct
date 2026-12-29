@@ -261,6 +261,17 @@ export function yawnFx() {
   o.connect(lp); lp.connect(v); v.connect(g.sound.destination);
   o.start(t0); o.stop(t0 + 1.45);
 }
+// Mini-Fallschirm am Futter der Robo-Elster: ganz leises, dumpfes Stoffgeräusch beim Aufgehen (ohne eigene Datei)
+export function chuteFx() {
+  const g = game(), ctx = g?.sound?.context;
+  if (!ctx || !g.sound.destination) return;
+  const t0 = ctx.currentTime, n = Math.round(ctx.sampleRate * 0.22), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const o = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), v = ctx.createGain();
+  o.buffer = buf; lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t0); lp.frequency.exponentialRampToValueAtTime(260, t0 + 0.2);
+  v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(0.13, t0 + 0.03); v.gain.linearRampToValueAtTime(0, t0 + 0.21);
+  o.connect(lp); lp.connect(v); v.connect(g.sound.destination); o.start(t0);
+}
 // Hover-Hörnchen: Zischen beim Verwandeln (up) und beim Absteigen, ohne eigene Dateien
 export function boardFx(up) {
   const g = game(), ctx = g?.sound?.context;

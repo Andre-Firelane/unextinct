@@ -27,6 +27,8 @@ const ALARM_NOISE = 560;       // so weit reicht ihr Geschrei (Krach für alle T
 const FLY_T = 5.5;             // so lange kreisen sie
 const COOLDOWN = 18;           // danach so lange kein neuer Alarm
 const MOVING = 0.15;           // Ivy gilt als in Bewegung, wenn sie kürzer als so lange stillsteht
+const TURN = [5, 14];          // so lange sitzt einer, bis er sich einmal umdreht
+const turnIn = () => TURN[0] + Math.random() * (TURN[1] - TURN[0]);
 const iso = (a, b) => Math.hypot(b.x - a.x, (b.y - a.y) * 2);
 
 export class Cockatoos {
@@ -125,20 +127,27 @@ export class Cockatoos {
           const an = now * 2.2 + i * 2.1, r = 26 + i * 8;
           const x = mx + Math.cos(an) * r, y = my + Math.sin(an) * r * 0.5;
           const key = F.t < 1.4 ? 'cockatoo-screech' : 'cockatoo-fly';   // erst kreischend auf, dann ruhiger
-          s.show(bd.img, key, now * F_ + bd.ph, Math.cos(an + 1.57) > 0);
+          // schaut dorthin, wohin er wirklich fliegt (Kreisen und Strecke zusammen)
+          if (bd.fx !== undefined && Math.abs(x - bd.fx) > 0.2) bd.mirror = x > bd.fx;
+          bd.fx = x;
+          s.show(bd.img, key, now * F_ + bd.ph, bd.mirror);
           s.at(bd.img, x, y).setDepth(9.4e4);
         });
         continue;
       }
       const sleep = this.asleep();
       F.birds.forEach((bd) => {
+        bd.fx = undefined;
         const x = F.tree.x + bd.off.x, y = F.tree.y + bd.off.y;
         const guard = F.mode === 'wary' && bd.i === F.guard;
-        if (!guard && Math.sin(now * 0.4 + bd.ph) > 0.985) bd.mirror = !bd.mirror;   // dreht sich ab und zu um
+        // dreht sich ab und zu einmal um (nicht im Schlaf)
+        if (bd.turnAt === undefined) bd.turnAt = now + turnIn();
+        if (guard) { if (Math.abs(g0.x - x) > 12) bd.mirror = g0.x > x; bd.turnAt = now + turnIn(); }   // schaut zu Ivy; genau unter ihm kein Hin und Her
+        else if (now >= bd.turnAt) { if (!sleep) bd.mirror = !bd.mirror; bd.turnAt = now + turnIn(); }
         let key = 'cockatoo-sit', fr = now * F_ + bd.ph;
         if (sleep) key = 'cockatoo-sleep';
         else if (guard) { key = 'cockatoo-wary'; fr = Math.min(11, F.t * F_); }      // Haube hoch, bleibt oben
-        s.show(bd.img, key, fr, guard ? g0.x > x : bd.mirror);
+        s.show(bd.img, key, fr, bd.mirror);
         s.at(bd.img, x, y).setDepth(F.tree.y + 0.6);                                // knapp über der Krone (Krone p.y + 0.5)
       });
     }

@@ -125,6 +125,7 @@ function head(o = {}) {
   }
   // Auge
   const ex = v.round ? -16 : -17, ey = v.brow ? -5.5 : -6, r = 1.5 * v.eye * (v.brow ? 0.85 : 1), e = o.eye || 'open';
+  s += `<circle class="eyeM" cx="${ex}" cy="${ey}" r="0" data-r="${f(r)}"/>`;   // eyeM: Augenmarke (Leuchtaugen in der Bärenhöhle, tools/build-art.cjs)
   if (e === 'closed') s += `<path d="M${ex - r - 0.8} ${ey} Q${ex} ${ey + r + 0.5} ${ex + r + 0.8} ${ey}" fill="none" stroke="${C.ink}" stroke-width="1.1" stroke-linecap="round"/>`;
   else if (e === 'half') s += `<ellipse cx="${ex}" cy="${ey + 0.4}" rx="${f(r + 0.9)}" ry="${f((r + 0.4) * 0.55)}" fill="${v.eyeCol || '#E8C24A'}"/><circle cx="${ex - 0.3}" cy="${ey + 0.5}" r="${f(r * 0.55)}" fill="${C.ink}"/><path d="M${ex - r - 1.4} ${ey - 0.2} L${ex + r + 1.4} ${ey - 0.6}" stroke="${v.furD}" stroke-width="1.6" stroke-linecap="round"/>`;
   else if (e === 'happy') s += `<path d="M${ex - r - 0.8} ${ey + 0.8} Q${ex} ${ey - r - 0.5} ${ex + r + 0.8} ${ey + 0.8}" fill="none" stroke="${C.ink}" stroke-width="1.2" stroke-linecap="round"/>`;

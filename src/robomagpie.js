@@ -4,16 +4,18 @@
 // - F halten zielt (Laufrichtungen oder Joystick schieben die Kreise; am Knopf wegziehen zielt direkt), loslassen schickt sie
 //   los wie einen kleinen Bomber: Sie holt hinter Ivy Schwung, zieht über das Ziel, wirft kurz nacheinander 2 Portionen ab,
 //   zieht hoch und fliegt im Bogen zurück. Viel weiter als Ivys Wurf, auch auf Plateaus und ans andere Ufer, und ohne Plopp:
-//   kein Tier wird davon misstrauisch oder erschrickt.
+//   kein Tier wird davon misstrauisch oder erschrickt. Kurz über dem Boden geht an jeder Portion ein Mini-Fallschirm auf.
 import { bonus } from './supply.js';
-import { sfx } from './sound.js';
+import { foodKey } from './food.js';
+import { chuteFx } from './sound.js';
 import { stickDir } from './ui/touch.js';
 
 const SCALE = 0.82, CHARGE_T = 45;               // Cooldown in Sekunden (geschätzt)
 const RANGE = 420, AIM_V = 520, AIM_DRAG = 80;   // Reichweite (Kachel-Abstand; Ivys Wurf 160), Zielkreis-Tempo, Ziehweg für die volle Weite
 const HIGH = 105, FLY_V = 430;                    // Flughöhe über dem Boden, Tempo (Kachel-Abstand je Sekunde)
 const GAP = 55;                                   // so weit liegen die 2 Portionen vor und hinter der Zielmitte
-const FALL_T = 0.5, LEAD = 100;                   // so lange fällt eine Portion, so weit vor ihrem Platz lässt sie los (sie fliegt mit Schwung weiter)
+const FALL_T = 0.42, LEAD = 100;                  // so lange fällt eine Portion frei, so weit vor ihrem Platz lässt sie los (sie fliegt mit Schwung weiter)
+const CHUTE_H = 50, CHUTE_T = 1.1, DROP_T = 0.7;  // Fallschirm: geht so hoch über dem Boden auf, so lange schwebt sie, so lange sinkt er danach zusammen
 // Boost aus der Versorgungskapsel: Anteil der Papagei-Ladezeit (30 s)
 export const magpieCharge = (v) => Math.round(CHARGE_T * v.charge / 30);
 const chargeT = () => { const v = bonus('robo'); return v ? magpieCharge(v) : CHARGE_T; };
@@ -27,10 +29,10 @@ export class Magpie {
     this.img = scene.sprite('magpie-idle', 0, 0, 0).setScale(CS * SCALE / scene.RES);
     this.food = [0, 1].map(() => scene.sprite(this.foodKey, 0, 0, 0).setScale(CS / scene.RES).setVisible(false));   // in den Krallen
     this.aimG = scene.add.graphics().setDepth(8.7e4);   // über den Plateaus, sonst wären die Kreise dort verdeckt
-    this.charge = 1; this.aim = null; this.run = null; this.falling = []; this.tilt = 0;
+    this.charge = 1; this.aim = null; this.run = null; this.falling = []; this.chutes = []; this.tilt = 0;
     this.pos = { x: 0, y: 0, h: 0 }; this.frame = 0; this.mirror = false; this.away = false;
   }
-  get foodKey() { return this.s.cfg.food === 'grass' ? 'fx-grassFood' : 'fx-fruit'; }
+  get foodKey() { return foodKey(this.s.cfg); }
   caught() {}
   targets() { return []; }
 
@@ -126,8 +128,14 @@ export class Magpie {
       this.tilt += (want - this.tilt) * Math.min(1, dt * 8);
     }
     if (this.state === 'perch') { const sh = this.shoulder(), g = s.girl; P.x = sh.x; P.y = sh.y; P.h = sh.h; this.mirror = !g.mirror; }
-    for (const f of this.falling) { f.t += dt / FALL_T; if (f.t >= 1) this.land(f); }
-    this.falling = this.falling.filter((f) => f.t < 1);
+    for (const f of this.falling) {
+      f.t += dt;
+      if (f.t >= FALL_T && !f.chute) { f.chute = s.sprite('magpie-chuteOpen', 0, f.x, f.y).setScale(this.CS / s.RES); chuteFx(); }
+      if (f.t >= FALL_T + CHUTE_T) this.land(f);
+    }
+    this.falling = this.falling.filter((f) => f.t < FALL_T + CHUTE_T);
+    for (const c of this.chutes) { c.t += dt / DROP_T; if (c.t >= 1) c.img.destroy(); }
+    this.chutes = this.chutes.filter((c) => c.t < 1);
   }
   // lässt eine Portion los: Sie fällt mit Schwung nach vorn auf ihren Platz
   release(to) {
@@ -137,11 +145,11 @@ export class Magpie {
   // liegt wie hingelegtes Futter da (mag: zählt nicht zu Ivys Höchstzahl, sonst verschwände dafür eine ihrer Früchte)
   land(f) {
     const s = this.s, on = s.lab && s.lab.on;
-    const fruit = { x: f.to.x, y: f.to.y, img: f.img, born: s.time_, eater: null, bites: 0, mag: true };
+    const fruit = { x: f.to.x, y: f.to.y, img: f.img.setRotation(0), born: s.time_, eater: null, bites: 0, mag: true };
     s.fruits.push(fruit);
     if (on) s.lab.landQuiet(fruit);
     s.bookTried('food');
-    sfx('pop_2', { group: 'pop', vol: 0.35 });
+    this.chutes.push({ x: fruit.x, y: fruit.y, t: 0, img: f.chute.setRotation(0) });
   }
 
   draw(offY) {
@@ -155,8 +163,23 @@ export class Magpie {
     const cargo = this.run ? this.run.drops.length : 0;
     this.food.forEach((img, i) => img.setVisible(i < cargo).setPosition(P.x + (cargo > 1 ? (i ? 5 : -5) * this.CS : 0), y + 9 * this.CS).setDepth(8.9e4 - 1));
     for (const f of this.falling) {
-      const e = s.elev(f.to.x, f.to.y);
-      f.img.setPosition(f.x + (f.to.x - f.x) * f.t, f.y + (f.to.y - f.y) * f.t - e - (f.h - e) * (1 - f.t * f.t)).setDepth(8.8e4);
+      // erst freier Fall mit Schwung nach vorn, dann bremst der Schirm: Futter pendelt darunter und setzt sanft auf
+      const e = s.elev(f.to.x, f.to.y), a = Math.min(1, f.t / FALL_T), b = Math.max(0, Math.min(1, (f.t - FALL_T) / CHUTE_T));
+      const k = 0.8 * a + 0.2 * (1 - (1 - b) ** 2), h = b > 0 ? CHUTE_H * (1 - b) ** 1.3 : CHUTE_H + (f.h - e - CHUTE_H) * (1 - a * a);
+      const x = f.x + (f.to.x - f.x) * k, y = f.y + (f.to.y - f.y) * k - e - h;
+      const sw = b > 0 ? 0.32 * Math.sin(b * 9) * (1 - b) : 0, L = 30 * this.CS;   // Pendeln um die Schirmmitte
+      const px = x - Math.sin(sw) * L, py = y - (1 - Math.cos(sw)) * L;
+      f.img.setPosition(px, py).setRotation(sw).setDepth(8.8e4);
+      if (f.chute) {
+        const T = f.t - FALL_T, open = T < 0.25;
+        s.show(f.chute, open ? 'magpie-chuteOpen' : 'magpie-chuteAir', open ? T / 0.25 * 11.9 : T * this.FPS, false);
+        f.chute.setPosition(px, py).setRotation(sw).setDepth(8.8e4 - 1);
+      }
+    }
+    for (const c of this.chutes) {   // zusammengesunkener Schirm hinter der Frucht, verblasst am Ende
+      const e = s.elev(c.x, c.y);
+      s.show(c.img, 'magpie-chuteDrop', Math.min(15, c.t * 20), false);
+      c.img.setPosition(c.x, c.y - e).setAlpha(Math.min(1, (1 - c.t) * 3)).setDepth((e > 0 ? c.y + 33 * e / s.E : c.y - 1) - 0.1);
     }
     // Ziel: gestrichelte Flugbahn, 2 Kreise am Boden (wo die Portionen landen), beim Flug ihr Schatten
     const G = this.aimG.clear(), a = this.aim;
@@ -173,5 +196,5 @@ export class Magpie {
     const g = this.s.girl, m = this.s.S[`girl-${g.anim}`], i = ((Math.floor(g.frame) % m.N) + m.N) % m.N, p = (m.shoulders && m.shoulders[i]) || [-12, -64];
     return g.y + p[1] * this.CS + (this.offY || 0);
   }
-  destroy() { this.img.destroy(); for (const f of this.food) f.destroy(); this.aimG.destroy(); for (const f of this.falling) f.img.destroy(); }
+  destroy() { this.img.destroy(); for (const f of this.food) f.destroy(); this.aimG.destroy(); for (const f of this.falling) { f.img.destroy(); if (f.chute) f.chute.destroy(); } for (const c of this.chutes) c.img.destroy(); }
 }

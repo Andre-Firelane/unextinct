@@ -111,7 +111,7 @@ function head(o = {}) {
   else {
     const wide = e === 'wide';
     s += (v.cute || wide || v.mask ? `<circle cx="${ex}" cy="${ey}" r="${f(r + (wide ? 1.4 : 1))}" fill="#FFFFFF"/>` : '') +
-      `<circle cx="${ex}" cy="${ey}" r="${f(r)}" fill="${C.ink}"/><circle cx="${f(ex - r * 0.35)}" cy="${f(ey - r * 0.4)}" r="${f(r * 0.38)}" fill="${C.cream}"/>`;
+      `<circle cx="${ex}" cy="${ey}" r="${f(r)}" fill="${C.ink}"/><circle cx="${f(ex - r * 0.35)}" cy="${f(ey - r * 0.4)}" r="${f(r * 0.38)}" fill="${C.cream}"/><circle class="eyeM" cx="${ex}" cy="${ey}" r="0" data-r="${f(r)}"/>`;   // eyeM: Augenmarke (aufgeregt)
     if (!v.cute) s += `<path d="M${ex - r - 1.5} ${ey - r - 1.2} Q${ex} ${ey - r - 2.4} ${ex + r + 1.5} ${ey - r - 0.8}" stroke="${v.mask ? v.face : v.furD}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
   }
   s += ear(3, v.fur, true);
@@ -291,11 +291,11 @@ const dust = (x, k) => k <= 0 ? '' : [[-10, -3, 5], [0, -6, 6], [11, -3, 5]].map
 const drops = (p, pts) => pts.map(([x, y, o], i) => { const q = (p * 2 + o) % 1;
   return `<ellipse cx="${x}" cy="${f(y + q * 30)}" rx="1.3" ry="2" fill="#7EB8D0" opacity="${f(0.9 * (1 - q))}"/>`; }).join('');
 
-// freuen: zwei kleine Hüpfer auf der Stelle auf den Zehen, Augen zu, Arme hoch
+// freuen: zwei kleine Hüpfer auf der Stelle auf den Zehen, Augen zu, Unterarme federn nach vorn mit (Ellbogen bleiben unten, Andre)
 const joy = (p) => {
   const h = Math.abs(Math.sin(p * TAU)), crouch = 1 - Math.min(1, h * 3);
   return pose({ lift: 10 * h, hip: 36 - 4 * crouch, lean: -20, head: { eye: 'happy', ear: 8 * h, mouth: 0.3 }, headRot: 14,
-    hand: { near: [-14, 4 - 8 * h], far: [-8, 6 - 8 * h] }, feet: { near: up(TIPTOE, 3 * h) } });
+    hand: { near: [-14 - 3 * h, 20 - 4 * h], far: [-9 - 3 * h, 21 - 4 * h] }, feet: { near: up(TIPTOE, 3 * h) } });
 };
 // trinken an der Tränke: Kopf unten, leckt (Maul auf/zu), schaut alle paar Sekunden kurz auf
 const drink = (p) => {

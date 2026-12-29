@@ -103,7 +103,7 @@ MAPS.madagascar = {
 MAPS.cave = {
   intro: 'introCave',
   endling: 'bear',
-  food: 'fruit',   // Beeren fürs Junge (Phase 3)
+  food: 'fish',    // Trockenfisch: lockt die Katze im Katzengang, das Junge frisst ihn auch (Phase 3)
   tools: ['food', 'soles'],
   animals: () => [],
 };
@@ -114,15 +114,15 @@ MAPS.cave = {
 // Schattenplätze (spots.shade) fürs Riesenkänguru; Graben, Känguru und Dingos folgen.
 MAPS.outback = {
   intro: 'introOutback',
-  food: 'grass',
+  food: 'berry',
   tools: ['food', 'soles', 'shovel'],      // Handschaufel: Sickerloch nahe am Wasser graben (src/seeps.js)
   dingos: 2,                               // Störenfriede: ein kleines Rudel (src/dingo.js)
   // Riesenkängurus warten im Schatten großer Eukalypten (spots.shade, src/kangaroo.js)
   // Landkrokodil lauert im Wasserloch (spots.water, src/quinkana.js); Fische aus dem Wasserloch sind sein Köder
-  // ZUM TESTEN immer nur 2 Arten gleichzeitig (Andre, 19. Dezember 2026): gerade Paradiessittich + Donnervogel (vorher Paradiessittich + Ameisenigel, Ameisenigel + Hornschildkröte, Känguru +
+  // ZUM TESTEN immer nur 2 Arten gleichzeitig (Andre, 19. Dezember 2026): gerade Känguru (neues Fangsystem) + Paradiessittich (vorher Paradiessittich + Donnervogel, Paradiessittich + Ameisenigel, Ameisenigel + Hornschildkröte, Känguru +
   // Beutelwolf, davor Känguru + Krokodil, Hornschildkröte + Krokodil)
   animals: (spots) => [
-    // ...(spots.shade || []).slice(0, 2).map((p, i) => ({ sp: 'kangaroo', x: p.x, y: p.y, mirror: i % 2 === 1 })),
+    ...(spots.shade || []).slice(0, 2).map((p, i) => ({ sp: 'kangaroo', x: p.x, y: p.y, mirror: i % 2 === 1 })),
     // Ameisenigel kühlen sich im Wasserloch (Platz sucht src/echidna.js), schlecken an aufgemachten Termitenhügeln
     // ...(spots.water ? [0, 1].map(() => ({ sp: 'echidna', x: spots.water.x, y: spots.water.y })) : []),
     // Paradiessittiche: ein Schwarm aus 4 auf einem Termitenhügel (Nest sucht src/parakeet.js); folgt einer Körnerspur
@@ -139,23 +139,24 @@ MAPS.outback = {
     // Ameisenigel dazu: hört den Warnpfiff der Sittiche (gräbt sich ein)
     // ...(spots.water ? [0, 1].map(() => ({ sp: 'echidna', x: spots.water.x, y: spots.water.y })) : []),
     // Donnervögel staksen am Ufer (Uferstellen sucht src/thunderbird.js), kommen zum Ruf einer Beute (Sittich-Ruf)
-    ...(spots.water ? [0, 1].map(() => ({ sp: 'thunderbird', x: spots.water.x, y: spots.water.y })) : []),
+    // ...(spots.water ? [0, 1].map(() => ({ sp: 'thunderbird', x: spots.water.x, y: spots.water.y })) : []),
   ],
 };
 
 // Australien, Billabong (plan.md 6f.3): langer, gebogener Altarm (U-Form), viel Ufer. Noch Testkarte (?map=billabong).
 // spots.waters = 3 Stellen im Wasser (Arm, Scheitel, Arm): das Krokodil bewacht nur einen Abschnitt (den ersten Arm).
-// Störenfriede: Kakadus (src/cockatoo.js, 3 Schwärme in Uferbäumen). ZUM TESTEN: Landkrokodil + Donnervogel.
+// Störenfriede: Kakadus (src/cockatoo.js, 3 Schwärme in Uferbäumen). ZUM TESTEN: Landkrokodil + Donnervogel + Ameisenigel.
 MAPS.billabong = {
   intro: 'introBillabong',
   cockatoos: 3,
-  food: 'grass',
+  food: 'berry',
   tools: ['food', 'soles', 'shovel'],
   animals: (spots) => {
     const w = spots.waters || (spots.water ? [spots.water, spots.water, spots.water] : []);
     return w.length ? [
       { sp: 'quinkana', x: w[0].x, y: w[0].y },
       ...[0, 1].map(() => ({ sp: 'thunderbird', x: w[1].x, y: w[1].y })),
+      ...[0, 1].map(() => ({ sp: 'echidna', x: w[1].x, y: w[1].y })),   // ihr Ruf lockt den Donnervogel
     ] : [];
   },
 };
@@ -165,7 +166,7 @@ MAPS.billabong = {
 // ZUM TESTEN: Riesenkängurus im Schatten + Paradiessittiche, dazu Dingos.
 MAPS.savanna = {
   intro: 'introSavanna',
-  food: 'grass',
+  food: 'berry',
   tools: ['food', 'soles', 'shovel'],
   dingos: 2,
   animals: (spots) => [
@@ -179,7 +180,7 @@ MAPS.savanna = {
 // ZUM TESTEN: Hornschildkröte (Blickrichtung) + Riesenwaran, dazu Dingos (mit dem Waran immer Dingos).
 MAPS.gorge = {
   intro: 'introGorge',
-  food: 'grass',
+  food: 'berry',
   tools: ['food', 'soles', 'shovel'],
   dingos: 2,
   animals: (spots) => (spots.water ? [{ sp: 'meiolania', x: spots.water.x, y: spots.water.y }, { sp: 'megalania', x: spots.water.x, y: spots.water.y }] : []),
@@ -190,7 +191,7 @@ MAPS.gorge = {
 MAPS.rainforest = {
   intro: 'introRainforest',
   cockatoos: 2,                      // Störenfriede: Kakadus in den Südbuchen am Bach
-  food: 'grass',
+  food: 'berry',
   tools: ['food', 'soles'],
   animals: (spots) => (spots.water ? [
     ...[0, 1].map(() => ({ sp: 'thylacine', x: spots.water.x, y: spots.water.y })),
@@ -200,7 +201,7 @@ MAPS.rainforest = {
 
 MAPS.steppe = {
   intro: 'introSteppe',
-  food: 'grass',                     // Futterbeutel mit Gras (plan.md 6d.1)
+  food: 'beet',                     // Futterbeutel mit Rüben (src/food.js)
   tools: ['food', 'soles'],
   herd: true,                        // Tiere als Herde (src/herd.js), im Durchlauf so viele, wie die Karte zeigt
   animals: (spots, md) => { const h = herdOf(spots, md); const o = [...h, ...rhinosOf(spots, md, 2, h[0]), ...pikasOf(spots, md, 2, h[0])]; return [...o, ...catsOf(spots, md, 1, o), ...teratornsOf(md, 1)]; },
@@ -210,7 +211,7 @@ MAPS.steppe = {
 // den Uferplätzen (spots.auk), zum Testen ?map=coast.
 MAPS.coast = {
   intro: 'introCoast',
-  food: 'grass',
+  food: 'beet',
   tools: ['food', 'soles'],
   animals: (spots, md) => [...(spots.auk || []).slice(0, 3).map((p, i) => ({ sp: 'auk', x: p.x, y: p.y, mirror: i % 2 === 1 })), ...teratornsOf(md, 1), ...ducksOf(md, 2)],
 };
@@ -219,7 +220,7 @@ MAPS.coast = {
 // Eine Mammutherde, Riesenhirsche (src/deer.js) und Labradorenten auf dem zugefrorenen See (src/duck.js), zum Testen ?map=valley.
 MAPS.valley = {
   intro: 'introValley',
-  food: 'grass',
+  food: 'beet',
   tools: ['food', 'soles'],
   herd: true,
   animals: (spots, md) => { const h = herdOf(spots, md); const o = [...h, ...deerOf(spots, md, 2, h[0]), ...ducksOf(md, 2)]; return [...o, ...catsOf(spots, md, 1, o)]; },
@@ -229,7 +230,7 @@ MAPS.valley = {
 // Wollnashörner, Säbelzahnkatze und Riesenpfeifhasen (keine Herde), zum Testen ?map=glacier.
 MAPS.glacier = {
   intro: 'introGlacier',
-  food: 'grass',
+  food: 'beet',
   tools: ['food', 'soles'],
   animals: (spots, md) => { const o = [...rhinosOf(spots, md, 2, null), ...pikasOf(spots, md, 2, null)]; return [...o, ...catsOf(spots, md, 1, o), ...teratornsOf(md, 1)]; },
 };
@@ -266,7 +267,7 @@ function pikasOf(spots, md, n, herd) {
 // Säbelzahnkatze und Labradorenten (keine Herde), zum Testen ?map=taiga.
 MAPS.taiga = {
   intro: 'introTaiga',
-  food: 'grass',
+  food: 'beet',
   tools: ['food', 'soles'],
   animals: (spots, md) => { const o = [...deerOf(spots, md, 2, null), ...ducksOf(md, 2), ...pikasOf(spots, md, 2, null)]; return [...o, ...catsOf(spots, md, 1, o)]; },
 };

@@ -7,6 +7,7 @@
 // vom Wasser: dort wartet das Riesenkänguru durstig), spots.spring (Geröll, falls da), spots.water (Mitte des Wasserlochs).
 const { buildIsland, iso } = require('./island.cjs');
 const { OUTBACK } = require('../stil-tests/outback.cjs');
+const coverOf = require('./cover.cjs');
 const V = OUTBACK.palette;
 
 // 0–2 rote Erde, 3/4 Schlamm, 5/6 Trockenrisse, 7/8 Bachbett, 9/10 Randgürtel
@@ -194,6 +195,14 @@ function make(seed) {
         const p = randomLand((tx, ty) => ld(tx, ty) >= 4 && ld(tx, ty) <= 5 && !nearBed(tx, ty) && cd(tx, ty) >= 2);
         if (p && dLift(p) > 200 && free(p.x, p.y, 44)) { put('termite', p, { frame: k % 2, flip: rnd() < 0.5, near: 1 }); occupy(p.x, p.y, 26); k++; }
       }
+      // Deckung fürs neue Fangsystem (Andre, 29. Dezember 2026), ganz zuletzt gesetzt: rund um die Grabzone, gleich hinter
+      // der Kruste, abwechselnd Salzbüsche (2 Kacheln, begehbar) und Sandsteine; dazu je 2 an jedem Schattenplatz und
+      // einige verstreut. Auf Kachelmitten, damit Bild und Sichtschatten zusammenpassen
+      const cover = coverOf({ rnd, randomLand, put, free, occupy, at, tile, dLift });   // maps/cover.cjs
+      const edge = (tx, ty) => ld(tx, ty) === DIG_MAX + 1 && !nearBed(tx, ty, 0) && cd(tx, ty) >= 2;
+      cover(edge, 9, 120, 120, 0);
+      for (const s of spots.shade) cover((tx, ty) => { const c = at(tx, ty), d = Math.hypot(c.x - s.x, (c.y - s.y) * 2); return d > 90 && d < 230 && dry(tx, ty) && cd(tx, ty) >= 2; }, 2, 100, 140, 0);
+      cover((tx, ty) => dry(tx, ty) && cd(tx, ty) >= 2, 8, 150, 160, 1);
     },
     // Trockenkruste (Grabzone, hell mit Rissen): knackt laut beim Drüberlaufen, ein trinkendes Känguru hört Ivy (Leise-Sohlen)
     scree: ({ spots }) => spots.dig.tiles.filter((k) => !inBed(Math.floor(k / 1000), k % 1000)).map((k) => [Math.floor(k / 1000), k % 1000, 3]),

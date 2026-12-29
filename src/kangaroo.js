@@ -15,6 +15,20 @@
 //   hört es Ivy kommen (Krach, scare).
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
+import { tellOnce } from './told.js';
+
+// Neues Fangsystem (Andre, 29. Dezember 2026; Sinne aus src/lab.js P.kangaroo): das gegrabene Loch ist sein Futter.
+// - Wasser: es trinkt in Schüben (Kopf unten = bereit, Balken), dazwischen schaut es auf. Ivy darf neben dem Loch bleiben,
+//   wenn sie versteckt ist (Gebüsch oder Fels dazwischen); die Kruste knackt auch beim Schleichen (lab.crustCheck).
+// - Schleichen: im Schatten knabbert es ab und zu an einem Zweig (bereit, Balken).
+// - Tempo: Ring voll = es trommelt (Schreckstarre, bereit; Krach für alle), dann flieht es.
+// - Ring über der Hälfte: richtet sich auf und starrt Ivy an (stare), bis er sich legt.
+const SMELL_NEU = 620;         // so weit riecht es ein volles Loch (mal Lockente)
+const BOUTS = 5, SIP_T = [3, 4], PEEK_T = 1.5, PEEK_TURN = 0.4;   // Trinkschübe, Aufschauen dazwischen, so oft dreht es sich dabei um
+const BROWSE_T = 5.2, BROWSE_MIN = 3.4;   // Zweig fressen (Bild kangaroo-browse, 130 Bilder)
+const DRUM_R = 320;            // so weit hört man das Trommeln
+const FLEE_SUS = 0.65;         // so misstrauisch flieht es
+const PEEK_IN = 0.24;          // so lange dauert Kopf heben bzw. senken
 
 const SMELL = 750;             // so weit riecht es ein volles Loch
 const IVY_R = 150;             // so nah darf Ivy dem Loch nicht sein, sonst traut es sich nicht hin
@@ -54,23 +68,30 @@ export class Roos {
   calm(h, a) {
     const s = this.s;
     if (h.user && h.user !== a) return false;
-    if (iso(s.girl, h) < IVY_R) return false;
+    if (iso(s.girl, h) < IVY_R && !(a.lab && s.lab.hiddenFrom(h))) return false;   // neues System: versteckt darf sie nah sein
     if (s.dingos && s.dingos.near(h, CROWD_R)) return false;   // Dingos am Loch (src/dingo.js)
     // Landkrokodil (src/quinkana.js): im Wasser stört es nicht, an Land nur in CROC_R (Andre, 19. Dezember 2026: mit 170 blieben zu viele Löcher leer)
-    const R = (o) => (o.sp !== 'quinkana' ? CROWD_R : ['lurk', 'swimOut', 'swimIn'].includes(o.mode) ? 0 : CROC_R);
+    const R = (o) => (o.sp !== 'quinkana' ? CROWD_R : ['lurk', 'swimOut', 'swimIn', 'under'].includes(o.mode) ? 0 : CROC_R);
     return !s.animals.some((o) => o !== a && o.state === 'wild' && !o.rooTest && o.seen !== 0 && iso(o, h) < R(o));
   }
+  smell(a) { return a.lab ? SMELL_NEU * (this.s.lab.smellK || 1) : SMELL; }   // Lockente: weiter
   // Ein freies, ruhiges, volles Loch in Riechweite (das nächste)
   pick(a) {
     const s = this.s;
     if (!s.seeps) return null;
     // ein anderes durstiges Känguru im Schatten, das näher dran ist, hat Vortritt
+    const smell = this.smell(a);
     const closer = (h) => this.list.some((o) => o !== a && o.state === 'wild' && o.mode === 'shade' && o.sated <= 0 && dist(o, h) < dist(a, h));
-    return s.seeps.full().filter((h) => !h.user && dist(a, h) < SMELL && this.calm(h, a) && !closer(h)).sort((p, q) => dist(a, p) - dist(a, q))[0] || null;
+    return s.seeps.full().filter((h) => !h.user && dist(a, h) < smell && this.calm(h, a) && !closer(h)).sort((p, q) => dist(a, p) - dist(a, q))[0] || null;
   }
   // Platz zum Trinken neben dem Loch: auf der Seite, von der es kommt, Kopf zum Loch
   spot(a, h) {
-    const side = a.x <= h.x ? -1 : 1;
+    let side = a.x <= h.x ? -1 : 1;
+    const g = this.s.girl;
+    if (a.lab && iso(g, h) < IVY_R) {   // Ivy versteckt daneben: auf die andere Seite, sonst stünde es auf ihr
+      side = g.x <= h.x ? 1 : -1;
+      if (!this.s.walkable(h.x + side * STAND, h.y - 3, 8, a, true)) side = -side;
+    }
     return { x: h.x + side * STAND, y: h.y - 3 };
   }
 
@@ -94,6 +115,7 @@ export class Roos {
     if (!this.s.told.rooWarn) { this.s.told.rooWarn = true; radio(t('rooWarn'), null, () => a.mode === 'warn' && a.state === 'wild'); }
   }
   alarm(a) {
+    if (a.lab) { if (a.mode !== 'freeze') this.s.lab.spook(a); return; }   // neues System: Raubtier in Ivys Schlange
     if (a.hole && a.hole.user === a) a.hole.user = null;
     a.hole = null;
     const wasWarn = a.mode === 'warn', from = wasWarn ? a.warnFrom : a.mode;
@@ -120,6 +142,96 @@ export class Roos {
     a.hole = null; a.fleeTo = null;
     a.mode = 'flee'; a.modeT = 0; a.hopping = false; a.sated = 15;
   }
+  // ---------- neues Fangsystem ----------
+  // nach dem Trommeln (src/lab.js spookAct): flieht in den Schatten oder ein Stück von Ivy weg
+  fleeNeu(a) {
+    if (a.hole && a.hole.user === a) a.hole.user = null;
+    a.hole = null; a.fleeTo = this.away(a);
+    a.mode = 'flee'; a.modeT = 0; a.moving = false; a.hopping = false; a.sus = FLEE_SUS; a.sated = Math.max(a.sated, 12);
+  }
+  // misstrauisch: richtet sich auf und schaut Ivy an, bis sich der Ring gelegt hat
+  stare(a) {
+    this.s.faceTo(a, this.s.girl, true);
+    if (a.mode === 'stare') return;
+    a.stareFrom = a.mode; a.mode = 'stare'; a.modeT = 0; a.moving = false; a.hopping = false;
+  }
+  shade(a) { a.mode = 'shade'; a.modeT = 0; a.modeFor = rnd(a.lab.watch); a.sniffT = rnd(LOOK) * 0.5; a.moving = false; a.hopping = false; }
+  // Kopf unten: Vielfraß länger, nervös kürzer
+  sip(a) {
+    a.mode = 'drink'; a.modeT = 0; a.moving = false; a.gaze = undefined;
+    a.modeFor = rnd(SIP_T) * this.s.lab.eatK * a.lab.busy[0] / BROWSE_T;
+    this.s.faceTo(a, a.hole, true);
+  }
+  updateNeu(a, dt, busy, playing) {
+    const s = this.s, g = s.girl, L = a.lab, lab = s.lab;
+    if (playing && !(s.scan && s.scan.holding) && dist(g, a) < 420 && tellOnce('rooIntroNeu')) radio(t('rooIntroNeu'), null, () => a.state === 'wild');
+    if (busy) { a.modeT -= dt; a.moving = false; a.hopping = false; return; }   // Aufnahme: hält still
+    if (a.mode === 'freeze') {   // Trommeln = Schreckstarre (wie lange: src/lab.js FREEZE)
+      a.moving = false; a.hopping = false;
+      if (!a.drummed) {
+        a.drummed = true;
+        s.makeNoise(a.x, a.y, 'kangaroo', DRUM_R);
+        if (tellOnce('rooDrum')) radio(t('rooDrum'));
+      }
+      return;
+    }
+    a.drummed = false;
+    const hop = (p, v = dt) => { a.goal = p; s.rooHop(a, p, v); return !a.hopping && dist(a, p) < 26; };
+    if (a.mode === 'shade') {
+      a.moving = false;
+      if (dist(a, a.home) > 4) { a.mode = 'home'; a.modeT = 0; return; }
+      if ((a.lookT = (a.lookT ?? 2) - dt) <= 0) { a.lookT = rnd(L.look); if (a.sus <= L.wary) { if (Math.random() < 0.6) a.mirror = !a.mirror; a.gaze = (Math.random() * 2 - 1) * 1.05; } }
+      if ((a.sniffT = (a.sniffT ?? 2) - dt) <= 0) {
+        a.sniffT = rnd(LOOK) * 0.5;
+        const h = a.sated > 0 ? null : this.pick(a);
+        if (h) { a.hole = h; h.user = a; a.mode = 'go'; a.modeT = 0; a.waitT = 0; a.bouts = BOUTS; a.goal = this.spot(a, h); return; }
+        this.hints(a);
+      }
+      if (a.modeT > a.modeFor && a.sus < L.wary * 0.6) { a.mode = 'browse'; a.modeT = 0; a.modeFor = Math.max(BROWSE_MIN, L.busy[0] * lab.eatK); lab.tastyPop(a); }
+    } else if (a.mode === 'browse') {
+      a.moving = false;
+      if (a.modeT > a.modeFor) this.shade(a);
+    } else if (a.mode === 'go') {
+      if (!this.calm(a.hole, a)) { a.mode = 'wait'; a.waitT = 0; a.moving = false; a.hopping = false; s.faceTo(a, a.hole, true); return; }
+      if (hop(a.goal)) { this.sip(a); lab.tastyPop(a); if (tellOnce('rooDrinkNeu')) radio(t('rooDrinkNeu'), null, () => a.state === 'wild' && !!a.hole); }
+    } else if (a.mode === 'wait') {
+      a.moving = false; a.waitT += dt;
+      if (this.calm(a.hole, a)) { if (a.waitT > 1.2) { a.mode = 'go'; a.modeT = 0; a.goal = this.spot(a, a.hole); } }
+      else { this.hints(a); if (a.waitT > WAIT_MAX) this.leave(a); }
+    } else if (a.mode === 'drink') {
+      a.moving = false;
+      if (a.modeT > a.modeFor) {
+        if (--a.bouts <= 0) { a.sated = SATED; this.leave(a); return; }
+        a.mode = 'peek'; a.modeT = 0; a.modeFor = PEEK_T; a.gaze = (Math.random() * 2 - 1) * 1.05;
+        if (Math.random() < PEEK_TURN) a.mirror = !a.mirror;
+      }
+    } else if (a.mode === 'peek') {
+      a.moving = false;
+      if (a.modeT > a.modeFor) this.sip(a);
+    } else if (a.mode === 'stare') {
+      a.moving = false;
+      if (a.modeT > 1 && a.sus < L.wary * 0.6) {
+        a.gaze = undefined;
+        if (a.hole) { if (dist(a, this.spot(a, a.hole)) < 30 && ['drink', 'peek'].includes(a.stareFrom)) this.sip(a); else { a.mode = 'wait'; a.modeT = 0; a.waitT = 0; } }
+        else if (a.stareFrom === 'away') { a.mode = 'away'; a.modeT = 0; }
+        else if (dist(a, a.home) > 4) { a.mode = 'home'; a.modeT = 0; }
+        else this.shade(a);
+      }
+    } else if (a.mode === 'flee' && a.fleeTo) {
+      if (hop(a.fleeTo, dt * 1.5) || a.modeT > 8) { a.fleeTo = null; a.mode = 'away'; a.modeT = 0; a.moving = false; a.hopping = false; }
+    } else if (a.mode === 'away') {
+      a.moving = false;
+      if (a.modeT > AWAY_T && iso(g, a.home) > SPOOK_R + 40) { a.mode = 'home'; a.modeT = 0; }
+    } else if (hop(a.home, dt * (a.mode === 'flee' ? 1.5 : 1))) { a.x = a.home.x; a.y = a.home.y; this.shade(a); }   // home, flee
+  }
+  // Funk, warum es nicht kommt: Ivy steht offen am Loch, oder das Loch ist zu weit weg
+  hints(a) {
+    const s = this.s, g = s.girl;
+    if (!s.seeps || a.sated > 0) return;
+    const full = s.seeps.full().filter((h) => !h.user || h.user === a), R = this.smell(a);
+    if (!s.told.rooWaitNeu && full.some((h) => dist(a, h) < R && iso(g, h) < IVY_R && !s.lab.hiddenFrom(h))) { s.told.rooWaitNeu = true; radio(t('rooWaitNeu'), null, () => a.state === 'wild' && a.mode !== 'drink'); }
+    else if (!s.told.rooFarNeu && full.length && !full.some((h) => this.list.some((o) => o.state === 'wild' && dist(o, h) < this.smell(o)))) { s.told.rooFarNeu = true; radio(t('rooFarNeu'), null, () => a.state === 'wild'); }
+  }
   leave(a, mode = 'home') {
     if (a.hole && a.hole.user === a) a.hole.user = null;
     a.hole = null;
@@ -133,6 +245,7 @@ export class Roos {
       a.modeT += dt;
       if (a.sated > 0) a.sated -= dt;
       const busy = s.seq && s.seq.a === a;
+      if (a.lab) { this.updateNeu(a, dt, busy, playing); continue; }
       if (playing && !s.told.roo && !(s.scan && s.scan.holding) && dist(g, a) < 420) { s.told.roo = true; radio(t('rooIntro'), null, () => a.state === 'wild'); }
       // Ivy kommt in Bewegung dicht heran: laut erschrickt es, mit Leise-Sohlen erst ganz dicht
       // (beim Trinken lässt es sie heran: dann ist es bereit, das Loch ist die Hürde)
@@ -196,6 +309,17 @@ export class Roos {
   // Bild: [Bogen, Bildnummer]
   frame(a) {
     const F = this.k.FPS;
+    if (a.lab) {
+      const T = a.modeT, D = a.modeFor;
+      if (a.mode === 'freeze') return ['kangaroo-alarm', (T * F * 1.2) % 24];   // trommelt
+      if (a.mode === 'stare') return ['kangaroo-alarm', 0];                     // aufgerichtet, still
+      if (a.moving) return ['kangaroo-walk', a.walkAcc];
+      if (a.mode === 'drink') return ['kangaroo-drink', (this.s.time_ * F) % 24];   // Kopf unten (Bild 0–23 läuft rund)
+      if (a.mode === 'peek') return ['kangaroo-drink', T < PEEK_IN ? 30 + 5 * T / PEEK_IN : T > D - PEEK_IN ? 35 + 6 * (T - D + PEEK_IN) / PEEK_IN : 35];   // schaut auf
+      // Zweig: Aufheben und Ablegen im echten Tempo, nur das Knabbern dazwischen wird länger oder kürzer
+      if (a.mode === 'browse') { const n = T * F, end = D * F; return ['kangaroo-browse', n < 49 ? n : n > end - 23 ? Math.min(129, 107 + n - end + 23) : 49 + 58 * (n - 49) / Math.max(1, end - 72)]; }
+      return ['kangaroo-idle', this.s.time_ * F];
+    }
     if (a.mode === 'drink') return ['kangaroo-drink', a.modeT * F];
     if (a.mode === 'alarm') return ['kangaroo-alarm', Math.min(23, a.modeT * F)];
     if (a.mode === 'warn') return ['kangaroo-alarm', Math.min(23, a.modeT * F)];   // aufgerichtet, trommelt einmal, bleibt so stehen

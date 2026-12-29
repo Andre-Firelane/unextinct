@@ -11,6 +11,7 @@
 // - Rasten sie, heult das Rudel ab und zu (nachts öfter), einer nach dem anderen: so hört man, wo es gerade ist (Andre, 23. Dezember 2026).
 // - Jagt sie der Riesenwaran (src/megalania.js scatter), fliehen sie weit weg und bleiben eine Weile (AWAY_T) fern:
 //   kein Futter, kein Wasser, Streifziele weit weg von ihm.
+import { foodKey } from './food.js';
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { callAt } from './sound.js';
@@ -28,6 +29,8 @@ const HOWL_RANGE = 1300;       // so weit hört man es (Lautstärke nimmt mit de
 const ROAM = [260, 520];       // so weit liegt das nächste Streifziel
 const PAUSE = [3, 7];          // so lange bleiben sie an einem Ziel
 const DRINK = 5;               // so lange trinken sie
+const EAT_NEU = 7;             // in Sicht des lauernden Riesenwarans (neues Fangsystem): Ivys Zeit zum Anschleichen (× Vielfraß)
+const AWAY_NEU = 40;           // neues Fangsystem: vom Waran verjagt, kommen sie schon so bald wieder
 const EAT = 3;                 // so lange frisst einer am Futter
 const CARRY = [90, 150];       // so weit trägt er es weg (weg von Ivy), dann frisst er dort
 const HOLE_CD = 45;            // danach lassen sie dieses Loch so lange in Ruhe
@@ -87,7 +90,7 @@ export class Dingos {
     if (this.meal) { this.meal.destroy(); this.meal = null; }
     this.prey = null;
     if (this.hole) { this.hole.dingoCd = HOLE_CD; this.hole = null; }
-    this.scaredT = AWAY_T; this.avoid = { x: from.x, y: from.y };
+    this.scaredT = from.lab ? AWAY_NEU : AWAY_T; this.avoid = { x: from.x, y: from.y };
     const p = this.awaySpot();
     this.setMode('flee', p || { x: this.leader().x + (this.leader().x > from.x ? 400 : -400), y: this.leader().y });
   }
@@ -118,7 +121,7 @@ export class Dingos {
     const away = this.scaredT > 0;
     // Futter schlägt alles (außer Fressen und Jagen; nicht, solange sie der Waran verjagt hat)
     if (!away && !['eat', 'carry', 'chase', 'flee'].includes(this.mode)) {
-      const f = (s.fruits || []).filter((q) => !q.monkey && !q.dingo && !(q.eater && q.eater.mode === 'eat') && !(q.dingoCd > s.time_) && nose(q, L) < FOOD_R).sort((a, b) => dist(a, L) - dist(b, L))[0];
+      const f = (s.fruits || []).filter((q) => !q.monkey && !q.dingo && !(q.eater && q.eater.mode === 'eat') && !(q.dingoCd > s.time_) && nose(q, L) < FOOD_R * (s.monitors && s.monitors.list.some((a) => a.lab) ? s.lab.smellK || 1 : 1)).sort((a, b) => dist(a, L) - dist(b, L))[0];
       if (f) { this.food = f; f.dingo = true; this.setMode('food', { x: f.x, y: f.y }); }
     }
     // Wasser: ein volles Loch in Riechweite (nicht gerade erst besucht)
@@ -161,7 +164,7 @@ export class Dingos {
         if (p) this.setMode('roam', p); else this.t = 0;
       }
     } else if (this.mode === 'roam') {
-      if (this.arrived()) { this.setMode('pause'); this.for = rnd(PAUSE); }
+      if (this.arrived() || this.leader().stuckAt) { this.setMode('pause'); this.for = rnd(PAUSE); }
     } else if (this.mode === 'food') {
       const f = this.food;
       if (!f || !s.fruits.includes(f)) { this.food = null; this.setMode('pause'); this.for = rnd([1, 3]); }
@@ -171,19 +174,22 @@ export class Dingos {
         if (s.echidnas && !f.fish) s.echidnas.fed(f, 'dingo');   // Körner auf einem Termitenhügel: sie scharren danach und öffnen ihn halb
         s.removeFruit(f); s.fruitStolen('dingo');
         this.food = null;
-        this.setMode('carry', this.carrySpot(L) || { x: L.x, y: L.y });
+        // in Sicht des Warans (neues System): gleich hier fressen, damit Ivy den Platz bestimmt
+        this.watchedEat = !!(s.monitors && s.monitors.watched(L));
+        this.setMode('carry', this.watchedEat ? { x: L.x, y: L.y } : this.carrySpot(L) || { x: L.x, y: L.y });
       }
     } else if (this.mode === 'carry') {
-      if (this.arrived() || this.t > 6) {
+      if (this.arrived() || this.leader().stuckAt || this.t > 6) {
         // hinlegen und fressen: das Futter liegt vor der Schnauze
-        L.back = false;
+        if (L.back) { L.back = false; L.mirror = !L.mirror; }   // bleibt in der Richtung, in der man ihn beim Tragen sah
         const sx = L.mirror ? 1 : -1, k = this.k.CS;
-        const key = s.cfg.food === 'grass' ? 'fx-grassFood' : 'fx-fruit';
+        const key = foodKey(s.cfg);
         this.meal = s.sprite(key, 0, L.x + sx * 25 * k, L.y + 2).setScale(k / s.RES).setDepth(s.depthOf(L) - 0.1);
+        this.eatFor = this.watchedEat ? EAT_NEU * (s.lab.eatK || 1) : EAT; this.watchedEat = false;
         this.setMode('eat');
       }
     } else if (this.mode === 'eat') {
-      if (this.t > EAT) {
+      if (this.t > (this.eatFor || EAT)) {
         if (this.meal) { this.meal.destroy(); this.meal = null; }
         this.setMode('pause'); this.for = rnd(PAUSE);
       }
@@ -192,7 +198,7 @@ export class Dingos {
       if (!h || !s.seeps.full().includes(h)) { this.hole = null; this.setMode('pause'); }
       else {
         // trinkt dort ein Känguru: jagen
-        const roo = s.roos && s.roos.list.find((a) => a.hole === h && ['drink', 'go', 'wait'].includes(a.mode));
+        const roo = s.roos && s.roos.list.find((a) => a.hole === h && ['drink', 'peek', 'stare', 'go', 'wait'].includes(a.mode));
         if (roo && dist(L, h) < 170) { this.prey = roo; s.roos.chased(roo); this.setMode('chase'); if (!s.told.dingoChase && playing) { s.told.dingoChase = true; radio(t('dingoChase')); } }
         else if (this.arrived()) { this.setMode('drink'); }
         else if (this.t > 16) this.leaveHole();   // kommt nicht hin
@@ -216,9 +222,12 @@ export class Dingos {
       let v = 0;
       const hold = this.mode === 'howl' || this.mode === 'alert';
       if (hold) { if (this.mode === 'alert') s.faceTo(d, g, true); }
+      else if (this.mode === 'eat' && i === 0) v = 0;   // wer frisst, steht still (lief sonst weiter zum Ziel und wechselte zwischen Traben und Fressen)
+      else if (this.stuck(d, tgt, run)) v = 0;
       else if (!(d.stopT > 0) || run) {
         const k = d.pace * (i > 0 && far > 70 && !run ? 1.3 : 1);
         v = this.move(d, tgt, speed * k * dt);
+        if (!run) this.checkStuck(d, tgt, v, far);
         if (v > 0 && !run && this.mode !== 'food' && !(this.mode === 'carry' && i === 0)) {
           d.sniffIn -= dt;
           if (d.sniffIn <= 0 && far > 40) { d.sniffIn = rnd(SNIFF_EVERY); d.stopT = rnd(SNIFF_STOP); d.act = 'sniff'; d.actT = 0; v = 0; }
@@ -232,6 +241,22 @@ export class Dingos {
       if (!d.moving && d.actT > (d.act === 'sniff' ? 2 : 4 + i)) { d.act = d.act === 'sniff' ? 'idle' : Math.random() < 0.4 ? 'sniff' : 'idle'; d.actT = 0; }
       d.wasMoving = d.moving;
     });
+  }
+  // Platz nicht erreichbar (liegt in einem Hindernis oder im Wasser): dort stehen bleiben, bis das Ziel sich ändert.
+  // Sonst zappelten die anderen auf der Stelle, solange einer frisst.
+  stuck(d, tgt, run) {
+    if (d.stuckAt && (run || dist(d.stuckAt, tgt) > 12)) { d.stuckAt = null; d.trip = null; }
+    return !!d.stuckAt;
+  }
+  // Zweimal kurz nacheinander umgekehrt oder auf 24 px Weg kaum vom Fleck gekommen = er kommt nicht hin
+  checkStuck(d, tgt, v, far) {
+    if (!d.trip) d.trip = { x: d.x, y: d.y, way: 0, rev: 0, lx: d.x, ly: d.y, dx: 0, dy: 0 };
+    const T = d.trip, dx = d.x - T.lx, dy = d.y - T.ly;
+    if (dx * T.dx + dy * T.dy < 0) T.rev++;
+    T.lx = d.x; T.ly = d.y; T.dx = dx; T.dy = dy;
+    T.way += v;
+    if (v === 0 ? far > 2 : T.rev > 1 || (T.way > 24 && dist(T, d) < T.way * 0.35)) { d.stuckAt = { x: tgt.x, y: tgt.y }; d.trip = null; }
+    else if (T.way > 24) d.trip = null;
   }
   // ein Schritt Richtung Ziel, nur über begehbares Land (kein Wasser, keine Hindernisse); sonst seitlich ausweichen
   // Ist die gerade Linie versperrt (Felsecke in der Schlucht, Wasser), läuft er einen Umweg wie Ivy (ClearingScene.findPath);

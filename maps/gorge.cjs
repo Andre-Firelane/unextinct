@@ -8,6 +8,7 @@
 // spots.spring, spots.dig.tiles, spots.shade.
 const { buildIsland, iso } = require('./island.cjs');
 const { OUTBACK } = require('../stil-tests/outback.cjs');
+const coverOf = require('./cover.cjs');
 const V = OUTBACK.palette;
 
 // 0–2 rote Erde (Boden), 3/4 Schlamm, 5/6 Trockenrisse, 7/8 Felsrücken oben (heller Sandstein), 9/10 Randgürtel
@@ -85,7 +86,7 @@ function make(seed) {
       reach: 9, fog: FOG, from: 1.5, span: 3.5, blur: 14,
       color: (ctx, tx, ty) => ((((tx + 9) * 73856093) ^ ((ty + 9) * 19349663)) >>> 0) % 100 < 55 ? 9 : 10,
     },
-    populate: ({ rnd, randomLand, put, free, occupy, cd, od, ld, spots, lift, N, lagoon, isHigh, rampAt }) => {
+    populate: ({ rnd, randomLand, put, free, occupy, cd, od, ld, spots, lift, N, lagoon, isHigh, rampAt, tileOf }) => {
       const c0 = (N - 1) / 2;
       const at = (tx, ty) => iso(tx, ty);
       const dLift = (p) => Math.hypot(p.x - lift.x, p.y - lift.y);
@@ -182,6 +183,9 @@ function make(seed) {
         if (!free(p.x, p.y, 14)) continue;
         put(rnd() < 0.6 ? 'spinifex' : 'redrock', p, { frame: Math.floor(rnd() * 3), flip: rnd() < 0.5 }); occupy(p.x, p.y, 12);
       }
+      // Deckung (Andre, 29. Dezember 2026), zuletzt gesetzt: über den Schluchtboden verteilt, nicht auf der Kruste
+      const cover = coverOf({ rnd, randomLand, put, free, occupy, at, tile: (p) => tileOf(p.x, p.y), dLift });
+      cover((tx, ty) => low(tx, ty) && (ld(tx, ty) >= DIG_MAX + 1 || ld(tx, ty) < 0) && cd(tx, ty) >= 2, 16, 170, 130, 0);
     },
     scree: ({ spots }) => spots.dig.tiles.map((k) => [Math.floor(k / 1000), k % 1000, 3]),
     decals: ({ rnd, ld, isLand, isHigh }) => {

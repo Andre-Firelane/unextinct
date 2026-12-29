@@ -7,6 +7,7 @@
 // spots.water = größte Pfütze, spots.pools (Kacheln je Pfütze, gleiche Reihenfolge), spots.dig.tiles, spots.shade.
 const { buildIsland, iso } = require('./island.cjs');
 const A = require('../stil-tests/australien.cjs');
+const coverOf = require('./cover.cjs');
 const B = A.V.B;
 
 // 0–2 Ockerboden, 3/4 Schlamm, 5/6 Trockenrisse, 7/8 grasiger Ocker (um die Pfützen), 9/10 Randgürtel
@@ -56,7 +57,7 @@ function make(seed) {
       reach: 9, fog: FOG, from: 1.5, span: 3.5, blur: 14,
       color: (ctx, tx, ty) => ((((tx + 9) * 73856093) ^ ((ty + 9) * 19349663)) >>> 0) % 100 < 55 ? 9 : 10,
     },
-    populate: ({ rnd, randomLand, put, free, occupy, cd, od, ld, spots, lift, N, lagoon }) => {
+    populate: ({ rnd, randomLand, put, free, occupy, cd, od, ld, spots, lift, N, lagoon, tileOf }) => {
       const at = (tx, ty) => iso(tx, ty);
       const dLift = (p) => Math.hypot(p.x - lift.x, p.y - lift.y);
       if (lagoon) {
@@ -152,6 +153,10 @@ function make(seed) {
         const p = randomLand((tx, ty) => ld(tx, ty) >= 3 && ld(tx, ty) <= 4 && cd(tx, ty) >= 2);
         if (p && dLift(p) > 200 && free(p.x, p.y, 44)) { put('termite', p, { frame: k % 2, flip: rnd() < 0.5, near: 1 }); occupy(p.x, p.y, 26); k++; }
       }
+      // Deckung (Andre, 29. Dezember 2026), zuletzt gesetzt: an den Pfützen gleich hinter der Kruste und verstreut
+      const cover = coverOf({ rnd, randomLand, put, free, occupy, at, tile: (p) => tileOf(p.x, p.y), dLift });
+      cover((tx, ty) => ld(tx, ty) >= DIG_MAX + 1 && ld(tx, ty) <= DIG_MAX + 2 && cd(tx, ty) >= 2, 12, 150, 120, 0);
+      cover((tx, ty) => ld(tx, ty) >= 5 && cd(tx, ty) >= 2, 8, 170, 160, 1);
     },
     // Trockenkruste: knackt laut (Leise-Sohlen)
     scree: ({ spots }) => spots.dig.tiles.map((k) => [Math.floor(k / 1000), k % 1000, 3]),

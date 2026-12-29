@@ -30,8 +30,10 @@ const OUT_X = -1050;                                   // links davon: draußen 
 const ROOMS = {
   out: [P(-1250, 30), 290],
   entry: [P(-560, 0), 300],
-  cub: [P(160, -245), 130],          // Kammer des Jungen gleich am ersten Gangknick, weit vor der Halle mit Schwarm 1 (Andre)
-  niche: [P(390, 230), 80],
+  // Kammer des Jungen am Ende des langen Katzengangs (Andre, 29. Dezember 2026: längerer zweiter Teil mit der Katze, bevor
+  // man zur Fackel kommt); die Feuerstelle liegt in einer Nische gleich am Anfang des Gangs
+  cub: [P(250, -775), 120],
+  niche: [P(330, -190), 70],
   // Halle mitten in den Gängen (Andre: Phase 2 war zu einfach, nur ein enger Gang): Felssäule in der Mitte, das Junge
   // weicht um sie herum aus; man muss es von der richtigen Seite zum Ausgang Richtung Schlafkammer treiben
   hall: [P(540, 40), 175],
@@ -44,9 +46,16 @@ const PATHS = {
   up: [[P(-330, -110), P(-250, -220), P(-120, -240), P(-20, -170), P(50, -60), P(40, -10)], 52],
   down: [[P(-330, 110), P(-250, 220), P(-120, 240), P(-20, 170), P(50, 50), P(40, -10)], 52],
   gangs: [[P(40, -10), P(200, -90), P(360, -40), P(440, -20), P(540, -62), P(640, -20), P(710, 30), P(800, 10), P(900, -25), P(1000, 5), P(1100, -15), P(1200, 0)], 56],
-  toCub: [[P(200, -90), P(175, -185)], 48],
-  toNiche: [[P(450, 80), P(400, 200)], 44],
+  toCub: [[P(200, -90), P(170, -190), P(60, -260), P(-40, -360), P(20, -460), P(160, -500), P(300, -560), P(330, -660), P(270, -745)], 50],
+  toNiche: [[P(185, -140), P(310, -185)], 44],
 };
+// Verstecke im Katzengang: kleine Nischen seitlich (Segment von toCub, Seite ±1); wer darin steht, sieht die Katze nicht
+const NOOK_OFF = 100, NOOK_R = 55;
+const NOOKS = [[2, 1], [4, -1], [6, 1]].map(([i, side]) => {
+  const [a, b] = [PATHS.toCub[0][i - 1], PATHS.toCub[0][i]], dx = b.x - a.x, dy = (b.y - a.y) * 2, l = Math.hypot(dx, dy);
+  return { x: (a.x + b.x) / 2 - dy / l * NOOK_OFF * side, y: (a.y + b.y) / 2 + dx / l * NOOK_OFF * side / 2 };
+});
+NOOKS.forEach((p, i) => { ROOMS['nook' + i] = [p, NOOK_R]; });
 const PILLAR = [P(540, 72), 96];                        // Felssäule in der Halle (nie Boden); reicht bis an die Südwand, nur der
                                                         // Durchgang im Norden bleibt (Andre: ein Fledermaus-Schwarm darüber genügt)
 // Geröllwände: je Gang eine Stelle weit hinten im Dunkeln (Mitte und Richtung des Gangs dort)
@@ -114,6 +123,7 @@ function build() {
     const rx = 4 + r() * 7, ry = 2 + r() * 3; piece(`<ellipse cx="${f(p.x)}" cy="${f(p.y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${v.moss}" opacity="0.85"/>`, p.x - rx, p.y - ry, p.x + rx, p.y + ry); }
   { const c = P(-820, 4); for (const [rx, ry, o] of [[300, 130, 0.16], [210, 95, 0.2]]) piece(`<ellipse cx="${c.x}" cy="${c.y}" rx="${rx}" ry="${ry}" fill="${DAY}" opacity="${o}"/>`, c.x - rx, c.y - ry, c.x + rx, c.y + ry); }
   // Schlafmulde der Bärin mit ausgescharrtem Rand
+  for (const p of NOOKS) piece(`<ellipse cx="${f(p.x)}" cy="${f(p.y)}" rx="46" ry="21" fill="${v.dripD}" opacity="0.5"/>`, p.x - 46, p.y - 21, p.x + 46, p.y + 21);
   const den = P(1520, -30);
   piece(`<ellipse cx="${den.x}" cy="${den.y}" rx="120" ry="52" fill="${v.dripD}" opacity="0.55"/><ellipse cx="${den.x}" cy="${den.y + 2}" rx="102" ry="42" fill="${v.floor[0]}" opacity="0.9"/>`
     + `<ellipse cx="${den.x - 4}" cy="${den.y + 3}" rx="84" ry="33" fill="${v.dripD}" opacity="0.35"/>`, den.x - 120, den.y - 52, den.x + 120, den.y + 52);
@@ -266,7 +276,7 @@ function build() {
   }
   for (let n = 0; n < 6; n++) { const p = randFloor((q) => q.x > -850 && clearOf(q, 14) && free(q, 16) && !onWay(q, 50)); if (p) put('stalagmite', p, { frame: 1, scale: +(0.7 + r() * 0.3).toFixed(2), flip: r() < 0.5, d: 14 }); }
   // Knochen: alte Bärenknochen bei der Mulde und in der Nische (um die Feuerstelle), einzelne in den Gängen
-  for (const [p, fr] of [[P(1380, 70), 0], [P(1410, 80), 1], [P(1630, 30), 2], [P(352, 262), 1], [P(432, 206), 2], [P(-480, -60), 1], [P(600, 30), 2]]) {
+  for (const [p, fr] of [[P(1380, 70), 0], [P(1410, 80), 1], [P(1630, 30), 2], [P(300, -165), 1], [P(370, -205), 2], [P(-480, -60), 1], [P(600, 30), 2]]) {
     if (!floorAtXY(p.x, p.y)) continue;
     put('cavebone', p, { frame: fr, flip: r() < 0.5, d: 6 });
   }
@@ -292,6 +302,7 @@ function build() {
       gangs: pathOf('gangs'),
       cubRoom: R('cub'), cubPath: pathOf('toCub'),
       niche: R('niche'),
+      nooks: NOOKS.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) })),
       // alte Feuerstelle der Höhlenmenschen in der Nische mit den Knochen: dort zündet Ivy die Fackel an (Bauschritt C)
       hearth: R('niche'),
       den,

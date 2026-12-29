@@ -7,6 +7,7 @@
 // den Abschnitt, den das Krokodil bewacht), spots.dig.tiles, spots.shade (Schatten unter großen Eukalypten weit weg vom Wasser).
 const { buildIsland, iso } = require('./island.cjs');
 const { OUTBACK } = require('../stil-tests/outback.cjs');
+const coverOf = require('./cover.cjs');
 const V = OUTBACK.palette;
 
 // 0–2 rote Erde, 3/4 Schlamm, 5/6 Trockenrisse, 7/8 Schwemmland (etwas dunkler, am Ufer), 9/10 Randgürtel
@@ -53,7 +54,7 @@ function make(seed) {
       reach: 9, fog: FOG, from: 1.5, span: 3.5, blur: 14,
       color: (ctx, tx, ty) => ((((tx + 9) * 73856093) ^ ((ty + 9) * 19349663)) >>> 0) % 100 < 55 ? 9 : 10,
     },
-    populate: ({ rnd, randomLand, put, free, occupy, cd, od, ld, spots, lift, N, lagoon }) => {
+    populate: ({ rnd, randomLand, put, free, occupy, cd, od, ld, spots, lift, N, lagoon, tileOf }) => {
       const at = (tx, ty) => iso(tx, ty);
       const dLift = (p) => Math.hypot(p.x - lift.x, p.y - lift.y);
       const dry = (tx, ty) => ld(tx, ty) >= 4;
@@ -154,6 +155,11 @@ function make(seed) {
         const p = randomLand((tx, ty) => ld(tx, ty) >= 4 && ld(tx, ty) <= 5 && cd(tx, ty) >= 2);
         if (p && dLift(p) > 200 && free(p.x, p.y, 44)) { put('termite', p, { frame: k % 2, flip: rnd() < 0.5, near: 1 }); occupy(p.x, p.y, 26); k++; }
       }
+      // Deckung (Andre, 29. Dezember 2026), zuletzt gesetzt: rund ums Ufer gleich hinter der Kruste (viel Ufer, darum mehr als
+      // im Outback) und einige verstreut
+      const cover = coverOf({ rnd, randomLand, put, free, occupy, at, tile: (p) => tileOf(p.x, p.y), dLift });
+      cover((tx, ty) => ld(tx, ty) >= DIG_MAX + 1 && ld(tx, ty) <= DIG_MAX + 2 && cd(tx, ty) >= 2, 14, 130, 120, 0);
+      cover((tx, ty) => ld(tx, ty) >= 6 && cd(tx, ty) >= 2, 8, 150, 160, 1);
     },
     // Trockenkruste: knackt laut beim Drüberlaufen (Leise-Sohlen), wie im Outback
     scree: ({ spots }) => spots.dig.tiles.map((k) => [Math.floor(k / 1000), k % 1000, 3]),

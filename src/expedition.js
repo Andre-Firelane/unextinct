@@ -93,7 +93,7 @@ export function resetRun() {
 // Neuer Durchlauf mit den Boni der Crew: Tank (Schildkröte), Würfel (Ralle)
 // neues Fangsystem: alle Crew-Boni wirken (Andre, 25. Dezember 2026); Dodo, Skink und Flusspferd haben dort ihre Fang-Boni (collection.js)
 // neues Fangsystem (plan.md 4.8): der Elefantenvogel ist umgebaut, die Höhlenbärin (Eiszeit) noch nicht: dort keine Spur
-const noEndling = () => NEU && isWinter();
+const noEndling = () => false;   // Höhlenbärin im neuen Fangsystem umgebaut (29. Dezember 2026): Spur und Endling-Karte auch in der Eiszeit
 export function startRun() {
   resetRun();
   exp.boni = crewBoni();
@@ -206,7 +206,7 @@ export function rollCards() {
   }
   // eine Karte mit Hinweis, nie alle: der Spur folgen kostet die andere Belohnung. Inseln: Spur des Elefantenvogels,
   // Eiszeit: Spur der Höhlenbärin (plan.md 6d.7, src/clue.js)
-  if (!noEndling() && exp.step >= CLUE_FROM && exp.clues < CLUE_MAX && cards.length) {   // neues Fangsystem: Spur nur auf den Inseln (Höhlenbärin noch nicht umgebaut)
+  if (!noEndling() && exp.step >= CLUE_FROM && exp.clues < CLUE_MAX && cards.length) {
     // Nachtflug (Flughund): manchmal tragen alle Karten einen Hinweis
     if (exp.boni.clueBoth && Math.random() < exp.boni.clueBoth) cards.forEach((c) => { c.clue = true; });
     else cards[Math.floor(Math.random() * cards.length)].clue = true;
@@ -242,15 +242,26 @@ export function swapCard(cards, i) {
 // (HABITAT), nie Papageien. c.lured = { Art: wie viele mehr } zeigt es auf der Karte an der Reling.
 function addLure(c) {
   let n = bonus('lure') || 0;
+  // Lockruf (Donnervogel, Andre 29. Dezember 2026): jede zweite bzw. jede Lichtung ein Tier mehr
+  const ev = exp.boni && exp.boni.callEvery;
+  let call = ev && (exp.step + 1) % ev === 0 ? 1 : 0;
+  n += call;
   if (!n || !c.counts) return;
   const H = HABITAT[c.map] || {};
   c.counts = { ...c.counts };
   c.lured = {};
   while (n > 0) {
     const room = Object.keys(c.counts).filter((sp) => sp !== 'parrot' && c.counts[sp] < (H[sp] || 0));
+    // Lockruf: sind die Arten der Karte schon vollzählig, kommt ein Tier einer dritten Art des Gebiets (die zu allen passt)
+    if (!room.length && call) {
+      const has = Object.keys(c.counts);
+      room.push(...Object.keys(H).filter((sp) => !has.includes(sp) && sp !== 'parrot' && !(sp === 'skink' && c.weather !== 'changeable')
+        && amounts(sp, H[sp]).includes(1) && has.every((o) => pairOk(sp, o))));
+      call = 0;
+    }
     if (!room.length) break;
     const sp = pick(room);
-    c.counts[sp]++;
+    c.counts[sp] = (c.counts[sp] || 0) + 1;
     c.lured[sp] = (c.lured[sp] || 0) + 1;
     n--;
   }

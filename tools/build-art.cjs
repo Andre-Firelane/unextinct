@@ -316,7 +316,7 @@ const FX = { arcsBlue: 12, arcsTeal: 12, rings: 12, noteBlue: 24, noteTeal: 24, 
   arcsLemur: 12, noteLemur: 24, progressLemur: 25,
   arcsHippo: 12, noteHippo: 24, progressHippo: 25,
   arcsParrot: 12, noteParrot: 24, progressParrot: 25,
-  arcsMammoth: 12, noteMammoth: 24, progressMammoth: 25, arcsRhino: 12, noteRhino: 24, progressRhino: 25, arcsAuk: 12, noteAuk: 24, progressAuk: 25, arcsDeer: 12, noteDeer: 24, progressDeer: 25, arcsCat: 12, noteCat: 24, progressCat: 25, arcsDuck: 12, noteDuck: 24, progressDuck: 25, arcsPika: 12, notePika: 24, progressPika: 25, arcsTer: 12, noteTer: 24, progressTer: 25, grassFood: 4, bubbleGrass: 1, bubbleFish: 1,
+  arcsMammoth: 12, noteMammoth: 24, progressMammoth: 25, arcsRhino: 12, noteRhino: 24, progressRhino: 25, arcsAuk: 12, noteAuk: 24, progressAuk: 25, arcsDeer: 12, noteDeer: 24, progressDeer: 25, arcsCat: 12, noteCat: 24, progressCat: 25, arcsDuck: 12, noteDuck: 24, progressDuck: 25, arcsPika: 12, notePika: 24, progressPika: 25, arcsTer: 12, noteTer: 24, progressTer: 25, beetFood: 4, berryFood: 4, fishFood: 1, bubbleBeet: 1, bubbleBerry: 1, bubbleFish: 1,
   cargoBack: 1, cargoFront: 1, cargoShadow: 1, cargoFeed: 2 };
 for (const [kind, N] of Object.entries(FX)) sheet(`fx-${kind}`, N, fx.CELLS[kind], (p) => fx[kind](N > 1 ? p : 0));
 
@@ -445,12 +445,13 @@ for (const [k, n] of [['stalagmite', 2], ['cavebone', 3], ['cavedrift', 1], ['pa
   sheet('prop-hearth', 1, HC, () => T.hearth());
   sheet('prop-hearthlit', 12, HC, (p) => T.hearth({ lit: true, taken: true, p })); }
 // Australien, Outback (Look D Roter Sandstein): Eukalyptus, Grasbaum, Boab, Termitenhügel, Sandstein, Spinifex, Totholz, Binsen, Geröll
-for (const [k, n] of [['ogum', 3], ['ogumc', 3], ['grasstree', 3], ['boab', 1], ['termite', 2], ['termiteopen', 4], ['redrock', 3], ['spinifex', 3], ['deadlog', 2], ['otuft', 3], ['reeds', 2], ['rubble', 1], ['tower', 3], ['rockwall', 2], ['ledge', 2]]) sheet(`prop-${k}`, n, obk.CELLS[k], (p, i) => obk[k](p, i));
+for (const [k, n] of [['ogum', 3], ['ogumc', 3], ['grasstree', 3], ['boab', 1], ['termite', 2], ['termiteopen', 4], ['redrock', 3], ['redstack', 2], ['scrub', 3], ['spinifex', 3], ['deadlog', 2], ['otuft', 3], ['reeds', 2], ['rubble', 1], ['tower', 3], ['rockwall', 2], ['ledge', 2]]) sheet(`prop-${k}`, n, obk.CELLS[k], (p, i) => obk[k](p, i));
 // Australien, Tasmanischer Regenwald (erster Entwurf): Südbuche, Baumfarn (Kronen wiegen), Bodenfarn, bemooster Fels und Stamm
 for (const [k, n] of [['beech', 3], ['treefern', 3], ['fern', 3], ['mossrock', 3], ['mosslog', 2]]) sheet(`prop-${k}`, n, rfw.CELLS[k], (p, i) => rfw[k](p, i));
 sheet('fx-dustdevil', 12, { CW: 90, CH: 150, FX: 45, FY: 140 }, (p) => obk.dustDevil(p));   // Staubteufel im Outback
 const BLOCK = {
   ogum: () => ({ x: 0, y: 0, r: 8 }), grasstree: () => ({ x: 0, y: 0, r: 7 }), boab: () => ({ x: 0, y: -2, r: 24 }), termite: () => ({ x: 0, y: -2, r: 14 }),
+  redstack: () => ({ x: 0, y: -2, r: 26 }),   // Salzbusch (scrub): kein Hindernis, Ivy geht hinein
   redrock: (s, q) => ({ x: 0, y: -2, r: [16, 22, 28][q.frame || 0] * s }), rubble: () => ({ x: 0, y: -4, r: 30 }), deadlog: () => ({ x: 0, y: -2, r: 16 }),
   palm: () => ({ x: 0, y: 0, r: 9 }), bush: (s) => ({ x: 0, y: -2, r: 24 * s }), rock: (s) => ({ x: 0, y: -2, r: 17 * s }),
   nest: () => ({ x: 0, y: -2, r: 15 }), lavarock: (s) => ({ x: 0, y: -2, r: 19 * s }), snag: () => ({ x: 0, y: 0, r: 7 }),
@@ -645,6 +646,15 @@ for (const [sp, [x, y, w, h]] of Object.entries(ICON_BOX)) {
     fs.writeFileSync(path.join(OUT, `icon-clue-${c.k}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${H.ICONS[c.k]}</svg>`);
     meta.clues[c.k] = { box: b };
   }
+}
+// Bärentatze für die Vertrauens-Anzeige in der Bärenhöhle (3 Pfoten, src/caveBear.js pawHud): breiter Ballen, fünf Zehen
+// im Bogen, kurze Krallen (Andre, 29. Dezember 2026: vorher Vogelfüße)
+{
+  const P = '#7E4E3A', toes = [[-7.6, -4.2, -28], [-4.1, -7.6, -12], [0, -8.8, 0], [4.1, -7.6, 12], [7.6, -4.2, 28]];
+  let t = '';
+  for (const [x, y, r] of toes) t += `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-0.7 -2.4 L0 -4.6 L0.7 -2.4 Z" fill="#4A2E22"/><ellipse cx="0" cy="0" rx="1.9" ry="2.5" fill="${P}"/></g>`;
+  const pad = `<path d="M-7 2.2 C-7.4 -2.2 -3.6 -3.6 0 -3.6 C3.6 -3.6 7.4 -2.2 7 2.2 C6.6 6.4 3.4 7.6 0 6.4 C-3.4 7.6 -6.6 6.4 -7 2.2 Z" fill="${P}"/>`;
+  fs.writeFileSync(path.join(OUT, 'icon-bearpaw.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><g transform="translate(12 13.4) scale(1.18)">${pad}${t}</g></svg>`);
 }
 // Fische (plan.md 5.7, stil-tests/fische.cjs): Seitenansicht, Blick nach links, für Blase, Fangmeldung und Fischbuch
 for (const [name, svg] of require(path.join(ST, 'fische.cjs')).files()) fs.writeFileSync(path.join(OUT, `${name}.svg`), svg);

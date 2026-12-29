@@ -1,4 +1,4 @@
-// Vanessa Mc Daryn, Paläontologin (plan.md 7.0c, Fossilsuche): 4 Entwürfe A–D als Standbilder.
+// Dr. Vanessa Day, Paläontologin (plan.md 7.0c, Fossilsuche): 4 Entwürfe A–D als Standbilder.
 // Gewählt: A (Andre, 18. Dezember 2026).
 // Gebaut wie die Leute der Zuflucht (worker.cjs). Je Feld groß von vorn (mit ihrem Werkzeug) und von hinten,
 // dazu ein Feld mit allen in Spielgröße neben Ivy und Prof. Noah.

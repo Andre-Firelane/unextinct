@@ -73,6 +73,12 @@ const T = {
   caveFire: { en: ['Search the cave. Maybe you will find something to chase it away.'], de: ['Durchsuche die Höhle. Vielleicht findest du etwas, um sie zu verjagen.'] },
   caveHearth: { en: ['@An old fireplace… with torches!'], de: ['@Eine alte Feuerstelle … mit Fackeln!'] },
   caveCatFled: { en: ['@It is running away!'], de: ['@Sie rennt weg!'] },
+  caveFetch: { en: ['The first part of her call!', 'Now get the little one out of its chamber, quickly.'], de: ['Der erste Teil ihres Rufs!', 'Jetzt hol das Kleine aus seiner Kammer, schnell.'] },
+  caveCatGang: { en: ['@The cat! It is in the tunnel now…', 'Stay out of its sight. Hide in the niches.'], de: ['@Die Katze! Sie ist jetzt im Gang …', 'Bleib aus ihrem Blick. Versteckt euch in den Nischen.'] },
+  caveCatSaw: { en: ['@It has seen the little one!'], de: ['@Sie hat das Kleine gesehen!'] },
+  caveCatHear: { en: ['@It hears your steps!', 'Sneak, or it will come closer.'], de: ['@Sie hört deine Schritte!', 'Schleich, sonst kommt sie näher.'] },
+  caveCatFish: { en: ['It smells the fish!'], de: ['Sie riecht den Fisch!'] },
+  caveCatCharge: { en: ['@Here it comes!', 'Hold the torch out!'], de: ['@Da kommt sie!', 'Halt die Fackel hin!'] },
   caveCubCower: { en: ['@The little one is cowering.', 'Give it a moment, or something to eat.'], de: ['@Das Kleine duckt sich.', 'Gib ihm einen Moment, oder etwas zu fressen.'] },
   caveCatHunt: { en: ['@The cat is back! It is stalking the little one.', 'Keep the torch close.'], de: ['@Die Katze ist zurück! Sie schleicht dem Kleinen nach.', 'Halt die Fackel nah dran.'] },
   cavePaw1: { en: ['It is frightened.', 'Careful: it trusts us with three paws.'], de: ['Es hat Angst bekommen.', 'Vorsicht: Sein Vertrauen hat drei Pfoten.'] },
@@ -384,8 +390,8 @@ const T = {
     de: ['Die Ralle ist an der Schneise stehen geblieben!', 'Sie traut sich nicht hinüber. Schnell, jetzt!'],
   },
   mammothIntro: {
-    en: ['A mammoth herd! The lead cow keeps watch.', 'Lay a grass trail. One will follow it away from the others.'],
-    de: ['Eine Mammutherde! Die Leitkuh passt auf.', 'Leg eine Grasspur. Eins folgt ihr weg von den anderen.'],
+    en: ['A mammoth herd! The lead cow keeps watch.', 'Lay a trail of turnips. One will follow it away from the others.'],
+    de: ['Eine Mammutherde! Die Leitkuh passt auf.', 'Leg eine Rübenspur. Eins folgt ihr weg von den anderen.'],
   },
   mammothCircle: {
     en: ['@They formed a circle!', 'Tusks out, little one in the middle. Step back and wait until they calm down.'],
@@ -400,8 +406,8 @@ const T = {
     de: ['Es frisst weit genug weg von den anderen.', 'Jetzt kannst du es aufnehmen.'],
   },
   mammothNear: {
-    en: ['Still too close to the herd.', 'Lead it a bit further away with more grass.'],
-    de: ['Noch zu nah an der Herde.', 'Lock es mit mehr Gras noch ein Stück weiter weg.'],
+    en: ['Still too close to the herd.', 'Lead it a bit further away with more turnips.'],
+    de: ['Noch zu nah an der Herde.', 'Lock es mit mehr Rüben noch ein Stück weiter weg.'],
   },
   duckDrink: {
     en: ['@A mammoth is poking the ice with its trunk!', 'It broke the ice. A hole is open again!'],
@@ -412,6 +418,7 @@ const T = {
     de: ['Zu schwer für unseren Aufzug!', 'Große Tiere fahren einzeln auf einer eigenen Plattform hoch.'],
   },
   // Einigeln (Ameisenigel-Bonus): einmal erklärt, beim ersten Mal
+  curlNeu: { en: ['@Phew, curled up!', 'Your echidna\'s trick: this catch still counts as gentle.'], de: ['@Puh, eingeigelt!', 'Der Trick deines Ameisenigels: Der Fang zählt trotzdem als sanft.'] },
   curlFirst: {
     en: ['@Phew, curled up!', 'Your echidna\'s trick: that scare does not count.'],
     de: ['@Puh, eingeigelt!', 'Der Trick deines Ameisenigels: Das Aufschrecken zählt nicht.'],
@@ -433,8 +440,8 @@ const T = {
     de: ['@Wow, ein echtes Wollhaarmammut!', 'Wollhaarmammuts zogen in Herden über die kalten Steppen.'],
   },
   firstMammothMore: {
-    en: ['@Wow, a real woolly mammoth!', 'Its call is recorded. For the next one, a grass trail is enough.'],
-    de: ['@Wow, ein echtes Wollhaarmammut!', 'Sein Ruf ist gespeichert. Beim nächsten genügt die Grasspur.'],
+    en: ['@Wow, a real woolly mammoth!', 'Its call is recorded. For the next one, a trail of turnips is enough.'],
+    de: ['@Wow, ein echtes Wollhaarmammut!', 'Sein Ruf ist gespeichert. Beim nächsten genügt die Rübenspur.'],
   },
   rhinoIntro: {
     en: ['A woolly rhino! It ignores food.', 'Get close and it charges at you. Stand in front of a big snow pile.'],
@@ -596,16 +603,16 @@ const T = {
     de: ['Sie ist direkt neben dir aufgetaucht!', 'Jetzt nimm sie auf!'],
   },
   pikaIntro: {
-    en: ['A giant pika! It lives in the scree.', 'It carries grass into its burrow. While it is inside, put grass next to it and step back.'],
-    de: ['Ein Riesenpfeifhase! Er wohnt im Geröll.', 'Er trägt Gras in seinen Bau. Ist er drin, leg Gras daneben und geh ein Stück zurück.'],
+    en: ['A giant pika! It lives in the scree.', 'It carries food into its burrow. While it is inside, put a turnip next to it and step back.'],
+    de: ['Ein Riesenpfeifhase! Er wohnt im Geröll.', 'Er trägt Futter in seinen Bau. Ist er drin, leg eine Rübe daneben und geh ein Stück zurück.'],
   },
   pikaWhistle: {
     en: ['He whistled! You were too close.', 'Wait a bit further away until he comes out.'],
     de: ['Er hat gepfiffen! Du warst zu nah.', 'Warte weiter weg, bis er herauskommt.'],
   },
   pikaHay: {
-    en: ["@He's taking my grass!", 'One more portion and his hay pile is full.'],
-    de: ['@Er nimmt mein Gras!', 'Noch eine Portion, dann ist sein Heuhaufen voll.'],
+    en: ["@He's taking my turnip!", 'One more and his store is full.'],
+    de: ['@Er nimmt meine Rübe!', 'Noch eine, dann ist sein Vorrat voll.'],
   },
   pikaReady: {
     en: ['His hay pile is full!', 'He sits on top, happy. Now record him!'],
@@ -627,6 +634,14 @@ const T = {
     en: ['A land crocodile! It lurks in the waterhole.', 'Put a fish on the shore, then it comes out. Catch fish with your rod.'],
     de: ['Ein Landkrokodil! Es lauert im Wasserloch.', 'Leg einen Fisch ans Ufer, dann kommt es heraus. Fische fängst du mit der Angel.'],
   },
+  baitFirstNeu: {
+    en: ['@I cut the fish into 2 baits.', 'Near the waterhole, your food bag puts down a fish (Q). Hold to throw it.'],
+    de: ['@Den Fisch teile ich in 2 Köder.', 'Am Wasserloch legt dein Futterbeutel einen Fisch hin (Q). Halten wirft ihn.'],
+  },
+  baitFirstNeuTouch: {
+    en: ['@I cut the fish into 2 baits.', 'Near the waterhole, your food bag puts down a fish. Hold to throw it.'],
+    de: ['@Den Fisch teile ich in 2 Köder.', 'Am Wasserloch legt dein Futterbeutel einen Fisch hin. Halten wirft ihn.'],
+  },
   baitFirst: {
     en: ['@I cut the fish into 3 baits.', 'Near the waterhole, your food bag puts down a fish (Q).'],
     de: ['@Den Fisch teile ich in 3 Köder.', 'Am Wasserloch legt dein Futterbeutel einen Fisch hin (Q).'],
@@ -635,6 +650,12 @@ const T = {
     en: ['@I cut the fish into 3 baits.', 'Near the waterhole, your food bag puts down a fish.'],
     de: ['@Den Fisch teile ich in 3 Köder.', 'Am Wasserloch legt dein Futterbeutel einen Fisch hin.'],
   },
+  // neues Fangsystem (src/quinkana.js updateNeu)
+  crocIntroNeu: { en: ['A land crocodile! In the water I cannot record it.', 'Lure it ashore with a fish, or wait until it comes out to sun itself.'], de: ['Ein Landkrokodil! Im Wasser kann ich es nicht aufnehmen.', 'Lock es mit einem Fisch an Land, oder warte, bis es sich sonnt.'] },
+  crocWaitNeu: { en: ['@It smells the fish, but it can see me.', 'Hide behind a bush or rock, or step away.'], de: ['@Es riecht den Fisch, aber es sieht mich.', 'Versteck dich hinter einem Busch oder Felsen, oder geh ein Stück weg.'] },
+  crocEatNeu: { en: ['It is eating! Record it now or while it dozes.', 'In between it lifts its head.'], de: ['Es frisst! Nimm es jetzt auf oder gleich beim Dösen.', 'Dazwischen hebt es den Kopf.'] },
+  crocSun: { en: ['It is sunbathing with its eyes closed.', 'Sneak up. But mind the dry crust, it still hears you.'], de: ['Es sonnt sich mit geschlossenen Augen.', 'Schleich dich an. Aber Vorsicht mit der Kruste, hören kann es dich.'] },
+  crocDive: { en: ['@It saw me and dived!', 'It will come back up in a while.'], de: ['@Es hat mich gesehen und ist abgetaucht!', 'Nach einer Weile kommt es wieder hoch.'] },
   crocWait: {
     en: ['@It smells the fish, but I am standing too close.', 'Step away from it.'],
     de: ['@Es riecht den Fisch, aber ich stehe zu nah dran.', 'Geh ein Stück weg.'],
@@ -663,6 +684,10 @@ const T = {
     en: ['@A land crocodile! It follows me!', 'Its call is recorded. The next one wants fish too.'],
     de: ['@Ein Landkrokodil! Es kommt mit!', 'Sein Ruf ist gespeichert. Das nächste will auch Fisch.'],
   },
+  // neues Fangsystem (src/megalania.js updateNeu)
+  monIntroNeu: { en: ['A giant monitor lizard! It lies in wait for dingos.', 'Throw food near it and it hunts them. A bit further away, it only watches them.'], de: ['Ein Riesenwaran! Er lauert auf Dingos.', 'Wirf Futter nah zu ihm, dann jagt er sie. Etwas weiter weg lauert er ihnen nur auf.'] },
+  monWatch: { en: ['@Now it is watching the dingos eat.', 'I sneak up while it looks away.'], de: ['@Jetzt belauert er die fressenden Dingos.', 'Ich schleiche mich an, wenn er wegschaut.'] },
+  monTiredNeu: { en: ['@Out of breath! It is panting.', 'Quick, but quietly: it can still hear me.'], de: ['@Außer Atem! Er hechelt.', 'Schnell, aber leise: Hören kann er mich noch.'] },
   monIntro: {
     en: ['A giant monitor lizard! It lurks flat on the ground.', 'It hunts dingos. Lure them to it with food.'],
     de: ['Ein Riesenwaran! Er lauert flach am Boden.', 'Er jagt Dingos. Lock sie mit Futter zu ihm.'],
@@ -748,6 +773,10 @@ const T = {
     de: ['@Es schnuppert an meiner Hand!', 'Jetzt vertraut es dir.'],
   },
   // Donnervogel (src/thunderbird.js, plan.md 6f „Der Ruf der Beute“)
+  // neues Fangsystem (src/thunderbird.js updateNeu)
+  tbIntroNeu: { en: ['A thunderbird! It keeps turning its head to look around.', 'Play it the call of its prey from a hiding place. It comes and searches there.'], de: ['Ein Donnervogel! Er dreht ständig den Kopf und schaut sich um.', 'Spiel ihm aus einem Versteck den Ruf seiner Beute vor. Dann kommt er und sucht dort.'] },
+  tbSearchNeu: { en: ['@It is searching, head down. Now!', 'In between it looks around.'], de: ['@Er sucht, Kopf am Boden. Jetzt!', 'Zwischendurch schaut er sich um.'] },
+  tbAgain: { en: ['@It ran off. But I can call it again.'], de: ['@Weg ist er. Aber ich kann ihn wieder rufen.'] },
   tbIntro: {
     en: ['A thunderbird! It hunts frogs at the shore.', 'Play it the call of its prey!'],
     de: ['Ein Donnervogel! Er jagt am Ufer nach Fröschen.', 'Spiel ihm den Ruf einer Beute vor!'],
@@ -800,6 +829,10 @@ const T = {
     en: ['@A thylacine! It follows me!', 'Its call is recorded. The next one is shy too.'],
     de: ['@Ein Beutelwolf! Er kommt mit!', 'Sein Ruf ist gespeichert. Der nächste ist auch scheu.'],
   },
+  // neues Fangsystem (src/meiolania.js updateNeu)
+  hornIntroNeu: { en: ['A horned turtle! It looks where it walks.', 'Follow it. When it lowers its head, record it before it turns around.'], de: ['Eine Hornschildkröte! Sie schaut, wohin sie läuft.', 'Schleich hinterher. Senkt sie den Kopf, nimm sie auf, bevor sie sich umdreht.'] },
+  hornFoodNeu: { en: ['@It is eating. My chance!', 'But in between it looks behind once.'], de: ['@Sie frisst. Meine Chance!', 'Zwischendurch schaut sie sich aber einmal um.'] },
+  hornSlamNeu: { en: ['@Bang! What a club tail!', 'It does not run away, but now it is watching me.'], de: ['@Rumms! Was für ein Keulenschwanz!', 'Sie läuft nicht weg, aber jetzt passt sie auf mich auf.'] },
   hornIntro: {
     en: ['A horned turtle! It walks back and forth between water and bush.', 'It looks where it walks. Wait until it turns its back to me.'],
     de: ['Eine Hornschildkröte! Sie pendelt zwischen Wasser und Busch.', 'Sie schaut, wohin sie läuft. Warte, bis sie dir den Rücken zudreht.'],
@@ -836,6 +869,11 @@ const T = {
     en: ['@A horned turtle! It follows me!', 'Its call is recorded. The next one only needs to stay calm.'],
     de: ['@Eine Hornschildkröte! Sie kommt mit!', 'Ihr Ruf ist gespeichert. Die nächste muss nur ruhig bleiben.'],
   },
+  // neues Fangsystem (src/echidna.js updateNeu)
+  echIntroNeu: { en: ['A giant echidna cools off in the water. It sees badly but hears every step: sneak!', 'It loves termites. Open a mound, best next to a bush.'], de: ['Im Wasser kühlt sich ein Ameisenigel. Er sieht schlecht, hört aber jeden Schritt: schleichen!', 'Er liebt Termiten. Mach einen Hügel auf, am besten neben einem Busch.'] },
+  echShoreNeu: { en: ['@It is coming ashore to root in the mud!'], de: ['@Er kommt ans Ufer und wühlt im Schlamm!'] },
+  echLickNeu: { en: ['@Snout down. Now!', 'In between it sniffs around.'], de: ['@Schnauze unten. Jetzt!', 'Zwischendurch schnuppert er herum.'] },
+  echHideNeu: { en: ['@It dug itself in! It will come out again soon.', 'If I get too close, it flees into the water.'], de: ['@Er hat sich eingegraben! Gleich kommt er wieder heraus.', 'Gehe ich zu nah hin, flieht er ins Wasser.'] },
   echIntro: {
     en: ['A giant echidna cools off in the waterhole. Only its snout sticks out.', 'It loves termites. Open a termite mound!'],
     de: ['Im Wasserloch kühlt sich ein Ameisenigel. Nur die Schnauze schaut heraus.', 'Er liebt Termiten. Mach einen Termitenhügel auf!'],
@@ -882,8 +920,8 @@ const T = {
   },
   // Paradiessittich (src/parakeet.js, plan.md 6f „Die Samenspur“)
   pkIntro: {
-    en: ['Paradise parakeets live on that termite mound.', 'They love grass seeds. Lay a trail of food!'],
-    de: ['Auf dem Termitenhügel wohnen Paradiessittiche.', 'Sie lieben Grassamen. Leg eine Futterspur!'],
+    en: ['Paradise parakeets live on that termite mound.', 'They love to peck. Lay a trail of berries!'],
+    de: ['Auf dem Termitenhügel wohnen Paradiessittiche.', 'Sie picken für ihr Leben gern. Leg eine Beerenspur!'],
   },
   pkSeed: {
     en: ['@They found the seeds!', 'They hop from seed to seed.'],
@@ -910,8 +948,8 @@ const T = {
     de: ['@Pfeifend sind sie auf ihren Hügel geflogen.', 'Ihr Pfiff warnt auch kleine Tiere.'],
   },
   firstParakeet: {
-    en: ['@A paradise parakeet! It follows me!', 'The seed trail did it.'],
-    de: ['@Ein Paradiessittich! Er kommt mit!', 'Die Körnerspur hat geklappt.'],
+    en: ['@A paradise parakeet! It follows me!', 'The berry trail did it.'],
+    de: ['@Ein Paradiessittich! Er kommt mit!', 'Die Beerenspur hat geklappt.'],
   },
   firstParakeetMore: {
     en: ['@A paradise parakeet! It follows me!', 'Its call is recorded. One more from the flock!'],
@@ -921,6 +959,13 @@ const T = {
     en: ['A giant kangaroo! It is thirsty.', 'But it never goes to the waterhole, too many animals there.'],
     de: ['Ein Riesenkänguru! Es hat Durst.', 'Aber ans Wasserloch geht es nie, dort ist zu viel los.'],
   },
+  // neues Fangsystem (src/kangaroo.js updateNeu, src/lab.js crustCheck)
+  rooIntroNeu: { en: ['A giant kangaroo! It is thirsty and hears very well.', 'Dig a hole near the waterhole, next to a bush or rock. Hide there and wait for it.'], de: ['Ein Riesenkänguru! Es hat Durst und hört sehr gut.', 'Grab ein Loch am Wasser, neben einem Busch oder Felsen. Versteck dich dort und warte.'] },
+  rooWaitNeu: { en: ['@It smells the water, but it can see me.', 'Hide behind a bush or rock, or step away from the hole.'], de: ['@Es riecht das Wasser, aber es sieht mich.', 'Versteck dich hinter einem Busch oder Felsen, oder geh vom Loch weg.'] },
+  rooFarNeu: { en: ['The kangaroo cannot smell this hole.', 'Dig on the side of the waterhole that is closer to it.'], de: ['So weit riecht das Känguru das Loch nicht.', 'Grab auf der Seite vom Wasserloch, die näher bei ihm ist.'] },
+  rooDrinkNeu: { en: ['It is drinking!', 'Record it while its head is down. In between it looks up.'], de: ['Es trinkt!', 'Nimm es auf, solange der Kopf unten ist. Zwischendurch schaut es auf.'] },
+  rooDrum: { en: ['@It is drumming its foot!', 'Quick, record it before it hops away!'], de: ['@Es trommelt mit dem Fuß!', 'Schnell aufnehmen, bevor es weghüpft!'] },
+  crustNeu: { en: ['@Crack! The dry crust gives me away even when I sneak.', 'Take the shortest way across it.'], de: ['@Krrk! Die Kruste knackt sogar beim Schleichen.', 'Geh den kürzesten Weg darüber.'] },
   rooWaitIvy: {
     en: ['@It smells the water, but I am standing right next to it.', 'Step away from the hole.'],
     de: ['@Es riecht das Wasser, aber ich stehe direkt daneben.', 'Geh ein Stück weg vom Loch.'],
@@ -1117,8 +1162,8 @@ const T = {
   scanFact_parakeet: { en: 'A colorful parakeet that nested in termite mounds.', de: 'Ein bunter Sittich, der in Termitenhügeln brütete.' },
   scanWhy_parakeet: { en: 'Droughts dried up its grass.', de: 'Dürren ließen sein Gras vertrocknen.' },
   scanSteps_parakeet: {
-    en: [['A flock lives on a termite mound.', ' They peck grass seeds.'], ['Come close and they freeze.', ' Then they fly away.'], ['Lay a seed trail away from the mound.', ' Walk away.', '\nWhen they eat at the end, record their call.']],
-    de: [['Ein Schwarm wohnt auf einem Termitenhügel.', ' Sie picken Grassamen.'], ['Kommst du nah, erstarren sie.', ' Dann fliegen sie weg.'], ['Streu eine Körnerspur weg vom Hügel.', ' Geh weg.', '\nFressen sie am Ende, nimm ihren Ruf auf.']],
+    en: [['A flock lives on a termite mound.', ' They peck grass seeds.'], ['Come close and they freeze.', ' Then they fly away.'], ['Lay a berry trail away from the mound.', ' Walk away.', '\nWhen they eat at the end, record their call.']],
+    de: [['Ein Schwarm wohnt auf einem Termitenhügel.', ' Sie picken Grassamen.'], ['Kommst du nah, erstarren sie.', ' Dann fliegen sie weg.'], ['Leg eine Beerenspur weg vom Hügel.', ' Geh weg.', '\nFressen sie am Ende, nimm ihren Ruf auf.']],
   },
   scanFact_thunderbird: { en: 'A giant running bird with a mighty beak.', de: 'Ein riesiger Laufvogel mit gewaltigem Schnabel.' },
   scanWhy_thunderbird: { en: 'It vanished when the first people came.', de: 'Er verschwand, als die ersten Menschen kamen.' },
@@ -1178,8 +1223,8 @@ const T = {
   scanFact_mammoth: { en: 'An elephant with fur and huge tusks.', de: 'Ein Elefant mit Fell und riesigen Stoßzähnen.' },
   scanWhy_mammoth: { en: 'The climate warmed, and people hunted it.', de: 'Das Klima wurde wärmer, Menschen jagten es.' },
   scanSteps_mammoth: {
-    en: [['Mammoths live in a herd.'], ['Come too close and they huddle together.'], ['Lay a grass trail away from the herd.', ' One follows it.', '\nWhen it eats far away, record its call.']],
-    de: [['Mammuts leben in einer Herde.'], ['Kommst du zu nah, rücken sie zusammen.'], ['Leg eine Grasspur weg von der Herde.', ' Eins folgt ihr.', '\nFrisst es weit weg, nimm seinen Ruf auf.']],
+    en: [['Mammoths live in a herd.'], ['Come too close and they huddle together.'], ['Lay a trail of turnips away from the herd.', ' One follows it.', '\nWhen it eats far away, record its call.']],
+    de: [['Mammuts leben in einer Herde.'], ['Kommst du zu nah, rücken sie zusammen.'], ['Leg eine Rübenspur weg von der Herde.', ' Eins folgt ihr.', '\nFrisst es weit weg, nimm seinen Ruf auf.']],
   },
   scanFact_rhino: { en: 'A rhino with thick fur and a long horn.', de: 'Ein Nashorn mit dickem Fell und langem Horn.' },
   scanWhy_rhino: { en: 'It got warmer, and the steppe vanished.', de: 'Es wurde wärmer, die Steppe verschwand.' },
@@ -1214,8 +1259,8 @@ const T = {
   scanFact_pika: { en: 'A hare without long ears that whistles.', de: 'Ein Hase ohne lange Ohren, der pfeift.' },
   scanWhy_pika: { en: 'It became too warm and too dry for it.', de: 'Es wurde ihm zu warm und zu trocken.' },
   scanSteps_pika: {
-    en: [['It carries grass into its burrow.'], ['Come too close and it whistles.'], ['When it is inside, put grass next to it.', ' Step back.', '\nTwice, then it sits on its hay.', ' Record its call.']],
-    de: [['Er trägt Gras in seinen Bau.'], ['Kommst du zu nah, pfeift er.'], ['Ist er im Bau, leg Gras daneben.', ' Geh zurück.', '\nZweimal, dann sitzt er auf seinem Heu.', ' Nimm seinen Ruf auf.']],
+    en: [['It carries food into its burrow.'], ['Come too close and it whistles.'], ['When it is inside, put a turnip next to it.', ' Step back.', '\nTwice, then it sits on its hay.', ' Record its call.']],
+    de: [['Er trägt Futter in seinen Bau.'], ['Kommst du zu nah, pfeift er.'], ['Ist er im Bau, leg eine Rübe daneben.', ' Geh zurück.', '\nZweimal, dann sitzt er auf seinem Heu.', ' Nimm seinen Ruf auf.']],
   },
   scanFact_teratorn: { en: 'A giant vulture, bigger than any bird today.', de: 'Ein Riesengeier, größer als jeder Vogel heute.' },
   scanWhy_teratorn: { en: 'Its big food animals died out.', de: 'Seine großen Futtertiere starben aus.' },
@@ -1329,7 +1374,7 @@ const T = {
   actPlayFor: { en: 'Play a call', de: 'Ruf vorspielen' },
   actNeedCall: { en: 'First record another animal', de: 'Erst anderes Tier aufnehmen' },
   actNeedPrey: { en: 'First record a small animal', de: 'Erst kleines Tier aufnehmen' },
-  actFood: { en: 'Put down fruit', de: 'Futter hinlegen' },
+  actFood: { en: 'Put down food', de: 'Futter hinlegen' },
   actBait: { en: 'Put down fish', de: 'Fisch hinlegen' },
   actQuiet: { en: 'Step softly', de: 'Leise auftreten' },
   actQuietOn: { en: 'Sneaking…', de: 'Schleichen…' },
@@ -1642,7 +1687,7 @@ const T = {
   care_trip: { en: 'Outing', de: 'Ausflug' },
   care_sniff: { en: 'Smell family', de: 'Familie riechen' },
   actFishBook: { en: 'Fish book', de: 'Fischbuch' },
-  // Namen über den Leuten, die man ansprechen kann (Q: Arbeitsname, noch offen)
+  // Namen über den Leuten, die man ansprechen kann (Quinn, im Code noch Q)
   npcEZ: { en: 'Prof. Noah', de: 'Prof. Noah' },
   keeperName: { en: 'Hilde', de: 'Hilde' },   // Tierpflegerin (Name vorläufig)
   keeperCall: { en: (n) => `${n}! Food!`, de: (n) => `${n}! Futter!` },   // ruft höchstens 2 benannte Tiere
@@ -1665,7 +1710,7 @@ const T = {
   passTitle: { en: 'Passenger', de: 'Passagier' },
   passNone: { en: 'Nobody', de: 'Keiner' },
   passBoost: { en: (tr) => `${tr} +1 level`, de: (tr) => `${tr} eine Stufe stärker` },
-  npcQ: { en: 'Q · Inventions', de: 'Q · Erfindungen' },   // mit Aufgabe, sonst liest sich „E Q“ wie zwei Tasten
+  npcQ: { en: 'Quinn · Inventions', de: 'Quinn · Erfindungen' },
   refugeHello: {
     en: ['Welcome home, Ivy! Our refuge, deep inside the mountain.', 'Your rescued animals live here. Plan the next trip at the holo globe, the ark leaves from the Ark dock.'],
     de: ['Willkommen daheim, Ivy! Unsere Zuflucht, tief im Berg.', 'Hier leben deine geretteten Tiere. Die nächste Reise planst du am Holo-Globus, die Arche legt am Arche-Anleger ab.'],
@@ -1738,11 +1783,11 @@ const T = {
   wissenName: { en: 'Knowledge', de: 'Wissen' },
   wissenAway: { en: (n) => `Notes from while you were away: +${n} knowledge`, de: (n) => `Notizen von unterwegs: +${n} Wissen` },
   actQ: { en: 'Inventions', de: 'Erfindungen' },
-  qTitle: { en: "Q's workshop", de: 'Qs Werkstatt' },
-  qLine: { en: 'Researchers study your animals and gain knowledge. Q turns it into inventions.', de: 'Die Forscher studieren deine Tiere und sammeln Wissen. Q macht daraus Erfindungen.' },
+  qTitle: { en: "Quinn's workshop", de: 'Quinns Werkstatt' },
+  qLine: { en: 'Researchers study your animals and gain knowledge. Quinn turns it into inventions.', de: 'Die Forscher studieren deine Tiere und sammeln Wissen. Quinn macht daraus Erfindungen.' },
   inv_core1: { en: 'Time core', de: 'Zeitkern' },
   inv_core2: { en: 'Time core II', de: 'Zeitkern II' },
-  qEmpty: { en: 'Q has nothing new to build right now.', de: 'Q hat gerade nichts Neues zu bauen.' },
+  qEmpty: { en: 'Quinn has nothing new to build right now.', de: 'Quinn hat gerade nichts Neues zu bauen.' },
   inv_dog: { en: 'Robo dog', de: 'Robo-Hund' },
   inv_magpie: { en: 'Robo magpie', de: 'Robo-Elster' },
   invMagpie: { en: 'Companion: silently drops 2 portions of food in one flight, far away', de: 'Begleiter: wirft im Flug lautlos 2 Portionen Futter ab, auch weit weg' },
@@ -1806,7 +1851,7 @@ const T = {
   penFull: { en: (n) => `${n} animals per species`, de: (n) => `${n} Tiere je Art` },
   penMax: { en: 'Fully built', de: 'Ganz ausgebaut' },
   penDone: { en: (n) => `${n} is bigger now!`, de: (n) => `${n} ist jetzt größer!` },
-  hiddenLine: { en: (n, m) => `${n} of ${m} are being studied here. Q can make more room.`, de: (n, m) => `${n} von ${m} werden gerade erforscht. Q kann mehr Platz schaffen.` },
+  hiddenLine: { en: (n, m) => `${n} of ${m} are being studied here. Quinn can make more room.`, de: (n, m) => `${n} von ${m} werden gerade erforscht. Quinn kann mehr Platz schaffen.` },
   notShown: { en: 'Lives out in the valley', de: 'Lebt draußen im Tal' },
   invDone: { en: (n) => `${n} is ready!`, de: (n) => `${n} ist fertig!` },
   seatLocked: { en: 'Locked seat', de: 'Gesperrter Platz' },
@@ -1827,7 +1872,7 @@ const T = {
   lastTrip: { en: 'then a break', de: 'danach Pause' },
   keepAll: { en: 'Keep all', de: 'Alle behalten' },
   arrDone: { en: 'Done', de: 'Fertig' },
-  whyKeep: { en: 'Keep: researchers study it and earn knowledge for Q', de: 'Behalten: Forscher studieren es und sammeln Wissen für Q' },
+  whyKeep: { en: 'Keep: researchers study it and earn knowledge for Quinn', de: 'Behalten: Forscher studieren es und sammeln Wissen für Quinn' },
   whyGive: { en: 'Give away: fame brings new researchers', de: 'Abgeben: Ansehen bringt neue Forscher' },
   fameToGo: { en: (n) => `${n} more for new applications`, de: (n) => `noch ${n} bis zu neuen Bewerbungen` },
   arrLetter: { en: 'New applications on the pinboard!', de: 'Neue Bewerbungen an der Pinnwand!' },
@@ -2011,13 +2056,13 @@ const T = {
   sumHeadstrong: { en: (v) => `Caught stuck in a snowdrift +${v}`, de: (v) => `In der Wehe gefangen +${v}` },
   spark_headstrong: { en: 'thick skull', de: 'Dickschädel' },
   duckIntroNeu: { en: ['Labrador ducks on the pond!', 'While one dabbles, hide behind a bush on the shore. Record it from cover when it comes up. Ducks love being fed.'], de: ['Labradorenten auf dem Tümpel!', 'Gründelt eine, versteck dich hinter einem Busch am Ufer. Taucht sie auf, nimm sie aus der Deckung auf. Füttern mögen Enten gern.'] },
-  pikaIntroNeu: { en: ['A giant pika! It lives in the scree.', 'It nibbles with its head down: sneak up then. Or lay grass at its burrow, and it will sit on its hay pile.'], de: ['Ein Riesenpfeifhase! Er wohnt im Geröll.', 'Knabbert er mit gesenktem Kopf, schleich dich an. Oder leg Gras an seinen Bau, dann sitzt er bald auf seinem Heuhaufen.'] },
+  pikaIntroNeu: { en: ['A giant pika! It lives in the scree.', 'It nibbles with its head down: sneak up then. Or lay turnips at its burrow, and it will sit on its hay pile.'], de: ['Ein Riesenpfeifhase! Er wohnt im Geröll.', 'Knabbert er mit gesenktem Kopf, schleich dich an. Oder leg Rüben an seinen Bau, dann sitzt er bald auf seinem Heuhaufen.'] },
   pikaCornered: { en: ['@I am in front of its burrow!', 'Quick, record it!'], de: ['@Ich stehe vor seinem Bau!', 'Schnell, nimm ihn auf!'] },
   terIntroNeu: { en: ['A teratorn! A giant vulture.', 'Put food down and back off. While it eats with its head down, sneak closer. Sometimes it lands to sun itself.'], de: ['Ein Teratorn! Ein Riesengeier.', 'Leg Futter hin und geh weg. Frisst er mit gesenktem Kopf, schleich dich an. Manchmal landet er auch zum Sonnen.'] },
   aukIntroNeu: { en: ['Great auks! A colony on the rocks.', 'Throw them a fresh fish, sneak up while one preens, or cut off its way to the water.'], de: ['Riesenalke! Eine ganze Kolonie auf den Felsen.', 'Wirf einem frischen Fisch zu, schleich dich an, während einer sich putzt, oder schneide ihm den Weg zum Wasser ab.'] },
   aukShy: { en: ['@It wants the fish, but I am too close.', 'Step back a bit.'], de: ['@Er will den Fisch, aber ich bin zu nah.', 'Geh ein Stück zurück.'] },
   aukCornered: { en: ['@It cannot get to the water!', 'Quick, record it!'], de: ['@Er kommt nicht ans Wasser!', 'Schnell, nimm ihn auf!'] },
-  rhinoIntroNeu: { en: ['A woolly rhino! It sees badly but hears well.', 'You can only record it when it is riled up. Annoy it, with grass thrown nearby for example.'], de: ['Ein Wollnashorn! Es sieht schlecht, hört aber gut.', 'Aufnehmen kannst du es nur, wenn es aufgebracht ist. Ärgere es, zum Beispiel mit Gras in seiner Nähe.'] },
+  rhinoIntroNeu: { en: ['A woolly rhino! It sees badly but hears well.', 'You can only record it when it is riled up. Annoy it, with a turnip thrown nearby for example.'], de: ['Ein Wollnashorn! Es sieht schlecht, hört aber gut.', 'Aufnehmen kannst du es nur, wenn es aufgebracht ist. Ärgere es, zum Beispiel mit einer Rübe in seiner Nähe.'] },
   sb_auk: { en: 'Fish haul:', de: 'Fischzug:' },
   sb_deer: { en: 'Calm pulse:', de: 'Ruhepuls:' },
   sb_deerNeu: { en: 'Calm pulse:', de: 'Ruhepuls:' },
@@ -2047,15 +2092,28 @@ const T = {
   sbText_thylacine: { en: (v) => `${Math.round(v * 100)} % chance per clearing that a peaceful animal comes to you right away and follows like a thylacine`, de: (v) => `${Math.round(v * 100)} % Chance je Lichtung, dass ein friedliches Tier gleich zu dir kommt und wie ein Beutelwolf folgt` },
   sb_meiolania: { en: 'Piggyback:', de: 'Huckepack:' },
   sb_echidna: { en: 'Curl up:', de: 'Einigeln:' },
+  sb_echidnaNeu: { en: 'Curl up:', de: 'Einigeln:' },
+  sbText_echidnaNeu: { en: (v) => `the first ${v > 1 ? `${v} startled catches` : 'startled catch'} per clearing count${v > 1 ? '' : 's'} as gentle`, de: (v) => `${v > 1 ? `die ersten ${v} aufgeschreckten Fänge` : 'der erste aufgeschreckte Fang'} je Lichtung ${v > 1 ? 'zählen' : 'zählt'} als sanft` },
   sbText_echidna: { en: (v) => `the first ${v > 1 ? `${v} scares` : 'scare'} per clearing ${v > 1 ? 'do' : 'does'} not cost the gentle catch`, de: (v) => `${v > 1 ? `die ersten ${v} Male` : 'das erste Mal'} Aufschrecken je Lichtung ${v > 1 ? 'kosten' : 'kostet'} nicht den sanften Fang` },
   sb_thunderbird: { en: 'Thunder run:', de: 'Donnerlauf:' },
+  sb_thunderbirdNeu: { en: 'Luring call:', de: 'Lockruf:' },
+  sbText_thunderbirdNeu: { en: (v) => `1 more animal on every ${v.every > 1 ? '2nd ' : ''}clearing${v.rare ? ', more often a rare one' : ''}`, de: (v) => `auf jeder ${v.every > 1 ? 'zweiten ' : ''}Lichtung 1 Tier mehr${v.rare ? ', öfter ein seltenes' : ''}` },
+  sumCall: { en: (v) => `1 more animal on every ${v > 1 ? '2nd ' : ''}clearing`, de: (v) => `1 Tier mehr auf jeder ${v > 1 ? 'zweiten ' : ''}Lichtung` },
   sbText_thunderbird: { en: (v) => `jump to Australia clearings −${v}`, de: (v) => `Sprung zu Australien-Lichtungen −${v}` },
   sb_parakeet: { en: 'Chirping:', de: 'Gezwitscher:' },
   sbText_parakeet: { en: (v) => `${v} random ${v > 1 ? 'abilities' : 'ability'} of the ark animals at top level`, de: (v) => `${v} zufällige ${v > 1 ? 'Eigenschaften' : 'Eigenschaft'} der Tiere auf der Arche auf höchster Stufe` },
   chirpTag: { en: '♪ Parakeet boost', de: '♪ Sittich-Boost' },
   sumChirp: { en: (n) => `Parakeet boost: ${n} random ${n > 1 ? 'abilities' : 'ability'} at top level, new each clearing`, de: (n) => `Sittich-Boost: ${n} zufällige ${n > 1 ? 'Fähigkeiten' : 'Fähigkeit'} je Lichtung auf höchster Stufe` },
   chirpArrive: { en: (l) => [`♪ Parakeet boost: ${l}`], de: (l) => [`♪ Sittich-Boost: ${l}`] },
+  sb_meiolaniaNeu: { en: 'Piggyback:', de: 'Huckepack:' },
+  sbText_meiolaniaNeu: { en: (v) => `walks along, loud animals ride on her ${v === 0 ? 'silently' : 'more quietly'}; long breath: momentum lasts ${v >= 0.5 ? 25 : v > 0 ? 30 : 40} s`, de: (v) => `läuft mit, laute Tiere reiten ${v === 0 ? 'lautlos' : 'leiser'} auf ihr; Langer Atem: Schwung hält ${v >= 0.5 ? 25 : v > 0 ? 30 : 40} s` },
+  sumChainT: { en: (v) => `Momentum lasts ${v} s`, de: (v) => `Schwung hält ${v} s` },
   sbText_meiolania: { en: (v) => `walks along at the end of your line; loud animals ride on her back${v === 0 ? ' and are silent' : v >= 0.5 ? ' and are half as loud' : ' and are much quieter'}`, de: (v) => `läuft hinten in der Schlange mit, laute Tiere reiten auf ihr${v === 0 ? ' und sind still' : v >= 0.5 ? ' und sind nur halb so laut' : ' und sind viel leiser'}` },
+  sb_megalaniaNeu: { en: 'Scent:', de: 'Witterung:' },
+  sbText_megalaniaNeu: { en: (v) => `picks one prey per clearing, caught first +${v}; rare animals are marked`, de: (v) => `wählt je Lichtung eine Beute, als erstes gefangen +${v}; seltene Tiere sind markiert` },
+  sumPrey: { en: (v) => `Prey caught first +${v}`, de: (v) => `Beute als erstes gefangen +${v}` },
+  spark_prey: { en: 'prey', de: 'Beute' },
+  preyFirst: { en: ['@The monitor has picked up a scent!', 'If I catch the marked animal first, I get extra energy.'], de: ['@Der Waran hat eine Fährte!', 'Fange ich das markierte Tier als erstes, gibt es extra Energie.'] },
   sbText_megalania: { en: (v) => `rare animals${v > 1 ? ' and epic ones' : ''} are marked on every clearing${v > 2 ? ', with an arrow at the screen edge' : ''}`, de: (v) => `seltene${v > 1 ? ' und epische' : ''} Tiere sind auf jeder Lichtung markiert${v > 2 ? ', dazu ein Pfeil am Bildrand' : ''}` },
   sbText_quinkana: { en: (v) => `${v.n} deep-water shadow${v.n > 1 ? 's' : ''} per clearing${v.fish ? ', deep-water fish bite there' : ''}`, de: (v) => `${v.n} Tiefwasser-Schatten je Lichtung${v.fish ? ', dort beißen Tiefenfische' : ''}` },
   sbText_kangaroo: { en: (v) => `${Math.round(v * 100)} % chance per clearing that a small animal has its baby with it`, de: (v) => `${Math.round(v * 100)} % Chance je Lichtung, dass ein kleines Tier sein Junges dabeihat` },
@@ -2155,7 +2213,7 @@ const T = {
   routeBreath: { en: 'One more! (Last breath)', de: 'Einer geht noch! (Letzter Atem)' },
   researcherLevelUp: { en: (who, p) => `${who} learned a lot on the trip: now ${p} research points!`, de: (who, p) => `${who} hat auf der Reise viel gelernt: jetzt ${p} Forschungspunkte!` },
   sumComplete: { en: (n) => `All rescued +${n}`, de: (n) => `Alle gerettet +${n}` },
-  sumRadiant: { en: (r, e) => `Gentle catch: rare +${r}, epic +${e}`, de: (r, e) => `Sanft gefangen: selten +${r}, episch +${e}` },
+  sumRadiant: { en: (r, e) => `Gentle catch: ${[r && `rare +${r}`, e && `epic +${e}`].filter(Boolean).join(', ')}`, de: (r, e) => `Sanft gefangen: ${[r && `selten +${r}`, e && `episch +${e}`].filter(Boolean).join(', ')}` },
   spark_sun: { en: 'sun store', de: 'Sonnenspeicher' },
   spark_weather: { en: 'weatherproof', de: 'wetterfest' },
   spark_fish: { en: 'fish haul', de: 'Fischzug' },
@@ -2184,8 +2242,8 @@ const T = {
     de: (n) => (n > 1 ? 'Jede Rettung lockt 2 weitere ihrer Art in der Nähe an.' : 'Jede Rettung lockt 1 weiteres ihrer Art in der Nähe an.'),
   },
   bonusText_food: {
-    en: (v) => `Fruit smells further. Up to ${v.fruit} at once.`,
-    de: (v) => `Früchte duften weiter. Bis zu ${v.fruit} gleichzeitig.`,
+    en: (v) => `Food smells further. Up to ${v.fruit} at once.`,
+    de: (v) => `Futter duftet weiter. Bis zu ${v.fruit} gleichzeitig.`,
   },
   bonusText_soles: {
     en: (v) => `Sneak faster (${Math.round(v.speed * 100)} % of walking speed).`,

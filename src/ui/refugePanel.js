@@ -14,7 +14,7 @@ import { coll, ensureVariants, POINTS, FAME, crewBoni, chirpKey, speciesValue, t
   assign, unassign, seat, unseat, isBest, randomName, boardAnimals, seated, nextXp, giveAway, hire, threshold, arrivals, settleArrivals, randomPlace, openSeats, nameAnimal, namedOf, NAME_MAX, shownOf, NEEDS, hasInsight, isEndling, seatSlots, companions, companion, setCompanion, isHome, dupHint, resting, friendLevel, friendHearts, friendNext, FRIEND_ARK, releaseAnimal, stageOf, CAREER, CAREER_TOP, FAREWELL_AT, isRetired, activeTeam, teamFull, TEAM_MAX } from '../collection.js';
 import { tankSize, exp } from '../expedition.js';
 import { NEU_CATCH } from '../collection.js';
-const nk = (sp) => (NEU_CATCH && (sp === 'dodo' || sp === 'skink' || sp === 'hippo' || sp === 'mammoth' || sp === 'rail' || sp === 'deer' || sp === 'smilodon' || sp === 'rhino' || sp === 'pika' || sp === 'duck') ? 'Neu' : '');   // neues Fangsystem: Vielfraß, Tarnfarbe, Weicher Tritt, Trampelpfad (neu)
+const nk = (sp) => (NEU_CATCH && (sp === 'dodo' || sp === 'skink' || sp === 'hippo' || sp === 'mammoth' || sp === 'rail' || sp === 'deer' || sp === 'smilodon' || sp === 'rhino' || sp === 'pika' || sp === 'duck' || sp === 'megalania' || sp === 'meiolania' || sp === 'thunderbird' || sp === 'echidna') ? 'Neu' : '');   // neues Fangsystem: Vielfraß, Tarnfarbe, Weicher Tritt, Trampelpfad (neu)
 import { lookIndex, R_LOOKS } from '../looks.js';
 
 const ORDER = { epic: 0, rare: 1, normal: 2 };
@@ -110,6 +110,9 @@ function summary(b, ark = false) {
   else if (b.calm > 1) add('sumCalm', b.calm);
   if (b.swapEvery) add('sumSwap', b.swapEvery);
   if (b.ambush) add('sumAmbush', b.ambush);
+  if (b.prey) add('sumPrey', b.prey);
+  if (b.chainT) add('sumChainT', b.chainT);
+  if (b.callEvery) add('sumCall', b.callEvery);
   if (b.hayN) add('sumHay', b.hayEvery, b.hayN);
   if (b.hoard) add('sumHoard', b.hoard);
   if (b.lure > 1) add('sumLure', b.lure);

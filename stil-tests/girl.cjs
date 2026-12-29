@@ -1,6 +1,7 @@
 // Forscherin schräg von vorn (Blick nach rechts unten): eine Pose-Funktion, dazu Laufen und Ruhe.
 const { C } = require('./chars.cjs');
 const { TAU, f, bump, footCycle, STILL, ik, squashKnee, bone } = require('./rig.cjs');
+const { SUIT_LOOKS, suitTorso, suitCollar, suitHat, suitKnee, suitBoot, suitBack, suitCollarBack, suitVisorBack } = require('./ivy-anzug.cjs');   // Schutzanzug Kreidezeit
 
 // Winterkleidung (Eiszeit, plan.md 6d.6): WINTER.look = ein Eintrag aus WINTER_LOOKS (Entwürfe A–D), null = normal.
 // Nur die Ansicht von vorn trägt sie bisher (Entwürfe); Laufen und Rückansicht folgen, wenn ein Entwurf gewählt ist.
@@ -68,11 +69,12 @@ const legLen = (hipY, base) => (Math.abs(base[1] - hipY) + 0.6) / 2;
 function leg(c, hip, base, skin, sock, sole, L) {
   const ankle = [base[0] + DIR[0] * c.u, base[1] + DIR[1] * c.u - c.lift];
   const knee = ik(hip, ankle, L, L, +1);
-  return bone(hip, knee, 5.2, 5, skin) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="2.5" fill="${skin}"/>` +
-    bone(knee, ankle, 5, 4.6, skin) +
+  const S = WINTER.look && WINTER.look.suit;            // Anzughose: durchgehend bis zum Stiefel
+  return bone(hip, knee, S ? 8.6 : 5.2, S ? 7 : 5, skin) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="${S ? 3.5 : 2.5}" fill="${skin}"/>` +
+    bone(knee, ankle, S ? 7 : 5, S ? 5.8 : 4.6, skin) + suitKnee(WINTER.look, knee) +
     `<g transform="translate(${f(ankle[0])} ${f(ankle[1])}) rotate(${f(c.tilt)})">` +
-    (WINTER.look ? `<rect x="-3.8" y="-7" width="7.6" height="7.5" fill="${WINTER.look.boot}"/><rect x="-4.4" y="-9" width="8.8" height="3" rx="1.2" fill="${WINTER.look.fur}"/>`
-      : `<rect x="-3" y="-3" width="6" height="3.5" fill="${sock}"/>`) + shoe(false, sole === C.cream) + '</g>';
+    (WINTER.look && WINTER.look.suit ? suitBoot(WINTER.look, shoe(false, sole === C.cream)) + '</g>' : (WINTER.look ? `<rect x="-3.8" y="-7" width="7.6" height="7.5" fill="${WINTER.look.boot}"/><rect x="-4.4" y="-9" width="8.8" height="3" rx="1.2" fill="${WINTER.look.fur}"/>`
+      : `<rect x="-3" y="-3" width="6" height="3.5" fill="${sock}"/>`) + shoe(false, sole === C.cream) + '</g>');
 }
 
 // Schuhe: Stiefel (normal) oder Leise-Sohlen (weiche Filzschuhe mit dicker Polstersohle; das Werkzeug soll man an ihr sehen).
@@ -157,8 +159,8 @@ function arm(fwd, shoulder, sleeveCol, skin) {
   const hand = at(L);
   arm.last = hand;
   const W = WINTER.look;
-  return bone(at(4), hand, W ? 5.8 : 5, W ? 5.4 : 4.6, skin) +
-    (W ? `<circle cx="${f(hand[0])}" cy="${f(hand[1] + 0.5)}" r="3.4" fill="${W.mitt}"/>` : `<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="2.5" fill="${skin}"/>`) +
+  return bone(at(4), hand, W && !W.suit ? 5.8 : 5, W && !W.suit ? 5.4 : 4.6, skin) +
+    (W ? `<circle cx="${f(hand[0])}" cy="${f(hand[1] + 0.5)}" r="${W.suit ? 2.8 : 3.4}" fill="${W.mitt}"/>` : `<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="2.5" fill="${skin}"/>`) +
     bone(at(-1), at(8.5), 6, 5.6, sleeveCol);
 }
 
@@ -166,7 +168,7 @@ function arm(fwd, shoulder, sleeveCol, skin) {
 // Wird nach dem Kopf gezeichnet, damit die Hand vor dem Kopfrand liegt; k = 0 (unten) … 1 (am Ohr)
 function earArm(k, shoulder, sleeveCol, skin) {
   const W = WINTER.look, hand0 = W ? W.mitt : skin, hand1 = W ? W.mitt : C.skinD;
-  if (W) sleeveCol = skin = W.coat;
+  if (W) { skin = W.coat; sleeveCol = W.pad || W.coat; }
   const down = [shoulder[0] - 1.5, shoulder[1] + 19];
   const up = [-15.8, -80.5];
   const hand = [down[0] + (up[0] - down[0]) * k, down[1] + (up[1] - down[1]) * k];
@@ -192,12 +194,12 @@ function trowel(hand, a, dirt) {
 // Arm, dessen Hand an einen festen Punkt greift (Angel): Ellbogen per IK, Faust. bend wie ik() (+1 Ellbogen rechts)
 function armTo(shoulder, hand, sleeveCol, skin, bend = 1) {
   const W = WINTER.look;
-  if (W) sleeveCol = skin = skin === C.skinD ? W.coatD : W.coat;
+  if (W) { const far = skin === C.skinD; skin = far ? W.coatD : W.coat; sleeveCol = (far ? W.padD : W.pad) || skin; }
   const elbow = ik(shoulder, hand, 10, 10.5, bend);
   const sl = [shoulder[0] + (elbow[0] - shoulder[0]) * 0.8, shoulder[1] + (elbow[1] - shoulder[1]) * 0.8];
   return bone(shoulder, elbow, 5, 4.8, skin) + `<circle cx="${f(elbow[0])}" cy="${f(elbow[1])}" r="2.4" fill="${skin}"/>` +
     bone(elbow, hand, 4.8, 4.4, skin) + bone([shoulder[0], shoulder[1] - 1], sl, 6, 5.6, sleeveCol) +
-    `<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="${W ? 3.4 : 2.9}" fill="${W ? W.mitt : skin}"/>`;
+    `<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="${W && !W.suit ? 3.4 : 2.9}" fill="${W ? W.mitt : skin}"/>`;
 }
 // Blasenangel (Werkzeug rod): Griff türkis, Rolle, Stock braun, vorn ein Blasenring. butt: Ende am Griff, a: Winkel in Grad
 // (0 = nach rechts, negativ = nach oben), len: Länge, bend: Biegung der Spitze nach unten (Biss). ROD.tip: Spitze (Figur-Koordinaten)
@@ -218,6 +220,7 @@ function rod(r) {
 
 // ---- Winterkleidung (Ansicht von vorn) ----
 function winterTorso(W) {
+  if (W.suit) return suitTorso(W);
   const L = W.len, hw = W.puffy ? 13.5 : 13;
   let s = W.puffy || L < -30 ? `<path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -28 L-1 -22 L-10 -22 Z" fill="${W.pants}"/>` : '';
   s += `<path d="M-11.5 -64 L11.5 -64 L${hw} ${L} L${-hw} ${L} Z" fill="${W.coat}"/>`;
@@ -230,6 +233,7 @@ function winterTorso(W) {
   return s;
 }
 function winterScarf(W) {
+  if (W.suit) return suitCollar(W);
   // ohne Schal: hoher Kragen der Jacke (Reißverschluss bis oben)
   if (W.noScarf) return `<path d="M-7.5 -68.5 L8.5 -68.5 L10 -61 L-9 -61 Z" fill="${W.coat}"/><path d="M3 -68.5 L8.5 -68.5 L10 -61 L3.5 -61 Z" fill="${W.coatD}"/>` +
     `<path d="M-0.8 -68 L-0.8 -61" stroke="${W.coatD}" stroke-width="1.2"/>`;
@@ -243,6 +247,7 @@ const goggles = (dy = 0) => `<path d="M-14.5 ${-88 - dy} L15.5 ${-90 - dy}" stro
       <circle cx="3.6" cy="${-91.5 - dy}" r="0.9" fill="${C.cream}"/>`;
 const hoodBack = (W) => `<ellipse cx="0.5" cy="-83" rx="19.5" ry="18" fill="${W.coatD}"/>`;
 function winterHat(W) {
+  if (W.suit) return suitHat(W, goggles);
   if (W.hat === 'beanie') return `<path d="M-15.5 -86 C-16 -98 -8 -103.5 1 -103.5 C10 -103.5 17 -98 16.5 -86 Z" fill="${W.hatC}"/>` +
     `<path d="M6 -103 C12 -101.5 16.5 -96 16.5 -86 L9 -86 Z" fill="${W.hatD}"/>` +
     `<path d="M-16.2 -89.5 L17 -89.5 L17 -84.5 L-16.2 -84.5 Z" fill="${W.hatD}"/>` +
@@ -288,7 +293,7 @@ function pose(o) {
   ${leg(o.far, [4.5, -31.5 + o.bob], [4.5, -9], W ? W.pantsD : C.skinD, C.creamD, C.creamD, legLen(-31.5, [4.5, -9]))}
   ${leg(o.near, [-4.5, -29 + o.bob], [-4.5, -7], W ? W.pants : C.skin, C.cream, C.cream, legLen(-29, [-4.5, -7]))}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
-    ${o.grip && o.grip.far ? armTo([12.6, -61.5], o.grip.far, SUMMER.look && SUMMER.look.shirtD || C.tealD, C.skinD, o.grip.bendF ?? 1) : arm(o.armFar, [12.6, -61.5], W ? W.coatD : SUMMER.look && SUMMER.look.shirtD || C.tealD, W ? W.coatD : C.skinD)}${o.tool ? trowel(arm.last, o.tool.a, o.tool.dirt) : ''}
+    ${o.grip && o.grip.far ? armTo([12.6, -61.5], o.grip.far, SUMMER.look && SUMMER.look.shirtD || C.tealD, C.skinD, o.grip.bendF ?? 1) : arm(o.armFar, [12.6, -61.5], W ? W.padD || W.coatD : SUMMER.look && SUMMER.look.shirtD || C.tealD, W ? W.coatD : C.skinD)}${o.tool ? trowel(arm.last, o.tool.a, o.tool.dirt) : ''}
     ${W ? winterTorso(W) : `<path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -28 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
     <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="${C.shortsL}"/>
     <path d="M-10 -63 L10 -63 L11 -37 L-11 -37 Z" fill="${SUMMER.look && SUMMER.look.shirt || C.teal}"/>
@@ -297,7 +302,7 @@ function pose(o) {
     <path d="M-9.5 -49 L-3 -49 L-3 -43 L-9.5 -43 Z" fill="${C.ochreD}"/>
     <path d="M4.5 -49 L10 -49 L10 -43 L4.5 -43 Z" fill="#B07F2A"/>
     <path d="M-9 -63.5 L-6 -63.8 L-5 -46 L-8 -46 Z" fill="${C.coralD}"/>`}
-    ${pouchSvg(o)}${o.rod && !o.rodFront ? rod(o.rod) : ''}${o.ear ? '' : o.grip && o.grip.near ? armTo([-12.8, -61.5], o.grip.near, SUMMER.look && SUMMER.look.shirt || C.teal, C.skin, o.grip.bendN ?? 1) : arm(o.armNear, [-12.8, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin)}${(HAND.near = o.ear || (o.grip && !o.handFree) ? null : bodyPt(o.grip && o.handFree ? o.grip.near : arm.last, o)) ? '' : ''}${o.rod && o.rodFront ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
+    ${pouchSvg(o)}${o.rod && !o.rodFront ? rod(o.rod) : ''}${o.ear ? '' : o.grip && o.grip.near ? armTo([-12.8, -61.5], o.grip.near, SUMMER.look && SUMMER.look.shirt || C.teal, C.skin, o.grip.bendN ?? 1) : arm(o.armNear, [-12.8, -61.5], W ? W.pad || W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin)}${(HAND.near = o.ear || (o.grip && !o.handFree) ? null : bodyPt(o.grip && o.handFree ? o.grip.near : arm.last, o)) ? '' : ''}${o.rod && o.rodFront ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
     <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>${W ? winterScarf(W) : SUMMER.look ? summerNeck(SUMMER.look) : ''}
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <g transform="rotate(${f(o.tail)} -11 -90)"${W && W.hat === 'hood' ? ' display="none"' : ''}>
@@ -543,11 +548,12 @@ const cycleB = footCycle({ ...WALK, TILT: -12 });
 function legB(c, hip, base, skin, sock, sole, L) {
   const ankle = [base[0] + DIR_B[0] * c.u, base[1] + DIR_B[1] * c.u - c.lift];
   const knee = squashKnee(hip, ankle, ik(hip, ankle, L, L, -1));
-  return bone(hip, knee, 5.2, 5, skin) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="2.5" fill="${skin}"/>` +
-    bone(knee, ankle, 5, 4.6, skin) +
+  const S = WINTER.look && WINTER.look.suit;
+  return bone(hip, knee, S ? 8.6 : 5.2, S ? 7 : 5, skin) + `<circle cx="${f(knee[0])}" cy="${f(knee[1])}" r="${S ? 3.5 : 2.5}" fill="${skin}"/>` +
+    bone(knee, ankle, S ? 7 : 5, S ? 5.8 : 4.6, skin) +
     `<g transform="translate(${f(ankle[0])} ${f(ankle[1])}) rotate(${f(c.tilt)})">` +
-    (WINTER.look ? `<rect x="-3.8" y="-7" width="7.6" height="7.5" fill="${WINTER.look.boot}"/><rect x="-4.4" y="-9" width="8.8" height="3" rx="1.2" fill="${WINTER.look.fur}"/>`
-      : `<rect x="-3" y="-3" width="6" height="3.5" fill="${sock}"/>`) + shoe(true, sole === C.cream) + '</g>';
+    (S ? suitBoot(WINTER.look, shoe(true, sole === C.cream)) + '</g>' : (WINTER.look ? `<rect x="-3.8" y="-7" width="7.6" height="7.5" fill="${WINTER.look.boot}"/><rect x="-4.4" y="-9" width="8.8" height="3" rx="1.2" fill="${WINTER.look.fur}"/>`
+      : `<rect x="-3" y="-3" width="6" height="3.5" fill="${sock}"/>`) + shoe(true, sole === C.cream) + '</g>');
 }
 // Arm von hinten: "vorn" ist jetzt oben links
 const FWD_B = [-0.62, -0.3];
@@ -558,12 +564,13 @@ function armB(fwd, shoulder, sleeveCol, skin, k = 1) {   // k: Länge (beim Renn
   const hand = at(L);
   armB.last = hand;
   const W = WINTER.look;
-  return bone(at(4), hand, W ? 5.8 : 5, W ? 5.4 : 4.6, skin) +
-    (W ? `<circle cx="${f(hand[0])}" cy="${f(hand[1] + 0.5)}" r="3.4" fill="${W.mitt}"/>` : `<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="2.5" fill="${skin}"/>`) +
+  return bone(at(4), hand, W && !W.suit ? 5.8 : 5, W && !W.suit ? 5.4 : 4.6, skin) +
+    (W ? `<circle cx="${f(hand[0])}" cy="${f(hand[1] + 0.5)}" r="${W.suit ? 2.8 : 3.4}" fill="${W.mitt}"/>` : `<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="2.5" fill="${skin}"/>`) +
     bone(at(-1), at(8.5), 6, 5.6, sleeveCol);
 }
 // Winter von hinten: Parka (Rucksack sitzt darüber), Saum, Hose unter kurzen Jacken
 function winterBack(W) {
+  if (W.suit) return suitBack(W);
   const L = W.len, hw = W.puffy ? 13.5 : 13;
   let s = W.puffy || L < -30 ? `<path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -27 L-1 -22 L-10 -22 Z" fill="${W.pants}"/>` : '';
   s += `<path d="M-11.5 -64 L0 -64.5 L0 ${L} L${-hw} ${L} Z" fill="${W.coat}"/><path d="M0 -64.5 L11.5 -64 L${hw} ${L} L0 ${L} Z" fill="${W.coatD}"/>`;
@@ -599,7 +606,7 @@ function poseBack(o) {
   ${legB(o.far, [4.5, -31.5 + o.bob], [4.5, -9], W ? W.pantsD : C.skinD, C.creamD, C.creamD, legLen(-31.5, [4.5, -9]))}
   ${legB(o.near, [-4.5, -29 + o.bob], [-4.5, -7], W ? W.pants : C.skin, C.cream, C.cream, legLen(-29, [-4.5, -7]))}
   <g transform="translate(0 ${f(o.bob)}) rotate(${f(o.roll)} 0 -30)">
-    ${armB(o.armFar, [12.6, -61.5], W ? W.coatD : SUMMER.look && SUMMER.look.shirtD || C.tealD, W ? W.coatD : C.skinD, o.armK)}${o.rod ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
+    ${armB(o.armFar, [12.6, -61.5], W ? W.padD || W.coatD : SUMMER.look && SUMMER.look.shirtD || C.tealD, W ? W.coatD : C.skinD, o.armK)}${o.rod ? rod(o.rod) : ''}${(ROD.tip = o.rod ? bodyPt(rod.lastTip, o) : null) ? '' : ''}
     ${W ? winterBack(W) : `<path d="M-9.5 -38 L9.5 -38 L10 -22 L1 -22 L0 -27 L-1 -22 L-10 -22 Z" fill="${C.shorts}"/>
     <path d="M-10.3 -25 L-0.8 -25 L-1 -21.5 L-10.5 -21.5 Z M0.8 -25 L10.2 -25 L10.4 -21.5 L1 -21.5 Z" fill="${C.shortsL}"/>
     <path d="M-11 -63 L0 -64 L0 -36 L-11.5 -36 Z" fill="${C.ochre}"/>
@@ -616,15 +623,15 @@ function poseBack(o) {
       <circle cx="26.4" cy="-91" r="2.8" fill="${C.lens}"/>
       <circle cx="25.6" cy="-91.8" r="0.9" fill="${C.cream}"/>
     </g>
-    ${o.grip ? armTo([-12.6, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? -1) : armB(o.armNear, [-12.6, -61.5], W ? W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin, o.armK)}${(HAND.near = o.grip ? null : bodyPt(armB.last, o)) ? '' : ''}
-    <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>${W ? `<path d="M-8.5 -69.5 L9.5 -69.5 L10.5 -61 L-9.5 -61 Z" fill="${W.coat}"/><path d="M1 -69.5 L9.5 -69.5 L10.5 -61 L1 -61 Z" fill="${W.coatD}"/>` : SUMMER.look ? summerNeckBack(SUMMER.look) : ''}
+    ${o.grip ? armTo([-12.6, -61.5], o.grip.near, C.teal, C.skin, o.grip.bendN ?? -1) : armB(o.armNear, [-12.6, -61.5], W ? W.pad || W.coat : SUMMER.look && SUMMER.look.shirt || C.teal, W ? W.coat : C.skin, o.armK)}${(HAND.near = o.grip ? null : bodyPt(armB.last, o)) ? '' : ''}
+    <rect x="-3" y="-69" width="6" height="7" fill="${C.skinD}"/>${W && W.suit ? suitCollarBack(W) : W ? `<path d="M-8.5 -69.5 L9.5 -69.5 L10.5 -61 L-9.5 -61 Z" fill="${W.coat}"/><path d="M1 -69.5 L9.5 -69.5 L10.5 -61 L1 -61 Z" fill="${W.coatD}"/>` : SUMMER.look ? summerNeckBack(SUMMER.look) : ''}
     <g transform="rotate(${f(o.headRot)} 0 -67)">
       <circle cx="1" cy="-80" r="14" fill="${C.skin}"/>
       <path d="M-12.16 -84.79 A14 14 0 1 1 8 -67.88 L3 -68 C-2 -69.5 -6 -72.5 -6.8 -78.5 C-7.3 -83 -9 -85.3 -12.16 -84.79 Z" fill="${C.hair}"/>
       <path d="M7 -92.6 A14 14 0 0 1 8 -67.88 L6 -68.5 C11 -73 12 -86 7 -92.6 Z" fill="${C.hairD}"/>
       <ellipse cx="-7.4" cy="-78" rx="2.9" ry="4" fill="${C.skin}"/>
       <ellipse cx="-7" cy="-77.8" rx="1.3" ry="2.2" fill="${C.skinD}"/>
-      ${(W && W.noGoggles) || SUMMER.look ? '' : `<path d="M-10.4 -88.2 Q2.5 -93 14.1 -84.6" fill="none" stroke="${C.ink}" stroke-width="2"/>
+      ${W && W.visor ? suitVisorBack(W) : (W && W.noGoggles) || SUMMER.look ? '' : `<path d="M-10.4 -88.2 Q2.5 -93 14.1 -84.6" fill="none" stroke="${C.ink}" stroke-width="2"/>
       <g transform="rotate(34 -10.6 -88.4)">
         <ellipse cx="-10.6" cy="-88.4" rx="1.5" ry="3.4" fill="${C.ink}"/>
         <ellipse cx="-11.1" cy="-88.4" rx="0.7" ry="2.3" fill="${C.lens}"/>
@@ -721,8 +728,9 @@ const boardBack = (p) => { const s = Math.sin(TAU * p), c = Math.cos(TAU * p);
     tail: -24 + 5 * Math.sin(TAU * p * 3), ant: 12 + 3 * Math.sin(TAU * p * 3 + 1), headRot: 3 + c, glow: 1 }); };
 const FISH_CELL = { CW: 150, CH: 150, FX: 75, FY: 135 };
 
+const SUIT_PICK = 'D';             // gewählt (Andre, 29. Dezember 2026): Türkis mit Schutzplatten und Visier
 const WINTER_PICK = 'B2';          // gewählt (Andre, 9. Dezember 2026): Polar-Orange mit Kapuze, ohne Brille und Schal
-module.exports = { board, boardBack, scan, SCAN, scanK, scanHand, POUCH, pouchLayer, trowel, SUMMER, SUMMER_LOOKS, SUMMER_PICK, WINTER, WINTER_LOOKS, WINTER_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, run, runBack, sneak, sneakBack, TRAVEL, RUN_TRAVEL, SNEAK_TRAVEL, DIR, DIR_B,
+module.exports = { board, boardBack, scan, SCAN, scanK, scanHand, POUCH, pouchLayer, trowel, SUMMER, SUMMER_LOOKS, SUMMER_PICK, WINTER, WINTER_LOOKS, WINTER_PICK, SUIT_LOOKS, SUIT_PICK, SHOES, shoeLayer, HAND, ROD, pose, walk, idle, listen, record, reach, offer, dig, poseBack, walkBack, idleBack, run, runBack, sneak, sneakBack, TRAVEL, RUN_TRAVEL, SNEAK_TRAVEL, DIR, DIR_B,
   fishWait, fishWaitBack, fishCast, fishCastBack, fishBite, fishBiteBack, fishReel, fishReelBack,
   CELL: { CW: 90, CH: 120, FX: 50, FY: 110 }, CELLS: { dig: { CW: 110, CH: 120, FX: 50, FY: 110 },
     fishWait: FISH_CELL, fishWaitBack: FISH_CELL, fishCast: FISH_CELL, fishCastBack: FISH_CELL, fishBite: FISH_CELL, fishBiteBack: FISH_CELL, fishReel: FISH_CELL, fishReelBack: FISH_CELL } };

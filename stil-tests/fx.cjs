@@ -187,7 +187,37 @@ function bubbleFood() {
     <g transform="translate(18 -13) scale(0.95)">${fruit(0).replace(/<ellipse[^>]*\/>/, '')}</g>`;
 }
 fx.bubbleFood = bubbleFood;
-fx.grassFood = grass;
+fx.grassFood = grass;   // nicht mehr im Spiel (Andre, 29. Dezember 2026: hob sich kaum vom Boden ab), nur noch für futter-varianten.cjs
+// Rübe (Eiszeit) und Beerenzweig (Australien), Entwürfe B und C aus futter-varianten.cjs; je 4 Stufen wie die Frucht: ganz,
+// angebissen, halb, Rest. Ursprung = Bodenpunkt
+const lf = (x, y, r, l, c, w = 2.6) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0 Q${-w} ${-l * 0.55} 0 ${-l} Q${w} ${-l * 0.55} 0 0 Z" fill="${c}"/>`;
+const GR = '#4E9A7E', GRD = '#2E7C74', GRL = '#8DBB6A';
+const shade = (rx) => `<ellipse cx="0" cy="0" rx="${rx}" ry="2.6" fill="${C.ink}" opacity="0.18"/>`;
+function beet(p) {
+  const k = Math.round(p * 4);
+  if (k >= 3) return shade(5) + lf(-1, -1.5, -66, 8, GRD) + lf(1, -1.5, 58, 8, GR) + `<path d="M-3 -1.4 Q0 -4.4 3 -1.4 Q0 0.4 -3 -1.4 Z" fill="#A8527E"/>`;
+  const bite = k === 0 ? '' : k === 1 ? '<path d="M7.8 -10 C4.4 -9.4 3.4 -6.6 4.6 -3.4 L6.4 -3 L8.2 -6 Z" fill="#E3C9D6"/>' : '<path d="M8 -11.6 C2.4 -12 -0.6 -8 1.2 -3.8 Q1.6 -1.4 1.4 0.4 L7 -3 Z" fill="#E3C9D6"/>';
+  return `${shade(8 - k)}${lf(0, -11, -32, 9.5, GRD)}${k < 2 ? lf(0, -11, 30, 9.5, GR) : ''}${lf(0, -11, -2, 11.5, GRL)}
+    <path d="M-7.4 -7 C-7.4 -11 -4 -12.6 0 -12.6 C4 -12.6 7.4 -11 7.4 -7 C7.4 -2.6 3.4 -0.4 0.6 0.8 C-3.4 -0.4 -7.4 -2.6 -7.4 -7 Z" fill="#F7EEDC"/>
+    <path d="M-7.4 -7 C-7.4 -11 -4 -12.6 0 -12.6 C4 -12.6 7.4 -11 7.4 -7 Q4 -5 0 -6.2 Q-4 -7.4 -7.4 -7 Z" fill="#A8527E"/><path d="M-5.4 -8.6 Q-4.4 -11 -1.4 -11.4" stroke="#D07FA6" stroke-width="1.3" fill="none" stroke-linecap="round"/>${bite}`;
+}
+function berries(p) {
+  const k = Math.round(p * 4), ball = ([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3.3" fill="${c}"/><circle cx="${x - 1}" cy="${y - 1.1}" r="0.9" fill="#fff" opacity="0.7"/>`;
+  const all = [[-5, -3, '#7C3F86'], [5, -3, '#7C3F86'], [0, -2.6, '#A9529E'], [-2.6, -7.6, '#A9529E'], [2.8, -7.6, '#8E468F']];
+  const show = [[0, 1, 2, 3, 4], [0, 2, 3, 1], [0, 2], []][Math.min(3, k)], y = [0, 0, 3, 6][Math.min(3, k)];
+  return shade(9 - k) + lf(-2, -8 + y, -62, 10, GRD, 3) + lf(2, -8 + y, 58, 10, GR, 3) + (k < 3 ? lf(0, -9 + y, 4, 9, GRL, 3) : '') + show.map((i) => ball(all[i])).join('');
+}
+fx.beetFood = beet; fx.berryFood = berries;
+const inBubble = (s) => bubbleFood().replace(/<g transform="translate\(18 -13\) scale\(0.95\)">[\s\S]*<\/g>$/, `<g transform="translate(18 -12) scale(0.84)">${s.replace(/<ellipse[^>]*\/>/, '')}</g>`);
+fx.bubbleBeet = () => inBubble(beet(0)).replace("#F7EEDC", "#E0CDA8"); fx.bubbleBerry = () => inBubble(berries(0));
+// Trockenfisch am Boden (Futter in der Bärenhöhle: lockt die Katze, das Junge frisst ihn auch; Ursprung = Bodenpunkt)
+fx.fishFood = () => `<ellipse cx="0" cy="0" rx="9" ry="2.4" fill="${C.ink}" opacity="0.16"/>
+    <g transform="translate(0 -3.2) rotate(-8)">
+    <path d="M-7 0 C-4 -3.6 4 -3.8 7 0 C4 3.6 -4 3.4 -7 0 Z" fill="#B98A5A"/>
+    <path d="M-6 -0.6 L-11 -4 L-10 0 L-11 4 Z" fill="#9A6E44"/>
+    <path d="M-4 -1.2 C-1 -2.8 2.5 -2.6 5 -0.6" fill="none" stroke="#DDBB8A" stroke-width="1"/>
+    <path d="M-2 1.6 L-1.2 -1 M0.6 1.8 L1.4 -1.2 M3 1.4 L3.6 -0.8" stroke="#8A5F3A" stroke-width="0.7" opacity="0.7"/>
+    <circle cx="4.6" cy="-0.6" r="0.8" fill="#2C3A44"/></g>`;
 // Futterblase mit Gras (Steppe)
 // Riesenalk bettelt um Fisch (src/auk.js)
 fx.bubbleFish = () => bubbleFood().replace(/<g transform="translate\(18 -13\) scale\(0.95\)">[\s\S]*<\/g>$/, `<g transform="translate(19 -13) rotate(-12)"><path d="M-9 0 C-6 -4 4 -4.2 7 0 C4 4.2 -6 4 -9 0 Z" fill="#7FA7BC"/><path d="M-8 0 L-13 -4 L-12 0 L-13 4 Z" fill="#5E8AA0"/><path d="M-5 -1.2 C-1 -3 3 -2.8 6 -0.5" fill="none" stroke="#E8F1F5" stroke-width="1.1"/><circle cx="4" cy="-0.8" r="0.9" fill="#2C3A44"/></g>`);
@@ -276,15 +306,12 @@ function cargoFront() {
 function cargoShadow() {
   return `<path d="${polyD(oct)}" fill="${C.ink}" opacity="0.18"/>`;
 }
-// Futter auf der Plattform (Ursprung = Bodenpunkt): Bild 0 Grasbündel (Mammut, Nashorn), Bild 1 Weidenzweige (Hirsch)
+// Futter auf der Plattform (Ursprung = Bodenpunkt): Bild 0 Rübenhaufen (Mammut, Nashorn), Bild 1 Weidenzweige (Hirsch)
 function cargoFeed(p) {
   const sh = `<ellipse cx="0" cy="0" rx="17" ry="5" fill="${C.ink}" opacity="0.16"/>`;
   if (p < 0.5) {
-    const blade = (x, lean, h, col) => `<path d="M${f(x - 2)} 0 L${f(x + 2)} 0 L${f(x + lean)} ${f(-h)} Z" fill="${col}"/>`;
-    let b = '';
-    [[-11, -9, 17, STRAW_D], [-7, -6, 23, STRAW], [-3, -2, 27, STRAW_L], [1, 1, 29, STRAW_G], [5, 4, 26, STRAW], [9, 8, 22, STRAW_L], [12, 11, 16, STRAW_D],
-      [-5, -4, 19, STRAW_G], [3, 3, 20, STRAW_D], [7, 7, 15, STRAW_G]].forEach(([x, l, h, c]) => { b += blade(x, l, h, c); });
-    return sh + b + `<path d="M-9 -7 L9 -7 L8.4 -4 L-8.4 -4 Z" fill="${BAND}"/>`;
+    const one = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(1.05)">${beet(0).replace(/<ellipse[^>]*\/>/, '')}</g>`;
+    return sh + one(1, -9, 6) + one(-9, -1, -14) + one(10, -1, 12) + one(0, 1, -3);
   }
   const TW = '#7A5A3A', TW_L = '#9A7650', LF = '#6E9A4E', LF_L = '#8DB866';
   const twig = (x0, x1, y1, col) => `<path d="M${x0} 0 L${x1} ${y1}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`;
@@ -316,7 +343,7 @@ const CELLS = {
   progressDuck: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsDuck: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteDuck: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressPika: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsPika: { CW: 60, CH: 40, FX: 52, FY: 20 }, notePika: { CW: 34, CH: 50, FX: 17, FY: 32 },
   progressTer: { CW: 24, CH: 24, FX: 12, FY: 12 }, arcsTer: { CW: 60, CH: 40, FX: 52, FY: 20 }, noteTer: { CW: 34, CH: 50, FX: 17, FY: 32 },
-  grassFood: { CW: 20, CH: 22, FX: 10, FY: 19 }, bubbleGrass: { CW: 40, CH: 38, FX: 4, FY: 35 }, bubbleFish: { CW: 40, CH: 38, FX: 4, FY: 35 },
+  beetFood: { CW: 24, CH: 28, FX: 12, FY: 24 }, berryFood: { CW: 26, CH: 24, FX: 13, FY: 20 }, bubbleBeet: { CW: 40, CH: 38, FX: 4, FY: 35 }, bubbleBerry: { CW: 40, CH: 38, FX: 4, FY: 35 }, fishFood: { CW: 26, CH: 14, FX: 13, FY: 10 }, bubbleFish: { CW: 40, CH: 38, FX: 4, FY: 35 },
   liftBack: { CW: 150, CH: 480, FX: 75, FY: 445 }, liftFront: { CW: 150, CH: 480, FX: 75, FY: 445 },
   liftShadow: { CW: 150, CH: 72, FX: 75, FY: 36 }, liftRamp: { CW: 160, CH: 110, FX: 85, FY: 50 },
   cargoBack: { CW: 210, CH: 500, FX: 105, FY: 440 }, cargoFront: { CW: 210, CH: 500, FX: 105, FY: 440 },   // unten Platz für Kante + Dicke (sonst abgeschnitten)

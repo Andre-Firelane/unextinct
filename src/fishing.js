@@ -22,7 +22,7 @@ const REEL_T = 1.0;                      // Blase kommt zu Ivy
 const SHOW_T = 1.5;                      // Ivy hält die Blase hoch (vermessen)
 const SHADOWS = [3, 5];                  // Schatten je Lichtung
 // Köderzeit (Andre, 20. Dezember 2026): solange ein Landkrokodil wild auf der Lichtung ist, sind alle Fische häufig (also Köder,
-// ein Fang gibt 3, ClearingScene BAIT_PER_FISH). Nur als Notlösung (Dingos haben alles geklaut): hat Ivy keinen Köder mehr, liegt
+// ein Fang gibt 2, ClearingScene BAIT_NEU, mit ?alt 3). Nur als Notlösung (Dingos haben alles geklaut): hat Ivy keinen Köder mehr, liegt
 // keiner an Land und ist kein Schatten mehr im Wasser, kommt nach RESPAWN_T einer nach. Tiefwasser-Schatten (Watfährte) bleiben wie sie sind.
 const RESPAWN_T = 20;
 const BIG_SHARE = 0.45;                  // so viele Schatten sind groß (ein Fisch), die anderen Schwärme

@@ -156,6 +156,8 @@ function pose(o = {}) {
     s += `<ellipse cx="${f(l[0] + 1 - sac * 3)}" cy="${f(m[1] + 3)}" rx="${f(3 + sac * 6)}" ry="${f(4 + sac * 7)}" fill="${K.sac}"/>`;
     s += `<ellipse cx="${f(l[0] - sac * 4)}" cy="${f(m[1] + 1)}" rx="${f(1 + sac * 2)}" ry="${f(1.5 + sac * 2.5)}" fill="#fff" opacity="0.25"/>`;
   }
+  // Kopfdrehung (Andre, 29. Dezember 2026): turn in Grad, 0 nach vorn (links), 90 zum Betrachter, 180 nach hinten, 270 weg
+  if (o.turn !== undefined) return s + turnedHead(V, K, head, o, puff) + (o.extra || '');
   // Kopf mit Schnabel
   const [hx, hy] = head, hr = V.hr;
   let h = '';
@@ -180,6 +182,35 @@ function pose(o = {}) {
   else h += `<circle cx="${f(ex)}" cy="${f(ey)}" r="${f(er + 0.6)}" fill="${K.eye}"/><circle cx="${f(ex - 0.3)}" cy="${f(ey)}" r="${f(er * 0.6)}" fill="${C.ink}"/><circle cx="${f(ex - 0.7)}" cy="${f(ey - 0.6)}" r="0.4" fill="#fff"/>`;
   s += `<g transform="rotate(${f(o.headRot || 0)} ${f(hx + hr)} ${f(hy)})">${h}</g>`;
   return s + (o.extra || '');
+}
+// gedrehter Kopf: Schnabel von der Seite, verkürzt; zum Betrachter hin von vorn, mit beiden Augen; weggedreht nur der Hinterkopf
+function turnedHead(V, K, [hx, hy], o, puff) {
+  const a = o.turn * Math.PI / 180, c = Math.cos(a), v = Math.sin(a), hr = V.hr, bL = V.bL, bH = V.bH, hk = V.hook, X = (x) => hx + (x - hx) * c;
+  const x0 = hx - hr * 0.55;
+  const side = `<path d="M${f(X(x0 + 3))} ${f(hy + 1)} L${f(X(x0 - bL + 5))} ${f(hy + bH * 0.22)} C${f(X(x0 - bL * 0.6))} ${f(hy + bH * 0.42)} ${f(X(x0 - bL * 0.2))} ${f(hy + bH * 0.5)} ${f(X(x0 + 3))} ${f(hy + bH * 0.42)} Z" fill="${K.beakD}"/>`
+    + `<path d="M${f(X(x0 + 4))} ${f(hy - bH * 0.62)} C${f(X(x0 - bL * 0.35))} ${f(hy - bH * 0.78)} ${f(X(x0 - bL * 0.9))} ${f(hy - bH * 0.35)} ${f(X(x0 - bL))} ${f(hy + hk)} C${f(X(x0 - bL + 2))} ${f(hy + hk * 0.6)} ${f(X(x0 - bL + 4))} ${f(hy + 0.5)} ${f(X(x0 - bL + 6))} ${f(hy + 0.6)} L${f(X(x0 + 4))} ${f(hy + 1.5)} Z" fill="${K.beak}"/>`
+    + (v > -0.3 ? `<ellipse cx="${f(X(x0 - bL * 0.18))}" cy="${f(hy - bH * 0.28)}" rx="${f(Math.max(0.5, 1.1 * Math.abs(c)))}" ry="0.7" fill="${K.beakD}"/>` : '');
+  // von vorn: hoher schmaler Schnabel, zum Betrachter hin etwas tiefer
+  const fx = hx - c * (hr * 0.6 + bL * 0.55), w = bH * 0.34 + 1;
+  const front = `<path d="M${f(fx - w)} ${f(hy + bH * 0.1)} C${f(fx - w)} ${f(hy - bH * 0.45)} ${f(fx - w * 0.5)} ${f(hy - bH * 0.62)} ${f(fx)} ${f(hy - bH * 0.62)} C${f(fx + w * 0.5)} ${f(hy - bH * 0.62)} ${f(fx + w)} ${f(hy - bH * 0.45)} ${f(fx + w)} ${f(hy + bH * 0.1)} L${f(fx + w * 0.75)} ${f(hy + bH * 0.5)} L${f(fx - w * 0.75)} ${f(hy + bH * 0.5)} Z" fill="${K.beakD}"/>`
+    + `<path d="M${f(fx - w)} ${f(hy + bH * 0.12)} C${f(fx - w)} ${f(hy - bH * 0.45)} ${f(fx - w * 0.5)} ${f(hy - bH * 0.62)} ${f(fx)} ${f(hy - bH * 0.62)} C${f(fx + w * 0.5)} ${f(hy - bH * 0.62)} ${f(fx + w)} ${f(hy - bH * 0.45)} ${f(fx + w)} ${f(hy + bH * 0.12)} L${f(fx)} ${f(hy + bH * 0.35 + hk)} Z" fill="${K.beak}"/>`
+    + `<path d="M${f(fx)} ${f(hy - bH * 0.5)} L${f(fx)} ${f(hy + bH * 0.1)}" stroke="#fff" stroke-width="1.2" opacity="0.28" stroke-linecap="round"/>`;
+  const skull = `<ellipse cx="${f(hx)}" cy="${f(hy)}" rx="${f(hr * (1 + 0.12 * Math.abs(c)))}" ry="${f(hr)}" fill="${K.head}"/>`;
+  const crest = V.crest ? poly([[X(hx + 2), hy - hr * 0.8], [X(hx + hr + 8), hy - hr - 4 - puff * 4], [X(hx + hr * 0.8), hy - hr * 0.2]], K.bodyD) + poly([[X(hx + 4), hy - hr * 0.5], [X(hx + hr + 7), hy - hr * 0.3], [X(hx + hr * 0.6), hy + 1]], K.bodyD) : '';
+  const mask = V.mask && v > -0.5 ? `<ellipse cx="${f(hx - c * hr * 0.25)}" cy="${f(hy - hr * 0.2)}" rx="${f(hr * 0.85)}" ry="${f(hr * 0.62)}" fill="#1E1816" opacity="0.55"/>` : '';
+  // Augen seitlich am Kopf: jedes nur zu sehen, wenn es zum Betrachter zeigt
+  const ey = hy - hr * 0.28, er = V.eye;
+  let eyes = '';
+  for (const off of [74, -74]) {
+    const q = a + off * Math.PI / 180, z = Math.sin(q);
+    if (z < 0.12) continue;
+    const ex = hx - Math.cos(q) * hr * 0.82, rx = er * Math.max(0.5, Math.min(1, z * 1.15));
+    if (o.eye === 'closed') eyes += `<path d="M${f(ex - rx)} ${f(ey)} l${f(rx * 2)} 0" stroke="${C.ink}" stroke-width="0.9" stroke-linecap="round"/>`;
+    else if (V.btn) eyes += `<ellipse cx="${f(ex)}" cy="${f(ey)}" rx="${f(rx)}" ry="${f(er)}" fill="${K.eye}"/><circle cx="${f(ex - rx * 0.35)}" cy="${f(ey - er * 0.4)}" r="${f(er * 0.35)}" fill="#fff"/>`;
+    else eyes += `<ellipse cx="${f(ex)}" cy="${f(ey)}" rx="${f(rx + 0.6)}" ry="${f(er + 0.6)}" fill="${K.eye}"/><circle cx="${f(ex)}" cy="${f(ey)}" r="${f(er * 0.6)}" fill="${C.ink}"/>`;
+  }
+  if (v < -0.25) return (Math.abs(c) > 0.2 ? side : '') + skull + eyes + crest;   // weggedreht: Schnabel hinter dem Kopf
+  return crest + skull + mask + (Math.abs(c) < 0.45 ? front : side) + eyes;
 }
 function strands(a, b, n, len, fill) {
   let s = '';
@@ -231,6 +262,8 @@ const run = (p) => S_({ legs: legsAt(rc, p, 4), tilt: -18, bob: -6 * Math.abs(Ma
 // stehen: atmet, schaut umher (Kopf hebt sich, dreht), blinzelt
 const idle = (p) => { const look = bump(p, 0.25, 0.55), up = bump(p, 0.65, 0.85);
   return S_({ bob: 0.6 * Math.sin(TAU * p * 2), head: [-28 + 6 * look, -118 - 6 * up + 2 * look], headRot: 6 * up, eye: eyeAt(p, 0.12, 0.6) }); };
+// Kopfdrehung im Stehen (24 Bilder = einmal rundherum, je 15°; das Spiel wählt das Bild nach dem Blick, src/thunderbird.js)
+const turn = (p) => S_({ head: [-28 + 5 * (1 - Math.cos(TAU * p)) / 2, -120], turn: p * 360 });
 // sucht den Boden ab (gelockt, bereit): Kopf tief, pickt hier und da, scharrt einmal mit dem nahen Fuß
 const search = (p) => { const pk = Math.max(bump(p, 0.08, 0.22), bump(p, 0.3, 0.44), bump(p, 0.72, 0.86)), scr = bump(p, 0.5, 0.66);
   const hx = -40 + 8 * Math.sin(TAU * p) , hy = -16 + 8 * pk;
@@ -257,8 +290,8 @@ const joy = (p) => { const h = 12 * bump(p, 0, 0.45) + 8 * bump(p, 0.5, 0.92);
 const sleep = (p) => S_({ sit: true, bob: 40 + 0.8 * Math.sin(TAU * p), tilt: -2, puff: 0.5,
   head: [-4, -40 + 0.6 * Math.sin(TAU * p)], headRot: -30, eye: 'closed' });
 
-const ANIMS = { idle, walk, stomp, run, search, peck, drink, alarm, call, joy, sleep };
-const N = { idle: 48, walk: 12, stomp: 12, run: 8, search: 48, peck: 24, drink: 24, alarm: 24, call: 24, joy: 24, sleep: 48 };
+const ANIMS = { idle, turn, walk, stomp, run, search, peck, drink, alarm, call, joy, sleep };
+const N = { idle: 48, turn: 24, walk: 12, stomp: 12, run: 8, search: 48, peck: 24, drink: 24, alarm: 24, call: 24, joy: 24, sleep: 48 };
 const CELL = { CW: 170, CH: 180, FX: 80, FY: 168 };
 const TRAVEL = 2 * WALK.A / WALK.STANCE * SIZE, STOMP_TRAVEL = 2 * STOMP.A / STOMP.STANCE * SIZE, RUN_TRAVEL = 2 * RUN.A / RUN.STANCE * SIZE;
 

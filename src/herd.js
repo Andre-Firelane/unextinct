@@ -7,6 +7,7 @@
 //   weitem (REACH), die Portionen dürfen also weit auseinanderliegen. Frisst es weit genug von den anderen (APART), ist es bereit.
 //   Ohne weiteres Gras geht es zur Herde zurück.
 // - Ist es die Mutter, läuft ihr Junges immer hinterher und kommt beim Fang mit (Bonus, zählt nicht zu den nötigen Tieren).
+import { foodBubble } from './food.js';
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { tellOnce } from './told.js';
@@ -475,7 +476,7 @@ export class Herds {
       const f = this.smell(a);
       if (f) {
         a.mode = 'goto'; a.modeT = 0; a.fruit = f; f.eater = a; a.spot = null; a.stuckT = 0;
-        a.bubbleT = 2; a.bubbleKey = 'fx-bubbleGrass';
+        a.bubbleT = 2; a.bubbleKey = foodBubble(s.cfg);
       }
     }
     if (a.mode === 'graze' || a.mode === 'stand') {

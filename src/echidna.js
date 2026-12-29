@@ -16,6 +16,18 @@
 //   (Beutelwolf, jagender Waran, Krokodil an Land) oder Dingos am Hügel, geht er gar nicht erst hin.
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
+import { tellOnce } from './told.js';
+
+// Neues Fangsystem (Andre, 29. Dezember 2026; Sinne aus src/lab.js P.echidna): sieht schlecht (kurzer Kegel), hört rundherum
+// sehr gut: nur schleichen hilft. Futter = Termiten.
+// - Hügel: schleckt BITES_SMALL bzw. BITES_BIG × LICK_NEU (bereit), dazwischen hebt er die Schnauze und schnuppert (SNIFF_T).
+//   Am weit offenen Hügel ist er vertieft (halbe Sinne).
+// - Von selbst: ohne offenen Hügel kommt er ab und zu ans Ufer (SELF_T) und wühlt an 3 Stellen (ROOT_NEU, bereit).
+// - Unterwegs bleibt er immer wieder stehen und schnuppert nach beiden Seiten; er dreht sich dabei mit dem Blick.
+// - Ring voll: gräbt sich ein (Starre, FREEZE, noch zu fangen), bleibt UNDER_T unten, schaut sich beim Auftauchen erst um.
+const LICK_NEU = 3.5, ROOT_NEU = 3, BITES_SMALL = 2, BITES_BIG = 4, ROOTS = 3, SNIFF_T = 1.5, SNIFF_WALK = 2.6, LEG_T = 2.6;
+const SELF_T = [11, 18], UNDER_T = 6, SINK_T = 0.8, TURN_MAX = 2.6, SWAY_DOWN = 1.6, SWAY_V = 1.2;
+const LAND = ['toMound', 'sniff', 'lick', 'root', 'back', 'stare'];
 
 const COOL = [7, 11];          // so lange kühlt er sich im Wasser ab, bevor er losgeht (und nach jedem Ausflug)
 const NEAR_R = 300;            // kleines Loch: nur Hügel höchstens so weit vom Ufer (Weg an Land)
@@ -82,9 +94,9 @@ export class Echidnas {
   }
 
   set(a, m) { a.mode = m; a.modeT = 0; }
-  ready(a) { return a.state === 'wild' && a.mode === 'lick' && a.modeT > 0.5; }
+  ready(a) { if (a.lab) return this.s.lab.ready(a); return a.state === 'wild' && a.mode === 'lick' && a.modeT > 0.5; }
   busy(a) { const q = this.s.seq; return !!q && q.a === a; }
-  onLand(a) { return ['climbOut', 'toMound', 'sniff', 'lick', 'back', 'flee', 'dig', 'hidden', 'emerge'].includes(a.mode); }
+  onLand(a) { return ['climbOut', 'toMound', 'sniff', 'lick', 'root', 'stare', 'freeze', 'back', 'flee', 'dig', 'hidden', 'emerge'].includes(a.mode); }
   inWater(a) { return a.state === 'wild' && ['swim', 'swimOut', 'swimIn'].includes(a.mode); }
 
   // ---------- Termitenhügel ----------
@@ -170,10 +182,131 @@ export class Echidnas {
     if (a.mound) { a.mound.taken = null; a.mound = null; }
     this.set(a, run ? 'flee' : 'back');
   }
+  // ---------- neues Fangsystem ----------
+  stare(a) {
+    if (!LAND.includes(a.mode) || a.mode === 'stare') return;
+    a.stareFrom = a.mode; a.stareT = a.modeT; this.set(a, 'stare'); a.moving = false;
+  }
+  // nach der Starre: der Rest sinkt ein
+  digNeu(a) { a.sus = 0.35; a.hideWhy = 'ivy'; a.alarmLeft = 1; a.alertT = 0; a.half = true; this.set(a, 'dig'); if (tellOnce('echHideNeu')) radio(t('echHideNeu'), null, () => a.state === 'wild' && a.mode !== 'swim'); }
+  hideNeu(a) { a.hideWhy = 'dingo'; a.alarmLeft = 1; a.half = false; a.moving = false; this.set(a, 'dig'); if (!this.s.told.echDingo) { this.s.told.echDingo = true; radio(t('echDingo'), null, () => a.state === 'wild'); } }
+  sniff(a, next, long) { a.next = next; a.snBase = a.faceAng ?? (a.mirror ? 0 : Math.PI); a.snDir = -(a.snDir || (Math.random() < 0.5 ? 1 : -1)); a.snLong = long; this.set(a, 'sniff'); a.modeFor = long ? SNIFF_WALK : SNIFF_T; }
+  // Uferstellen zum Wühlen: an Land, nah am Wasser, ohne Raubtier
+  shoreTrip(a) {
+    const s = this.s, C = this.k.CS / 0.8;
+    for (let k = 0; k < 40; k++) {
+      const an = Math.random() * Math.PI * 2, d = (80 + Math.random() * 130) * C, L = { x: a.home.x + Math.cos(an) * d, y: a.home.y + Math.sin(an) * d / 2 };
+      if (!s.onLand(L.x, L.y) || !s.walkable(L.x, L.y, 10) || s.inLift(L, 5) || this.danger(L, DINGO_R * C)) continue;
+      const R = s.hippoRoute(a.home, L), way = R ? iso(R.e, L) : 1e9;
+      if (way < 30 * C || way > 130 * C) continue;
+      const spots = [L];
+      for (let j = 0; j < 30 && spots.length < ROOTS; j++) {
+        const o = spots[spots.length - 1], b = Math.random() * Math.PI * 2, q = { x: o.x + Math.cos(b) * 56 * C, y: o.y + Math.sin(b) * 28 * C };
+        if (s.onLand(q.x, q.y) && s.walkable(q.x, q.y, 10) && !s.inLift(q, 5) && s.clearLine(o, q) && iso(q, R.e) < 160 * C && spots.every((x) => iso(x, q) > 34 * C)) spots.push(q);
+      }
+      return { L, R, spots };
+    }
+    return null;
+  }
+  gaze(a, dt) {
+    if (!LAND.includes(a.mode)) { a.faceAng = undefined; return; }
+    const g = this.s.girl, wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x)), body = a.mirror ? 0 : Math.PI;
+    if (a.faceAng === undefined) a.faceAng = body;
+    const to = (w, v) => { const D = wrap(w - a.faceAng), st = v * dt; a.faceAng += Math.abs(D) > st ? Math.sign(D) * st : D; };
+    const turn = () => { const c = Math.cos(a.faceAng); if (Math.abs(c) > 0.15) a.mirror = c > 0; };   // dreht sich mit dem Blick
+    if (a.mode === 'stare') { to(Math.atan2((g.y - a.y) * 2, g.x - a.x), 6); turn(); }
+    else if (a.mode === 'sniff') { a.faceAng = a.snBase + a.snDir * TURN_MAX * Math.sin(Math.PI * (a.snLong ? 2 : 1) * Math.min(1, a.modeT / a.modeFor)); turn(); }
+    else if (a.mode === 'lick' || a.mode === 'root') {
+      let z = wrap(a.faceAng - body); a.gzDir = a.gzDir || 1;
+      if (Math.abs(z) > SWAY_DOWN + 0.1) { to(body, 5); return; }
+      if (z * a.gzDir > SWAY_DOWN) a.gzDir = -a.gzDir;
+      a.faceAng = body + z + a.gzDir * SWAY_V * dt;
+    } else to(body, 5);
+  }
+  updateNeu(a, dt, busy, playing, walk, glide) {
+    const s = this.s, g = s.girl, lab = s.lab, C = this.k.CS / 0.8, R = a.route, dry = LICK_DRY[s.dry || 0], K = a.lab.busy[0] / 4 * dry * lab.eatK;   // K: nervös, Dürre = kürzer
+    if (playing && iso(g, a) < 460 && tellOnce('echIntroNeu')) radio(t('echIntroNeu'), null, () => a.state === 'wild');
+    if (busy) { a.modeT -= dt; return; }
+    if (a.mode === 'freeze') { a.faceAng = undefined; return; }
+    if (playing && LAND.includes(a.mode) && this.danger(a, DINGO_R * C) === 'dingo') { this.hideNeu(a); return; }
+    this.gaze(a, dt);
+    const m = a.mode, water = m === 'swim' || m === 'swimOut' || m === 'swimIn';
+    if (water) { a.sus = 0; a.wetT = (a.wetT || 0) + dt; }
+    const eat = (mode) => { this.set(a, mode); a.modeFor = (mode === 'root' ? ROOT_NEU * a.lab.busy[0] / 4 : LICK_NEU * K); if (mode === 'lick') { a.mirror = a.mound.x > a.x; lab.tastyPop(a); } a.back = false; };
+    if (m === 'swim') {
+      if (dist(a, a.home) > 2) glide(a.home, SWIM);
+      a.cool -= dt;
+      if (!playing || a.cool > 0) return;
+      const q = this.pick(a);
+      if (q) { a.mound = q.m; q.m.taken = a; a.goTo = q.L; a.route = q.R; a.deep = q.m.open === 'big'; a.trip = 'lick'; a.bites = a.deep ? BITES_BIG : BITES_SMALL; }
+      else {
+        a.selfFor = a.selfFor || rnd(SELF_T); a.cool = 1.5;
+        const T = a.wetT > a.selfFor && this.shoreTrip(a);
+        if (!T) return;
+        a.goTo = T.L; a.route = T.R; a.spots = T.spots; a.si = 0; a.deep = false; a.trip = 'root'; a.bites = T.spots.length; a.selfFor = 0;
+        if (iso(g, a) < 700 * C && tellOnce('echShoreNeu')) radio(t('echShoreNeu'), null, () => a.state === 'wild' && !this.inWater(a));
+      }
+      a.wetT = 0; a.landT = 0; this.set(a, 'swimOut');
+    } else if (m === 'swimOut') { if (glide(R.w, SWIM)) this.set(a, 'climbOut'); }
+    else if (m === 'climbOut') { if (glide(R.e, WALK_SMALL)) { this.set(a, 'toMound'); a.hesT = 0; } }
+    else if (m === 'toMound') {
+      a.landT += dt; a.hesT = (a.hesT || 0) + dt;
+      const M = a.mound;
+      if (a.trip === 'lick') {
+        if (!M || !M.open) { this.goBack(a); return; }
+        if (M.open === 'big' && !a.deep) { a.deep = true; a.bites = BITES_BIG; }
+        if (this.danger(M, PRED_R * C) === 'pred') { this.goBack(a); return; }
+      }
+      if (!a.deep && a.hesT > LEG_T && dist(a, a.goTo) > 20) { a.hesT = 0; this.sniff(a, 'toMound', true); return; }
+      if (walk(a.goTo, a.deep ? WALK_BIG : WALK_BACK)) {
+        eat(a.trip); a.landT = 0;
+        if (tellOnce('echLickNeu')) radio(t('echLickNeu'), null, () => ['lick', 'root', 'sniff'].includes(a.mode) && a.state === 'wild');
+      } else if (a.landT > STUCK) this.goBack(a);
+    } else if (m === 'lick' || m === 'root') {
+      if (a.modeT <= a.modeFor) return;
+      if (--a.bites <= 0) { this.goBack(a); return; }
+      if (m === 'root') { a.goTo = a.spots[++a.si] || a.goTo; a.hesT = 0; this.sniff(a, 'toMound', true); } else this.sniff(a, 'lick', false);
+    } else if (m === 'sniff') {
+      if (a.modeT > a.modeFor) { if (a.next === 'lick' && a.mound) eat('lick'); else this.set(a, a.next === 'back' ? 'back' : 'toMound'); }
+    } else if (m === 'stare') {
+      if (a.modeT > 1 && a.sus < a.lab.wary * 0.6) {
+        const f = a.stareFrom;
+        if (f === 'lick' || f === 'root') { this.set(a, f); a.modeT = a.stareT; if (f === 'lick' && a.mound) a.mirror = a.mound.x > a.x; }
+        else if (f === 'back') this.set(a, 'back');
+        else if (f === 'sniff' && a.next === 'lick' && a.mound) eat('lick');
+        else this.set(a, f === 'sniff' && a.next === 'back' ? 'back' : 'toMound');
+      }
+    } else if (m === 'back' || m === 'flee') {
+      a.hesT = (a.hesT || 0) + dt;
+      if (!R) { this.set(a, 'swimIn'); return; }
+      if (m === 'back' && a.hesT > LEG_T && dist(a, R.e) > 24) { a.hesT = 0; this.sniff(a, 'back', true); return; }
+      if (walk(R.e, m === 'flee' ? RUN : WALK_BACK) || a.modeT > STUCK) { a.x = R.e.x; a.y = R.e.y; this.set(a, 'climbIn'); }
+    } else if (m === 'climbIn') { if (glide(R.w, WALK_BACK)) this.set(a, 'swimIn'); }
+    else if (m === 'swimIn') { if (glide(a.home, SWIM)) { this.set(a, 'swim'); a.cool = rnd(COOL); a.route = null; a.deep = false; a.trip = null; } }
+    else if (m === 'dig') { if (a.modeT > (a.half ? SINK_T : SINK_T + 0.8)) { this.set(a, 'hidden'); a.sus = 0; } }
+    else if (m === 'hidden') {
+      const d = iso(g, a);
+      if (playing && a.hideWhy === 'ivy' && g.still < MOVING && d < TOO_NEAR * C) {
+        this.set(a, 'emerge'); a.thenFlee = true;
+        if (!s.told.echFlee) { s.told.echFlee = true; radio(t('echFlee')); }
+        return;
+      }
+      if (this.danger(a, DINGO_R * C) !== 'dingo') a.alarmLeft -= dt / (a.hideWhy === 'dingo' ? CALM_T : UNDER_T);
+      if (a.alarmLeft <= 0) { this.set(a, 'emerge'); a.thenFlee = false; }
+    } else if (m === 'emerge') {
+      if (a.modeT > (a.thenFlee ? EMERGE_T * 0.5 : EMERGE_T)) {
+        if (a.thenFlee) { this.goBack(a, true); return; }
+        a.sus = 0; a.landT = 0; a.hesT = 0; a.faceAng = a.mirror ? 0 : Math.PI;
+        this.sniff(a, a.trip && a.bites > 0 && (a.trip === 'root' || (a.mound && a.mound.open)) ? 'toMound' : 'back', true);   // schaut sich erst um
+      }
+    }
+  }
+
   // Krach in der Nähe (Schritte auf der Kruste, Rufe, Keulenschlag): an Land gräbt er sich ein; ganz vertieft am weit offenen
   // Hügel stören ihn nur laute Tiere. Kostet nur Zeit (false: nicht erschreckt).
   scare(a, x, y, why) {
-    if (a.state !== 'wild' || !['toMound', 'sniff', 'lick', 'back'].includes(a.mode)) return false;
+    if (a.state !== 'wild' || !['toMound', 'sniff', 'lick', 'back', ...(a.lab ? ['root', 'stare'] : [])].includes(a.mode)) return false;
+    if (a.lab) { this.hideNeu(a); return false; }   // Donnervogel jagt ihn: gräbt sich ein
     if (a.mode === 'lick' && a.deep && (why === 'ground' || why === 'echidna')) return false;
     this.hide(a, 'ivy');
     return false;
@@ -190,9 +323,10 @@ export class Echidnas {
       if (a.state !== 'wild') { if (a.mound) { a.mound.taken = null; a.mound = null; } continue; }
       a.modeT += dt; a.moving = false;
       const busy = this.busy(a), R = a.route;
-      if (playing && !s.told.echIntro && iso(g, a) < 460) { s.told.echIntro = true; radio(t('echIntro'), null, () => a.state === 'wild'); }
+      if (playing && !a.lab && !s.told.echIntro && iso(g, a) < 460) { s.told.echIntro = true; radio(t('echIntro'), null, () => a.state === 'wild'); }
       const walk = (p, v) => { const st = s.step(a, p, v * dt, false, true); if (st > 0) { a.moving = true; s.walkFrames(a, st, dt); } return dist(a, p) < 3; };
       const glide = (p, v) => { const st = s.step(a, p, v * dt, true); if (st > 0) { a.moving = true; a.walkAcc += dt * F * 0.6; } return dist(a, p) < 1.5; };
+      if (a.lab) { this.updateNeu(a, dt, busy, playing, walk, glide); continue; }
       const moving = g.still < MOVING, d = iso(g, a);
       // unterwegs an Land: Ivy kommt in Bewegung nah heran → eingraben. Beim Schlecken achtet er nicht auf sie (sonst käme
       // man zum Aufnehmen nie nah genug heran), nur Krach stört ihn dann (scare), am weit offenen Hügel nicht einmal der
@@ -280,7 +414,9 @@ export class Echidnas {
   frame(a) {
     const F = this.k.FPS, T = this.s.time_ * F + 13 * a.i;
     if (a.mode === 'swim' || a.mode === 'swimOut' || a.mode === 'swimIn') return ['echidna-swim', T];
-    if (a.mode === 'lick') return ['echidna-lick', T];
+    if (a.mode === 'lick' || a.mode === 'root') return ['echidna-lick', T];
+    if (a.mode === 'freeze') return ['echidna-dig', Math.min(12, a.modeT / (a.modeFor || 1) * 12)];
+    if (a.lab && a.mode === 'dig') return ['echidna-dig', Math.min(23, a.half ? 12 + a.modeT / SINK_T * 11 : a.modeT / (SINK_T + 0.8) * 23)];
     if (a.mode === 'dig') return ['echidna-dig', Math.min(23, a.modeT * F)];
     if (a.mode === 'hidden') return ['echidna-hidden', T];
     if (a.mode === 'emerge') return ['echidna-dig', Math.max(0, 23 - a.modeT / (a.thenFlee ? EMERGE_T * 0.5 : EMERGE_T) * 23)];

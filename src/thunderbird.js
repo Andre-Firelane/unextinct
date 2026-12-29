@@ -17,6 +17,16 @@
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { sfx } from './sound.js';
+import { tellOnce } from './told.js';
+
+// Neues Fangsystem (Andre, 29. Dezember 2026; Sinne aus src/lab.js P.thunderbird): der Beuteruf ist sein Futter.
+// - Am Ufer: hackt (PECK_NEU, Kopf unten = bereit), hebt den Kopf und schaut sich nach beiden Seiten um (WATCH_T), stakst weiter.
+// - Ruf: stampft zur Rufstelle, sucht dort 3 × SEARCH_NEU (bereit), dazwischen schaut er sich um (GLANCE_T).
+// - Der Kopf dreht sich sichtbar mit dem Blick (Bogen turn, 24 Bilder rundherum). Kopf unten: schwenkt weniger weit.
+// - Misstrauisch: bleibt stehen, dreht den Kopf zu Ivy. Ring voll: dröhnt (Schreckstarre, FREEZE), rennt weg; Ivy kann ihn
+//   gleich wieder rufen.
+const PECK_NEU = 3, WATCH_T = 3.4, SEARCH_NEU = 3.5, BOUTS = 3, GLANCE_T = 1.8, TURN_MAX = 2.6, SWAY_DOWN = 1.35, SWAY_V = 0.95;
+const DOWN = new Set(['peck', 'drink', 'search']), CALLABLE = ['peck', 'shore', 'drink', 'watch', 'back', 'rest', 'away'];
 
 const WALK = 22;               // staksen (leise)
 const STOMP = 40;              // gelockt (laut)
@@ -60,19 +70,28 @@ export class Thunderbirds {
   }
 
   // Uferstellen rund ums Wasserloch (je Vogel ein eigener Bogen); dazu der Punkt im Wasser, zu dem er hackt
+  // Einmal rund ums Wasser alle Uferstellen suchen und davon SHORE_N nebeneinander nehmen (am Billabong liegt in vielen
+  // Richtungen kein Ufer: vorher stand er dort oft mitten im Wasser). Größte Lücke = Anfang, damit niemand darüber hinweg pendelt.
   shoreSpots(w, n) {
-    const s = this.s, out = [], base = n * Math.PI + Math.random() * 0.6;
-    for (let k = 0; k < SHORE_N; k++) {
-      const an = base + k * 0.32, ux = Math.cos(an), uy = Math.sin(an) / 2;
+    const s = this.s, all = [], M = 20, off = Math.random() * 0.3;
+    for (let k = 0; k < M; k++) {
+      const an = off + k * Math.PI * 2 / M, ux = Math.cos(an), uy = Math.sin(an) / 2;
       let d = 0;
       for (; d < 900 && !s.onLand(w.x + ux * d, w.y + uy * d); d += 6);
       if (d >= 900) continue;
       const p = { x: w.x + ux * (d + 26), y: w.y + uy * (d + 26) };
       if (!s.walkable(p.x, p.y, 14) || s.inLift(p, 5)) continue;
-      p.water = { x: w.x + ux * (d - 24), y: w.y + uy * (d - 24) };
-      out.push(p);
+      p.water = { x: w.x + ux * (d - 24), y: w.y + uy * (d - 24) }; p.k = k;
+      all.push(p);
     }
-    return out;
+    const L = all.length;
+    if (L <= SHORE_N) return all;
+    let gap = 1, from = 0;
+    all.forEach((p, i) => { const g = (p.k - all[(i + L - 1) % L].k + M) % M; if (g > gap) { gap = g; from = i; } });
+    const ring = gap <= 3, half = Math.floor(L / 2);
+    if (ring) { this.shoreAt = this.shoreAt ?? Math.floor(Math.random() * L); from = this.shoreAt + n * half; }
+    else from += n % 2 ? L - SHORE_N : 0;
+    return Array.from({ length: SHORE_N }, (_, i) => all[(from + i) % L]);
   }
 
   set(a, m) { a.mode = m; a.modeT = 0; }
@@ -80,10 +99,11 @@ export class Thunderbirds {
   busy(a) { const q = this.s.seq; return !!q && q.a === a; }
   wild() { return this.list.filter((a) => a.state === 'wild' && !a.leaves); }
   // am Ufer (für die kleinen Tiere: dort ist er ein Raubtier)
-  atShore(a) { return a.state === 'wild' && ['peck', 'shore', 'drink', 'alarm'].includes(a.mode); }
+  atShore(a) { return a.state === 'wild' && ['peck', 'shore', 'drink', 'alarm', 'watch', 'stare'].includes(a.mode); }
   // gilt für Sittiche und Ameisenigel als Gefahr (am Ufer, gelockt, auf der Jagd)
   scary(a) { return a.state === 'wild' && a.mode !== 'away' && a.mode !== 'run'; }
 
+  callable(a) { return (a.lab ? CALLABLE : ['peck', 'shore', 'drink', 'back', 'rest']).includes(a.mode); }
   // gespeicherter Ruf, der ihn lockt (der zuletzt gehörte, sonst irgendeiner)
   call() {
     const s = this.s, r = s.recorded || {};
@@ -96,13 +116,13 @@ export class Thunderbirds {
     const s = this.s, g = s.girl;
     if (s.phase !== 'play' || !!this.call() === noCall) return null;
     const C = this.k.CS / 0.8;
-    return this.wild().filter((a) => ['peck', 'shore', 'drink', 'back', 'rest'].includes(a.mode) && iso(g, a) < LURE_R * C)
+    return this.wild().filter((a) => this.callable(a) && iso(g, a) < LURE_R * C * (a.lab ? s.lab.smellK || 1 : 1))   // Lockente: hört ihn weiter
       .sort((p, q) => iso(g, p) - iso(g, q))[0] || null;
   }
   // der Ruf kam von at: stampfend hin (laut), dort suchen
   lure(a, at, sp) {
     const s = this.s, C = this.k.CS / 0.8;
-    if (!a || a.state !== 'wild' || !['peck', 'shore', 'drink', 'back', 'rest'].includes(a.mode)) return;
+    if (!a || a.state !== 'wild' || !this.callable(a)) return;
     const d = dist(a, at) || 1, k = Math.max(0, (d - STOP * C) / d);
     a.lureTo = { x: a.x + (at.x - a.x) * k, y: a.y + (at.y - a.y) * k }; a.lureSp = sp; a.loud = true; a.stompT = 0;
     this.set(a, 'lured');
@@ -143,6 +163,85 @@ export class Thunderbirds {
     this.set(a, 'run');
     if (!s.told.tbRun && s.phase === 'play') { s.told.tbRun = true; s.time.delayedCall(600, () => radio(t('tbRun'))); }
   }
+  // ---------- neues Fangsystem ----------
+  stare(a) {
+    if (!['peck', 'drink', 'shore', 'watch', 'back', 'lured', 'search', 'glance', 'rest', 'away'].includes(a.mode)) return;
+    a.stareFrom = a.mode; a.stareT = a.modeT; this.set(a, 'stare'); a.moving = false;
+  }
+  fleeNeu(a) { a.sus = 0.4; a.boomNeu = false; this.flee(a, this.s.girl); a.alertT = 0; }
+  gaze(a, dt) {
+    const g = this.s.girl;
+    if (a.mode === 'freeze' || a.mode === 'run') { a.faceAng = undefined; a.gz = 0; return; }
+    const body = a.mirror ? 0 : Math.PI, wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+    a.gz = a.gz || 0; a.gzDir = a.gzDir || (Math.random() < 0.5 ? -1 : 1);
+    const to = (t, v) => { const D = t - a.gz, st = v * dt; a.gz = Math.abs(D) > st ? a.gz + Math.sign(D) * st : t; };
+    if (a.mode === 'stare') to(wrap(Math.atan2((g.y - a.y) * 2, g.x - a.x) - body), 6);   // Kopf schnell zu Ivy
+    else if (a.mode === 'watch') to(a.gzDir * TURN_MAX * Math.sin(Math.PI * 2 * Math.min(1, a.modeT / WATCH_T)), 7);          // beide Seiten
+    else if (a.mode === 'glance') to(a.gzDir * TURN_MAX * Math.sin(Math.PI * Math.min(1, a.modeT / GLANCE_T)), 7);           // eine Seite und zurück
+    else if (DOWN.has(a.mode)) { if (a.gz * a.gzDir > SWAY_DOWN) a.gzDir = -a.gzDir; a.gz += a.gzDir * SWAY_V * dt; }
+    else to(0, 4);   // läuft: schaut nach vorn
+    a.faceAng = body + a.gz;
+  }
+  updateNeu(a, dt, busy, playing) {
+    const s = this.s, g = s.girl, lab = s.lab, C = this.k.CS / 0.8, K = a.lab.busy[0] / 4, figs = s.art.figs.thunderbird || {};   // K: nervös = kürzere Fenster
+    if (playing && iso(g, a) < 520 * C && tellOnce('tbIntroNeu')) radio(t('tbIntroNeu'), null, () => a.state === 'wild');
+    if (busy) { a.modeT -= dt; return; }   // Aufnahme: bleibt so
+    if (a.mode === 'freeze') {              // dröhnt (Dauer: src/lab.js FREEZE)
+      a.faceAng = undefined;
+      if (!a.boomNeu) { a.boomNeu = true; s.makeNoise(a.x, a.y, 'thunderbird', BOOM_R * C); sfx('ebird', { detune: -900 }); }
+      return;
+    }
+    this.gaze(a, dt);
+    const m = a.mode, next = () => {
+      a.si = (a.si + (a.dir || 1) + a.shore.length) % a.shore.length;
+      if (a.si === 0 || a.si === a.shore.length - 1) a.dir = -(a.dir || 1);
+      this.set(a, 'shore');
+    };
+    if (m === 'peck' || m === 'drink') {
+      a.mirror = a.shore[a.si].water.x > a.x;
+      a.modeFor = a.modeFor || PECK_NEU * K;
+      if (a.modeT > a.modeFor) { this.set(a, 'watch'); a.gzDir = Math.random() < 0.5 ? -1 : 1; }
+    } else if (m === 'watch') { if (a.modeT > WATCH_T) next(); }
+    else if (m === 'shore' || m === 'back') {
+      const r = this.walk(a, a.shore[a.si], WALK, dt);
+      if (r.at || (r.st === 0 && a.modeT > 1) || a.modeT > 40) { this.set(a, Math.random() < 0.25 ? 'drink' : 'peck'); a.modeFor = PECK_NEU * K; }
+    } else if (m === 'lured') {
+      const r = this.walk(a, a.lureTo, a.loud ? STOMP : WALK, dt, a.loud ? figs.STOMP_TRAVEL : 0);
+      if (a.loud && r.st > 0 && (a.stompT += dt) > STOMP_EVERY) { a.stompT = 0; s.makeNoise(a.x, a.y, 'thunderbird', STOMP_R * C); }
+      // stampft über einen Termitenhügel: tritt ihn weit auf (Ameisenigel)
+      if (a.loud && s.echidnas) for (const M of s.echidnas.mounds) if (M.open !== 'big' && iso(M, a) < 62 * C) s.echidnas.open(M, 'big', 'thunderbird');
+      if (a.loud && !a.chased) this.chasePrey(a, C);
+      if (r.at || (r.st === 0 && a.modeT > 0.6) || a.modeT > 16) {
+        this.set(a, 'search'); a.modeFor = SEARCH_NEU * K * lab.eatK; a.bouts = BOUTS; a.chased = false; a.moving = false; lab.tastyPop(a);
+        if (playing && tellOnce('tbSearchNeu')) radio(t('tbSearchNeu'), null, () => (a.mode === 'search' || a.mode === 'glance') && a.state === 'wild');
+      }
+    } else if (m === 'search') {
+      if (a.modeT > a.modeFor) { if (--a.bouts <= 0) this.set(a, 'back'); else { a.gzDir = -a.gzDir; this.set(a, 'glance'); } }
+    } else if (m === 'glance') { if (a.modeT > GLANCE_T) { this.set(a, 'search'); a.modeFor = SEARCH_NEU * K * lab.eatK; } }
+    else if (m === 'stare') {
+      if (a.modeT > 1 && a.sus < a.lab.wary * 0.6) {
+        const from = a.stareFrom, T = a.stareT;
+        if (from === 'search') { this.set(a, 'search'); a.modeT = T; }
+        else if (from === 'glance') { this.set(a, 'search'); a.modeFor = SEARCH_NEU * K * lab.eatK; }
+        else if (from === 'lured' || from === 'back' || from === 'away') this.set(a, from);
+        else this.set(a, 'shore');
+      }
+    } else if (m === 'run') {
+      const r = this.walk(a, a.awayTo, RUN, dt, figs.RUN_TRAVEL);
+      if (r.at || (r.st === 0 && a.modeT > 0.5) || a.modeT > 10) { this.set(a, 'away'); if (playing && this.call() && tellOnce('tbAgain')) radio(t('tbAgain'), null, () => a.mode === 'away' && a.state === 'wild'); }
+    } else if (a.modeT > AWAY_T) this.set(a, 'back');   // away
+  }
+  // echte Beute am Weg (nur gelockt): lieber die (flieht), dann dort suchen
+  chasePrey(a, C) {
+    const s = this.s, p = this.prey(a);
+    if (!p) return;
+    a.chased = true; a.lureTo = { x: p.x + (a.x < p.x ? -1 : 1) * 30 * C, y: p.y };
+    if (p.sp === 'parakeet' && s.parakeets) s.parakeets.flee(p.flock);
+    else if (p.sp === 'echidna' && s.echidnas) s.echidnas.scare(p, a.x, a.y, 'thunderbird');
+    if (!p.lab) p.spooked = true;   // neues System: aufschrecken kann nur Ivy
+    if (!s.told.tbPrey) { s.told.tbPrey = true; radio(t('tbPrey')); }
+  }
+
   // Krach in der Nähe: am Ufer Alarm, im Alarm davon; gelockt oder beim Suchen kümmert ihn nur Lärm ganz nah nicht
   scare(a, x, y, why) {
     if (a.state !== 'wild' || why === 'thunderbird') return false;
@@ -192,12 +291,12 @@ export class Thunderbirds {
     const s = this.s, g = s.girl, playing = s.phase === 'play', C = this.k.CS / 0.8, figs = s.art.figs.thunderbird || {};
     const W = this.wild();
     if (!W.length) return;
-    if (playing && !s.told.tbIntro && W.some((a) => iso(g, a) < 520 * C)) { s.told.tbIntro = true; radio(t('tbIntro'), null, () => W.some((a) => a.state === 'wild')); }
+    if (playing && !W[0].lab && !s.told.tbIntro && W.some((a) => iso(g, a) < 520 * C)) { s.told.tbIntro = true; radio(t('tbIntro'), null, () => W.some((a) => a.state === 'wild')); }
     if (playing && !s.told.tbNoCall && this.stage(true) && iso(g, this.stage(true)) < 330 * C) { s.told.tbNoCall = true; radio(t('tbNoCall')); }
     // von selbst: der Schwarm ruft (Pfiff am Nest), ein Vogel am Ufer geht leise hin (ohne Sittiche: nichts)
     if (playing && (this.selfIn -= dt) <= 0) {
       this.selfIn = rnd(SELF_EVERY);
-      const free = W.filter((a) => a.mode === 'peck' || a.mode === 'shore');
+      const free = W.filter((a) => a.mode === 'peck' || a.mode === 'shore' || a.mode === 'watch');
       const a = free[Math.floor(Math.random() * free.length)];
       const nest = this.flockHome();
       if (a && nest) {
@@ -209,6 +308,7 @@ export class Thunderbirds {
     const moving = g.still < MOVING, seeR = (s.isQuiet() ? QUIET_R : SEE_R) * C * s.seeK();
     for (const a of W) {
       a.modeT += dt; a.moving = false;
+      if (a.lab) { this.updateNeu(a, dt, this.busy(a), playing); continue; }
       const d = iso(g, a), calm = ['peck', 'shore', 'drink', 'back', 'rest'].includes(a.mode);
       // Ivy kommt in Bewegung nah heran
       if (playing && calm && moving && d < seeR && !this.busy(a)) { this.alarm(a); continue; }
@@ -234,16 +334,7 @@ export class Thunderbirds {
           if (!s.told.tbStomp && playing) { s.told.tbStomp = true; radio(t('tbStomp'), null, () => a.mode === 'lured'); }
         }
         // echte Beute am Weg: lieber die (flieht, auf Ivys Konto), dann dort suchen
-        if (a.loud && !a.chased) {
-          const p = this.prey(a);
-          if (p) {
-            a.chased = true; a.lureTo = { x: p.x + (a.x < p.x ? -1 : 1) * 30 * C, y: p.y };
-            if (p.sp === 'parakeet' && s.parakeets) s.parakeets.flee(p.flock);
-            else if (p.sp === 'echidna' && s.echidnas) s.echidnas.scare(p, a.x, a.y, 'thunderbird');
-            p.spooked = true;
-            if (!s.told.tbPrey) { s.told.tbPrey = true; radio(t('tbPrey')); }
-          }
-        }
+        if (a.loud && !a.chased) this.chasePrey(a, C);
         if (r.at || (r.st === 0 && a.modeT > 0.6) || a.modeT > 16) {
           this.set(a, 'search'); a.chased = false; a.moving = false;
           if (a.loud && !s.told.tbSearch && playing) { s.told.tbSearch = true; radio(t('tbSearch'), null, () => a.mode === 'search'); }
@@ -270,12 +361,16 @@ export class Thunderbirds {
 
   caught(a) { a.lureTo = null; }
 
+  // Kopfdrehung: Bild nach dem Blick (0 = nach vorn, 6 = zum Betrachter, 12 = nach hinten, 18 = weg)
+  turnFrame(a) { const r = (a.mirror ? 1 : -1) * (a.gz || 0) / (Math.PI * 2) * 24; return ((Math.round(r) % 24) + 24) % 24; }
   // Bild: [Bogen, Bildnummer]
   frame(a) {
     const F = this.k.FPS, T = this.s.time_ * F + 19 * a.i;
     if (a.mode === 'run' && a.moving) return ['thunderbird-run', a.walkAcc];
     if (a.mode === 'lured' && a.moving) return [a.loud ? 'thunderbird-stomp' : 'thunderbird-walk', a.walkAcc];
     if (a.moving) return ['thunderbird-walk', a.walkAcc];
+    if (a.mode === 'freeze') { const q = a.modeT * F; return ['thunderbird-alarm', q < 6 ? q : 6 + ((q - 6) % 18)]; }
+    if (a.lab && ['watch', 'glance', 'stare', 'away', 'shore', 'back', 'lured'].includes(a.mode) && !(a.mode === 'away' && this.s.isNight)) return ['thunderbird-turn', this.turnFrame(a)];
     if (a.mode === 'peck') return ['thunderbird-peck', T];
     if (a.mode === 'drink') return ['thunderbird-drink', T];
     if (a.mode === 'search') return ['thunderbird-search', T];

@@ -15,6 +15,7 @@ import { sfx } from './sound.js';
 import { radio } from './ui/radio.js';
 import { t } from './text.js';
 import { CaveBats } from './caveBats.js';
+import { NEU } from './lab.js';
 
 const BLOCK_R = 28;                  // Ivy kommt nicht durch die Bärin hindurch (Abstand am Boden)
 const CAT_BLOCK = 34;                // … und nicht an der Katze vorbei
@@ -62,11 +63,32 @@ const SPOOK_V = 170;                 // so schnell rennt das erschrockene Junge 
 const CALM_T = 3;                    // nach dem Abholen so lange keine Angst vor Fledermäusen
 const FETCH_R = 80;                  // so nah muss Ivy wieder heran, dann kommt es mit
 const BATS_SEE = 300;                // so nah an einer hängenden Gruppe (mit dem Jungen): Ivy sieht sie (Funk, einmal)   // das gerettete Junge folgt Ivy so weit hinter ihr, so schnell
-const PAW_WHITE = 300;
+const PAW_WHITE = 300;               // so weit hinter dem Höhlenmund ist der Schnee von den Tatzen ganz abgetreten
 // neues Fangsystem (Andre, 28. Dezember 2026): 3 Pfoten Vertrauen; Junges nach einem Schreck geduckt (COWER_T) oder mit Futter
 // schneller (frisst, danach länger ruhig); die Katze pirscht dem Jungen nach und springt, wenn Ivy mit der Fackel nicht nah ist
 const PAWS = 3, COWER_T = 6, FOOD_R = 80, CUB_EAT = 1.5;
-const CAT_BACK = [22, 34], CAT_P2_V = 46, POUNCE_R = 95, POUNCE_T = 1.2;               // so weit hinter dem Höhlenmund ist der Schnee von den Tatzen ganz abgetreten
+const CAT_BACK = [22, 34], CAT_P2_V = 46, POUNCE_R = 95, POUNCE_T = 1.2;
+// Katzengang (Andre, 29. Dezember 2026): Nach Teil 1 holt Ivy das Junge aus seiner Kammer am Ende eines langen Gangs; die Katze
+// zieht in den Gang und läuft Streife zwischen ihren Lauerplätzen. Sieht sie das Junge (Sichtkegel, nicht in einer Nische),
+// pirscht sie heran und springt. Mit Fisch lässt sie sich weglocken (frisst, grüner Balken). An der Feuerstelle am Gangende
+// zündet Ivy die Fackel an, die Katze greift ein letztes Mal an, die Fackel vertreibt sie.
+const PATROL = [0.22, 0.45, 0.68, 0.86];   // Lauerplätze im Gang (Anteil der Ganglänge vom Eingang)
+const PATROL_V = 32, CHASE_V = 58, CHARGE_V = 80;   // Andre, 29. Dezember 2026: war zu schwer (vorher 42/78/95)   // Streife, Pirsch auf das gesehene Junge, Angriff nach der Fackel (× Nervosität)
+const WATCH_T = [3.5, 5.5];          // so lange lauert sie an einem Platz (dreht dabei einmal den Kopf)
+const CONE_R = 290, CONE_A = 0.6;   // vorher 330    // Sichtweite (Boden) und halber Öffnungswinkel; Tarnfarbe macht ihn schmaler
+const SEE_T = 0.9;                   // so lange muss sie das Junge sehen, dann pirscht sie los
+const NOOK_HIDE = 80;                // so nah an der Mitte einer Nische: versteckt
+const LURE_SEE = 520, CAT_EAT = 6;   // Fisch so weit weg riecht sie; so lange frisst sie (× Vielfraß)
+const SULK_T = 2.5;                  // nach einem Sprung so lange, dann wieder Streife
+const ENTER_DELAY = 2.5;
+// Hören (Andre, 29. Dezember 2026, zweiter Versuch: von Nische zu Nische laufen war zu leicht): Geht Ivy normal, hört die Katze
+// es fast im ganzen Gang, spitzt kurz die Ohren und kommt zügig zur gehörten Stelle (Blick voraus). Man muss also meist schleichen.
+// Weicher Tritt macht den Hörkreis kleiner.
+const CAT_HEAR = 650, EAR_T = 0.5, SEEK_V = 52, SEEK_WATCH = [3, 4.5];
+// sicherer Ort (Andre, 29. Dezember 2026): die Kammer des Jungen und das Gangstück davor; dort hört die Katze Ivy nicht und kommt
+// nie hin. Vor jeder Drehung beim Lauern spitzt sie WARN_T lang die Ohren und der Kegel blinkt (nie plötzlich umdrehen)
+const SPAWN_U = 0.32;                // hier taucht die Katze im Gang auf (Anteil der Länge vom Eingang)
+const SAFE_BACK = 260, SAFE_IVY = 420, WARN_T = 1.0;             // nach dem Abholen so lange, dann kommt sie in den Gang
 // ruhend bis Schritt E (alte Phase 3)
 const OFFER_R = 190, OFFER_T = 2.2, HEAR_R = 330, STIR_T = 1.4, ALERT_T = 5, SLEEP_CALL = 2.0;
 const SLEEP_SEE = 430;                // so nah an der Mulde (mit dem folgenden Jungen): es sieht seine Mutter und rennt zu ihr
@@ -81,11 +103,13 @@ const BEAR_TEST = new URLSearchParams(location.search).get('bear');
 const rnd = (a, b) => a + Math.random() * (b - a);
 const gdist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 2);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const s_cubSfx = (b) => b.s.time.delayedCall(150, () => sfx('pika', { vol: 0.7, detune: -100 }));
 const lerp = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
 
 export class CaveBear {
   constructor(scene, CS, FPS, spots) {
     this.s = scene; this.CS = CS; this.FPS = FPS;
+    this.neu = NEU;   // neues Fangsystem: Futterbeutel und Wurf (lab.startEndling), damit man das Junge füttern kann
     this.spots = spots;
     const m = spots.mouth, sc = (k) => scene.sprite(k, 0, 0, 0).setScale(CS / scene.RES);
     // die Mutter: schläft in ihrer Mulde
@@ -127,9 +151,11 @@ export class CaveBear {
       // ohne Ankunft: das Junge sitzt schon in der Kammer; trap: Teil 1 ist aufgenommen, die Katze lauert vor der Kammer
       this.startFind(true);
       if (BEAR_TEST === 'trap') {
-        this.mode = 'trap'; this.parts = 1;
-        const k = this.cat; k.mode = 'lurk'; k.x = this.lurkAt.x; k.y = this.lurkAt.y; k.mirror = false; k.img.setVisible(true);
-        this.told.echo = true; this.told.fire = true;
+        // Katzengang: Teil 1 ist aufgenommen, das Junge folgt Ivy in seiner Kammer, gleich kommt die Katze
+        this.mode = 'sneak'; this.parts = 1; this.enterIn = ENTER_DELAY;
+        this.told.echo = true;
+        const c0 = this.cub, R0 = spots.cubRoom; c0.mode = 'follow'; c0.x = R0.x - 40; c0.y = R0.y + 10;
+        scene.time.delayedCall(0, () => { scene.girl.x = R0.x; scene.girl.y = R0.y + 30; scene.girl.trail = [{ x: c0.x, y: c0.y }]; });
       }
       if (BEAR_TEST === 'saved' || BEAR_TEST === 'mom') {
         // Katze verjagt, Fackel brennt, das Junge folgt; Ivy vor der Halle mit den Fledermäusen
@@ -138,7 +164,7 @@ export class CaveBear {
         const gm = spots.gangs, mom = BEAR_TEST === 'mom', g3 = mom ? gm[gm.length - 2] : gm[1], g0 = mom ? gm[gm.length - 3] : gm[0]; const c0 = this.cub; c0.mode = 'follow'; c0.x = g3.x + (g0.x - g3.x) * 0.4; c0.y = g3.y + (g0.y - g3.y) * 0.4;
         scene.time.delayedCall(0, () => { scene.girl.trail = [{ x: c0.x, y: c0.y }, { x: g3.x, y: g3.y }]; });   // Spur ohne Sprung vom Startplatz
       }
-      const at = BEAR_TEST === 'find' ? spots.rooms.entry : BEAR_TEST === 'saved' ? spots.gangs[1] : BEAR_TEST === 'mom' ? spots.gangs[spots.gangs.length - 2] : spots.start.gangs;
+      const at = BEAR_TEST === 'trap' ? { x: spots.cubRoom.x, y: spots.cubRoom.y + 30 } : BEAR_TEST === 'find' ? spots.rooms.entry : BEAR_TEST === 'saved' ? spots.gangs[1] : BEAR_TEST === 'mom' ? spots.gangs[spots.gangs.length - 2] : spots.start.gangs;
       const put = () => { scene.girl.x = at.x; scene.girl.y = at.y; };
       if (scene.girl) put(); else scene.time.delayedCall(0, put);
     }
@@ -150,9 +176,10 @@ export class CaveBear {
     return hit(this, BLOCK_R) || hit(this.hearth, HEARTH_BLOCK) || ((this.cat.mode === 'lurk' || this.cat.mode === 'hiss') && hit(this.cat, CAT_BLOCK));
   }
   // Fackel: an der alten Feuerstelle mit E anzünden (ClearingScene: Aktionskarte und Taste)
-  canTorch() { return !this.torch && (this.mode === 'trap' || this.mode === 'find') && gdist(this.s.girl, this.hearth) < HEARTH_R * 2; }
+  canTorch() { return !this.torch && this.mode === 'sneak' && gdist(this.s.girl, this.hearth) < HEARTH_R * 2; }
   lightTorch() {
     this.torch = true;
+    if (this.mode === 'sneak') this.catCharge();
     this.hearth.img.setTexture('prop-hearthlit', 0);
     sfx('pop_1', { vol: 0.6, detune: -600 });
     this.s.faceGirlTo(this.hearth);
@@ -173,10 +200,10 @@ export class CaveBear {
     this.recording = false; this.recT = 0; this.parts++; this.doneT = 0; this.calling = false;
     sfx('ping');
     if (this.parts === 1) {
-      // Teil 1: das Junge sitzt in der Falle (weiter mit der Fackel, Bauschritt C)
-      this.mode = 'trap';
-      this.catComes();
-      radio(t('caveTrap'));
+      // Teil 1: das Junge holen (Katzengang); es fiept in seiner Kammer und kommt, wenn Ivy hineingeht
+      this.mode = 'fetch';
+      this.cub.mode = 'scared'; this.cub.taskT = 0;
+      radio(t('caveFetch'));
     } else if (this.parts === 2) {
       // Teil 2: die Fackel geht aus (ein erloschener Stab bleibt in der Hand), im Dunkeln kommt die Katze zurück
       this.p3 = 'dark'; this.p3T = 0; this.torch = false; this.torchOff = true; this.catNear = false;
@@ -214,6 +241,7 @@ export class CaveBear {
     if (this.mode !== 'arrive') this.updateFind(dt);
     this.updateCub(dt);
     this.updateCat(dt);
+    if (this.phase === 'find' && this.mode === 'sneak' && !this.failed) this.catGang(dt);
     if (this.phase === 'find' && this.mode === 'saved' && !this.failed) this.catHunt(dt);
     if (this.phase === 'find' && this.cub.mode === 'follow' && gdist(this.cub, this.spots.den) < SLEEP_SEE * 2) this.startP3();
     if (this.phase === 'sleep') this.updateP3(dt);
@@ -323,11 +351,13 @@ export class CaveBear {
   // ---------- Phase 1 ----------
   updateFind(dt) {
     const s = this.s, g = s.girl, sp = this.spots;
-    if (this.mode !== 'find' && this.mode !== 'trap' && this.mode !== 'saved') return;
+    if (this.mode !== 'find' && this.mode !== 'fetch' && this.mode !== 'sneak' && this.mode !== 'saved') return;
     if (!this.told.plug) for (const b of sp.branches) if (!b.ok && dist(g, b.plug) < PLUG_R) { this.told.plug = true; radio(t('caveBlocked')); break; }
     const near = gdist(g, this.echoAt) < ECHO_NEAR;
     this.updateEyes(dt, gdist(g, this.echoAt) < EYES_OFF);
-    if (!this.torch && !this.told.hearth && gdist(g, this.hearth) < HEARTH_SEE * 2) { this.told.hearth = true; radio(t('caveHearth')); }
+    if (!this.torch && !this.told.hearth && this.mode === 'sneak' && gdist(g, this.hearth) < HEARTH_SEE * 2) { this.told.hearth = true; radio(t('caveHearth')); }
+    // das Junge folgt: die Katze kommt in den Gang
+    if (this.mode === 'fetch' && this.cub.mode === 'follow') { this.mode = 'sneak'; this.enterIn = ENTER_DELAY; }
     if (this.mode !== 'find') return;
     // an der Abzweigung: das Junge fiept, aus der Tiefe antwortet die Mutter (Aufnahme-Fenster)
     if (near && !this.calling && this.answerIn === null && (this.callIn -= dt) <= 0) {
@@ -441,6 +471,13 @@ export class CaveBear {
   }
   cubFollow(dt) {
     const s = this.s, g = s.girl, c = this.cub, F = this.FPS;
+    // Ivy steht in einer Nische: das Junge hüpft sofort mit hinein, dicht neben sie (Andre: blieb sonst draußen und wurde erwischt)
+    const nook = (this.spots.nooks || []).find((n) => gdist(g, n) < NOOK_HIDE);
+    if (nook) {
+      const dx = g.x - nook.x, side = Math.abs(dx) > 6 ? -Math.sign(dx) : 1, spot = { x: nook.x + side * 16, y: nook.y + 6 };
+      if (Math.hypot(spot.x - c.x, spot.y - c.y) > 4) { c.walking = true; this.cubStep(dt, spot, FOLLOW_V * 1.6); return; }
+      c.walking = false; c.anim = 'cubCower'; c.frame = s.time_ * F; c.back = false; c.mirror = g.x > c.x; return;
+    }
     let tgt = g.trail.length > 1 ? s.trailPoint(g.trail, FOLLOW_GAP) : g;
     if (gdist(g, c) > 260 || gdist(tgt, g) > FOLLOW_GAP * 3) tgt = g;   // Spur reißt ab oder ist alt: direkt zu Ivy
     const dx = tgt.x - c.x, dy = tgt.y - c.y, l = Math.hypot(dx, dy);
@@ -616,6 +653,223 @@ export class CaveBear {
     c.mode = 'scared'; c.taskT = 0;   // zittert noch in der Kammer, bis Ivy zu ihm hineingeht (Andre)
   }
 
+  // ---------- Katzengang (neues System) ----------
+  // Gang als Linie: Länge (Boden), Punkt an einer Stelle, nächste Stelle zu einem Punkt
+  gangLine() {
+    if (this.gl) return this.gl;
+    const pts = [...this.spots.cubPath, this.spots.cubRoom], L = [0];
+    for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + gdist(pts[i - 1], pts[i]));
+    return (this.gl = { pts, L, len: L[L.length - 1] });
+  }
+  gangAt(u) {
+    const { pts, L } = this.gangLine();
+    for (let i = 1; i < pts.length; i++) if (u <= L[i] || i === pts.length - 1) { const k = Math.max(0, Math.min(1, (u - L[i - 1]) / ((L[i] - L[i - 1]) || 1))); return lerp(pts[i - 1], pts[i], k); }
+    return pts[0];
+  }
+  gangU(p) {
+    const { pts, L } = this.gangLine();
+    let best = 1e9, bu = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], dx = b.x - a.x, dy = (b.y - a.y) * 2, l2 = dx * dx + dy * dy || 1;
+      const k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * 2 * dy) / l2));
+      const d = Math.hypot(p.x - a.x - dx * k, (p.y - a.y) * 2 - dy * k);
+      if (d < best) { best = d; bu = L[i - 1] + k * (L[i] - L[i - 1]); }
+    }
+    return bu;
+  }
+  // geht im Gang entlang zur Stelle u (danach evtl. gerade zum Ziel); gibt true zurück, wenn angekommen.
+  // Die Katze merkt sich ihre Stelle im Gang (k.u) statt sie jedes Mal neu zu suchen: im gewundenen Gang sprang die Richtung
+  // sonst manchmal um (Andre: drehte sich plötzlich um). Über SAFE_U (Kammer des Jungen) geht sie nie hinaus.
+  catAlong(dt, u, V, end = null) {
+    const k = this.cat, s = this.s;
+    u = Math.min(u, this.safeU());
+    const walk = (ax, ay, bx, by, v) => {
+      const dx = bx - ax, dy = by - ay;
+      if (Math.abs(dx) > 0.05) k.mirror = dx > 0;
+      k.back = false; k.face = Math.atan2(dy * 2, dx);
+      k.frame += v / ((s.art.figs.smilodon.TRAVEL || 40) * this.CS / 12) * 1.25;
+    };
+    if (k.u == null) {   // neben dem Gang (Eingang, nach dem Fressen): erst gerade zurück auf den Gang
+      const pu = Math.min(this.gangU(k), this.safeU()), p = this.gangAt(pu), dx = p.x - k.x, dy = p.y - k.y, l = Math.hypot(dx, dy);
+      if (l < 3) k.u = pu;
+      else { const v = Math.min(l, V * dt); k.x += dx / l * v; k.y += dy / l * v; walk(0, 0, dx, dy, v); return false; }
+    }
+    const du = u - k.u;
+    if (Math.abs(du) > 4) {
+      const sg = Math.sign(du), a0 = this.gangAt(k.u), a1 = this.gangAt(k.u + sg * 10), ls = Math.hypot(a1.x - a0.x, a1.y - a0.y) || 1;
+      const step = Math.min(Math.abs(du), V * dt * 10 / ls);   // V in Bildschirm-Pixeln pro Sekunde wie vorher
+      k.u += sg * step; k.lastDir = sg;
+      const p = this.gangAt(k.u);
+      walk(k.x, k.y, p.x, p.y, Math.hypot(p.x - k.x, p.y - k.y));
+      k.x = p.x; k.y = p.y;
+      return false;
+    }
+    if (!end) return true;
+    k.u = null;   // verlässt den Gang zum Ziel (Fisch, Junges)
+    const dx = end.x - k.x, dy = end.y - k.y, l = Math.hypot(dx, dy);
+    if (l < 2) return true;
+    const v = Math.min(l, V * dt); k.x += dx / l * v; k.y += dy / l * v; walk(0, 0, dx, dy, v);
+    if (Math.abs(this.gangU(k) - u) > 30) k.u = this.gangU(k);   // Ziel ist weitergewandert: zurück auf den Gang
+    return false;
+  }
+  // bis hierher geht die Katze höchstens (davor die Kammer des Jungen: sicherer Ort)
+  safeU() { const GL = this.gangLine(); return GL.L[GL.L.length - 2] - SAFE_BACK; }
+  ivySafe() { return gdist(this.s.girl, this.spots.cubRoom) < SAFE_IVY; }
+  nerv() { return this.s.lab ? this.s.lab.nerv : 1; }
+  cubHidden() {
+    const c = this.cub;   // in einer Nische oder in seiner Kammer (dort hinein traut sich die Katze nicht)
+    return this.gangU(c) > this.safeU() || gdist(c, this.spots.cubRoom) < 150 || (this.spots.nooks || []).some((n) => gdist(c, n) < NOOK_HIDE);
+  }
+  // sieht die Katze das Junge? Kegel, Sichtweite, freie Linie, keine Nische
+  catSees() {
+    const k = this.cat, c = this.cub, s = this.s;
+    if (k.face == null || this.cubHidden()) return false;
+    const dx = c.x - k.x, dy = (c.y - k.y) * 2, d = Math.hypot(dx, dy);
+    if (d > CONE_R) return false;
+    let da = Math.atan2(dy, dx) - k.face; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    if (Math.abs(da) > this.coneA()) return false;
+    for (let t = 0.1; t < 1; t += 0.1) if (!s.walkable(k.x + (c.x - k.x) * t, k.y + (c.y - k.y) * t, 2)) return false;
+    return true;
+  }
+  catHearR() { return CAT_HEAR * (this.s.lab ? this.s.lab.soft : 1); }
+  coneA() { const cam = this.s.lab && this.s.lab.k && this.s.lab.k.camo ? 0.8 : 1; return CONE_A * cam; }
+  // Fisch in der Nähe (geworfen): die Katze geht hin
+  catLure() {
+    const s = this.s, k = this.cat;
+    return s.fruits.find((q) => !q.fish && (!q.eater || q.eater === k) && gdist(q, k) < LURE_SEE && s.walkable(q.x, q.y, 4));
+  }
+  catGang(dt) {
+    const s = this.s, g = s.girl, k = this.cat, c = this.cub, F = this.FPS, nerv = this.nerv(), GL = this.gangLine();
+    if (k.mode !== 'gang') {
+      if ((this.enterIn -= dt) > 0) return;
+      // taucht bei SPAWN_U im Gang aus dem Dunkeln auf und schleicht zum zweiten Lauerplatz (Andre: ganz von hinten schaffte man
+      // es gehend bis in die zweite Nische; ganz vorn war es zu viel)
+      const p0 = this.gangAt(GL.len * SPAWN_U);
+      k.x = p0.x; k.y = p0.y; k.u = GL.len * SPAWN_U; k.mode = 'gang'; k.st = 'walk'; k.st_t = 0; k.t = 0; k.sus = 0; k.img.setVisible(true);
+      k.tgtU = GL.len * PATROL[1]; k.spot = 1; k.pdir = 1; k.turned = false;
+      if (!this.told.catGang) { this.told.catGang = true; radio(t('caveCatGang')); }
+    }
+    // Fackel nah: flieht
+    if (this.torch && gdist(g, k) < SCARE_R) { this.catGangFlees(); return; }
+    k.st_t = (k.st_t || 0) + dt;
+    const set = (st) => { k.st = st; k.st_t = 0; };
+    // weggelockt mit Fisch (nicht mitten im Sprung und nicht beim Angriff nach der Fackel)
+    if (k.st !== 'pounce' && k.st !== 'eat' && k.st !== 'toFood' && k.st !== 'charge' && k.st !== 'sulk') {
+      const f = this.catLure(); if (f) { f.eater = k; k.food = f; set('toFood'); k.sus = 0; if (!this.told.catFish) { this.told.catFish = true; radio(t('caveCatFish')); } }
+    }
+    if (k.st === 'toFood') {
+      const f = k.food;
+      if (!f || !s.fruits.includes(f)) { k.food = null; set('walk'); return; }
+      k.anim = 'stalk';
+      if (this.catAlong(dt, this.gangU(f), PATROL_V * 1.4 * nerv, f) || gdist(k, f) < 30) { set('eat'); k.eatT = CAT_EAT * (s.lab ? s.lab.eatK : 1); k.mirror = f.x > k.x; }
+      return;
+    }
+    if (k.st === 'eat') {
+      k.anim = 'lurk'; k.frame = s.time_ * F * 0.6; k.face = null;   // frisst: schaut nicht
+      if (k.st_t > k.eatT) { if (k.food && s.fruits.includes(k.food)) s.removeFruit(k.food); k.food = null; set('walk'); }
+      return;
+    }
+    if (k.st === 'sulk') { k.anim = 'lurk'; k.frame = s.time_ * F; if (k.st_t > SULK_T) set('walk'); return; }
+    if (k.st === 'charge' || k.st === 'chase') {
+      // auf das Junge zu (Angriff nach der Fackel: schneller und ohne Kegel)
+      k.anim = 'stalk';
+      const V = (k.st === 'charge' ? CHARGE_V : CHASE_V) * nerv;
+      if (k.st === 'chase' && this.cubHidden()) { k.sus = 0; set('walk'); return; }   // versteckt (Nische, Kammer): verloren, wieder Streife
+      if (gdist(k, c) < POUNCE_R * 2) { set('pounce'); sfx('rhino', { vol: 0.75, detune: 700 }); return; }
+      this.catAlong(dt, this.gangU(c), V, c);
+      return;
+    }
+    if (k.st === 'pounce') {
+      k.anim = 'lurk'; k.frame = s.time_ * F; k.mirror = c.x > k.x; k.face = Math.atan2((c.y - k.y) * 2, c.x - k.x);
+      if (this.cubHidden()) { k.sus = 0; set('sulk'); return; }   // gerade noch in Sicherheit: kein Sprung
+      if (k.st_t > POUNCE_T) {
+        sfx('rhino', { vol: 0.9, detune: 600 });
+        if (c.mode === 'follow' || c.mode === 'hide' || c.mode === 'eatHide') this.cubToRoom();
+        this.losePaw();
+        k.sus = 0; set('sulk');
+      }
+      return;
+    }
+    // Schritte gehört: Ohren spitzen (lurkEar), dann zügig zur gehörten Stelle
+    k.hears = (k.st === 'walk' || k.st === 'watch' || k.st === 'seek') && !s.isQuiet() && g.still < 0.15 && gdist(g, k) < this.catHearR() && !this.ivySafe();
+    if (k.hears) {
+      k.heard = { x: g.x, y: g.y };
+      if (k.st !== 'seek') { set('seek'); k.turned = false; if (!this.told.catHear) { this.told.catHear = true; radio(t('caveCatHear')); } }
+    }
+    if (k.st === 'seek') {
+      if (k.st_t < EAR_T) { k.anim = 'lurkEar'; k.frame = s.time_ * F; k.face = Math.atan2((k.heard.y - k.y) * 2, k.heard.x - k.x); k.mirror = k.heard.x > k.x; }
+      else {
+        k.anim = 'stalk';
+        if (this.catAlong(dt, this.gangU(k.heard), SEEK_V * this.nerv())) {
+          // angekommen: dort lauern und sich umschauen
+          // nächster Lauerplatz in Blickrichtung, dann weiter hin und her
+          let best = 0, bd = 1e9; PATROL.forEach((p, i) => { const d = Math.abs(p * GL.len - k.u); if (d < bd) { bd = d; best = i; } });
+          k.lookDir = this.gangU(k.heard) >= (k.u ?? this.gangU(k)) ? 1 : -1;
+          k.spot = best; k.pdir = k.lookDir;
+          set('watch'); k.watchT = rnd(...SEEK_WATCH); k.turned = false; this.catLook(k.lookDir);
+        }
+      }
+    }
+    // Streife: zum Lauerplatz gehen, dort lauern und sich umschauen
+    k.warn = false;
+    if (k.st === 'walk') {
+      k.anim = 'stalk';
+      // kommt an: lauert mit Blick in Laufrichtung
+      if (this.catAlong(dt, k.tgtU, PATROL_V * nerv)) { set('watch'); k.watchT = rnd(...WATCH_T); k.lookDir = k.lastDir || k.pdir || 1; k.pdir = k.lookDir; k.turned = false; this.catLook(k.lookDir); }
+    } else if (k.st === 'watch') {
+      // nächster Platz: der Reihe nach, an den Enden kehrt sie um
+      if (k.pdir == null) k.pdir = 1;
+      let next = k.spot + k.pdir;
+      if (next < 0 || next >= PATROL.length) next = k.spot - k.pdir;
+      const nextDir = Math.sign(PATROL[next] - PATROL[Math.max(0, k.spot)]) || k.pdir;
+      const half = k.watchT * 0.5, lookNow = k.turned ? -k.lookDir : k.lookDir;
+      // Blick zurück zur Hälfte (vorher 1 s Ohren spitzen); am Ende, falls sie in die andere Richtung weitergeht, noch einmal
+      const warn1 = !k.turned && k.st_t > half - WARN_T, warn2 = nextDir !== lookNow && k.st_t > k.watchT - WARN_T;
+      k.warn = warn1 || warn2;
+      k.anim = k.warn ? 'lurkEar' : k.turned ? 'lurkLook' : 'lurk'; k.frame = s.time_ * F;
+      if (k.st_t > half && !k.turned) { k.turned = true; this.catLook(-k.lookDir); }
+      if (k.st_t > k.watchT) {
+        k.turned = false; k.pdir = nextDir; k.spot = next; k.tgtU = GL.len * PATROL[next]; set('walk');
+      }
+    }
+    // sieht sie das Junge: Verdacht füllt sich, dann pirscht sie
+    if (this.catSees()) k.sus = Math.min(1, k.sus + dt / (SEE_T * (s.lab && s.lab.k && s.lab.k.fillK ? 1 / s.lab.k.fillK : 1)));
+    else k.sus = Math.max(0, k.sus - dt * 0.5);
+    if (k.sus >= 1) { set('chase'); k.sus = 0; if (!this.told.catSaw) { this.told.catSaw = true; radio(t('caveCatSaw')); } sfx('rhino', { vol: 0.5, detune: 800 }); }
+  }
+  // Blickrichtung beim Lauern: den Gang entlang (dir 1 = Richtung Kammer, -1 = Richtung Eingang)
+  catLook(dir) {
+    const k = this.cat, u = k.u ?? this.gangU(k), a = this.gangAt(u), b = this.gangAt(u + dir * 60);
+    k.face = Math.atan2((b.y - a.y) * 2, b.x - a.x);
+    if (k.anim !== 'lurkLook') k.mirror = b.x > a.x;
+  }
+  // das Junge rennt nach dem Sprung zurück in seine Kammer
+  cubToRoom() {
+    const c = this.cub, GL = this.gangLine(), u = this.gangU(c);
+    const path = []; for (let i = 0; i < GL.pts.length; i++) if (GL.L[i] > u) path.push({ ...GL.pts[i] });
+    c.mode = 'spooked'; c.path = path.length ? path : [{ ...this.spots.cubRoom }]; c.walking = false; c.taskT = 0; c.spookBest = 1e9; c.spookT = 0; c.route = null; c.fed = false;
+    s_cubSfx(this);
+  }
+  // nach dem Anzünden: sie greift ein letztes Mal an
+  catCharge() {
+    const k = this.cat;
+    if (k.mode !== 'gang') { k.mode = 'gang'; const gs = this.spots.gangs; k.x = gs[2].x; k.y = gs[2].y; k.img.setVisible(true); k.sus = 0; k.u = null; }
+    if (k.food) { k.food.eater = null; k.food = null; }
+    k.st = 'charge'; k.st_t = 0;
+    radio(t('caveCatCharge'));
+  }
+  catGangFlees() {
+    const k = this.cat, GL = this.gangLine(), c = this.cub;
+    if (k.food) { k.food.eater = null; k.food = null; }
+    // flieht an Ivy vorbei aus dem Gang hinaus in die Tiefe der Gänge
+    const gs = this.spots.gangs;
+    k.mode = 'flee'; k.t = 0; k.path = [GL.pts[0], gs[2], gs[3], gs[4], gs[5], gs[6], gs[7]].map((p) => ({ x: p.x, y: p.y }));
+    sfx('rhino', { vol: 0.8, detune: 650 });
+    radio(t('caveCatFled'));
+    this.mode = 'saved'; this.catBackIn = rnd(...CAT_BACK);
+    if (c.mode === 'hide' || c.mode === 'eatHide') { c.fed = true; }
+  }
+
   // ---------- Katze in Phase 2 (neues System) ----------
   // Sie kommt von hinten aus den Gängen und pirscht dem folgenden Jungen nach. Ist Ivy mit der Fackel nah, flieht sie wieder;
   // erreicht sie das Junge, setzt sie zum Sprung an (POUNCE_T): eine Pfote weg, das Junge rennt zurück.
@@ -669,7 +923,7 @@ export class CaveBear {
       ui.append(this.hud);
       this.s.events.once('shutdown', () => { this.hud.remove(); });
     }
-    this.hud.innerHTML = Array.from({ length: PAWS }, (_, i) => `<img src="art/icon-clue-footprint.svg" alt="" style="width:28px;height:28px;${i < this.paws ? '' : 'opacity:.22;filter:grayscale(1)'}">`).join('');
+    this.hud.innerHTML = Array.from({ length: PAWS }, (_, i) => `<img src="art/icon-bearpaw.svg" alt="" style="width:28px;height:28px;${i < this.paws ? '' : 'opacity:.22;filter:grayscale(1)'}">`).join('');
   }
 
   // ---------- Fledermäuse (Phase 2) ----------
@@ -878,7 +1132,30 @@ export class CaveBear {
   drawFx() {
     const s = this.s, G = this.fxG, CS = this.CS;
     G.clear();
-    const cb = this.cub;
+    const cb = this.cub, kc = this.cat;
+    if (kc.mode === 'gang' && kc.img.visible) {
+      const ky = kc.y - s.elev(kc.x, kc.y);
+      if (kc.face != null && kc.st !== 'charge' && kc.st !== 'pounce') {
+        // Sichtkegel am Boden (über der Dunkelheit, damit man ihn sieht); rötlicher, je mehr Verdacht
+        // Strahlen bis zur ersten Höhlenwand: der Kegel endet an der Wand (Andre, 29. Dezember 2026)
+        const A = this.coneA(), n = 22, pts = [{ x: kc.x, y: ky }], ST = 10;
+        for (let i = 0; i <= n; i++) {
+          const a = kc.face - A + 2 * A * i / n, ca = Math.cos(a), sa = Math.sin(a) / 2;
+          let d = ST; while (d < CONE_R && s.walkable(kc.x + ca * (d + ST), kc.y + sa * (d + ST), 1)) d += ST;
+          d = Math.min(d, CONE_R);
+          const wx = kc.x + ca * d, wy = kc.y + sa * d;
+          pts.push({ x: wx, y: wy - s.elev(wx, wy) });
+        }
+        const col = kc.sus > 0.05 ? 0xF2A65A : 0xFFF3C4;
+        G.fillStyle(col, 0.1 + kc.sus * 0.12).fillPoints(pts, true);
+        const blink = kc.warn ? 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(s.time_ * 14)) : 0;   // gleich dreht sie sich um
+        G.lineStyle(kc.warn ? 2.2 : 1.4, kc.warn ? 0xF2A65A : col, 0.35 + kc.sus * 0.3 + blink).strokePoints(pts, true);
+      }
+      const w = 30 * CS, h = 4.5 * CS, bx = kc.x - w / 2, by = ky - 70 * CS;
+      const bar = (k, col) => { G.fillStyle(0x2C3A44, 0.6).fillRoundedRect(bx - CS, by - CS, w + 2 * CS, h + 2 * CS, 2.5 * CS); G.fillStyle(col, 0.95).fillRoundedRect(bx, by, Math.max(h, w * k), h, 2 * CS); };
+      if (kc.st === 'eat') { const left = Math.max(0, 1 - kc.st_t / kc.eatT); bar(left, left < 0.25 ? 0xE0902E : 0x4FAE5E); }   // frisst: so lange ist der Gang frei
+      else if (kc.sus > 0.02) bar(kc.sus, 0xF2A65A);   // Verdacht
+    }
     if (cb.mode === 'hide' && cb.cowerLeft > 0) {   // geduckt: grüner Balken, wie lange noch (mit Futter sofort vorbei)
       const w = 26 * CS, h = 4 * CS, bx = cb.x - w / 2, by = cb.y - s.elev(cb.x, cb.y) - 52 * CS, left = cb.cowerLeft / COWER_T;
       G.fillStyle(0x2C3A44, 0.6).fillRoundedRect(bx - CS, by - CS, w + 2 * CS, h + 2 * CS, 2.5 * CS);
@@ -899,9 +1176,10 @@ export class CaveBear {
       G.fillStyle(0xFFD65A, 0.3).fillCircle(this.flameAt.x, this.flameAt.y + 2 * CS, 4 * CS * fl);
     }
     const K = this.catEyes;
-    if (K) for (const o of [-3.4, 3.4]) {
-      G.fillStyle(EYE, 0.22 * K.a).fillCircle(K.x + o * CS, K.y, 4.2 * CS);
-      G.fillStyle(EYE, 0.95 * K.a).fillCircle(K.x + o * CS, K.y, 1.7 * CS);
+    if (K) for (const o of [0, -5.2]) {
+      const x = K.x + (K.dir || 1) * o * CS * (K.dir == null ? 0 : 1);
+      G.fillStyle(EYE, 0.22 * K.a).fillCircle(x, K.y, 4.2 * CS);
+      G.fillStyle(EYE, 0.95 * K.a).fillCircle(x, K.y, 1.7 * CS);
     }
     const E = this.eyes;
     if (E) {
@@ -989,7 +1267,11 @@ export class CaveBear {
       k.img.setAlpha(this.mode === 'arrive' ? Math.min(1, k.t / 0.9) : 1);
       // im Dunkeln sieht man von der lauernden Katze nur die leuchtenden Augen
       const dk = N ? N.darkAt(k) : 0;
-      if (dk > 0.3 && (k.mode !== 'stalk' || this.phase === 'sleep')) this.catEyes = { x: k.x + (k.mirror ? -1 : 1) * CAT_EYE[0] * this.CS, y: k.y - s.elev(k.x, k.y) + CAT_EYE[1] * this.CS, a: Math.min(1, (dk - 0.3) / 0.4) };
+      // Lage des Auges je Bild aus art.json eyeM (Andre: saßen sonst beim Schleichen auf der Nase); ohne Marke die alte Stelle
+      const m = s.S[kk], fi = Math.floor(k.frame) % m.N, e = m.eyeM ? m.eyeM[fi] : null, u = k.img.scaleX * s.RES * (k.img.resK || 1);
+      const ex = e ? k.img.x - (k.img.flipOff || 0) + (k.mirror ? -e[0] : e[0]) * u : k.x + (k.mirror ? -1 : 1) * CAT_EYE[0] * this.CS;
+      const ey = e ? k.img.y + e[1] * u : k.y - s.elev(k.x, k.y) + CAT_EYE[1] * this.CS;
+      if (dk > 0.3 && (k.mode !== 'stalk' || this.phase === 'sleep')) this.catEyes = { x: ex, y: ey, dir: k.mirror ? 1 : -1, a: Math.min(1, (dk - 0.3) / 0.4) };
       else this.catEyes = null;
     } else this.catEyes = null;
     this.drawFx();
