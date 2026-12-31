@@ -3048,6 +3048,40 @@ Anlass: „Warum nehmen wir die Tiere mit? Die sehen doch glücklich aus.“ Die
   - **Etappe ③ Eiszeit gebaut (20. Dezember 2026, nicht committet):** Mammut, Wollnashorn, Riesenhirsch, Säbelzahnkatze, Riesenalk, Labradorente, Riesenpfeifhase, Teratorn in `SPECS` (ohne Höhlenbär: Endling mit eigener Ankunft). Ivy im Wintermantel B2 (`look: 'winter'`), in der Nahaufnahme langer orangefarbener Mantelärmel mit Fellsaum und türkisem Fäustling (`arm(…, W)`); Kulisse Schneesteppe mit Bergen und Tannen (`iceBg`). Filme: Mammut (Herde / zu nah → Kreis, Stoßzähne nach außen / Grasspur weg von der Herde, eins folgt und frisst weit weg), Nashorn (Futter egal / nah → scharrt und stürmt / vor einen Schneehaufen stellen, es rennt vorbei hinein und steckt fest), Hirsch (röhrt ab und zu / Bewegung, wenn er still ist → trabt weg / nur gehen, während er röhrt), Säbelzahnkatze (döst auf dem Felsen / nah → faucht / warten, bis sie lauert, von hinten anschleichen), Riesenalk (an Land scheu / nah → hüpft ins Wasser / angeln, er bettelt mit Fischblase, Fisch zuwerfen, er watschelt heraus und schluckt), Ente (taucht unter dem Eis zum nächsten Loch / hin → taucht woanders auf / Scholle aufs Loch schieben, am letzten offenen warten), Pfeifhase (trägt Gras in den Bau / zu nah → pfeift / Gras neben den Bau, zurückgehen, zweimal, dann sitzt er auf dem Heu), Teratorn (kreist hoch oben / nicht erreichbar / Futter hinlegen, weggehen, er landet, von hinten aufnehmen). Alle acht Funk-Vorstellungen entfallen nach dem Scan (`told` = Artname). Mammut-Daten 6 MB (drei Tiere je Bild), die anderen 1,5–2,4 MB.
 - **Warte-Blasen: warum ein Tier nicht kommt (Andre, 19. Dezember 2026, noch nicht gebaut):** Der Film erklärt die Regel einmal, das Spiel zeigt im Moment die aktuelle Ursache. Will ein Tier irgendwohin (trinken, fressen, zum Köder), wartet aber, weil etwas im Weg ist, erscheint über ihm eine kleine Blase mit dem Grund: **Ivys Gesicht** = du bist zu nah; **Tierbildchen** = dieses Tier ist im Weg (schon am Loch, Krokodil im Wasser, Raubtier in der Nähe). So versteht man es auch ohne Film. Für alle Arten mit Bedingungen, zuerst Känguru (wartet unterwegs bis 10 s, `src/kangaroo.js`), dann die übrigen Arten am Wasserloch.
 
+### 8d.6 Die Dodos als Gremlins (Idee Andre, 31. Dezember 2026; noch nicht gebaut)
+**Idee (Andre):** Gerettete Tiere, hauptsächlich Dodos, laufen in der Zuflucht teilweise frei herum, als Kulisse. Sie benehmen sich wie Gremlins und treiben im Hintergrund Schabernack. **Niemand kommentiert das je**: kein Funk, kein Gespräch, kein Schild, kein Aktionsknopf. Von Anfang an dabei, ab der ersten Heimkehr. Passt zum Prolog: Noah wollte „erstmal bei den Dodos anfangen“ (8c.0), weil sie die Harmlosen sind.
+
+**Die Haupthalle ist der Mittelpunkt (entschieden, Andre):** Hier spielen die meisten Gespräche und Ereignisse zwischen den Läufen. Nach jedem Lauf muss man einmal hinein, wie in Hades. Vom Arche-Anleger führt nur ein Weg weiter, und zwar in die Halle.
+- **Aufteilung und Türen der Zuflucht werden später ohnehin noch einmal überarbeitet (Andre).** Bis dahin nichts umbauen. Dann beachten:
+  - Vom Anleger führt heute auch eine Tür direkt ins Tal. Vorschlag: nur noch Tiertor für die Neuankömmlinge (8d.1).
+  - Am Landekreis kann man heute sofort wieder losfliegen. Vorschlag: Abflug erst, wenn man in der Halle war; solange entlädt die Crew die Arche.
+  - Der Eingang vom Anleger und die Tür Richtung Tal liegen in der Halle fast nebeneinander, man huscht nur durch. Vorschlag: weiter auseinander.
+  - Der Stromkasten muss vom Eingang aus gut zu sehen sein.
+  - Das Küken-Ereignis (7.0) führt heute vom Anleger direkt ins Tal, der Weg ginge dann durch die Halle.
+
+**Reihenfolge (Andre, 31. Dezember 2026):** Der große Streich ist beim ersten Besuch vielleicht noch zu viel, man muss die Zuflucht erst kennenlernen. Deshalb beim ersten Mal eher der Aktenschrank. Vorschlag für den Stromkasten: frühestens ab der 4. Heimkehr und nur, wenn sonst kein Ereignis ansteht (8d.3). Dann kennt man die Halle hell und merkt, was fehlt.
+
+**Streich 1: der Aktenschrank (Andre), erster Besuch in der Halle.** Der Schrank steht neben dem großen Bildschirm, damit man ihn **im Hintergrund sieht, während man mit Noah spricht**. Ein Dodo sitzt oben auf dem Schrank und wirft nach und nach die Akten hinaus. **Nur ein recht kleines Chaos** (Andre; ein erster Entwurf mit riesigem Papierhaufen war zu doll). Standbild: `stil-tests/aktenschrank.cjs` → `aktenschrank-halle.png`, `aktenschrank-dodo.png`.
+- Vorschläge: Mappe aus der Schublade ziehen, kurz anschauen, fallen lassen, Pause von einigen Sekunden, nächste. Höchstens etwa 8 Blätter am Boden.
+- Noah dreht sich nie um. Läuft als Schleife im Hintergrund, ohne Pointe, die man verpassen kann.
+- Beim nächsten Besuch ist aufgeräumt.
+
+**Streich 2: der Stromkasten (Andre), erst später.** Standbild: `stil-tests/notlicht.cjs` → `notlicht-halle.png`, `notlicht-dodo.png` (Kasten an der linken Wand ist nur für das Bild gewählt).
+1. Ein Dodo hackt im Stromverteilerkasten herum.
+2. Alles wird dunkel, die rötliche Notbeleuchtung geht an. Der Dodo fühlt sich ertappt und bleibt mit aufgerissenen Augen erstarrt stehen. **Auch der große Monitor geht aus, und aus dem Kasten fliegen leicht Funken (Andre).** (Vorschlag: erst, wenn Ivy ein paar Schritte in der Halle ist; er starrt sie an.)
+3. Ein Techniker kommt schnell und repariert den Kasten.
+4. Ist er weg, hackt der Dodo wieder im Kasten. (Vorschlag: Er schaut dem Techniker nach, dann zu Ivy, dann langsam weiter. Noch passiert nichts.)
+5. **Pointe:** Beim Verlassen des Raums sieht man ganz kurz, wie die Notbeleuchtung wieder angeht. Nur in diesem Raum, nur für einen Moment (Vorschlag: etwa 1 s, dann blendet das Bild ab).
+
+**Regeln (Vorschlag):**
+- Man kann die ganze Zeit laufen und alles benutzen. Wer vorher geht, verpasst die Pointe, der Streich kommt dann später noch einmal.
+- Notlicht ruhig: kein Blinken, keine Sirene.
+- Höchstens ein großer Streich je Heimkehr, nicht jedes Mal, nie zweimal gleich.
+- Kleine Streiche dürfen hinter Gesprächen laufen. Große (Stromausfall) nie gleichzeitig mit einem Gespräch oder Ereignis.
+- Spuren bleiben: beim nächsten Besuch Klebeband am Kasten, dann ein Schloss, irgendwann sitzt ein Dodo daneben und hat den Schlüssel im Schnabel.
+- Nur Dodos, andere Arten höchstens als seltener Gast.
+- Neugierig statt böse: Nichts, was dem Spieler gehört, geht kaputt.
+
 ## 8e. Gespräche in der Zuflucht und an Bord (Idee 28. Dezember 2026, Andre; für später, nicht gebaut)
 
 **Idee (Andre):** Kurze Gespräche zwischen den Läufen geben den Figuren mehr Profil, Vorbild Hades. **Keine Beziehungswerte**, keine Geschenke. Auf den Lichtungen bleibt der Funk auf dem Mindesten. Gesprochen wird **von Angesicht zu Angesicht** in der Zuflucht und an Deck, nicht über Funk. Die Figuren haben regelmäßig Neues zu sagen: fortlaufende Gespräche, dazu Reaktionen auf große Ereignisse. Lockert die Regel „keine Story-Dialoge“ (7. Dezember 2026) und macht Prof. Noah ansprechbar.
@@ -3102,40 +3136,6 @@ Jeder Bogen hat 4–6 kurze Gespräche und ein Ende, am Fortschritt im Spiel auf
 Für Gespräche können **zusätzliche Teammitglieder** auftauchen. Sie haben kein eigenes Profil und sind nur dafür da, mit den Hauptfiguren zu reden.
 
 Umsetzung (Vorschlag):
-### 8d.6 Die Dodos als Gremlins (Idee Andre, 31. Dezember 2026; noch nicht gebaut)
-**Idee (Andre):** Gerettete Tiere, hauptsächlich Dodos, laufen in der Zuflucht teilweise frei herum, als Kulisse. Sie benehmen sich wie Gremlins und treiben im Hintergrund Schabernack. **Niemand kommentiert das je**: kein Funk, kein Gespräch, kein Schild, kein Aktionsknopf. Von Anfang an dabei, ab der ersten Heimkehr. Passt zum Prolog: Noah wollte „erstmal bei den Dodos anfangen“ (8c.0), weil sie die Harmlosen sind.
-
-**Die Haupthalle ist der Mittelpunkt (entschieden, Andre):** Hier spielen die meisten Gespräche und Ereignisse zwischen den Läufen. Nach jedem Lauf muss man einmal hinein, wie in Hades. Vom Arche-Anleger führt nur ein Weg weiter, und zwar in die Halle.
-- **Aufteilung und Türen der Zuflucht werden später ohnehin noch einmal überarbeitet (Andre).** Bis dahin nichts umbauen. Dann beachten:
-  - Vom Anleger führt heute auch eine Tür direkt ins Tal. Vorschlag: nur noch Tiertor für die Neuankömmlinge (8d.1).
-  - Am Landekreis kann man heute sofort wieder losfliegen. Vorschlag: Abflug erst, wenn man in der Halle war; solange entlädt die Crew die Arche.
-  - Der Eingang vom Anleger und die Tür Richtung Tal liegen in der Halle fast nebeneinander, man huscht nur durch. Vorschlag: weiter auseinander.
-  - Der Stromkasten muss vom Eingang aus gut zu sehen sein.
-  - Das Küken-Ereignis (7.0) führt heute vom Anleger direkt ins Tal, der Weg ginge dann durch die Halle.
-
-**Reihenfolge (Andre, 31. Dezember 2026):** Der große Streich ist beim ersten Besuch vielleicht noch zu viel, man muss die Zuflucht erst kennenlernen. Deshalb beim ersten Mal eher der Aktenschrank. Vorschlag für den Stromkasten: frühestens ab der 4. Heimkehr und nur, wenn sonst kein Ereignis ansteht (8d.3). Dann kennt man die Halle hell und merkt, was fehlt.
-
-**Streich 1: der Aktenschrank (Andre), erster Besuch in der Halle.** Der Schrank steht neben dem großen Bildschirm, damit man ihn **im Hintergrund sieht, während man mit Noah spricht**. Ein Dodo sitzt oben auf dem Schrank und wirft nach und nach die Akten hinaus. **Nur ein recht kleines Chaos** (Andre; ein erster Entwurf mit riesigem Papierhaufen war zu doll). Standbild: `stil-tests/aktenschrank.cjs` → `aktenschrank-halle.png`, `aktenschrank-dodo.png`.
-- Vorschläge: Mappe aus der Schublade ziehen, kurz anschauen, fallen lassen, Pause von einigen Sekunden, nächste. Höchstens etwa 8 Blätter am Boden.
-- Noah dreht sich nie um. Läuft als Schleife im Hintergrund, ohne Pointe, die man verpassen kann.
-- Beim nächsten Besuch ist aufgeräumt.
-
-**Streich 2: der Stromkasten (Andre), erst später.** Standbild: `stil-tests/notlicht.cjs` → `notlicht-halle.png`, `notlicht-dodo.png` (Kasten an der linken Wand ist nur für das Bild gewählt).
-1. Ein Dodo hackt im Stromverteilerkasten herum.
-2. Alles wird dunkel, die rötliche Notbeleuchtung geht an. Der Dodo fühlt sich ertappt und bleibt mit aufgerissenen Augen erstarrt stehen. **Auch der große Monitor geht aus, und aus dem Kasten fliegen leicht Funken (Andre).** (Vorschlag: erst, wenn Ivy ein paar Schritte in der Halle ist; er starrt sie an.)
-3. Ein Techniker kommt schnell und repariert den Kasten.
-4. Ist er weg, hackt der Dodo wieder im Kasten. (Vorschlag: Er schaut dem Techniker nach, dann zu Ivy, dann langsam weiter. Noch passiert nichts.)
-5. **Pointe:** Beim Verlassen des Raums sieht man ganz kurz, wie die Notbeleuchtung wieder angeht. Nur in diesem Raum, nur für einen Moment (Vorschlag: etwa 1 s, dann blendet das Bild ab).
-
-**Regeln (Vorschlag):**
-- Man kann die ganze Zeit laufen und alles benutzen. Wer vorher geht, verpasst die Pointe, der Streich kommt dann später noch einmal.
-- Notlicht ruhig: kein Blinken, keine Sirene.
-- Höchstens ein großer Streich je Heimkehr, nicht jedes Mal, nie zweimal gleich.
-- Kleine Streiche dürfen hinter Gesprächen laufen. Große (Stromausfall) nie gleichzeitig mit einem Gespräch oder Ereignis.
-- Spuren bleiben: beim nächsten Besuch Klebeband am Kasten, dann ein Schloss, irgendwann sitzt ein Dodo daneben und hat den Schlüssel im Schnabel.
-- Nur Dodos, andere Arten höchstens als seltener Gast.
-- Neugierig statt böse: Nichts, was dem Spieler gehört, geht kaputt.
-
 - **Kein Name, kein Porträt, nicht ansprechbar.** Ihre Gespräche laufen als Sprechblasen über den Köpfen, Ivy hört im Vorbeigehen zu (8e.4, Belauschen).
 - **Sie stehen schon da, wenn man den Raum betritt**, und gehen danach wieder an eine Arbeit oder durch eine Tür. Niemand erscheint oder verschwindet vor Ivys Augen.
 - **Aussehen aus dem Vorhandenen:** die Figuren der Deko-Leute (7.0) mit anderen Haaren und Farben. Wo schon Deko-Leute arbeiten (Werkstatt), übernehmen sie die Rolle.
